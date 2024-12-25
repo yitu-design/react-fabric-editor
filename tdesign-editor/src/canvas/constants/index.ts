@@ -9,6 +9,8 @@ export const PROPERTIES_TO_INCLUDE = [
   'lockRotation',
   'lockScalingX',
   'lockScalingY',
+  'evented',
+  'editable',
 
   /**
    * 自定义的滤镜属性
