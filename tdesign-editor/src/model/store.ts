@@ -1,4 +1,4 @@
-import { types, Instance, onSnapshot, getSnapshot } from 'mobx-state-tree';
+import { types, Instance, onSnapshot, getSnapshot, detach } from 'mobx-state-tree';
 import Handlers from '../canvas/handlers';
 import { isEqual } from 'lodash-es';
 import { validateKey } from '../utils/validate-key';
@@ -175,18 +175,24 @@ export const Store = types
       if (self.handler) {
         let o = !1;
         self._forEachElementUp(ids, (j) => {
+          console.log(j);
           o = j || !0;
         });
         // const layerList = self.handler.layerHandlers.getEffectiveLayers();
         // const currentLayer = self.handler.layerHandlers.getLayer();
         // return currentLayer === layerList.length;
-        console.log('o', o);
         return o;
       }
       return true;
     },
     moveElementsUp(ids) {
-      console.log('ids ---> ', ids);
+      self._forEachElementUp(ids, (t) => {
+        console.log('t ---> ', t);
+        const o = self.objects[t];
+        self.objects.splice(t, 1);
+        self.objects.splice(t + 1, 0, o);
+        console.log(self.objects.toJSON());
+      });
     },
     canMoveElementsTop() {},
     moveElementsTop() {},
