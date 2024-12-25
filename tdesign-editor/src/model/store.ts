@@ -175,32 +175,56 @@ export const Store = types
       if (self.handler) {
         let o = !1;
         self._forEachElementUp(ids, (j) => {
-          console.log(j);
           o = j || !0;
         });
-        // const layerList = self.handler.layerHandlers.getEffectiveLayers();
-        // const currentLayer = self.handler.layerHandlers.getLayer();
-        // return currentLayer === layerList.length;
         return o;
       }
       return true;
     },
     moveElementsUp(ids) {
       self._forEachElementUp(ids, (t) => {
-        console.log('t ---> ', t);
         const o = self.objects[t];
         self.objects.splice(t, 1);
         self.objects.splice(t + 1, 0, o);
-        console.log(self.objects.toJSON());
+        // 画布层要去改变
+        this.setElementZIndex(o.id, t + 1);
       });
     },
-    canMoveElementsTop() {},
-    moveElementsTop() {},
+    canMoveElementsTop(e) {
+      return this.canMoveElementsUp(e);
+    },
+    moveElementsTop(t) {
+      const o = [],
+        n = [];
+      self.objects.forEach((e) => {
+        if (t.indexOf(e.id) >= 0) {
+          // 要置顶的
+          o.push(e);
+          // 渲染层
+          const layerList = self.handler.layerHandlers.getEffectiveLayers();
+          this.setElementZIndex(e.id, layerList.length);
+        } else {
+          n.push(e);
+        }
+      }),
+        self.objects.replace(n.concat(o));
+    },
     canMoveElementsDown() {},
     moveElementsDown() {},
     canMoveElementsBottom() {},
     moveElementsBottom() {},
-    setElementZIndex() {},
+    setElementZIndex(t, o) {
+      const currentObj = self.objects.find((e) => e.id === t);
+      if (currentObj) {
+        self.objects.remove(currentObj);
+        self.objects.splice(o, 0, currentObj);
+
+        const select = self.handler.canvas.getObjects().find((item) => item.id === t);
+        self.handler.layerHandlers.updateLayerOrderByTargetIndex(o - 1, true, select);
+        // 通知UI更新
+        self.setRandomUpdata(Math.random());
+      }
+    },
   }))
   .actions((self) => ({
     // 添加元素

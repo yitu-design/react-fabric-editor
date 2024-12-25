@@ -43,6 +43,42 @@ class LayerHandlers {
       return layers.length;
     }
   }
+
+  public updateLayerOrderByDirect(direct: -1 | 1, obj?: fabric.Object): void {
+    const currentObj = obj ?? this.handlers.canvas.getActiveObject();
+    if (!currentObj) {
+      return;
+    }
+
+    if (direct === -1) {
+      this.handlers.canvas.sendBackwards(currentObj);
+    } else {
+      this.handlers.canvas.bringForward(currentObj);
+    }
+  }
+
+  public updateLayerOrderByTargetIndex(target: number, moveInEffectiveLayer = true, obj?: fabric.Object): boolean {
+    this.getLayers();
+    const layerList = moveInEffectiveLayer ? this.effectiveLayerList : this.layerList;
+    const currentObj = obj ?? this.handlers.canvas.getActiveObject();
+    if (!currentObj) {
+      return false;
+    }
+
+    if (target < 0 || target > layerList.length - 1) {
+      return false;
+    }
+
+    const currentLayerIndex = layerList.findIndex((e) => e.id === currentObj.id);
+    const delta = currentLayerIndex < target ? 1 : -1;
+    let step = Math.abs(currentLayerIndex - target);
+    while (step > 0) {
+      this.updateLayerOrderByDirect(delta, currentObj);
+      step -= 1;
+    }
+
+    return true;
+  }
 }
 
 export default LayerHandlers;

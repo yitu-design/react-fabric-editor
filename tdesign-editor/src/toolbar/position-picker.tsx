@@ -48,6 +48,10 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                 shouldDismissPopover={false}
                 icon={<DoubleChevronUp />}
                 text={getName('toolbar.toForward')}
+                disabled={!store.canMoveElementsTop(a)}
+                onClick={() => {
+                  store.moveElementsTop(a);
+                }}
               ></MenuItem>
             </div>
             <div style={{ width: '50%' }}>
