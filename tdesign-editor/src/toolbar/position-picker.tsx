@@ -23,7 +23,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
   // const isSelectElement = store.selectedElements.length > 0;
   const i = store.selectedElements.length > 0,
     a = store.selectedElementsIds,
-    c = store.selectedElements.every((e) => e.lockMovementX),
+    c = store.selectedElements.every((e) => !e.lockMovementX),
     r = c && store.selectedElements.length > 1;
 
   return (
@@ -64,65 +64,69 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
             </div>
           </div>
           {/* 位置 */}
-          <>
-            <MenuDivider title={getName('toolbar.position')}></MenuDivider>
-            <div style={{ display: 'flex' }}>
-              <div style={{ width: '50%' }}>
-                <MenuItem
-                  shouldDismissPopover={false}
-                  icon={<AlignmentLeft />}
-                  text={getName('toolbar.alignLeft')}
-                ></MenuItem>
-                <MenuItem
-                  shouldDismissPopover={false}
-                  icon={<AlignmentVerticalCenter />}
-                  text={getName('toolbar.alignCenter')}
-                ></MenuItem>
-                <MenuItem
-                  shouldDismissPopover={false}
-                  icon={<AlignmentRight />}
-                  text={getName('toolbar.alignRight')}
-                ></MenuItem>
+          {c && (
+            <>
+              <MenuDivider title={getName('toolbar.position')}></MenuDivider>
+              <div style={{ display: 'flex' }}>
+                <div style={{ width: '50%' }}>
+                  <MenuItem
+                    shouldDismissPopover={false}
+                    icon={<AlignmentLeft />}
+                    text={getName('toolbar.alignLeft')}
+                  ></MenuItem>
+                  <MenuItem
+                    shouldDismissPopover={false}
+                    icon={<AlignmentVerticalCenter />}
+                    text={getName('toolbar.alignCenter')}
+                  ></MenuItem>
+                  <MenuItem
+                    shouldDismissPopover={false}
+                    icon={<AlignmentRight />}
+                    text={getName('toolbar.alignRight')}
+                  ></MenuItem>
+                </div>
+                <div style={{ width: '50%' }}>
+                  <MenuItem
+                    shouldDismissPopover={false}
+                    icon={<AlignmentTop />}
+                    text={getName('toolbar.alignTop')}
+                  ></MenuItem>
+                  <MenuItem
+                    shouldDismissPopover={false}
+                    icon={<AlignmentHorizontalCenter />}
+                    text={getName('toolbar.alignMiddle')}
+                  ></MenuItem>
+                  <MenuItem
+                    shouldDismissPopover={false}
+                    icon={<AlignmentBottom />}
+                    text={getName('toolbar.alignBottom')}
+                  ></MenuItem>
+                </div>
               </div>
-              <div style={{ width: '50%' }}>
-                <MenuItem
-                  shouldDismissPopover={false}
-                  icon={<AlignmentTop />}
-                  text={getName('toolbar.alignTop')}
-                ></MenuItem>
-                <MenuItem
-                  shouldDismissPopover={false}
-                  icon={<AlignmentHorizontalCenter />}
-                  text={getName('toolbar.alignMiddle')}
-                ></MenuItem>
-                <MenuItem
-                  shouldDismissPopover={false}
-                  icon={<AlignmentBottom />}
-                  text={getName('toolbar.alignBottom')}
-                ></MenuItem>
-              </div>
-            </div>
-          </>
+            </>
+          )}
           {/* 对齐 */}
-          <>
-            <MenuDivider title={getName('toolbar.spaceEvenly')}></MenuDivider>
-            <div style={{ display: 'flex' }}>
-              <div style={{ width: '50%' }}>
-                <MenuItem
-                  shouldDismissPopover={false}
-                  icon={<VerticalDistribution />}
-                  text={getName('toolbar.verticalDistribution')}
-                ></MenuItem>
+          {r && (
+            <>
+              <MenuDivider title={getName('toolbar.spaceEvenly')}></MenuDivider>
+              <div style={{ display: 'flex' }}>
+                <div style={{ width: '50%' }}>
+                  <MenuItem
+                    shouldDismissPopover={false}
+                    icon={<VerticalDistribution />}
+                    text={getName('toolbar.verticalDistribution')}
+                  ></MenuItem>
+                </div>
+                <div style={{ width: '50%' }}>
+                  <MenuItem
+                    shouldDismissPopover={false}
+                    icon={<HorizontalDistribution />}
+                    text={getName('toolbar.horizontalDistribution')}
+                  ></MenuItem>
+                </div>
               </div>
-              <div style={{ width: '50%' }}>
-                <MenuItem
-                  shouldDismissPopover={false}
-                  icon={<HorizontalDistribution />}
-                  text={getName('toolbar.horizontalDistribution')}
-                ></MenuItem>
-              </div>
-            </div>
-          </>
+            </>
+          )}
         </Menu>
       }
       disabled={!i}
