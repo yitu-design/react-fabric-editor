@@ -61,7 +61,6 @@ class AddHandlers {
     const defaultWorkspace = this.handlers.workareaHandlers.getWorkspase();
     const center = defaultWorkspace.getCenterPoint();
     this.handlers.canvas._centerObject(item, center);
-    console.log('item', item);
   }
 }
 

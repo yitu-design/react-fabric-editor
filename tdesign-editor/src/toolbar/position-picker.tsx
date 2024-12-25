@@ -20,7 +20,11 @@ import { observer } from 'mobx-react-lite';
 import { StoreType } from '../model/store';
 
 export const PositionPicker = observer(({ store }: { store: StoreType }) => {
-  const isSelectElement = store.selectedElements.length > 0;
+  // const isSelectElement = store.selectedElements.length > 0;
+  const i = store.selectedElements.length > 0,
+    a = store.selectedElementsIds,
+    c = store.selectedElements.every((e) => e.lockMovementX),
+    r = c && store.selectedElements.length > 1;
 
   return (
     <Popover
@@ -31,7 +35,15 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
           <MenuDivider title={getName('toolbar.layering')}></MenuDivider>
           <div style={{ display: 'flex' }}>
             <div style={{ width: '50%' }}>
-              <MenuItem shouldDismissPopover={false} icon={<ChevronUp />} text={getName('toolbar.up')}></MenuItem>
+              <MenuItem
+                shouldDismissPopover={false}
+                icon={<ChevronUp />}
+                text={getName('toolbar.up')}
+                disabled={!store.canMoveElementsUp(a)}
+                onClick={() => {
+                  store.moveElementsUp(a);
+                }}
+              ></MenuItem>
               <MenuItem
                 shouldDismissPopover={false}
                 icon={<DoubleChevronUp />}
@@ -109,9 +121,9 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
           </>
         </Menu>
       }
-      disabled={!isSelectElement}
+      disabled={!i}
     >
-      <Button icon={<Layers />} minimal={true} text={getName('toolbar.position')} disabled={!isSelectElement}></Button>
+      <Button icon={<Layers />} minimal={true} text={getName('toolbar.position')} disabled={!i}></Button>
     </Popover>
   );
 });

@@ -39,17 +39,11 @@ export const Store = types
     },
     get selectedElements() {
       const updata = self.randomUpdata === 0 ? 1 : self.randomUpdata;
-      return !updata
-        ? self.selectedElementsIds
-            .map((t) => {
-              for (const i of self.handler.canvas.getObjects()) if (i.id === t) return i;
-            })
-            .filter((e) => !!e)
-        : self.selectedElementsIds
-            .map((t) => {
-              for (const i of self.handler.canvas.getObjects()) if (i.id === t) return i;
-            })
-            .filter((e) => !!e);
+      return self.selectedElementsIds
+        .map((t) => {
+          for (const i of self.handler.canvas.getObjects()) if (i.id === t) return i;
+        })
+        .filter((e) => !!e);
     },
     get selectedShapes() {
       const t = [];
@@ -163,6 +157,44 @@ export const Store = types
     removeFont() {},
     // 加载字体
     loadFont() {},
+  }))
+  .actions((self) => ({
+    _forEachElementUp(ids, fn) {
+      const n = ids.map((t) => ({ id: t, index: self.objects.findIndex((e) => e.id === t) }));
+      n.sort((e, t) => t.index - e.index);
+      for (const { index: i } of n) {
+        if (-1 == i) continue;
+        const n = i < self.objects.length - 1 && self.objects[i + 1];
+        const r = ids.indexOf(null == n ? void 0 : n.id) >= 0;
+        i === self.objects.length - 1 || r || fn(i);
+      }
+    },
+  }))
+  .actions((self) => ({
+    canMoveElementsUp(ids) {
+      if (self.handler) {
+        let o = !1;
+        self._forEachElementUp(ids, (j) => {
+          o = j || !0;
+        });
+        // const layerList = self.handler.layerHandlers.getEffectiveLayers();
+        // const currentLayer = self.handler.layerHandlers.getLayer();
+        // return currentLayer === layerList.length;
+        console.log('o', o);
+        return o;
+      }
+      return true;
+    },
+    moveElementsUp(ids) {
+      console.log('ids ---> ', ids);
+    },
+    canMoveElementsTop() {},
+    moveElementsTop() {},
+    canMoveElementsDown() {},
+    moveElementsDown() {},
+    canMoveElementsBottom() {},
+    moveElementsBottom() {},
+    setElementZIndex() {},
   }))
   .actions((self) => ({
     // 添加元素

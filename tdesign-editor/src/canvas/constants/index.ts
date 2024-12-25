@@ -1,16 +1,19 @@
 export const PROPERTIES_TO_INCLUDE = [
   'id',
   'name',
-  'selectable',
-  'hasControls',
-  'linkData',
+  'selectable', // 可选择
+  'hasControls', // 是否显示控制器
+  'linkData', // 自定义的数据
+  /**
+   * 锁需要的属性
+   */
   'lockMovementX',
   'lockMovementY',
   'lockRotation',
   'lockScalingX',
   'lockScalingY',
-  'evented',
   'editable',
+  // 'evented',
 
   /**
    * 自定义的滤镜属性

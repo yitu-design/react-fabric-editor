@@ -13,6 +13,7 @@ import EffectHandlers from './effectHandlers';
 import GuidelineHandlers from './guidelineHandlers';
 import AddHandlers from './addHandlers';
 import LockHandlers from './lockHandlers';
+import LayerHandlers from './layerHandlers';
 
 // 初始化配置
 const initConf = () => {
@@ -58,6 +59,7 @@ class Handlers {
   public guidelineHandlers: GuidelineHandlers;
   public addHandlers: AddHandlers;
   public lockHandlers: LockHandlers;
+  public layerHandlers: LayerHandlers;
 
   constructor(private option: HandlerOption) {
     const { backgroundColor, canvasEl, canvasElParent, workareaHeight, workareaWidth } = this.option;
@@ -93,6 +95,7 @@ class Handlers {
     this.guidelineHandlers = new GuidelineHandlers(this);
     this.addHandlers = new AddHandlers(this);
     this.lockHandlers = new LockHandlers(this);
+    this.layerHandlers = new LayerHandlers(this);
   }
 
   /**
