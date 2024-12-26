@@ -37,10 +37,25 @@ class AlignHandlers {
 
   // 左对齐（单选跟多选有区别）
   left() {
-    const activeObject = this.handlers.canvas.getActiveObject();
+    const { canvas } = this.handlers;
+    const activeObject = canvas.getActiveObject();
     const workarea = this.handlers.workareaHandlers.workarea;
     if (activeObject) {
       if (activeObject.type === 'activeSelection') {
+        const selectObjects = canvas.getActiveObjects();
+        const { left = 0 } = activeObject;
+        canvas.discardActiveObject();
+        selectObjects.forEach((item) => {
+          const bounding = item.getBoundingRect(true);
+          item.set({
+            left: left - bounding.left + Number(item.left),
+          });
+          item.setCoords();
+        });
+        const activeSelection = new fabric.ActiveSelection(selectObjects, {
+          canvas: canvas,
+        });
+        canvas.setActiveObject(activeSelection);
       } else {
         activeObject.left = workarea.left;
       }
