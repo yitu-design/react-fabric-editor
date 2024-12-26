@@ -85,16 +85,25 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     shouldDismissPopover={false}
                     icon={<AlignmentLeft />}
                     text={getName('toolbar.alignLeft')}
+                    onClick={() => {
+                      store.left();
+                    }}
                   ></MenuItem>
                   <MenuItem
                     shouldDismissPopover={false}
                     icon={<AlignmentVerticalCenter />}
-                    text={getName('toolbar.alignCenter')}
+                    text={getName('toolbar.alignMiddle')}
+                    onClick={() => {
+                      store.ycenter();
+                    }}
                   ></MenuItem>
                   <MenuItem
                     shouldDismissPopover={false}
                     icon={<AlignmentRight />}
                     text={getName('toolbar.alignRight')}
+                    onClick={() => {
+                      store.right();
+                    }}
                   ></MenuItem>
                 </div>
                 <div style={{ width: '50%' }}>
@@ -102,16 +111,25 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     shouldDismissPopover={false}
                     icon={<AlignmentTop />}
                     text={getName('toolbar.alignTop')}
+                    onClick={() => {
+                      store.top();
+                    }}
                   ></MenuItem>
                   <MenuItem
                     shouldDismissPopover={false}
                     icon={<AlignmentHorizontalCenter />}
-                    text={getName('toolbar.alignMiddle')}
+                    text={getName('toolbar.alignCenter')}
+                    onClick={() => {
+                      store.xcenter();
+                    }}
                   ></MenuItem>
                   <MenuItem
                     shouldDismissPopover={false}
                     icon={<AlignmentBottom />}
                     text={getName('toolbar.alignBottom')}
+                    onClick={() => {
+                      store.bottom();
+                    }}
                   ></MenuItem>
                 </div>
               </div>

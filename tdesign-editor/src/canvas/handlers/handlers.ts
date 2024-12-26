@@ -14,6 +14,7 @@ import GuidelineHandlers from './guidelineHandlers';
 import AddHandlers from './addHandlers';
 import LockHandlers from './lockHandlers';
 import LayerHandlers from './layerHandlers';
+import AlignHandlers from './alignHandlers';
 
 // 初始化配置
 const initConf = () => {
@@ -60,6 +61,7 @@ class Handlers {
   public addHandlers: AddHandlers;
   public lockHandlers: LockHandlers;
   public layerHandlers: LayerHandlers;
+  public alignHandlers: AlignHandlers;
 
   constructor(private option: HandlerOption) {
     const { backgroundColor, canvasEl, canvasElParent, workareaHeight, workareaWidth } = this.option;
@@ -96,6 +98,7 @@ class Handlers {
     this.addHandlers = new AddHandlers(this);
     this.lockHandlers = new LockHandlers(this);
     this.layerHandlers = new LayerHandlers(this);
+    this.alignHandlers = new AlignHandlers(this);
   }
 
   /**

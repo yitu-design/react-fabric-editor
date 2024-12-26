@@ -60,6 +60,9 @@ export const Store = types
       return self.handler.canvas.getObjects().find((item) => item.id === id);
     },
   }))
+  /**
+   * 公共功能
+   */
   .actions((self) => ({
     /**
      * 内部处理的api
@@ -158,6 +161,9 @@ export const Store = types
     // 加载字体
     loadFont() {},
   }))
+  /**
+   * 图层功能
+   */
   .actions((self) => ({
     _forEachElementUp(ids, fn) {
       const n = ids.map((t) => ({ id: t, index: self.objects.findIndex((e) => e.id === t) }));
@@ -268,6 +274,9 @@ export const Store = types
       }
     },
   }))
+  /**
+   * 添加、设置功能
+   */
   .actions((self) => ({
     // 添加元素
     async addElement(obj, { skipSelect = false, centered = false }) {
@@ -303,6 +312,44 @@ export const Store = types
       }
     },
   }))
+  /**
+   * 对齐功能
+   */
+  .actions((self) => ({
+    left() {
+      if (self.handler) {
+        self.handler.alignHandlers.left();
+      }
+    },
+    right() {
+      if (self.handler) {
+        self.handler.alignHandlers.right();
+      }
+    },
+    ycenter() {
+      if (self.handler) {
+        self.handler.alignHandlers.ycenter();
+      }
+    },
+    top() {
+      if (self.handler) {
+        self.handler.alignHandlers.top();
+      }
+    },
+    xcenter() {
+      if (self.handler) {
+        self.handler.alignHandlers.xcenter();
+      }
+    },
+    bottom() {
+      if (self.handler) {
+        self.handler.alignHandlers.bottom();
+      }
+    },
+  }))
+  /**
+   * 解析功能
+   */
   .actions((self) => ({
     // 解析psd
     insertPSD(files: File) {

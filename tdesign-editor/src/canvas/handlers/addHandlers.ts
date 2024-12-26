@@ -58,9 +58,7 @@ class AddHandlers {
    * @param item
    */
   _toCenter(item: fabric.Object) {
-    const defaultWorkspace = this.handlers.workareaHandlers.getWorkspase();
-    const center = defaultWorkspace.getCenterPoint();
-    this.handlers.canvas._centerObject(item, center);
+    this.handlers.alignHandlers.position('center', item);
   }
 }
 
