@@ -55,11 +55,23 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
               ></MenuItem>
             </div>
             <div style={{ width: '50%' }}>
-              <MenuItem shouldDismissPopover={false} icon={<ChevronDown />} text={getName('toolbar.down')}></MenuItem>
+              <MenuItem
+                shouldDismissPopover={false}
+                icon={<ChevronDown />}
+                text={getName('toolbar.down')}
+                disabled={!store.canMoveElementsDown(a)}
+                onClick={() => {
+                  store.moveElementsDown(a);
+                }}
+              ></MenuItem>
               <MenuItem
                 shouldDismissPopover={false}
                 icon={<DoubleChevronDown />}
                 text={getName('toolbar.toBottom')}
+                disabled={!store.canMoveElementsBottom(a)}
+                onClick={() => {
+                  store.moveElementsBottom(a);
+                }}
               ></MenuItem>
             </div>
           </div>

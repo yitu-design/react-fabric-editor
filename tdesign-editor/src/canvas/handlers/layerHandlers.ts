@@ -44,6 +44,12 @@ class LayerHandlers {
     }
   }
 
+  /**
+   * 移动元素
+   * @param direct 1向上移动 -1向下移动
+   * @param obj 被移动的元素，不传入时默认画布中当前选择的元素
+   * @returns
+   */
   public updateLayerOrderByDirect(direct: -1 | 1, obj?: fabric.Object): void {
     const currentObj = obj ?? this.handlers.canvas.getActiveObject();
     if (!currentObj) {
@@ -57,6 +63,13 @@ class LayerHandlers {
     }
   }
 
+  /**
+   * 移动元素到指定图层
+   * @param target 想要移动到的图层index
+   * @param moveInEffectiveLayer 是否在有效图层中移动，默认为是
+   * @param obj 被移动的元素，不传入时默认画布中当前选择的元素
+   * @returns
+   */
   public updateLayerOrderByTargetIndex(target: number, moveInEffectiveLayer = true, obj?: fabric.Object): boolean {
     this.getLayers();
     const layerList = moveInEffectiveLayer ? this.effectiveLayerList : this.layerList;

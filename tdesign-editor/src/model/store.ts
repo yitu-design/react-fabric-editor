@@ -169,25 +169,35 @@ export const Store = types
         i === self.objects.length - 1 || r || fn(i);
       }
     },
+    _forEachElementDown(ids, fn) {
+      const n = ids.map((t) => ({ id: t, index: self.objects.findIndex((e) => e.id === t) }));
+      n.sort((e, t) => e.index - t.index);
+      for (const { index: i } of n) {
+        if (-1 == i) continue;
+        const n = i > 0 && self.objects[i - 1];
+        const r = ids.indexOf(null == n ? void 0 : n.id) >= 0;
+        1 === i || r || fn(i);
+      }
+      return !0;
+    },
   }))
   .actions((self) => ({
     canMoveElementsUp(ids) {
-      if (self.handler) {
-        let o = !1;
-        self._forEachElementUp(ids, (j) => {
-          o = j || !0;
-        });
-        return o;
-      }
-      return true;
+      let o = !1;
+      return (
+        self._forEachElementUp(ids, () => {
+          o = o || !0;
+        }),
+        o
+      );
     },
     moveElementsUp(ids) {
-      self._forEachElementUp(ids, (t) => {
-        const o = self.objects[t];
-        self.objects.splice(t, 1);
-        self.objects.splice(t + 1, 0, o);
+      self._forEachElementUp(ids, (index) => {
+        const activeObject = self.objects[index];
+        self.objects.splice(index, 1);
+        self.objects.splice(index + 1, 0, activeObject);
         // 画布层要去改变
-        this.setElementZIndex(o.id, t + 1);
+        this.setElementZIndex(activeObject.id, index + 1);
       });
     },
     canMoveElementsTop(e) {
@@ -209,18 +219,50 @@ export const Store = types
       }),
         self.objects.replace(n.concat(o));
     },
-    canMoveElementsDown() {},
-    moveElementsDown() {},
-    canMoveElementsBottom() {},
-    moveElementsBottom() {},
-    setElementZIndex(t, o) {
-      const currentObj = self.objects.find((e) => e.id === t);
+    canMoveElementsDown(ids) {
+      let o = !1;
+      return (
+        self._forEachElementDown(ids, () => {
+          o = o || !0;
+        }),
+        o
+      );
+    },
+    moveElementsDown(ids) {
+      self._forEachElementDown(ids, (index) => {
+        const activeObject = self.objects[index];
+        self.objects.splice(index, 1);
+        self.objects.splice(index - 1, 0, activeObject);
+
+        // 画布层要去改变
+        this.setElementZIndex(activeObject.id, index - 1);
+      });
+    },
+    canMoveElementsBottom(e) {
+      return this.canMoveElementsDown(e);
+    },
+    moveElementsBottom(t) {
+      const o = [],
+        n = [];
+      self.objects.forEach((e) => {
+        if (t.indexOf(e.id) >= 0) {
+          o.push(e);
+          // 渲染层
+          this.setElementZIndex(e.id, 1);
+        } else {
+          n.push(e);
+        }
+      }),
+        self.objects.replace(o.concat(n));
+    },
+    setElementZIndex(id, index) {
+      const currentObj = self.objects.find((e) => e.id === id);
       if (currentObj) {
         self.objects.remove(currentObj);
-        self.objects.splice(o, 0, currentObj);
+        self.objects.splice(index, 0, currentObj);
 
-        const select = self.handler.canvas.getObjects().find((item) => item.id === t);
-        self.handler.layerHandlers.updateLayerOrderByTargetIndex(o - 1, true, select);
+        const select = self.handler.canvas.getObjects().find((item) => item.id === id);
+        self.handler.layerHandlers.updateLayerOrderByTargetIndex(index - 1, true, select);
         // 通知UI更新
         self.setRandomUpdata(Math.random());
       }
