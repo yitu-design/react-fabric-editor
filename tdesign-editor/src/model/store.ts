@@ -25,6 +25,8 @@ export const Store = types
     scaleToFit: 1,
     unit: 'px',
     dpi: 72,
+    bleedVisible: false,
+    rulesVisible: false,
     custom: types.frozen(),
     fonts: types.array(types.frozen()),
     selectedElementsIds: types.array(types.string),
@@ -92,8 +94,13 @@ export const Store = types
         .map((e) => e.id);
       self.selectedElementsIds = els;
     },
+    toggleBleed(t) {
+      self.bleedVisible = null != t ? t : !self.bleedVisible;
+    },
     // 打开标尺
-    toggleRulers() {},
+    toggleRulers(t) {
+      self.rulesVisible = null != t ? t : !self.rulesVisible;
+    },
     // 打开左侧面板
     openSidePanel(t) {
       if (self.openedSidePanel !== t) {
@@ -152,7 +159,7 @@ export const Store = types
     toJSON() {},
     // 加载数据
     loadJSON() {},
-    // 清楚画布
+    // 清除画布
     clear() {},
     // 添加字体
     addFont() {},
