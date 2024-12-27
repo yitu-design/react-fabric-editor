@@ -195,7 +195,10 @@ class Handlers {
       target.setCoords();
       this.canvas.renderAll();
 
-      this.event.emit(SelectEvent.UPDATA, Math.random());
+      // 等一下在通知，如果不等一会在更新的话，这样更新跟渲染都会同一时间会造成死循环的
+      setTimeout(() => {
+        this.event.emit(SelectEvent.UPDATA, Math.random());
+      });
     });
   }
 
@@ -243,6 +246,7 @@ class Handlers {
       }
       this.canvas.setActiveObject(clonedObj);
       this.canvas.requestRenderAll();
+
       // 通知UI数据更新
       this.event.emit(SelectEvent.UPDATA, Math.random());
     }, this.propertiesToInclude);

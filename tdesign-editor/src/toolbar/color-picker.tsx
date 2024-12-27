@@ -126,17 +126,6 @@ export const ColorPickerCustom: React.FC<Props> = ({
 }) => {
   const [color, setColor] = useState<Color>(value);
 
-  useEffect(() => {
-    let val = '';
-    if (typeof color === 'string') {
-      val = color;
-    } else {
-      val = color!.toHexString();
-    }
-
-    onChange(val);
-  }, [color]);
-
   return (
     <ConfigProvider
       theme={{
@@ -145,7 +134,18 @@ export const ColorPickerCustom: React.FC<Props> = ({
         },
       }}
     >
-      <ColorPicker value={value} onChange={setColor} placement="bottom"></ColorPicker>
+      <ColorPicker
+        value={value}
+        onChange={(val) => {
+          setColor(val);
+          if (typeof val === 'string') {
+            onChange(val);
+          } else {
+            onChange(val!.toHexString());
+          }
+        }}
+        placement="bottom"
+      ></ColorPicker>
     </ConfigProvider>
     // <Popover
     //   autoFocus={false}
