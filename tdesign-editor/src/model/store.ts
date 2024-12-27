@@ -346,6 +346,16 @@ export const Store = types
         self.handler.alignHandlers.bottom();
       }
     },
+    xequation() {
+      if (self.handler) {
+        self.handler.alignHandlers.xequation();
+      }
+    },
+    yequation() {
+      if (self.handler) {
+        self.handler.alignHandlers.yequation();
+      }
+    },
   }))
   /**
    * 解析功能

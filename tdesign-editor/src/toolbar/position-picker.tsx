@@ -145,6 +145,9 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     shouldDismissPopover={false}
                     icon={<VerticalDistribution />}
                     text={getName('toolbar.verticalDistribution')}
+                    onClick={() => {
+                      store.xequation();
+                    }}
                   ></MenuItem>
                 </div>
                 <div style={{ width: '50%' }}>
@@ -152,6 +155,9 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     shouldDismissPopover={false}
                     icon={<HorizontalDistribution />}
                     text={getName('toolbar.horizontalDistribution')}
+                    onClick={() => {
+                      store.yequation();
+                    }}
                   ></MenuItem>
                 </div>
               </div>
