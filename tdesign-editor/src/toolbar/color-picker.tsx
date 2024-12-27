@@ -3,7 +3,7 @@ import React from 'react';
 import { PopoverPosition, Popover } from '@blueprintjs/core';
 import styled from 'styled-components';
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { ColorPicker, Button } from 'antd';
+import { ColorPicker, ConfigProvider } from 'antd';
 import type { ColorPickerProps, GetProp } from 'antd';
 type Color = Extract<GetProp<ColorPickerProps, 'value'>, string | { cleared: any }>;
 
@@ -138,7 +138,15 @@ export const ColorPickerCustom: React.FC<Props> = ({
   }, [color]);
 
   return (
-    <ColorPicker value={value} onChange={setColor}></ColorPicker>
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: '#2d72d2',
+        },
+      }}
+    >
+      <ColorPicker value={value} onChange={setColor} placement="bottom"></ColorPicker>
+    </ConfigProvider>
     // <Popover
     //   autoFocus={false}
     //   enforceFocus={true}
