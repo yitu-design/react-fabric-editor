@@ -76,7 +76,7 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
     >
       <OverflowList
         items={items}
-        style={{ width: '100%', gap: 5 }}
+        style={{ width: '100%', gap: 5, alignItems: 'center' }}
         visibleItemRenderer={itemRender}
         collapseFrom={Boundary.END}
         overflowRenderer={(e) => (

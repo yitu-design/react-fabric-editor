@@ -72,6 +72,7 @@
     "@blueprintjs/icons": "^5.16.0",
     "@meronex/icons": "^4.0.0",
     "@webtoon/psd": "^0.4.0",
+    "antd": "^5.22.7",
     "events": "^3.3.0",
     "fabric": "^5.3.0",
     "lodash-es": "^4.17.21",
@@ -79,7 +80,6 @@
     "mobx-react-lite": "^4.0.7",
     "mobx-state-tree": "^6.0.1",
     "nanoid": "^5.0.7",
-    "react-color": "^2.19.3",
     "react-window": "^1.8.10",
     "styled-components": "^6.1.11",
     "swr": "^2.2.5"

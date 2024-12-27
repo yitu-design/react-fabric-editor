@@ -311,7 +311,7 @@ export const TextFill = observer(({ elements, store }: InputProps) => {
         });
       }}
       store={store}
-    ></ColorPicker>
+    />
   );
 });
 
