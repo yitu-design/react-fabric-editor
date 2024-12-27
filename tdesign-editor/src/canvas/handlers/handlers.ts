@@ -15,6 +15,8 @@ import AddHandlers from './addHandlers';
 import LockHandlers from './lockHandlers';
 import LayerHandlers from './layerHandlers';
 import AlignHandlers from './alignHandlers';
+import GroupHandlers from './groupHandlers';
+import { triggerFocus } from 'antd/es/input/Input';
 
 // 初始化配置
 const initConf = () => {
@@ -62,6 +64,7 @@ class Handlers {
   public lockHandlers: LockHandlers;
   public layerHandlers: LayerHandlers;
   public alignHandlers: AlignHandlers;
+  public groupHandlers: GroupHandlers;
 
   constructor(private option: HandlerOption) {
     const { backgroundColor, canvasEl, canvasElParent, workareaHeight, workareaWidth } = this.option;
@@ -99,6 +102,7 @@ class Handlers {
     this.lockHandlers = new LockHandlers(this);
     this.layerHandlers = new LayerHandlers(this);
     this.alignHandlers = new AlignHandlers(this);
+    this.groupHandlers = new GroupHandlers(this);
   }
 
   /**

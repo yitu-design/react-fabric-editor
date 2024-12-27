@@ -15,7 +15,7 @@ export const GroupButton = observer(({ store }: { store: StoreType }) => {
           minimal={true}
           style={{ marginLeft: 'auto' }}
           onClick={() => {
-            store.groupElements();
+            store.groupElements(store.selectedElements);
           }}
         >
           {getName('toolbar.groupElements')}

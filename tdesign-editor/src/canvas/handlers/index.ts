@@ -8,6 +8,7 @@ export { default as LockHandlers } from './lockHandlers';
 export { default as PsdHandlers } from './psdHandlers';
 export { default as LayerHandlers } from './layerHandlers';
 export { default as AlignHandlers } from './alignHandlers';
+export { default as GroupHandlers } from './groupHandlers';
 
 import Handlers from './handlers';
 export default Handlers;

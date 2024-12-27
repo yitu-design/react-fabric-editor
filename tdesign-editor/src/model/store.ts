@@ -123,8 +123,11 @@ export const Store = types
       }
     },
     // 成组
-    groupElements() {
-      console.log('成组 ---> ');
+    groupElements(ids) {
+      console.log('成组 ---> ', ids);
+      if (self.handler) {
+        self.handler.groupHandlers.group();
+      }
     },
     // 解组
     ungroupElements() {},
