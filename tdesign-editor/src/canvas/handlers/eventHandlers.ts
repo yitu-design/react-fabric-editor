@@ -5,8 +5,8 @@ class EventHandlers {
     const { moving, beforeRender, afterRender, selectionUpdated } = this;
     const { canvas } = this.handlers;
 
-    canvas.on('selection:created', this.selectionUpdated.bind(this));
-    canvas.on('selection:updated', this.selectionUpdated.bind(this));
+    canvas.on('selection:created', selectionUpdated.bind(this));
+    canvas.on('selection:updated', selectionUpdated.bind(this));
 
     // 绑定键盘事件
     this.attachEventListener();
@@ -25,11 +25,11 @@ class EventHandlers {
     (46 !== e.keyCode && 8 !== e.keyCode) || this.handlers.remove();
   }
 
-  moving() {}
-
   beforeRender() {}
 
   afterRender() {}
+
+  moving() {}
 
   private selectionUpdated() {
     const { canvas } = this.handlers;

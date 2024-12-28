@@ -22,12 +22,10 @@ class CanvasEventEmitter extends EventEmitter {
 
   private selected() {
     const actives = this.canvas.getActiveObjects();
-    console.log('单纯的选中 ---> ', actives);
     if (actives && actives.length === 1) {
       this.emit(SelectEvent.ONE, actives);
     } else if (actives && actives.length > 1) {
       // 看看有没有锁定的
-
       this.emit(
         SelectEvent.MULTI,
         actives.filter((item) => !item.lockMovementX),
