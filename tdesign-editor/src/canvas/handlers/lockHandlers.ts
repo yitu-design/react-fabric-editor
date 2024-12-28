@@ -10,12 +10,29 @@ enum ItypeKey {
   lockScalingY = 'lockScalingY',
 }
 
+enum IControlKey {
+  bl = 'bl',
+  br = 'br',
+  mb = 'mb',
+  ml = 'ml',
+  mr = 'mr',
+  mt = 'mt',
+  tl = 'tl',
+  tr = 'tr',
+  mtr = 'mtr',
+  lock = 'lock',
+}
+
 class LockHandlers {
   constructor(private handlers: Handlers) {
     this._init();
   }
 
-  _init() {}
+  _init() {
+    const { canvas } = this.handlers;
+    canvas.on('selection:created', () => this.renderCornerByActiveObj());
+    canvas.on('selection:updated', () => this.renderCornerByActiveObj());
+  }
 
   lock() {
     const activeObject = this.handlers.canvas.getActiveObject();
@@ -74,6 +91,30 @@ class LockHandlers {
 
     this.handlers.canvas.renderAll();
     this.handlers.event.emit(SelectEvent.UPDATA, Math.random());
+  }
+
+  renderCornerByActiveObj() {
+    const actives = this.handlers.canvas.getActiveObjects();
+    if (actives && actives.length === 1) {
+      const active = actives[0];
+      this.controlCornersVisible(active);
+    } else if (actives && actives.length > 1) {
+      const active = this.handlers.canvas.getActiveObject();
+      if (active) {
+        this.controlCornersVisible(active);
+      }
+    }
+  }
+
+  controlCornersVisible(obj: fabric.Object) {
+    const isLocked = obj.lockMovementX;
+    Object.values(IControlKey).forEach((key: IControlKey) => {
+      if (key === IControlKey.lock) {
+        obj.setControlVisible(key, isLocked);
+      } else {
+        obj.setControlVisible(key, !isLocked);
+      }
+    });
   }
 }
 

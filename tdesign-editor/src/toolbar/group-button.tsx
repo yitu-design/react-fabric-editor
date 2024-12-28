@@ -22,7 +22,13 @@ export const GroupButton = observer(({ store }: { store: StoreType }) => {
         </Button>
       )}
       {isUnGroup && (
-        <Button minimal={true} style={{ marginLeft: 'auto' }}>
+        <Button
+          minimal={true}
+          style={{ marginLeft: 'auto' }}
+          onClick={() => {
+            store.ungroupElements([store.selectedElements[0].id]);
+          }}
+        >
           {getName('toolbar.ungroupElements')}
         </Button>
       )}

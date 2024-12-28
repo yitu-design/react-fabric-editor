@@ -16,7 +16,6 @@ import LockHandlers from './lockHandlers';
 import LayerHandlers from './layerHandlers';
 import AlignHandlers from './alignHandlers';
 import GroupHandlers from './groupHandlers';
-import { triggerFocus } from 'antd/es/input/Input';
 
 // 初始化配置
 const initConf = () => {
@@ -92,6 +91,7 @@ class Handlers {
    */
   private _initHandler() {
     this.event = new CanvasEventEmitter(this);
+
     this.workareaHandlers = new WorkareaHandlers(this);
     this.eventHandlers = new EventHandlers(this);
     this.psdHandlers = new PsdHandlers(this);

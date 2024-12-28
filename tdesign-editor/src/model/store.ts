@@ -51,8 +51,12 @@ export const Store = types
       const t = [];
       for (const item of this.selectedElements) {
         if (item) {
-          item?.type !== 'group' && t.push(item);
-          item?.type === 'group' && t.push(...item.objects);
+          if (item.type !== 'group') {
+            t.push(item);
+          }
+          if (item.type === 'group') {
+            t.push(...item._objects);
+          }
         }
       }
 
@@ -124,13 +128,16 @@ export const Store = types
     },
     // 成组
     groupElements(ids) {
-      console.log('成组 ---> ', ids);
       if (self.handler) {
         self.handler.groupHandlers.group();
       }
     },
     // 解组
-    ungroupElements() {},
+    ungroupElements(ids) {
+      if (self.handler) {
+        self.handler.groupHandlers.unGroup();
+      }
+    },
     // 删除元素
     deleteElements() {
       if (self.handler) {
