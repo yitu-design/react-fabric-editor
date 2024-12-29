@@ -1,9 +1,20 @@
 import Handlers from './handlers';
+import { SelectEvent } from '../utils/types';
 
 class EventHandlers {
   constructor(private handlers: Handlers) {
-    const { moving, beforeRender, afterRender } = this;
+    const { moving, beforeRender, afterRender, modified, scaling } = this;
     const { canvas } = this.handlers;
+
+    canvas.on('object:moving', moving.bind(this));
+    canvas.on('object:modified', modified.bind(this));
+    canvas.on('object:scaling', scaling.bind(this));
+    // canvas.on('object:added', added.bind(this));
+    // canvas.on('object:removed', removed.bind(this));
+    // canvas.on('object:skewing', skewing.bind(this));
+
+    canvas.on('after:render', afterRender.bind(this));
+    canvas.on('before:render', beforeRender.bind(this));
 
     // 绑定键盘事件
     this.attachEventListener();
@@ -26,7 +37,18 @@ class EventHandlers {
 
   afterRender() {}
 
-  moving() {}
+  moving() {
+    console.log('moving');
+  }
+  // 只要是画布内的修改：缩放、移动、旋转、文案编辑 等都会触发
+  modified() {
+    console.log('modified');
+    this.handlers.historyHandlers.save('modified');
+    this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
+  }
+  scaling() {
+    console.log('scaling');
+  }
 }
 
 export default EventHandlers;

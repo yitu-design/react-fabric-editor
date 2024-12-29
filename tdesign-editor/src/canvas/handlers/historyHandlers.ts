@@ -3,13 +3,13 @@ import { SelectEvent } from '../utils/types';
 
 export type TransactionType =
   | 'start'
-  | 'init_workarea'
   | 'add_element'
   | 'change'
   | 'remove'
   | 'duplicate'
   | 'lock'
   | 'unlock'
+  | 'modified'
   | 'redo'
   | 'undo';
 
@@ -42,7 +42,7 @@ class HistoryHandlers {
     const canvasJson = this.handlers.canvas.toJSON(this.handlers.propertiesToInclude);
     const json = JSON.stringify(canvasJson);
 
-    if (type === 'start' || type === 'init_workarea') {
+    if (type === 'start') {
       this._init();
     }
 
@@ -130,7 +130,7 @@ class HistoryHandlers {
 
     this.handlers.canvas.loadFromJSON(canvasJson, () => {
       this.handlers.canvas.renderAll();
-      this.handlers.event.emit(SelectEvent.UPDATA, Math.random());
+      this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
     });
   }
 }

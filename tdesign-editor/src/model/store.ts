@@ -30,7 +30,7 @@ export const Store = types
     custom: types.frozen(),
     fonts: types.array(types.frozen()),
     selectedElementsIds: types.array(types.string),
-    randomUpdata: 1,
+    randomUpdate: 1,
     handler: types.frozen<Handlers>(),
     objects: types.array(types.frozen()),
   })
@@ -40,10 +40,10 @@ export const Store = types
     },
     get children() {
       this.updateObjects();
-      return self.randomUpdata;
+      return self.randomUpdate;
     },
     get selectedElements() {
-      const updata = self.randomUpdata === 0 ? 1 : self.randomUpdata;
+      const updata = self.randomUpdate === 0 ? 1 : self.randomUpdate;
       return self.selectedElementsIds
         .map((t) => {
           for (const i of self.handler.canvas.getObjects()) if (i.id === t) return i;
@@ -87,8 +87,8 @@ export const Store = types
         self.objects.replace(_objects);
       }
     },
-    setRandomUpdata(val) {
-      self.randomUpdata = val;
+    setRandomUpdate(val) {
+      self.randomUpdate = val;
     },
     setHandler(handler) {
       self.handler = handler;
@@ -299,8 +299,8 @@ export const Store = types
 
         const select = self.handler.canvas.getObjects().find((item) => item.id === id);
         self.handler.layerHandlers.updateLayerOrderByTargetIndex(index - 1, true, select);
-        // 通知UI更新
-        self.setRandomUpdata(Math.random());
+
+        self.setRandomUpdate(Math.random());
       }
     },
   }))

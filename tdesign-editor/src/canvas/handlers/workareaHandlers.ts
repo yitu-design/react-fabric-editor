@@ -79,8 +79,8 @@ class WorkareaHandlers {
 
     // 初始化画布（只做一次）
     setTimeout(() => {
-      this.handlers.historyHandlers.save('init_workarea');
-      this.handlers.event.emit(SelectEvent.UPDATA, Math.random(), 'init_workarea');
+      this.handlers.historyHandlers.save('start');
+      this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
     });
   }
 

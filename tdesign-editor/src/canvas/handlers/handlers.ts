@@ -18,6 +18,12 @@ import AlignHandlers from './alignHandlers';
 import GroupHandlers from './groupHandlers';
 import HistoryHandlers from './historyHandlers';
 
+import { debounce } from 'lodash-es';
+
+const save = debounce((handler, type) => {
+  handler.historyHandlers.save(type);
+}, 1000);
+
 // 初始化配置
 const initConf = () => {
   // 这里对是提高一些滤镜效果处理的乏值，他默认是2048有些大图就忽略处理了
@@ -123,7 +129,7 @@ class Handlers {
       this.addHandlers.addBaseType(element, { skipSelect, scale, centered });
 
       this.historyHandlers.save('add_element');
-      this.event.emit(SelectEvent.UPDATA, Math.random(), 'add_element');
+      this.event.emit(SelectEvent.UPDATE, Math.random());
       return element;
     }
   }
@@ -206,7 +212,8 @@ class Handlers {
 
       // 等一下在通知，如果不等一会在更新的话，这样更新跟渲染都会同一时间会造成死循环的
       setTimeout(() => {
-        this.event.emit(SelectEvent.UPDATA, Math.random(), 'change');
+        this.event.emit(SelectEvent.UPDATE, Math.random());
+        save(this, 'change');
       });
     });
   }
@@ -221,7 +228,8 @@ class Handlers {
       activeObject.map((item) => canvas.remove(item));
       canvas.requestRenderAll();
       canvas.discardActiveObject();
-      this.event.emit(SelectEvent.UPDATA, Math.random(), 'remove');
+
+      this.event.emit(SelectEvent.UPDATE, Math.random());
     }
   }
 
@@ -256,8 +264,7 @@ class Handlers {
       this.canvas.setActiveObject(clonedObj);
       this.canvas.requestRenderAll();
 
-      // 通知UI数据更新
-      this.event.emit(SelectEvent.UPDATA, Math.random(), 'duplicate');
+      this.event.emit(SelectEvent.UPDATE, Math.random());
     }, this.propertiesToInclude);
   }
 

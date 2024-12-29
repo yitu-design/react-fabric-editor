@@ -47,9 +47,9 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
     /**
      * 监听数据有改变
      */
-    _handler.event.on(SelectEvent.UPDATA, (e, key) => {
+    _handler.event.on(SelectEvent.UPDATE, (e) => {
       // 更新object数据
-      store.setRandomUpdata(e);
+      store.setRandomUpdate(e);
     });
     // 视窗的变化
     _handler.event.on(SelectEvent.ZOOM, (e) => {

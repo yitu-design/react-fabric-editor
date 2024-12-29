@@ -4,6 +4,6 @@ export enum SelectEvent {
   MULTI = 'selectMultiple',
   CANCEL = 'selectCancel',
   CHANGE = 'objectsChange',
-  UPDATA = 'randomUpdata',
+  UPDATE = 'randomUpdate',
   ZOOM = 'zoom',
 }

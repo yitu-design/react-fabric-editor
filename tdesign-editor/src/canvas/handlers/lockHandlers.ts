@@ -109,7 +109,7 @@ class LockHandlers {
     }
     this.handlers.canvas.renderAll();
 
-    this.handlers.event.emit(SelectEvent.UPDATA, Math.random(), 'lock');
+    this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
   }
 
   unLock() {
@@ -140,7 +140,7 @@ class LockHandlers {
     }
     this.handlers.canvas.renderAll();
 
-    this.handlers.event.emit(SelectEvent.UPDATA, Math.random(), 'unlock');
+    this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
   }
 
   renderCornerByActiveObj() {
