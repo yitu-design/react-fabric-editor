@@ -33,6 +33,7 @@ import { observer } from 'mobx-react-lite';
 import ColorPicker from './color-picker';
 import { getName } from '../utils/l10n';
 import { FiltersPicker } from './filters-picker';
+import { FlipButton } from './flip-button';
 
 type InputProps = {
   elements: Array<any>;
@@ -427,6 +428,7 @@ export const TextSpacing = observer(({ elements, store }: InputProps) => {
 });
 
 const PROPS_MAP = {
+  TextFlip: FlipButton,
   TextFontFamily: TextFontFamily,
   TextFontSize: TextFontSize,
   TextFontVariant: TextFontVariant,
@@ -441,7 +443,15 @@ const PROPS_MAP = {
  */
 export const TextToolbar: React.FC<PageProps> = ({ store, components }) => {
   const n = store.selectedElements;
-  const keys = ['TextFill', 'TextFontFamily', 'TextFontSize', 'TextFontVariant', 'TextSpacing', 'TextFilters'];
+  const keys = [
+    'TextFlip',
+    'TextFill',
+    'TextFontFamily',
+    'TextFontSize',
+    'TextFontVariant',
+    'TextSpacing',
+    'TextFilters',
+  ];
   const r = extendToolbar({ type: 'text', usedItems: keys, components: components });
 
   return (
