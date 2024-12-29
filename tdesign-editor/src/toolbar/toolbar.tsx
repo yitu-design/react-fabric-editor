@@ -59,8 +59,7 @@ export const Toolbar: React.FC<ToolbarProps> = observer(({ store, downloadButton
   if (oneType && currentEle?.type === 'textbox') {
     CurrentToolbar = ComponentsTypes[currentEle?.type];
   } else if (store.selectedElements.length > 1) {
-    // 多个元素的时候
-    // CurrentToolbar = ComponentsTypes.many
+    // CurrentToolbar = ComponentsTypes.many // 多个元素的时候
   } else if (0 === store.selectedElements.length) {
     // 没有选中的时候
     CurrentToolbar = ComponentsTypes.common;

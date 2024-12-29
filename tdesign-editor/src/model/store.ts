@@ -35,6 +35,9 @@ export const Store = types
     objects: types.array(types.frozen()),
   })
   .views((self) => ({
+    get history() {
+      return self.handler?.historyHandlers;
+    },
     get children() {
       this.updateObjects();
       return self.randomUpdata;
@@ -61,6 +64,9 @@ export const Store = types
       }
 
       return t;
+    },
+    get _hasCroppedImages() {
+      return self.handler.canvas.getObjects().find((e) => 'image' === e.type && e._cropModeEnabled);
     },
     getElementById(id) {
       return self.handler.canvas.getObjects().find((item) => item.id === id);
@@ -90,6 +96,12 @@ export const Store = types
     /**
      * 对外公开的api
      */
+    // 克隆元素
+    duplicates() {
+      if (self.handler) {
+        self.handler.duplicate();
+      }
+    },
     // 选择的元素
     selectElements(ids) {
       const els = ids
@@ -144,12 +156,6 @@ export const Store = types
         self.handler.remove();
       }
     },
-    // 克隆元素
-    duplicates() {
-      if (self.handler) {
-        self.handler.duplicate();
-      }
-    },
     // 监听画布的变化
     on(event: string, callback: (e) => void) {
       if ('change' === event) {
@@ -167,6 +173,11 @@ export const Store = types
         });
       }
     },
+    async _toCanvas() {},
+    async toDataURL() {},
+    async toBlob() {},
+    async saveAsImage() {},
+    async waitLoading({ _skipTimeout = false } = {}) {},
     // 导出JSON
     toJSON() {},
     // 加载数据

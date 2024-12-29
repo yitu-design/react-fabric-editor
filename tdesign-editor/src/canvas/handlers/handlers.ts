@@ -16,6 +16,7 @@ import LockHandlers from './lockHandlers';
 import LayerHandlers from './layerHandlers';
 import AlignHandlers from './alignHandlers';
 import GroupHandlers from './groupHandlers';
+import HistoryHandlers from './historyHandlers';
 
 // 初始化配置
 const initConf = () => {
@@ -64,6 +65,7 @@ class Handlers {
   public layerHandlers: LayerHandlers;
   public alignHandlers: AlignHandlers;
   public groupHandlers: GroupHandlers;
+  public historyHandlers: HistoryHandlers;
 
   constructor(private option: HandlerOption) {
     const { backgroundColor, canvasEl, canvasElParent, workareaHeight, workareaWidth } = this.option;
@@ -103,6 +105,7 @@ class Handlers {
     this.layerHandlers = new LayerHandlers(this);
     this.alignHandlers = new AlignHandlers(this);
     this.groupHandlers = new GroupHandlers(this);
+    this.historyHandlers = new HistoryHandlers(this);
   }
 
   /**
@@ -118,7 +121,9 @@ class Handlers {
     const element = await CanvasObjects[type].render(textOptions, this);
     if (element) {
       this.addHandlers.addBaseType(element, { skipSelect, scale, centered });
-      this.event.emit(SelectEvent.UPDATA, Math.random());
+
+      this.historyHandlers.save('add_element');
+      this.event.emit(SelectEvent.UPDATA, Math.random(), 'add_element');
       return element;
     }
   }
@@ -201,7 +206,7 @@ class Handlers {
 
       // 等一下在通知，如果不等一会在更新的话，这样更新跟渲染都会同一时间会造成死循环的
       setTimeout(() => {
-        this.event.emit(SelectEvent.UPDATA, Math.random());
+        this.event.emit(SelectEvent.UPDATA, Math.random(), 'change');
       });
     });
   }
@@ -216,7 +221,7 @@ class Handlers {
       activeObject.map((item) => canvas.remove(item));
       canvas.requestRenderAll();
       canvas.discardActiveObject();
-      this.event.emit(SelectEvent.UPDATA, Math.random()); // 通知数据删除了
+      this.event.emit(SelectEvent.UPDATA, Math.random(), 'remove');
     }
   }
 
@@ -252,7 +257,7 @@ class Handlers {
       this.canvas.requestRenderAll();
 
       // 通知UI数据更新
-      this.event.emit(SelectEvent.UPDATA, Math.random());
+      this.event.emit(SelectEvent.UPDATA, Math.random(), 'duplicate');
     }, this.propertiesToInclude);
   }
 
