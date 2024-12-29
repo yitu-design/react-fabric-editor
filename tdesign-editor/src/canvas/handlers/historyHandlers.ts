@@ -10,6 +10,8 @@ export type TransactionType =
   | 'lock'
   | 'unlock'
   | 'modified'
+  | 'group'
+  | 'ungroup'
   | 'redo'
   | 'undo';
 

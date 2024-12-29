@@ -19,6 +19,8 @@ class GroupHandlers {
         });
         canvas.add(newgroup);
         canvas.setActiveObject(newgroup);
+
+        this.handlers.historyHandlers.save('group');
       });
     }
   }
@@ -35,6 +37,8 @@ class GroupHandlers {
         item.set('id', nanoid());
       }
       canvas.discardActiveObject().renderAll();
+
+      this.handlers.historyHandlers.save('ungroup');
     }
   }
 }
