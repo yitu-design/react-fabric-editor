@@ -6,22 +6,11 @@ import { Upload } from '@blueprintjs/icons';
 import { localFileToURL } from '../utils/file';
 import { ImagesGrid } from './images-grid';
 import { selectImage } from './select-image';
+import { getType } from '../utils';
 
 let uploadFunc = async (e) => localFileToURL(e);
 export function setUploadFunc(e) {
   uploadFunc = e;
-}
-function getType(e) {
-  const { type: t } = e;
-  return t.indexOf('svg') >= 0
-    ? 'svg'
-    : t.indexOf('image') >= 0
-    ? 'image'
-    : t.indexOf('video') >= 0
-    ? 'video'
-    : t.indexOf('audio') >= 0
-    ? 'audio'
-    : 'image';
 }
 let filesCache = [];
 export const UploadPanel = ({ store }: { store: StoreType }) => {

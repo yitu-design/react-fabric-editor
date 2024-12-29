@@ -1,5 +1,5 @@
 export const localFileToURL = async (data) =>
-  new Promise((resolve, reject) => {
+  new Promise<string | ArrayBuffer>((resolve, reject) => {
     const file = new FileReader();
     file.readAsDataURL(data);
     file.onload = () => {
