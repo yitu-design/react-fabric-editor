@@ -109,6 +109,7 @@ class LockHandlers {
     }
     this.handlers.canvas.renderAll();
 
+    this.handlers.historyHandlers.save('lock');
     this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
   }
 
@@ -140,6 +141,7 @@ class LockHandlers {
     }
     this.handlers.canvas.renderAll();
 
+    this.handlers.historyHandlers.save('unlock');
     this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
   }
 

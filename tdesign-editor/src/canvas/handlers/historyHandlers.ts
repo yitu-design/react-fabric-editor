@@ -78,9 +78,7 @@ class HistoryHandlers {
    * 撤销
    */
   undo() {
-    console.log('撤销');
     const undoValue = this.undos.pop();
-    console.log('undoValue', undoValue);
     if (!undoValue) {
       return;
     }
@@ -97,7 +95,6 @@ class HistoryHandlers {
    * 重做
    */
   redo() {
-    console.log('重做');
     const redoValue = this.redos.pop();
     if (!redoValue) {
       return;
@@ -117,19 +114,16 @@ class HistoryHandlers {
    * @param transaction - 重绘时候的数据
    */
   replay(transaction: TransactionProps) {
-    console.log('要渲染的数据', transaction);
     const canvasJson = JSON.parse(transaction.json);
-    // console.log('canvasJson', canvasJson);
-
     this.state = transaction.json;
-
     // const workspaceHistory = canvasJson.objects?.find((item) => item.id === 'workarea');
     // workspaceHistory && (workspaceHistory.evented = false);
     this.handlers.canvas.discardActiveObject();
     this.handlers.canvas.clear();
 
     this.handlers.canvas.loadFromJSON(canvasJson, () => {
-      this.handlers.canvas.renderAll();
+      this.handlers.canvas.requestRenderAll();
+
       this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
     });
   }

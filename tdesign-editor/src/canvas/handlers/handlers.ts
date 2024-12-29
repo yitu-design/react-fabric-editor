@@ -213,6 +213,7 @@ class Handlers {
       // 等一下在通知，如果不等一会在更新的话，这样更新跟渲染都会同一时间会造成死循环的
       setTimeout(() => {
         this.event.emit(SelectEvent.UPDATE, Math.random());
+        // 这些修改都是UI层的会频繁操作，所以需要防抖
         save(this, 'change');
       });
     });
@@ -229,6 +230,7 @@ class Handlers {
       canvas.requestRenderAll();
       canvas.discardActiveObject();
 
+      this.historyHandlers.save('remove');
       this.event.emit(SelectEvent.UPDATE, Math.random());
     }
   }
@@ -264,6 +266,7 @@ class Handlers {
       this.canvas.setActiveObject(clonedObj);
       this.canvas.requestRenderAll();
 
+      this.historyHandlers.save('duplicate');
       this.event.emit(SelectEvent.UPDATE, Math.random());
     }, this.propertiesToInclude);
   }
@@ -292,6 +295,8 @@ class Handlers {
 
       this.workareaHandlers.hookImportAfter().then(() => {
         this.canvas.renderAll();
+        this.historyHandlers.save('start');
+        this.event.emit(SelectEvent.UPDATE, Math.random());
         callback && callback();
       });
     });
