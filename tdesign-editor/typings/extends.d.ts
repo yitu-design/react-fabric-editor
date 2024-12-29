@@ -15,6 +15,9 @@ declare namespace fabric {
     offHistory(): void;
     _centerObject: (obj: fabric.Object, center: fabric.Point) => fabric.Canvas;
     _setupCurrentTransform(e: Event, target: fabric.Object, alreadySelected: boolean): void;
+
+    _groupSelectedObjects: (e: any) => void;
+    _handleGrouping: (e: any, target: fabric.Object) => void;
   }
 
   export interface Object {

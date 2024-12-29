@@ -2,11 +2,8 @@ import Handlers from './handlers';
 
 class EventHandlers {
   constructor(private handlers: Handlers) {
-    const { moving, beforeRender, afterRender, selectionUpdated } = this;
+    const { moving, beforeRender, afterRender } = this;
     const { canvas } = this.handlers;
-
-    canvas.on('selection:created', selectionUpdated.bind(this));
-    canvas.on('selection:updated', selectionUpdated.bind(this));
 
     // 绑定键盘事件
     this.attachEventListener();
@@ -30,22 +27,6 @@ class EventHandlers {
   afterRender() {}
 
   moving() {}
-
-  private selectionUpdated() {
-    const { canvas } = this.handlers;
-    // 多选的时候排除被锁定的元素
-    const activeObject = canvas.getActiveObject() as fabric.ActiveSelection;
-
-    if (activeObject.type === 'activeSelection') {
-      activeObject.forEachObject((item) => {
-        const isLock = item.lockMovementX;
-        if (isLock) {
-          activeObject.removeWithUpdate(item);
-          canvas.renderAll();
-        }
-      });
-    }
-  }
 }
 
 export default EventHandlers;

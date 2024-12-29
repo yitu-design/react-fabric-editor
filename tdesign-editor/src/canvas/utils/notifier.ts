@@ -25,11 +25,7 @@ class CanvasEventEmitter extends EventEmitter {
     if (actives && actives.length === 1) {
       this.emit(SelectEvent.ONE, actives);
     } else if (actives && actives.length > 1) {
-      // 看看有没有锁定的
-      this.emit(
-        SelectEvent.MULTI,
-        actives.filter((item) => !item.lockMovementX),
-      );
+      this.emit(SelectEvent.MULTI, actives);
     } else {
       this.emit(SelectEvent.CANCEL, []);
     }

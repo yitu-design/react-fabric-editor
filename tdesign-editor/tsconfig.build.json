@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig",
-  "include": ["./src", "./globals.d.ts"],
+  "include": ["./src", "./globals.d.ts", "typings/**/*.ts", "typings/**/*.d.ts"],
   "exclude": [
     "**/**/__tests__/*",
     "**/**/_example-js/*",
