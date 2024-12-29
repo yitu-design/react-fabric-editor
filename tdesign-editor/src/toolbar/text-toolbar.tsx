@@ -445,13 +445,13 @@ const PROPS_MAP = {
 export const TextToolbar: React.FC<PageProps> = ({ store, components }) => {
   const n = store.selectedElements;
   const keys = [
-    'TextFlip',
     'TextFill',
     'TextFontFamily',
     'TextFontSize',
     'TextFontVariant',
     'TextSpacing',
     'TextFilters',
+    'TextFlip',
   ];
   const r = extendToolbar({ type: 'text', usedItems: keys, components: components });
 

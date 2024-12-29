@@ -116,8 +116,9 @@ class HistoryHandlers {
   replay(transaction: TransactionProps) {
     const canvasJson = JSON.parse(transaction.json);
     this.state = transaction.json;
-    // const workspaceHistory = canvasJson.objects?.find((item) => item.id === 'workarea');
-    // workspaceHistory && (workspaceHistory.evented = false);
+    // 需要把历史记录中的 workarea 的 evented 属性设置为 false，否则会导致历史记录恢复后，鼠标悬浮 workarea 出现可操作的样式
+    const workarea = canvasJson.objects?.find((item) => item.id === 'workarea');
+    workarea && (workarea.evented = false);
     this.handlers.canvas.discardActiveObject();
     this.handlers.canvas.clear();
 
