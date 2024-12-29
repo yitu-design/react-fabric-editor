@@ -13,7 +13,7 @@ const uploadFunc = async (e) => localFileToURL(e);
 export const AddText = ({ store }) => {
   return (
     <Popover
-      position={Position.BOTTOM}
+      position={Position.BOTTOM_LEFT}
       content={
         <Menu>
           <MenuItem
