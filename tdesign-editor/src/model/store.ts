@@ -301,6 +301,8 @@ export const Store = types
         const select = self.handler.canvas.getObjects().find((item) => item.id === id);
         self.handler.layerHandlers.updateLayerOrderByTargetIndex(index - 1, true, select);
 
+        self.handler.debounceSave('layer');
+
         self.setRandomUpdate(Math.random());
       }
     },
@@ -354,41 +356,49 @@ export const Store = types
     left() {
       if (self.handler) {
         self.handler.alignHandlers.left();
+        self.handler.debounceSave('align');
       }
     },
     right() {
       if (self.handler) {
         self.handler.alignHandlers.right();
+        self.handler.debounceSave('align');
       }
     },
     ycenter() {
       if (self.handler) {
         self.handler.alignHandlers.ycenter();
+        self.handler.debounceSave('align');
       }
     },
     top() {
       if (self.handler) {
         self.handler.alignHandlers.top();
+        self.handler.debounceSave('align');
       }
     },
     xcenter() {
       if (self.handler) {
         self.handler.alignHandlers.xcenter();
+        self.handler.debounceSave('align');
       }
     },
     bottom() {
       if (self.handler) {
         self.handler.alignHandlers.bottom();
+        self.handler.debounceSave('align');
       }
     },
     xequation() {
       if (self.handler) {
         self.handler.alignHandlers.xequation();
+        self.handler.debounceSave('align');
       }
     },
     yequation() {
       if (self.handler) {
         self.handler.alignHandlers.yequation();
+        self.handler.debounceSave('align');
       }
     },
   }))

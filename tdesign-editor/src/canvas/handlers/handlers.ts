@@ -16,12 +16,12 @@ import LockHandlers from './lockHandlers';
 import LayerHandlers from './layerHandlers';
 import AlignHandlers from './alignHandlers';
 import GroupHandlers from './groupHandlers';
-import HistoryHandlers from './historyHandlers';
+import HistoryHandlers, { TransactionType } from './historyHandlers';
 import ImageClipHandlers from './imageClipHandlers';
 
 import { debounce } from 'lodash-es';
 
-const save = debounce((handler, type) => {
+export const save = debounce((handler, type: TransactionType) => {
   handler.historyHandlers.save(type);
 }, 1000);
 
@@ -313,6 +313,15 @@ class Handlers {
         callback && callback();
       });
     });
+  }
+
+  /**
+   * 防抖的存储
+   * @param type
+   */
+  debounceSave(type: TransactionType) {
+    console.log('debounceSave 执行执行');
+    save(this, type);
   }
 }
 

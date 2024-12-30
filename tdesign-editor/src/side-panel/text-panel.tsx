@@ -67,13 +67,6 @@ export const TextPanel = ({ store }: { store: StoreType }) => {
           >
             修改工作区的颜色
           </Button>
-          <Button
-            onClick={() => {
-              store.setSize(300, 100);
-            }}
-          >
-            修改画布大小
-          </Button>
         </Container>
       )}
       {value === 'font' && <Container>font</Container>}

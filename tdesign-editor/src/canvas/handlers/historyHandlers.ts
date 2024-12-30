@@ -12,6 +12,8 @@ export type TransactionType =
   | 'modified'
   | 'group'
   | 'ungroup'
+  | 'layer'
+  | 'align'
   | 'redo'
   | 'undo';
 
