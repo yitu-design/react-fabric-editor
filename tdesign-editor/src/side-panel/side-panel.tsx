@@ -182,54 +182,68 @@ const PanelContainer = styled.div`
 
 const HideButtonContainer = styled.div`
   position: absolute;
-  right: -14px;
+  right: 0;
   top: 50%;
-  height: 96px;
-  width: 15px;
-  fill: white;
-  cursor: pointer;
+  transform: translate(100%, -50%);
   z-index: 10;
-
-  .bp5-dark & {
-    right: -13px;
-  }
-
-  & .stroke {
-    stroke: rgba(0, 0, 0, 0.3);
-    fill: none;
-  }
-
-  & .fill {
-    fill: white;
-  }
-
-  .bp5-dark & .fill {
-    fill: #2f343c;
-  }
-
-  & .pointer {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scaleY(2);
-    font-size: 0.5rem;
-    color: rgba(171, 179, 191, 0.6);
-  }
-
-  .bp5-dark & .pointer {
-    color: rgba(171, 179, 191, 0.6);
-  }
-
-  &:hover .pointer {
-    color: black;
-  }
-
-  .bp5-dark &:hover .pointer {
-    color: white;
-  }
 `;
 
-const HideButton = () => {};
+const HideBtn = styled.button`
+  justify-content: center;
+  display: grid;
+  position: relative;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  height: 100%;
+  margin: 0;
+  outline: none;
+  padding: 0;
+  text-transform: inherit;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  width: 100%;
+`;
+
+const HideBtnIcon = styled.div`
+  position: absolute;
+  align-self: center;
+`;
+
+const HideButton = ({ onClick }) => {
+  return (
+    <HideButtonContainer onClick={onClick}>
+      <div>
+        <HideBtn>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 96" width="13" height="96" fill="none">
+            <path d="M0,0 h1 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32 H0 z" fill="#fff"></path>
+            <path
+              d="M0.5,0 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32"
+              stroke="rgba(17, 20, 24, 0.3)"
+              fill="#fff"
+            ></path>
+          </svg>
+          <HideBtnIcon>
+            <span className="w-3 h-3 text-block inline-flex items-center box-border dark:text-white">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeWidth="1.25"
+                  d="M7 3.17 4.88 5.3a1 1 0 0 0 0 1.42L7 8.83"
+                ></path>
+              </svg>
+            </span>
+          </HideBtnIcon>
+        </HideBtn>
+      </div>
+    </HideButtonContainer>
+  );
+};
 
 const useOnFirstRender = (callback) => {
   const isFirst = useRef(true);
@@ -277,6 +291,13 @@ export const SidePanel = observer(({ sections, store }: SidePanelProps) => {
         <PanelContainer className="bp5-navbar tdesign-panel-container">
           <RenderPanel store={store}></RenderPanel>
         </PanelContainer>
+      )}
+      {store.openedSidePanel && (
+        <HideButton
+          onClick={() => {
+            store.openSidePanel('');
+          }}
+        ></HideButton>
       )}
     </SidePanelContainer>
   );
