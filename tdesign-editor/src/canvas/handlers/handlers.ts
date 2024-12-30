@@ -17,6 +17,7 @@ import LayerHandlers from './layerHandlers';
 import AlignHandlers from './alignHandlers';
 import GroupHandlers from './groupHandlers';
 import HistoryHandlers from './historyHandlers';
+import ImageClipHandlers from './imageClipHandlers';
 
 import { debounce } from 'lodash-es';
 
@@ -72,6 +73,7 @@ class Handlers {
   public alignHandlers: AlignHandlers;
   public groupHandlers: GroupHandlers;
   public historyHandlers: HistoryHandlers;
+  public imageClipHandlers: ImageClipHandlers;
 
   constructor(private option: HandlerOption) {
     const { backgroundColor, canvasEl, canvasElParent, workareaHeight, workareaWidth } = this.option;
@@ -112,6 +114,7 @@ class Handlers {
     this.alignHandlers = new AlignHandlers(this);
     this.groupHandlers = new GroupHandlers(this);
     this.historyHandlers = new HistoryHandlers(this);
+    this.imageClipHandlers = new ImageClipHandlers(this);
   }
 
   /**
@@ -149,6 +152,7 @@ class Handlers {
       switch (property) {
         // 图片圆角
         case 'cornerRadius':
+          target.set('clipSrc', ''); // 因为圆角跟蒙版都是同一种实现方式
           target.set(property, value);
           this.effectHandlers.setImageBorderRadius(value);
           break;
@@ -201,6 +205,17 @@ class Handlers {
           break;
         case 'shadowColor':
           this.effectHandlers.setShadowColor(value);
+          break;
+        // 蒙版
+        case 'clipSrc':
+          target.set('cornerRadius', 0);
+          target.set(property, value);
+          if (value) {
+            this.imageClipHandlers.create(value);
+          } else {
+            this.imageClipHandlers.delete();
+          }
+
           break;
         default:
           target.set(property, value);

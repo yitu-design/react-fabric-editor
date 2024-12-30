@@ -61,5 +61,6 @@ declare namespace fabric {
     blurRadius?: number;
     brightnessEnabled?: boolean;
     brightness?: number;
+    clipSrc?: string;
   }
 }

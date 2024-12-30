@@ -9,6 +9,7 @@ import { Crop } from '@blueprintjs/icons';
 import { getName } from '../utils/l10n';
 import { getCrop, getImageSize } from '../utils/image';
 import { RemoveBackgroundButton } from './remove-background-button';
+import { ImageClip } from './image-clip';
 
 // 适配到页面大小
 export const ImageFitToBackground = ({ element, store }) => {
@@ -28,9 +29,9 @@ export const ImageFitToBackground = ({ element, store }) => {
 };
 
 // 图片蒙版
-export const ImageClip = ({ element, store }) => {
-  return <Button minimal={true} text={getName('toolbar.clip')}></Button>;
-};
+// export const ImageClip = ({ element, store }) => {
+//   return <Button minimal={true} text={getName('toolbar.clip')}></Button>;
+// };
 
 // 图片裁剪
 export const ImageCrop = () => {

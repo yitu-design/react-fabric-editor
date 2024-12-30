@@ -29,4 +29,6 @@ export const PROPERTIES_TO_INCLUDE = [
   'sepiaEnabled',
   // 图片圆角
   'cornerRadius',
+  // 蒙版
+  'clipSrc',
 ];

@@ -429,7 +429,6 @@ export const TextSpacing = observer(({ elements, store }: InputProps) => {
 });
 
 const PROPS_MAP = {
-  TextFlip: FlipButton,
   TextFontFamily: TextFontFamily,
   TextFontSize: TextFontSize,
   TextFontVariant: TextFontVariant,
@@ -444,15 +443,7 @@ const PROPS_MAP = {
  */
 export const TextToolbar: React.FC<PageProps> = ({ store, components }) => {
   const n = store.selectedElements;
-  const keys = [
-    'TextFill',
-    'TextFontFamily',
-    'TextFontSize',
-    'TextFontVariant',
-    'TextSpacing',
-    'TextFilters',
-    'TextFlip',
-  ];
+  const keys = ['TextFill', 'TextFontFamily', 'TextFontSize', 'TextFontVariant', 'TextSpacing', 'TextFilters'];
   const r = extendToolbar({ type: 'text', usedItems: keys, components: components });
 
   return (

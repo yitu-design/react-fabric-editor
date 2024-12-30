@@ -38,16 +38,16 @@ class EventHandlers {
   afterRender() {}
 
   moving() {
-    console.log('moving');
+    // console.log('moving');
   }
   // 只要是画布内的修改：缩放、移动、旋转、文案编辑 等都会触发
   modified() {
-    console.log('modified');
+    // console.log('modified');
     this.handlers.historyHandlers.save('modified');
     this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
   }
   scaling() {
-    console.log('scaling');
+    // console.log('scaling');
   }
 }
 
