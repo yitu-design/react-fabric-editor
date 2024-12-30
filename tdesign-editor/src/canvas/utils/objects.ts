@@ -25,4 +25,20 @@ export const CanvasObjects = {
       return imageElement;
     },
   },
+  figure: {
+    render: async (options) => {
+      const { url, ...figureOptions } = options;
+      const figureElement = await new Promise<fabric.Group>((resolve) => {
+        fabric.loadSVGFromURL(url, (objects) => {
+          objects.splice(0, 1);
+          const svgGroup = fabric.util.groupSVGElements(objects);
+          resolve(svgGroup as fabric.Group);
+        });
+      });
+      Object.keys(figureOptions).forEach((key: keyof fabric.Group) => {
+        figureElement.set(key, figureOptions[key]);
+      });
+      return figureElement;
+    },
+  },
 };

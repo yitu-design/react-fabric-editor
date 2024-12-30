@@ -14,6 +14,9 @@ import { PhotosPanel } from './photos-panel';
 import { BackgroundPanel } from './background-panel';
 import { SizePanel } from './size-panel';
 import { LayersPanel } from './layers-panel';
+import { Shapes } from './elements-panel';
+
+import FaShapes from '@meronex/icons/fa/FaShapes';
 
 interface SectionTabProps {
   onClick: any;
@@ -105,7 +108,6 @@ export const SizeSection: Section = {
     return <SizePanel store={store}></SizePanel>;
   },
 };
-
 export const LayersSection: Section = {
   name: 'layers',
   Tab: observer((props) => {
@@ -120,11 +122,26 @@ export const LayersSection: Section = {
   },
 };
 
+export const ShapesPanel = ({ store }) => {
+  return <Shapes store={store} />;
+};
+
+export const ShapesSection: Section = {
+  name: 'shapes',
+  Tab: observer((props) => (
+    <SectionTab name={getName('sidePanel.shapes')} {...props}>
+      <FaShapes />
+    </SectionTab>
+  )),
+  Panel: ShapesPanel,
+};
+
 export const DEFAULT_SECTIONS = [
   TemplatesSection,
-  PhotosSection,
-  BackgroundSection,
   TextSection,
+  PhotosSection,
+  ShapesSection,
+  BackgroundSection,
   UploadSection,
   SizeSection,
   LayersSection,

@@ -150,12 +150,6 @@ class Handlers {
       const value = options[property];
 
       switch (property) {
-        // 图片圆角
-        case 'cornerRadius':
-          target.set('clipSrc', ''); // 因为圆角跟蒙版都是同一种实现方式
-          target.set(property, value);
-          this.effectHandlers.setImageBorderRadius(value);
-          break;
         // 灰度
         case 'grayscaleEnabled':
           target.set(property, value);
@@ -215,7 +209,12 @@ class Handlers {
           } else {
             this.imageClipHandlers.delete();
           }
-
+          break;
+        // 图片圆角
+        case 'cornerRadius':
+          target.set('clipSrc', ''); // 因为圆角跟蒙版都是同一种实现方式
+          target.set(property, value);
+          this.effectHandlers.setImageBorderRadius(value);
           break;
         default:
           target.set(property, value);

@@ -9,11 +9,9 @@ class ImageClipHandlers {
     const activeObject = canvas.getActiveObject();
     if (activeObject) {
       fabric.loadSVGFromURL(url, (objects) => {
-        const item = fabric.util.groupSVGElements(objects, {
-          shadow: '',
-          name: 'svg元素',
-        });
-        console.log('item', item);
+        objects.splice(0, 1);
+        const item = fabric.util.groupSVGElements(objects);
+        console.log('groupSVGElements ---> ', item);
         item.left = -activeObject.width / 2;
         item.top = -activeObject.height / 2;
         item.scaleX = activeObject.width / item.width;

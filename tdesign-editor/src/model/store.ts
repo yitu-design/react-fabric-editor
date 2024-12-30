@@ -14,6 +14,7 @@ const TYPES_MAP = {
   image: true,
   group: true,
   rect: true,
+  figure: true,
 };
 
 export const Store = types
@@ -311,18 +312,22 @@ export const Store = types
     // 添加元素
     async addElement(obj, { skipSelect = false, centered = false }) {
       if (self.handler) {
-        // 先看有没有这个类型
-        const fabricObject = TYPES_MAP[obj.type];
-        if (!fabricObject) return void console.error('Can not find model with type ' + obj.type);
-        // 在创建这个数据（会默认加 name）
-        const element = Object.assign({ name: `new_${obj.type}` }, obj);
-        // 渲染层的选择
-        const ele = await self.handler.addElement(element, { skipSelect, centered });
-        // 数据层的选择
-        ele && !skipSelect && self.selectElements([ele.id]);
-        return ele;
+        try {
+          // 先看有没有这个类型
+          const fabricObject = TYPES_MAP[obj.type];
+          if (!fabricObject) return void console.error('找不到对应的元素类型 ---> ' + obj.type);
+          // 在创建这个数据（会默认加 name）
+          const element = Object.assign({ name: `new_${obj.type}` }, obj);
+          // 渲染层的选择
+          const ele = await self.handler.addElement(element, { skipSelect, centered });
+          // 数据层的选择
+          ele && !skipSelect && self.selectElements([ele.id]);
+          return ele;
+        } catch (error) {
+          console.error('添加元素错误 ---> ', error);
+        }
       } else {
-        console.error('没有注册 handler');
+        console.warn('没有注册 handler');
       }
     },
     // 设置元素属性

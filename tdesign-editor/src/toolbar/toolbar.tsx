@@ -15,10 +15,13 @@ import { PositionPicker } from './position-picker';
 import { GroupButton } from './group-button';
 import { DownloadButton } from './download-button';
 import { CommonToolbar } from './common-toolbar';
+import { FigureToolbar } from './figure-toolbar';
 
 const ComponentsTypes = {
   textbox: TextToolbar,
   image: ImageToolbar,
+  path: FigureToolbar,
+
   // 默认的工具栏
   common: CommonToolbar,
 };
@@ -63,6 +66,8 @@ export const Toolbar: React.FC<ToolbarProps> = observer(({ store, downloadButton
   } else if (0 === store.selectedElements.length) {
     // 没有选中的时候
     CurrentToolbar = ComponentsTypes.common;
+  } else {
+    console.log('其他');
   }
   const isCropMode = isOne && currentEle._cropModeEnabled;
   const _ = useRef(components);

@@ -28,11 +28,6 @@ export const ImageFitToBackground = ({ element, store }) => {
   );
 };
 
-// 图片蒙版
-// export const ImageClip = ({ element, store }) => {
-//   return <Button minimal={true} text={getName('toolbar.clip')}></Button>;
-// };
-
 // 图片裁剪
 export const ImageCrop = () => {
   return (
