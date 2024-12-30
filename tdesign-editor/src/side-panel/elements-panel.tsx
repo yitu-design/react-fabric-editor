@@ -6,7 +6,7 @@ import { svgToURL } from '../utils/svg';
 import { ImagesGrid } from './images-grid';
 import { StoreType } from '../model/store';
 
-let defaultColor = 'rgba(191, 191, 191, 100)';
+let defaultColor = '#bfbfbf';
 export const setDefaultColor = (e) => {
   defaultColor = e;
 };
@@ -14,7 +14,7 @@ export const setDefaultColor = (e) => {
 const FIGURE_DEFAULTS = {
   width: 300,
   height: 300,
-  fill: 'rgba(191, 191, 191, 100)',
+  fill: '#bfbfbf',
   stroke: '#0c0c0c',
   strokeWidth: 0,
   url: '',
@@ -64,7 +64,7 @@ const BasicShapes = ({ store }: { store: StoreType }) => {
             fill: defaultColor,
           });
           console.log('addData', addData);
-          store.addElement(addData, { skipSelect: false, centered: false });
+          store.addElement(addData, { skipSelect: false, centered: true });
         }}
       ></ImagesGrid>
     </BasicShapesContainer>

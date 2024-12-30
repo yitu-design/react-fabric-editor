@@ -34,7 +34,6 @@ import { observer } from 'mobx-react-lite';
 import ColorPicker from './color-picker';
 import { getName } from '../utils/l10n';
 import { FiltersPicker } from './filters-picker';
-import { FlipButton } from './flip-button';
 
 type InputProps = {
   elements: Array<any>;

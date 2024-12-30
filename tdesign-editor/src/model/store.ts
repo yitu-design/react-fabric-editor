@@ -335,7 +335,7 @@ export const Store = types
       if (self.handler) {
         self.handler.setElement(target, option);
       } else {
-        console.error('没有注册 handler');
+        console.warn('没有注册 handler');
       }
     },
     // 修改工作区颜色
@@ -343,7 +343,7 @@ export const Store = types
       if (self.handler) {
         self.handler.workareaHandlers.setWorkspaseBg(color);
       } else {
-        console.error('没有注册 handler');
+        console.warn('没有注册 handler');
       }
     },
   }))
@@ -403,7 +403,7 @@ export const Store = types
           console.log('解析psd');
         });
       } else {
-        console.error('没有注册 handler');
+        console.warn('没有注册 handler');
       }
     },
   }));

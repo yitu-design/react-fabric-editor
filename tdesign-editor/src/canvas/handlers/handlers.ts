@@ -254,35 +254,34 @@ class Handlers {
    */
   duplicate() {
     const activeObject = this.canvas.getActiveObject();
-    if (!activeObject) {
-      return false;
-    }
-    activeObject.clone((clonedObj) => {
-      this.canvas.discardActiveObject();
-      clonedObj.set({
-        left: clonedObj.left + 10,
-        top: clonedObj.top + 10,
-        evented: true,
-      });
-      if (clonedObj.type === 'activeSelection') {
-        clonedObj.canvas = this.canvas;
-        clonedObj.forEachObject((obj) => {
-          obj.set('name', `${obj.name}_clone`);
-          obj.set('id', nanoid());
-          this.canvas.add(obj);
+    if (activeObject) {
+      activeObject.clone((clonedObj) => {
+        this.canvas.discardActiveObject();
+        clonedObj.set({
+          left: clonedObj.left + 10,
+          top: clonedObj.top + 10,
+          evented: true,
         });
-        clonedObj.setCoords();
-      } else {
-        clonedObj.set('name', `${clonedObj.name}_clone`);
-        clonedObj.set('id', nanoid());
-        this.canvas.add(clonedObj);
-      }
-      this.canvas.setActiveObject(clonedObj);
-      this.canvas.requestRenderAll();
+        if (clonedObj.type === 'activeSelection') {
+          clonedObj.canvas = this.canvas;
+          clonedObj.forEachObject((obj) => {
+            obj.set('name', `${obj.name}_clone`);
+            obj.set('id', nanoid());
+            this.canvas.add(obj);
+          });
+          clonedObj.setCoords();
+        } else {
+          clonedObj.set('name', `${clonedObj.name}_clone`);
+          clonedObj.set('id', nanoid());
+          this.canvas.add(clonedObj);
+        }
+        this.canvas.setActiveObject(clonedObj);
+        this.canvas.requestRenderAll();
 
-      this.historyHandlers.save('duplicate');
-      this.event.emit(SelectEvent.UPDATE, Math.random());
-    }, this.propertiesToInclude);
+        this.historyHandlers.save('duplicate');
+        this.event.emit(SelectEvent.UPDATE, Math.random());
+      }, this.propertiesToInclude);
+    }
   }
 
   /**
