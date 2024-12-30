@@ -125,7 +125,7 @@ class HistoryHandlers {
     this.handlers.canvas.clear();
 
     this.handlers.canvas.loadFromJSON(canvasJson, () => {
-      this.handlers.canvas.requestRenderAll();
+      this.handlers.canvas.renderAll();
 
       this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
     });

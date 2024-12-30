@@ -25,12 +25,14 @@ FIGURES.forEach((e) => {
 });
 
 const BasicShapesContainer = styled.div`
-  width: 328px;
+  width: 253px;
   // height: 335px;
-  padding: 10px;
+  max-height: 250px;
+  padding: 18px 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  overflow-y: scroll;
 `;
 
 const Img = styled.img`

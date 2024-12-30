@@ -17,7 +17,7 @@ export const DownloadButton = ({ store }: { store: StoreType }) => {
 
   return (
     <Popover
-      position={Position.BOTTOM_RIGHT}
+      position={Position.BOTTOM}
       content={
         <Menu style={{ width: 285, padding: 10 }}>
           <li className="bp5-menu-header">
