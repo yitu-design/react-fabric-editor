@@ -346,6 +346,10 @@ class Handlers {
     this.canvas.renderAll();
   }
 
+  /**
+   * 下载的参数处理
+   * @returns
+   */
   private _getSaveOption() {
     const workarea = this.canvas.getObjects().find((item: fabric.Object) => item.id === 'workarea');
     console.log('getObjects', this.canvas.getObjects());
@@ -362,11 +366,22 @@ class Handlers {
     return option;
   }
 
-  saveImg() {
+  /**
+   * 导出canvas的DataURL
+   * @returns
+   */
+  toDataURL() {
     const option = this._getSaveOption();
     this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
     const dataUrl = this.canvas.toDataURL(option);
     return dataUrl;
+  }
+
+  /**
+   * 导出JSON数据
+   */
+  toJSON() {
+    return this.canvas.toJSON(this.propertiesToInclude);
   }
 }
 

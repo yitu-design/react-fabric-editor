@@ -6,18 +6,18 @@ import { Button, Popover, Position, Menu, HTMLSelect, Slider } from '@blueprintj
 import { Import } from '@blueprintjs/icons';
 import { getName } from '../utils/l10n';
 import { StoreType } from '../model/store';
+import { downloadFile } from '../utils/download';
 
 export const DownloadButton = ({ store }: { store: StoreType }) => {
   const [saving, setSaving] = useState(false);
   const [quality, setQuality] = useState(1);
-  const [type, setType] = useState('png');
+  const [type, setType] = useState('json');
   const [progress, setProgress] = useState(0);
 
   const maxQuality = type === 'mp4' ? 1 : 300 / 72;
 
   return (
     <Popover
-      position={Position.BOTTOM}
       content={
         <Menu style={{ width: 285, padding: 10 }}>
           <li className="bp5-menu-header">
@@ -31,60 +31,61 @@ export const DownloadButton = ({ store }: { store: StoreType }) => {
             }}
             value={type}
           >
-            <option value="jpeg">JPEG</option>
-            <option value="png">PNG</option>
-            <option value="pdf">PDF</option>
             <option value="json">JSON</option>
           </HTMLSelect>
-          <>
-            <li className="bp5-menu-header">
-              <h6 className="bp5-heading">质量</h6>
-            </li>
-            <div style={{ padding: '10px' }}>
-              <Slider
-                value={quality}
-                labelRenderer={false}
-                onChange={(quality) => {
-                  setQuality(quality);
-                }}
-                stepSize={0.2}
-                min={0.2}
-                max={maxQuality}
-                showTrackFill={false}
-              />
-              {type !== 'pdf' && (
-                <div>
-                  {Math.round(store.width * quality)} x {Math.round(store.height * quality)} px
-                </div>
-              )}
-            </div>
-          </>
 
+          {type !== 'json' && (
+            <>
+              <li className="bp5-menu-header">
+                <h6 className="bp5-heading">Quality</h6>
+              </li>
+            </>
+          )}
+          {type === 'json' && (
+            <>
+              <div style={{ padding: '10px', opacity: 0.8 }}>
+                JSON format is used for saving and loading projects. You can save your project to a file and load it
+                later via "File" {'->'} "Open" menu.
+              </div>
+            </>
+          )}
           <Button
             fill
             intent="primary"
             loading={saving}
             onClick={async () => {
               setSaving(true);
-              await new Promise((resolve, reject) => {
+              try {
+                if (type === 'json') {
+                  const json = store.toJSON();
+
+                  const url =
+                    'data:text/json;base64,' + window.btoa(unescape(encodeURIComponent(JSON.stringify(json))));
+
+                  downloadFile(url, 'yitu.json');
+                }
+              } catch (error) {
+                // throw into global error handler for reporting
                 setTimeout(() => {
-                  resolve(1);
-                }, 5000);
-              });
+                  throw error;
+                });
+                alert('Something went wrong. Please try again.');
+              }
               setSaving(false);
             }}
           >
-            下载 {type.toUpperCase()}
+            {getName('toolbar.download') + ' ' + type.toUpperCase()}
           </Button>
         </Menu>
       }
+      position={Position.BOTTOM_RIGHT}
     >
       <Button
         icon={<Import />}
         text={getName('toolbar.download')}
         intent="primary"
         onClick={() => {
-          // setQuality(1);
+          setQuality(1);
         }}
         style={{ width: 155 }}
       />

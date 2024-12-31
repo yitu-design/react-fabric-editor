@@ -183,20 +183,24 @@ export const Store = types
     // async _toCanvas() {},
     async toDataURL({ mimeType, quality, ...rest }: ExportOptions = {}) {
       if (self.handler) {
-        return self.handler.saveImg();
+        return self.handler.toDataURL();
       }
     },
-    // async toBlob() {},
+    async toBlob() {},
     async saveAsImage({ fileName, ...exportProps }: ExportOptions & { fileName?: string } = {}) {
       const a = exportProps.mimeType || 'image/png';
       const n = a.split('/')[1];
-      downloadFile(await this.toDataURL(exportProps), fileName || 'polotno.' + n);
+      downloadFile(await this.toDataURL(exportProps), fileName || 'yitu.' + n);
       // TODO
       self.handler.workareaHandlers.hookSaveAfter();
     },
     async waitLoading({ _skipTimeout = false } = {}) {},
     // 导出JSON
-    toJSON() {},
+    toJSON() {
+      if (self.handler) {
+        return self.handler.toJSON();
+      }
+    },
     // 加载数据
     loadJSON() {},
     // 清除画布

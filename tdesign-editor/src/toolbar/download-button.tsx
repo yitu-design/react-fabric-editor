@@ -16,7 +16,6 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
             icon={<Media />}
             text={getName('toolbar.saveAsImage')}
             onClick={() => {
-              console.log('下载图片');
               store.saveAsImage();
             }}
           ></MenuItem>
@@ -24,7 +23,8 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
             icon={<Document />}
             text={getName('toolbar.saveAsPDF')}
             onClick={() => {
-              console.log('下载PDF');
+              console.log('在发开中');
+              alert('在玩命开发中...');
             }}
           ></MenuItem>
         </Menu>

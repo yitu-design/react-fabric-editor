@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Popover, Button, Position, Menu, MenuItem, MenuDivider, Dialog, Classes } from '@blueprintjs/core';
 import { StoreType } from '../model/store';
+import { FolderOpen } from '@blueprintjs/core';
 
 interface FileMenuProps {
   store: StoreType;
@@ -24,6 +25,7 @@ export const FileMenu: React.FC<FileMenuProps> = ({ store, project }) => {
               }}
             />
             <MenuDivider />
+            <MenuItem icon={<FolderOpen />} text="Open" onClick={() => {}} />
             <MenuItem
               icon="folder-open"
               text="解析PSD"
