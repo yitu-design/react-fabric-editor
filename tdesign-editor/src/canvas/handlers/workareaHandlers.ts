@@ -50,6 +50,13 @@ class WorkareaHandlers {
     });
   }
 
+  hookSaveAfter() {
+    return new Promise((resolve) => {
+      this.auto();
+      resolve(true);
+    });
+  }
+
   // 初始化整个画布
   private _initBackground() {
     this.handlers.canvas.setWidth(this.workareaEl.offsetWidth);
@@ -123,7 +130,7 @@ class WorkareaHandlers {
   }
 
   private _getScale() {
-    return fabric.util.findScaleToFit(this.getWorkspase(), {
+    return fabric.util.findScaleToFit(this.getWorkarea(), {
       width: this.workareaEl.offsetWidth,
       height: this.workareaEl.offsetHeight,
     });
@@ -139,7 +146,7 @@ class WorkareaHandlers {
     this.option.width = width;
     this.option.height = height;
     // 重新设置workspace
-    this.workarea = this.getWorkspase();
+    this.workarea = this.getWorkarea();
     this.workarea.set('width', width);
     this.workarea.set('height', height);
     this.handlers.workareaOption.width = width;
@@ -191,15 +198,17 @@ class WorkareaHandlers {
     if (cb) cb(this.workarea.left, this.workarea.top);
   }
 
-  getWorkspase() {
+  getWorkarea() {
     //@ts-expect-error
     return this.handlers.canvas.getObjects().find((item) => item.id === 'workarea') as Rect;
   }
 
-  setWorkspaseBg(color: string) {
-    const workspase = this.getWorkspase();
-    workspase?.set('fill', color);
-    this.handlers.canvas.renderAll();
+  setWorkareaBg(color: string) {
+    const workarea = this.getWorkarea();
+    if (workarea) {
+      workarea.set('fill', color);
+      this.handlers.canvas.renderAll();
+    }
   }
 
   destroy() {

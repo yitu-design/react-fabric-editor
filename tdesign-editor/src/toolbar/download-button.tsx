@@ -17,6 +17,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
             text={getName('toolbar.saveAsImage')}
             onClick={() => {
               console.log('下载图片');
+              store.saveAsImage();
             }}
           ></MenuItem>
           <MenuItem

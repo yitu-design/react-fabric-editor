@@ -323,6 +323,51 @@ class Handlers {
     console.log('debounceSave 执行执行');
     save(this, type);
   }
+
+  /**
+   * 导出JSON
+   * @returns JSON
+   */
+  exportJSON() {
+    return this.canvas.toDatalessJSON(this.propertiesToInclude);
+  }
+
+  /**
+   * 清空画布
+   */
+  clear() {
+    this.canvas.getObjects().forEach((obj) => {
+      if (obj.id !== 'workarea') {
+        this.canvas.remove(obj);
+      }
+    });
+    this.workareaHandlers.setWorkareaBg('#fff');
+    this.canvas.discardActiveObject();
+    this.canvas.renderAll();
+  }
+
+  private _getSaveOption() {
+    const workarea = this.canvas.getObjects().find((item: fabric.Object) => item.id === 'workarea');
+    console.log('getObjects', this.canvas.getObjects());
+    const { left, top, width, height } = workarea as fabric.Object;
+    const option = {
+      name: 'New Image',
+      format: 'png',
+      quality: 1,
+      width,
+      height,
+      left,
+      top,
+    };
+    return option;
+  }
+
+  saveImg() {
+    const option = this._getSaveOption();
+    this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
+    const dataUrl = this.canvas.toDataURL(option);
+    return dataUrl;
+  }
 }
 
 export default Handlers;

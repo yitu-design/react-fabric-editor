@@ -1,8 +1,14 @@
-import { types, Instance, onSnapshot, getSnapshot, detach } from 'mobx-state-tree';
+import { types, Instance, onSnapshot, getSnapshot } from 'mobx-state-tree';
 import Handlers from '../canvas/handlers';
 import { isEqual } from 'lodash-es';
 import { validateKey } from '../utils/validate-key';
 import { debounce } from 'lodash-es';
+import { downloadFile } from '../utils/download';
+
+interface ExportOptions {
+  mimeType?: 'image/png' | 'image/jpeg';
+  quality?: number;
+}
 
 const updataFn = debounce((callback, objs) => {
   callback(objs);
@@ -174,10 +180,20 @@ export const Store = types
         });
       }
     },
-    async _toCanvas() {},
-    async toDataURL() {},
-    async toBlob() {},
-    async saveAsImage() {},
+    // async _toCanvas() {},
+    async toDataURL({ mimeType, quality, ...rest }: ExportOptions = {}) {
+      if (self.handler) {
+        return self.handler.saveImg();
+      }
+    },
+    // async toBlob() {},
+    async saveAsImage({ fileName, ...exportProps }: ExportOptions & { fileName?: string } = {}) {
+      const a = exportProps.mimeType || 'image/png';
+      const n = a.split('/')[1];
+      downloadFile(await this.toDataURL(exportProps), fileName || 'polotno.' + n);
+      // TODO
+      self.handler.workareaHandlers.hookSaveAfter();
+    },
     async waitLoading({ _skipTimeout = false } = {}) {},
     // 导出JSON
     toJSON() {},
@@ -341,9 +357,9 @@ export const Store = types
       }
     },
     // 修改工作区颜色
-    setWorkspaseBg(color: string) {
+    setWorkareaBg(color: string) {
       if (self.handler) {
-        self.handler.workareaHandlers.setWorkspaseBg(color);
+        self.handler.workareaHandlers.setWorkareaBg(color);
       } else {
         console.warn('没有注册 handler');
       }

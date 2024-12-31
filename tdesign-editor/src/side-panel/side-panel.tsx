@@ -186,6 +186,9 @@ const HideButtonContainer = styled.div`
   top: 50%;
   transform: translate(100%, -50%);
   z-index: 10;
+  .bp5-dark & {
+    right: 1px;
+  }
 `;
 
 const HideBtn = styled.button`
@@ -206,6 +209,23 @@ const HideBtn = styled.button`
   -moz-user-select: none;
   user-select: none;
   width: 100%;
+
+  & .stroke {
+    stroke: rgba(0, 0, 0, 0.3);
+    fill: none;
+  }
+
+  & .fill {
+    fill: white;
+  }
+
+  .bp5-dark & .fill {
+    fill: #252a31;
+  }
+
+  .bp5-dark & .stroke {
+    stroke: none;
+  }
 `;
 
 const HideBtnIcon = styled.div`
@@ -219,12 +239,8 @@ const HideButton = ({ onClick }) => {
       <div>
         <HideBtn>
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 96" width="13" height="96" fill="none">
-            <path d="M0,0 h1 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32 H0 z" fill="#fff"></path>
-            <path
-              d="M0.5,0 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32"
-              stroke="rgba(17, 20, 24, 0.3)"
-              fill="#fff"
-            ></path>
+            <path d="M0,0 h1 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32 H0 z" className="fill"></path>
+            <path d="M0.5,0 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32" className="stroke"></path>
           </svg>
           <HideBtnIcon>
             <span className="w-3 h-3 text-block inline-flex items-center box-border dark:text-white">

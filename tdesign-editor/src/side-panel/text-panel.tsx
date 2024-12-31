@@ -62,7 +62,7 @@ export const TextPanel = ({ store }: { store: StoreType }) => {
           <Button onClick={addText}>添加文字</Button>
           <Button
             onClick={() => {
-              store.setWorkspaseBg('red');
+              store.setWorkareaBg('red');
             }}
           >
             修改工作区的颜色

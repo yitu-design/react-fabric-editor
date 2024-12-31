@@ -8,7 +8,7 @@ import { Button } from '@blueprintjs/core';
 import { Crop } from '@blueprintjs/icons';
 import { getName } from '../utils/l10n';
 import { getCrop, getImageSize } from '../utils/image';
-import { RemoveBackgroundButton } from './remove-background-button';
+// import { RemoveBackgroundButton } from './remove-background-button';
 import { ImageClip } from './image-clip';
 
 // 适配到页面大小
@@ -48,7 +48,7 @@ const PROPS_MAP = {
   ImageFitToBackground: ImageFitToBackground,
   ImageClip: ImageClip,
   ImageCrop: ImageCrop,
-  ImageRemoveBackground: RemoveBackgroundButton,
+  // ImageRemoveBackground: RemoveBackgroundButton,
 };
 
 type Props = {
@@ -60,7 +60,7 @@ export const ImageToolbar = observer(({ store, components }: Props) => {
   const n = store.selectedElements;
   const o = r._cropModeEnabled;
   const a = useRef({});
-  const keys = ['ImageFlip', 'ImageFilters', 'ImageFitToBackground', 'ImageClip', 'ImageCrop', 'ImageRemoveBackground'];
+  const keys = ['ImageFlip', 'ImageFilters', 'ImageFitToBackground', 'ImageClip', 'ImageCrop'];
   const i = extendToolbar({ type: 'image', usedItems: keys, components: components });
 
   return (

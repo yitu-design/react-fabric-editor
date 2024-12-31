@@ -26,7 +26,6 @@ FIGURES.forEach((e) => {
 
 const BasicShapesContainer = styled.div`
   width: 253px;
-  // height: 335px;
   max-height: 250px;
   padding: 18px 12px;
   display: flex;
