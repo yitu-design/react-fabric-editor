@@ -9,16 +9,12 @@ class PsdHandlers {
       const result = await file.arrayBuffer();
       // 解析PSD文件
       const psdFile = Psd.parse(result as ArrayBuffer);
-      console.log(psdFile, '11111');
+      // console.log(psdFile, '11111');
       const json = await psdToJson(psdFile);
       // 加载json
-      this.loadJSON(json, callback);
+      this.handlers.loadJSON(json, false, callback);
       resolve('');
     });
-  }
-
-  loadJSON(json: string, callback?: () => void) {
-    this.handlers.importJSON(json, callback);
   }
 }
 

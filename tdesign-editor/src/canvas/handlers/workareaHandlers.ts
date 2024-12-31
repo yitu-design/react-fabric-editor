@@ -15,6 +15,15 @@ class WorkareaHandlers {
       width: this.handlers.workareaOption.width,
       height: this.handlers.workareaOption.height,
     });
+
+    this.handlers.event.on('hookImportAfter', (fn) => {
+      this.hookImportAfter().then(() => {
+        fn && fn();
+      });
+    });
+    this.handlers.event.on('hookSaveAfter', () => {
+      this.hookSaveAfter();
+    });
   }
 
   private _init(option: { width: number; height: number }) {
@@ -30,10 +39,6 @@ class WorkareaHandlers {
     this._bindWheel();
   }
 
-  /**
-   * 钩子函数 TODO：需要改造
-   * @returns
-   */
   hookImportAfter() {
     return new Promise((resolve) => {
       const workspace = this.handlers.canvas.getObjects().find((item) => item.id === 'workarea');
@@ -43,7 +48,6 @@ class WorkareaHandlers {
         workspace.set('evented', false);
         if (workspace.width && workspace.height) {
           this.setSize(workspace.width, workspace.height);
-          // this.editor.emit('sizeChange', workspace.width, workspace.height);
         }
       }
       resolve('');

@@ -287,7 +287,7 @@ class Handlers {
   /**
    * 加载JSON
    */
-  async importJSON(jsonFile: string | object, callback?: () => void) {
+  async loadJSON(jsonFile: string | object, keepHistory?: boolean, callback?: () => void) {
     const temp = typeof jsonFile === 'string' ? JSON.parse(jsonFile) : jsonFile;
 
     const textPaths: Record<'id' | 'path', any>[] = [];
@@ -302,13 +302,18 @@ class Handlers {
 
     jsonFile = JSON.stringify(temp);
 
-    // TODO：需要改造
     this.canvas.loadFromJSON(jsonFile, () => {
       this.canvas.renderAll();
 
-      this.workareaHandlers.hookImportAfter().then(() => {
+      this.event.emit('hookImportAfter', () => {
         this.canvas.renderAll();
-        this.historyHandlers.save('start');
+
+        if (keepHistory) {
+          this.historyHandlers.save('page');
+        } else {
+          this.historyHandlers.save('start');
+        }
+
         this.event.emit(SelectEvent.UPDATE, Math.random());
         callback && callback();
       });

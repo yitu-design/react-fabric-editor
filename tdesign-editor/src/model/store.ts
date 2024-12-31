@@ -191,20 +191,32 @@ export const Store = types
       const a = exportProps.mimeType || 'image/png';
       const n = a.split('/')[1];
       downloadFile(await this.toDataURL(exportProps), fileName || 'yitu.' + n);
-      // TODO
-      self.handler.workareaHandlers.hookSaveAfter();
+
+      // 通知保存之后的函数执行
+      self.handler.event.emit('hookSaveAfter');
     },
     async waitLoading({ _skipTimeout = false } = {}) {},
     // 导出JSON
     toJSON() {
       if (self.handler) {
-        return self.handler.toJSON();
+        return self.handler.exportJSON();
       }
     },
-    // 加载数据
-    loadJSON() {},
-    // 清除画布
-    clear() {},
+    /**
+     * 加载数据
+     * @param json 要载入的json数据
+     * @param keepHistory 是否清除历史
+     */
+    loadJSON(json: any, keepHistory?: boolean) {
+      if (self.handler) {
+        self.handler.loadJSON(json, keepHistory);
+      }
+    },
+    /**
+     * 清除画布
+     * @param keepHistory 是否清除历史
+     */
+    clear({ keepHistory }: { keepHistory?: boolean } = {}) {},
     // 添加字体
     addFont() {},
     // 删除字体

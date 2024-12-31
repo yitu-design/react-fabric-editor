@@ -1,14 +1,16 @@
 import React, { useRef, useState } from 'react';
 import { Popover, Button, Position, Menu, MenuItem, MenuDivider, Dialog, Classes } from '@blueprintjs/core';
 import { StoreType } from '../model/store';
-import { FolderOpen } from '@blueprintjs/core';
+import { FolderOpen, Plus, FloppyDisk, InfoSign } from '@blueprintjs/icons';
+import { downloadFile } from '../utils/download';
 
 interface FileMenuProps {
   store: StoreType;
   project: any;
 }
 export const FileMenu: React.FC<FileMenuProps> = ({ store, project }) => {
-  const inputRef = useRef<HTMLInputElement>();
+  const inputRefPsd = useRef<HTMLInputElement>();
+  const inputRefJson = useRef<HTMLInputElement>();
 
   const [faqOpened, toggleFaq] = useState(false);
   return (
@@ -18,32 +20,51 @@ export const FileMenu: React.FC<FileMenuProps> = ({ store, project }) => {
         content={
           <Menu>
             <MenuItem
-              icon="plus"
+              icon={<Plus />}
               text="创建新设计"
               onClick={() => {
                 project.createNewDesign();
               }}
             />
             <MenuDivider />
-            <MenuItem icon={<FolderOpen />} text="Open" onClick={() => {}} />
             <MenuItem
-              icon="folder-open"
-              text="解析PSD"
+              icon={<FolderOpen />}
+              text="打开JSON"
               onClick={() => {
-                const file = inputRef.current;
+                const file = inputRefJson.current;
                 if (file) {
                   file.click();
                 }
               }}
             />
-            <MenuItem icon="floppy-disk" text="保存JSON" onClick={() => {}} />
+            <MenuItem
+              icon={<FolderOpen />}
+              text="打开PSD"
+              onClick={() => {
+                const file = inputRefPsd.current;
+                if (file) {
+                  file.click();
+                }
+              }}
+            />
+            <MenuItem
+              icon={<FloppyDisk />}
+              text="保存JSON"
+              onClick={() => {
+                const json = store.toJSON();
+
+                const url = 'data:text/json;base64,' + window.btoa(unescape(encodeURIComponent(JSON.stringify(json))));
+
+                downloadFile(url, 'polotno.json');
+              }}
+            />
             <MenuDivider />
             <MenuItem text="语言" icon="translate">
               <MenuItem text="English" onClick={() => {}} />
             </MenuItem>
             <MenuItem
               text="关于我们"
-              icon="info-sign"
+              icon={<InfoSign />}
               onClick={() => {
                 toggleFaq(true);
               }}
@@ -53,11 +74,11 @@ export const FileMenu: React.FC<FileMenuProps> = ({ store, project }) => {
       >
         <Button minimal text="文件" />
       </Popover>
+      {/* psd */}
       <input
         type="file"
-        id="load-project"
         accept=".psd"
-        ref={inputRef}
+        ref={inputRefPsd}
         style={{ width: '180px', display: 'none' }}
         onChange={(e) => {
           var input = e.target;
@@ -75,6 +96,50 @@ export const FileMenu: React.FC<FileMenuProps> = ({ store, project }) => {
           reader.readAsText(file, 'UTF-8');
         }}
       />
+      {/* json */}
+      <input
+        type="file"
+        accept=".json"
+        ref={inputRefJson}
+        style={{ width: '180px', display: 'none' }}
+        onChange={(e) => {
+          var input = e.target;
+
+          if (!input.files.length) {
+            return;
+          }
+
+          var reader = new FileReader();
+          reader.onloadend = async function () {
+            var text = reader.result;
+            let json;
+            try {
+              json = JSON.parse(text as string);
+            } catch (e) {
+              alert('Can not load the project.');
+            }
+
+            console.log(json);
+            // const errors = store.validate(json);
+            // if (errors.length > 0) {
+            //   alert('Can not load the project. See console for details.');
+            //   console.error(errors);
+            //   return;
+            // }
+
+            if (json) {
+              //   await project.createNewDesign();
+              store.loadJSON(json);
+              //   project.save();
+              input.value = '';
+            }
+          };
+          reader.onerror = function () {
+            alert('Can not load the project.');
+          };
+          reader.readAsText(input.files[0]);
+        }}
+      ></input>
       <Dialog
         icon="info-sign"
         onClose={() => toggleFaq(false)}
