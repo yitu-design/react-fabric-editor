@@ -30,7 +30,14 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
         </Menu>
       }
     >
-      <Button icon={<Import />} text={getName('toolbar.download')} minimal={true} loading={loading}></Button>
+      <Button
+        intent="primary"
+        icon={<Import />}
+        text={getName('toolbar.download')}
+        // minimal={true}
+        loading={loading}
+        style={{ width: 120 }}
+      ></Button>
     </Popover>
   );
 });
