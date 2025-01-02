@@ -41,7 +41,7 @@ class AddHandlers {
    * @returns
    */
   _toScale(item: fabric.Object) {
-    const { width } = this.handlers.workareaHandlers.getWorkspase();
+    const { width } = this.handlers.workareaHandlers.getWorkarea();
     if (width === undefined) return;
     item.scaleToWidth(width / 2);
   }
