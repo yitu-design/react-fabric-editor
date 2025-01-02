@@ -126,14 +126,13 @@ class HistoryHandlers {
     const workarea = canvasJson.objects?.find((item) => item.id === 'workarea');
     workarea && (workarea.evented = false);
     canvas.discardActiveObject();
-    canvas.clear(); // 清除画布（包括workarea）
 
-    // console.log('canvasJson ---> ', canvasJson);
     // 第一种方式
     fabric.util.enlivenObjects(
       canvasJson.objects,
       (enlivenObjects) => {
-        // console.log('enlivenObjects', enlivenObjects);
+        canvas.clear(); // 清除画布（包括workarea）
+
         enlivenObjects.forEach((obj) => {
           const targetIndex = canvas.getObjects().length;
           canvas.insertAt(obj, targetIndex, false);
