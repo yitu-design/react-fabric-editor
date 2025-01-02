@@ -119,19 +119,37 @@ class HistoryHandlers {
    * @param transaction - 重绘时候的数据
    */
   replay(transaction: TransactionProps) {
+    const { canvas } = this.handlers;
     const canvasJson = JSON.parse(transaction.json);
     this.state = transaction.json;
     // 需要把历史记录中的 workarea 的 evented 属性设置为 false，否则会导致历史记录恢复后，鼠标悬浮 workarea 出现可操作的样式
     const workarea = canvasJson.objects?.find((item) => item.id === 'workarea');
     workarea && (workarea.evented = false);
-    this.handlers.canvas.discardActiveObject();
-    this.handlers.canvas.clear();
+    canvas.discardActiveObject();
+    canvas.clear(); // 清除画布（包括workarea）
 
-    this.handlers.canvas.loadFromJSON(canvasJson, () => {
-      this.handlers.canvas.renderAll();
+    // console.log('canvasJson ---> ', canvasJson);
+    // 第一种方式
+    fabric.util.enlivenObjects(
+      canvasJson.objects,
+      (enlivenObjects) => {
+        // console.log('enlivenObjects', enlivenObjects);
+        enlivenObjects.forEach((obj) => {
+          const targetIndex = canvas.getObjects().length;
+          canvas.insertAt(obj, targetIndex, false);
+        });
 
-      this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
-    });
+        canvas.renderAll();
+        this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
+      },
+      null,
+    );
+
+    // 第二种方式
+    // this.handlers.canvas.loadFromJSON(canvasJson, () => {
+    //   this.handlers.canvas.renderAll();
+    //   this.handlers.event.emit(SelectEvent.UPDATE, Math.random());
+    // });
   }
 }
 

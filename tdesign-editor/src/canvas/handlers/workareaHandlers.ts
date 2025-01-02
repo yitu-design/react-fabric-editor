@@ -110,26 +110,21 @@ class WorkareaHandlers {
   private _bindWheel() {
     this.handlers.canvas.on('mouse:wheel', (opt) => {
       const event = opt.e;
-      const { canvas } = this.handlers;
-      // console.log(event.ctrlKey);
-      // console.log(event.metaKey);
 
-      // const moverX = -event.deltaX;
-      // const moverY = -event.deltaY;
-      // const delta = new fabric.Point(moverX, moverY);
-      // canvas.relativePan(delta);
-      // canvas.requestRenderAll();
-      const delta = event.deltaY;
-      let zoom = canvas.getZoom();
-      zoom *= 0.999 ** delta;
-      if (zoom > 3) zoom = 3;
-      if (zoom < 0.1) zoom = 0.1;
-      const center = canvas.getCenter();
-      canvas.zoomToPoint(new fabric.Point(center.left, center.top), zoom);
-      event.preventDefault();
-      event.stopPropagation();
+      if (event.ctrlKey || event.metaKey) {
+        const { canvas } = this.handlers;
+        const delta = event.deltaY;
+        let zoom = canvas.getZoom();
+        zoom *= 0.999 ** delta;
+        if (zoom > 3) zoom = 3;
+        if (zoom < 0.1) zoom = 0.1;
+        const center = canvas.getCenter();
+        canvas.zoomToPoint(new fabric.Point(center.left, center.top), zoom);
+        event.preventDefault();
+        event.stopPropagation();
 
-      this.handlers.event.emit(SelectEvent.ZOOM, zoom);
+        this.handlers.event.emit(SelectEvent.ZOOM, zoom);
+      }
     });
   }
 
