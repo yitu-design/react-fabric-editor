@@ -357,7 +357,6 @@ class Handlers {
    */
   private _getSaveOption() {
     const workarea = this.canvas.getObjects().find((item: fabric.Object) => item.id === 'workarea');
-    console.log('getObjects', this.canvas.getObjects());
     const { left, top, width, height } = workarea as fabric.Object;
     const option = {
       name: 'New Image',
@@ -375,10 +374,10 @@ class Handlers {
    * 导出canvas的DataURL
    * @returns
    */
-  toDataURL() {
+  toDataURL(opt: { [key in string]: any }) {
     const option = this._getSaveOption();
     this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
-    const dataUrl = this.canvas.toDataURL(option);
+    const dataUrl = this.canvas.toDataURL(Object.assign({}, option, opt));
     return dataUrl;
   }
 

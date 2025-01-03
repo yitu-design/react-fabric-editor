@@ -7,7 +7,9 @@ import { downloadFile } from '../utils/download';
 
 interface ExportOptions {
   mimeType?: 'image/png' | 'image/jpeg';
+  format?: 'png' | 'jpeg';
   quality?: number;
+  multiplier?: number;
 }
 
 const updataFn = debounce((callback, objs) => {
@@ -181,12 +183,12 @@ export const Store = types
       }
     },
     // async _toCanvas() {},
-    async toDataURL({ mimeType, quality, ...rest }: ExportOptions = {}) {
+    async toDataURL(option: ExportOptions = {}) {
       if (self.handler) {
-        return self.handler.toDataURL();
+        return self.handler.toDataURL(option);
       }
     },
-    async toBlob() {},
+    // async toBlob() {},
     async saveAsImage({ fileName, ...exportProps }: ExportOptions & { fileName?: string } = {}) {
       const a = exportProps.mimeType || 'image/png';
       const n = a.split('/')[1];
@@ -195,9 +197,14 @@ export const Store = types
       // 通知保存之后的函数执行
       self.handler.event.emit('hookSaveAfter');
     },
-    async waitLoading({ _skipTimeout = false } = {}) {},
+    // async waitLoading({ _skipTimeout = false } = {}) {},
     // 导出JSON
     toJSON() {
+      if (self.handler) {
+        return self.handler.toJSON();
+      }
+    },
+    exportJSON() {
       if (self.handler) {
         return self.handler.exportJSON();
       }
