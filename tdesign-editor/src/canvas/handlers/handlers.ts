@@ -377,6 +377,7 @@ class Handlers {
   toDataURL(opt: { [key in string]: any }) {
     const option = this._getSaveOption();
     this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
+    console.log('下载图片参数 ---> 123', Object.assign({}, option, opt));
     const dataUrl = this.canvas.toDataURL(Object.assign({}, option, opt));
     return dataUrl;
   }

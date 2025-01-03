@@ -6,6 +6,7 @@ import { debounce } from 'lodash-es';
 import { downloadFile } from '../utils/download';
 
 interface ExportOptions {
+  fileName?: string;
   mimeType?: 'image/png' | 'image/jpeg';
   format?: 'png' | 'jpeg';
   quality?: number;
@@ -189,7 +190,7 @@ export const Store = types
       }
     },
     // async toBlob() {},
-    async saveAsImage({ fileName, ...exportProps }: ExportOptions & { fileName?: string } = {}) {
+    async saveAsImage({ fileName, ...exportProps }: ExportOptions = {}) {
       const a = exportProps.mimeType || 'image/png';
       const n = a.split('/')[1];
       downloadFile(await this.toDataURL(exportProps), fileName || 'yitu.' + n);
