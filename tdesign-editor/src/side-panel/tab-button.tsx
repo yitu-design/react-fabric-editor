@@ -32,7 +32,7 @@ interface SectionTabProps {
 export const SectionTab = ({ children, name, iconSize, onClick, active }: SectionTabProps) => {
   return (
     <TabContainer className={`tdesign-side-panel-tab ${active ? 'active' : ''}`} onClick={onClick}>
-      <div style={{ fontSize: (iconSize || 14) + 'px' }}>{children}</div>
+      <div style={{ fontSize: (iconSize || 14) + 'px', display: 'flex', justifyContent: 'center' }}>{children}</div>
       <div style={{ paddingTop: 5 }}>{name}</div>
     </TabContainer>
   );
