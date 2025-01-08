@@ -13,3 +13,4 @@ _site
 temp*
 static/
 src/_common
+docs/

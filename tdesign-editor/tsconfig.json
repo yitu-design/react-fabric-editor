@@ -20,7 +20,8 @@
     // 路径映射表
     "paths": {
       "design-editor": ["src"],
-      "design-editor/*": ["src/*"]
+      "design-editor/*": ["src/*"],
+      "@/*": ["./src/*"]
     },
     "allowJs": true, // 允许编译js文件
     "checkJs": true, // 检查js文件是否有语法错误
