@@ -10,8 +10,8 @@ import { themes as prismThemes } from 'prism-react-renderer';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'My Site',
-  tagline: 'Dinosaurs are cool',
+  title: 'tdesign-editor',
+  tagline: '快速构建图形编辑器',
   favicon: 'img/favicon.ico',
 
   // Set the production url of your site here
@@ -79,7 +79,6 @@ const config = {
         logo: {
           alt: 'My Site Logo',
           src: 'img/logo.svg',
-          href: 'http://localhost:8000/introduce',
         },
         items: [
           {
@@ -89,6 +88,11 @@ const config = {
             label: '文档',
           },
           // { to: '/blog', label: 'Blog', position: 'left' },
+          {
+            href: 'http://localhost:8000/introduce',
+            label: '企业版',
+            position: 'right',
+          },
           {
             href: 'https://github.com/facebook/docusaurus',
             label: 'GitHub',
@@ -114,6 +118,10 @@ const config = {
               {
                 label: '易图官网',
                 href: 'http://localhost:8000',
+              },
+              {
+                label: '企业版',
+                href: 'http://localhost:8000/introduce',
               },
               {
                 label: '联系我们',

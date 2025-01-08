@@ -28,3 +28,8 @@
   --ifm-color-primary-lightest: #215db0;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
+
+.footer__links {
+  margin-bottom: 5em;
+  font-size: 14px;
+}
