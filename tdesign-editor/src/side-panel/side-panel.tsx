@@ -274,9 +274,9 @@ interface SidePanelProps {
   sections?: Section[];
   defaultSection?: string;
 }
-export const SidePanel = observer(({ sections, store }: SidePanelProps) => {
+export const SidePanel = observer(({ sections, store, defaultSection }: SidePanelProps) => {
   useOnFirstRender(() => {
-    store.openSidePanel('text');
+    store.openSidePanel(defaultSection || 'text');
   });
   const tabsWrapRef = useRef(null);
 

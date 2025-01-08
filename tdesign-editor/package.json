@@ -1,6 +1,6 @@
 {
   "name": "tdesign-editor",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "description": "",
   "title": "tdesign-editor",
   "main": "lib/app.js",
