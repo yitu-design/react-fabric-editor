@@ -7,10 +7,12 @@ import { DEFAULT_EXTENSIONS } from '@babel/core';
 import replace from '@rollup/plugin-replace';
 import { terser } from 'rollup-plugin-terser';
 import postcss from 'rollup-plugin-postcss';
+import json from '@rollup/plugin-json';
+import url from '@rollup/plugin-url';
 
 import pkg from '../package.json' assert { type: 'json' };
 
-const name = 'design-editor';
+const name = 'tdesign-editor';
 const externalDeps = Object.keys(pkg.dependencies || {});
 const externalPeerDeps = Object.keys(pkg.peerDependencies || {});
 const banner = `/**
@@ -19,12 +21,12 @@ const banner = `/**
  * @license ${pkg.license}
  */
 `;
-const input = 'src/index-lib.ts';
+// const input = 'src/index-lib.ts';
 const inputList = ['src/**/*.ts', 'src/**/*.jsx', 'src/**/*.tsx', '!src/**/*.d.ts'];
 
 const getPlugins = ({
   env, // 环境
-  isProd = false, // 是否是生产环境的大包
+  isProd = true, // 是否是生产环境的大包
   ignoreLess = true, // 是否忽略less的导入
   extractOneCss = false, // 是否提取一份CSS
   extractMultiCss = false, // 是否提取多CSS
@@ -34,7 +36,10 @@ const getPlugins = ({
       extensions: ['.tsx', '.ts', ...DEFAULT_EXTENSIONS], // 指定扩展名的解析顺序
     }),
     commonjs(),
-    babel({ babelHelpers: 'runtime', extensions: ['.tsx', '.ts', ...DEFAULT_EXTENSIONS] }),
+    babel({
+      babelHelpers: 'runtime',
+      extensions: [...DEFAULT_EXTENSIONS, '.ts', '.tsx'],
+    }),
     postcss({
       plugins: [],
       autoModules: true,
@@ -43,6 +48,8 @@ const getPlugins = ({
       sourceMap: true,
       extensions: ['.sass', '.scss', '.css', '.less'],
     }),
+    json(),
+    url(),
     replace({
       preventAssignment: true,
       values: {

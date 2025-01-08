@@ -19,8 +19,11 @@ export const CanvasObjects = {
           { crossOrigin: 'anonymous' },
         );
       });
-      Object.keys(imageOptions).forEach((key: keyof fabric.Image) => {
-        imageElement.set(key, imageOptions[key]);
+      Object.keys(imageOptions).forEach((key: string) => {
+        const typedKey = key as keyof fabric.Image;
+        if (imageOptions[typedKey] !== undefined) {
+          imageElement.set(typedKey, imageOptions[typedKey]);
+        }
       });
       return imageElement;
     },
@@ -35,8 +38,11 @@ export const CanvasObjects = {
           resolve(svgGroup as fabric.Group);
         });
       });
-      Object.keys(figureOptions).forEach((key: keyof fabric.Group) => {
-        figureElement.set(key, figureOptions[key]);
+      Object.keys(figureOptions).forEach((key: string) => {
+        const typedKey = key as keyof fabric.Group;
+        if (figureOptions[typedKey] !== undefined) {
+          figureElement.set(typedKey, figureOptions[typedKey]);
+        }
       });
       return figureElement;
     },
