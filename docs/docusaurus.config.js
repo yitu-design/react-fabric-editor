@@ -24,6 +24,8 @@ const config = {
   // If you aren't using GitHub pages, you don't need these.
   organizationName: '冰河末日', // Usually your GitHub org/user name.
   projectName: 'tdesign-editor', // Usually your repo name.
+  deploymentBranch: 'gh-pages',
+  trailingSlash: false, // 尾部加不加斜杠
 
   onBrokenLinks: 'throw',
   onBrokenMarkdownLinks: 'warn',
@@ -142,7 +144,7 @@ const config = {
         copyright: `Copyright © ${new Date().getFullYear()} 易图（深圳）科技有限公司`,
       },
       prism: {
-        theme: prismThemes.github,
+        theme: prismThemes.vsDark,
         darkTheme: prismThemes.dracula,
       },
     }),

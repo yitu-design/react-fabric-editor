@@ -2,46 +2,59 @@
 sidebar_position: 1
 ---
 
-# Tutorial Intro
+# 概述
 
 Let's discover **Docusaurus in less than 5 minutes**.
 
-## Getting Started
+## 快速开始
 
-Get started by **creating a new site**.
+Install tdesign-editor package:
 
-Or **try Docusaurus immediately** with **[docusaurus.new](https://docusaurus.new)**.
-
-### What you'll need
-
-- [Node.js](https://nodejs.org/en/download/) version 18.0 or above:
-  - When installing Node.js, you are recommended to check all checkboxes related to dependencies.
-
-## Generate a new site
-
-Generate a new Docusaurus site using the **classic template**.
-
-The classic template will automatically be added to your project after you run the command:
-
-```bash
-npm init docusaurus@latest my-website classic
+```js
+npm install tdesign-editor
 ```
 
-You can type this command into Command Prompt, Powershell, Terminal, or any other integrated terminal of your code editor.
+## 核心概念
 
-The command also installs all necessary dependencies you need to run Docusaurus.
+:::info
 
-## Start your site
+Some **content** with _Markdown_ `syntax`. Check [this `api`](#).
 
-Run the development server:
+:::
 
-```bash
-cd my-website
-npm run start
+### Store
+
+Store is the main object to control data and elements of canvas. It provides API for adding/updating/removing canvas objects, undo/redo, selection changes, zooming.
+
+### Workarea React 画布组件
+
+React component for drawing canvas app on the page; comes with basic functionality for common edits: selection, resize, actual drawing of objects, snapping, etc.
+
+### UI 组件
+
+Set of React components for general canvas editor app.
+
+- a toolbar for basic objects manipulations actions (such as align, remove, change objects styles, etc).
+- side panels for adding new objects
+- zooming buttons
+
+### 样式
+
+Most of editor UI is made with Blueprint framework
+
+### 状态管理
+
+The core of Polotno is built using the mobx library.
+
+```jsx
+import { observer } from 'mobx-react-lite';
+
+const App = observer(({ store }) => {
+  return (
+    <div>
+      <p>Here we will define our own custom tab.</p>
+      <p>Elements on the current page: {store.activePage?.children.length}</p>
+    </div>
+  );
+});
 ```
-
-The `cd` command changes the directory you're working with. In order to work with your newly created Docusaurus site, you'll need to navigate the terminal there.
-
-The `npm run start` command builds your website locally and serves it through a development server, ready for you to view at http://localhost:3000/.
-
-Open `docs/intro.md` (this page) and edit some lines: the site **reloads automatically** and displays your changes.
