@@ -32,7 +32,7 @@
     "design editor"
   ],
   "author": "冰河末日",
-  "license": "ISC",
+  "license": "SEE LICENSE IN LICENSE.md",
   "engines": {
     "node": ">=18",
     "pnpm": ">=8"
