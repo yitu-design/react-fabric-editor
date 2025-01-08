@@ -43,7 +43,7 @@ const getPlugins = ({
     postcss({
       plugins: [],
       autoModules: true,
-      extract: `${isProd ? `${name}.min` : name}.css`,
+      extract: `${name}.css`,
       minimize: isProd,
       sourceMap: true,
       extensions: ['.sass', '.scss', '.css', '.less'],
