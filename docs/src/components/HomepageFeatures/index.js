@@ -4,38 +4,23 @@ import styles from './styles.module.css';
 
 const FeatureList = [
   {
-    title: 'Easy to Use',
+    title: '简洁易用',
     Svg: require('@site/static/img/undraw_docusaurus_mountain.svg').default,
-    description: (
-      <>
-        Docusaurus was designed from the ground up to be easily installed and
-        used to get your website up and running quickly.
-      </>
-    ),
+    description: <>以轻量、简洁为主的图形编辑器，而非大而全的在线PS类的重行设计工具。</>,
   },
   {
-    title: 'Focus on What Matters',
+    title: '功能齐全',
     Svg: require('@site/static/img/undraw_docusaurus_tree.svg').default,
-    description: (
-      <>
-        Docusaurus lets you focus on your docs, and we&apos;ll do the chores. Go
-        ahead and move your docs into the <code>docs</code> directory.
-      </>
-    ),
+    description: <>自定义模板、渐变、自定义字体等功能，满足轻量图片编辑场景。</>,
   },
   {
-    title: 'Powered by React',
+    title: '免费开源',
     Svg: require('@site/static/img/undraw_docusaurus_react.svg').default,
-    description: (
-      <>
-        Extend or customize your website layout by reusing React. Docusaurus can
-        be extended while reusing the same header and footer.
-      </>
-    ),
+    description: <>编辑器免费开源，我们坚信优秀的软件应该让所有人受益，您可以自由使用、修改和分发，一起共建。</>,
   },
 ];
 
-function Feature({Svg, title, description}) {
+function Feature({ Svg, title, description }) {
   return (
     <div className={clsx('col col--4')}>
       <div className="text--center">
