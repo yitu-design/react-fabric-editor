@@ -28,7 +28,7 @@ const TYPES_MAP = {
 
 export const Store = types
   .model('Store', {
-    openedSidePanel: 'text',
+    openedSidePanel: '',
     width: 666,
     height: 1000,
     scale: 1,
