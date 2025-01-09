@@ -79,7 +79,7 @@ const config = {
       navbar: {
         title: '',
         logo: {
-          alt: 'My Site Logo',
+          alt: '易图',
           src: 'img/logo.svg',
         },
         items: [
@@ -89,7 +89,7 @@ const config = {
             position: 'left',
             label: '文档',
           },
-          // { to: '/blog', label: 'Blog', position: 'left' },
+          { to: '/blog', label: '博客', position: 'left' },
           {
             href: 'http://localhost:8000/introduce',
             label: '企业版',
@@ -111,6 +111,10 @@ const config = {
               {
                 label: '文档',
                 to: '/docs/intro',
+              },
+              {
+                label: '博客',
+                to: '/blog',
               },
             ],
           },
