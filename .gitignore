@@ -49,3 +49,5 @@ robotMsg.json
 cypress-coverage
 instrumented
 cy-report
+
+yitu-template.json
