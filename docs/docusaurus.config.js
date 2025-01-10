@@ -83,6 +83,7 @@ const config = {
           src: 'img/logo.svg',
         },
         items: [
+          // 左侧
           {
             type: 'docSidebar',
             sidebarId: 'tutorialSidebar',
@@ -90,16 +91,22 @@ const config = {
             label: '文档',
           },
           { to: '/blog', label: '博客', position: 'left' },
+          // 右侧
           {
             href: 'http://localhost:8000/introduce',
             label: '企业版',
             position: 'right',
           },
           {
-            href: 'https://github.com/facebook/docusaurus',
-            label: 'GitHub',
+            href: 'http://localhost:5173',
+            label: '预览',
             position: 'right',
           },
+          // {
+          //   href: 'https://github.com/facebook/docusaurus',
+          //   label: 'GitHub',
+          //   position: 'right',
+          // },
         ],
       },
       footer: {
