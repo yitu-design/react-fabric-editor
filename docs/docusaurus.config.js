@@ -10,7 +10,7 @@ import { themes as prismThemes } from 'prism-react-renderer';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'design-editor',
+  title: 'tdesign-editor',
   tagline: '快速构建图形编辑器',
   favicon: 'img/favicon.ico',
 
