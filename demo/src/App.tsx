@@ -9,7 +9,7 @@ import { ZoomButtons } from 'tdesign-editor/lib/toolbar/zoom-buttons';
 // import Topbar from 'tdesign-editor/lib/topbar/topbar';
 import { createProject, ProjectContext } from 'tdesign-editor/lib/project';
 
-import 'tdesign-editor/lib/design-editor.css';
+import 'tdesign-editor/lib/tdesign-editor.css';
 
 function App() {
   const store = createStore({ key: 'YfyjzbKDIRtvhiaehanr' });
