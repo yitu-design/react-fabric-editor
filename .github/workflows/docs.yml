@@ -1,0 +1,36 @@
+name: docs deploy
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'docs/**'
+
+jobs:
+  trigger-webhook:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Trigger webhook
+        shell: bash
+        env:
+          APPID: ${{ vars.DOCS_APPID }}
+          DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
+          DOKPLOY_TOKEN: ${{ secrets.DOKPLOY_TOKEN }}
+        run: |
+          response=$(curl -X 'POST' \
+            $DOKPLOY_URL/api/application.deploy \
+            -H 'accept: application/json' \
+            -H 'Content-Type: application/json' \
+            -H "Authorization: Bearer ${DOKPLOY_TOKEN}" \
+            -d "{\"applicationId\": \"${APPID}\"}" \
+            -w "%{http_code}" \
+            -o /dev/null \
+            -s)
+
+          if [ "$response" -ne 200 ]; then
+            echo "❌ 部署失败,状态码: $response"
+            exit 1
+          else
+            echo "✅ 部署成功"
+          fi
