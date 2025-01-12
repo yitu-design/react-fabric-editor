@@ -154,10 +154,6 @@ const SidePanelContainer = styled.div`
   padding: 0px !important;
   position: relative;
 
-  &.bp5-navbar {
-    box-shadow: none;
-  }
-
   ${mobileStyle(`
      height: auto !important;
      width: 100%;
@@ -259,7 +255,7 @@ const HideBtn = styled.button`
   width: 100%;
 
   & .stroke {
-    stroke: rgba(0, 0, 0, 0.3);
+    stroke: rgba(17, 20, 24, 0.3);
     fill: none;
   }
 
