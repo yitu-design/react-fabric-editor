@@ -5,6 +5,7 @@ import { ZoomOut, ZoomIn } from '@blueprintjs/icons';
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '../model/store';
 import { getName } from '../utils/l10n';
+import { mobileStyle } from '../utils/screen';
 
 const OuterContainer = styled.div`
   position: relative;
@@ -19,6 +20,10 @@ const Container = styled.div`
   border-radius: 5px;
   overflow: hidden;
   box-shadow: 0 0 4px lightgrey;
+
+  ${mobileStyle(`
+    display: none;
+  `)}
 `;
 
 const SCALE_VARIATIONS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3];

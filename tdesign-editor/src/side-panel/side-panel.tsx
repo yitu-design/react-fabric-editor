@@ -362,7 +362,14 @@ export const SidePanel = observer(({ sections, store, defaultSection }: SidePane
         </TabsContainer>
       </TabsWrap>
       {RenderPanel && (
-        <PanelContainer className="bp5-navbar tdesign-panel-container">
+        <PanelContainer
+          className="bp5-navbar tdesign-panel-container"
+          onClick={(e) => {
+            const a = (e.target as HTMLElement).closest('.tdesign-close-panel');
+            const n = (e.target as HTMLElement).closest('.polotno-mobile');
+            a && (isMobileView || n) && store.openSidePanel('');
+          }}
+        >
           <RenderPanel store={store}></RenderPanel>
         </PanelContainer>
       )}

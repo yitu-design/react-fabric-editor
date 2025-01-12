@@ -16,7 +16,7 @@ import { GroupButton } from './group-button';
 import { DownloadButton } from './download-button';
 import { CommonToolbar } from './common-toolbar';
 import { FigureToolbar } from './figure-toolbar';
-import { mobileStyle } from '../utils/screen';
+import { mobileStyle, useMobile } from '../utils/screen';
 
 const ComponentsTypes = {
   textbox: TextToolbar,
@@ -34,6 +34,7 @@ export function registerToolbarComponent(key, component) {
 const NavbarContainer = styled.div`
   white-space: nowrap;
   z-index: 1;
+
   & .bp5-button:has(.bp5-button-text) {
     min-width: max-content;
   }
@@ -82,6 +83,7 @@ export const Toolbar: React.FC<ToolbarProps> = observer(({ store, downloadButton
   const isCropMode = isOne && currentEle._cropModeEnabled;
   const _ = useRef(components);
   const s = _.current;
+  const isMobileView = useMobile();
 
   const RenderActionControls = s.ActionControls || downloadButtonEnabled ? DownloadButton : null;
   const RenderRemoveButton = s.Remove || RemoveButton;
@@ -108,6 +110,7 @@ export const Toolbar: React.FC<ToolbarProps> = observer(({ store, downloadButton
               <>
                 <Divider style={{ height: '100%', margin: '0 15px' }} />
                 <RenderActionControls store={store}></RenderActionControls>
+                {isMobileView && <div style={{ width: 15 }}></div>}
               </>
             )}
           </Navbar.Group>
