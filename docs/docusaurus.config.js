@@ -93,12 +93,12 @@ const config = {
           { to: '/blog', label: '博客', position: 'left' },
           // 右侧
           {
-            href: 'http://localhost:8000/introduce',
+            href: 'https://yitu-studio.hkzservice.com/introduce',
             label: '企业版',
             position: 'right',
           },
           {
-            href: 'http://localhost:5173',
+            href: 'https://yitu-demo.hkzservice.com',
             label: '预览',
             position: 'right',
           },
@@ -130,11 +130,11 @@ const config = {
             items: [
               {
                 label: '易图官网',
-                href: 'http://localhost:8000',
+                href: 'https://yitu-studio.hkzservice.com',
               },
               {
                 label: '企业版',
-                href: 'http://localhost:8000/introduce',
+                href: 'https://yitu-studio.hkzservice.com/introduce',
               },
               {
                 label: '联系我们',
