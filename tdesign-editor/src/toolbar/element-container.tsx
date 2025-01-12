@@ -1,8 +1,13 @@
 import React, { useRef, useLayoutEffect, useState } from 'react';
 import styled from 'styled-components';
 import { OverflowList, Boundary, Popover, Position, Button } from '@blueprintjs/core';
+import { mobileStyle } from '../utils/screen';
 
-const Container = styled.div``;
+const Container = styled.div`
+  ${mobileStyle(`
+     width: auto !important;
+  `)}
+`;
 
 export const extendToolbar = ({
   type,

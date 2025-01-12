@@ -16,6 +16,7 @@ import { GroupButton } from './group-button';
 import { DownloadButton } from './download-button';
 import { CommonToolbar } from './common-toolbar';
 import { FigureToolbar } from './figure-toolbar';
+import { mobileStyle } from '../utils/screen';
 
 const ComponentsTypes = {
   textbox: TextToolbar,
@@ -26,8 +27,8 @@ const ComponentsTypes = {
   common: CommonToolbar,
 };
 
-export function registerToolbarComponent(e, t) {
-  ComponentsTypes[e] = t;
+export function registerToolbarComponent(key, component) {
+  ComponentsTypes[key] = component;
 }
 
 const NavbarContainer = styled.div`
@@ -36,11 +37,20 @@ const NavbarContainer = styled.div`
   & .bp5-button:has(.bp5-button-text) {
     min-width: max-content;
   }
+
+  ${mobileStyle(`
+    max-width: 100vw;
+    overflow-x: auto;
+    overflow-y: hidden;
+  `)}
 `;
 
 const NavInner = styled.div`
   width: 100%;
   height: 100%;
+  ${mobileStyle(`
+    display: flex;
+  `)}
 `;
 
 type ToolbarProps = {

@@ -203,13 +203,25 @@ const PanelContainer = styled.div`
   ${mobileStyle(`
     &.bp5-navbar {
       position: absolute;
-      bottom: 54px;
+      bottom: 72px;
+      z-index: 100;
+      height: 50vh !important;
+      width: 100%;
     }
   `)}
 `;
 
 const MobileOverlay = styled.div`
   display: none;
+
+  ${mobileStyle(`
+    display: block;
+    position: absolute;
+    bottom: 72px;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+  `)}
 `;
 
 const HideButtonContainer = styled.div`
@@ -221,6 +233,10 @@ const HideButtonContainer = styled.div`
   .bp5-dark & {
     right: 1px;
   }
+
+  ${mobileStyle(`
+    display: none;
+  `)}
 `;
 
 const HideBtn = styled.button`
@@ -350,6 +366,7 @@ export const SidePanel = observer(({ sections, store, defaultSection }: SidePane
           <RenderPanel store={store}></RenderPanel>
         </PanelContainer>
       )}
+      {store.openedSidePanel && <MobileOverlay onClick={() => store.openSidePanel('')} />}
       {store.openedSidePanel && (
         <HideButton
           onClick={() => {
