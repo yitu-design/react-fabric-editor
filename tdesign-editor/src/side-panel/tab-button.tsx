@@ -1,16 +1,20 @@
+import { mobileStyle } from '../utils/screen';
 import React from 'react';
 import styled from 'styled-components';
 
 const TabContainer = styled.div`
   width: 100%;
   height: 72px;
-  padding-top: 15px;
   padding-left: 5px;
   padding-right: 5px;
   text-align: center;
   font-size: 12px;
   cursor: pointer;
   white-space: pre;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 
   .bp5-dark &:hover,
   .bp5-dark &.active {
@@ -21,6 +25,12 @@ const TabContainer = styled.div`
   &.active {
     background-color: rgba(19, 124, 189, 0.2);
   }
+
+  ${mobileStyle(`
+    height: 72px;
+    min-width: 72px;
+    width: min-content;
+  `)}
 `;
 interface SectionTabProps {
   children: any;
