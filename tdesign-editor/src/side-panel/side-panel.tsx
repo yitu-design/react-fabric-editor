@@ -1,9 +1,10 @@
-import React, { useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
 import { getName } from '../utils/l10n';
 import { Icon } from '@blueprintjs/core';
 import { CloudUpload, Control, Media, LayoutGrid, Fullscreen, Layers } from '@blueprintjs/icons';
+import FaShapes from '@meronex/icons/fa/FaShapes';
 import { StoreType } from '../model/store';
 import { SectionTab } from './tab-button';
 
@@ -16,7 +17,7 @@ import { SizePanel } from './size-panel';
 import { LayersPanel } from './layers-panel';
 import { Shapes } from './elements-panel';
 
-import FaShapes from '@meronex/icons/fa/FaShapes';
+import { mobileStyle, useMobile } from '../utils/screen';
 
 interface SectionTabProps {
   onClick: any;
@@ -152,6 +153,16 @@ const SidePanelContainer = styled.div`
   height: 100% !important;
   padding: 0px !important;
   position: relative;
+
+  &.bp5-navbar {
+    box-shadow: none;
+  }
+
+  ${mobileStyle(`
+     height: auto !important;
+     width: 100%;
+     position: relative;
+  `)}
 `;
 
 const TabsWrap = styled.div`
@@ -160,11 +171,21 @@ const TabsWrap = styled.div`
     overflow-x: hidden;
     min-width: 72px;
   }
+
+  ${mobileStyle(`
+     width: 100%;
+     overflow: auto;
+  `)}
 `;
 
 const TabsContainer = styled.div`
   display: flex;
   flex-direction: column;
+
+  ${mobileStyle(`
+      flex-direction: row;
+      min-width: min-content;
+  `)}
 `;
 
 const PanelContainer = styled.div`
@@ -178,6 +199,17 @@ const PanelContainer = styled.div`
   &.bp5-navbar.collapsed {
     width: 0px;
   }
+
+  ${mobileStyle(`
+    &.bp5-navbar {
+      position: absolute;
+      bottom: 54px;
+    }
+  `)}
+`;
+
+const MobileOverlay = styled.div`
+  display: none;
 `;
 
 const HideButtonContainer = styled.div`
@@ -285,6 +317,16 @@ export const SidePanel = observer(({ sections, store, defaultSection }: SidePane
     return item.name === store.openedSidePanel;
   });
   const RenderPanel = currentSection?.Panel;
+
+  const isMobileView = useMobile();
+  useLayoutEffect(() => {
+    console.log('isMobileView', isMobileView);
+    if (isMobileView) {
+      store.openSidePanel('');
+    } else {
+      store.openSidePanel(defaultSection || 'text');
+    }
+  }, [isMobileView]);
 
   return (
     <SidePanelContainer className={`bp5-navbar tdesign-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}>
