@@ -26,6 +26,12 @@ import { UserMenu } from './user-menu';
 const NavbarContainer = styled('div')`
   white-space: nowrap;
   z-index: 11;
+  padding: 0;
+  @media screen and (max-width: 500px) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100vw;
+  }
 `;
 
 const NavInner = styled('div')`
@@ -89,7 +95,7 @@ const Topbar: React.FC<TopbarProps> = observer(({ store }) => {
   return (
     <NavbarContainer className="bp5-navbar">
       <NavInner>
-        <Navbar.Group align={Alignment.LEFT} style={{ gap: 8 }}>
+        <Navbar.Group align={Alignment.LEFT} style={{ gap: 8, padding: '0 15px' }}>
           <Tooltip position={Position.BOTTOM_RIGHT} content="返回首页">
             <AnchorButton href="/" minimal={true} icon="home"></AnchorButton>
           </Tooltip>
@@ -105,7 +111,7 @@ const Topbar: React.FC<TopbarProps> = observer(({ store }) => {
 
           <Status project={project} />
         </Navbar.Group>
-        <Navbar.Group align={Alignment.RIGHT}>
+        <Navbar.Group align={Alignment.RIGHT} style={{ padding: '0 15px' }}>
           <DownloadButton store={store} />
           <NavbarDivider />
           <UserMenu store={store} />
