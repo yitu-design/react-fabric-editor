@@ -1,4 +1,4 @@
-import { observable } from 'mobx';
+import { observable, toJS, action } from 'mobx';
 
 const translation = observable({
   toolbar: {
@@ -183,7 +183,6 @@ const translation = observable({
   },
 });
 
-const isObject = (value) => value && 'object' == typeof value;
 function getValue(e, o) {
   var t,
     a = o.split('.'),
@@ -194,6 +193,30 @@ function getValue(e, o) {
   }
   return n;
 }
+
+const isObject = (value) => value && 'object' == typeof value;
+
+function mergeDeep(e, o) {
+  Object.keys(o).forEach((a) => {
+    const t = e[a];
+    const n = o[a];
+    isObject(n) && isObject(t) ? mergeDeep(t, n) : (e[a] = n);
+  });
+}
+function validateDeep(e, o, a = '') {
+  Object.keys(o).forEach((t) => {
+    const n = o[t],
+      r = a ? `${a}.${t}` : t;
+    isObject(n)
+      ? isObject(e[t])
+        ? validateDeep(e[t], n, r)
+        : console.warn(`Missing nested translation object at '${r}'`)
+      : void 0 === e[t] && console.warn(`Missing translation '${r}'`);
+  });
+}
+export const setTranslations = action((json: any, { validate }: { validate?: boolean } = {}) => {
+  validate && validateDeep(json, translation), mergeDeep(translation, json);
+});
 
 const WARNED = {};
 
@@ -206,4 +229,8 @@ export const getName = (path: string) => {
   const t = path.split('.');
   const a = t[t.length - 1] || ' ';
   return a.charAt(0).toUpperCase() + a.slice(1);
+};
+
+export const getTranslations = () => {
+  return toJS(translation);
 };
