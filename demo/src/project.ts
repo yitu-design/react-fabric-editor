@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import * as mobx from 'mobx';
-import { StoreType } from './model/store';
+import { StoreType } from 'tdesign-editor/lib/model/store';
 
 export const ProjectContext = createContext({});
 
@@ -8,7 +8,7 @@ export const useProject = () => useContext(ProjectContext);
 
 class Project {
   private store: StoreType;
-  constructor({ store }) {
+  constructor({ store }: { store: StoreType }) {
     mobx.makeAutoObservable(this);
     this.store = store;
     store.on('change', (e) => {
@@ -17,6 +17,8 @@ class Project {
   }
   async createNewDesign() {}
 }
-//@ts-expect-error
-export const createProject = (...args) => new Project(...args);
+
+export type ProjectType = keyof Project;
+
+export const createProject = ({ store }: { store: StoreType }) => new Project({ store });
 export default createProject;

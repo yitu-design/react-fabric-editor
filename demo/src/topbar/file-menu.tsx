@@ -1,12 +1,13 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useRef, useState } from 'react';
 import { Popover, Button, Position, Menu, MenuItem, MenuDivider, Dialog, Classes } from '@blueprintjs/core';
-import { StoreType } from '../model/store';
+import { StoreType } from 'tdesign-editor/lib/model/store';
 import { FolderOpen, Plus, FloppyDisk, InfoSign } from '@blueprintjs/icons';
-import { downloadFile } from '../utils/download';
+import { downloadFile } from 'tdesign-editor/lib/utils/download';
 
 interface FileMenuProps {
   store: StoreType;
-  project: any;
+  project?: any;
 }
 export const FileMenu: React.FC<FileMenuProps> = ({ store, project }) => {
   const inputRefPsd = useRef<HTMLInputElement>();
@@ -78,15 +79,15 @@ export const FileMenu: React.FC<FileMenuProps> = ({ store, project }) => {
       <input
         type="file"
         accept=".psd"
-        ref={inputRefPsd}
+        ref={inputRefPsd as any}
         style={{ width: '180px', display: 'none' }}
         onChange={(e) => {
-          var input = e.target;
-          if (!input.files.length) {
+          const input = e.target;
+          if (!input.files?.length) {
             return;
           }
           const file = input.files[0];
-          var reader = new FileReader();
+          const reader = new FileReader();
           reader.onloadend = async function () {
             store.insertPSD(file);
           };
@@ -100,18 +101,18 @@ export const FileMenu: React.FC<FileMenuProps> = ({ store, project }) => {
       <input
         type="file"
         accept=".json"
-        ref={inputRefJson}
+        ref={inputRefJson as any}
         style={{ width: '180px', display: 'none' }}
         onChange={(e) => {
-          var input = e.target;
+          const input = e.target;
 
-          if (!input.files.length) {
+          if (!input.files?.length) {
             return;
           }
 
-          var reader = new FileReader();
+          const reader = new FileReader();
           reader.onloadend = async function () {
-            var text = reader.result;
+            const text = reader.result;
             let json;
             try {
               json = JSON.parse(text as string);
