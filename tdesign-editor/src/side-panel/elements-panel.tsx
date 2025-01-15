@@ -73,7 +73,7 @@ const BasicShapes = ({ store }: { store: StoreType }) => {
 
 export const Shapes = ({ store }) => {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'auto', width: '100%' }}>
       {/* <p>{getName('sidePanel.lines')}</p>
       <LinesContainer></LinesContainer> */}
       <p>{getName('sidePanel.shapes')}</p>

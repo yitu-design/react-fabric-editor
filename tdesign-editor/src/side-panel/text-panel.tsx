@@ -46,7 +46,7 @@ export const TextPanel = ({ store }: { store: StoreType }) => {
     store.addElement(newElement, { skipSelect: false, centered: true });
   };
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Tabs
         large={true}
         onChange={(e: string) => {

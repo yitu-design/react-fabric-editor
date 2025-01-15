@@ -22,7 +22,7 @@ export const UploadPanel = ({ store }: { store: StoreType }) => {
   }, [t]);
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ height: 45, paddingTop: 5 }}>{getName('sidePanel.uploadTip')}</div>
       <div style={{ marginBottom: 20 }}>
         <label htmlFor="input-file">
