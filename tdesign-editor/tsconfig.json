@@ -1,14 +1,14 @@
 {
   // 编译选项
   "compilerOptions": {
-    "skipLibCheck": true,
-    "jsx": "react",
+    "skipLibCheck": true, // 跳过库检查
+    "jsx": "react", // 使用react的jsx语法
     "experimentalDecorators": true, // 启用实验性的装饰器特性。装饰器是一种特殊的声明
     "moduleResolution": "node", // 模块解析策略
     "target": "esnext", // 配置编译目标代码的版本标准esnext为最新标准
     "module": "esnext", // 编译目标使用的模块化标准
-    "outDir": "lib",
-    "forceConsistentCasingInFileNames": true,
+    "outDir": "lib", // 输出目录
+    "forceConsistentCasingInFileNames": true, // 强制一致的文件名大小写
     "lib": ["esnext", "dom"], // 编译时需要引入的库
     "declaration": true, // 生成声明文件
     "sourceMap": true, // 生成source map文件
