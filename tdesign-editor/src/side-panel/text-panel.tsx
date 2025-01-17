@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StoreType } from '../model/store';
-import { Tabs, Tab, Button } from '@blueprintjs/core';
+import { Tabs, Tab, Button, Switch, Checkbox, RadioGroup, Radio } from '@blueprintjs/core';
 import { getName } from '../utils/l10n';
 import styled from 'styled-components';
 
@@ -33,6 +33,7 @@ const FontContainer = styled.div`
 
 export const TextPanel = ({ store }: { store: StoreType }) => {
   const [value, setValue] = useState('text');
+  const [mealType, setMealType] = useState('one');
 
   const addText = () => {
     const newElement = {
@@ -46,7 +47,7 @@ export const TextPanel = ({ store }: { store: StoreType }) => {
     store.addElement(newElement, { skipSelect: false, centered: true });
   };
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Tabs
         large={true}
         onChange={(e: string) => {
@@ -70,6 +71,26 @@ export const TextPanel = ({ store }: { store: StoreType }) => {
           >
             修改工作区的颜色
           </Button>
+          <div style={{ marginTop: 35 }}>
+            <Switch label="启用" />
+          </div>
+          <div style={{ marginTop: 35 }}>
+            <Checkbox label="Enabled" />
+          </div>
+          <div style={{ marginTop: 35 }}>
+            <RadioGroup
+              label="Lunch special"
+              onChange={(e) => {
+                // @ts-ignore
+                setMealType(e.target.value);
+              }}
+              selectedValue={mealType}
+            >
+              <Radio label="Soup" value="one" />
+              <Radio label="Salad" value="two" />
+              <Radio label="Sandwich" value="three" />
+            </RadioGroup>
+          </div>
         </Container>
       )}
       {value === 'font' && <Container>font</Container>}

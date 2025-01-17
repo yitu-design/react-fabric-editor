@@ -1,0 +1,105 @@
+// 定义主题色变量
+@bp5-intent-primary: #0050ff;
+
+// 全局主题色覆盖
+.bp5-root,
+.bp5-portal {
+  --blueprint-intent-primary: @bp5-intent-primary !important;
+  --blueprint-intent-primary-hover: fade(@bp5-intent-primary, 85%) !important;
+  --blueprint-intent-primary-active: fade(@bp5-intent-primary, 70%) !important;
+  --blueprint-intent-primary-selected: fade(@bp5-intent-primary, 30%) !important;
+}
+
+// 按钮相关
+.bp5-intent-primary {
+  &.bp5-button {
+    background-color: @bp5-intent-primary !important;
+    &:hover {
+      background-color: fade(@bp5-intent-primary, 85%) !important;
+    }
+    &:active {
+      background-color: fade(@bp5-intent-primary, 70%) !important;
+    }
+  }
+}
+
+// Tabs 相关
+.bp5-tabs {
+  .bp5-tab-indicator {
+    background-color: @bp5-intent-primary !important;
+  }
+
+  .bp5-tab[aria-selected='true'] {
+    color: @bp5-intent-primary !important;
+  }
+}
+
+// Slider 相关
+// .bp5-slider {
+//   .bp5-slider-progress {
+//     background-color: @bp5-intent-primary !important;
+//   }
+//   .bp5-slider-handle {
+//     background-color: @bp5-intent-primary !important;
+//     &:hover {
+//       background-color: fade(@bp5-intent-primary, 85%) !important;
+//     }
+//   }
+// }
+
+// Switch 相关
+.bp5-switch {
+  input:checked ~ .bp5-control-indicator {
+    background: @bp5-intent-primary !important;
+  }
+}
+
+// Checkbox 相关
+.bp5-checkbox {
+  input:checked ~ .bp5-control-indicator {
+    background-color: @bp5-intent-primary !important;
+  }
+}
+
+// Radio 相关
+.bp5-radio {
+  input:checked ~ .bp5-control-indicator {
+    background-color: @bp5-intent-primary !important;
+  }
+}
+
+// Tag 相关
+.bp5-tag.bp5-intent-primary {
+  background: @bp5-intent-primary !important;
+}
+
+// Progress Bar 相关
+.bp5-progress-bar {
+  .bp5-progress-meter {
+    background-color: @bp5-intent-primary !important;
+  }
+}
+
+// Spinner 相关
+.bp5-spinner.bp5-intent-primary {
+  .bp5-spinner-head {
+    stroke: @bp5-intent-primary !important;
+  }
+}
+
+// Menu 相关
+.bp5-menu-item {
+  &.bp5-intent-primary {
+    color: @bp5-intent-primary !important;
+    background-color: fade(@bp5-intent-primary, 15%) !important;
+
+    &:hover {
+      background-color: fade(@bp5-intent-primary, 30%) !important;
+    }
+  }
+}
+
+// Toast 相关
+.bp5-toast.bp5-intent-primary {
+  background-color: @bp5-intent-primary !important;
+}

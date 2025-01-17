@@ -46,7 +46,7 @@ const getPlugins = ({
       extract: `${name}.css`,
       minimize: isProd,
       sourceMap: true,
-      extensions: ['.sass', '.scss', '.css', '.less'],
+      extensions: ['.css', '.less'],
     }),
     json(),
     url(),
