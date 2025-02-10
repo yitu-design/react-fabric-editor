@@ -101,7 +101,6 @@ class Handlers {
    */
   private _initHandler() {
     this.event = new CanvasEventEmitter(this);
-
     this.workareaHandlers = new WorkareaHandlers(this);
     this.eventHandlers = new EventHandlers(this);
     this.psdHandlers = new PsdHandlers(this);
@@ -330,14 +329,6 @@ class Handlers {
   }
 
   /**
-   * 导出JSON
-   * @returns JSON
-   */
-  exportJSON() {
-    return this.canvas.toDatalessJSON(this.propertiesToInclude);
-  }
-
-  /**
    * 清空画布
    */
   clear() {
@@ -384,9 +375,26 @@ class Handlers {
 
   /**
    * 导出JSON数据
+   * 导出完整的画布数据，包括所有对象的详细信息
+   * 对于图片对象，会包含完整的图片数据（Base64格式）
+   * 生成的 JSON 文件体积较大
+   * 适用于需要完整保存画布状态的场景
+
    */
   toJSON() {
     return this.canvas.toJSON(this.propertiesToInclude);
+  }
+
+  /**
+   * 导出JSON
+   * toDatalessJSON 精简版的画布数据
+   * 对于图片对象，只保存图片的URL引用，而不是完整的图片数据
+   * 生成的 JSON 文件体积较小
+   * 适用于需要保存画布结构但不需要完整图片数据的场景
+   * @returns JSON
+   */
+  exportJSON() {
+    return this.canvas.toDatalessJSON(this.propertiesToInclude);
   }
 }
 

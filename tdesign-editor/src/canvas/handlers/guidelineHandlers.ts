@@ -13,6 +13,9 @@ declare interface HorizontalLine {
   y: number;
 }
 
+/**
+ * 辅助线
+ */
 class GuidelineHandlers {
   defautOption = {
     color: 'rgba(255,95,95,1)',
