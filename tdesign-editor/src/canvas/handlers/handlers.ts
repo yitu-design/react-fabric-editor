@@ -379,7 +379,6 @@ class Handlers {
    * 对于图片对象，会包含完整的图片数据（Base64格式）
    * 生成的 JSON 文件体积较大
    * 适用于需要完整保存画布状态的场景
-
    */
   toJSON() {
     return this.canvas.toJSON(this.propertiesToInclude);
