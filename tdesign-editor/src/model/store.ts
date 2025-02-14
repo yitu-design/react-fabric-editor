@@ -191,6 +191,7 @@ export const Store = types
     },
     // 导出blob
     async toBlob() {},
+    // 保存为图片
     async saveAsImage({ fileName, ...exportProps }: ExportOptions = {}) {
       const format = exportProps.format || 'png';
       // 导出base64

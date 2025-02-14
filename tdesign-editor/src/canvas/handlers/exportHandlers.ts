@@ -61,6 +61,7 @@ class ExportHandlers {
    */
   toDataURL({ format = 'png', quality = 1, multiplier = 1 }: ExportOption) {
     const option = this._getSaveOption({ format, quality, multiplier });
+    // TODO：需要优化，有放大编辑的场景，贸然去改视窗会破坏体验
     this.handlers.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
     return this.handlers.canvas.toDataURL(option);
   }
