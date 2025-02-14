@@ -198,12 +198,13 @@ export const Store = types
       self.handler.event.emit('hookSaveAfter');
     },
     async waitLoading({ _skipTimeout = false } = {}) {},
-    // 导出JSON
+    // 导出完整的画布数据
     toJSON() {
       if (self.handler) {
         return self.handler.toJSON();
       }
     },
+    // 导出精简版的画布数据
     exportJSON() {
       if (self.handler) {
         return self.handler.exportJSON();
