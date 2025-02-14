@@ -189,8 +189,12 @@ export const Store = types
         return self.handler.exportHandlers.toDataURL(option);
       }
     },
-    // 导出blob
-    async toBlob() {},
+    // 导出blob（性能会好一点）
+    async toBlob(option: Required<ExportOptions>) {
+      if (self.handler) {
+        return self.handler.exportHandlers.toBlob(option);
+      }
+    },
     // 保存为图片
     async saveAsImage({ fileName, ...exportProps }: ExportOptions = {}) {
       const format = exportProps.format || 'png';

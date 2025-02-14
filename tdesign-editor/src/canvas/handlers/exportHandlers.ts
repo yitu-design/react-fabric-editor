@@ -71,7 +71,11 @@ class ExportHandlers {
    *    - 导出canvas的Blob数据
    * @returns
    */
-  toBlob() {}
+  toBlob({ format = 'png', quality = 1, multiplier = 1 }: ExportOption) {
+    const option = this._getSaveOption({ format, quality, multiplier });
+    // 导出的参数
+    console.log('option ---> ', option);
+  }
 }
 
 export default ExportHandlers;
