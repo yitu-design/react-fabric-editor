@@ -7,7 +7,7 @@ import { downloadFile } from '../utils/download';
 
 interface ExportOptions {
   fileName?: string;
-  mimeType?: 'image/png' | 'image/jpeg';
+  // mimeType?: 'image/png' | 'image/jpeg';
   format?: 'png' | 'jpeg';
   quality?: number;
   multiplier?: number;
@@ -183,16 +183,21 @@ export const Store = types
         });
       }
     },
-    async toDataURL(option: ExportOptions = {}) {
+    // 导出base64
+    async toDataURL(option: Required<ExportOptions>) {
       if (self.handler) {
-        return self.handler.toDataURL(option);
+        return self.handler.exportHandlers.toDataURL(option);
       }
     },
+    // 导出blob
     async toBlob() {},
     async saveAsImage({ fileName, ...exportProps }: ExportOptions = {}) {
-      const a = exportProps.mimeType || 'image/png';
-      const n = a.split('/')[1];
-      downloadFile(await this.toDataURL(exportProps), fileName || 'yitu.' + n);
+      const format = exportProps.format || 'png';
+      // 导出base64
+      const base64 = await this.toDataURL(exportProps);
+
+      // 下载到本地
+      downloadFile(base64, fileName || 'yitu.' + format);
 
       // 通知保存之后的函数执行
       self.handler.event.emit('hookSaveAfter');

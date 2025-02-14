@@ -18,6 +18,7 @@ import AlignHandlers from './alignHandlers';
 import GroupHandlers from './groupHandlers';
 import HistoryHandlers, { TransactionType } from './historyHandlers';
 import ImageClipHandlers from './imageClipHandlers';
+import ExportHandlers from './exportHandlers';
 
 import { debounce } from 'lodash-es';
 
@@ -27,7 +28,7 @@ export const save = debounce((handler, type: TransactionType) => {
 
 // 初始化配置
 const initConf = () => {
-  // 这里对是提高一些滤镜效果处理的乏值，他默认是2048有些大图就忽略处理了
+  // 这里对是提高一些滤镜效果处理的乏值，他默认是2048有些大图就忽略处理了（但是这里扩大后，会导致性能问题）
   // fabric.textureSize = 2048 * 5;
 
   fabric.Object.prototype.set({
@@ -74,6 +75,7 @@ class Handlers {
   public groupHandlers: GroupHandlers;
   public historyHandlers: HistoryHandlers;
   public imageClipHandlers: ImageClipHandlers;
+  public exportHandlers: ExportHandlers;
 
   constructor(private option: HandlerOption) {
     const { backgroundColor, canvasEl, canvasElParent, workareaHeight, workareaWidth } = this.option;
@@ -114,6 +116,7 @@ class Handlers {
     this.groupHandlers = new GroupHandlers(this);
     this.historyHandlers = new HistoryHandlers(this);
     this.imageClipHandlers = new ImageClipHandlers(this);
+    this.exportHandlers = new ExportHandlers(this);
   }
 
   /**

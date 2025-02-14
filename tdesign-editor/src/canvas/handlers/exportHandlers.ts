@@ -1,5 +1,11 @@
 import Handlers from './handlers';
 
+interface ExportOption {
+  format: 'jpeg' | 'png';
+  quality: number;
+  multiplier: number;
+}
+
 /**
  * 导出程序
  */
@@ -10,7 +16,7 @@ class ExportHandlers {
    * 获取导出选项的参数
    * @returns
    */
-  private _getSaveOption(format: 'jpeg' | 'png', quality: number, multiplier: number) {
+  private _getSaveOption({ format = 'png', quality = 1, multiplier = 1 }: ExportOption) {
     const workarea = this.handlers.canvas.getObjects().find((item: fabric.Object) => item.id === 'workarea');
     const { left, top, width, height } = workarea as fabric.Object;
     const option = {
@@ -53,7 +59,11 @@ class ExportHandlers {
    *    - 导出canvas的DataURL数据
    * @returns
    */
-  toDataURL() {}
+  toDataURL({ format = 'png', quality = 1, multiplier = 1 }: ExportOption) {
+    const option = this._getSaveOption({ format, quality, multiplier });
+    this.handlers.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
+    return this.handlers.canvas.toDataURL(option);
+  }
 
   /**
    * 导出canvas的Blob
