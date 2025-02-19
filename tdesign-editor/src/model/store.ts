@@ -211,13 +211,13 @@ export const Store = types
     // 导出完整的画布数据
     toJSON() {
       if (self.handler) {
-        return self.handler.toJSON();
+        return self.handler.exportHandlers.toJSON();
       }
     },
     // 导出精简版的画布数据
     exportJSON() {
       if (self.handler) {
-        return self.handler.exportJSON();
+        return self.handler.exportHandlers.exportJSON();
       }
     },
     /**
