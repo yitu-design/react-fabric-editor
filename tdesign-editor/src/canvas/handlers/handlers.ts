@@ -288,6 +288,28 @@ class Handlers {
     }
   }
 
+  // 防止图片跨域
+  private resetCrossOrigin(object: any) {
+    if (object.type === 'image') {
+      object.crossOrigin = 'anonymous';
+
+      if ((object as fabric.Image).clipPath?.type === 'image') {
+        ((object as fabric.Image).clipPath as any).crossOrigin = 'anonymous';
+      }
+
+      return;
+    }
+
+    if (object.type === 'group') {
+      const child = object.objects;
+      if (child.length > 0) {
+        child.forEach((item) => {
+          this.resetCrossOrigin(item);
+        });
+      }
+    }
+  }
+
   /**
    * 加载JSON
    */
@@ -296,12 +318,20 @@ class Handlers {
 
     const textPaths: Record<'id' | 'path', any>[] = [];
     temp.objects.forEach((item: any) => {
-      !item.id && (item.id = nanoid());
+      // !item.id && (item.id = nanoid());
+      if (item.id) {
+        item.id = item.id.toString();
+      } else {
+        item.id = nanoid();
+      }
+
       // 收集所有路径文本元素i-text，并设置path为null
       if (item.type === 'i-text' && item.path) {
         textPaths.push({ id: item.id, path: item.path });
         item.path = null;
       }
+
+      this.resetCrossOrigin(item);
     });
 
     jsonFile = JSON.stringify(temp);

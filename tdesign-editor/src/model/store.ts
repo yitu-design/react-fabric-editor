@@ -227,7 +227,6 @@ export const Store = types
      */
     loadJSON(json: any, keepHistory?: boolean, callback?: () => void) {
       if (self.handler) {
-        console.log('loadJSON ---> fff');
         self.handler.loadJSON(json, keepHistory, callback);
       }
     },

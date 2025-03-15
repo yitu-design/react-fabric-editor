@@ -36,13 +36,13 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
      * 监听选择事件
      */
     _handler.event.on(SelectEvent.ONE, (e: any[]) => {
-      store.selectElements(e.map((i) => i.id));
+      store.selectElements(e.map((i) => i.id.toString()));
     });
     _handler.event.on(SelectEvent.MULTI, (e) => {
-      store.selectElements(e.map((i) => i.id));
+      store.selectElements(e.map((i) => i.id.toString()));
     });
     _handler.event.on(SelectEvent.CANCEL, (e) => {
-      store.selectElements(e.map((i) => i.id));
+      store.selectElements(e.map((i) => i.id.toString()));
     });
     /**
      * 监听数据有改变
