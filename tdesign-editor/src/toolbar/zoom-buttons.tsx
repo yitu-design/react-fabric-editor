@@ -42,7 +42,7 @@ export const ZoomGroup = observer(({ store }: Props) => {
   const isMin = store.scale > min;
 
   return (
-    <Navbar.Group style={{ height: 35 }}>
+    <Navbar.Group style={{ height: 40 }}>
       <Button
         icon={<ZoomOut />}
         minimal={true}
@@ -101,7 +101,7 @@ export const ZoomButtons = observer(({ store }: Props) => {
   return (
     <OuterContainer>
       <Container>
-        <Navbar style={{ height: 35, padding: '0 5px' }}>
+        <Navbar style={{ height: 40, padding: '0 5px' }}>
           <ZoomGroup store={store}></ZoomGroup>
         </Navbar>
       </Container>
