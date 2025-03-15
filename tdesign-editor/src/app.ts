@@ -1,6 +1,5 @@
 import styled from 'styled-components';
 import { mobileStyle } from './utils/screen';
-// import '@blueprintjs/core/lib/css/blueprint.css';
 import './theme.less';
 
 export const TdesignEditorContainer = styled.div`
