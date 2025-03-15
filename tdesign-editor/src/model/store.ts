@@ -225,9 +225,10 @@ export const Store = types
      * @param json 要载入的json数据
      * @param keepHistory 是否清除历史
      */
-    loadJSON(json: any, keepHistory?: boolean) {
+    loadJSON(json: any, keepHistory?: boolean, callback?: () => void) {
       if (self.handler) {
-        self.handler.loadJSON(json, keepHistory);
+        // console.log('loadJSON ---> ', json, keepHistory, callback);
+        self.handler.loadJSON(json, keepHistory, callback);
       }
     },
     /**
