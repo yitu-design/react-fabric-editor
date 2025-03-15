@@ -9,6 +9,7 @@ import { ZoomButtons } from 'tdesign-editor/lib/toolbar/zoom-buttons';
 import Topbar from './topbar/topbar';
 import { createProject, ProjectContext } from './project';
 
+import '@blueprintjs/core/lib/css/blueprint.css';
 import 'tdesign-editor/lib/tdesign-editor.css';
 
 function App() {

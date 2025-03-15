@@ -1,9 +1,6 @@
 import styled from 'styled-components';
-import './normalize.css';
-import '@blueprintjs/core/lib/css/blueprint.css';
 import { mobileStyle } from './utils/screen';
-// include blueprint-icons.css for icon font support
-// import '@blueprintjs/icons/lib/css/blueprint-icons.css';
+// import '@blueprintjs/core/lib/css/blueprint.css';
 import './theme.less';
 
 export const TdesignEditorContainer = styled.div`
