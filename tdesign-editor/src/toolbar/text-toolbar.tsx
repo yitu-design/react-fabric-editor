@@ -349,7 +349,7 @@ export const TextSpacing = observer(({ elements, store }: InputProps) => {
   return (
     <Popover
       content={
-        <div style={{ padding: '13px', width: '230px' }}>
+        <div style={{ padding: '15px', width: '230px' }}>
           <div
             style={{
               display: 'flex',
@@ -422,7 +422,7 @@ export const TextSpacing = observer(({ elements, store }: InputProps) => {
       }
       position={Position.BOTTOM}
     >
-      <Button icon={<MdcFormatLineSpacing />} minimal={true} className="bp5-icon" style={{ fontSize: 20 }}></Button>
+      <Button icon={<MdcFormatLineSpacing className="bp5-icon" style={{ fontSize: 20 }} />} minimal={true}></Button>
     </Popover>
   );
 });
