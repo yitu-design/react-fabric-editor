@@ -1,6 +1,6 @@
 {
   "name": "tdesign-editor",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Poster template editor based on React and fabric",
   "title": "tdesign-editor",
   "main": "lib/app.js",
