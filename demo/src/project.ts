@@ -1,3 +1,6 @@
+/**
+ * 这是一个参考的项目管理类，每个业务都可以自己定义这个类来管理编辑器
+ */
 import { createContext, useContext } from 'react';
 import * as mobx from 'mobx';
 import { StoreType } from 'tdesign-editor/lib/model/store';

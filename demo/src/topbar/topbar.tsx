@@ -4,7 +4,7 @@ import {
   AnchorButton,
   EditableText,
   Navbar,
-  NavbarDivider,
+  // NavbarDivider,
   Popover,
   Position,
   Tooltip,
@@ -21,7 +21,7 @@ import { useProject } from '../project';
 import { CloudWarning } from './cloud-warning';
 import { DownloadButton } from './download-button';
 import { FileMenu } from './file-menu';
-import { UserMenu } from './user-menu';
+// import { UserMenu } from './user-menu';
 
 const NavbarContainer = styled('div')`
   white-space: nowrap;
@@ -113,8 +113,8 @@ const Topbar: React.FC<TopbarProps> = observer(({ store }) => {
         </Navbar.Group>
         <Navbar.Group align={Alignment.RIGHT} style={{ padding: '0 15px' }}>
           <DownloadButton store={store} />
-          <NavbarDivider />
-          <UserMenu store={store} />
+          {/* <NavbarDivider /> */}
+          {/* <UserMenu store={store} /> */}
         </Navbar.Group>
       </NavInner>
     </NavbarContainer>
