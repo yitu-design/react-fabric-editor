@@ -320,7 +320,7 @@ interface SidePanelProps {
 }
 export const SidePanel = observer(({ sections, store, defaultSection }: SidePanelProps) => {
   useOnFirstRender(() => {
-    store.openSidePanel(defaultSection || 'text');
+    store.openSidePanel(defaultSection || 'templates');
   });
   const tabsWrapRef = useRef(null);
 
@@ -332,11 +332,10 @@ export const SidePanel = observer(({ sections, store, defaultSection }: SidePane
 
   const isMobileView = useMobile();
   useLayoutEffect(() => {
-    console.log('isMobileView', isMobileView);
     if (isMobileView) {
       store.openSidePanel('');
     } else {
-      store.openSidePanel(defaultSection || 'text');
+      store.openSidePanel(defaultSection || 'templates');
     }
   }, [isMobileView]);
 

@@ -36,6 +36,7 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
      * 监听选择事件
      */
     _handler.event.on(SelectEvent.ONE, (e: any[]) => {
+      // i.id.toString() 为了避免id为数字时，无法选中
       store.selectElements(e.map((i) => i.id.toString()));
     });
     _handler.event.on(SelectEvent.MULTI, (e) => {

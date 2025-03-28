@@ -22,9 +22,7 @@ const ComponentsTypes = {
   textbox: TextToolbar,
   image: ImageToolbar,
   path: FigureToolbar,
-
-  // 默认的工具栏
-  common: CommonToolbar,
+  common: CommonToolbar, // 默认的工具栏
 };
 
 export function registerToolbarComponent(key, component) {

@@ -2,9 +2,6 @@ import React, { useRef } from 'react';
 import { Alignment, Navbar, Button, Popover, Position, Menu, MenuItem, MenuDivider } from '@blueprintjs/core';
 import { getName } from '../utils/l10n';
 import MdAddCircleOutline from '@meronex/icons/ios/MdAddCircleOutline';
-// import MdTitle from '@meronex/icons/md/MdTitle';
-// import MdcSubtitlesOutline from '@meronex/icons/mdc/MdcSubtitlesOutline';
-// import { getType, dataURLtoBlob } from '../utils';
 import { selectImage } from '../side-panel/select-image';
 import { localFileToURL } from '../utils/file';
 
@@ -90,12 +87,8 @@ export const AddImg = ({ store }) => {
   const handleFileInput = async (e) => {
     const { target } = e;
     for (const file of target.files) {
+      // 有token的话上传图片到cos
       const previewDataURL = await uploadFunc(file);
-      // const type = getType(file);
-      // let previewDataURL = await getImageFilePreview(file);
-      // console.log('previewDataURL', previewDataURL);
-      // const preview = dataURLtoBlob(previewDataURL);
-      // console.log(preview);
       selectImage({ src: previewDataURL as string, store: store });
     }
 
