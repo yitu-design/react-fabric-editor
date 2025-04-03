@@ -45,9 +45,6 @@
     "node",
     "jest",
     "vitest/globals",
-    "@testing-library/jest-dom",
-    "@testing-library/react-hooks",
-    "@testing-library/react"
   ],
   "compileOnSave": false // 保存时不编译
 }

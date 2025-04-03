@@ -10,7 +10,7 @@ import postcss from 'rollup-plugin-postcss';
 import json from '@rollup/plugin-json';
 import url from '@rollup/plugin-url';
 
-import pkg from '../package.json' assert { type: 'json' };
+import pkg from '../package.json';
 
 const name = 'tdesign-editor';
 const externalDeps = Object.keys(pkg.dependencies || {});
