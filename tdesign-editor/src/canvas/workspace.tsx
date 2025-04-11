@@ -60,6 +60,7 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
     window._c = _handler;
   }, []);
 
+  // TODO: 为了子元素的变化触发画布的更新
   useEffect(() => {}, [store.children]);
 
   return (
