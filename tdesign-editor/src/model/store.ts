@@ -7,7 +7,6 @@ import { downloadFile } from '../utils/download';
 
 interface ExportOptions {
   fileName?: string;
-  // mimeType?: 'image/png' | 'image/jpeg';
   format?: 'png' | 'jpeg';
   quality?: number;
   multiplier?: number;
@@ -451,22 +450,22 @@ export const Store = types
         self.handler.debounceSave('align');
       }
     },
-  }))
-  /**
-   * 解析功能
-   */
-  .actions((self) => ({
-    // 解析psd
-    insertPSD(files: File) {
-      if (self.handler) {
-        self.handler.psdHandlers.insertPSD(files, () => {
-          console.log('解析psd');
-        });
-      } else {
-        console.warn('没有注册 handler');
-      }
-    },
   }));
+/**
+ * 解析功能
+ */
+// .actions((self) => ({
+//   // 解析psd
+//   insertPSD(files: File) {
+//     if (self.handler) {
+//       self.handler.psdHandlers.insertPSD(files, () => {
+//         console.log('解析psd');
+//       });
+//     } else {
+//       console.warn('没有注册 handler');
+//     }
+//   },
+// }));
 
 export type StoreType = Instance<typeof Store>;
 

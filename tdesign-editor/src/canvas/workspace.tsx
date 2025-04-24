@@ -61,7 +61,7 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
   }, []);
 
   // TODO: 为了子元素的变化触发画布的更新
-  useEffect(() => {}, [store.children]);
+  // useEffect(() => {}, [store.children]);
 
   return (
     <EditorCanvas

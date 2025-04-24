@@ -7,7 +7,6 @@ import { SelectEvent } from '../utils/types';
 import CanvasEventEmitter from '../utils/notifier';
 import EventHandlers from './eventHandlers';
 import WorkareaHandlers from './workareaHandlers';
-import PsdHandlers from './psdHandlers';
 import FilterHandlers from './filterHandlers';
 import EffectHandlers from './effectHandlers';
 import GuidelineHandlers from './guidelineHandlers';
@@ -64,7 +63,6 @@ class Handlers {
   public event: CanvasEventEmitter;
   public workareaHandlers: WorkareaHandlers;
   public eventHandlers: EventHandlers;
-  public psdHandlers: PsdHandlers;
   public filterHandlers: FilterHandlers;
   public effectHandlers: EffectHandlers;
   public guidelineHandlers: GuidelineHandlers;
@@ -105,7 +103,6 @@ class Handlers {
     this.event = new CanvasEventEmitter(this);
     this.workareaHandlers = new WorkareaHandlers(this);
     this.eventHandlers = new EventHandlers(this);
-    this.psdHandlers = new PsdHandlers(this);
     this.filterHandlers = new FilterHandlers(this);
     this.effectHandlers = new EffectHandlers(this);
     this.guidelineHandlers = new GuidelineHandlers(this);
