@@ -1,11 +1,12 @@
+/**
+ * 这是一个特殊的类，主要是做发布订阅
+ *  - 主要用来将canvas画布中的信息变化，通知给其他组件
+ */
 import EventEmitter from 'events';
 import Handlers from '../handlers';
 import { fabric } from 'fabric';
 import { SelectEvent } from './types';
 
-/**
- * 这是一个特殊的类，主要是做发布订阅
- */
 class CanvasEventEmitter extends EventEmitter {
   canvas: fabric.Canvas;
   constructor(private handlers: Handlers) {

@@ -1,3 +1,6 @@
+/**
+ * 生成fabric对象的工具
+ */
 import { fabric } from 'fabric';
 
 export const CanvasObjects = {
