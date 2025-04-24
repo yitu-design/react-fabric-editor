@@ -1,3 +1,10 @@
+/**
+ *
+ * 主处理程序
+ *  - 通用的画布操作设置
+ *  - 统一协调各个模块之间的调用
+ *
+ */
 import { fabric } from 'fabric';
 import { PROPERTIES_TO_INCLUDE } from '../constants';
 import { CanvasObjects } from '../utils/objects';
@@ -16,7 +23,7 @@ import LayerHandlers from './layerHandlers';
 import AlignHandlers from './alignHandlers';
 import GroupHandlers from './groupHandlers';
 import HistoryHandlers, { TransactionType } from './historyHandlers';
-import ImageClipHandlers from './imageClipHandlers';
+import ImageClipMaskHandlers from './imageClipMaskHandlers';
 import ExportHandlers from './exportHandlers';
 
 import { debounce } from 'lodash-es';
@@ -50,11 +57,11 @@ interface HandlerOption {
 }
 
 class Handlers {
-  // 一些私有属性
-  private _propertiesToInclude = PROPERTIES_TO_INCLUDE;
   get propertiesToInclude() {
     return this._propertiesToInclude;
   }
+  // 一些私有属性
+  private _propertiesToInclude = PROPERTIES_TO_INCLUDE;
   public canvasElParent: HTMLDivElement;
   public canvas: fabric.Canvas;
   public backgroundColor: string;
@@ -72,7 +79,7 @@ class Handlers {
   public alignHandlers: AlignHandlers;
   public groupHandlers: GroupHandlers;
   public historyHandlers: HistoryHandlers;
-  public imageClipHandlers: ImageClipHandlers;
+  public imageClipMaskHandlers: ImageClipMaskHandlers;
   public exportHandlers: ExportHandlers;
 
   constructor(private option: HandlerOption) {
@@ -112,7 +119,7 @@ class Handlers {
     this.alignHandlers = new AlignHandlers(this);
     this.groupHandlers = new GroupHandlers(this);
     this.historyHandlers = new HistoryHandlers(this);
-    this.imageClipHandlers = new ImageClipHandlers(this);
+    this.imageClipMaskHandlers = new ImageClipMaskHandlers(this);
     this.exportHandlers = new ExportHandlers(this);
   }
 
@@ -206,9 +213,9 @@ class Handlers {
           target.set('cornerRadius', 0);
           target.set(property, value);
           if (value) {
-            this.imageClipHandlers.create(value);
+            this.imageClipMaskHandlers.create(value);
           } else {
-            this.imageClipHandlers.delete();
+            this.imageClipMaskHandlers.delete();
           }
           break;
         // 图片圆角

@@ -9,7 +9,7 @@ export { default as LayerHandlers } from './layerHandlers';
 export { default as AlignHandlers } from './alignHandlers';
 export { default as GroupHandlers } from './groupHandlers';
 export { default as HistoryHandlers } from './historyHandlers';
-export { default as ImageClipHandlers } from './imageClipHandlers';
+export { default as ImageClipHandlers } from './imageClipMaskHandlers';
 export { default as ExportHandlers } from './exportHandlers';
 
 import Handlers from './handlers';

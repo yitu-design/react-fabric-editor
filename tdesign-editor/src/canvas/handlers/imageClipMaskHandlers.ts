@@ -7,7 +7,7 @@
 import Handlers from './handlers';
 import { fabric } from 'fabric';
 
-class ImageClipHandlers {
+class ImageClipMaskHandlers {
   constructor(private handlers: Handlers) {}
 
   create(url: string) {
@@ -42,4 +42,4 @@ class ImageClipHandlers {
   update() {}
 }
 
-export default ImageClipHandlers;
+export default ImageClipMaskHandlers;
