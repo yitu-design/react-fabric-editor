@@ -1,3 +1,11 @@
+/**
+ * 效果处理程序
+ * 1. 设置图片圆角
+ * 2. 设置阴影
+ * 3. 设置模糊
+ * 4. 设置亮度
+ * 5. 设置对比度
+ */
 import Handlers from './handlers';
 import { fabric } from 'fabric';
 

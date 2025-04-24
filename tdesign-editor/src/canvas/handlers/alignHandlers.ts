@@ -1,3 +1,10 @@
+/**
+ * 对齐处理程序
+ * 1. 居中对齐
+ * 2. 水平对齐
+ * 3. 垂直对齐
+ * 4. 等间距对齐
+ */
 import { fabric } from 'fabric';
 import Handlers from './handlers';
 

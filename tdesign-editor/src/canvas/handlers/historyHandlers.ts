@@ -1,3 +1,11 @@
+/**
+ * 历史记录处理程序
+ * 1. 保存记录
+ * 2. 判断是否有undo操作
+ * 3. 判断是否有redo操作
+ * 4. 撤销
+ * 5. 重做
+ */
 import Handlers from './handlers';
 import { SelectEvent } from '../utils/types';
 

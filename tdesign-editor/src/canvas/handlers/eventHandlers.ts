@@ -1,3 +1,7 @@
+/**
+ * 1. 处理一些键盘事件
+ * 2. 处理一些画布事件
+ */
 import Handlers from './handlers';
 import { SelectEvent } from '../utils/types';
 
@@ -12,7 +16,6 @@ class EventHandlers {
     // canvas.on('object:added', added.bind(this));
     // canvas.on('object:removed', removed.bind(this));
     // canvas.on('object:skewing', skewing.bind(this));
-
     canvas.on('after:render', afterRender.bind(this));
     canvas.on('before:render', beforeRender.bind(this));
 

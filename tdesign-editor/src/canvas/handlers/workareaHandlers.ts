@@ -1,3 +1,12 @@
+/**
+ * 主要对工作区对象、画布操作的整体处理
+ * 1. 初始化工作区
+ * 2. 设置工作区大小
+ * 3. 设置工作区背景
+ * 4. 设置工作区缩放
+ * 5. 设置工作区中心点
+ * 6. 设置工作区背景
+ */
 import Handlers from './handlers';
 import { fabric } from 'fabric';
 import { throttle } from 'lodash-es';

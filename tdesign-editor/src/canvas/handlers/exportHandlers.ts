@@ -1,3 +1,11 @@
+
+/**
+ * 导出处理的程序
+ * 1. 导出JSON
+ * 2. 导出DataURL
+ * 3. 导出Blob
+ * ...
+ */
 import Handlers from './handlers';
 
 interface ExportOption {

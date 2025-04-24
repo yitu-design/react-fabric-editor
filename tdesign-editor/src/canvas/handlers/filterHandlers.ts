@@ -1,3 +1,8 @@
+/**
+ * 滤镜处理程序
+ * 1. 无参数滤镜
+ * 2. 有参数滤镜
+ */
 import Handlers from './handlers';
 import { fabric } from 'fabric';
 

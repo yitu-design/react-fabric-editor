@@ -1,3 +1,8 @@
+/**
+ * 辅助线处理程序
+ * 1. 垂直辅助线
+ * 2. 水平辅助线
+ */
 import Handlers from './handlers';
 import { fabric } from 'fabric';
 

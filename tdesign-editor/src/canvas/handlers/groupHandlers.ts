@@ -1,3 +1,6 @@
+/**
+ * 组处理程序
+ */
 import { fabric } from 'fabric';
 import Handlers from './handlers';
 import { nanoid } from 'nanoid';

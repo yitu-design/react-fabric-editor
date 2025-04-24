@@ -1,3 +1,9 @@
+/**
+ * 图片裁剪处理程序
+ * 1. 创建裁剪路径
+ * 2. 删除裁剪路径
+ * 3. 更新裁剪路径
+ */
 import Handlers from './handlers';
 import { fabric } from 'fabric';
 

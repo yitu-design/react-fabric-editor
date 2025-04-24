@@ -1,3 +1,11 @@
+/**
+ * 图层处理程序
+ * 1. 获取工作画布
+ * 2. 设置图层到最底部
+ * 3. 获取画布上的有效图层，即除workarea之外的图层
+ * 4. 获取元素所在的图层
+ * 5. 移动元素
+ */
 import Handlers from './handlers';
 import { fabric } from 'fabric';
 

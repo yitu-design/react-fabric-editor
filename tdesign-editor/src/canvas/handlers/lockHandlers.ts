@@ -1,3 +1,10 @@
+/**
+ * 锁定处理程序
+ * 1. 锁定元素
+ * 2. 解锁元素
+ * 3. 渲染角点
+ * 4. 控制角点可见性
+ */
 import { fabric } from 'fabric';
 import { SelectEvent } from '../utils/types';
 import Handlers from './handlers';
