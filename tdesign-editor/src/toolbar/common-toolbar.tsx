@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Alignment, Navbar, Popover, Position, Menu, MenuItem, MenuDivider } from '@blueprintjs/core';
+import { Alignment, Navbar, Popover, Position, Menu, MenuItem, MenuDivider, NavbarDivider } from '@blueprintjs/core';
 import { Button } from 'antd';
 import { getName } from '../utils/l10n';
 import { AddOne } from '@icon-park/react';
@@ -121,6 +121,7 @@ export const CommonToolbar = ({ store }) => {
     <>
       <Navbar.Group align={Alignment.START} style={{ paddingRight: '10px', marginLeft: -10 }}>
         <AddImg store={store}></AddImg>
+        <NavbarDivider></NavbarDivider>
         <AddText store={store}></AddText>
       </Navbar.Group>
     </>
