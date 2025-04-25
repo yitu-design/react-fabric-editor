@@ -1,6 +1,7 @@
 import styled from 'styled-components';
 import { mobileStyle } from './utils/screen';
-import './theme.less';
+// import './theme.less';
+import './normalize.css';
 
 export const TdesignEditorContainer = styled.div`
   display: flex;

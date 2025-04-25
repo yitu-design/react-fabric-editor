@@ -80,6 +80,7 @@
     "@babel/runtime": "^7.24.7",
     "@blueprintjs/core": "^5.13.0",
     "@blueprintjs/icons": "^5.16.0",
+    "@icon-park/react": "^1.4.2",
     "@meronex/icons": "^4.0.0",
     "antd": "^5.22.7",
     "events": "^3.3.0",

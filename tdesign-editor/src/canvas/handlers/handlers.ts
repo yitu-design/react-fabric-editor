@@ -136,9 +136,9 @@ class Handlers {
     const element = await CanvasObjects[type].render(textOptions, this);
     if (element) {
       this.addHandlers.addBaseType(element, { skipSelect, scale, centered });
-
+      // 存储记录
       this.historyHandlers.save('add_element');
-
+      // 通知 UI 层更新
       this.event.emit(SelectEvent.UPDATE, Math.random());
 
       return element;
@@ -149,7 +149,7 @@ class Handlers {
    * 设置元素属性
    *  - 文字的：描边、阴影、
    *  - 图片的：模糊、高度、褐调、灰度
-   *  - 其他的属性设置等
+   *  - 其他的：
    * @param target
    * @param options
    */
@@ -363,7 +363,6 @@ class Handlers {
    * @param type
    */
   debounceSave(type: TransactionType) {
-    console.log('debounceSave 执行执行');
     save(this, type);
   }
 

@@ -2,9 +2,22 @@ import React, { useLayoutEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
 import { getName } from '../utils/l10n';
+
 import { Icon } from '@blueprintjs/core';
-import { CloudUpload, Control, Media, LayoutGrid, Fullscreen, Layers } from '@blueprintjs/icons';
-import FaShapes from '@meronex/icons/fa/FaShapes';
+import { CloudUpload, Control, Media, LayoutGrid, Fullscreen } from '@blueprintjs/icons';
+// import FaShapes from '@meronex/icons/fa/FaShapes';
+
+import {
+  PageTemplate,
+  TextStyle,
+  Pic,
+  TriangleRoundRectangle,
+  Texture,
+  UploadOne,
+  Extend,
+  Layers,
+} from '@icon-park/react';
+
 import { StoreType } from '../model/store';
 import { SectionTab } from './tab-button';
 
@@ -29,14 +42,16 @@ export type Section = {
   Panel: React.ComponentType<{
     store: StoreType;
   }>;
+  visibleInList?: boolean;
 };
 
+// 模板
 export const TemplatesSection: Section = {
   name: 'templates',
   Tab: observer((props) => {
     return (
       <SectionTab {...{ name: getName('sidePanel.templates'), ...props }}>
-        <Icon icon={<Control />}></Icon>
+        <Icon icon={<PageTemplate theme="outline" size="22" strokeWidth={3} />}></Icon>
       </SectionTab>
     );
   }),
@@ -44,12 +59,13 @@ export const TemplatesSection: Section = {
     return <TemplatesPanel store={store}></TemplatesPanel>;
   },
 };
+// 图片
 export const PhotosSection: Section = {
   name: 'photos',
   Tab: observer((props) => {
     return (
       <SectionTab {...{ name: getName('sidePanel.photos'), ...props }}>
-        <Icon icon={<Media />}></Icon>
+        <Icon icon={<Pic theme="outline" size="22" strokeWidth={3} />}></Icon>
       </SectionTab>
     );
   }),
@@ -57,12 +73,13 @@ export const PhotosSection: Section = {
     return <PhotosPanel store={store}></PhotosPanel>;
   },
 };
+// 文本
 export const TextSection: Section = {
   name: 'text',
   Tab: observer((props) => {
     return (
       <SectionTab {...{ name: getName('sidePanel.text'), ...props }}>
-        <Icon icon="new-text-box"></Icon>
+        <Icon icon={<TextStyle theme="outline" size="22" strokeWidth={3} />}></Icon>
       </SectionTab>
     );
   }),
@@ -70,12 +87,13 @@ export const TextSection: Section = {
     return <TextPanel store={store}></TextPanel>;
   },
 };
+// 上传
 export const UploadSection: Section = {
   name: 'upload',
   Tab: observer((props) => {
     return (
       <SectionTab {...{ name: getName('sidePanel.upload'), ...props }}>
-        <Icon icon={<CloudUpload></CloudUpload>}></Icon>
+        <Icon icon={<UploadOne theme="outline" size="22" strokeWidth={3} />}></Icon>
       </SectionTab>
     );
   }),
@@ -83,12 +101,13 @@ export const UploadSection: Section = {
     return <UploadPanel store={store}></UploadPanel>;
   },
 };
+// 背景
 export const BackgroundSection: Section = {
   name: 'background',
   Tab: observer((props) => {
     return (
       <SectionTab {...{ name: getName('sidePanel.background'), ...props }}>
-        <Icon icon={<LayoutGrid />}></Icon>
+        <Icon icon={<Texture theme="outline" size="22" strokeWidth={3} />}></Icon>
       </SectionTab>
     );
   }),
@@ -96,12 +115,13 @@ export const BackgroundSection: Section = {
     return <BackgroundPanel store={store}></BackgroundPanel>;
   },
 };
+// 尺寸
 export const SizeSection: Section = {
   name: 'size',
   Tab: observer((props) => {
     return (
       <SectionTab {...{ name: getName('sidePanel.resize'), ...props }}>
-        <Icon icon={<Fullscreen />}></Icon>
+        <Icon icon={<Extend theme="outline" size="22" strokeWidth={3} />}></Icon>
       </SectionTab>
     );
   }),
@@ -109,12 +129,13 @@ export const SizeSection: Section = {
     return <SizePanel store={store}></SizePanel>;
   },
 };
+// 图层
 export const LayersSection: Section = {
   name: 'layers',
   Tab: observer((props) => {
     return (
       <SectionTab {...{ name: getName('sidePanel.layers'), ...props }}>
-        <Icon icon={<Layers />}></Icon>
+        <Icon icon={<Layers theme="outline" size="22" strokeWidth={3} />}></Icon>
       </SectionTab>
     );
   }),
@@ -122,16 +143,15 @@ export const LayersSection: Section = {
     return <LayersPanel store={store}></LayersPanel>;
   },
 };
-
+// 形状
 export const ShapesPanel = ({ store }) => {
   return <Shapes store={store} />;
 };
-
 export const ShapesSection: Section = {
   name: 'shapes',
   Tab: observer((props) => (
     <SectionTab name={getName('sidePanel.shapes')} {...props}>
-      <FaShapes />
+      <Icon icon={<TriangleRoundRectangle theme="outline" size="22" strokeWidth={3} />}></Icon>
     </SectionTab>
   )),
   Panel: ShapesPanel,
