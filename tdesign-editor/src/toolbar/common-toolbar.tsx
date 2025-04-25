@@ -72,7 +72,7 @@ export const AddText = ({ store }) => {
         </Menu>
       }
     >
-      <Button icon={<AddOne theme="outline" size="20" strokeWidth={3} className="anticon" />} type="text">
+      <Button icon={<AddOne theme="outline" size="20" style={{ display: 'flex' }} />} type="text">
         {getName('toolbar.addText')}
       </Button>
     </Popover>
@@ -96,7 +96,7 @@ export const AddImg = ({ store }) => {
   return (
     <label htmlFor="input-file">
       <Button
-        icon={<AddOne theme="outline" size="20" strokeWidth={3} />}
+        icon={<AddOne theme="outline" size="20" style={{ display: 'flex' }} />}
         type="text"
         onClick={() => {
           inputFileRef.current.click();
