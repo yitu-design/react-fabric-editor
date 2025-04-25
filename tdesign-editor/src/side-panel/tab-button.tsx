@@ -28,6 +28,7 @@ const TabContainer = styled.div<{ $primaryColor: string }>`
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  color: #374151;
 
   &:hover,
   &.active {

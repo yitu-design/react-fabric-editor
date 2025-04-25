@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
-import { Alignment, Navbar, Button, Popover, Position, Menu, MenuItem, MenuDivider } from '@blueprintjs/core';
+import { Alignment, Navbar, Popover, Position, Menu, MenuItem, MenuDivider } from '@blueprintjs/core';
+import { Button } from 'antd';
 import { getName } from '../utils/l10n';
-import MdAddCircleOutline from '@meronex/icons/ios/MdAddCircleOutline';
+import { AddOne } from '@icon-park/react';
 import { selectImage } from '../side-panel/select-image';
 import { localFileToURL } from '../utils/file';
 
@@ -71,12 +72,9 @@ export const AddText = ({ store }) => {
         </Menu>
       }
     >
-      <Button
-        icon={<MdAddCircleOutline className="bp5-icon" style={{ fontSize: 20 }} />}
-        text={getName('toolbar.addText')}
-        minimal={true}
-        rightIcon="caret-down"
-      ></Button>
+      <Button icon={<AddOne theme="outline" size="20" strokeWidth={3} className="anticon" />} type="text">
+        {getName('toolbar.addText')}
+      </Button>
     </Popover>
   );
 };
@@ -98,13 +96,14 @@ export const AddImg = ({ store }) => {
   return (
     <label htmlFor="input-file">
       <Button
-        icon={<MdAddCircleOutline className="bp5-icon" style={{ fontSize: 20 }} />}
-        text={getName('toolbar.addImg')}
-        minimal={true}
+        icon={<AddOne theme="outline" size="20" strokeWidth={3} />}
+        type="text"
         onClick={() => {
           inputFileRef.current.click();
         }}
-      ></Button>
+      >
+        {getName('toolbar.addImg')}
+      </Button>
       <input
         type="file"
         id="input-file"
@@ -120,7 +119,7 @@ export const AddImg = ({ store }) => {
 export const CommonToolbar = ({ store }) => {
   return (
     <>
-      <Navbar.Group align={Alignment.LEFT} style={{ paddingRight: '10px', marginLeft: -10 }}>
+      <Navbar.Group align={Alignment.START} style={{ paddingRight: '10px', marginLeft: -10 }}>
         <AddImg store={store}></AddImg>
         <AddText store={store}></AddText>
       </Navbar.Group>

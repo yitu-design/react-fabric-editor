@@ -4,8 +4,6 @@ import { observer } from 'mobx-react-lite';
 import { getName } from '../utils/l10n';
 
 import { Icon } from '@blueprintjs/core';
-import { CloudUpload, Control, Media, LayoutGrid, Fullscreen } from '@blueprintjs/icons';
-// import FaShapes from '@meronex/icons/fa/FaShapes';
 
 import {
   PageTemplate,

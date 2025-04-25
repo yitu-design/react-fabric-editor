@@ -349,3 +349,9 @@ template {
 [hidden] {
   display: none;
 }
+
+/* 为了避免blueprintjs的outline */
+:focus {
+  outline: rgba(33, 93, 176, 0.752) solid 0;
+  outline-offset: 0;
+}
