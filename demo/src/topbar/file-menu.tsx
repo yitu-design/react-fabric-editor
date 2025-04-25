@@ -82,19 +82,20 @@ export const FileMenu: React.FC<FileMenuProps> = ({ store, project }) => {
         ref={inputRefPsd as any}
         style={{ width: '180px', display: 'none' }}
         onChange={(e) => {
-          const input = e.target;
-          if (!input.files?.length) {
-            return;
-          }
-          const file = input.files[0];
-          const reader = new FileReader();
-          reader.onloadend = async function () {
-            store.insertPSD(file);
-          };
-          reader.onerror = function () {
-            alert('Can not load the project.');
-          };
-          reader.readAsText(file, 'UTF-8');
+          // const input = e.target;
+          // if (!input.files?.length) {
+          //   return;
+          // }
+          // const file = input.files[0];
+          // const reader = new FileReader();
+          // reader.onloadend = async function () {
+          //   // 删除这个API，不在前端解析psd类
+          //   store.insertPSD(file);
+          // };
+          // reader.onerror = function () {
+          //   alert('Can not load the project.');
+          // };
+          // reader.readAsText(file, 'UTF-8');
         }}
       />
       {/* json */}
