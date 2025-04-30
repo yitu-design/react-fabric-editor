@@ -1,5 +1,5 @@
 import * as mobx from 'mobx';
-let GOOGLE_FONTS = mobx.observable(['Roboto', 'Amatic SC', 'Press Start 2P', 'Marck Script', 'Rubik Mono One']),
+const GOOGLE_FONTS = mobx.observable(['Roboto', 'Amatic SC', 'Press Start 2P', 'Marck Script', 'Rubik Mono One']),
   googleFontsChanged = mobx.observable({ value: false });
 
 export function isGoogleFontChanged() {

@@ -184,7 +184,7 @@ const translation = observable({
 });
 
 function getValue(e, o) {
-  var t,
+  let t,
     a = o.split('.'),
     n = e;
   for (t = 0; t < a.length; ++t) {
@@ -194,7 +194,7 @@ function getValue(e, o) {
   return n;
 }
 
-const isObject = (value) => value && 'object' == typeof value;
+const isObject = (value) => value && 'object' === typeof value;
 
 function mergeDeep(e, o) {
   Object.keys(o).forEach((a) => {

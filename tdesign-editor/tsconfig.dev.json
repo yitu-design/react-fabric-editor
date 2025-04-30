@@ -17,7 +17,7 @@
   "compilerOptions": {
     "declaration": false, // 不生成声明文件
     "paths": {
-      "design-editor": ["src"]
+      "tdesign-editor": ["src"]
     }
   }
 }

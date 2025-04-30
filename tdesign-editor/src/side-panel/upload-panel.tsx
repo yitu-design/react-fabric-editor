@@ -48,7 +48,7 @@ export const UploadPanel = ({ store }: { store: StoreType }) => {
                 for (const e of t.files) {
                   const t = await uploadFunc(e);
                   const i = getType(e);
-                  let r = t;
+                  const r = t;
                   l((e) => e.concat([{ url: t, type: i, preview: r }]));
                 }
               } catch (error) {

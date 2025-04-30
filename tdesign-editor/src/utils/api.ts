@@ -15,6 +15,6 @@ export const setAPI = (key: string, url: string) => {
 // 临时接口
 export const getGoogleFontsListAPI = () => `${getAPI()}/get-google-fonts?KEY=${getKey()}`;
 export const getGoogleFontImage = (e) => {
-  var t, o, s;
+  let t, o, s;
   return `${URL}/google-fonts-previews/black/${((t = e), (o = ' '), (s = '-'), t.replace(new RegExp(o, 'g'), s))}.png`;
 };

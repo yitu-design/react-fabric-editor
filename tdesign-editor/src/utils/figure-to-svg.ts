@@ -130,7 +130,7 @@ function createSvgFromPath(t, h) {
   let w = h(t),
     c = 1,
     p = 1;
-  'string' != typeof w && ((c = w.scaleX), (p = w.scaleY), (w = w.path));
+  'string' !== typeof w && ((c = w.scaleX), (p = w.scaleY), (w = w.path));
   const s = `clip-${t.id || Math.random()}`;
   return `\n    <svg xmlns="http://www.w3.org/2000/svg" width="${e}" height="${i}">\n    <defs>\n    <clipPath id="${s}">\n      <path d="${w}" />\n    </clipPath>\n  </defs>\n\n  \x3c!-- Path for the fill --\x3e\n  <path d="${w}" fill="${a}" transform="scale(${c}, ${p})"/>\n\n  \x3c!-- Path for the stroke, clipped by the star path --\x3e\n  <path d="${w}" fill="none" stroke="${C}" stroke-width="${
     2 * g

@@ -344,7 +344,7 @@ export const TextSpacing = observer(({ elements, store }: InputProps) => {
     });
   };
   // 字行高
-  const r = 'number' == typeof n.lineHeight ? 100 * n.lineHeight : 120;
+  const r = 'number' === typeof n.lineHeight ? 100 * n.lineHeight : 120;
 
   return (
     <Popover

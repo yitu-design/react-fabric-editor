@@ -12,7 +12,7 @@ export function getType(e) {
 }
 
 export function dataURLtoBlob(dataurl) {
-  var arr = dataurl.split(','),
+  let arr = dataurl.split(','),
     mime = arr[0].match(/:(.*?);/)[1],
     bstr = atob(arr[1]),
     n = bstr.length,
@@ -25,7 +25,7 @@ export function dataURLtoBlob(dataurl) {
 
 // const url_params = new URLSearchParams(window.location.search);
 export function blobToDataURL(blob, callback) {
-  var a = new FileReader();
+  const a = new FileReader();
   a.onload = function (e) {
     callback(e.target.result);
   };
