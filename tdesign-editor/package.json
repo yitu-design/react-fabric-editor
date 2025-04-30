@@ -8,6 +8,9 @@
   "typings": "lib/app.d.ts",
   "scripts": {
     "dev": "rollup -c script/rollup.config.js -w",
+    "lint": "npm run lint:tsc && eslint --ext .ts,.tsx ./ --max-warnings 0",
+    "lint:fix": "eslint --ext .ts,.tsx ./src --ignore-pattern src/__tests__ --max-warnings 0 --fix",
+    "lint:tsc": "tsc -p ./tsconfig.dev.json ",
     "prebuild": "rimraf es/* lib/* dist/* esm/*",
     "build": "cross-env NODE_ENV=production rollup -c script/rollup.config.js && npm run build:tsc",
     "build:tsc": "run-p build:tsc-*",
