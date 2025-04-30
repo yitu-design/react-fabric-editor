@@ -7,10 +7,10 @@ import { SelectEvent } from './utils/types';
 
 const EditorCanvas = styled.div``;
 
-let onDomDrop = null;
-export const registerNextDomDrop = (e) => {
-  onDomDrop = e;
-};
+// let onDomDrop = null;
+// export const registerNextDomDrop = (e: any) => {
+//   onDomDrop = e;
+// };
 
 export type WorkspaceProps = {
   store: StoreType;
@@ -24,8 +24,8 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
   // 初始化画布
   useEffect(() => {
     const _handler = new Handlers({
-      canvasElParent: containerRef.current,
-      canvasEl: canvasEl.current,
+      canvasElParent: containerRef.current!,
+      canvasEl: canvasEl.current!,
       backgroundColor: backgroundColor,
       workareaWidth: store.width,
       workareaHeight: store.height,
@@ -35,14 +35,14 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
     /**
      * 监听选择事件
      */
-    _handler.event.on(SelectEvent.ONE, (e: any[]) => {
+    _handler.event.on(SelectEvent.ONE, (e: { id: string }[]) => {
       store.selectElements(e.map((i) => i.id.toString()));
     });
-    _handler.event.on(SelectEvent.MULTI, (e) => {
-      store.selectElements(e.map((i) => i.id.toString()));
+    _handler.event.on(SelectEvent.MULTI, (e: { id: string }[]) => {
+      store.selectElements(e.map((i: { id: string }) => i.id.toString()));
     });
-    _handler.event.on(SelectEvent.CANCEL, (e) => {
-      store.selectElements(e.map((i) => i.id.toString()));
+    _handler.event.on(SelectEvent.CANCEL, (e: { id: string }[]) => {
+      store.selectElements(e.map((i: { id: string }) => i.id.toString()));
     });
     /**
      * 监听数据有改变
@@ -63,6 +63,11 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
   // TODO: 为了子元素的变化触发画布的更新
   // useEffect(() => {}, [store.children]);
 
+  if (backgroundColor) {
+    const [loading, setLoading] = useState(true);
+    console.log(loading, setLoading);
+  }
+
   return (
     <EditorCanvas
       ref={containerRef}
@@ -76,7 +81,7 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
       }}
       tabIndex={0}
       onDragOver={(e) => e.preventDefault()}
-      onDrop={(n) => {}}
+      // onDrop={(n) => {}}
     >
       <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', overflow: 'hidden' }}>
         <canvas id="canvas" ref={canvasEl}></canvas>

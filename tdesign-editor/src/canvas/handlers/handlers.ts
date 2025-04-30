@@ -28,7 +28,7 @@ import ExportHandlers from './exportHandlers';
 
 import { debounce } from 'lodash-es';
 
-export const save = debounce((handler, type: TransactionType) => {
+export const save = debounce((handler: HandlersType, type: TransactionType) => {
   handler.historyHandlers.save(type);
 }, 1000);
 
@@ -67,20 +67,20 @@ class Handlers {
   public backgroundColor: string;
   public workareaOption: { width: number; height: number };
 
-  public event: CanvasEventEmitter;
-  public workareaHandlers: WorkareaHandlers;
-  public eventHandlers: EventHandlers;
-  public filterHandlers: FilterHandlers;
-  public effectHandlers: EffectHandlers;
-  public guidelineHandlers: GuidelineHandlers;
-  public addHandlers: AddHandlers;
-  public lockHandlers: LockHandlers;
-  public layerHandlers: LayerHandlers;
-  public alignHandlers: AlignHandlers;
-  public groupHandlers: GroupHandlers;
-  public historyHandlers: HistoryHandlers;
-  public imageClipMaskHandlers: ImageClipMaskHandlers;
-  public exportHandlers: ExportHandlers;
+  public event!: CanvasEventEmitter;
+  public workareaHandlers!: WorkareaHandlers;
+  public eventHandlers!: EventHandlers;
+  public filterHandlers!: FilterHandlers;
+  public effectHandlers!: EffectHandlers;
+  public guidelineHandlers!: GuidelineHandlers;
+  public addHandlers!: AddHandlers;
+  public lockHandlers!: LockHandlers;
+  public layerHandlers!: LayerHandlers;
+  public alignHandlers!: AlignHandlers;
+  public groupHandlers!: GroupHandlers;
+  public historyHandlers!: HistoryHandlers;
+  public imageClipMaskHandlers!: ImageClipMaskHandlers;
+  public exportHandlers!: ExportHandlers;
 
   constructor(private option: HandlerOption) {
     const { backgroundColor, canvasEl, canvasElParent, workareaHeight, workareaWidth } = this.option;
@@ -133,7 +133,7 @@ class Handlers {
     { skipSelect = false, scale = false, centered = true },
   ) {
     const { type, ...textOptions } = options;
-    const element = await CanvasObjects[type].render(textOptions, this);
+    const element = await CanvasObjects[type as keyof typeof CanvasObjects].render(textOptions);
     if (element) {
       this.addHandlers.addBaseType(element, { skipSelect, scale, centered });
       // 存储记录
@@ -153,7 +153,7 @@ class Handlers {
    * @param target
    * @param options
    */
-  setElement(target, options) {
+  setElement(target: fabric.Object, options: any) {
     Object.keys(options).forEach((property) => {
       const value = options[property];
 
@@ -380,5 +380,7 @@ class Handlers {
     this.canvas.renderAll();
   }
 }
+
+export type HandlersType = Handlers;
 
 export default Handlers;

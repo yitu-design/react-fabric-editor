@@ -82,7 +82,7 @@ class FilterHandlers {
    * @param type
    * @param value
    */
-  changeFiltersByParams(type, value) {
+  changeFiltersByParams(type: string, value: boolean) {
     const activeObject = this.handlers.canvas.getActiveObject() as fabric.Image;
     if (!activeObject) return;
 
