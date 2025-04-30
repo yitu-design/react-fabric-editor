@@ -115,7 +115,7 @@ class FilterHandlers {
    * @returns {Object} Fabric object of filter
    * @private
    */
-  _createFilter(sourceImg, type, options = null) {
+  private _createFilter(sourceImg, type, options = null) {
     let filterObj;
     // capitalize first letter for matching with fabric image filter name
     const fabricType = this._getFabricFilterType(type);
@@ -131,7 +131,7 @@ class FilterHandlers {
   }
 
   // 设置滤镜值
-  _changeAttr(type, key, value, activeObject) {
+  private _changeAttr(type, key, value, activeObject) {
     const itemFilter = this._getFilter(activeObject, type);
     if (itemFilter) {
       itemFilter[key] = value;
@@ -150,7 +150,7 @@ class FilterHandlers {
    * @param {string} type - Filter type
    * @private
    */
-  _removeFilter(sourceImg, type) {
+  private _removeFilter(sourceImg, type) {
     const fabricType = this._getFabricFilterType(type);
     sourceImg.filters = sourceImg.filters.filter((value) => value.type !== fabricType);
     sourceImg.applyFilters();
@@ -164,7 +164,7 @@ class FilterHandlers {
    * 'grayscale' -> 'Grayscale'
    * @returns {string} Fabric filter class name
    */
-  _getFabricFilterType(type) {
+  private _getFabricFilterType(type: string) {
     return type.charAt(0).toUpperCase() + type.slice(1);
   }
 
@@ -175,7 +175,7 @@ class FilterHandlers {
    * @returns {Object} Fabric object of filter
    * @private
    */
-  _getFilter(sourceImg, type) {
+  private _getFilter(sourceImg: fabric.Image, type: string) {
     let imgFilter = null;
 
     if (sourceImg) {

@@ -18,15 +18,14 @@ import { CommonToolbar } from './common-toolbar';
 import { FigureToolbar } from './figure-toolbar';
 import { mobileStyle, useMobile } from '../utils/screen';
 
-const ComponentsTypes = {
+const ComponentsTypes: Record<string, React.FC<any>> = {
   textbox: TextToolbar,
   image: ImageToolbar,
   path: FigureToolbar,
-  
   common: CommonToolbar, // 默认的工具栏
 };
 
-export function registerToolbarComponent(key, component) {
+export function registerToolbarComponent(key: string, component: React.FC<any>) {
   ComponentsTypes[key] = component;
 }
 

@@ -1,4 +1,51 @@
 {
-  "files": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+
+    "experimentalDecorators": true,
+    "outDir": "lib",
+    "declaration": true,
+    "sourceMap": true,
+    "importHelpers": true,
+    "allowSyntheticDefaultImports": true,
+    "baseUrl": "./",
+    "paths": {
+      "tdesign-editor": ["src"],
+      "tdesign-editor/*": ["src/*"]
+    },
+    "allowJs": true,
+    "checkJs": true,
+    "downlevelIteration": true,
+    "esModuleInterop": true
+  },
+  "include": ["./src", "./globals.d.ts", "typings/**/*.ts", "typings/**/*.d.ts"],
+  "exclude": ["**/*.jsx", "node_modules", "dist", "lib", "esm", "cjs", "es"],
+  "types": [
+    "node",
+    "jest",
+    "vitest/globals",
+    "@testing-library/jest-dom",
+    "@testing-library/react-hooks",
+    "@testing-library/react"
+  ],
+  "compileOnSave": false
 }

@@ -7,13 +7,11 @@
   "module": "lib/app.js",
   "typings": "lib/app.d.ts",
   "scripts": {
-    "prebuild": "rimraf es/* lib/* dist/* esm/*",
     "dev": "rollup -c script/rollup.config.js -w",
-    "dev-w": "concurrently \"rollup -c script/rollup.config.js -w\" \"tsc --emitDeclarationOnly -d -p ./tsconfig.dev.json --outDir lib/ -w\"",
-    "build": "rollup -c script/rollup.config.js && npm run build:tsc",
+    "prebuild": "rimraf es/* lib/* dist/* esm/*",
+    "build": "cross-env NODE_ENV=production rollup -c script/rollup.config.js && npm run build:tsc",
     "build:tsc": "run-p build:tsc-*",
-    "build:tsc-lib": "tsc --emitDeclarationOnly -d -p ./tsconfig.build.json --outDir lib/",
-    "lint": "eslint ."
+    "build:tsc-lib": "tsc --emitDeclarationOnly -d -p ./tsconfig.build.json --outDir lib/"
   },
   "files": [
     "esm",
@@ -57,11 +55,15 @@
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@rollup/plugin-replace": "^5.0.7",
     "@rollup/plugin-url": "^8.0.2",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/fabric": "^5.3.0",
     "@types/lodash-es": "^4.17.12",
     "@types/react": "^18.3.3",
     "autoprefixer": "^10.4.20",
     "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
     "eslint": "^9.25.1",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",

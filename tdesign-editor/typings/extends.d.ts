@@ -43,8 +43,6 @@ declare namespace fabric {
     _objects?: ICollection.Object[];
     aCoords?: any;
     [string]?: any;
-    // 自定义的属性
-    grayscaleEnabled?: boolean;
   }
   export interface Group {
     _objects: ICollection.Object[];
@@ -54,6 +52,8 @@ declare namespace fabric {
      * 标识
      */
     id?: string | undefined;
+    _cropModeEnabled?: boolean;
+    grayscaleEnabled?: boolean;
   }
 
   export interface IUtil {

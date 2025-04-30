@@ -74,9 +74,7 @@ const getPlugins = ({
     plugins.push(
       terser({
         output: {
-          /* eslint-disable */
           ascii_only: true,
-          /* eslint-enable */
         },
       }),
     );
