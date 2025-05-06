@@ -1,4 +1,4 @@
-import React, { useEffect, createRef, useState } from 'react';
+import React, { useEffect, createRef } from 'react';
 import styled from 'styled-components';
 import Handlers from './handlers';
 import { StoreType } from '../model/store';
@@ -62,11 +62,6 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
 
   // TODO: 为了子元素的变化触发画布的更新
   // useEffect(() => {}, [store.children]);
-
-  if (Math.random() == 0.3) {
-    const [loading, setLoading] = useState(true);
-    console.log(loading, setLoading);
-  }
 
   return (
     <EditorCanvas
