@@ -8,7 +8,7 @@ import { fabric } from 'fabric';
 import { SelectEvent } from './types';
 
 class CanvasEventEmitter extends EventEmitter {
-  canvas: fabric.Canvas;
+  canvas!: fabric.Canvas;
   constructor(private handlers: Handlers) {
     super();
     this._init(this.handlers.canvas);
