@@ -1,11 +1,11 @@
 import React, { useRef } from 'react';
-import { Alignment, Navbar, Popover, Position, Menu, MenuItem, MenuDivider, NavbarDivider } from '@blueprintjs/core';
+import { Popover, Position, Menu, MenuItem, MenuDivider } from '@blueprintjs/core';
 import { Button } from 'antd';
 import { getName } from '../utils/l10n';
 import { AddOne } from '@icon-park/react';
 import { selectImage } from '../side-panel/select-image';
 import { localFileToURL } from '../utils/file';
-
+import { extendToolbar, ElementContainer } from './element-container';
 const uploadFunc = async (e) => localFileToURL(e);
 
 export const AddText = ({ store }) => {
@@ -116,13 +116,22 @@ export const AddImg = ({ store }) => {
   );
 };
 
-export const CommonToolbar = ({ store }) => {
+const PROPS_MAP = {
+  CommonAddText: AddText,
+  CommonAddImg: AddImg,
+};
+
+export const CommonToolbar = ({ store, components }) => {
+  const keys = ['CommonAddText', 'CommonAddImg'];
+  const r = extendToolbar({ type: 'common', usedItems: keys, components: components });
+
   return (
-    <>
-      <Navbar.Group align={Alignment.START} style={{ paddingRight: '10px', marginLeft: -10 }}>
-        <AddImg store={store}></AddImg>
-        <AddText store={store}></AddText>
-      </Navbar.Group>
-    </>
+    <ElementContainer
+      items={r}
+      itemRender={(a) => {
+        const RenderComponent = components[a] || PROPS_MAP[a];
+        return RenderComponent && <RenderComponent store={store} key={a}></RenderComponent>;
+      }}
+    ></ElementContainer>
   );
 };
