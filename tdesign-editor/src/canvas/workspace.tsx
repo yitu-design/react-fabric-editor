@@ -7,37 +7,6 @@ import { SelectEvent } from './utils/types';
 
 const EditorCanvas = styled.div``;
 
-type ToolbarProps = {
-  type: string;
-  usedItems: string[];
-  components: Record<string, React.ComponentType | null>;
-};
-
-const extendToolbar = ({ type, usedItems, components }: ToolbarProps): string[] => {
-  const newItems: string[] = [];
-
-  // 遍历所有组件
-  Object.entries(components).forEach(([componentName, component]) => {
-    const lowerComponentName = componentName.toLowerCase();
-    const lowerType = type.toLowerCase();
-
-    // 检查组件名是否以type开头，但不完全等于type
-    if (lowerComponentName.startsWith(lowerType) && lowerComponentName !== lowerType) {
-      if (component) {
-        // 如果组件存在且未被使用，则添加到新列表
-        if (!usedItems.includes(componentName)) {
-          newItems.push(componentName);
-        }
-      } else {
-        console.error(`Polotno error: Toolbar has invalid React component "${componentName}"`);
-      }
-    }
-  });
-
-  // 过滤掉空值并合并已使用项和新项
-  return [...usedItems.filter(Boolean), ...newItems];
-};
-
 // let onDomDrop = null;
 // export const registerNextDomDrop = (e: any) => {
 //   onDomDrop = e;
@@ -103,10 +72,12 @@ export const Workspace = observer(({ backgroundColor, store }: WorkspaceProps) =
         backgroundColor: backgroundColor || '#f1f1f1',
       }}
       tabIndex={0}
-      onDragOver={(e) => e.preventDefault()}
-      // onDrop={(n) => {}}
+      className="tdesign-workspace-container"
     >
-      <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', overflow: 'hidden' }}>
+      <div
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', overflow: 'hidden' }}
+        className="tdesign-workspace-inner"
+      >
         <canvas id="canvas" ref={canvasEl}></canvas>
       </div>
     </EditorCanvas>

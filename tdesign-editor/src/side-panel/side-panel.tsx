@@ -366,7 +366,11 @@ export const SidePanel = observer(({ sections, store, defaultSection }: SidePane
               <Tab
                 key={name}
                 onClick={() => {
-                  name === store.openedSidePanel ? store.openSidePanel('') : store.openSidePanel(name);
+                  if (name === store.openedSidePanel) {
+                    store.openSidePanel('');
+                  } else {
+                    store.openSidePanel(name);
+                  }
                 }}
                 active={name === store.openedSidePanel}
               ></Tab>
@@ -380,7 +384,10 @@ export const SidePanel = observer(({ sections, store, defaultSection }: SidePane
           onClick={(e) => {
             const a = (e.target as HTMLElement).closest('.tdesign-close-panel');
             const n = (e.target as HTMLElement).closest('.polotno-mobile');
-            a && (isMobileView || n) && store.openSidePanel('');
+            // a && (isMobileView || n) && store.openSidePanel('');
+            if (a && (isMobileView || n)) {
+              store.openSidePanel('');
+            }
           }}
         >
           <RenderPanel store={store}></RenderPanel>
