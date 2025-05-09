@@ -121,7 +121,6 @@ export const CommonToolbar = ({ store }) => {
     <>
       <Navbar.Group align={Alignment.START} style={{ paddingRight: '10px', marginLeft: -10 }}>
         <AddImg store={store}></AddImg>
-        <NavbarDivider></NavbarDivider>
         <AddText store={store}></AddText>
       </Navbar.Group>
     </>

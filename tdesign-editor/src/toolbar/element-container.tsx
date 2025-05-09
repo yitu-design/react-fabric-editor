@@ -21,10 +21,14 @@ export const extendToolbar = ({
   const newItems = [];
   Object.keys(components).forEach((o) => {
     if (0 === o.toLowerCase().indexOf(type)) {
-      if (components[o]) {
-        usedItems.includes(o) || newItems.push(o);
-      } else {
-        console.error(`error: Toolbar has invalid React component "${o}"`);
+      if (o.toLowerCase() !== type) {
+        if (components[o]) {
+          if (!usedItems.includes(o)) {
+            newItems.push(o);
+          }
+        } else {
+          console.error(`error: Toolbar has invalid React component "${o}"`);
+        }
       }
     }
   });
@@ -100,7 +104,7 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
           >
             <Button
               icon="more"
-              minimal={true}
+              variant="minimal"
               style={{ marginLeft: '10px' }}
               onMouseDownCapture={(event) => {
                 event.preventDefault();

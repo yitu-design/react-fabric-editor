@@ -52,6 +52,7 @@ declare namespace fabric {
     id?: string | undefined;
     _cropModeEnabled?: boolean;
     grayscaleEnabled?: boolean;
+    sepiaEnabled?: boolean;
   }
 
   export interface IUtil {
