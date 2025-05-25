@@ -1,7 +1,6 @@
 import React from 'react';
 import { Popover, Button, Position, Menu, MenuDivider, MenuItem } from '@blueprintjs/core';
 import {
-  Layers,
   ChevronUp,
   DoubleChevronUp,
   ChevronDown,
@@ -15,12 +14,12 @@ import {
   VerticalDistribution,
   HorizontalDistribution,
 } from '@blueprintjs/icons';
+import { Layers } from '@icon-park/react';
 import { getName } from '../utils/l10n';
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '../model/store';
 
 export const PositionPicker = observer(({ store }: { store: StoreType }) => {
-  // const isSelectElement = store.selectedElements.length > 0;
   const i = store.selectedElements.length > 0,
     a = store.selectedElementsIds,
     c = store.selectedElements.every((e) => !e.lockMovementX),
@@ -167,7 +166,12 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
       }
       disabled={!i}
     >
-      <Button icon={<Layers />} minimal={true} text={getName('toolbar.position')} disabled={!i}></Button>
+      <Button
+        icon={<Layers theme="filled" size="20" className="bp5-icon" />}
+        variant="minimal"
+        text={getName('toolbar.position')}
+        disabled={!i}
+      ></Button>
     </Popover>
   );
 });

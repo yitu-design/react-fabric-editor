@@ -32,5 +32,7 @@ export default tseslint.config({
     '@typescript-eslint/no-explicit-any': 'warn',
     'no-console': 'off',
     'react-hooks/exhaustive-deps': 'warn',
+    'no-unused-vars': 'off',
+    '@typescript-eslint/no-unused-vars': 'warn',
   },
 });

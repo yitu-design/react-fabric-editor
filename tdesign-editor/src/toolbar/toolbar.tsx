@@ -97,7 +97,7 @@ export const Toolbar: React.FC<ToolbarProps> = observer(({ store, downloadButton
         {!isCropMode && <HistoryButtons store={store}></HistoryButtons>}
         {CurrentToolbar && isLock && <CurrentToolbar store={store} components={s}></CurrentToolbar>}
         {!isCropMode && (
-          <Navbar.Group align={Alignment.END} style={{ gap: 5 }}>
+          <Navbar.Group align={Alignment.END} style={{ gap: 8 }}>
             <RenderGroupButton store={store}></RenderGroupButton>
             <RenderPositionPicker store={store}></RenderPositionPicker>
             {isLock && <RenderOpacityPicker store={store}></RenderOpacityPicker>}

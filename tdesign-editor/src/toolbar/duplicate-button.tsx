@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tooltip, Button } from '@blueprintjs/core';
-import { Duplicate } from '@blueprintjs/icons';
+import { Copy } from '@icon-park/react';
 import { getName } from '../utils/l10n';
 import { StoreType } from '../model/store';
 import { observer } from 'mobx-react-lite';
@@ -11,8 +11,8 @@ export const DuplicateButton = observer(({ store }: { store: StoreType }) => {
   return (
     <Tooltip content={getName('toolbar.duplicateElements')} position="bottom" disabled={l}>
       <Button
-        icon={<Duplicate />}
-        minimal={true}
+        icon={<Copy theme="outline" size="20" className="bp5-icon" />}
+        variant="minimal"
         style={{ marginLeft: 'auto' }}
         disabled={l}
         onClick={() => {
