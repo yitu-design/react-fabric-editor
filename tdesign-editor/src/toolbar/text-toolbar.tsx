@@ -26,7 +26,7 @@ import {
   Underline,
   Strikethrough,
 } from '@blueprintjs/icons';
-import MdcFormatLineSpacing from '@meronex/icons/mdc/MdcFormatLineSpacing';
+import { RowHeight } from '@icon-park/react';
 import { FixedSizeList } from 'react-window';
 import styled from 'styled-components';
 import { getGoogleFontImage } from '../utils/api';
@@ -422,7 +422,7 @@ export const TextSpacing = observer(({ elements, store }: InputProps) => {
       }
       position={Position.BOTTOM}
     >
-      <Button icon={<MdcFormatLineSpacing className="bp5-icon" style={{ fontSize: 20 }} />} minimal={true}></Button>
+      <Button icon={<RowHeight theme="outline" size="20" className="bp5-icon" />} variant="minimal"></Button>
     </Popover>
   );
 });

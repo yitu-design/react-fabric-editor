@@ -11,10 +11,11 @@ import Handlers from './handlers';
 import { fabric } from 'fabric';
 import { throttle } from 'lodash-es';
 import { SelectEvent } from '../utils/types';
+
 class WorkareaHandlers {
   public workarea: fabric.Rect;
   // 当前视窗最佳视角缩放比例（一般不会去修改）
-  public zoomRatio: number = 0.85;
+  public zoomRatio: number = 0.8;
   public option: { width: number; height: number };
 
   private workareaEl: HTMLDivElement;
@@ -207,8 +208,7 @@ class WorkareaHandlers {
   }
 
   getWorkarea() {
-    //@ts-expect-error
-    return this.handlers.canvas.getObjects().find((item) => item.id === 'workarea') as Rect;
+    return this.handlers.canvas.getObjects().find((item) => item.id === 'workarea');
   }
 
   setWorkareaBg(color: string) {

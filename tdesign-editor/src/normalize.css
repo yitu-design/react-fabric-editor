@@ -355,3 +355,8 @@ template {
   outline: rgba(33, 93, 176, 0.752) solid 0;
   outline-offset: 0;
 }
+
+ul,
+li {
+  list-style: none;
+}

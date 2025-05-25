@@ -4,7 +4,7 @@ import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import ColorPicker from './color-picker';
 import { Popover, Button, Position, Slider } from '@blueprintjs/core';
-import ZoStrokeWidth from '@meronex/icons/zo/ZoStrokeWidth';
+import { AlignTextBoth } from '@icon-park/react';
 import { Disable } from '@blueprintjs/icons';
 import { getName } from '../utils/l10n';
 import { NumberInput, FiltersPicker } from './filters-picker';
@@ -148,7 +148,7 @@ export const FigureSettings = observer(({ store, elements, element }: ButtonProp
         </div>
       }
     >
-      <Button minimal={true} icon={<ZoStrokeWidth />}></Button>
+      <Button variant="minimal" icon={<AlignTextBoth theme="outline" size="24" className="bp5-icon" />}></Button>
     </Popover>
   );
 });

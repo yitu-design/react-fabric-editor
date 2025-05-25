@@ -39,11 +39,11 @@ declare namespace fabric {
     lockScalingX: boolean;
     lockScalingY: boolean;
     fontFamily?: string;
-    _objects?: Object[];
+    _objects?: fabric.Object[];
     aCoords?: any;
   }
   export interface Group {
-    _objects: Object[];
+    _objects: fabric.Object[];
   }
   export interface IObjectOptions {
     /**

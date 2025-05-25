@@ -12,13 +12,5 @@
   "license": "ISC",
   "engines": {
     "node": ">=16.13.0"
-  },
-  "dependencies": {
-    "@blueprintjs/core": "^5.13.0",
-    "@blueprintjs/icons": "^5.16.0",
-    "@meronex/icons": "^4.0.0",
-    "mobx": "^6.13.0",
-    "mobx-react-lite": "^4.0.7",
-    "styled-components": "^6.1.11"
   }
 }

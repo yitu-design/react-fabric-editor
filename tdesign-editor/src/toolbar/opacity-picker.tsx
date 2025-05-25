@@ -3,7 +3,7 @@ import { Popover, Tooltip, Button, Position, Slider, NumericInput } from '@bluep
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '../model/store';
 import { getName } from '../utils/l10n';
-import MdcOpacity from '@meronex/icons/mdc/MdcOpacity';
+import { WaterLevel } from '@icon-park/react';
 
 export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
   const isElement = store.selectedShapes.length > 0;
@@ -43,8 +43,8 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
     >
       <Tooltip content={getName('toolbar.transparency')} position={Position.BOTTOM} disabled={!isElement}>
         <Button
-          minimal={true}
-          icon={<MdcOpacity className="bp5-icon" style={{ fontSize: 20 }} />}
+          variant="minimal"
+          icon={<WaterLevel theme="outline" size="20" strokeWidth={4} className="bp5-icon" />}
           disabled={!isElement}
         ></Button>
       </Tooltip>

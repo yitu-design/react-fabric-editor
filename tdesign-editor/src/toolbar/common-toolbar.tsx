@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { Popover, Position, Menu, MenuItem, MenuDivider } from '@blueprintjs/core';
 import { Button } from 'antd';
 import { getName } from '../utils/l10n';
-import { AddOne } from '@icon-park/react';
+import { AddOne, DownOne } from '@icon-park/react';
 import { selectImage } from '../side-panel/select-image';
 import { localFileToURL } from '../utils/file';
 import { extendToolbar, ElementContainer } from './element-container';
@@ -72,8 +72,13 @@ export const AddText = ({ store }) => {
         </Menu>
       }
     >
-      <Button icon={<AddOne theme="outline" size="20" style={{ display: 'flex' }} />} type="text">
+      <Button
+        icon={<AddOne theme="outline" size="20" style={{ display: 'flex' }} />}
+        type="text"
+        style={{ padding: '0 10px' }}
+      >
         {getName('toolbar.addText')}
+        <DownOne theme="filled" size="20" className="bp5-icon" />
       </Button>
     </Popover>
   );
@@ -101,6 +106,7 @@ export const AddImg = ({ store }) => {
         onClick={() => {
           inputFileRef.current.click();
         }}
+        style={{ padding: '0 10px' }}
       >
         {getName('toolbar.addImg')}
       </Button>
