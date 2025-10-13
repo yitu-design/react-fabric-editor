@@ -9,5 +9,4 @@ packages:
   - 'beta'
   
   - 'packages/*'
-  - 'demos/*'
   - 'apps/*'
