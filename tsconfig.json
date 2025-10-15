@@ -1,24 +1,23 @@
 {
-  // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
-    "target": "ES2020",
-    "useDefineForClassFields": true,
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-
-    /* Bundler mode */
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "isolatedModules": true,
-    "moduleDetection": "force",
-    "noEmit": true,
+    "target": "ES2015",
+    "lib": ["DOM", "ESNext"],
+    "allowJs": true,
+    "module": "commonjs",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
     "jsx": "react-jsx",
-
-    /* Linting */
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
     "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
-  }
+    "experimentalDecorators": true,
+    "moduleResolution": "node",
+    "paths": {
+      "@tdesign/*": ["./packages/@tdesign/*/src"]
+    }
+  },
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "Base",
+  "include": ["packages/**/*"]
 }
