@@ -2,7 +2,18 @@
   "name": "@tdesign/editor",
   "version": "0.0.1",
   "description": "设计编辑器",
-  "main": "index.js",
+  "main": "dist/app.js",
+  "module": "dist/app.js",
+  "typings": "dist/app.d.ts",
+  "files": [
+    "esm",
+    "es",
+    "lib",
+    "cjs",
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
     "dev": "tsup --watch",
     "build": "tsup",
@@ -16,8 +27,54 @@
     "photo editor",
     "design editor"
   ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/app.js",
+      "types": "./dist/app.d.ts"
+    },
+    "./*": {
+      "import": "./dist/*.js",
+      "types": "./dist/*.d.ts"
+    },
+    "./side-panel/*": {
+      "import": "./dist/side-panel/*.js",
+      "types": "./dist/side-panel/*.d.ts"
+    },
+    "./side-panel": {
+      "import": "./dist/side-panel/side-panel.js",
+      "types": "./dist/side-panel/side-panel.d.ts"
+    },
+    "./canvas/*": {
+      "import": "./dist/canvas/*.js",
+      "types": "./dist/canvas/*.d.ts"
+    },
+    "./model/*": {
+      "import": "./dist/model/*.js",
+      "types": "./dist/model/*.d.ts"
+    },
+    "./pages-timeline/*": {
+      "import": "./dist/pages-timeline/*.js",
+      "types": "./dist/pages-timeline/*.d.ts"
+    },
+    "./pages-timeline": {
+      "import": "./dist/pages-timeline/pages-timeline.js",
+      "types": "./dist/pages-timeline/pages-timeline.d.ts"
+    },
+    "./utils/*": {
+      "import": "./dist/utils/*.js",
+      "types": "./dist/utils/*.d.ts"
+    },
+    "./toolbar/*": {
+      "import": "./dist/toolbar/*.js",
+      "types": "./dist/toolbar/*.d.ts"
+    },
+    "./toolbar": {
+      "import": "./dist/toolbar/toolbar.js",
+      "types": "./dist/toolbar/toolbar.d.ts"
+    }
+  },
   "author": "junhaoliao",
-  "license": "ISC",
   "packageManager": "pnpm@10.13.1",
   "peerDependencies": {
     "react": "^18.2.0",
@@ -28,5 +85,6 @@
     "@types/react-dom": "^19.2.2",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3"
-  }
+  },
+  "license": "SEE LICENSE IN LICENSE.md"
 }

@@ -8,6 +8,6 @@ export default defineConfig([
     sourcemap: false,
     minify: true,
     clean: true,
-    format: ['cjs', 'esm'], // 同时输出两种格式
+    format: ['esm'], // 同时输出两种格式
   },
 ])
