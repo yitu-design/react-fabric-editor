@@ -1,8 +1,4 @@
 {
   "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "declaration": true
-  },
-  "include": ["src", "./tsup.config.ts", "../../@types"],
-  "exclude": ["./es", "**/*.test.ts"]
+  "include": ["src/**/*"]
 }

@@ -5,8 +5,6 @@ packages:
   - 'docs'
   # 示例
   - 'demo'
-  # 实验
-  - 'beta'
-  
+
   - 'packages/*'
   - 'apps/*'

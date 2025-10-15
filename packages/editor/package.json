@@ -1,13 +1,22 @@
 {
   "name": "@tdesign/editor",
-  "version": "1.0.0",
-  "description": "",
+  "version": "0.0.1",
+  "description": "设计编辑器",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsup --watch",
+    "build": "tsup",
+    "release": "pnpm build && npm publish"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "tdesign",
+    "fabric",
+    "react",
+    "canvas",
+    "photo editor",
+    "design editor"
+  ],
+  "author": "junhaoliao",
   "license": "ISC",
   "packageManager": "pnpm@10.13.1",
   "peerDependencies": {
@@ -16,6 +25,8 @@
   },
   "devDependencies": {
     "@types/react": "^19.2.2",
-    "@types/react-dom": "^19.2.2"
+    "@types/react-dom": "^19.2.2",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
   }
 }
