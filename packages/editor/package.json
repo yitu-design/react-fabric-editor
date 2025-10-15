@@ -1,10 +1,9 @@
 {
-  "name": "@tdesign/editor",
+  "name": "@ydesign/editor",
   "version": "0.0.1",
   "description": "设计编辑器",
   "main": "dist/app.js",
   "module": "dist/app.js",
-  "typings": "dist/app.d.ts",
   "files": [
     "esm",
     "es",
@@ -20,7 +19,7 @@
     "release": "pnpm build && npm publish"
   },
   "keywords": [
-    "tdesign",
+    "ydesign",
     "fabric",
     "react",
     "canvas",
@@ -49,17 +48,13 @@
       "import": "./dist/canvas/*.js",
       "types": "./dist/canvas/*.d.ts"
     },
+    "./hooks/*": {
+      "import": "./dist/hooks/*.js",
+      "types": "./dist/hooks/*.d.ts"
+    },
     "./model/*": {
       "import": "./dist/model/*.js",
       "types": "./dist/model/*.d.ts"
-    },
-    "./pages-timeline/*": {
-      "import": "./dist/pages-timeline/*.js",
-      "types": "./dist/pages-timeline/*.d.ts"
-    },
-    "./pages-timeline": {
-      "import": "./dist/pages-timeline/pages-timeline.js",
-      "types": "./dist/pages-timeline/pages-timeline.d.ts"
     },
     "./utils/*": {
       "import": "./dist/utils/*.js",
