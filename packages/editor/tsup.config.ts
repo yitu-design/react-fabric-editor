@@ -1,4 +1,4 @@
-import { defineConfig } from 'tsup'
+import { defineConfig } from 'tsup';
 
 export default defineConfig([
   {
@@ -8,6 +8,7 @@ export default defineConfig([
     sourcemap: false,
     minify: true,
     clean: true,
-    format: ['esm'], // 同时输出两种格式
+    format: ['esm'],
+    outDir: 'dist',
   },
-])
+]);

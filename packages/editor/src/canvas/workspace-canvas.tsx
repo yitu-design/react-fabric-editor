@@ -1,5 +1,14 @@
-export const WorkspaceCanvas = () => {
-  return <div>WorkspaceCanvas</div>
-}
+import React from 'react';
 
-export default WorkspaceCanvas
+export const WorkspaceCanvas = () => {
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const canvasElRef = React.useRef<HTMLCanvasElement>(null);
+
+  return (
+    <div ref={containerRef} className="flex-1 bg-zinc-900">
+      <canvas ref={canvasElRef} />
+    </div>
+  );
+};
+
+export default WorkspaceCanvas;

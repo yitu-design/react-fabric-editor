@@ -15,7 +15,7 @@ export default defineConfig([
       globals: globals.browser,
     },
     parserOptions: {
-      project: ['./tsconfig.eslint.json', '**/*/tsconfig.json'],
+      project: ['./tsconfig.json', '**/*/tsconfig.json'],
       tsconfigRootDir: import.meta.dirname,
     },
   },
