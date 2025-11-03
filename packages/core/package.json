@@ -2,9 +2,12 @@
   "name": "@ydesign/core",
   "version": "0.0.1",
   "description": "编辑器核心代码",
-  "main": "index.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc",
+    "prepublish": "pnpm build"
   },
   "author": "junhaoliao",
   "license": "ISC",
@@ -12,6 +15,6 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "fabric": "^5.5.2"
+    "fabric": "^6.7.1"
   }
 }

@@ -1,1 +1,3 @@
-## 开源图片编辑器
+# @ydesign/react-editor
+
+> 基于React框架的编辑器

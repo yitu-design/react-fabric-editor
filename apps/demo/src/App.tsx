@@ -7,7 +7,9 @@ function App() {
     <>
       <SidePanel />
       <Toolbar />
-      <Workspace />
+      <div style={{ width: '100%', height: '80vh', display: 'flex', flexDirection: 'column' }}>
+        <Workspace />
+      </div>
     </>
   );
 }
