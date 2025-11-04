@@ -33,7 +33,6 @@ export class Canvas {
     canvas.renderAll();
     this.canvas = canvas;
   };
-
   public destroy = () => {
     // this.canvas.dispose()
     // this.dettachResizeObserver()

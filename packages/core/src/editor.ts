@@ -6,6 +6,7 @@ import { defaultEditorConfig, PROPERTIES_TO_INCLUDE } from './constants';
 import { State } from './state';
 
 import WorkareaHandlers from './handlers/WorkareaHandlers';
+import ZoomHandlers from './handlers/ZoomHandlers';
 
 export class Editor extends EventManager {
   public canvasId: string;
@@ -14,6 +15,7 @@ export class Editor extends EventManager {
 
   public canvas: Canvas;
   public workareaHandlers: WorkareaHandlers;
+  public zoomHandlers: ZoomHandlers;
 
   constructor({ id, state, config }: { id: string; state: EditorState; config: Partial<EditorConfig> }) {
     super();
@@ -47,6 +49,7 @@ export class Editor extends EventManager {
     };
 
     this.workareaHandlers = new WorkareaHandlers(options);
+    this.zoomHandlers = new ZoomHandlers(options);
   };
 
   public debug() {
