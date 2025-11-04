@@ -1,0 +1,25 @@
+import { EditorConfig } from '../interface';
+
+export const PROPERTIES_TO_INCLUDE = [
+  'id',
+  'name',
+  'selectable', // 可选择
+  'hasControls', // 是否显示控制器
+
+  'lockMovementX',
+  'lockMovementY',
+  'lockRotation',
+  'lockScalingX',
+  'lockScalingY',
+  'editable',
+];
+
+export const defaultEditorConfig: EditorConfig = {
+  id: 'random_id_12',
+  propertiesToInclude: PROPERTIES_TO_INCLUDE,
+  background: '#ecf0f1',
+  size: {
+    width: 1200,
+    height: 900,
+  },
+};

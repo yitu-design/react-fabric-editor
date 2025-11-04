@@ -1,0 +1,31 @@
+import { Editor } from '../editor';
+import { Canvas } from 'fabric';
+
+export interface Dimension {
+  width: number;
+  height: number;
+}
+
+export interface EditorConfig {
+  id: string;
+  propertiesToInclude?: string[];
+  background: string;
+  size: Dimension;
+}
+
+export interface EditorState {
+  activeObject: any;
+  objects: any[];
+  zoomRatio: number;
+  editor: Editor | null;
+  setActiveObject: (o: any) => void;
+  setObjects: (o: any) => void;
+  setZoomRatio: (o: any) => void;
+  setEditor: (o: any) => void;
+}
+
+export interface FabricCanvasOption {
+  wrapperEl: HTMLElement;
+}
+
+export type FabricCanvas<T extends any = Canvas> = T & FabricCanvasOption;

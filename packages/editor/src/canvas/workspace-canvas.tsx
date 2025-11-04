@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Editor } from '@ydesign/core';
+import { Editor, State } from '@ydesign/core';
 // console.log('Editor ---> 123', Editor);
 
 export const WorkspaceCanvas = () => {
@@ -14,13 +14,13 @@ export const WorkspaceCanvas = () => {
 
     const editor = new Editor({
       id: 'layerhub_io_canvas',
-      state: {},
       config: {
         size: {
           width: clientWidth,
           height: clientHeight,
         },
       },
+      state: new State(),
     });
     console.log('控制画布的编辑器实例 ---> 1', editor);
   }, []);
