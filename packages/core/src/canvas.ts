@@ -23,12 +23,14 @@ export class Canvas {
   }
   public initialize = () => {
     const canvas = new FabricCanvas(this.canvasId, {
-      backgroundColor: this.config.background,
+      // backgroundColor: this.config.background,
       preserveObjectStacking: true,
       fireRightClick: true,
       height: this.config.size.height,
       width: this.config.size.width,
     });
+    canvas.backgroundColor = this.config.background;
+    canvas.renderAll();
     this.canvas = canvas;
   };
 

@@ -2,8 +2,10 @@
 import { Canvas } from './canvas';
 import EventManager from './event-manager';
 import { EditorConfig, EditorState } from './interface';
-import { defaultEditorConfig } from './constants';
+import { defaultEditorConfig, PROPERTIES_TO_INCLUDE } from './constants';
 import { State } from './state';
+
+import WorkareaHandlers from './handlers/WorkareaHandlers';
 
 export class Editor extends EventManager {
   public canvasId: string;
@@ -11,6 +13,7 @@ export class Editor extends EventManager {
   public config: EditorConfig;
 
   public canvas: Canvas;
+  public workareaHandlers: WorkareaHandlers;
 
   constructor({ id, state, config }: { id: string; state: EditorState; config: Partial<EditorConfig> }) {
     super();
@@ -26,7 +29,34 @@ export class Editor extends EventManager {
     this.state.setEditor(this);
   }
 
-  public initializeCanvas = () => {};
+  public initializeCanvas = () => {
+    const canvas = new Canvas({
+      id: this.canvasId,
+      config: this.config,
+      editor: this,
+    });
+    this.canvas = canvas;
+  };
 
-  public initializeHandlers = () => {};
+  public initializeHandlers = () => {
+    const options = {
+      canvas: this.canvas.canvas,
+      editor: this,
+      config: this.config,
+      state: this.state,
+    };
+
+    this.workareaHandlers = new WorkareaHandlers(options);
+  };
+
+  public debug() {
+    console.log({
+      objects: this.canvas.canvas.getObjects(),
+      json: this.canvas.canvas.toJSON(),
+    });
+  }
+
+  public destroy() {
+    this.canvas.destroy();
+  }
 }

@@ -1,6 +1,13 @@
 import { Editor } from '../editor';
 import { Canvas } from 'fabric';
 
+export interface HandlersOptions {
+  canvas: FabricCanvas;
+  config: EditorConfig;
+  editor: Editor;
+  state: EditorState;
+}
+
 export interface Dimension {
   width: number;
   height: number;

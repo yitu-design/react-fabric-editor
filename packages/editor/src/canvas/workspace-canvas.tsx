@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { Editor, State } from '@ydesign/core';
-// console.log('Editor ---> 123', Editor);
 
 export const WorkspaceCanvas = () => {
   const containerRef = React.useRef<HTMLDivElement>(null);
