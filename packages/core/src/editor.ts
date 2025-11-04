@@ -1,13 +1,14 @@
 import { Canvas } from 'fabric';
+import EventManager from './event-manager';
 
-export class Editor {
+export class Editor extends EventManager {
   public canvasId: string;
   public canvas: Canvas;
   public config: { id: string; size: { width: number; height: number } };
 
   constructor({ id, state, config }: { id: string; state: any; config: { size: { width: number; height: number } } }) {
+    super();
     this.canvasId = id;
-
     this.config = {
       ...config,
       id,

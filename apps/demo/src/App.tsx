@@ -1,6 +1,6 @@
-import { Toolbar } from '@ydesign/editor/toolbar';
-import { SidePanel } from '@ydesign/editor/side-panel';
-import { Workspace } from '@ydesign/editor/canvas/workspace';
+import { Toolbar } from '@ydesign/react-editor/toolbar';
+import { SidePanel } from '@ydesign/react-editor/side-panel';
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 
 function App() {
   return (
