@@ -9,11 +9,9 @@ export const WorkspaceCanvas = () => {
   useEffect(() => {
     const container = containerRef.current as HTMLDivElement;
     const { clientHeight, clientWidth } = container;
-    console.log('clientHeight ---> ', clientHeight);
-    console.log('clientWidth ---> ', clientWidth);
 
     const editor = new Editor({
-      id: 'layerhub_io_canvas',
+      id: 'canvas',
       config: {
         size: {
           width: clientWidth,
@@ -22,11 +20,11 @@ export const WorkspaceCanvas = () => {
       },
       state: new State(),
     });
-    console.log('控制画布的编辑器实例 ---> 1', editor);
+    console.log('editor ---> ', editor);
   }, []);
 
   return (
-    <div id="layerhub_io_canvas_container" ref={containerRef} style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+    <div id="canvas_container" ref={containerRef} style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
       <div
         style={{
           position: 'absolute',
@@ -34,7 +32,7 @@ export const WorkspaceCanvas = () => {
           width: '100%',
         }}
       >
-        <canvas id="layerhub_io_canvas"></canvas>
+        <canvas id="canvas"></canvas>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Canvas as FabricCanvas } from 'fabric';
 import { Editor } from './editor';
+import { EditorConfig } from './interface';
 
 export class Canvas {
   private editor: Editor;
@@ -7,5 +8,32 @@ export class Canvas {
   public canvasContainer: HTMLDivElement;
   public canvasElement: HTMLCanvasElement;
   public canvas: FabricCanvas;
-  constructor() {}
+  public canvasId: string;
+  private options = {
+    width: 0,
+    height: 0,
+  };
+  private config: EditorConfig;
+
+  constructor({ config, editor, id }: { config: EditorConfig; editor: Editor; id: string }) {
+    this.config = config;
+    this.editor = editor;
+    this.canvasId = id;
+    this.initialize();
+  }
+  public initialize = () => {
+    const canvas = new FabricCanvas(this.canvasId, {
+      backgroundColor: this.config.background,
+      preserveObjectStacking: true,
+      fireRightClick: true,
+      height: this.config.size.height,
+      width: this.config.size.width,
+    });
+    this.canvas = canvas;
+  };
+
+  public destroy = () => {
+    // this.canvas.dispose()
+    // this.dettachResizeObserver()
+  };
 }

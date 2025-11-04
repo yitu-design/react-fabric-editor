@@ -1,6 +1,6 @@
 import { EditorState } from './interface';
 
-export default class State implements EditorState {
+export class State implements EditorState {
   public activeObject = null;
   public objects = [];
   public zoomRatio = 1;
