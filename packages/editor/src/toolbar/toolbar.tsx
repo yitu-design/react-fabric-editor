@@ -1,5 +1,9 @@
 export const Toolbar = () => {
-  return <div>Toolbar123</div>
-}
+  return (
+    <div>
+      <button>添加文字</button>
+    </div>
+  );
+};
 
-export default Toolbar
+export default Toolbar;

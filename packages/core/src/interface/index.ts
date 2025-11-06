@@ -18,6 +18,11 @@ export interface EditorConfig {
   propertiesToInclude?: string[];
   background: string;
   size: Dimension;
+  workareaConfig: {
+    width: number;
+    height: number;
+    background: string;
+  };
 }
 
 export interface EditorState {

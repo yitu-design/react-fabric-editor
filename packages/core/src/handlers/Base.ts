@@ -3,7 +3,7 @@ import { EditorState } from '../interface';
 import { HandlersOptions, FabricCanvas } from '../interface';
 import { EditorConfig } from '../interface';
 
-class BaseHandlers {
+class Base {
   protected canvas: FabricCanvas;
   protected config: EditorConfig;
   protected editor: Editor;
@@ -16,4 +16,4 @@ class BaseHandlers {
   }
 }
 
-export default BaseHandlers;
+export default Base;

@@ -16,10 +16,15 @@ export const WorkspaceCanvas = () => {
           width: clientWidth,
           height: clientHeight,
         },
+        workareaConfig: {
+          width: 750,
+          height: 1250,
+          background: 'rgba(255,255,200,1)',
+        },
       },
       state: new State(),
     });
-    console.log('editor ---> ', editor);
+    console.log('editor ---> 213', editor);
   }, []);
 
   return (

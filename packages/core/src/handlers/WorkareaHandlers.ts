@@ -1,38 +1,18 @@
-import BaseHandlers from './BaseHandlers';
+import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { Rect } from 'fabric';
+import { Rect, Textbox, util } from 'fabric';
 
 /**
  * 工作区处理
  */
-class WorkareaHandlers extends BaseHandlers {
+class WorkareaHandlers extends Base {
   public workarea: Rect;
   constructor(props: HandlersOptions) {
     super(props);
     this.initialize();
   }
 
-  public initialize = () => {
-    const workarea = new Rect({
-      fill: 'rgba(255,255,255,1)',
-      width: 750,
-      height: 1250,
-      id: 'workarea',
-      strokeWidth: 0,
-      name: 'workarea',
-    });
-    workarea.set('selectable', false);
-    workarea.set('hasControls', false);
-    workarea.hoverCursor = 'default';
-    this.canvas.add(workarea);
-    this.canvas.centerObject(workarea);
-    this.workarea = workarea;
-
-    setTimeout(() => {
-      this.editor.zoomHandlers.zoomToFit();
-      // this.editor.history.initialize()
-    }, 50);
-  };
+  public initialize = () => {};
 
   get fitRatio() {
     const options = this.workarea;

@@ -1,13 +1,13 @@
-import { Canvas as FabricCanvas } from 'fabric';
+import * as fabric from 'fabric'; // v6
 import { Editor } from './editor';
 import { EditorConfig } from './interface';
 
-export class Canvas {
+export class CustomCanvas {
   private editor: Editor;
   public container: HTMLDivElement;
   public canvasContainer: HTMLDivElement;
   public canvasElement: HTMLCanvasElement;
-  public canvas: FabricCanvas;
+  public canvas: fabric.Canvas;
   public canvasId: string;
   private options = {
     width: 0,
@@ -21,19 +21,21 @@ export class Canvas {
     this.canvasId = id;
     this.initialize();
   }
+
   public initialize = () => {
-    const canvas = new FabricCanvas(this.canvasId, {
-      // backgroundColor: this.config.background,
+    const canvas = new fabric.Canvas(this.canvasId, {
       preserveObjectStacking: true,
       fireRightClick: true,
       height: this.config.size.height,
       width: this.config.size.width,
     });
     canvas.backgroundColor = this.config.background;
-    canvas.renderAll();
     this.canvas = canvas;
+    this.canvas.renderAll();
   };
+
   public destroy = () => {
+    console.log('destroy customCanvas');
     // this.canvas.dispose()
     // this.dettachResizeObserver()
   };

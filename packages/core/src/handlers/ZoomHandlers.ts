@@ -1,18 +1,24 @@
-import BaseHandlers from './BaseHandlers';
+import Base from './Base';
 import { Point } from 'fabric';
 
-class ZoomHandlers extends BaseHandlers {
-  /**
-   * 当前视窗设置为最佳视角
-   */
+class ZoomHandlers extends Base {
+  zoomIn() {}
+
+  zoomOut() {}
+
+  zoomToOne() {}
+
   zoomToFit() {
     const zoomFitRatio = this.editor.workareaHandlers.fitRatio;
-    console.log('zoomFitRatio ---> ', zoomFitRatio);
     const center = this.canvas.getCenter();
     this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
     this.zoomToPoint(new Point(center.left, center.top), zoomFitRatio * 0.8);
     // this.state.setZoomRatio(zoomFitRatio);
+
+    console.log('zoomToFit ---> ', zoomFitRatio);
   }
+
+  zoomToRatio(zoomRatio: number) {}
 
   zoomToPoint(point: Point, zoom: number) {
     const minZoom = 10;
@@ -25,6 +31,8 @@ class ZoomHandlers extends BaseHandlers {
     }
     this.canvas.zoomToPoint(point, zoomRatio);
     // this.state.setZoomRatio(zoomRatio)
+
+    console.log('zoomToPoint ---> ', zoomRatio);
   }
 }
 
