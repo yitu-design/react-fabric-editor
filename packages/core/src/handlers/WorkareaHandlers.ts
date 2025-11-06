@@ -15,8 +15,8 @@ class WorkareaHandlers extends BaseHandlers {
   public initialize = () => {
     const workarea = new Rect({
       fill: 'rgba(255,255,255,1)',
-      width: 1300,
-      height: 750,
+      width: 750,
+      height: 1250,
       id: 'workarea',
       strokeWidth: 0,
       name: 'workarea',
