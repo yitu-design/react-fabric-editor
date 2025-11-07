@@ -12,6 +12,33 @@
  * 10. 获取对象列表
  */
 import Base from './Base';
-class ObjectsHandlers extends Base {}
+import { Textbox, util } from 'fabric';
+class ObjectsHandlers extends Base {
+  public add() {
+    const textValue = 'fabric.js sandbox';
+    const text = new Textbox(textValue, {
+      originX: 'left',
+      originY: 'top',
+      left: 20,
+      top: 20,
+      textAlign: 'left',
+      styles: util.stylesFromArray(
+        [
+          {
+            style: {
+              fontWeight: 'bold',
+              fontSize: 64,
+            },
+            start: 0,
+            end: 9,
+          },
+        ],
+        textValue
+      ),
+    });
+    this.canvas.add(text);
+    this.canvas.centerObjectH(text);
+  }
+}
 
 export default ObjectsHandlers;

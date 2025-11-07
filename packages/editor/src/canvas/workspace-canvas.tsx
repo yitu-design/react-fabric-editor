@@ -3,7 +3,6 @@ import { Editor } from '@ydesign/core';
 
 export const WorkspaceCanvas = () => {
   const containerRef = React.useRef<HTMLDivElement>(null);
-  // const canvasElRef = React.useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const container = containerRef.current as HTMLDivElement;
@@ -19,7 +18,7 @@ export const WorkspaceCanvas = () => {
         workareaConfig: {
           width: 751,
           height: 1250,
-          background: 'rgba(255,255,200,1)',
+          background: 'rgba(255,255,255,1)',
         },
       },
       container: container,
@@ -29,7 +28,7 @@ export const WorkspaceCanvas = () => {
   }, []);
 
   return (
-    <div id="canvas_container" ref={containerRef} style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+    <div id="canvas_container" ref={containerRef} style={{ flex: 1, position: 'relative', overflow: 'hidden', background: '#ecf0f1' }}>
       <div
         style={{
           position: 'absolute',

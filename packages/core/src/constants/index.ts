@@ -17,7 +17,7 @@ export const PROPERTIES_TO_INCLUDE = [
 export const defaultEditorConfig: EditorConfig = {
   id: 'random_id_12',
   propertiesToInclude: PROPERTIES_TO_INCLUDE,
-  background: '#ecf0f1',
+  background: '#ecf0f1', // 这个背景色可能没用，因为会裁剪canvas
   size: {
     width: 1200,
     height: 900,
