@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Editor, State } from '@ydesign/core';
+import { Editor } from '@ydesign/core';
 
 export const WorkspaceCanvas = () => {
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -17,14 +17,15 @@ export const WorkspaceCanvas = () => {
           height: clientHeight,
         },
         workareaConfig: {
-          width: 750,
+          width: 751,
           height: 1250,
           background: 'rgba(255,255,200,1)',
         },
       },
-      state: new State(),
+      container: container,
+      // state: new State(), // 需要控制的状态，这个是需要使用方自己设计的
     });
-    console.log('editor ---> 213', editor);
+    console.log('editor ---> ', editor);
   }, []);
 
   return (

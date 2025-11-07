@@ -4,9 +4,9 @@ import { EditorConfig } from './interface';
 
 export class CustomCanvas {
   private editor: Editor;
-  public container: HTMLDivElement;
-  public canvasContainer: HTMLDivElement;
-  public canvasElement: HTMLCanvasElement;
+  public container: HTMLElement;
+  // public canvasContainer: HTMLDivElement;
+  // public canvasElement: HTMLCanvasElement;
   public canvas: fabric.Canvas;
   public canvasId: string;
   private options = {
@@ -15,10 +15,11 @@ export class CustomCanvas {
   };
   private config: EditorConfig;
 
-  constructor({ config, editor, id }: { config: EditorConfig; editor: Editor; id: string }) {
+  constructor({ config, editor, id, container }: { config: EditorConfig; editor: Editor; id: string; container: HTMLElement }) {
     this.config = config;
     this.editor = editor;
     this.canvasId = id;
+    this.container = container;
     this.initialize();
   }
 
@@ -39,4 +40,12 @@ export class CustomCanvas {
     // this.canvas.dispose()
     // this.dettachResizeObserver()
   };
+
+  public requestRenderAll() {
+    this.canvas.requestRenderAll();
+  }
+
+  public get backgroundColor() {
+    return this.canvas.backgroundColor;
+  }
 }

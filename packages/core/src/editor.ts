@@ -9,7 +9,8 @@ import ZoomHandlers from './handlers/ZoomHandlers';
 import Personalization from './handlers/Personalization';
 
 export class Editor extends EventManager {
-  public canvasId: string;
+  public canvasId: string; // 我们采用id的方式初始化
+  public canvasContainer: HTMLElement; // 需要监听的父级容器，根据他的变化来变化canvas画布大小
   public state: EditorState;
   public config: EditorConfig;
 
@@ -19,7 +20,7 @@ export class Editor extends EventManager {
   public zoomHandlers: ZoomHandlers;
   public personalization: Personalization;
 
-  constructor({ id, state, config }: { id: string; state: EditorState; config: Partial<EditorConfig> }) {
+  constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
     super();
     this.state = state ? state : new State();
     this.config = {
@@ -28,6 +29,7 @@ export class Editor extends EventManager {
       id,
     };
     this.canvasId = id;
+    this.canvasContainer = container;
     this.initializeCanvas();
     this.initializeHandlers();
     this.state.setEditor(this);
@@ -38,6 +40,7 @@ export class Editor extends EventManager {
       id: this.canvasId,
       config: this.config,
       editor: this,
+      container: this.canvasContainer,
     });
     this.customCanvas = canvas;
   };
@@ -47,7 +50,7 @@ export class Editor extends EventManager {
       canvas: this.customCanvas.canvas, // fabric的实例
       editor: this, // 编辑器实例
       config: this.config, // 配置
-      state: this.state, // 状态
+      state: this.state, // 状态，这个是需要外部来实现的类
     };
 
     this.workareaHandlers = new WorkareaHandlers(options);

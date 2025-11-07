@@ -22,4 +22,9 @@ export const defaultEditorConfig: EditorConfig = {
     width: 1200,
     height: 900,
   },
+  workareaConfig: {
+    width: 750,
+    height: 1250,
+    background: '#ffffff',
+  },
 };
