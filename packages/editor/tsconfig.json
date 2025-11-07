@@ -4,14 +4,7 @@
     "paths": {
       "@/*": ["src/*"]
     },
-    "baseUrl": ".",
-    /* 支持 styled-components 等 CSS-in-JS 库 */
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    /* 确保 JSX 支持已启用（从根配置继承，这里显式声明） */
-    "jsx": "react-jsx",
-    /* 类型检查配置 */
-    "skipLibCheck": true
+    "baseUrl": "."
   },
   "include": ["src/**/*"]
 }

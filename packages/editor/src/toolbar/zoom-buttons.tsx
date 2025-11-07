@@ -19,6 +19,7 @@ const ContainerInner = styled.div`
 `;
 
 const ZoomButtons = observer(({ store }: { store: StoreType }) => {
+  console.log('store ---> ', store);
   return (
     <Container>
       <ContainerInner>123</ContainerInner>

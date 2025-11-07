@@ -22,7 +22,7 @@ export const WorkspaceWrap = styled.div`
   position: relative;
 `;
 
-export const PolotnoApp = () => {
+export const DesignEditorApp = () => {
   return <DesignEditorContainer>1231232</DesignEditorContainer>;
 };
 
