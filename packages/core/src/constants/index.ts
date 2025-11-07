@@ -5,7 +5,6 @@ export const PROPERTIES_TO_INCLUDE = [
   'name',
   'selectable', // 可选择
   'hasControls', // 是否显示控制器
-
   'lockMovementX',
   'lockMovementY',
   'lockRotation',

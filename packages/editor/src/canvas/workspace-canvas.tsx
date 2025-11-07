@@ -1,7 +1,12 @@
 import React, { useEffect } from 'react';
 import { Editor } from '@ydesign/core';
+import type { StoreType } from '../model/store';
 
-export const WorkspaceCanvas = () => {
+export type WorkspaceProps = {
+  store: StoreType;
+  components?: any;
+};
+export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,9 +27,26 @@ export const WorkspaceCanvas = () => {
         },
       },
       container: container,
+      state: {
+        editor: store.editor,
+        activeObject: null,
+        objects: [],
+        zoomRatio: 1,
+        setEditor: store.setEditor,
+        setActiveObject: (o: any) => {
+          console.log('setActiveObject ---> ', o);
+        },
+        setObjects: (o: any) => {
+          console.log('setObjects ---> ', o);
+        },
+        setZoomRatio: (o: any) => {
+          console.log('setZoomRatio ---> ', o);
+        },
+      },
       // state: new State(), // 需要控制的状态，这个是需要使用方自己设计的
     });
-    console.log('editor ---> ', editor);
+    store.setEditor(editor);
+    console.log('editor ---> ', editor, store);
   }, []);
 
   return (

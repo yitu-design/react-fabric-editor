@@ -1,6 +1,9 @@
 // import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot } from 'react-dom/client';
+import createStore from '@ydesign/react-editor/model/store';
 
-import App from './App.tsx'
+import App from './App.tsx';
 
-createRoot(document.getElementById('root')!).render(<App />)
+const store = createStore({ key: 'nFA5H9elEytDyPyvKL7T' });
+
+createRoot(document.getElementById('root')!).render(<App store={store} />);

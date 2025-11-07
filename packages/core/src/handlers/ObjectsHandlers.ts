@@ -19,8 +19,8 @@ class ObjectsHandlers extends Base {
     const text = new Textbox(textValue, {
       originX: 'left',
       originY: 'top',
-      left: 20,
-      top: 20,
+      left: 0,
+      top: 0,
       textAlign: 'left',
       styles: util.stylesFromArray(
         [
@@ -37,7 +37,6 @@ class ObjectsHandlers extends Base {
       ),
     });
     this.canvas.add(text);
-    this.canvas.centerObjectH(text);
   }
 }
 
