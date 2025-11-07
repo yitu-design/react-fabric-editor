@@ -21,7 +21,7 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
           height: clientHeight,
         },
         workareaConfig: {
-          width: 751,
+          width: 750,
           height: 1250,
           background: 'rgba(255,255,255,1)',
         },
@@ -46,7 +46,6 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       // state: new State(), // 需要控制的状态，这个是需要使用方自己设计的
     });
     store.setEditor(editor);
-    console.log('editor ---> ', editor, store);
   }, []);
 
   return (

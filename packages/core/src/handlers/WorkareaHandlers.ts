@@ -14,7 +14,6 @@ class WorkareaHandlers extends Base {
   }
 
   public initialize = () => {
-    console.log(this.config);
     if (!this.editor.canvasContainer) {
       throw new Error('canvasContainer is missing, plz check!');
     }
@@ -50,10 +49,7 @@ class WorkareaHandlers extends Base {
   }
 
   auto() {
-    // const scale = this._getScale();
     this.setZoomAuto(this.fitRatio * this.zoomRatio);
-    // console.log('scale ---> ', scale);
-    // console.log('fitRatio ---> ', this.fitRatio);
   }
 
   setZoomAuto(scale: number) {
@@ -70,7 +66,6 @@ class WorkareaHandlers extends Base {
 
     // 超出画布不展示
     this.workarea.clone([]).then((cloned: Rect) => {
-      console.log('cloned ---> ', cloned);
       this.canvas.clipPath = cloned;
       this.canvas.requestRenderAll();
     });
@@ -87,12 +82,12 @@ class WorkareaHandlers extends Base {
     canvas.renderAll();
   }
 
-  _getScale() {
-    return util.findScaleToFit(this.getWorkarea()!, {
-      width: this.editor.canvasContainer.offsetWidth,
-      height: this.editor.canvasContainer.offsetHeight,
-    });
-  }
+  // _getScale() {
+  //   return util.findScaleToFit(this.getWorkarea()!, {
+  //     width: this.editor.canvasContainer.offsetWidth,
+  //     height: this.editor.canvasContainer.offsetHeight,
+  //   });
+  // }
 
   get fitRatio() {
     const options = this.workarea || { width: 0, height: 0 };

@@ -30,16 +30,19 @@ export class CustomCanvas {
       height: this.config.size.height,
       width: this.config.size.width,
     });
-    canvas.backgroundColor = this.config.background;
+    // canvas.backgroundColor = this.config.background || '#ecf0f1';
     this.canvas = canvas;
-    this.canvas.renderAll();
+    // this.canvas.renderAll();
   };
 
   public destroy = () => {
-    console.log('destroy customCanvas');
     // this.canvas.dispose()
     // this.dettachResizeObserver()
   };
+
+  public resize({ width, height }: any) {}
+
+  public getBoundingClientRect() {}
 
   public requestRenderAll() {
     this.canvas.requestRenderAll();
@@ -48,4 +51,6 @@ export class CustomCanvas {
   public get backgroundColor() {
     return this.canvas.backgroundColor;
   }
+
+  public setBackgroundColor(color: string) {}
 }

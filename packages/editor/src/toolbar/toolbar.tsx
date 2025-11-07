@@ -1,11 +1,11 @@
 import type { StoreType } from '../model/store';
 export const Toolbar = ({ store }: { store: StoreType }) => {
-  console.log('store ---> Toolbar', store);
+  // console.log('store ---> Toolbar', store);
   return (
     <div>
       <button
         onClick={() => {
-          console.log('store ---> Toolbar', store.editor);
+          // console.log('store ---> Toolbar', store.editor);
           store.editor?.objectsHandlers.add();
         }}
       >

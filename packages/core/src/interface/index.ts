@@ -16,7 +16,7 @@ export interface Dimension {
 export interface EditorConfig {
   id: string;
   propertiesToInclude?: string[];
-  background: string;
+  background?: string;
   size: Dimension;
   workareaConfig: {
     width: number;
