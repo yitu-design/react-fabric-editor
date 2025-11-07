@@ -53,6 +53,7 @@ class WorkareaHandlers extends Base {
   }
 
   setZoomAuto(scale: number) {
+    console.log('setZoomAuto ---> ', scale);
     const { canvasContainer } = this.editor;
     const width = canvasContainer.offsetWidth;
     const height = canvasContainer.offsetHeight;
@@ -69,6 +70,8 @@ class WorkareaHandlers extends Base {
       this.canvas.clipPath = cloned;
       this.canvas.requestRenderAll();
     });
+
+    this.state.setZoomRatio(scale);
   }
 
   setCenterFromObject(obj: Rect) {

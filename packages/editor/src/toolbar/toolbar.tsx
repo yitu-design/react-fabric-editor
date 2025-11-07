@@ -1,4 +1,5 @@
 import type { StoreType } from '../model/store';
+
 export const Toolbar = ({ store }: { store: StoreType }) => {
   // console.log('store ---> Toolbar', store);
   return (

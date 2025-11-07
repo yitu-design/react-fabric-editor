@@ -31,7 +31,7 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
         editor: store.editor,
         activeObject: null,
         objects: [],
-        zoomRatio: 1,
+        zoomRatio: store.scale,
         setEditor: store.setEditor,
         setActiveObject: (o: any) => {
           console.log('setActiveObject ---> ', o);
@@ -39,9 +39,7 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
         setObjects: (o: any) => {
           console.log('setObjects ---> ', o);
         },
-        setZoomRatio: (o: any) => {
-          console.log('setZoomRatio ---> ', o);
-        },
+        setZoomRatio: store.setScale,
       },
       // state: new State(), // 需要控制的状态，这个是需要使用方自己设计的
     });

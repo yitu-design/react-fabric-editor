@@ -18,13 +18,26 @@ const ContainerInner = styled.div`
   box-shadow: 0 0 4px lightgrey;
 `;
 
-const ZoomButtons = observer(({ store }: { store: StoreType }) => {
-  console.log('store ---> ', store);
+export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   return (
-    <Container>
-      <ContainerInner>123</ContainerInner>
-    </Container>
+    <div style={{ display: 'flex', gap: 10 }}>
+      <button>缩小</button>
+      <div>{store.scale}</div>
+      <button>放大</button>
+    </div>
   );
 });
+
+export const ZoomButtons = ({ store }: { store: StoreType }) => {
+  return (
+    <Container>
+      <ContainerInner>
+        <div style={{ height: '35px', padding: '0 5px' }}>
+          <ZoomGroup store={store} />
+        </div>
+      </ContainerInner>
+    </Container>
+  );
+};
 
 export default ZoomButtons;

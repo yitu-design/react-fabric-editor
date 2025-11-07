@@ -3,12 +3,21 @@ import { Editor } from '@ydesign/core';
 
 export const Store = types
   .model('Store', {
+    width: 1080,
+    height: 1080,
+    scale: 1,
+    scaleToFit: 1,
+    unit: 'px',
+    dpi: 72,
     editor: types.frozen<Editor | null>(null),
     _key: '',
   })
   .actions(self => ({
     setEditor(editor: Editor) {
       self.editor = editor;
+    },
+    setScale(scale: number) {
+      self.scale = scale;
     },
   }));
 
