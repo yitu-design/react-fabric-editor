@@ -2,23 +2,42 @@ import Base from './Base';
 import { Point } from 'fabric';
 
 class ZoomHandlers extends Base {
-  zoomIn() {}
+  zoomIn() {
+    let zoomRatio = this.canvas.getZoom();
+    zoomRatio += 0.05;
+    const center = this.canvas.getCenter();
+    this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
+    this.state.setZoomRatio(zoomRatio);
+  }
 
-  zoomOut() {}
+  zoomOut() {
+    let zoomRatio = this.canvas.getZoom();
+    zoomRatio -= 0.05;
+    const center = this.canvas.getCenter();
+    this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
+    this.state.setZoomRatio(zoomRatio);
+  }
 
-  zoomToOne() {}
+  zoomToOne() {
+    const center = this.canvas.getCenter();
+    this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
+    this.zoomToPoint(new Point(center.left, center.top), 1);
+    this.state.setZoomRatio(1);
+  }
 
   zoomToFit() {
     const zoomFitRatio = this.editor.workareaHandlers.fitRatio;
     const center = this.canvas.getCenter();
     this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
-    this.zoomToPoint(new Point(center.left, center.top), zoomFitRatio * 0.8);
-    // this.state.setZoomRatio(zoomFitRatio);
-
-    console.log('zoomToFit ---> ', zoomFitRatio);
+    this.zoomToPoint(new Point(center.left, center.top), zoomFitRatio);
+    this.state.setZoomRatio(zoomFitRatio);
   }
 
-  zoomToRatio(zoomRatio: number) {}
+  zoomToRatio(zoomRatio: number) {
+    const center = this.canvas.getCenter();
+    this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
+    this.state.setZoomRatio(zoomRatio);
+  }
 
   zoomToPoint(point: Point, zoom: number) {
     const minZoom = 10;
@@ -30,9 +49,7 @@ class ZoomHandlers extends Base {
       zoomRatio = maxZoom / 100;
     }
     this.canvas.zoomToPoint(point, zoomRatio);
-    // this.state.setZoomRatio(zoomRatio)
-
-    console.log('zoomToPoint ---> ', zoomRatio);
+    this.state.setZoomRatio(zoomRatio);
   }
 }
 
