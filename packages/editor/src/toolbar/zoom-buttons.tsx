@@ -32,7 +32,7 @@ export const ZoomButtons = ({ store }: { store: StoreType }) => {
   return (
     <Container>
       <ContainerInner>
-        <div style={{ height: '35px', padding: '0 5px' }} className="bg-white">
+        <div style={{ height: '35px', padding: '0 5px' }} className="bg-mint-500">
           <ZoomGroup store={store} />
         </div>
       </ContainerInner>
