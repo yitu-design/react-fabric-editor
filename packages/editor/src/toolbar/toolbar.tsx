@@ -5,6 +5,7 @@ export const Toolbar = ({ store }: { store: StoreType }) => {
   return (
     <div>
       <button
+        className="design-title"
         onClick={() => {
           // console.log('store ---> Toolbar', store.editor);
           store.editor?.objectsHandlers.add();

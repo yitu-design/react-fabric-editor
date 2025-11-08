@@ -5,6 +5,9 @@ import type { StoreType } from '@ydesign/react-editor/model/store';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 
+// 需要引入样式文件
+import '@ydesign/react-editor/style.css';
+
 function App({ store }: { store: StoreType }) {
   return (
     <div style={{ height: '100vh', width: '100vw' }}>

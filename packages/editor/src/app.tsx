@@ -1,5 +1,7 @@
 import styled from 'styled-components';
 
+import './app.css';
+
 export const DesignEditorContainer = styled.div`
   display: flex;
   height: 100%;

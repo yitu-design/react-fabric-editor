@@ -26,6 +26,9 @@
   ],
   "type": "module",
   "exports": {
+    "./style.css": {
+      "import": "./dist/app.css"
+    },
     ".": {
       "import": "./dist/app.js",
       "types": "./dist/app.d.ts"
