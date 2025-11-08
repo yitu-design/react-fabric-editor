@@ -34,7 +34,7 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
         zoomRatio: store.scale,
         setEditor: store.setEditor,
         setActiveObject: (o: any) => {
-          console.log('setActiveObject ---> ', o);
+          console.log('setActiveObject ---> 123', o);
         },
         setObjects: (o: any) => {
           console.log('setObjects ---> ', o);

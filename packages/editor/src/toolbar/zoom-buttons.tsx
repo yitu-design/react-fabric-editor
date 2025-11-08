@@ -20,7 +20,7 @@ const ContainerInner = styled.div`
 
 export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   return (
-    <div style={{ display: 'flex', gap: 10 }}>
+    <div className="flex gap-2">
       <button onClick={() => store.editor?.zoomHandlers.zoomOut()}>缩小</button>
       <div>{store.scale}</div>
       <button onClick={() => store.editor?.zoomHandlers.zoomIn()}>放大</button>
@@ -32,7 +32,7 @@ export const ZoomButtons = ({ store }: { store: StoreType }) => {
   return (
     <Container>
       <ContainerInner>
-        <div style={{ height: '35px', padding: '0 5px' }}>
+        <div style={{ height: '35px', padding: '0 5px' }} className="bg-white">
           <ZoomGroup store={store} />
         </div>
       </ContainerInner>

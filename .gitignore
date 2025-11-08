@@ -33,7 +33,7 @@ test/scripts/cypress/support
 results/
 site/dist
 es
-lib
+tdesign-editor/lib
 dist
 yarn.lock
 esm

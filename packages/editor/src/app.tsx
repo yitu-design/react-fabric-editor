@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-import './app.css';
+import './styles/globals.css';
 
 export const DesignEditorContainer = styled.div`
   display: flex;
