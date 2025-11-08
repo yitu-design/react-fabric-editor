@@ -21,9 +21,13 @@ const ContainerInner = styled.div`
 export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   return (
     <div className="flex gap-2">
-      <button onClick={() => store.editor?.zoomHandlers.zoomOut()}>缩小</button>
-      <div>{store.scale}</div>
-      <button onClick={() => store.editor?.zoomHandlers.zoomIn()}>放大</button>
+      <button onClick={() => store.editor?.zoomHandlers.zoomOut()} className="cursor-pointer">
+        缩小
+      </button>
+      <div>{Math.round(100 * store.scale)}%</div>
+      <button onClick={() => store.editor?.zoomHandlers.zoomIn()} className="cursor-pointer">
+        放大
+      </button>
     </div>
   );
 });
