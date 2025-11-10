@@ -1,6 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import type { StoreType } from '../model/store';
 import styled from 'styled-components';
+import { Button } from '@/components/ui/button';
 
 const Container = styled.div`
   position: relative;
@@ -9,7 +10,7 @@ const Container = styled.div`
 
 const ContainerInner = styled.div`
   position: absolute;
-  bottom: 5px;
+  bottom: 10px;
   width: auto;
   left: 50%;
   transform: translateX(-50%);
@@ -21,13 +22,13 @@ const ContainerInner = styled.div`
 export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   return (
     <div className="flex gap-2">
-      <button onClick={() => store.editor?.zoomHandlers.zoomOut()} className="cursor-pointer">
+      <Button size="sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomOut()}>
         缩小
-      </button>
+      </Button>
       <div>{Math.round(100 * store.scale)}%</div>
-      <button onClick={() => store.editor?.zoomHandlers.zoomIn()} className="cursor-pointer">
+      <Button size="sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomIn()}>
         放大
-      </button>
+      </Button>
     </div>
   );
 });
@@ -36,7 +37,7 @@ export const ZoomButtons = ({ store }: { store: StoreType }) => {
   return (
     <Container>
       <ContainerInner>
-        <div style={{ height: '35px', padding: '0 5px' }} className="bg-mint-500">
+        <div style={{}}>
           <ZoomGroup store={store} />
         </div>
       </ContainerInner>
