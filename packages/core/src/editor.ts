@@ -7,7 +7,7 @@ import { State } from './state';
 import WorkareaHandlers from './handlers/WorkareaHandlers';
 import ZoomHandlers from './handlers/ZoomHandlers';
 import ObjectsHandlers from './handlers/ObjectsHandlers';
-
+import EventHandlers from './handlers/EventHandlers';
 import Personalization from './handlers/Personalization';
 
 export class Editor extends EventManager {
@@ -22,6 +22,7 @@ export class Editor extends EventManager {
   public workareaHandlers: WorkareaHandlers;
   public zoomHandlers: ZoomHandlers;
   public objectsHandlers: ObjectsHandlers;
+  public eventHandlers: EventHandlers;
 
   constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
     super();
@@ -60,6 +61,7 @@ export class Editor extends EventManager {
     this.zoomHandlers = new ZoomHandlers(options);
     this.personalization = new Personalization(options);
     this.objectsHandlers = new ObjectsHandlers(options);
+    this.eventHandlers = new EventHandlers(options);
   };
 
   public debug() {
