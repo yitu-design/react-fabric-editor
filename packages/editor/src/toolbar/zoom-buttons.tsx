@@ -3,6 +3,7 @@ import type { StoreType } from '../model/store';
 import styled from 'styled-components';
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
+import { ZoomOut, ZoomIn } from 'lucide-react';
 
 const Container = styled.div`
   position: relative;
@@ -32,14 +33,14 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   const isMin = store.scale > minScale;
   return (
     <ButtonGroup className="">
-      <Button size="sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomOut()} disabled={!isMin}>
-        Small
+      <Button size="icon-sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomOut()} disabled={!isMin}>
+        <ZoomOut />
       </Button>
       <Button size="sm" variant="outline">
         {Math.round(100 * store.scale)}%
       </Button>
-      <Button size="sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomIn()} disabled={!isMax}>
-        Default
+      <Button size="icon-sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomIn()} disabled={!isMax}>
+        <ZoomIn />
       </Button>
     </ButtonGroup>
   );
