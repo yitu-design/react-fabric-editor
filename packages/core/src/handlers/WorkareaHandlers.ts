@@ -53,7 +53,6 @@ class WorkareaHandlers extends Base {
   }
 
   setZoomAuto(scale: number) {
-    console.log('setZoomAuto ---> ', scale);
     const { canvasContainer } = this.editor;
     const width = canvasContainer.offsetWidth;
     const height = canvasContainer.offsetHeight;
@@ -74,6 +73,11 @@ class WorkareaHandlers extends Base {
     this.state.setZoomRatio(scale);
   }
 
+  one() {
+    this.setZoomAuto(1);
+    this.canvas.requestRenderAll();
+  }
+
   setCenterFromObject(obj: Rect) {
     const { canvas } = this;
     const objCenter = obj.getCenterPoint();
@@ -85,6 +89,7 @@ class WorkareaHandlers extends Base {
     canvas.renderAll();
   }
 
+  // 这个就是等于 fitRatio
   // _getScale() {
   //   return util.findScaleToFit(this.getWorkarea()!, {
   //     width: this.editor.canvasContainer.offsetWidth,
