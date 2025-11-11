@@ -47,7 +47,12 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
   }, []);
 
   return (
-    <div id="canvas_container" ref={containerRef} style={{ flex: 1, position: 'relative', overflow: 'hidden', background: '#ecf0f1' }}>
+    <div
+      id="canvas_container"
+      ref={containerRef}
+      style={{ flex: 1, position: 'relative', overflow: 'hidden' }}
+      className="bg-[#ecf0f1] dark:bg-[#111827]"
+    >
       <div
         style={{
           position: 'absolute',

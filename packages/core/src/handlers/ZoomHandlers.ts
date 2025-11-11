@@ -2,9 +2,14 @@ import Base from './Base';
 import { Point } from 'fabric';
 
 class ZoomHandlers extends Base {
+  private minZoom = 0.1;
+  private maxZoom = 3;
   zoomIn() {
     let zoomRatio = this.canvas.getZoom();
     zoomRatio += 0.05;
+    if (zoomRatio >= this.maxZoom) {
+      zoomRatio = this.maxZoom;
+    }
     const center = this.canvas.getCenter();
     this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
     this.state.setZoomRatio(zoomRatio);
@@ -13,6 +18,11 @@ class ZoomHandlers extends Base {
   zoomOut() {
     let zoomRatio = this.canvas.getZoom();
     zoomRatio -= 0.05;
+
+    if (zoomRatio <= this.minZoom) {
+      zoomRatio = this.minZoom;
+    }
+
     const center = this.canvas.getCenter();
     this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
     this.state.setZoomRatio(zoomRatio);

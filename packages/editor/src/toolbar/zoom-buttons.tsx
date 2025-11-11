@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite';
 import type { StoreType } from '../model/store';
 import styled from 'styled-components';
 import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
 
 const Container = styled.div`
   position: relative;
@@ -16,20 +17,31 @@ const ContainerInner = styled.div`
   transform: translateX(-50%);
   border-radius: 5px;
   overflow: hidden;
-  box-shadow: 0 0 4px lightgrey;
+  /* box-shadow: 0 0 4px lightgrey; */
 `;
 
+const SCALE_VARIATIONS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3];
+const MAX_SCALE = SCALE_VARIATIONS[SCALE_VARIATIONS.length - 1];
+const MIN_SCALE = SCALE_VARIATIONS[0];
+
 export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
+  console.log('store.scale ---> ', store.scale);
+  const maxScale = Math.max(MAX_SCALE, store.scaleToFit);
+  const minScale = Math.min(MIN_SCALE, store.scaleToFit);
+  const isMax = store.scale < maxScale;
+  const isMin = store.scale > minScale;
   return (
-    <div className="flex gap-2">
-      <Button size="sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomOut()}>
-        缩小
+    <ButtonGroup className="">
+      <Button size="sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomOut()} disabled={!isMin}>
+        Small
       </Button>
-      <div>{Math.round(100 * store.scale)}%</div>
-      <Button size="sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomIn()}>
-        放大
+      <Button size="sm" variant="outline">
+        {Math.round(100 * store.scale)}%
       </Button>
-    </div>
+      <Button size="sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomIn()} disabled={!isMax}>
+        Default
+      </Button>
+    </ButtonGroup>
   );
 });
 
@@ -37,9 +49,7 @@ export const ZoomButtons = ({ store }: { store: StoreType }) => {
   return (
     <Container>
       <ContainerInner>
-        <div style={{}}>
-          <ZoomGroup store={store} />
-        </div>
+        <ZoomGroup store={store} />
       </ContainerInner>
     </Container>
   );
