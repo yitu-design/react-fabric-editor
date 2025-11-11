@@ -51,8 +51,10 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       id="canvas_container"
       ref={containerRef}
       style={{ flex: 1, position: 'relative', overflow: 'hidden' }}
-      className="bg-[#ecf0f1] dark:bg-[#111827]"
+      className="bg-[#ecf0f1] dark:bg-[#92969d]"
     >
+      {/* 内部阴影 */}
+      <div className="inside-shadow w-full h-full shadow-inner" style={{ position: 'absolute', zIndex: 2, pointerEvents: 'none' }}></div>
       <div
         style={{
           position: 'absolute',

@@ -12,6 +12,18 @@ export const Store = types
     editor: types.frozen<Editor | null>(null),
     _key: '',
   })
+  .views(self => ({
+    get selectedElements() {
+      console.log('self', self);
+      return [];
+    },
+    get selectedShapes() {
+      return [];
+    },
+    get _hasCroppedImages() {
+      return false;
+    },
+  }))
   .actions(self => ({
     setEditor(editor: Editor) {
       self.editor = editor;

@@ -39,7 +39,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" className="min-w-[70px]" aria-label="More Options">
+            <Button size="sm" variant="outline" className="min-w-[65px]" aria-label="More Options">
               {Math.round(100 * store.scale)}%
             </Button>
           </DropdownMenuTrigger>

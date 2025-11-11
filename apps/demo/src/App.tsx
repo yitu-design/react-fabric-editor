@@ -11,7 +11,7 @@ import '@ydesign/react-editor/style.css';
 function App({ store }: { store: StoreType }) {
   return (
     <div style={{ height: '100vh', width: '100vw' }}>
-      <DesignEditorContainer>
+      <DesignEditorContainer className="design-app-container">
         <SidePanelWrap>
           <SidePanel store={store} />
         </SidePanelWrap>
