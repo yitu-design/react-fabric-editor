@@ -61,6 +61,11 @@ class ZoomHandlers extends Base {
     this.canvas.zoomToPoint(point, zoomRatio);
     this.state.setZoomRatio(zoomRatio);
   }
+
+  isOutsideViewport() {
+    const workarea = this.editor.workareaHandlers.workarea;
+    if (!workarea) return false;
+  }
 }
 
 export default ZoomHandlers;

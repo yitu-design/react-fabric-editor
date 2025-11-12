@@ -29,7 +29,6 @@ class EventHandlers extends Base {
 
     // 按住了 ctrl 键，进行缩放
     if (shortcutManager.isCtrlKey(event)) {
-      console.log('ctrl key');
       this.handleZoom(event);
     }
   };
