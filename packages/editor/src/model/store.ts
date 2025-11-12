@@ -9,6 +9,7 @@ export const Store = types
     scaleToFit: 1,
     unit: 'px',
     dpi: 72,
+    openedSidePanel: '',
     editor: types.frozen<Editor | null>(null),
     _key: '',
   })
@@ -28,6 +29,15 @@ export const Store = types
     setEditor(editor: Editor) {
       self.editor = editor;
     },
+  }))
+  .actions(self => ({
+    openSidePanel(t: string) {
+      if (self.openedSidePanel !== t) {
+        self.openedSidePanel = t;
+      }
+    },
+  }))
+  .actions(self => ({
     setScale(scale: number) {
       self.scale = scale;
     },
