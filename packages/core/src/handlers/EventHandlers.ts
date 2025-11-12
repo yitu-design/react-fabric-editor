@@ -18,13 +18,13 @@ class EventHandlers extends Base {
     });
   }
 
-  public destroy() {
+  destroy() {
     this.canvas.off({
       'mouse:wheel': this.onMouseWheel,
     });
   }
 
-  public onMouseWheel(opt: TEvent<WheelEvent>) {
+  onMouseWheel = (opt: TEvent<WheelEvent>) => {
     const event = opt.e;
 
     // 按住了 ctrl 键，进行缩放
@@ -32,20 +32,20 @@ class EventHandlers extends Base {
       console.log('ctrl key');
       this.handleZoom(event);
     }
-  }
-  private handleZoom(event: WheelEvent) {
+  };
+
+  handleZoom = (event: WheelEvent) => {
     const delta = event.deltaY;
     let zoomRatio = this.canvas.getZoom();
     if (delta > 0) {
-      zoomRatio -= 0.02;
+      zoomRatio *= 0.999 ** delta;
     } else {
-      zoomRatio += 0.02;
+      zoomRatio *= 0.999 ** delta;
     }
-    // this.editor.zoomHandlers.zoomToRatio
-    // this.editor.zoomHandlers.zoomToRatio(new Point(this.canvas.getWidth() / 2, this.canvas.getHeight() / 2), zoomRatio);
-    // event.preventDefault();
-    // event.stopPropagation();
-  }
+    this.editor.zoomHandlers.zoomToPoint(new Point(this.canvas.getWidth() / 2, this.canvas.getHeight() / 2), zoomRatio);
+    event.preventDefault();
+    event.stopPropagation();
+  };
 }
 
 export default EventHandlers;
