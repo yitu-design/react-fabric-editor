@@ -16,17 +16,19 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
     const editor = new Editor({
       id: 'canvas',
       config: {
+        // 画布大小
         size: {
           width: clientWidth,
           height: clientHeight,
         },
+        // 工作区大小
         workareaConfig: {
           width: 750,
           height: 1250,
           background: 'rgba(255,255,255,1)',
         },
       },
-      container: container,
+      container: container, // 画布容器
       state: {
         editor: store.editor,
         activeObject: null,

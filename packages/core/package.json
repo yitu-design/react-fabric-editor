@@ -13,9 +13,11 @@
   "author": "junhaoliao",
   "license": "ISC",
   "devDependencies": {
+    "@types/lodash-es": "^4.17.12",
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "fabric": "^6.7.1"
+    "fabric": "^6.7.1",
+    "lodash-es": "^4.17.21"
   }
 }

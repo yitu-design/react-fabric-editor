@@ -95,6 +95,7 @@
     "@ydesign/core": "workspace:^",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "lodash-es": "^4.17.21",
     "lucide-react": "^0.553.0",
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",

@@ -1,6 +1,7 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
 import { Rect, util, iMatrix, Point } from 'fabric';
+import { throttle } from 'lodash-es';
 
 /**
  * 工作区处理
@@ -8,6 +9,8 @@ import { Rect, util, iMatrix, Point } from 'fabric';
 class WorkareaHandlers extends Base {
   public workarea: Rect;
   public zoomRatio: number = 0.8;
+  private resizeObserver!: ResizeObserver;
+
   constructor(props: HandlersOptions) {
     super(props);
     this.initialize();
@@ -18,6 +21,7 @@ class WorkareaHandlers extends Base {
       throw new Error('canvasContainer is missing, plz check!');
     }
     this._initWorkspace();
+    this._initResizeObserve();
   };
 
   // 初始化工作区
@@ -42,6 +46,17 @@ class WorkareaHandlers extends Base {
     //   this.canvas.clearHistory();
     // }
     this.auto();
+  }
+
+  // 初始化监听
+  _initResizeObserve() {
+    const resizeObserver = new ResizeObserver(
+      throttle(() => {
+        this.auto();
+      }, 50)
+    );
+    this.resizeObserver = resizeObserver;
+    this.resizeObserver.observe(this.editor.canvasContainer);
   }
 
   getWorkarea() {
