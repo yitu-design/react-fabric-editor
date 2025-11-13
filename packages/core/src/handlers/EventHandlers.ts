@@ -30,7 +30,45 @@ class EventHandlers extends Base {
     // 按住了 ctrl 键，进行缩放
     if (shortcutManager.isCtrlKey(event)) {
       this.handleZoom(event);
+      return;
     }
+
+    const isOutsideViewport = this.editor.zoomHandlers.isOutsideViewport;
+    // 如果超过了画布范围，就上下左右移动
+    if (!isOutsideViewport) {
+      return;
+    }
+
+    const moverX = -event.deltaX;
+    const moverY = -event.deltaY;
+    const half = 1;
+
+    const workarea = this.editor.workareaHandlers.workarea;
+    const boundingRect = workarea.getBoundingRect();
+
+    // 左侧超出返回
+    // if (moverX < 0 && boundingRect.left + (boundingRect.width - this.canvas.width / half) < 0) {
+    //   return;
+    // }
+
+    // // 右侧超出返回
+    // if (moverX > 0 && boundingRect.left > this.canvas.width / half) {
+    //   return;
+    // }
+
+    // // 头部超出返回
+    // if (moverY < 0 && boundingRect.top + (boundingRect.height - this.canvas.height / half) < 0) {
+    //   return;
+    // }
+
+    // // 底部超出返回
+    // if (moverY > 0 && boundingRect.top > this.canvas.height / half) {
+    //   return;
+    // }
+
+    const delta = new Point(moverX, moverY);
+    this.canvas.relativePan(delta);
+    this.canvas.requestRenderAll();
   };
 
   handleZoom = (event: WheelEvent) => {

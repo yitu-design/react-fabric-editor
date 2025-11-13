@@ -1,5 +1,5 @@
 import Base from './Base';
-import { Point } from 'fabric';
+import { Point, util } from 'fabric';
 
 class ZoomHandlers extends Base {
   private minZoom = 0.1;
@@ -62,9 +62,64 @@ class ZoomHandlers extends Base {
     this.state.setZoomRatio(zoomRatio);
   }
 
-  isOutsideViewport() {
+  /**
+   * 判断内容是否超出视窗范围
+   */
+  get isOutsideViewport() {
     const workarea = this.editor.workareaHandlers.workarea;
     if (!workarea) return false;
+
+    // const canvas = this.canvas;
+
+    // 获取元素的位置（画布坐标）
+    let elementLeft = workarea.left;
+    let elementTop = workarea.top;
+    const elementWidth = workarea.width * workarea.scaleX;
+    const elementHeight = workarea.height * workarea.scaleY;
+
+    // 如果 originX 和 originY 为 center，需要调整元素的位置
+    if (workarea.originX === 'center') {
+      elementLeft -= elementWidth / 2;
+    }
+
+    if (workarea.originY === 'center') {
+      elementTop -= elementHeight / 2;
+    }
+
+    // 计算元素的四个点的位置
+    const elementRight = elementLeft + elementWidth;
+    const elementBottom = elementTop + elementHeight;
+
+    // 将画布坐标转换为屏幕坐标
+    const viewportTransform = this.canvas.viewportTransform;
+    const topLeft = new Point(elementLeft, elementTop);
+    const topRight = new Point(elementRight, elementTop);
+    const bottomLeft = new Point(elementLeft, elementBottom);
+    const bottomRight = new Point(elementRight, elementBottom);
+    const screenTopLeft = util.transformPoint(topLeft, viewportTransform);
+    const screenTopRight = util.transformPoint(topRight, viewportTransform);
+    const screenBottomLeft = util.transformPoint(bottomLeft, viewportTransform);
+    const screenBottomRight = util.transformPoint(bottomRight, viewportTransform);
+
+    // 获取画布宽度和高度
+    const canvasWidth = this.canvas.getWidth();
+    const canvasHeight = this.canvas.getHeight();
+
+    // 判断元素的四个点是否在画布内
+    function isPointInsideCanvas(point: Point) {
+      return point.x >= 0 && point.x <= canvasWidth && point.y >= 0 && point.y <= canvasHeight;
+    }
+
+    if (
+      !isPointInsideCanvas(screenTopLeft) ||
+      !isPointInsideCanvas(screenTopRight) ||
+      !isPointInsideCanvas(screenBottomLeft) ||
+      !isPointInsideCanvas(screenBottomRight)
+    ) {
+      return true;
+    }
+
+    return false;
   }
 }
 

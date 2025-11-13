@@ -5,8 +5,6 @@ import { EditorConfig } from './interface';
 export class CustomCanvas {
   private editor: Editor;
   public container: HTMLElement;
-  // public canvasContainer: HTMLDivElement;
-  // public canvasElement: HTMLCanvasElement;
   public canvas: fabric.Canvas;
   public canvasId: string;
   private options = {
@@ -30,6 +28,8 @@ export class CustomCanvas {
       height: this.config.size.height,
       width: this.config.size.width,
     });
+
+    // 因为workarea会裁剪掉canvas，所以不需要设置背景色，设置了也看不见
     // canvas.backgroundColor = this.config.background || '#ecf0f1';
     this.canvas = canvas;
     // this.canvas.renderAll();
