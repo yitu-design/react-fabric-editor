@@ -41,10 +41,12 @@ class EventHandlers extends Base {
 
     const moverX = -event.deltaX;
     const moverY = -event.deltaY;
-    const half = 1;
+    const half = 2;
 
     const workarea = this.editor.workareaHandlers.workarea;
     const boundingRect = workarea.getBoundingRect();
+    console.log(moverX, moverY, boundingRect);
+    console.log(this.canvas.width);
 
     // 左侧超出返回
     // if (moverX < 0 && boundingRect.left + (boundingRect.width - this.canvas.width / half) < 0) {

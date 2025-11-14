@@ -3,8 +3,12 @@ import styled from 'styled-components';
 import { useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import { SectionTab } from './tab-button';
-import { LayoutTemplate } from 'lucide-react';
+import { LayoutTemplate, TypeOutline } from 'lucide-react';
+import { clsx } from 'clsx';
+import { useMobile, mobileStyle } from '../utils/screen';
 
+import { TemplatesPanel } from './templates-panel';
+import { TextPanel } from './text-panel';
 interface SectionTabProps {
   onClick: any;
   active: boolean;
@@ -40,7 +44,7 @@ const SideTabsContainer = styled.div`
   @media screen and (min-width: 501px) {
     overflow-y: auto;
     overflow-x: hidden;
-    min-width: 86px;
+    min-width: 72px;
   }
 `;
 
@@ -62,6 +66,19 @@ const PanelContainer = styled.div`
   }
 `;
 
+// 移动端的遮罩层
+const MaskContainer = styled.div`
+  display: none;
+  ${mobileStyle(`
+    position: absolute;
+    bottom: 72px;
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.05);
+  `)}
+`;
+
 export const TemplatesSection: Section = {
   name: 'templates',
   Tab: observer((props: SectionTabProps) => {
@@ -71,15 +88,29 @@ export const TemplatesSection: Section = {
       </SectionTab>
     );
   }),
-  Panel: ({}) => {
-    return <div>模板面板</div>;
+  Panel: ({ store }) => {
+    return <TemplatesPanel store={store} />;
+  },
+};
+const TextSection: Section = {
+  name: 'text',
+  Tab: observer((props: SectionTabProps) => {
+    return (
+      <SectionTab {...{ name: 'text', ...props }}>
+        <TypeOutline style={{ display: 'inline-block' }} />
+      </SectionTab>
+    );
+  }),
+  Panel: ({ store }) => {
+    return <TextPanel store={store} />;
   },
 };
 
-const DEFAULT_SECTIONS: Section[] = [TemplatesSection];
+const DEFAULT_SECTIONS: Section[] = [TemplatesSection, TextSection];
 
 export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections }: { store: StoreType; sections?: Section[] }) => {
   const tabsRef = useRef<HTMLDivElement>(null);
+  const isMobile = useMobile();
 
   const defaultSections = [...(sections || DEFAULT_SECTIONS)];
 
@@ -115,10 +146,18 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections }
         </SideTabsInner>
       </SideTabsContainer>
       {Panel && (
-        <PanelContainer className="bp5-navbar polotno-panel-container border-r-1 border-gray-200 dark:border-gray-800">
+        <PanelContainer
+          className={clsx('bp5-navbar polotno-panel-container', 'border-r-1 border-gray-200 dark:border-gray-800')}
+          onClick={e => {
+            const closePanel = (e.target as HTMLElement).closest('.polotno-close-panel');
+            const mobile = (e.target as HTMLElement).closest('.polotno-mobile');
+            closePanel && (isMobile || mobile) && store.openSidePanel('');
+          }}
+        >
           <Panel store={store} />
         </PanelContainer>
       )}
+      {store.openedSidePanel && <MaskContainer onClick={() => store.openSidePanel('')} />}
     </SidePanelContainer>
   );
 });

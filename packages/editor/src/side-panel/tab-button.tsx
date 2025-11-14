@@ -16,9 +16,10 @@ const SidePanelTab = styled.div`
     color: #48aff0 !important;
   }
 
+  // 这个看到时候可不可以用 变量来实现，需要让用户能配置
   &:hover,
   &.active {
-    background-color: rgba(19, 124, 189, 0.2);
+    background-color: oklch(0.488 0.243 264.376 / 20%);
   }
 `;
 
@@ -31,7 +32,7 @@ interface SectionTabProps {
 }
 export const SectionTab = ({ children, name, iconSize, onClick, active }: SectionTabProps) => {
   return (
-    <SidePanelTab className={`design-side-panel-tab ${active ? 'active' : ''}`} onClick={onClick} style={{ height: 80, paddingTop: 19 }}>
+    <SidePanelTab className={`design-side-panel-tab ${active ? 'active' : ''}`} onClick={onClick}>
       <div style={{ fontSize: iconSize || 14 }}>{children}</div>
       <div style={{ paddingTop: 5 }}>{name}</div>
     </SidePanelTab>
