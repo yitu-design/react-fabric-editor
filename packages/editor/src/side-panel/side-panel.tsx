@@ -3,13 +3,15 @@ import styled from 'styled-components';
 import { useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import { SectionTab } from './tab-button';
-import { LayoutTemplate, TypeOutline, Image } from 'lucide-react';
+export { SectionTab } from './tab-button';
+import { LayoutTemplate, TypeOutline, Image, Shapes } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useMobile, mobileStyle } from '../utils/screen';
 
 import { TemplatesPanel } from './templates-panel';
 import { TextPanel } from './text-panel';
 import { PhotosPanel } from './photos-panel';
+import { ShapesPanel } from './shapes-panel';
 interface SectionTabProps {
   onClick: any;
   active: boolean;
@@ -119,8 +121,21 @@ const PhotosSection: Section = {
     return <PhotosPanel store={store} />;
   },
 };
+const ShapesSection: Section = {
+  name: 'shapes',
+  Tab: observer((props: SectionTabProps) => {
+    return (
+      <SectionTab {...{ name: 'shapes', ...props }}>
+        <Shapes style={{ display: 'inline-block' }} size={20} />
+      </SectionTab>
+    );
+  }),
+  Panel: ({ store }) => {
+    return <ShapesPanel store={store} />;
+  },
+};
 
-const DEFAULT_SECTIONS: Section[] = [TemplatesSection, TextSection, PhotosSection];
+const DEFAULT_SECTIONS: Section[] = [TemplatesSection, TextSection, PhotosSection, ShapesSection];
 
 export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections }: { store: StoreType; sections?: Section[] }) => {
   const tabsRef = useRef<HTMLDivElement>(null);
