@@ -2,8 +2,22 @@
  * @file 国际化处理
  */
 
-export const l10n = {
-  en: {
-    hello: 'Hello',
+import { observable, toJS } from 'mobx';
+
+// 语言对象
+const l10n = observable({
+  toolbar: {
+    opacity: 'Opacity',
+    effects: 'Effects',
   },
-}
+  workspace: {},
+  scale: { reset: 'Reset' },
+  sidePanel: {
+    templates: 'Templates',
+  },
+});
+
+// 获取语言对象
+export const getTranslations = () => toJS(l10n);
+
+// const isObject = (e: any) => e && typeof e === 'object';

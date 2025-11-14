@@ -34,7 +34,7 @@ export const SectionTab = ({ children, name, iconSize, onClick, active }: Sectio
   return (
     <SidePanelTab className={`design-side-panel-tab ${active ? 'active' : ''}`} onClick={onClick}>
       <div style={{ fontSize: iconSize || 14 }}>{children}</div>
-      <div style={{ paddingTop: 5 }}>{name}</div>
+      <div style={{ paddingTop: 3, userSelect: 'none' }}>{name}</div>
     </SidePanelTab>
   );
 };

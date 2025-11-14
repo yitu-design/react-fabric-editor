@@ -3,12 +3,13 @@ import styled from 'styled-components';
 import { useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import { SectionTab } from './tab-button';
-import { LayoutTemplate, TypeOutline } from 'lucide-react';
+import { LayoutTemplate, TypeOutline, Image } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useMobile, mobileStyle } from '../utils/screen';
 
 import { TemplatesPanel } from './templates-panel';
 import { TextPanel } from './text-panel';
+import { PhotosPanel } from './photos-panel';
 interface SectionTabProps {
   onClick: any;
   active: boolean;
@@ -84,7 +85,7 @@ export const TemplatesSection: Section = {
   Tab: observer((props: SectionTabProps) => {
     return (
       <SectionTab {...{ name: 'templates', ...props }}>
-        <LayoutTemplate style={{ display: 'inline-block' }} />
+        <LayoutTemplate style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
   }),
@@ -97,7 +98,7 @@ const TextSection: Section = {
   Tab: observer((props: SectionTabProps) => {
     return (
       <SectionTab {...{ name: 'text', ...props }}>
-        <TypeOutline style={{ display: 'inline-block' }} />
+        <TypeOutline style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
   }),
@@ -105,8 +106,21 @@ const TextSection: Section = {
     return <TextPanel store={store} />;
   },
 };
+const PhotosSection: Section = {
+  name: 'photos',
+  Tab: observer((props: SectionTabProps) => {
+    return (
+      <SectionTab {...{ name: 'photos', ...props }}>
+        <Image style={{ display: 'inline-block' }} size={20} />
+      </SectionTab>
+    );
+  }),
+  Panel: ({ store }) => {
+    return <PhotosPanel store={store} />;
+  },
+};
 
-const DEFAULT_SECTIONS: Section[] = [TemplatesSection, TextSection];
+const DEFAULT_SECTIONS: Section[] = [TemplatesSection, TextSection, PhotosSection];
 
 export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections }: { store: StoreType; sections?: Section[] }) => {
   const tabsRef = useRef<HTMLDivElement>(null);

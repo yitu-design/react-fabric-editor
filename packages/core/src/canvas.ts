@@ -29,6 +29,9 @@ export class CustomCanvas {
       width: this.config.size.width,
     });
 
+    this.options.width = this.config.size.width;
+    this.options.height = this.config.size.height;
+
     // 因为workarea会裁剪掉canvas，所以不需要设置背景色，设置了也看不见
     // canvas.backgroundColor = this.config.background || '#ecf0f1';
     this.canvas = canvas;
