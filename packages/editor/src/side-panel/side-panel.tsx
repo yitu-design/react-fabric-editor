@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import { SectionTab } from './tab-button';
 export { SectionTab } from './tab-button';
-import { LayoutTemplate, TypeOutline, Image, Shapes } from 'lucide-react';
+import { LayoutTemplate, TypeOutline, Image, Shapes, Upload } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useMobile, mobileStyle } from '../utils/screen';
 
@@ -12,6 +12,7 @@ import { TemplatesPanel } from './templates-panel';
 import { TextPanel } from './text-panel';
 import { PhotosPanel } from './photos-panel';
 import { ShapesPanel } from './shapes-panel';
+import { UploadPanel } from './upload-panel';
 interface SectionTabProps {
   onClick: any;
   active: boolean;
@@ -134,8 +135,21 @@ const ShapesSection: Section = {
     return <ShapesPanel store={store} />;
   },
 };
+const UploadSection: Section = {
+  name: 'upload',
+  Tab: observer((props: SectionTabProps) => {
+    return (
+      <SectionTab {...{ name: 'upload', ...props }}>
+        <Upload style={{ display: 'inline-block' }} size={20} />
+      </SectionTab>
+    );
+  }),
+  Panel: ({ store }) => {
+    return <UploadPanel store={store} />;
+  },
+};
 
-const DEFAULT_SECTIONS: Section[] = [TemplatesSection, TextSection, PhotosSection, ShapesSection];
+const DEFAULT_SECTIONS: Section[] = [TemplatesSection, TextSection, PhotosSection, ShapesSection, UploadSection];
 
 export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections }: { store: StoreType; sections?: Section[] }) => {
   const tabsRef = useRef<HTMLDivElement>(null);
