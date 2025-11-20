@@ -176,10 +176,10 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections }
       </SideTabsContainer>
       {Panel && (
         <PanelContainer
-          className={clsx('bp5-navbar polotno-panel-container', 'border-r-1 border-gray-200 dark:border-gray-800')}
+          className={clsx('bp5-navbar design-panel-container', 'border-r-1 border-gray-200 dark:border-gray-800')}
           onClick={e => {
-            const closePanel = (e.target as HTMLElement).closest('.polotno-close-panel');
-            const mobile = (e.target as HTMLElement).closest('.polotno-mobile');
+            const closePanel = (e.target as HTMLElement).closest('.design-close-panel');
+            const mobile = (e.target as HTMLElement).closest('.design-mobile');
             closePanel && (isMobile || mobile) && store.openSidePanel('');
           }}
         >
