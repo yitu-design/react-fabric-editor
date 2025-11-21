@@ -1,10 +1,10 @@
 import type { StoreType } from '../model/store';
 import styled from 'styled-components';
-import { useRef } from 'react';
+import { useRef, useLayoutEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { SectionTab } from './tab-button';
 export { SectionTab } from './tab-button';
-import { LayoutTemplate, TypeOutline, Image, Shapes, Upload } from 'lucide-react';
+import { LayoutTemplate, TypeOutline, Image, Shapes, Upload, Wallpaper, Layers, ImageUpscale } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useMobile, mobileStyle } from '../utils/screen';
 
@@ -13,6 +13,9 @@ import { TextPanel } from './text-panel';
 import { PhotosPanel } from './photos-panel';
 import { ShapesPanel } from './shapes-panel';
 import { UploadPanel } from './upload-panel';
+import { BackgroundPanel } from './background-panel';
+import { LayersPanel } from './layers-panel';
+import { SizePanel } from './size-panel';
 interface SectionTabProps {
   onClick: any;
   active: boolean;
@@ -96,7 +99,7 @@ export const TemplatesSection: Section = {
     return <TemplatesPanel store={store} />;
   },
 };
-const TextSection: Section = {
+export const TextSection: Section = {
   name: 'text',
   Tab: observer((props: SectionTabProps) => {
     return (
@@ -109,7 +112,7 @@ const TextSection: Section = {
     return <TextPanel store={store} />;
   },
 };
-const PhotosSection: Section = {
+export const PhotosSection: Section = {
   name: 'photos',
   Tab: observer((props: SectionTabProps) => {
     return (
@@ -122,7 +125,7 @@ const PhotosSection: Section = {
     return <PhotosPanel store={store} />;
   },
 };
-const ShapesSection: Section = {
+export const ShapesSection: Section = {
   name: 'shapes',
   Tab: observer((props: SectionTabProps) => {
     return (
@@ -135,7 +138,7 @@ const ShapesSection: Section = {
     return <ShapesPanel store={store} />;
   },
 };
-const UploadSection: Section = {
+export const UploadSection: Section = {
   name: 'upload',
   Tab: observer((props: SectionTabProps) => {
     return (
@@ -148,12 +151,73 @@ const UploadSection: Section = {
     return <UploadPanel store={store} />;
   },
 };
+export const BackgroundSection: Section = {
+  name: 'background',
+  Tab: observer((props: SectionTabProps) => {
+    return (
+      <SectionTab {...{ name: 'background', ...props }}>
+        <Wallpaper style={{ display: 'inline-block' }} size={20} />
+      </SectionTab>
+    );
+  }),
+  Panel: ({ store }) => {
+    return <BackgroundPanel store={store} />;
+  },
+};
+export const LayersSection: Section = {
+  name: 'layers',
+  Tab: observer((props: SectionTabProps) => {
+    return (
+      <SectionTab {...{ name: 'layers', ...props }}>
+        <Layers style={{ display: 'inline-block' }} size={20} />
+      </SectionTab>
+    );
+  }),
+  Panel: ({ store }) => {
+    return <LayersPanel store={store} />;
+  },
+};
+export const SizeSection: Section = {
+  name: 'size',
+  Tab: observer((props: SectionTabProps) => {
+    return (
+      <SectionTab {...{ name: 'size', ...props }}>
+        <ImageUpscale style={{ display: 'inline-block' }} size={20} />
+      </SectionTab>
+    );
+  }),
+  Panel: ({ store }) => {
+    return <SizePanel store={store} />;
+  },
+};
 
-const DEFAULT_SECTIONS: Section[] = [TemplatesSection, TextSection, PhotosSection, ShapesSection, UploadSection];
+export const DEFAULT_SECTIONS: Section[] = [
+  TemplatesSection,
+  TextSection,
+  PhotosSection,
+  ShapesSection,
+  UploadSection,
+  BackgroundSection,
+  LayersSection,
+  SizeSection,
+];
 
-export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections }: { store: StoreType; sections?: Section[] }) => {
-  const tabsRef = useRef<HTMLDivElement>(null);
+export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, defaultSection = 'templates' }) => {
+  (() => {
+    const n = useRef(true);
+    n.current && ((n.current = false), store.openSidePanel(defaultSection));
+    console.log('自执行');
+  })();
+
   const isMobile = useMobile();
+  useLayoutEffect(() => {
+    if (isMobile) {
+      store.openSidePanel('');
+    } else {
+      store.openSidePanel(defaultSection);
+    }
+    console.log('移动端判断');
+  }, [isMobile]);
 
   const defaultSections = [...(sections || DEFAULT_SECTIONS)];
 
@@ -163,7 +227,7 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections }
   const Panel = renderSections.find(item => {
     return item.name === store.openedSidePanel;
   })?.Panel;
-
+  const tabsRef = useRef<HTMLDivElement>(null);
   return (
     <SidePanelContainer className={`bp5-navbar design-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}>
       <SideTabsContainer className="design-side-tabs-container border-r-1 border-gray-200 dark:border-gray-800" ref={tabsRef}>
