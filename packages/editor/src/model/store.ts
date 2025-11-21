@@ -1,6 +1,23 @@
 import { types, Instance } from 'mobx-state-tree';
 import { Editor } from '@ydesign/core';
 
+// 定义每个元素的类型
+type ElementUnion =
+  | {
+      type: 'textbox';
+      text: string;
+    }
+  | {
+      type: 'image';
+      src: string;
+    };
+type UnknownElementType = {
+  type: string;
+  [key: string]: any;
+};
+export type ElementType = ElementUnion | UnknownElementType;
+export type ElementsArray = ElementType[];
+
 export const Store = types
   .model('Store', {
     width: 1080,
@@ -10,12 +27,14 @@ export const Store = types
     unit: 'px',
     dpi: 72,
     openedSidePanel: '',
+    selectedElementsIds: types.array(types.string),
+    custom: types.frozen(),
     editor: types.frozen<Editor | null>(null),
     _key: '',
   })
   .views(self => ({
-    get selectedElements() {
-      console.log('self', self);
+    get selectedElements(): ElementsArray {
+      console.log(self);
       return [];
     },
     get selectedShapes() {

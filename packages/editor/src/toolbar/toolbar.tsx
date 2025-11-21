@@ -2,6 +2,8 @@ import type { StoreType } from '../model/store';
 import styled from 'styled-components';
 import { Button } from '@/components/ui/button';
 
+import TextToolbar from './text-toolbar';
+
 const NavbarContainer = styled.div`
   white-space: nowrap;
 
@@ -17,7 +19,26 @@ const NavInner = styled.div`
   height: 100%;
 `;
 
-export const Toolbar = ({ store }: { store: StoreType }) => {
+const ComponentsTypes: Record<string, React.FC<any>> = {
+  textbox: TextToolbar,
+};
+
+export function registerToolbarComponent(type: string, reactComponent: any) {
+  ComponentsTypes[type] = reactComponent;
+}
+
+type ToolbarProps = {
+  store: StoreType;
+  downloadButtonEnabled?: boolean;
+  components?: any;
+};
+export const Toolbar = ({ store, downloadButtonEnabled, components = {} }: ToolbarProps) => {
+  const oneType = 1 === new Set(store.selectedElements.map(e => e.type)).size;
+  console.log('oneType ---> ', oneType);
+  console.log('downloadButtonEnabled ---> ', downloadButtonEnabled);
+  console.log('components ---> ', components);
+  // const isOne = store.selectedElements.length === 1;
+
   return (
     <NavbarContainer className="bp5-navbar design-toolbar">
       <NavInner>
