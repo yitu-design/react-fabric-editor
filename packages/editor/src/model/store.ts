@@ -6,10 +6,12 @@ type ElementUnion =
   | {
       type: 'textbox';
       text: string;
+      id: string;
     }
   | {
       type: 'image';
       src: string;
+      id: string;
     };
 type UnknownElementType = {
   type: string;
@@ -27,16 +29,17 @@ export const Store = types
     unit: 'px',
     dpi: 72,
     openedSidePanel: '',
-    selectedElementsIds: types.array(types.string),
+    // selectedElementsIds: types.array(types.string), // 不设置id了
+    selectedElements: types.array(types.frozen()),
     custom: types.frozen(),
     editor: types.frozen<Editor | null>(null),
     _key: '',
   })
   .views(() => ({
-    get selectedElements(): ElementsArray {
-      // console.log(self);
-      return [];
-    },
+    // get selectedElements(): ElementsArray {
+    //   // console.log(self);
+    //   return [];
+    // },
     get selectedShapes() {
       return [];
     },
@@ -50,6 +53,9 @@ export const Store = types
     },
   }))
   .actions(self => ({
+    selectElements(elements: any) {
+      self.selectedElements = elements;
+    },
     openSidePanel(t: string) {
       if (self.openedSidePanel !== t) {
         self.openedSidePanel = t;

@@ -13,10 +13,12 @@
  */
 import Base from './Base';
 import { Textbox, util } from 'fabric';
+import { nanoid } from 'nanoid';
 class ObjectsHandlers extends Base {
   public add() {
     const textValue = 'fabric.js sandbox';
     const text = new Textbox(textValue, {
+      id: nanoid(),
       originX: 'left',
       originY: 'top',
       left: 0,

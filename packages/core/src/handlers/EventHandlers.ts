@@ -2,6 +2,7 @@ import Base from './Base';
 import { HandlersOptions } from '../interface';
 import { TEvent, Point, TPointerEvent } from 'fabric';
 import shortcutManager from '../utils/shourcutsManager';
+import { PROPERTIES_TO_INCLUDE } from '../constants';
 
 class EventHandlers extends Base {
   constructor(props: HandlersOptions) {
@@ -93,7 +94,11 @@ class EventHandlers extends Base {
   };
 
   handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
-    console.log(target);
+    if (!this.canvas) {
+      throw TypeError('还未初始化 canvas');
+    }
+    const activeObjects = this.canvas.getActiveObjects();
+    this.state.setActiveObject(activeObjects.map(e => e.toObject(PROPERTIES_TO_INCLUDE)));
   };
 }
 

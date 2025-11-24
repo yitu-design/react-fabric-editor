@@ -1,10 +1,10 @@
 import type { StoreType } from '../model/store';
 import styled from 'styled-components';
-import { Button } from '@/components/ui/button';
+// import { Button } from '@/components/ui/button';
 import { useRef } from 'react';
 import TextToolbar from './text-toolbar';
 import { HistoryButtons } from './history-buttons';
-// import { Textbox } from 'fabric';
+import { observer } from 'mobx-react-lite';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -28,7 +28,7 @@ export const NavBarGroup = styled.div`
 `;
 
 const ComponentsTypes: Record<string, React.FC<any>> = {
-  textbox: TextToolbar,
+  Textbox: TextToolbar,
   many: () => <div>多选</div>,
 };
 
@@ -41,14 +41,14 @@ type ToolbarProps = {
   downloadButtonEnabled?: boolean;
   components?: any;
 };
-export const Toolbar = ({ store, downloadButtonEnabled, components = {} }: ToolbarProps) => {
+export const Toolbar = observer(({ store, downloadButtonEnabled, components = {} }: ToolbarProps) => {
   const oneType = 1 === new Set(store.selectedElements.map(e => e.type)).size; // 去重后是否只有一个类型
   const oneElement = 1 === store.selectedElements.length; // 是否只有一个元素
   const currentElement = store.selectedElements[0]; // 当前选中的元素
 
-  let CurrentToolbar = oneElement && ComponentsTypes[currentElement.type];
+  let CurrentToolbar = oneElement && ComponentsTypes[currentElement?.type];
   oneType
-    ? (CurrentToolbar = ComponentsTypes[currentElement.type])
+    ? (CurrentToolbar = ComponentsTypes[currentElement?.type])
     : store.selectedElements.length > 1 && (CurrentToolbar = ComponentsTypes.many);
 
   const customComponents = useRef(components);
@@ -59,12 +59,11 @@ export const Toolbar = ({ store, downloadButtonEnabled, components = {} }: Toolb
   const jsComponents = customComponents.current;
   const History = (null == jsComponents ? void 0 : jsComponents.History) || HistoryButtons;
 
-  // console.log('jsComponents ---> ', jsComponents);
-
   return (
     <NavbarContainer className="bp5-navbar design-toolbar">
       <NavInner>
-        <NavBarGroup>
+        {/* 测试 */}
+        {/* <NavBarGroup style={{ float: 'left' }}>
           <Button
             size="sm"
             onClick={() => {
@@ -76,15 +75,9 @@ export const Toolbar = ({ store, downloadButtonEnabled, components = {} }: Toolb
           <Button
             size="sm"
             onClick={() => {
-              // console.log(store.editor?.customCanvas.canvas.getActiveObject());
               const activeObject: any | null = store.editor?.customCanvas.canvas.getActiveObject();
               if (activeObject) {
-                // activeObject.set('fill', 'red');
-                // store.editor?.customCanvas.canvas.renderAll();
-                console.log(activeObject.toJSON());
-                // activeObject.set('fill', 'red');
                 const { selectionStart, selectionEnd } = activeObject;
-                console.log(selectionStart, selectionEnd);
                 if (selectionStart !== selectionEnd) {
                   console.log('有局部文字选中');
                   // 有局部文字选中
@@ -100,11 +93,13 @@ export const Toolbar = ({ store, downloadButtonEnabled, components = {} }: Toolb
           >
             设置局部文字为红色
           </Button>
-          <History />
-        </NavBarGroup>
+        </NavBarGroup> */}
+
+        <History />
+        {CurrentToolbar && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
       </NavInner>
     </NavbarContainer>
   );
-};
+});
 
 export default Toolbar;

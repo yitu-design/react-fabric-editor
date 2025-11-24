@@ -31,13 +31,11 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       container: container, // 画布容器
       state: {
         editor: store.editor,
-        activeObject: null,
+        activeObject: store.selectedElements,
         objects: [],
         zoomRatio: store.scale,
         setEditor: store.setEditor,
-        setActiveObject: (o: any) => {
-          console.log('setActiveObject ---> 123', o);
-        },
+        setActiveObject: store.selectElements,
         setObjects: (o: any) => {
           console.log('setObjects ---> ', o);
         },
@@ -56,7 +54,10 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       className="bg-[#ecf0f1] dark:bg-[#92969d]"
     >
       {/* 内部阴影 */}
-      <div className="inside-shadow w-full h-full shadow-inner" style={{ position: 'absolute', zIndex: 2, pointerEvents: 'none' }}></div>
+      <div
+        className="inside-shadow w-full h-full shadow-inner"
+        style={{ position: 'absolute', zIndex: 2, pointerEvents: 'none' }}
+      ></div>
       <div
         style={{
           position: 'absolute',
