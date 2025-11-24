@@ -1,6 +1,6 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { TEvent, Point } from 'fabric';
+import { TEvent, Point, TPointerEventInfo } from 'fabric';
 import shortcutManager from '../utils/shourcutsManager';
 
 class EventHandlers extends Base {
@@ -84,6 +84,10 @@ class EventHandlers extends Base {
     this.editor.zoomHandlers.zoomToPoint(new Point(this.canvas.getWidth() / 2, this.canvas.getHeight() / 2), zoomRatio);
     event.preventDefault();
     event.stopPropagation();
+  };
+
+  handleSelection = (target: TPointerEventInfo) => {
+    console.log(target);
   };
 }
 
