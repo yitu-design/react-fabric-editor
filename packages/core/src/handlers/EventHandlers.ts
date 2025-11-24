@@ -98,6 +98,7 @@ class EventHandlers extends Base {
       throw TypeError('还未初始化 canvas');
     }
     const activeObjects = this.canvas.getActiveObjects();
+    // 一定要格式化为数组对象，不能是fabric的实例对象
     this.state.setActiveObject(activeObjects.map(e => e.toObject(PROPERTIES_TO_INCLUDE)));
   };
 }
