@@ -32,9 +32,9 @@ export const Store = types
     editor: types.frozen<Editor | null>(null),
     _key: '',
   })
-  .views(self => ({
+  .views(() => ({
     get selectedElements(): ElementsArray {
-      console.log(self);
+      // console.log(self);
       return [];
     },
     get selectedShapes() {

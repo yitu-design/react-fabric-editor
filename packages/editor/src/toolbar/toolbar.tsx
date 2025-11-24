@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useRef } from 'react';
 import TextToolbar from './text-toolbar';
 import { HistoryButtons } from './history-buttons';
-import { Textbox } from 'fabric';
+// import { Textbox } from 'fabric';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -21,7 +21,7 @@ const NavInner = styled.div`
   height: 100%;
 `;
 
-const NavBar = styled.div`
+export const NavBarGroup = styled.div`
   align-items: center;
   display: flex;
   height: 50px;
@@ -59,12 +59,12 @@ export const Toolbar = ({ store, downloadButtonEnabled, components = {} }: Toolb
   const jsComponents = customComponents.current;
   const History = (null == jsComponents ? void 0 : jsComponents.History) || HistoryButtons;
 
-  console.log('jsComponents ---> ', jsComponents);
+  // console.log('jsComponents ---> ', jsComponents);
 
   return (
     <NavbarContainer className="bp5-navbar design-toolbar">
       <NavInner>
-        <NavBar>
+        <NavBarGroup>
           <Button
             size="sm"
             onClick={() => {
@@ -77,7 +77,7 @@ export const Toolbar = ({ store, downloadButtonEnabled, components = {} }: Toolb
             size="sm"
             onClick={() => {
               // console.log(store.editor?.customCanvas.canvas.getActiveObject());
-              const activeObject: Textbox | null = store.editor?.customCanvas.canvas.getActiveObject() as Textbox | null;
+              const activeObject: any | null = store.editor?.customCanvas.canvas.getActiveObject();
               if (activeObject) {
                 // activeObject.set('fill', 'red');
                 // store.editor?.customCanvas.canvas.renderAll();
@@ -94,14 +94,14 @@ export const Toolbar = ({ store, downloadButtonEnabled, components = {} }: Toolb
                   activeObject.set({ fill: 'red' });
                 }
 
-                store.editor?.customCanvas.canvas.renderAll();
+                store.editor?.customCanvas.canvas.requestRenderAll();
               }
             }}
           >
             设置局部文字为红色
           </Button>
           <History />
-        </NavBar>
+        </NavBarGroup>
       </NavInner>
     </NavbarContainer>
   );

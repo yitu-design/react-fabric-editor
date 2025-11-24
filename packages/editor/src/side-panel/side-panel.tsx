@@ -206,7 +206,6 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
   (() => {
     const n = useRef(true);
     n.current && ((n.current = false), store.openSidePanel(defaultSection));
-    console.log('自执行');
   })();
 
   const isMobile = useMobile();
@@ -216,7 +215,6 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
     } else {
       store.openSidePanel(defaultSection);
     }
-    console.log('移动端判断');
   }, [isMobile]);
 
   const defaultSections = [...(sections || DEFAULT_SECTIONS)];

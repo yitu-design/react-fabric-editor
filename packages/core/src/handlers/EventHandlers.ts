@@ -1,6 +1,6 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { TEvent, Point, TPointerEventInfo } from 'fabric';
+import { TEvent, Point, TPointerEvent } from 'fabric';
 import shortcutManager from '../utils/shourcutsManager';
 
 class EventHandlers extends Base {
@@ -15,12 +15,18 @@ class EventHandlers extends Base {
 
     this.canvas.on({
       'mouse:wheel': this.onMouseWheel,
+      'selection:created': this.handleSelection,
+      'selection:updated': this.handleSelection,
+      'selection:cleared': this.handleSelection,
     });
   }
 
   destroy() {
     this.canvas.off({
       'mouse:wheel': this.onMouseWheel,
+      'selection:created': this.handleSelection,
+      'selection:updated': this.handleSelection,
+      'selection:cleared': this.handleSelection,
     });
   }
 
@@ -86,7 +92,7 @@ class EventHandlers extends Base {
     event.stopPropagation();
   };
 
-  handleSelection = (target: TPointerEventInfo) => {
+  handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
     console.log(target);
   };
 }
