@@ -72,6 +72,11 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
+.css-var-root.ant-slider {
+  --ant-slider-track-bg: oklch(0.546 0.245 262.881);
+  --ant-slider-track-hover-bg: oklch(0.97 0.014 254.604);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
