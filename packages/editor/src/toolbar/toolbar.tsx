@@ -59,7 +59,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const jsComponents = customComponents.current;
   const History = (null == jsComponents ? void 0 : jsComponents.History) || HistoryButtons;
 
-  console.log('downloadButtonEnabled ---> ', downloadButtonEnabled);
+  // console.log('downloadButtonEnabled ---> ', downloadButtonEnabled);
 
   return (
     <NavbarContainer className="bp5-navbar design-toolbar">

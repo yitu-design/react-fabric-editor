@@ -1,4 +1,22 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
+import styled from 'styled-components';
+import { mobileStyle } from '../utils/screen';
+import { OverflowList } from 'react-overflow-list';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { Ellipsis } from 'lucide-react';
+
+const Container = styled.div`
+  display: flex;
+  height: 50px;
+  align-items: center;
+  float: left;
+
+  ${mobileStyle(`
+     width: auto !important;
+  `)}
+`;
+
 export const extendToolbar = ({
   type,
   usedItems,
@@ -8,17 +26,108 @@ export const extendToolbar = ({
   usedItems: Array<string | undefined>;
   components: any;
 }) => {
-  console.log('type ---> ', type);
-  console.log('usedItems ---> ', usedItems);
-  console.log('components ---> ', components);
-  return <div>extendToolbar</div>;
+  const newItems: string[] = [];
+  Object.keys(components).forEach(name => {
+    if (0 === name.toLowerCase().indexOf(type)) {
+      if (name.toLowerCase() !== type) {
+        if (components[name]) {
+          if (!usedItems.includes(name)) {
+            newItems.push(name);
+          }
+        } else {
+          console.error(`error: Toolbar has invalid React component "${name}"`);
+        }
+      }
+    }
+  });
+
+  // 返回一个数组，首先包含所有已存在的项（过滤掉空值），然后是新的项
+  return usedItems.filter(item => Boolean(item)).concat(newItems);
 };
 
 export const ElementContainer = ({ items, itemRender }: { items: any; itemRender: any }) => {
-  console.log('items ---> ', items);
-  console.log('itemRender ---> ', itemRender);
   const [containerWidth, setContainerWidth] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  return <div>ElementContainer</div>;
+  const updateContainerWidth = () => {
+    if (null === containerRef.current) {
+      return;
+    }
+
+    const parentElement = containerRef.current.parentElement;
+    if (!parentElement) return;
+
+    let siblingsWidth = 0;
+    Array.from(parentElement?.children || []).forEach(child => {
+      if (child !== containerRef.current) {
+        siblingsWidth += (child as HTMLElement).offsetWidth;
+      }
+    });
+
+    const newWidth = Math.max(20, parentElement.offsetWidth - siblingsWidth - 10);
+    setContainerWidth(newWidth);
+  };
+
+  useLayoutEffect(() => {
+    updateContainerWidth();
+  });
+
+  useLayoutEffect(() => {
+    const parent = containerRef.current?.parentElement;
+    const parentElement = null == parent ? void 0 : parent.parentElement;
+    if (window.ResizeObserver) {
+      const resizeObserver = new ResizeObserver(updateContainerWidth);
+      if (parent) resizeObserver.observe(parent);
+      if (parentElement) resizeObserver.observe(parentElement);
+
+      // MutationObserver 用来监听 DOM 结构或样式变化
+      const mutationObserver = new MutationObserver(updateContainerWidth);
+
+      if (parent) {
+        mutationObserver.observe(parent, {
+          childList: true, // 监听子节点增删
+          subtree: true, // 监听所有后代节点
+          attributes: true, // 监听属性变化
+          attributeFilter: ['style', 'class'], // 只监听 style 和 class
+        });
+      }
+
+      // 清理函数
+      return () => {
+        resizeObserver.disconnect();
+        mutationObserver.disconnect();
+      };
+    } else {
+      // 如果不支持 ResizeObserver，使用轮询
+      const intervalId = setInterval(updateContainerWidth, 100);
+      return () => clearInterval(intervalId);
+    }
+  }, []);
+
+  return (
+    <Container ref={containerRef} style={{ width: containerWidth }} className="bp5-navbar-group bp5-align-left">
+      <OverflowList
+        key={containerWidth} // ✅ 宽度变化时强制重新渲染
+        className="gap-2 items-center"
+        collapseFrom="end"
+        items={items}
+        minVisibleItems={0}
+        itemRenderer={itemRender}
+        overflowRenderer={(items: string[]) => {
+          return (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon-sm">
+                  <Ellipsis />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent style={{ padding: 10, display: 'flex', gap: 10 }}>
+                {items.map(item => itemRender(item))}
+              </PopoverContent>
+            </Popover>
+          );
+        }}
+      ></OverflowList>
+    </Container>
+  );
 };
