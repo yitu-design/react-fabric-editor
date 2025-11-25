@@ -1,10 +1,10 @@
 import type { StoreType } from '../model/store';
 import styled from 'styled-components';
-// import { Button } from '@/components/ui/button';
 import { useRef } from 'react';
 import TextToolbar from './text-toolbar';
 import { HistoryButtons } from './history-buttons';
 import { observer } from 'mobx-react-lite';
+import DownloadButton from './download-button';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -38,7 +38,7 @@ export function registerToolbarComponent(type: string, reactComponent: any) {
 
 type ToolbarProps = {
   store: StoreType;
-  downloadButtonEnabled?: boolean;
+  downloadButtonEnabled?: boolean; // 默认是不显示的
   components?: any;
 };
 export const Toolbar = observer(({ store, downloadButtonEnabled, components = {} }: ToolbarProps) => {
@@ -57,15 +57,28 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
     (customComponents.current = Object.assign({}, components));
 
   const jsComponents = customComponents.current;
+  const Download =
+    (null == jsComponents ? void 0 : jsComponents.ActionControls) || (downloadButtonEnabled ? DownloadButton : null);
   const History = (null == jsComponents ? void 0 : jsComponents.History) || HistoryButtons;
-
-  // console.log('downloadButtonEnabled ---> ', downloadButtonEnabled);
 
   return (
     <NavbarContainer className="bp5-navbar design-toolbar">
       <NavInner>
+        {/* 左侧公共 */}
         <History store={store} />
+
+        {/* 当前选中的元素的工具栏 */}
         {CurrentToolbar && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
+
+        {/* 右侧公共 */}
+        <NavBarGroup style={{ float: 'right' }}>
+          {Download && (
+            <>
+              <div style={{ height: '100%', margin: '0 15px', width: 1, backgroundColor: '#e5e7eb' }} />
+              <Download store={store} />
+            </>
+          )}
+        </NavBarGroup>
       </NavInner>
     </NavbarContainer>
   );

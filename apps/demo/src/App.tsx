@@ -17,7 +17,7 @@ function App({ store }: { store: StoreType }) {
           <SidePanel store={store} />
         </SidePanelWrap>
         <WorkspaceWrap>
-          <Toolbar store={store} />
+          <Toolbar store={store} downloadButtonEnabled={true} />
           <Workspace store={store} />
           <ZoomButtons store={store} />
         </WorkspaceWrap>

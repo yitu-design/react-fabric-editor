@@ -46,7 +46,7 @@ export const extendToolbar = ({
 };
 
 export const ElementContainer = ({ items, itemRender }: { items: any; itemRender: any }) => {
-  const [containerWidth, setContainerWidth] = useState(0);
+  const [containerWidth, setContainerWidth] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const updateContainerWidth = () => {
@@ -65,14 +65,18 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
     });
 
     const newWidth = Math.max(20, parentElement.offsetWidth - siblingsWidth - 10);
-    setContainerWidth(newWidth);
+    // setContainerWidth(newWidth);
+    setContainerWidth(prev => (prev !== newWidth ? newWidth : prev)); // 只有变化时才更新
   };
 
-  useLayoutEffect(() => {
-    updateContainerWidth();
-  });
+  //   useLayoutEffect(() => {
+  //     updateContainerWidth();
+  //   });
 
   useLayoutEffect(() => {
+    // 挂载时先测量一次，避免初始闪烁
+    updateContainerWidth();
+
     const parent = containerRef.current?.parentElement;
     const parentElement = null == parent ? void 0 : parent.parentElement;
     if (window.ResizeObserver) {
@@ -107,36 +111,38 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
   console.log('containerWidth ---> ', containerWidth);
 
   return (
-    <Container ref={containerRef} style={{ width: containerWidth }} className="bp5-navbar-group bp5-align-left">
-      <OverflowList
-        key={containerWidth} // ✅ 宽度变化时强制重新渲染
-        className="gap-2 items-center"
-        collapseFrom="end"
-        items={items}
-        minVisibleItems={0}
-        itemRenderer={itemRender}
-        overflowRenderer={(items: string[]) => {
-          return (
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  style={{ marginLeft: 10 }}
-                  onMouseDownCapture={event => {
-                    event.preventDefault();
-                  }}
-                >
-                  <Ellipsis />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent style={{ padding: 10, display: 'flex', gap: 10 }}>
-                {items.map(item => itemRender(item))}
-              </PopoverContent>
-            </Popover>
-          );
-        }}
-      />
+    <Container ref={containerRef} style={{ width: containerWidth ?? 'auto' }} className="bp5-navbar-group bp5-align-left">
+      {containerWidth !== null && (
+        <OverflowList
+          key={containerWidth} // ✅ 宽度变化时强制重新渲染
+          className="gap-2 items-center"
+          collapseFrom="end"
+          items={items}
+          minVisibleItems={0}
+          itemRenderer={itemRender}
+          overflowRenderer={(items: string[]) => {
+            return (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    style={{ marginLeft: 10 }}
+                    onMouseDownCapture={event => {
+                      event.preventDefault();
+                    }}
+                  >
+                    <Ellipsis />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent style={{ padding: 10, display: 'flex', gap: 10, width: 'max-content' }}>
+                  {items.map(item => itemRender(item))}
+                </PopoverContent>
+              </Popover>
+            );
+          }}
+        />
+      )}
     </Container>
   );
 };

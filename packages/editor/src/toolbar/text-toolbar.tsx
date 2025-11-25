@@ -24,6 +24,7 @@ export const TextToolbar = observer(({ store, components }: PageProps) => {
     <ElementContainer
       items={currentTextToolbar}
       itemRender={(r: string) => {
+        console.log('r ---> ', r);
         const RenderComponent = components[r] || PROPS_MAP[r];
         return (
           RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />
