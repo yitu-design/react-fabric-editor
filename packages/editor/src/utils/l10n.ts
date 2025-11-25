@@ -10,6 +10,8 @@ const l10n = observable({
     opacity: 'Opacity',
     effects: 'Effects',
     position: 'Position',
+    ungroupElements: 'Ungroup',
+    groupElements: 'Group',
   },
   workspace: {},
   scale: { reset: 'Reset' },

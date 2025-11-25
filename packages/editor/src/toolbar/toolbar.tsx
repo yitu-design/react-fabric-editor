@@ -11,6 +11,7 @@ import { OpacityPicker } from './opacity-picker';
 import { LockButton } from './lock-button';
 import { DuplicateButton } from './duplicate-button';
 import { RemoveButton } from './remove-button';
+import { GroupButton } from './group-button';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -68,6 +69,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const Duplicate = (null == jsComponents ? void 0 : jsComponents.Duplicate) || DuplicateButton;
   const Remove = (null == jsComponents ? void 0 : jsComponents.Remove) || RemoveButton;
   const History = (null == jsComponents ? void 0 : jsComponents.History) || HistoryButtons;
+  const Group = (null == jsComponents ? void 0 : jsComponents.Group) || GroupButton;
 
   return (
     <NavbarContainer className="bp5-navbar design-toolbar">
@@ -80,6 +82,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
 
         {/* 右侧公共 */}
         <NavBarGroup style={{ float: 'right' }}>
+          <Group store={store} />
           <Position store={store} />
           <Opacity store={store} />
           <Lock store={store} />
@@ -87,7 +90,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
           <Remove store={store} />
           {ActionControls && (
             <>
-              <div style={{ height: '100%', margin: '0 15px', width: 1, backgroundColor: '#e5e7eb' }} />
+              <div style={{ height: '100%', margin: '0 15px', width: 1 }} className="bg-gray-200 dark:bg-gray-800" />
               <ActionControls store={store} />
             </>
           )}
