@@ -9,6 +9,7 @@ const l10n = observable({
   toolbar: {
     opacity: 'Opacity',
     effects: 'Effects',
+    position: 'Position',
   },
   workspace: {},
   scale: { reset: 'Reset' },

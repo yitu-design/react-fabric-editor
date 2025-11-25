@@ -4,7 +4,13 @@ import { useRef } from 'react';
 import TextToolbar from './text-toolbar';
 import { HistoryButtons } from './history-buttons';
 import { observer } from 'mobx-react-lite';
+
 import DownloadButton from './download-button';
+import { PositionPicker } from './position-picker';
+import { OpacityPicker } from './opacity-picker';
+import { LockButton } from './lock-button';
+import { DuplicateButton } from './duplicate-button';
+import { RemoveButton } from './remove-button';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -47,9 +53,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const currentElement = store.selectedElements[0]; // 当前选中的元素
 
   let CurrentToolbar = oneElement && ComponentsTypes[currentElement?.type];
-  oneType
-    ? (CurrentToolbar = ComponentsTypes[currentElement?.type])
-    : store.selectedElements.length > 1 && (CurrentToolbar = ComponentsTypes.many);
+  oneType ? (CurrentToolbar = ComponentsTypes[currentElement?.type]) : store.selectedElements.length > 1 && (CurrentToolbar = ComponentsTypes.many);
 
   const customComponents = useRef(components);
   (Object.keys(components).some(e => components[e] !== customComponents.current[e]) ||
@@ -57,8 +61,12 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
     (customComponents.current = Object.assign({}, components));
 
   const jsComponents = customComponents.current;
-  const Download =
-    (null == jsComponents ? void 0 : jsComponents.ActionControls) || (downloadButtonEnabled ? DownloadButton : null);
+  const ActionControls = (null == jsComponents ? void 0 : jsComponents.ActionControls) || (downloadButtonEnabled ? DownloadButton : null);
+  const Position = (null == jsComponents ? void 0 : jsComponents.Position) || PositionPicker;
+  const Opacity = (null == jsComponents ? void 0 : jsComponents.Opacity) || OpacityPicker;
+  const Lock = (null == jsComponents ? void 0 : jsComponents.Lock) || LockButton;
+  const Duplicate = (null == jsComponents ? void 0 : jsComponents.Duplicate) || DuplicateButton;
+  const Remove = (null == jsComponents ? void 0 : jsComponents.Remove) || RemoveButton;
   const History = (null == jsComponents ? void 0 : jsComponents.History) || HistoryButtons;
 
   return (
@@ -72,10 +80,15 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
 
         {/* 右侧公共 */}
         <NavBarGroup style={{ float: 'right' }}>
-          {Download && (
+          <Position store={store} />
+          <Opacity store={store} />
+          <Lock store={store} />
+          <Duplicate store={store} />
+          <Remove store={store} />
+          {ActionControls && (
             <>
               <div style={{ height: '100%', margin: '0 15px', width: 1, backgroundColor: '#e5e7eb' }} />
-              <Download store={store} />
+              <ActionControls store={store} />
             </>
           )}
         </NavBarGroup>
