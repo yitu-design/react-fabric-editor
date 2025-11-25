@@ -14,7 +14,7 @@ const PROPS_MAP: { [key: string]: any } = {
   TextFontVariant: () => <div>TextFontVariant</div>,
   TextSpacing: () => <div>TextSpacing</div>,
   TextFilters: () => <div>TextFilters</div>,
-  TextAiWrite: () => <div>AI文案</div>,
+  TextAiWrite: () => <div>AIText</div>,
 };
 export const TextToolbar = observer(({ store, components }: PageProps) => {
   const selectedElements = store.selectedElements;
@@ -24,7 +24,6 @@ export const TextToolbar = observer(({ store, components }: PageProps) => {
     <ElementContainer
       items={currentTextToolbar}
       itemRender={(r: string) => {
-        console.log('r ---> ', r);
         const RenderComponent = components[r] || PROPS_MAP[r];
         return (
           RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />

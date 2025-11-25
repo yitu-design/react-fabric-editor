@@ -11,6 +11,10 @@ const Container = styled.div`
   height: 50px;
   align-items: center;
   float: left;
+  overflow: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
+  user-select: auto;
 
   ${mobileStyle(`
      width: auto !important;
@@ -111,11 +115,15 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
   console.log('containerWidth ---> ', containerWidth);
 
   return (
-    <Container ref={containerRef} style={{ width: containerWidth ?? 'auto' }} className="bp5-navbar-group bp5-align-left">
+    <Container
+      ref={containerRef}
+      style={{ width: containerWidth ?? 'auto' }}
+      className="bp5-navbar-group bp5-align-left overflow-hidden flex-shrink-0"
+    >
       {containerWidth !== null && (
         <OverflowList
           key={containerWidth} // ✅ 宽度变化时强制重新渲染
-          className="gap-2 items-center"
+          className="gap-2 items-center w-full"
           collapseFrom="end"
           items={items}
           minVisibleItems={0}
