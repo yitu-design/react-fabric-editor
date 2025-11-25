@@ -104,6 +104,8 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
     }
   }, []);
 
+  console.log('containerWidth ---> ', containerWidth);
+
   return (
     <Container ref={containerRef} style={{ width: containerWidth }} className="bp5-navbar-group bp5-align-left">
       <OverflowList
@@ -117,7 +119,14 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
           return (
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon-sm">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  style={{ marginLeft: 10 }}
+                  onMouseDownCapture={event => {
+                    event.preventDefault();
+                  }}
+                >
                   <Ellipsis />
                 </Button>
               </PopoverTrigger>
@@ -127,7 +136,7 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
             </Popover>
           );
         }}
-      ></OverflowList>
+      />
     </Container>
   );
 };
