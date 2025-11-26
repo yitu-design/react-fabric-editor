@@ -1,26 +1,32 @@
-import { extendToolbar, ElementContainer } from './element-container';
 import { StoreType } from '../model/store';
+import { NavBarGroup } from './toolbar';
 
-const PROPS_MAP: { [key: string]: any } = {
-  DefaultBackgroundColorPicker: () => <div>DefaultBackgroundColorPicker</div>,
+// 背景选择器
+const BackgroundPicker = () => {
+  return <div>BackgroundPicker</div>;
 };
 
+// 添加图片
+const AddImage = () => {
+  return <div>AddImage</div>;
+};
+
+// 添加文字
+const AddText = () => {
+  return <div>AddText</div>;
+};
 type PageProps = {
   store: StoreType;
   components?: any;
 };
-
 const DefaultToolbar = ({ store, components }: PageProps) => {
-  const keys = ['DefaultBackgroundColorPicker'];
-  const currentDefaultToolbar = extendToolbar({ type: 'default', usedItems: keys, components: components });
+  console.log(store, components);
   return (
-    <ElementContainer
-      items={currentDefaultToolbar}
-      itemRender={(r: string) => {
-        const RenderComponent = components[r] || PROPS_MAP[r];
-        return RenderComponent && <RenderComponent store={store} key={r} />;
-      }}
-    ></ElementContainer>
+    <NavBarGroup style={{ float: 'left', paddingRight: 10, gap: 6 }}>
+      <BackgroundPicker />
+      <AddImage />
+      <AddText />
+    </NavBarGroup>
   );
 };
 

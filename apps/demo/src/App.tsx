@@ -7,6 +7,7 @@ import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 
 // 需要引入样式文件
 import '@ydesign/react-editor/style.css';
+
 import './app.css';
 
 function App({ store }: { store: StoreType }) {
