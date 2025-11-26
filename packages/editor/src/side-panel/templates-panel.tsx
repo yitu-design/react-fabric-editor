@@ -45,6 +45,7 @@ export const TemplatesPanel = ({ store }: { store: StoreType }) => {
       >
         设置局部文字为红色
       </Button>
+      <Button>添加图片</Button>
     </div>
   );
 };
