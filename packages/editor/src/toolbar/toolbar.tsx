@@ -12,6 +12,7 @@ import { LockButton } from './lock-button';
 import { DuplicateButton } from './duplicate-button';
 import { RemoveButton } from './remove-button';
 import { GroupButton } from './group-button';
+import DefaultToolbar from './default-toolbar';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -76,6 +77,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
       <NavInner>
         {/* 左侧公共 */}
         <History store={store} />
+        <DefaultToolbar store={store} components={jsComponents} />
 
         {/* 当前选中的元素的工具栏 */}
         {CurrentToolbar && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
