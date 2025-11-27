@@ -13,6 +13,7 @@ import { DuplicateButton } from './duplicate-button';
 import { RemoveButton } from './remove-button';
 import { GroupButton } from './group-button';
 import DefaultToolbar from './default-toolbar';
+import { Separator } from '@/components/ui/separator';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -77,11 +78,10 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
       <NavInner>
         {/* 左侧公共 */}
         <History store={store} />
+        {/* 默认的工具栏 */}
         <DefaultToolbar store={store} components={jsComponents} />
-
         {/* 当前选中的元素的工具栏 */}
         {CurrentToolbar && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
-
         {/* 右侧公共 */}
         <NavBarGroup style={{ float: 'right' }}>
           <Group store={store} />
@@ -92,7 +92,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
           <Remove store={store} />
           {ActionControls && (
             <>
-              <div style={{ height: '100%', margin: '0 15px', width: 1 }} className="bg-gray-200 dark:bg-gray-800" />
+              <Separator orientation="vertical" style={{ margin: '0 15px' }} />
               <ActionControls store={store} />
             </>
           )}

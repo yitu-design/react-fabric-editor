@@ -4,7 +4,8 @@ import styled from 'styled-components';
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { ZoomOut, ZoomIn, Shrink, Expand } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+// import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip } from 'antd';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 const Container = styled.div`
@@ -64,25 +65,15 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
       </ButtonGroup>
 
       <ButtonGroup>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="outline" size="icon-sm" aria-label="适合屏幕" onClick={() => store.editor?.workareaHandlers.auto()}>
-              <Shrink />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>适合屏幕</p>
-          </TooltipContent>
+        <Tooltip title="适合屏幕">
+          <Button variant="outline" size="icon-sm" aria-label="适合屏幕" onClick={() => store.editor?.workareaHandlers.auto()}>
+            <Shrink />
+          </Button>
         </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="outline" size="icon-sm" aria-label="填满屏幕" onClick={() => store.editor?.workareaHandlers.one()}>
-              <Expand />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>填满屏幕</p>
-          </TooltipContent>
+        <Tooltip title="填满屏幕" placement="bottom">
+          <Button variant="outline" size="icon-sm" aria-label="填满屏幕" onClick={() => store.editor?.workareaHandlers.one()}>
+            <Expand />
+          </Button>
         </Tooltip>
       </ButtonGroup>
     </ButtonGroup>

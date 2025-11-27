@@ -1,17 +1,21 @@
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Blend } from 'lucide-react';
-// import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { Popover, Tooltip } from 'antd';
+import { useState } from 'react';
 
 export const OpacityPicker = () => {
+  const [open, setOpen] = useState(false);
+
+  const handleOpenChange = (newOpen: boolean) => {
+    setOpen(newOpen);
+  };
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm">
-          <Blend /> Opacity
+    <Tooltip title="Opacity" placement="bottom">
+      <Popover content={<div>Opacity Opacity</div>} trigger="click" open={open} onOpenChange={handleOpenChange}>
+        <Button variant="ghost" size="icon-sm">
+          <Blend />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent>Opacity</PopoverContent>
-    </Popover>
+      </Popover>
+    </Tooltip>
   );
 };

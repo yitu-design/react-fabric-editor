@@ -73,10 +73,9 @@
 }
 
 /* 控制antd的样式 TODO: 后续需要优化 */
-.css-var-root.ant-slider {
+.css-var-root {
   --ant-color-text: rgba(0, 0, 0, 0.88);
   --ant-color-text-description: rgba(0, 0, 0, 0.45);
-
   --ant-slider-control-size: 10px;
   --ant-slider-rail-size: 4px;
   --ant-slider-handle-size: 10px;
@@ -97,10 +96,9 @@
   --ant-slider-track-bg-disabled: rgba(0, 0, 0, 0.04);
 }
 
-html.dark .ant-slider {
+html.dark .css-var-root {
   --ant-color-text: rgba(255, 255, 255, 0.85);
   --ant-color-text-description: rgba(255, 255, 255, 0.45);
-
   --ant-slider-control-size: 10px;
   --ant-slider-rail-size: 4px;
   --ant-slider-handle-size: 10px;
@@ -119,6 +117,8 @@ html.dark .ant-slider {
   --ant-slider-dot-border-color: #303030;
   --ant-slider-dot-active-border-color: #1668dc;
   --ant-slider-track-bg-disabled: rgba(255, 255, 255, 0.08);
+
+  --ant-color-bg-elevated: #1f1f1f;
 }
 
 @theme inline {
