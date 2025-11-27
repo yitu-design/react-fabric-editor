@@ -1,5 +1,4 @@
 import { StoreType } from '../model/store';
-// import { NavBarGroup } from './toolbar';
 import { ColorPicker, Tooltip } from 'antd';
 import { Button } from '@/components/ui/button';
 import { CirclePlus } from 'lucide-react';
@@ -49,10 +48,16 @@ const AddImage = () => {
 };
 
 // 添加文字
-const AddText = () => {
+const AddText = ({ store }: { store: StoreType }) => {
   return (
     <div>
-      <Button variant="ghost" size="sm">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          store.editor?.objectsHandlers.add();
+        }}
+      >
         <CirclePlus /> add text
       </Button>
     </div>
