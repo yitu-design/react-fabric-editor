@@ -2,9 +2,9 @@ import { useState, useRef, useLayoutEffect } from 'react';
 import styled from 'styled-components';
 import { mobileStyle } from '../utils/screen';
 import { OverflowList } from 'react-overflow-list';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Ellipsis } from 'lucide-react';
+import { Popover } from 'antd';
 
 const Container = styled.div`
   display: flex;
@@ -21,15 +21,7 @@ const Container = styled.div`
   `)}
 `;
 
-export const extendToolbar = ({
-  type,
-  usedItems,
-  components,
-}: {
-  type: string;
-  usedItems: Array<string | undefined>;
-  components: any;
-}) => {
+export const extendToolbar = ({ type, usedItems, components }: { type: string; usedItems: Array<string | undefined>; components: any }) => {
   const newItems: string[] = [];
   Object.keys(components).forEach(name => {
     if (0 === name.toLowerCase().indexOf(type)) {
@@ -112,7 +104,7 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
     }
   }, []);
 
-  console.log('containerWidth ---> ', containerWidth);
+  //   console.log('containerWidth ---> ', containerWidth);
 
   return (
     <Container
@@ -130,22 +122,21 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
           itemRenderer={itemRender}
           overflowRenderer={(items: string[]) => {
             return (
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    style={{ marginLeft: 10 }}
-                    onMouseDownCapture={event => {
-                      event.preventDefault();
-                    }}
-                  >
-                    <Ellipsis />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent style={{ padding: 10, display: 'flex', gap: 10, width: 'max-content' }}>
-                  {items.map(item => itemRender(item))}
-                </PopoverContent>
+              <Popover
+                content={<div style={{ display: 'flex', gap: 6 }}>{items.map(item => itemRender(item))}</div>}
+                trigger="click"
+                placement="bottom"
+              >
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  //   style={{ marginLeft: 10 }}
+                  onMouseDownCapture={event => {
+                    event.preventDefault();
+                  }}
+                >
+                  <Ellipsis />
+                </Button>
               </Popover>
             );
           }}

@@ -1,8 +1,13 @@
 import { StoreType } from '../model/store';
-import { NavBarGroup } from './toolbar';
+// import { NavBarGroup } from './toolbar';
 import { ColorPicker, Tooltip } from 'antd';
 import { Button } from '@/components/ui/button';
 import { CirclePlus } from 'lucide-react';
+import { extendToolbar, ElementContainer } from './element-container';
+type PageProps = {
+  store: StoreType;
+  components?: any;
+};
 
 // 背景选择器
 const BackgroundPicker = () => {
@@ -54,18 +59,23 @@ const AddText = () => {
   );
 };
 
-type PageProps = {
-  store: StoreType;
-  components?: any;
+const PROPS_MAP: { [key: string]: any } = {
+  DefaultBackgroundPicker: BackgroundPicker,
+  DefaultAddImage: AddImage,
+  DefaultAddText: AddText,
 };
+
 const DefaultToolbar = ({ store, components }: PageProps) => {
-  console.log(store, components);
+  const keys = ['DefaultBackgroundPicker', 'DefaultAddImage', 'DefaultAddText'];
+  const currentTextToolbar = extendToolbar({ type: 'text', usedItems: keys, components: components });
   return (
-    <NavBarGroup style={{ float: 'left', paddingRight: 10, gap: 6 }}>
-      <BackgroundPicker />
-      <AddImage />
-      <AddText />
-    </NavBarGroup>
+    <ElementContainer
+      items={currentTextToolbar}
+      itemRender={(r: string) => {
+        const RenderComponent = components[r] || PROPS_MAP[r];
+        return RenderComponent && <RenderComponent store={store} key={r} />;
+      }}
+    />
   );
 };
 

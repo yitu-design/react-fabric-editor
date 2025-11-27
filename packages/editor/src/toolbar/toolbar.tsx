@@ -79,7 +79,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
         {/* 左侧公共 */}
         <History store={store} />
         {/* 默认的工具栏 */}
-        <DefaultToolbar store={store} components={jsComponents} />
+        {!currentElement && <DefaultToolbar store={store} components={jsComponents} />}
         {/* 当前选中的元素的工具栏 */}
         {CurrentToolbar && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
         {/* 右侧公共 */}
