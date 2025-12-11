@@ -18,7 +18,6 @@ export class Editor extends EventManager {
 
   public customCanvas: CustomCanvas;
   public personalization: Personalization;
-
   public workareaHandlers: WorkareaHandlers;
   public zoomHandlers: ZoomHandlers;
   public objectsHandlers: ObjectsHandlers;
