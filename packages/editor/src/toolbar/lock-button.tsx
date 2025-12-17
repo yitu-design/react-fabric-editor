@@ -1,6 +1,5 @@
 import { Button } from '@/components/ui/button';
 import { LockKeyholeOpen } from 'lucide-react';
-// import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Tooltip } from 'antd';
 
 export const LockButton = () => {

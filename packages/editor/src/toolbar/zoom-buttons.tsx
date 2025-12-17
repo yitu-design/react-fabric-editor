@@ -4,7 +4,6 @@ import styled from 'styled-components';
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { ZoomOut, ZoomIn, Shrink, Expand } from 'lucide-react';
-// import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tooltip } from 'antd';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 

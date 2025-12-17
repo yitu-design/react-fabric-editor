@@ -1,6 +1,5 @@
 import { NavBarGroup } from './toolbar';
 import { Button } from '@/components/ui/button';
-// import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tooltip } from 'antd';
 import { Undo2, Redo2 } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
