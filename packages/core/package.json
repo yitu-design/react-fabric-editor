@@ -1,7 +1,7 @@
 {
   "name": "@ydesign/core",
   "version": "0.0.1",
-  "description": "编辑器核心代码",
+  "description": "编辑器画布渲染库，汇集操作画布的方法",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {

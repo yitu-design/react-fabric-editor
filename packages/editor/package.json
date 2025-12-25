@@ -1,7 +1,7 @@
 {
   "name": "@ydesign/react-editor",
   "version": "0.0.1",
-  "description": "设计编辑器",
+  "description": "设计编辑器UI组件库，目前只有基于react版本的",
   "main": "dist/app.js",
   "module": "dist/app.js",
   "files": [
