@@ -1,20 +1,11 @@
 /**
  * 对象处理 主要对画布上的对象进行处理
- * 1. 添加对象
- * 2. 删除对象
- * 3. 修改对象
- * 4. 获取对象
- * 5. 设置对象
- * 6. 获取对象列表
- * 7. 设置对象列表
- * 8. 获取对象列表
- * 9. 设置对象列表
- * 10. 获取对象列表
  */
 import Base from './Base';
 import { Textbox, util } from 'fabric';
 import { nanoid } from 'nanoid';
 class ObjectsHandlers extends Base {
+  // 添加元素
   public add() {
     const textValue = 'fabric.js sandbox';
     const text = new Textbox(textValue, {
@@ -39,6 +30,16 @@ class ObjectsHandlers extends Base {
       ),
     });
     this.canvas.add(text);
+  }
+
+  // 清空所有元素
+  public clear() {
+    this.canvas.getObjects().forEach(object => {
+      if (object.id !== 'workarea') {
+        this.canvas.remove(object);
+      }
+    });
+    this.canvas.renderAll();
   }
 }
 
