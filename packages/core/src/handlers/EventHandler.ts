@@ -1,7 +1,7 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
 import { TEvent, Point, TPointerEvent } from 'fabric';
-import shortcutManager from '../utils/shourcutsManager';
+import shourcutsManager from '../utils/shourcutsManager';
 import { PROPERTIES_TO_INCLUDE } from '../constants';
 
 class EventHandler extends Base {
@@ -20,6 +20,8 @@ class EventHandler extends Base {
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
     });
+
+    this.canvas.wrapperEl.addEventListener('keydown', this.onKeyDown.bind(this), false);
   }
 
   destroy() {
@@ -29,13 +31,15 @@ class EventHandler extends Base {
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
     });
+
+    this.canvas.wrapperEl.removeEventListener('keydown', this.onKeyDown.bind(this));
   }
 
   onMouseWheel = (opt: TEvent<WheelEvent>) => {
     const event = opt.e;
 
     // 按住了 ctrl 键，进行缩放
-    if (shortcutManager.isCtrlKey(event)) {
+    if (shourcutsManager.isCtrlKey(event)) {
       this.handleZoom(event);
       return;
     }
@@ -101,6 +105,14 @@ class EventHandler extends Base {
     // 一定要格式化为数组对象，不能是fabric的实例对象
     this.state.setActiveObject(activeObjects.map(e => e.toObject(PROPERTIES_TO_INCLUDE)));
   };
+
+  onKeyDown(event: KeyboardEvent) {
+    if (shourcutsManager.isDelete(event)) {
+      console.log('删除');
+      event.preventDefault();
+      this.editor.objectsHandler.remove();
+    }
+  }
 }
 
 export default EventHandler;
