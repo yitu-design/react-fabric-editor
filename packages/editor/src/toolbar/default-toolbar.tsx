@@ -55,7 +55,7 @@ const AddText = ({ store }: { store: StoreType }) => {
         variant="ghost"
         size="sm"
         onClick={() => {
-          store.editor?.objectsHandlers.add();
+          store.editor?.objectsHandler.add();
         }}
       >
         <CirclePlus /> add text

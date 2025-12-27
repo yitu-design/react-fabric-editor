@@ -34,7 +34,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   return (
     <ButtonGroup>
       <ButtonGroup>
-        <Button size="icon-sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomOut()} disabled={!isMin}>
+        <Button size="icon-sm" variant="outline" onClick={() => store.editor?.zoomHandler.zoomOut()} disabled={!isMin}>
           <ZoomOut />
         </Button>
         <DropdownMenu>
@@ -49,7 +49,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
                 <DropdownMenuItem
                   key={item}
                   onClick={() => {
-                    store.editor?.zoomHandlers.zoomToRatio(item);
+                    store.editor?.zoomHandler.zoomToRatio(item);
                   }}
                 >
                   {Math.round(100 * item)}%
@@ -58,19 +58,19 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
             })}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button size="icon-sm" variant="outline" onClick={() => store.editor?.zoomHandlers.zoomIn()} disabled={!isMax}>
+        <Button size="icon-sm" variant="outline" onClick={() => store.editor?.zoomHandler.zoomIn()} disabled={!isMax}>
           <ZoomIn />
         </Button>
       </ButtonGroup>
 
       <ButtonGroup>
         <Tooltip title="适合屏幕">
-          <Button variant="outline" size="icon-sm" aria-label="适合屏幕" onClick={() => store.editor?.workareaHandlers.auto()}>
+          <Button variant="outline" size="icon-sm" aria-label="适合屏幕" onClick={() => store.editor?.workareaHandler.auto()}>
             <Shrink />
           </Button>
         </Tooltip>
         <Tooltip title="填满屏幕" placement="bottom">
-          <Button variant="outline" size="icon-sm" aria-label="填满屏幕" onClick={() => store.editor?.workareaHandlers.one()}>
+          <Button variant="outline" size="icon-sm" aria-label="填满屏幕" onClick={() => store.editor?.workareaHandler.one()}>
             <Expand />
           </Button>
         </Tooltip>

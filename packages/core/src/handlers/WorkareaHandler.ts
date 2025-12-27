@@ -6,7 +6,7 @@ import { throttle } from 'lodash-es';
 /**
  * 工作区处理
  */
-class WorkareaHandlers extends Base {
+class WorkareaHandler extends Base {
   public workarea: Rect;
   public zoomRatio: number = 0.8;
   private resizeObserver!: ResizeObserver;
@@ -132,4 +132,4 @@ class WorkareaHandlers extends Base {
   }
 }
 
-export default WorkareaHandlers;
+export default WorkareaHandler;

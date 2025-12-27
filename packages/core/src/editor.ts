@@ -4,11 +4,11 @@ import { EditorConfig, EditorState } from './interface';
 import { defaultEditorConfig, PROPERTIES_TO_INCLUDE } from './constants';
 import { State } from './state';
 
-import WorkareaHandlers from './handlers/WorkareaHandlers';
-import ZoomHandlers from './handlers/ZoomHandlers';
-import ObjectsHandlers from './handlers/ObjectsHandlers';
-import EventHandlers from './handlers/EventHandlers';
-import Personalization from './handlers/Personalization';
+import WorkareaHandler from './handlers/WorkareaHandler';
+import ZoomHandler from './handlers/ZoomHandler';
+import ObjectsHandler from './handlers/ObjectsHandler';
+import EventHandler from './handlers/EventHandler';
+import CustomHandler from './handlers/CustomHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -17,11 +17,12 @@ export class Editor extends EventManager {
   public config: EditorConfig;
 
   public customCanvas: CustomCanvas;
-  public personalization: Personalization;
-  public workareaHandlers: WorkareaHandlers;
-  public zoomHandlers: ZoomHandlers;
-  public objectsHandlers: ObjectsHandlers;
-  public eventHandlers: EventHandlers;
+
+  public customHandler: CustomHandler;
+  public workareaHandler: WorkareaHandler;
+  public zoomHandler: ZoomHandler;
+  public objectsHandler: ObjectsHandler;
+  public eventHandler: EventHandler;
 
   constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
     super();
@@ -56,11 +57,11 @@ export class Editor extends EventManager {
       state: this.state, // 状态，这个是需要外部来实现的类
     };
 
-    this.workareaHandlers = new WorkareaHandlers(options);
-    this.zoomHandlers = new ZoomHandlers(options);
-    this.personalization = new Personalization(options);
-    this.objectsHandlers = new ObjectsHandlers(options);
-    this.eventHandlers = new EventHandlers(options);
+    this.workareaHandler = new WorkareaHandler(options);
+    this.zoomHandler = new ZoomHandler(options);
+    this.customHandler = new CustomHandler(options);
+    this.objectsHandler = new ObjectsHandler(options);
+    this.eventHandler = new EventHandler(options);
   };
 
   public debug() {

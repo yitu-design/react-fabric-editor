@@ -4,7 +4,7 @@ import { TEvent, Point, TPointerEvent } from 'fabric';
 import shortcutManager from '../utils/shourcutsManager';
 import { PROPERTIES_TO_INCLUDE } from '../constants';
 
-class EventHandlers extends Base {
+class EventHandler extends Base {
   constructor(props: HandlersOptions) {
     super(props);
     this.initialize();
@@ -40,7 +40,7 @@ class EventHandlers extends Base {
       return;
     }
 
-    const isOutsideViewport = this.editor.zoomHandlers.isOutsideViewport;
+    const isOutsideViewport = this.editor.zoomHandler.isOutsideViewport;
     // 如果超过了画布范围，就上下左右移动
     if (!isOutsideViewport) {
       return;
@@ -50,7 +50,7 @@ class EventHandlers extends Base {
     const moverY = -event.deltaY;
     const half = 2;
 
-    const workarea = this.editor.workareaHandlers.workarea;
+    const workarea = this.editor.workareaHandler.workarea;
     const boundingRect = workarea.getBoundingRect();
     console.log(moverX, moverY, boundingRect);
     console.log(this.canvas.width);
@@ -88,7 +88,7 @@ class EventHandlers extends Base {
     } else {
       zoomRatio *= 0.999 ** delta;
     }
-    this.editor.zoomHandlers.zoomToPoint(new Point(this.canvas.getWidth() / 2, this.canvas.getHeight() / 2), zoomRatio);
+    this.editor.zoomHandler.zoomToPoint(new Point(this.canvas.getWidth() / 2, this.canvas.getHeight() / 2), zoomRatio);
     event.preventDefault();
     event.stopPropagation();
   };
@@ -103,4 +103,4 @@ class EventHandlers extends Base {
   };
 }
 
-export default EventHandlers;
+export default EventHandler;

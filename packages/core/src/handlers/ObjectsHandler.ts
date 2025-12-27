@@ -4,7 +4,7 @@
 import Base from './Base';
 import { Textbox, util } from 'fabric';
 import { nanoid } from 'nanoid';
-class ObjectsHandlers extends Base {
+class ObjectsHandler extends Base {
   // 添加元素
   public add() {
     const textValue = 'fabric.js sandbox';
@@ -43,4 +43,4 @@ class ObjectsHandlers extends Base {
   }
 }
 
-export default ObjectsHandlers;
+export default ObjectsHandler;

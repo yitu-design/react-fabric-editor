@@ -1,7 +1,7 @@
 import Base from './Base';
 import { Point, util } from 'fabric';
 
-class ZoomHandlers extends Base {
+class ZoomHandler extends Base {
   private minZoom = 0.1;
   private maxZoom = 3;
   zoomIn() {
@@ -36,7 +36,7 @@ class ZoomHandlers extends Base {
   }
 
   zoomToFit() {
-    const zoomFitRatio = this.editor.workareaHandlers.fitRatio;
+    const zoomFitRatio = this.editor.workareaHandler.fitRatio;
     const center = this.canvas.getCenter();
     this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
     this.zoomToPoint(new Point(center.left, center.top), zoomFitRatio);
@@ -66,7 +66,7 @@ class ZoomHandlers extends Base {
    * 判断内容是否超出视窗范围
    */
   get isOutsideViewport() {
-    const workarea = this.editor.workareaHandlers.workarea;
+    const workarea = this.editor.workareaHandler.workarea;
     if (!workarea) return false;
 
     // const canvas = this.canvas;
@@ -123,4 +123,4 @@ class ZoomHandlers extends Base {
   }
 }
 
-export default ZoomHandlers;
+export default ZoomHandler;

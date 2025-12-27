@@ -2,14 +2,14 @@ import Base from './Base';
 import { HandlersOptions } from '../interface';
 // import { FabricObject } from 'fabric';
 
-class Personalization extends Base {
+class CustomHandler extends Base {
   constructor(props: HandlersOptions) {
     super(props);
     this.init();
   }
 
   init() {
-    // console.log('init personalization');
+    // console.log('init CustomHandler');
     // FabricObject.ownDefaults.borderColor = 'blue';
     // FabricObject.ownDefaults.cornerColor = 'white';
     // FabricObject.ownDefaults.cornerStrokeColor = 'blue';
@@ -26,4 +26,4 @@ class Personalization extends Base {
   }
 }
 
-export default Personalization;
+export default CustomHandler;

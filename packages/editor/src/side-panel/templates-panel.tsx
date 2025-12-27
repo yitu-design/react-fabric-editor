@@ -18,7 +18,7 @@ export const TemplatesPanel = ({ store }: { store: StoreType }) => {
       <Button
         size="sm"
         onClick={() => {
-          store.editor?.objectsHandlers.add();
+          store.editor?.objectsHandler.add();
         }}
       >
         添加文字

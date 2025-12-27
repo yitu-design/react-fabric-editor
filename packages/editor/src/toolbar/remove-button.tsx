@@ -11,7 +11,7 @@ export const RemoveButton = ({ store }: { store: StoreType }) => {
         variant="ghost"
         size="icon-sm"
         onClick={() => {
-          console.log(store.editor?.objectsHandlers.clear());
+          console.log(store.editor?.objectsHandler.clear());
         }}
       >
         <Trash2 />
