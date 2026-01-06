@@ -41,8 +41,9 @@ export const forEveryChild = (e: any, callback: (e: ElementType) => boolean | vo
 /**
  * 三个对象要搞清楚关系
  *  1. selectedElementsIds: 选中的元素id数组
- *  2. selectedElements: 具体的元素
+ *  2. selectedElements: 会根据ids返回元素实例
  *  3. selectElements: 设置 ids 的
+ *  4. selectedShapes:
  */
 export const Store = types
   .model('Store', {
@@ -57,9 +58,13 @@ export const Store = types
     editor: types.frozen<Editor | null>(null),
     custom: types.frozen(),
     _key: '',
+    _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
   })
   .views(self => ({
     get selectedElements() {
+      // 依赖 _updateTrigger 来强制重新计算
+      const _trigger = self._updateTrigger;
+      console.log('selectedElementsIds 有变化', _trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
     get _hasCroppedImages() {
@@ -79,9 +84,14 @@ export const Store = types
     setEditor(editor: Editor) {
       self.editor = editor;
     },
+    // 私有 action：触发更新
+    _triggerUpdate() {
+      self._updateTrigger = self._updateTrigger + 1;
+    },
   }))
   .actions(self => ({
     selectElements(ids: string[]) {
+      console.log('更新激活对象', ids);
       self.selectedElementsIds = cast(ids);
     },
     openSidePanel(t: string) {
@@ -92,6 +102,21 @@ export const Store = types
     deleteElements(ids: string[]) {
       ids.forEach(id => {
         self.editor?.objectsHandler.remove(id);
+      });
+    },
+    forceUpdate() {
+      // 强制触发 computed 重新计算
+      // 注意：推荐使用事件系统 editor.emit('object:modified') 来自动触发更新
+      self._triggerUpdate();
+    },
+    // 订阅 editor 事件
+    setupEditorListeners() {
+      if (!self.editor) return;
+
+      self.editor.on('object:modified', (event: any) => {
+        console.log('对象属性变化:', event);
+        // 通过 action 触发更新
+        self._triggerUpdate();
       });
     },
   }))

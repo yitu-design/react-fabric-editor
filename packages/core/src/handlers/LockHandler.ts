@@ -32,7 +32,11 @@ class LockHandler extends Base {
       }
       refObject.set(lockProps);
       this.canvas.requestRenderAll();
+      console.log('lock --->', refObject);
       // this.editor.history.save();
+      // this.state.setActiveObject([refObject.id]);
+      // 发布对象属性变化事件
+      this.editor.emit('object:modified', { target: refObject, action: 'lock' });
     }
   };
 
@@ -53,6 +57,10 @@ class LockHandler extends Base {
       refObject.set(unlockProps);
       this.canvas.requestRenderAll();
       // this.editor.history.save();
+      // console.log('unlock ---> ', refObject);
+      // this.state.setActiveObject([refObject.id]);
+      // 发布对象属性变化事件
+      this.editor.emit('object:modified', { target: refObject, action: 'unlock' });
     }
   };
 }

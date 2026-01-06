@@ -103,7 +103,7 @@ class EventHandler extends Base {
       throw TypeError('还未初始化 canvas');
     }
     const activeObjects = this.canvas.getActiveObjects();
-    // console.log('handleSelection activeObjects ---> ', activeObjects);
+    console.log('handleSelection activeObjects ---> ', activeObjects);
     this.state.setActiveObject(activeObjects.map(e => e.id));
   };
 

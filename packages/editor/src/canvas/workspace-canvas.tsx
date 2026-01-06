@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Editor } from '@ydesign/core';
 import type { StoreType } from '../model/store';
+import { observer } from 'mobx-react-lite';
 
 export type WorkspaceProps = {
   store: StoreType;
@@ -44,6 +45,8 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       },
     });
     store.setEditor(editor);
+    // 设置事件监听
+    store.setupEditorListeners();
   }, []);
 
   return (
@@ -68,4 +71,4 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
   );
 };
 
-export default WorkspaceCanvas;
+export default observer(WorkspaceCanvas);
