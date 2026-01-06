@@ -10,8 +10,12 @@ export const useLock = ({ store }: { store: StoreType }) => {
 
   return {
     disabled: !l,
-    lock: useCallback(() => {}, [s, store]),
-    unlock: useCallback(() => {}, [s, store]),
+    lock: useCallback(() => {
+      store.editor?.lockHandler.lock();
+    }, [s, store]),
+    unlock: useCallback(() => {
+      store.editor?.lockHandler.unlock();
+    }, [s, store]),
     locked: s,
   };
 };

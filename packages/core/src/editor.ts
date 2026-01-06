@@ -9,6 +9,7 @@ import ZoomHandler from './handlers/ZoomHandler';
 import ObjectsHandler from './handlers/ObjectsHandler';
 import EventHandler from './handlers/EventHandler';
 import CustomHandler from './handlers/CustomHandler';
+import LockHandler from './handlers/LockHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -23,6 +24,7 @@ export class Editor extends EventManager {
   public zoomHandler: ZoomHandler;
   public objectsHandler: ObjectsHandler;
   public eventHandler: EventHandler;
+  public lockHandler: LockHandler;
 
   constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
     super();
@@ -62,6 +64,7 @@ export class Editor extends EventManager {
     this.customHandler = new CustomHandler(options);
     this.objectsHandler = new ObjectsHandler(options);
     this.eventHandler = new EventHandler(options);
+    this.lockHandler = new LockHandler(options);
   };
 
   public debug() {
