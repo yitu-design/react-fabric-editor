@@ -98,12 +98,12 @@ class EventHandler extends Base {
   };
 
   handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
-    console.log('handleSelection ---> ', target);
+    // console.log('handleSelection ---> ', target);
     if (!this.canvas) {
       throw TypeError('还未初始化 canvas');
     }
     const activeObjects = this.canvas.getActiveObjects();
-    console.log('handleSelection activeObjects ---> ', activeObjects);
+    // console.log('handleSelection activeObjects ---> ', activeObjects);
     this.state.setActiveObject(activeObjects.map(e => e.id));
   };
 

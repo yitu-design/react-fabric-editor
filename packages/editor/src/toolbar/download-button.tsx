@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from 'antd';
 
 export const DownloadButton = ({ store }: { store: StoreType }) => {
-  console.log('DownloadButton store ---> ', store);
+  // console.log('DownloadButton store ---> ', store);
   const [type, setType] = useState('png');
   const [quality, setQuality] = useState(1);
 

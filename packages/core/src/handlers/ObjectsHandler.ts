@@ -2,12 +2,15 @@
  * 对象处理 主要对画布上的对象进行处理
  */
 import Base from './Base';
-import { Textbox, util } from 'fabric';
+import { Textbox, util, FabricObject, ActiveSelection, Group, Point } from 'fabric';
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
-import { FabricObject } from 'fabric/dist/fabric';
 
 class ObjectsHandler extends Base {
+  public clipboard: any;
+  public isCut: any;
+  public copyStyleClipboard: any;
+
   // TODO：临时方法添加元素
   public add() {
     const textValue = 'fabric.js sandbox';
@@ -67,6 +70,78 @@ class ObjectsHandler extends Base {
     // this.updateContextObjects();
   };
 
+  public clone = () => {
+    if (this.canvas) {
+      const activeObject = this.canvas.getActiveObject();
+      if (activeObject) {
+        this.duplicate(activeObject, duplicates => {
+          this.canvas.discardActiveObject(); // 先取消原选区
+          const selection = new ActiveSelection(duplicates, {
+            canvas: this.canvas,
+          }) as FabricObject;
+          this.canvas.setActiveObject(selection);
+          this.canvas.requestRenderAll();
+        });
+      }
+    }
+  };
+
+  private duplicate(object: FabricObject, callback: (clones: FabricObject[]) => void) {
+    // 这里需要注意，多选的元素也是 ActiveSelection
+    if (object instanceof ActiveSelection) {
+      console.log('复制的是多选');
+      const objects: FabricObject[] = object.getObjects();
+      const matrix = object.calcTransformMatrix();
+      const duplicates: FabricObject[] = [];
+      let completed = 0;
+
+      for (let i = 0; i < objects.length; i++) {
+        const obj = objects[i];
+        // 将相对坐标转换为绝对坐标
+        const point = new Point(obj.left!, obj.top!).transform(matrix);
+
+        obj.clone(['keyValues', 'src']).then(clone => {
+          clone.clipPath = undefined;
+          clone.id = nanoid(6);
+          clone.set({
+            left: point.x + 10,
+            top: point.y + 10,
+          });
+          this.canvas.add(clone);
+          duplicates.push(clone);
+          completed++;
+
+          if (completed === objects.length) {
+            callback(duplicates);
+          }
+        });
+      }
+    } else if (object instanceof Group) {
+      console.log('复制的是组');
+      object.clone(['keyValues', 'src']).then(clone => {
+        clone.id = nanoid(6);
+        clone.set({
+          left: clone.left! + 10,
+          top: clone.top! + 10,
+        });
+        this.canvas.add(clone);
+        callback([clone]);
+      });
+    } else {
+      console.log('复制单个元素');
+      object.clone(['keyValues', 'src']).then(clone => {
+        clone.clipPath = undefined;
+        clone.id = nanoid(6);
+        clone.set({
+          left: clone.left! + 10,
+          top: clone.top! + 10,
+        });
+        this.canvas.add(clone);
+        callback([clone]);
+      });
+    }
+  }
+
   public findByIdInObjecs = (id: string, objects: FabricObject[]): any => {
     let item = null;
 
@@ -97,6 +172,25 @@ class ObjectsHandler extends Base {
     const objects = this.findById(id);
     return objects[0];
   };
+
+  public removeById = (id: string) => {
+    this.canvas.getObjects().forEach(o => {
+      if (o.id === id) {
+        this.canvas.remove(o);
+        // this.editor.history.save()
+        // this.updateContextObjects()
+      }
+    });
+    this.canvas.requestRenderAll();
+  };
+
+  // public updateContextObjects = () => {
+  //   const objects = this.canvas.getObjects();
+  //   const filteredObjects = objects.filter(o => {
+  //     return o.type !== 'Frame' && o.type !== 'Background';
+  //   });
+  //   this.state.setObjects(filteredObjects);
+  // };
 }
 
 export default ObjectsHandler;

@@ -37,9 +37,9 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
         zoomRatio: store.scale,
         setEditor: store.setEditor,
         setActiveObject: store.selectElements,
-        // setObjects: (o: any) => {
-        //   console.log('setObjects ---> ', o);
-        // },
+        setObjects: (o: any) => {
+          console.log('更新上下文 ---> ', o);
+        },
         setZoomRatio: store.setScale,
       },
     });

@@ -20,6 +20,13 @@ type UnknownElementType = {
 export type ElementType = ElementUnion | UnknownElementType;
 export type ElementsArray = ElementType[];
 
+/**
+ * 三个对象要搞清楚关系
+ *  1. selectedElementsIds: 选中的元素id数组
+ *  2. selectedElements: 具体的元素
+ *  3. selectElements: 设置 ids 的
+ */
+
 export const Store = types
   .model('Store', {
     width: 1080,
@@ -68,6 +75,9 @@ export const Store = types
   .actions(self => ({
     setScale(scale: number) {
       self.scale = scale;
+    },
+    clone() {
+      self.editor?.objectsHandler.clone();
     },
   }));
 
