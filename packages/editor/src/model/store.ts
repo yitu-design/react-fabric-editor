@@ -1,4 +1,4 @@
-import { types, Instance } from 'mobx-state-tree';
+import { types, Instance, cast } from 'mobx-state-tree';
 import { Editor } from '@ydesign/core';
 
 // 定义每个元素的类型
@@ -29,17 +29,15 @@ export const Store = types
     unit: 'px',
     dpi: 72,
     openedSidePanel: '',
-    // selectedElementsIds: types.array(types.string), // 不设置id了
-    selectedElements: types.array(types.frozen()),
-    custom: types.frozen(),
+    selectedElementsIds: types.array(types.string),
     editor: types.frozen<Editor | null>(null),
+    custom: types.frozen(),
     _key: '',
   })
-  .views(() => ({
-    // get selectedElements(): ElementsArray {
-    //   // console.log(self);
-    //   return [];
-    // },
+  .views(self => ({
+    get selectedElements() {
+      return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
+    },
     get selectedShapes() {
       return [];
     },
@@ -53,13 +51,18 @@ export const Store = types
     },
   }))
   .actions(self => ({
-    selectElements(elements: any) {
-      self.selectedElements = elements;
+    selectElements(ids: string[]) {
+      self.selectedElementsIds = cast(ids);
     },
     openSidePanel(t: string) {
       if (self.openedSidePanel !== t) {
         self.openedSidePanel = t;
       }
+    },
+    deleteElements(ids: string[]) {
+      ids.forEach(id => {
+        self.editor?.objectsHandler.remove(id);
+      });
     },
   }))
   .actions(self => ({

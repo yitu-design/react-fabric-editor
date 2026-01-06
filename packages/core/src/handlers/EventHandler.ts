@@ -98,17 +98,17 @@ class EventHandler extends Base {
   };
 
   handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
+    console.log('handleSelection ---> ', target);
     if (!this.canvas) {
       throw TypeError('还未初始化 canvas');
     }
     const activeObjects = this.canvas.getActiveObjects();
-    // 一定要格式化为数组对象，不能是fabric的实例对象
-    this.state.setActiveObject(activeObjects.map(e => e.toObject(PROPERTIES_TO_INCLUDE)));
+    console.log('handleSelection activeObjects ---> ', activeObjects);
+    this.state.setActiveObject(activeObjects.map(e => e.id));
   };
 
   onKeyDown(event: KeyboardEvent) {
     if (shourcutsManager.isDelete(event)) {
-      console.log('删除');
       event.preventDefault();
       this.editor.objectsHandler.remove();
     }

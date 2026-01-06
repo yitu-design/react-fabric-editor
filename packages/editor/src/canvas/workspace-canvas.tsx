@@ -7,6 +7,7 @@ export type WorkspaceProps = {
   components?: any;
 };
 export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
+  console.log(store.width);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -23,8 +24,8 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
         },
         // 工作区大小
         workareaConfig: {
-          width: 750,
-          height: 1250,
+          width: store.width,
+          height: store.height,
           background: 'rgba(255,255,255,1)',
         },
       },
@@ -36,12 +37,11 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
         zoomRatio: store.scale,
         setEditor: store.setEditor,
         setActiveObject: store.selectElements,
-        setObjects: (o: any) => {
-          console.log('setObjects ---> ', o);
-        },
+        // setObjects: (o: any) => {
+        //   console.log('setObjects ---> ', o);
+        // },
         setZoomRatio: store.setScale,
       },
-      // state: new State(), // 需要控制的状态，这个是需要使用方自己设计的
     });
     store.setEditor(editor);
   }, []);
@@ -54,10 +54,7 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       className="bg-[#ecf0f1] dark:bg-[#92969d]"
     >
       {/* 内部阴影 */}
-      <div
-        className="inside-shadow w-full h-full shadow-inner"
-        style={{ position: 'absolute', zIndex: 2, pointerEvents: 'none' }}
-      ></div>
+      <div className="inside-shadow w-full h-full shadow-inner" style={{ position: 'absolute', zIndex: 2, pointerEvents: 'none' }}></div>
       <div
         style={{
           position: 'absolute',

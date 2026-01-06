@@ -8,11 +8,11 @@ import { isArray } from 'lodash-es';
 import { FabricObject } from 'fabric/dist/fabric';
 
 class ObjectsHandler extends Base {
-  // 添加元素
+  // TODO：临时方法添加元素
   public add() {
     const textValue = 'fabric.js sandbox';
     const text = new Textbox(textValue, {
-      id: nanoid(),
+      id: nanoid(6),
       originX: 'left',
       originY: 'top',
       left: 0,
