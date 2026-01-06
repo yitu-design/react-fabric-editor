@@ -52,7 +52,13 @@ export const DownloadButton = ({ store }: { store: StoreType }) => {
           />
         </div>
         <div style={{ padding: '10px' }}>
-          <Button size="sm" className="w-full">
+          <Button
+            size="sm"
+            className="w-full"
+            onClick={() => {
+              console.log(store);
+            }}
+          >
             <Download />
             Download {type.toUpperCase()}
           </Button>
