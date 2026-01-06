@@ -1,24 +1,42 @@
 import { types, Instance, cast } from 'mobx-state-tree';
 import { Editor } from '@ydesign/core';
 
+// 基础属性，所有元素都有
+export interface BaseElement {
+  id: string;
+  type: string;
+  locked?: boolean;
+  [key: string]: any; // 允许额外属性
+}
+
 // 定义每个元素的类型
-type ElementUnion =
-  | {
+export type ElementType =
+  | (BaseElement & {
       type: 'textbox';
       text: string;
-      id: string;
-    }
-  | {
+    })
+  | (BaseElement & {
       type: 'image';
       src: string;
-      id: string;
-    };
-type UnknownElementType = {
-  type: string;
-  [key: string]: any;
-};
-export type ElementType = ElementUnion | UnknownElementType;
+    })
+  | (BaseElement & {
+      type: 'group';
+      objects: ElementsArray;
+    })
+  | BaseElement; // 兜底：未知类型
+
 export type ElementsArray = ElementType[];
+
+export const forEveryChild = (e: any, callback: (e: ElementType) => boolean | void) => {
+  if (e.objects) {
+    for (const r of e.objects) {
+      if (callback(r) === true) {
+        break;
+      }
+      forEveryChild(r, callback);
+    }
+  }
+};
 
 /**
  * 三个对象要搞清楚关系
@@ -26,7 +44,6 @@ export type ElementsArray = ElementType[];
  *  2. selectedElements: 具体的元素
  *  3. selectElements: 设置 ids 的
  */
-
 export const Store = types
   .model('Store', {
     width: 1080,
@@ -45,11 +62,17 @@ export const Store = types
     get selectedElements() {
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
-    get selectedShapes() {
-      return [];
-    },
     get _hasCroppedImages() {
       return false;
+    },
+  }))
+  .views(self => ({
+    get selectedShapes() {
+      const t: ElementType[] = [];
+      forEveryChild({ objects: self.selectedElements }, e => {
+        'group' !== e.type && t.push(e);
+      });
+      return t;
     },
   }))
   .actions(self => ({
