@@ -8,6 +8,7 @@ import type { InputNumberProps } from 'antd';
 export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
   const hasElements = store.selectedShapes.length > 0;
   const [inputValue, setInputValue] = useState(0);
+  const [state, setState] = useState({ opacity: 1 });
 
   const onChange: InputNumberProps['onChange'] = newValue => {
     setInputValue(newValue as number);
