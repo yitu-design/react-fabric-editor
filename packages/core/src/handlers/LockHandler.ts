@@ -1,5 +1,6 @@
 import { FabricObject, ActiveSelection, Group, Textbox } from 'fabric';
 import Base from './Base';
+import { HandlersOptions } from '../interface';
 
 const lockProps = {
   hasControls: false,
@@ -24,6 +25,51 @@ const setLockState = (object: FabricObject, isLock: boolean) => {
 };
 
 class LockHandler extends Base {
+  constructor(props: HandlersOptions) {
+    super(props);
+    this.init();
+  }
+
+  init() {
+    // 监听框选事件，过滤掉锁定的元素
+    this.canvas.on('selection:created', () => {
+      this.filterLockedFromSelection();
+    });
+
+    this.canvas.on('selection:updated', () => {
+      this.filterLockedFromSelection();
+    });
+  }
+
+  /**
+   * 从当前选区中移除锁定的元素
+   */
+  private filterLockedFromSelection = () => {
+    const activeObject = this.canvas.getActiveObject();
+    if (activeObject instanceof ActiveSelection) {
+      const objects = activeObject.getObjects();
+      const unlockedObjects = objects.filter(obj => !obj.lockMovementX);
+
+      if (unlockedObjects.length !== objects.length) {
+        this.canvas.discardActiveObject();
+
+        if (unlockedObjects.length === 0) {
+          // 全是锁定的，不选中任何元素
+        } else if (unlockedObjects.length === 1) {
+          // 只剩一个，直接选中
+          this.canvas.setActiveObject(unlockedObjects[0]);
+        } else {
+          // 多个未锁定元素，创建新选区
+          const newSelection = new ActiveSelection(unlockedObjects, {
+            canvas: this.canvas,
+          });
+          this.canvas.setActiveObject(newSelection);
+        }
+        this.canvas.requestRenderAll();
+      }
+    }
+  };
+
   /**
    * Lock object movement and disable controls
    */

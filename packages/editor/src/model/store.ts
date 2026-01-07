@@ -91,6 +91,7 @@ export const Store = types
   }))
   .actions(self => ({
     selectElements(ids: string[]) {
+      console.log('setActiveObject ---> ', ids);
       self.selectedElementsIds = cast(ids);
     },
     openSidePanel(t: string) {

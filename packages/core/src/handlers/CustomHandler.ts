@@ -1,6 +1,5 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-// import { FabricObject } from 'fabric';
 
 class CustomHandler extends Base {
   constructor(props: HandlersOptions) {
