@@ -30,14 +30,17 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
           background: 'rgba(255,255,255,1)',
         },
       },
-      container: container, // 画布容器
+      // 画布容器
+      container: container,
       state: {
         editor: store.editor,
         activeObject: store.selectedElements,
+        // TODO: 临时数据
         objects: [],
         zoomRatio: store.scale,
         setEditor: store.setEditor,
         setActiveObject: store.selectElements,
+        // TODO: 临时数据
         setObjects: (o: any) => {
           console.log('更新上下文 ---> ', o);
         },

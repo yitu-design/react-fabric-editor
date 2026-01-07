@@ -6,8 +6,6 @@ export const useLock = ({ store }: { store: StoreType }) => {
   const o = store.selectedShapes[0];
   const s = null == o ? void 0 : o.locked;
 
-  console.log('l, s ---> ', o);
-
   return {
     disabled: !l,
     lock: useCallback(() => {

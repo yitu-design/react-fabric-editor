@@ -61,7 +61,7 @@ export const Store = types
     _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
   })
   .views(self => ({
-    get selectedElements() {
+    get selectedElements(): ElementType[] {
       // 依赖 _updateTrigger 来强制重新计算
       const _trigger = self._updateTrigger;
       console.log('selectedElementsIds 有变化', _trigger);
@@ -91,7 +91,6 @@ export const Store = types
   }))
   .actions(self => ({
     selectElements(ids: string[]) {
-      console.log('更新激活对象', ids);
       self.selectedElementsIds = cast(ids);
     },
     openSidePanel(t: string) {

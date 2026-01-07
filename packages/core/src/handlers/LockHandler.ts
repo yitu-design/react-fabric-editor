@@ -1,4 +1,4 @@
-import { FabricObject, ActiveSelection, Group } from 'fabric';
+import { FabricObject, ActiveSelection, Group, Textbox } from 'fabric';
 import Base from './Base';
 
 const lockProps = {
@@ -15,6 +15,14 @@ const unlockProps = {
   locked: false,
 };
 
+const setLockState = (object: FabricObject, isLock: boolean) => {
+  object.set(isLock ? lockProps : unlockProps);
+  // 文本类型需要额外禁用编辑
+  if (object instanceof Textbox) {
+    object.set({ editable: !isLock });
+  }
+};
+
 class LockHandler extends Base {
   /**
    * Lock object movement and disable controls
@@ -27,15 +35,11 @@ class LockHandler extends Base {
     if (refObject) {
       if (refObject instanceof ActiveSelection || refObject instanceof Group) {
         refObject.getObjects().forEach(object => {
-          object.set(lockProps);
+          setLockState(object, true);
         });
       }
-      refObject.set(lockProps);
+      setLockState(refObject, true);
       this.canvas.requestRenderAll();
-      console.log('lock --->', refObject);
-      // this.editor.history.save();
-      // this.state.setActiveObject([refObject.id]);
-      // 发布对象属性变化事件
       this.editor.emit('object:modified', { target: refObject, action: 'lock' });
     }
   };
@@ -51,15 +55,11 @@ class LockHandler extends Base {
     if (refObject) {
       if (refObject instanceof ActiveSelection || refObject instanceof Group) {
         refObject.getObjects().forEach(object => {
-          object.set(unlockProps);
+          setLockState(object, false);
         });
       }
-      refObject.set(unlockProps);
+      setLockState(refObject, false);
       this.canvas.requestRenderAll();
-      // this.editor.history.save();
-      // console.log('unlock ---> ', refObject);
-      // this.state.setActiveObject([refObject.id]);
-      // 发布对象属性变化事件
       this.editor.emit('object:modified', { target: refObject, action: 'unlock' });
     }
   };

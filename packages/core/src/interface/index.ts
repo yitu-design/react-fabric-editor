@@ -31,7 +31,7 @@ export interface EditorState {
   zoomRatio: number;
   editor: Editor | null;
   setActiveObject: (o: any) => void;
-  setObjects?: (o: any) => void;
+  setObjects: (o: any) => void;
   setZoomRatio: (o: any) => void;
   setEditor: (o: any) => void;
 }

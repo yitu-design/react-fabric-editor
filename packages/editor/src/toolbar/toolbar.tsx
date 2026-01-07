@@ -54,6 +54,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const oneType = 1 === new Set(store.selectedElements.map(e => e.type)).size; // 去重后是否只有一个类型（这里的目的为了可以多个设置）
   const oneElement = 1 === store.selectedElements.length; // 是否只有一个元素
   const currentElement = store.selectedElements[0]; // 当前选中的元素
+  const isLocked = store.selectedElements.length && store.selectedElements.every(e => e?.locked); // 是否有锁
 
   let CurrentToolbar = oneElement && ComponentsTypes[currentElement?.type];
   // 这里的目的为了可以多个同类型的元素设置
@@ -82,12 +83,12 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
         {/* 默认的工具栏 */}
         {!currentElement && <DefaultToolbar store={store} components={jsComponents} />}
         {/* 当前选中的元素的工具栏 */}
-        {CurrentToolbar && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
+        {CurrentToolbar && !isLocked && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
         {/* 右侧公共 */}
         <NavBarGroup style={{ float: 'right' }}>
           <Group store={store} />
           <Position store={store} />
-          <Opacity store={store} />
+          {!isLocked && <Opacity store={store} />}
           <Lock store={store} />
           <Duplicate store={store} />
           <Remove store={store} />

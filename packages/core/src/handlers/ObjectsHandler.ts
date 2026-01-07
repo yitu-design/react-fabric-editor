@@ -67,7 +67,7 @@ class ObjectsHandler extends Base {
     this.canvas.discardActiveObject();
     this.canvas.renderAll();
     // this.editor.history.save();
-    // this.updateContextObjects();
+    this.updateContextObjects();
   };
 
   public clone = () => {
@@ -178,19 +178,18 @@ class ObjectsHandler extends Base {
       if (o.id === id) {
         this.canvas.remove(o);
         // this.editor.history.save()
-        // this.updateContextObjects()
+        this.updateContextObjects();
       }
     });
     this.canvas.requestRenderAll();
   };
 
-  // public updateContextObjects = () => {
-  //   const objects = this.canvas.getObjects();
-  //   const filteredObjects = objects.filter(o => {
-  //     return o.type !== 'Frame' && o.type !== 'Background';
-  //   });
-  //   this.state.setObjects(filteredObjects);
-  // };
+  public updateContextObjects = () => {
+    const objects = this.canvas.getObjects();
+    // const filteredObjects = objects.filter(o => o.id !== 'workarea');
+    // console.log('updateContextObjects ---> ', objects);
+    this.state.setObjects(objects);
+  };
 }
 
 export default ObjectsHandler;
