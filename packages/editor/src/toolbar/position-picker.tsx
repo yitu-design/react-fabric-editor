@@ -1,4 +1,3 @@
-// import { Button } from '@/components/ui/button';
 import { Layers } from 'lucide-react';
 import { Popover, Button, Divider } from 'antd';
 import { observer } from 'mobx-react-lite';
@@ -23,6 +22,8 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
   const selectedIds = store.selectedElementsIds;
   const allLocked = store.selectedElements.every(e => e.locked);
   const isMultiLocked = !allLocked && store.selectedElements.length > 1;
+
+  console.log('selectedIds', selectedIds);
 
   return (
     <Popover
@@ -103,7 +104,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
       trigger="click"
       placement="bottom"
     >
-      <Button type="text" disabled={!hasSelection}>
+      <Button type="text" disabled={!hasSelection} styles={{ root: { padding: '0 7px' } }}>
         <Layers size={16} /> Position
       </Button>
     </Popover>
