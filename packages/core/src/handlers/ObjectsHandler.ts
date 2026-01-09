@@ -6,6 +6,8 @@ import { Textbox, util, FabricObject, ActiveSelection, Group, Point } from 'fabr
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
 
+export type ILayerOptions = FabricObject | Group | ActiveSelection;
+
 class ObjectsHandler extends Base {
   public clipboard: any;
   public isCut: any;
@@ -43,26 +45,50 @@ class ObjectsHandler extends Base {
    * @param options object properties to be updated
    * @param id if provided, will update the update by id
    */
-  public update = (options: Partial<FabricObject>, id?: string) => {
+  public update = (options: Partial<ILayerOptions>, id?: string) => {
     let refObject = this.canvas.getActiveObject();
     if (id) {
       refObject = this.findOneById(id);
     }
     const canvas = this.canvas;
     if (refObject) {
-      for (const property in options) {
-        // console.log(property);
-        const key = property as keyof FabricObject;
-        const value = options[key];
-        if (value !== undefined) {
-          refObject.set(key, value);
+      // 使用 instanceof 进行类型守卫
+      if (refObject instanceof ActiveSelection) {
+        // 对于多选对象，需要更新每个子对象的属性
+        const objects = refObject.getObjects();
+        objects.forEach(obj => {
+          for (const property in options) {
+            const key = property as keyof FabricObject;
+            const value = options[key];
+            if (value !== undefined) {
+              obj.set(key, value);
+            }
+          }
+        });
+        // 同时更新 ActiveSelection 本身的某些属性
+        for (const property in options) {
+          const key = property as keyof FabricObject;
+          const value = options[key];
+          // 只有某些属性适用于 ActiveSelection 本身
+          if (value !== undefined && (key === 'opacity' || key === 'visible')) {
+            refObject.set(key, value);
+          }
+        }
+      } else {
+        // 单个对象，直接更新属性
+        for (const property in options) {
+          const key = property as keyof FabricObject;
+          const value = options[key];
+          if (value !== undefined) {
+            refObject.set(key, value);
+          }
         }
       }
       canvas.requestRenderAll();
       refObject.setCoords();
 
-      // this.editor.emit('')
-      this.editor.emit('object:modified', { target: refObject, action: 'opacity' });
+      // 发送对象修改事件
+      this.editor.emit('object:modified', { target: refObject, action: 'update' });
     }
   };
 
