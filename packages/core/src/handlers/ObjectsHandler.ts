@@ -38,6 +38,34 @@ class ObjectsHandler extends Base {
     this.canvas.add(text);
   }
 
+  /**
+   *
+   * @param options object properties to be updated
+   * @param id if provided, will update the update by id
+   */
+  public update = (options: Partial<FabricObject>, id?: string) => {
+    let refObject = this.canvas.getActiveObject();
+    if (id) {
+      refObject = this.findOneById(id);
+    }
+    const canvas = this.canvas;
+    if (refObject) {
+      for (const property in options) {
+        // console.log(property);
+        const key = property as keyof FabricObject;
+        const value = options[key];
+        if (value !== undefined) {
+          refObject.set(key, value);
+        }
+      }
+      canvas.requestRenderAll();
+      refObject.setCoords();
+
+      // this.editor.emit('')
+      this.editor.emit('object:modified', { target: refObject, action: 'opacity' });
+    }
+  };
+
   // 清空所有元素
   public clear() {
     this.canvas.getObjects().forEach(object => {

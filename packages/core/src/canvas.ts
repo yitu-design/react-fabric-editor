@@ -39,8 +39,8 @@ export class CustomCanvas {
   };
 
   public destroy = () => {
-    // this.canvas.dispose()
-    // this.dettachResizeObserver()
+    this.canvas.dispose();
+    // this.dettachResizeObserver();
   };
 
   public resize({ width, height }: any) {}

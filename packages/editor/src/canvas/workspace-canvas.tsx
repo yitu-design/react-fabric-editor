@@ -50,6 +50,11 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
     store.setEditor(editor);
     // 设置事件监听
     store.setupEditorListeners();
+
+    return () => {
+      console.log('更新 canvas');
+      editor.destroy();
+    };
   }, []);
 
   return (
