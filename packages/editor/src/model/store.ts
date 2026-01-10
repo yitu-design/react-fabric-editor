@@ -88,10 +88,32 @@ export const Store = types
     _triggerUpdate() {
       self._updateTrigger = self._updateTrigger + 1;
     },
+    /**
+     * 遍历元素并检查层级信息
+     * @param ids 元素 ID 数组
+     * @param callback 回调函数
+     */
+    _forEachElementUp(ids: Array<string>, callback: Function) {
+      if (!self.editor) return;
+      const children = self.editor.layerHandler.getEffectiveLayers();
+      // @ts-ignore
+      const o = ids.map(t => ({ id: t, index: children.findIndex(e => e.id === t) }));
+      o.sort((e, t) => t.index - e.index);
+      console.log('o ---> ', o);
+      for (const { index: i } of o) {
+        if (-1 == i) {
+          continue;
+        }
+        console.log('i ===> ', i);
+        console.log('children.length', children.length);
+        const x = i < children.length - 1 && children[i + 1];
+        console.log(x);
+      }
+      // callback();
+    },
   }))
   .actions(self => ({
     selectElements(ids: string[]) {
-      console.log('setActiveObject ---> ', ids);
       self.selectedElementsIds = cast(ids);
     },
     openSidePanel(t: string) {
@@ -104,15 +126,14 @@ export const Store = types
         self.editor?.objectsHandler.remove(id);
       });
     },
-    forceUpdate() {
-      // 强制触发 computed 重新计算
-      // 注意：推荐使用事件系统 editor.emit('object:modified') 来自动触发更新
-      self._triggerUpdate();
-    },
+    // forceUpdate() {
+    //   // 强制触发 computed 重新计算
+    //   // 注意：推荐使用事件系统 editor.emit('object:modified') 来自动触发更新
+    //   self._triggerUpdate();
+    // },
     // 订阅 editor 事件
     setupEditorListeners() {
       if (!self.editor) return;
-
       self.editor.on('object:modified', (event: any) => {
         console.log('对象属性变化:', event);
         // 通过 action 触发更新
@@ -130,15 +151,27 @@ export const Store = types
     // 添加元素
     addElement() {},
     // 可否往上移
-    canMoveElementsUp() {
-      const currentLayer = self.editor?.layerHandler.getLayerIndex();
-      const objects = self.editor?.layerHandler.getEffectiveLayers();
-      console.log('objects?.length', objects?.length);
-      console.log('currentLayer ---', currentLayer);
-      return currentLayer === objects?.length;
+    canMoveElementsUp(ids: Array<string>) {
+      let n = false;
+      console.log('ids', ids);
+
+      self._forEachElementUp(ids, () => {
+        console.log('改变');
+      });
+      // const currentLayer = self.editor?.layerHandler.getLayerIndex();
+      // const objects = self.editor?.layerHandler.getEffectiveLayers();
+      // return currentLayer === objects?.length;
+      return n;
     },
     // 往上移动
-    moveElementsUp() {},
+    moveElementsUp(ids: Array<string>) {
+      ids.map(id => {
+        self.editor?.layerHandler.bringForward(id);
+      });
+
+      // 更新状态
+      self._triggerUpdate();
+    },
     // 可否到最上面
     canMoveElementsTop() {},
     // 到最上面

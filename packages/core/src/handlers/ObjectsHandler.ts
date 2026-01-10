@@ -13,6 +13,20 @@ class ObjectsHandler extends Base {
   public isCut: any;
   public copyStyleClipboard: any;
 
+  /**
+   * TODO：临时方法添加元素
+   * 生成随机颜色
+   * @returns 十六进制颜色值，如 '#FF5733'
+   */
+  private getRandomColor(): string {
+    const letters = '0123456789ABCDEF';
+    let color = '#';
+    for (let i = 0; i < 6; i++) {
+      color += letters[Math.floor(Math.random() * 16)];
+    }
+    return color;
+  }
+
   // TODO：临时方法添加元素
   public add() {
     const textValue = 'fabric.js sandbox';
@@ -23,6 +37,7 @@ class ObjectsHandler extends Base {
       left: 0,
       top: 0,
       textAlign: 'left',
+      fill: this.getRandomColor(), // 使用随机颜色
       styles: util.stylesFromArray(
         [
           {

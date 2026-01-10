@@ -29,18 +29,65 @@ class LayerHandler extends Base {
   }
 
   // 获取元素所在的层级
-  public getLayerIndex = (object?: FabricObject) => {
-    const currentObj = object || this.canvas.getActiveObject();
-    if (!currentObj) {
-      return;
-    }
-    const layers = this.getEffectiveLayers();
-    const index = layers.findIndex(item => item.id === currentObj.id);
-    if (index > -1) {
-      return index + 1;
-    }
+  public getLayerIndex = (id: string) => {
+    const objects = this.canvas.getObjects();
+    return objects.findIndex(item => item.id === id);
+  };
 
-    return layers.length; // 为什么还需要这个，因为会有空的情况（只剩workarea的时候 index 会是空）
+  /**
+   * Moves an object or a selection up in stack of drawn objects (forward one layer).
+   */
+  public bringForward = (id?: string) => {
+    let refObject = this.canvas.getActiveObject();
+    if (id) {
+      refObject = this.editor.objectsHandler.findOneById(id);
+    }
+    if (refObject) {
+      this.canvas.bringObjectForward(refObject);
+      this.canvas.requestRenderAll();
+    }
+  };
+
+  /**
+   * Moves an object or a selection to the top of the stack of drawn objects.
+   */
+  public bringToFront = (id?: string) => {
+    let refObject = this.canvas.getActiveObject();
+    if (id) {
+      refObject = this.editor.objectsHandler.findOneById(id);
+    }
+    if (refObject) {
+      this.canvas.bringObjectToFront(refObject);
+      this.canvas.requestRenderAll();
+    }
+  };
+
+  /**
+   * Moves an object or a selection down in stack of drawn objects (backward one layer).
+   */
+  public sendBackwards = (id?: string) => {
+    let refObject = this.canvas.getActiveObject();
+    if (id) {
+      refObject = this.editor.objectsHandler.findOneById(id);
+    }
+    if (refObject) {
+      this.canvas.sendObjectBackwards(refObject);
+      this.canvas.requestRenderAll();
+    }
+  };
+
+  /**
+   * Moves an object or a selection to the bottom of the stack of drawn objects.
+   */
+  public sendToBack = (id?: string) => {
+    let refObject = this.canvas.getActiveObject();
+    if (id) {
+      refObject = this.editor.objectsHandler.findOneById(id);
+    }
+    if (refObject) {
+      this.canvas.sendObjectToBack(refObject);
+      this.canvas.requestRenderAll();
+    }
   };
 }
 
