@@ -13,8 +13,6 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
 
   const onChange: InputNumberProps['onChange'] = newValue => {
     const val = Math.max(0, Math.min(newValue as number, 100));
-    // console.log(e);
-    // setInputValue(newValue as number);
     store.editor?.objectsHandler.update({
       opacity: val / 100,
     });

@@ -51,7 +51,7 @@ type ToolbarProps = {
   components?: any;
 };
 export const Toolbar = observer(({ store, downloadButtonEnabled, components = {} }: ToolbarProps) => {
-  const oneType = 1 === new Set(store.selectedElements.map(e => e.type)).size; // 去重后是否只有一个类型（这里的目的为了可以多个设置）
+  const oneType = 1 === new Set(store.selectedElements.map(e => e?.type)).size; // 去重后是否只有一个类型（这里的目的为了可以多个设置）
   const oneElement = 1 === store.selectedElements.length; // 是否只有一个元素
   const currentElement = store.selectedElements[0]; // 当前选中的元素
   const isLocked = store.selectedElements.length && store.selectedElements.every(e => e?.locked); // 是否有锁

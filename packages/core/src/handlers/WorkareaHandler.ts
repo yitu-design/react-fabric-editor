@@ -1,6 +1,6 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { Rect, util, iMatrix, Point } from 'fabric';
+import { Rect, iMatrix, Point } from 'fabric';
 import { throttle } from 'lodash-es';
 
 /**

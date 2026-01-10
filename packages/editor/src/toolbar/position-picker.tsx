@@ -19,11 +19,9 @@ import {
 
 export const PositionPicker = observer(({ store }: { store: StoreType }) => {
   const hasSelection = store.selectedElements.length > 0;
-  const selectedIds = store.selectedElementsIds;
+  // const selectedIds = store.selectedElementsIds;
   const allLocked = store.selectedElements.every(e => e.locked);
   const isMultiLocked = !allLocked && store.selectedElements.length > 1;
-
-  console.log('selectedIds', selectedIds);
 
   return (
     <Popover
@@ -37,7 +35,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
           <Divider size="small">layering</Divider>
           <div style={{ display: 'flex' }}>
             <div style={{ width: '50%' }}>
-              <Button type="text" block icon={<ChevronUp size={16} />}>
+              <Button type="text" block icon={<ChevronUp size={16} />} disabled={store.canMoveElementsUp()}>
                 <span className="w-[70px] text-left text-xs">Forward</span>
               </Button>
               <Button type="text" block icon={<ChevronsUp size={16} />}>

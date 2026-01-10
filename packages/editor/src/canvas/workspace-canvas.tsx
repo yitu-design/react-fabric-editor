@@ -38,7 +38,7 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
         // TODO: 临时数据
         objects: [],
         zoomRatio: store.scale,
-        setEditor: store.setEditor,
+        setEditor: store._setEditor,
         setActiveObject: store.selectElements,
         // TODO: 临时数据
         setObjects: (o: any) => {
@@ -47,7 +47,7 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
         setZoomRatio: store.setScale,
       },
     });
-    store.setEditor(editor);
+    store._setEditor(editor);
     // 设置事件监听
     store.setupEditorListeners();
 

@@ -81,7 +81,7 @@ export const Store = types
     },
   }))
   .actions(self => ({
-    setEditor(editor: Editor) {
+    _setEditor(editor: Editor) {
       self.editor = editor;
     },
     // 私有 action：触发更新
@@ -127,6 +127,32 @@ export const Store = types
     clone() {
       self.editor?.objectsHandler.clone();
     },
+    // 添加元素
+    addElement() {},
+    // 可否往上移
+    canMoveElementsUp() {
+      const currentLayer = self.editor?.layerHandler.getLayerIndex();
+      const objects = self.editor?.layerHandler.getEffectiveLayers();
+      console.log('objects?.length', objects?.length);
+      console.log('currentLayer ---', currentLayer);
+      return currentLayer === objects?.length;
+    },
+    // 往上移动
+    moveElementsUp() {},
+    // 可否到最上面
+    canMoveElementsTop() {},
+    // 到最上面
+    moveElementsTop() {},
+    // 可否往下
+    canMoveElementsDown() {},
+    // 往下
+    moveElementsDown() {},
+    // 可否到最底部
+    canMoveElementsBottom() {},
+    // 到最底部
+    moveElementsBottom() {},
+    // 指定元素层级
+    setElementZIndex() {},
   }));
 
 export type StoreType = Instance<typeof Store>;
