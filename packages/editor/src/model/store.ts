@@ -28,7 +28,7 @@ export type ElementType =
 export type ElementsArray = ElementType[];
 
 export const forEveryChild = (e: any, callback: (e: ElementType) => boolean | void) => {
-  if (e.objects) {
+  if (e?.objects) {
     for (const r of e.objects) {
       if (callback(r) === true) {
         break;
@@ -100,6 +100,13 @@ export const Store = types
         self.editor?.objectsHandler.remove(id);
       });
     },
+    setScale(scale: number) {
+      self.scale = scale;
+    },
+    clone() {
+      self.editor?.objectsHandler.clone();
+    },
+    addElement() {},
     // 订阅 editor 事件
     setupEditorListeners() {
       if (!self.editor) return;
@@ -111,7 +118,6 @@ export const Store = types
     },
   }))
   .actions(self => ({
-    // 判断所选原生是否可以往上
     _forEachElementUp(ids: Array<string>, callback: Function) {
       if (!self.editor) return;
       const children = self.editor.layerHandler.getEffectiveLayers();
@@ -121,25 +127,31 @@ export const Store = types
         if (-1 == o) {
           continue;
         }
-        const x = o < children.length - 1 && children[o + 1];
+        const i = o < children.length - 1 && children[o + 1];
         // @ts-ignore
-        const r = ids.indexOf(x?.id) >= 0;
-        console.log(r);
-        console.log(o === children.length - 1);
+        const r = ids.indexOf(i?.id) >= 0;
         o === children.length - 1 || r || callback(o);
       }
     },
+    _forEachElementDown(ids: Array<string>, callback: Function) {
+      if (!self.editor) return;
+      const children = self.editor.layerHandler.getEffectiveLayers();
+      const objects = ids.map(t => ({ id: t, index: children.findIndex(e => e.id === t) }));
+      objects.sort((e, t) => t.index - e.index);
+      for (const { index: o } of objects) {
+        if (-1 == o) {
+          continue;
+        }
+        const i = o > 0 && children[o - 1];
+        // @ts-ignore
+        const r = ids.indexOf(i?.id) >= 0;
+        o === 0 || r || callback(o);
+      }
+      return !1;
+    },
   }))
   .actions(self => ({
-    setScale(scale: number) {
-      self.scale = scale;
-    },
-    clone() {
-      self.editor?.objectsHandler.clone();
-    },
-    // 添加元素
-    addElement() {},
-    // 可否往上移
+    // 可否往上
     canMoveElementsUp(ids: Array<string>) {
       let canMove = false;
       self._forEachElementUp(ids, () => {
@@ -184,13 +196,41 @@ export const Store = types
       self._triggerUpdate();
     },
     // 可否往下
-    canMoveElementsDown() {},
-    // 往下
-    moveElementsDown() {},
+    canMoveElementsDown(ids: Array<string>) {
+      let canMove = false;
+      self._forEachElementDown(ids, () => {
+        canMove = true;
+      });
+      return canMove;
+    },
+    // 往下移动
+    moveElementsDown(ids: Array<string>) {
+      if (!self.editor) return;
+      const children = self.editor.layerHandler.getEffectiveLayers();
+
+      const sortedIds = [...ids]
+        .map(id => ({ id, index: children.findIndex(e => e.id === id) }))
+        .filter(item => item.index !== -1)
+        .sort((a, b) => a.index - b.index) // 升序：索引小的先处理
+        .map(item => item.id);
+
+      sortedIds.forEach(id => {
+        self.editor?.layerHandler.sendBackwards(id);
+      });
+      self._triggerUpdate();
+    },
     // 可否到最底部
-    canMoveElementsBottom() {},
+    canMoveElementsBottom(ids: Array<string>) {
+      return this.canMoveElementsDown(ids);
+    },
     // 到最底部
-    moveElementsBottom() {},
+    moveElementsBottom(ids: Array<string>) {
+      if (!self.editor) return;
+      ids.forEach(id => {
+        self.editor?.layerHandler.sendToBack(id);
+      });
+      self._triggerUpdate();
+    },
     // 指定元素层级
     setElementZIndex() {},
   }));

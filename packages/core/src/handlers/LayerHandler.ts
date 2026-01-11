@@ -47,15 +47,13 @@ class LayerHandler extends Base {
    * Moves an object or a selection up in stack of drawn objects (forward one layer).
    */
   public bringForward = (id?: string) => {
-    console.log('bringForward', id);
     let refObject = this.canvas.getActiveObject();
     if (id) {
       refObject = this.editor.objectsHandler.findOneById(id);
     }
     if (refObject) {
-      console.log('bringForward 往上', refObject);
       this.canvas.bringObjectForward(refObject);
-      this.canvas.renderAll();
+      this.canvas.requestRenderAll();
     }
   };
 
@@ -89,6 +87,7 @@ class LayerHandler extends Base {
 
   /**
    * Moves an object or a selection to the bottom of the stack of drawn objects.
+   * 但保持在 workarea 之上
    */
   public sendToBack = (id?: string) => {
     let refObject = this.canvas.getActiveObject();
@@ -97,6 +96,11 @@ class LayerHandler extends Base {
     }
     if (refObject) {
       this.canvas.sendObjectToBack(refObject);
+      // 确保 workarea 始终在最底层
+      const workarea = this.editor.objectsHandler.findOneById('workarea');
+      if (workarea) {
+        this.canvas.sendObjectToBack(workarea);
+      }
       this.canvas.requestRenderAll();
     }
   };

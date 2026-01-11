@@ -59,10 +59,26 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
               </Button>
             </div>
             <div style={{ width: '50%' }}>
-              <Button type="text" block icon={<ChevronDown size={16} />}>
+              <Button
+                type="text"
+                block
+                icon={<ChevronDown size={16} />}
+                disabled={!store.canMoveElementsDown(selectedIds)}
+                onClick={() => {
+                  store.moveElementsDown(selectedIds);
+                }}
+              >
                 <span className="w-[70px] text-left text-xs">Backward</span>
               </Button>
-              <Button type="text" block icon={<ChevronsDown size={16} />}>
+              <Button
+                type="text"
+                block
+                icon={<ChevronsDown size={16} />}
+                disabled={!store.canMoveElementsBottom(selectedIds)}
+                onClick={() => {
+                  store.moveElementsBottom(selectedIds);
+                }}
+              >
                 <span className="w-[70px] text-left text-xs">To Back</span>
               </Button>
             </div>
