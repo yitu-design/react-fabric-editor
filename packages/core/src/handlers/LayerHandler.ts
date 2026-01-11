@@ -2,11 +2,12 @@ import { FabricObject } from 'fabric';
 import Base from './Base';
 import { HandlersOptions } from '../interface';
 
+// 不知道为什么 typings/fabric-extend.d.ts 里没有定义 FabricObject
 declare module 'fabric' {
   interface FabricObject {
-    id: string;
-    name: string;
-    locked: boolean;
+    id?: string;
+    name?: string;
+    locked?: boolean;
   }
 }
 
@@ -36,11 +37,11 @@ class LayerHandler extends Base {
     return this.effectiveLayerList;
   }
 
-  // 获取元素所在的层级
-  public getLayerIndex = (id: string) => {
-    const objects = this.canvas.getObjects();
-    return objects.findIndex(item => item.id === id);
-  };
+  // 获取元素所在的层级 暂时没用到
+  // public getLayerIndex = (id: string) => {
+  //   const objects = this.canvas.getObjects();
+  //   return objects.findIndex(item => item.id === id);
+  // };
 
   /**
    * Moves an object or a selection up in stack of drawn objects (forward one layer).

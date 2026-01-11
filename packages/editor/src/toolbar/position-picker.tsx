@@ -46,7 +46,15 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
               >
                 <span className="w-[70px] text-left text-xs">Forward</span>
               </Button>
-              <Button type="text" block icon={<ChevronsUp size={16} />}>
+              <Button
+                type="text"
+                block
+                icon={<ChevronsUp size={16} />}
+                disabled={!store.canMoveElementsTop(selectedIds)}
+                onClick={() => {
+                  store.moveElementsTop(selectedIds);
+                }}
+              >
                 <span className="w-[70px] text-left text-xs">To Front</span>
               </Button>
             </div>

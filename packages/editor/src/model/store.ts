@@ -115,7 +115,6 @@ export const Store = types
     _forEachElementUp(ids: Array<string>, callback: Function) {
       if (!self.editor) return;
       const children = self.editor.layerHandler.getEffectiveLayers();
-      // @ts-ignore
       const objects = ids.map(t => ({ id: t, index: children.findIndex(e => e.id === t) }));
       objects.sort((e, t) => t.index - e.index);
       for (const { index: o } of objects) {
@@ -173,9 +172,17 @@ export const Store = types
       self._triggerUpdate();
     },
     // 可否到最上面
-    canMoveElementsTop() {},
+    canMoveElementsTop(ids: Array<string>) {
+      return this.canMoveElementsUp(ids);
+    },
     // 到最上面
-    moveElementsTop() {},
+    moveElementsTop(ids: Array<string>) {
+      if (!self.editor) return;
+      ids.forEach(id => {
+        self.editor?.layerHandler.bringToFront(id);
+      });
+      self._triggerUpdate();
+    },
     // 可否往下
     canMoveElementsDown() {},
     // 往下
