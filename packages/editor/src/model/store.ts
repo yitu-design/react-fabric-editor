@@ -67,9 +67,6 @@ export const Store = types
       console.log('selectedElementsIds 有变化', _trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
-    get _hasCroppedImages() {
-      return false;
-    },
   }))
   .views(self => ({
     get selectedShapes() {
@@ -153,7 +150,22 @@ export const Store = types
     },
     // 往上移动
     moveElementsUp(ids: Array<string>) {
-      ids.map(id => {
+      if (!self.editor) return;
+
+      const children = self.editor.layerHandler.getEffectiveLayers();
+
+      // 获取每个元素的索引，并按索引降序排列（从大到小）
+      const sortedIds = [...ids]
+        .map(id => ({
+          id,
+          index: children.findIndex(e => e.id === id),
+        }))
+        .filter(item => item.index !== -1)
+        .sort((a, b) => b.index - a.index) // 降序：索引大的先处理
+        .map(item => item.id);
+
+      // 按降序执行 bringForward
+      sortedIds.forEach(id => {
         self.editor?.layerHandler.bringForward(id);
       });
 

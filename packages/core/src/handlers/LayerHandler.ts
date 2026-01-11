@@ -2,6 +2,14 @@ import { FabricObject } from 'fabric';
 import Base from './Base';
 import { HandlersOptions } from '../interface';
 
+declare module 'fabric' {
+  interface FabricObject {
+    id: string;
+    name: string;
+    locked: boolean;
+  }
+}
+
 class LayerHandler extends Base {
   // 画布上的全部图层列表
   private layerList: FabricObject[] = [];
