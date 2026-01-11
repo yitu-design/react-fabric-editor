@@ -75,7 +75,7 @@ export const Store = types
     get selectedShapes() {
       const t: ElementType[] = [];
       forEveryChild({ objects: self.selectedElements }, e => {
-        'group' !== e.type && t.push(e);
+        'group' !== e?.type && t.push(e);
       });
       return t;
     },
@@ -87,29 +87,6 @@ export const Store = types
     // 私有 action：触发更新
     _triggerUpdate() {
       self._updateTrigger = self._updateTrigger + 1;
-    },
-    /**
-     * 遍历元素并检查层级信息
-     * @param ids 元素 ID 数组
-     * @param callback 回调函数
-     */
-    _forEachElementUp(ids: Array<string>, callback: Function) {
-      if (!self.editor) return;
-      const children = self.editor.layerHandler.getEffectiveLayers();
-      // @ts-ignore
-      const o = ids.map(t => ({ id: t, index: children.findIndex(e => e.id === t) }));
-      o.sort((e, t) => t.index - e.index);
-      console.log('o ---> ', o);
-      for (const { index: i } of o) {
-        if (-1 == i) {
-          continue;
-        }
-        console.log('i ===> ', i);
-        console.log('children.length', children.length);
-        const x = i < children.length - 1 && children[i + 1];
-        console.log(x);
-      }
-      // callback();
     },
   }))
   .actions(self => ({
@@ -126,11 +103,6 @@ export const Store = types
         self.editor?.objectsHandler.remove(id);
       });
     },
-    // forceUpdate() {
-    //   // 强制触发 computed 重新计算
-    //   // 注意：推荐使用事件系统 editor.emit('object:modified') 来自动触发更新
-    //   self._triggerUpdate();
-    // },
     // 订阅 editor 事件
     setupEditorListeners() {
       if (!self.editor) return;
@@ -139,6 +111,27 @@ export const Store = types
         // 通过 action 触发更新
         self._triggerUpdate();
       });
+    },
+  }))
+  .actions(self => ({
+    // 判断所选原生是否可以往上
+    _forEachElementUp(ids: Array<string>, callback: Function) {
+      if (!self.editor) return;
+      const children = self.editor.layerHandler.getEffectiveLayers();
+      // @ts-ignore
+      const objects = ids.map(t => ({ id: t, index: children.findIndex(e => e.id === t) }));
+      objects.sort((e, t) => t.index - e.index);
+      for (const { index: o } of objects) {
+        if (-1 == o) {
+          continue;
+        }
+        const x = o < children.length - 1 && children[o + 1];
+        // @ts-ignore
+        const r = ids.indexOf(x?.id) >= 0;
+        console.log(r);
+        console.log(o === children.length - 1);
+        o === children.length - 1 || r || callback(o);
+      }
     },
   }))
   .actions(self => ({
@@ -152,16 +145,11 @@ export const Store = types
     addElement() {},
     // 可否往上移
     canMoveElementsUp(ids: Array<string>) {
-      let n = false;
-      console.log('ids', ids);
-
+      let canMove = false;
       self._forEachElementUp(ids, () => {
-        console.log('改变');
+        canMove = true;
       });
-      // const currentLayer = self.editor?.layerHandler.getLayerIndex();
-      // const objects = self.editor?.layerHandler.getEffectiveLayers();
-      // return currentLayer === objects?.length;
-      return n;
+      return canMove;
     },
     // 往上移动
     moveElementsUp(ids: Array<string>) {

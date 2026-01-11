@@ -40,6 +40,8 @@ export class CustomCanvas {
 
   public destroy = () => {
     this.canvas.dispose();
+    // 画布的监听也要取消
+    this.editor.workareaHandler.destroy();
     // this.dettachResizeObserver();
   };
 

@@ -104,6 +104,10 @@ class WorkareaHandler extends Base {
     canvas.renderAll();
   }
 
+  destroy() {
+    this.resizeObserver.unobserve(this.editor.canvasContainer);
+  }
+
   // 这个就是等于 fitRatio
   // _getScale() {
   //   return util.findScaleToFit(this.getWorkarea()!, {
@@ -111,7 +115,6 @@ class WorkareaHandler extends Base {
   //     height: this.editor.canvasContainer.offsetHeight,
   //   });
   // }
-
   get fitRatio() {
     const options = this.workarea || { width: 0, height: 0 };
     const canvasWidth = this.canvas.getWidth();

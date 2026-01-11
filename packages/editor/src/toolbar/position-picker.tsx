@@ -20,7 +20,7 @@ import {
 export const PositionPicker = observer(({ store }: { store: StoreType }) => {
   const hasSelection = store.selectedElements.length > 0;
   const selectedIds = store.selectedElementsIds;
-  const allLocked = store.selectedElements.every(e => e.locked);
+  const allLocked = store.selectedElements.every(e => e?.locked);
   const isMultiLocked = !allLocked && store.selectedElements.length > 1;
 
   return (
@@ -39,7 +39,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                 type="text"
                 block
                 icon={<ChevronUp size={16} />}
-                disabled={store.canMoveElementsUp(selectedIds)}
+                disabled={!store.canMoveElementsUp(selectedIds)}
                 onClick={() => {
                   store.moveElementsUp(selectedIds);
                 }}

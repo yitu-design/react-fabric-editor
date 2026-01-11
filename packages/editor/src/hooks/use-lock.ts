@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 export const useLock = ({ store }: { store: StoreType }) => {
   const l = store.selectedShapes.length > 0;
   const o = store.selectedShapes[0];
-  const s = null == o ? void 0 : o.locked;
+  const s = o?.locked;
 
   return {
     disabled: !l,

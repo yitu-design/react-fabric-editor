@@ -38,13 +38,15 @@ class LayerHandler extends Base {
    * Moves an object or a selection up in stack of drawn objects (forward one layer).
    */
   public bringForward = (id?: string) => {
+    console.log('bringForward', id);
     let refObject = this.canvas.getActiveObject();
     if (id) {
       refObject = this.editor.objectsHandler.findOneById(id);
     }
     if (refObject) {
+      console.log('bringForward 往上', refObject);
       this.canvas.bringObjectForward(refObject);
-      this.canvas.requestRenderAll();
+      this.canvas.renderAll();
     }
   };
 
