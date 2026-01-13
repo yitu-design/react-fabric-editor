@@ -11,6 +11,7 @@ import EventHandler from './handlers/EventHandler';
 import CustomHandler from './handlers/CustomHandler';
 import LockHandler from './handlers/LockHandler';
 import LayerHandler from './handlers/LayerHandler';
+import AlignmentHandler from './handlers/AlignmentHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -27,6 +28,7 @@ export class Editor extends EventManager {
   public eventHandler: EventHandler;
   public lockHandler: LockHandler;
   public layerHandler: LayerHandler;
+  public alignmentHandler: AlignmentHandler;
 
   constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
     super();
@@ -68,6 +70,7 @@ export class Editor extends EventManager {
     this.eventHandler = new EventHandler(options);
     this.lockHandler = new LockHandler(options);
     this.layerHandler = new LayerHandler(options);
+    this.alignmentHandler = new AlignmentHandler(options);
   };
 
   public debug() {

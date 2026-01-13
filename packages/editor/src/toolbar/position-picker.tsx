@@ -99,13 +99,34 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                   </Button>
                 </div>
                 <div style={{ width: '50%' }}>
-                  <Button type="text" block icon={<AlignStartHorizontal size={16} />}>
+                  <Button
+                    type="text"
+                    block
+                    icon={<AlignStartHorizontal size={16} />}
+                    onClick={() => {
+                      store.editor?.alignmentHandler.alignTop();
+                    }}
+                  >
                     <span className="w-[70px] text-left text-xs">Align top</span>
                   </Button>
-                  <Button type="text" block icon={<AlignCenterHorizontal size={16} />}>
+                  <Button
+                    type="text"
+                    block
+                    icon={<AlignCenterHorizontal size={16} />}
+                    onClick={() => {
+                      store.editor?.alignmentHandler.alignMiddle();
+                    }}
+                  >
                     <span className="w-[70px] text-left text-xs">Align middle</span>
                   </Button>
-                  <Button type="text" block icon={<AlignEndHorizontal size={16} />}>
+                  <Button
+                    type="text"
+                    block
+                    icon={<AlignEndHorizontal size={16} />}
+                    onClick={() => {
+                      store.editor?.alignmentHandler.alignBottom();
+                    }}
+                  >
                     <span className="w-[70px] text-left text-xs">Align bottom</span>
                   </Button>
                 </div>
