@@ -88,13 +88,34 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
               <Divider size="small">Position</Divider>
               <div style={{ display: 'flex' }}>
                 <div style={{ width: '50%' }}>
-                  <Button type="text" block icon={<AlignStartVertical size={16} />}>
+                  <Button
+                    type="text"
+                    block
+                    icon={<AlignStartVertical size={16} />}
+                    onClick={() => {
+                      store.editor?.alignmentHandler.alignLeft();
+                    }}
+                  >
                     <span className="w-[70px] text-left text-xs">Align left</span>
                   </Button>
-                  <Button type="text" block icon={<AlignCenterVertical size={16} />}>
+                  <Button
+                    type="text"
+                    block
+                    icon={<AlignCenterVertical size={16} />}
+                    onClick={() => {
+                      store.editor?.alignmentHandler.alignCenter();
+                    }}
+                  >
                     <span className="w-[70px] text-left text-xs">Align center</span>
                   </Button>
-                  <Button type="text" block icon={<AlignEndVertical size={16} />}>
+                  <Button
+                    type="text"
+                    block
+                    icon={<AlignEndVertical size={16} />}
+                    onClick={() => {
+                      store.editor?.alignmentHandler.alignRight();
+                    }}
+                  >
                     <span className="w-[70px] text-left text-xs">Align right</span>
                   </Button>
                 </div>

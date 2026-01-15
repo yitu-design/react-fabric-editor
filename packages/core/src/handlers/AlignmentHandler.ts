@@ -125,6 +125,127 @@ class AlignmentHandler extends Base {
       this.canvas.requestRenderAll();
     }
   };
+
+  /**
+   * Moves an object to the left of the frame. If multiple objects are selected,
+   * will move all objects to the left of the selection.
+   */
+  public alignLeft = (id?: string) => {
+    const workarea = this.editor.workareaHandler.getWorkarea();
+    let refObject = this.canvas.getActiveObject();
+    if (id) {
+      refObject = this.editor.objectsHandler.findOneById(id);
+    }
+
+    if (refObject) {
+      if (refObject instanceof ActiveSelection) {
+        const selectedObjects = refObject.getObjects();
+        const refLeft = refObject.left;
+        this.canvas.discardActiveObject();
+        selectedObjects.forEach(object => {
+          const currentObject = object;
+          currentObject.set({
+            left: refLeft,
+          });
+        });
+        const selection = new ActiveSelection(selectedObjects, {
+          canvas: this.canvas,
+        });
+        this.canvas.setActiveObject(selection);
+        // this.state.setActiveObject(selection);
+      } else {
+        const currentObject = refObject;
+        currentObject.set({
+          left: workarea?.left || 0,
+        });
+        currentObject.setCoords();
+      }
+      this.canvas.requestRenderAll();
+    }
+  };
+
+  /**
+   * Moves an object to the center of the frame. If multiple objects are selected,
+   * will move all objects to the center of the selection.
+   */
+  public alignCenter = (id?: string) => {
+    const workarea = this.editor.workareaHandler.getWorkarea();
+    let refObject = this.canvas.getActiveObject() as Required<FabricObject>;
+    if (id) {
+      refObject = this.editor.objectsHandler.findOneById(id);
+    }
+
+    if (refObject) {
+      if (refObject instanceof ActiveSelection) {
+        const selectedObjects = refObject.getObjects();
+        const refLeft = refObject.left;
+        const refWidth = refObject.width;
+        this.canvas.discardActiveObject();
+        selectedObjects.forEach(object => {
+          const currentObject = object;
+          const currentObjectWidth = currentObject.getScaledWidth();
+          currentObject.set({
+            left: refLeft + refWidth / 2 - currentObjectWidth / 2,
+          });
+        });
+        const selection = new ActiveSelection(selectedObjects, {
+          canvas: this.canvas,
+        });
+        this.canvas.setActiveObject(selection);
+        // this.state.setActiveObject(selection);
+      } else {
+        const currentObject = refObject;
+        const currentObjectWidth = currentObject.getScaledWidth();
+        const workareaSize = workarea ? workarea : { left: 0, width: 0 };
+        currentObject.set({
+          left: workareaSize.left + workareaSize.width / 2 - currentObjectWidth / 2,
+        });
+        currentObject.setCoords();
+      }
+      this.canvas.requestRenderAll();
+    }
+  };
+
+  /**
+   * Moves an object to the right of the frame. If multiple objects are selected,
+   * will move all objects to the right of the selection.
+   */
+  public alignRight = (id?: string) => {
+    const workarea = this.editor.workareaHandler.getWorkarea();
+    let refObject = this.canvas.getActiveObject() as Required<FabricObject>;
+    if (id) {
+      refObject = this.editor.objectsHandler.findOneById(id);
+    }
+    if (refObject) {
+      if (refObject instanceof ActiveSelection) {
+        const selectedObjects = refObject.getObjects();
+        const refLeft = refObject.left;
+        const refWidth = refObject.width;
+        this.canvas.discardActiveObject();
+        selectedObjects.forEach(object => {
+          const currentObject = object;
+          const currentObjectWidth = currentObject.getScaledWidth();
+          currentObject.set({
+            left: refLeft + refWidth - currentObjectWidth,
+          });
+        });
+        const selection = new ActiveSelection(selectedObjects, {
+          canvas: this.canvas,
+        });
+        this.canvas.setActiveObject(selection);
+        // this.state.setActiveObject(selection);
+      } else {
+        const currentObject = refObject;
+        const currentObjectWidth = currentObject.getScaledWidth();
+        const workareaSize = workarea ? workarea : { left: 0, width: 0 };
+        currentObject.set({
+          left: workareaSize.left + workareaSize.width - currentObjectWidth,
+        });
+        currentObject.setCoords();
+      }
+      this.canvas.requestRenderAll();
+    }
+  };
 }
 
 export default AlignmentHandler;
