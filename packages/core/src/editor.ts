@@ -62,10 +62,9 @@ export class Editor extends EventManager {
       config: this.config, // 配置
       state: this.state, // 状态，这个是需要外部来实现的类
     };
-
+    this.customHandler = new CustomHandler(options);
     this.workareaHandler = new WorkareaHandler(options);
     this.zoomHandler = new ZoomHandler(options);
-    this.customHandler = new CustomHandler(options);
     this.objectsHandler = new ObjectsHandler(options);
     this.eventHandler = new EventHandler(options);
     this.lockHandler = new LockHandler(options);

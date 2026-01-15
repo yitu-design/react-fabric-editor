@@ -68,7 +68,7 @@ class AlignmentHandler extends Base {
         });
         const selection = new ActiveSelection(selectedObjects, {
           canvas: this.canvas,
-        }) as FabricObject;
+        });
         this.canvas.setActiveObject(selection);
         // this.state.setActiveObject(selection);
       } else {
