@@ -176,8 +176,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     block
                     icon={<AlignHorizontalSpaceAround size={16} />}
                     onClick={() => {
-                      console.log('x 轴对齐');
-                      // store.editor?.alignmentHandler.vertically();
+                      store.editor?.alignmentHandler.xequation();
                     }}
                   >
                     <span className="w-[70px] text-left text-xs">Horizontally</span>

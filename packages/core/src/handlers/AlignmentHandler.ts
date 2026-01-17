@@ -248,7 +248,7 @@ class AlignmentHandler extends Base {
   };
 
   /**
-   * 垂直对齐（垂直间距相等）
+   * 垂直均匀分布
    */
   yequation() {
     const { canvas } = this;
@@ -260,11 +260,11 @@ class AlignmentHandler extends Base {
       const coords = item.aCoords;
       for (const key in coords) {
         const coordKey = key as keyof typeof coords;
-        if (coords[coordKey].y < y1) {
-          y1 = coords[coordKey].y;
+        if (item.aCoords[coordKey].y < y1) {
+          y1 = item.aCoords[coordKey].y;
         }
-        if (coords[coordKey].y > y2) {
-          y2 = coords[coordKey].y;
+        if (item.aCoords[coordKey].y > y2) {
+          y2 = item.aCoords[coordKey].y;
         }
       }
       return y2 - y1;
@@ -322,8 +322,8 @@ class AlignmentHandler extends Base {
       const coords = item.aCoords;
       for (const key in coords) {
         const coordKey = key as keyof typeof coords;
-        if (coords[coordKey].y < y) {
-          y = coords[coordKey].y;
+        if (item.aCoords[coordKey].y < y) {
+          y = item.aCoords[coordKey].y;
         }
       }
       item.set('top', 2 * item.top - y);
@@ -335,6 +335,99 @@ class AlignmentHandler extends Base {
     canvas.setActiveObject(sel);
     canvas.requestRenderAll();
   }
-}
 
+  /**
+   * 水平均匀分布
+   */
+  xequation() {
+    const { canvas } = this;
+    const activeObject = canvas.getActiveObject();
+    // width属性不准确，需要坐标换算
+    function getItemWidth(item: FabricObject) {
+      let x1 = Infinity,
+        x2 = -Infinity;
+      const coords = item.aCoords;
+      for (const key in coords) {
+        const coordKey = key as keyof typeof coords;
+        if (item.aCoords[coordKey].x < x1) {
+          x1 = item.aCoords[coordKey].x;
+        }
+        if (item.aCoords[coordKey].x > x2) {
+          x2 = item.aCoords[coordKey].x;
+        }
+      }
+      return x2 - x1;
+    }
+    // 获取所有元素高度
+    function getAllItemHeight() {
+      let count = 0;
+      if (activeObject) {
+        const activeObjects = activeObject as ActiveSelection;
+        activeObjects.forEachObject((item: FabricObject) => {
+          count += getItemWidth(item);
+        });
+      }
+
+      return count;
+    }
+    function spacWidth() {
+      const count = getAllItemHeight();
+      if (activeObject) {
+        const activeObjects = activeObject as ActiveSelection;
+        const allSpac = Number(activeObjects.width) - count;
+        return allSpac / (activeObjects._objects.length - 1);
+      }
+    }
+    // 获取当前元素之前所有元素的高度
+    function getItemLeft(i: number) {
+      if (i === 0) return 0;
+      let width = 0;
+      if (activeObject) {
+        const activeObjects = activeObject as ActiveSelection;
+        for (let index = 0; index < i; index++) {
+          width += getItemWidth(activeObjects._objects[index]);
+        }
+      }
+
+      return width;
+    }
+
+    if (activeObject && activeObject instanceof ActiveSelection) {
+      const selectedObjects = activeObject.getObjects();
+      // 排序
+      selectedObjects.sort((a, b) => a.left - b.left);
+      // 平均间距计算
+      const itemSpac = spacWidth() as number;
+      // 组原点高度
+      const yHeight = Number(activeObject.width) / 2;
+      activeObject.forEachObject((item: FabricObject, i: number) => {
+        // 获取当前元素之前所有元素的高度
+        const preHeight = getItemLeft(i);
+        // 顶部距离 间距 * 索引 + 之前元素高度 - 原点高度
+        const top = itemSpac * i + preHeight - yHeight;
+        item.set('left', top);
+      });
+    }
+
+    const objecs = canvas.getActiveObjects();
+    canvas.discardActiveObject();
+    objecs.forEach((item: FabricObject) => {
+      let x = Infinity;
+      const coords = item.aCoords;
+      for (const key in coords) {
+        const coordKey = key as keyof typeof coords;
+        if (item.aCoords[coordKey].x < x) {
+          x = item.aCoords[coordKey].x;
+        }
+      }
+      item.set('left', 2 * item.left - x);
+    });
+
+    const sel = new ActiveSelection(objecs, {
+      canvas: canvas,
+    });
+    canvas.setActiveObject(sel);
+    canvas.requestRenderAll();
+  }
+}
 export default AlignmentHandler;
