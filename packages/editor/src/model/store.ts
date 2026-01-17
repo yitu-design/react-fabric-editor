@@ -1,6 +1,15 @@
 import { types, Instance, cast } from 'mobx-state-tree';
 import { Editor } from '@ydesign/core';
 
+export interface ExportOptions {
+  pixelRatio?: number;
+  ignoreBackground?: boolean;
+  pageId?: string;
+  includeBleed?: boolean;
+  mimeType?: 'image/png' | 'image/jpeg';
+  quality?: number;
+}
+
 // 基础属性，所有元素都有
 export interface BaseElement {
   id: string;
@@ -233,6 +242,25 @@ export const Store = types
     },
     // 指定元素层级
     setElementZIndex() {},
+  }))
+  // 导出模块
+  .actions(self => ({
+    async toDataURL() {},
+    async toBlob() {},
+    async saveAsImage(
+      options?: ExportOptions & {
+        fileName?: string;
+      }
+    ) {
+      if (!self.editor) return;
+      const { fileName, ...exportProps } = options || {};
+    },
+    toJSON() {},
+    loadJSON() {},
+    clear() {},
+    addFont() {},
+    removeFont() {},
+    async loadFont() {},
   }));
 
 export type StoreType = Instance<typeof Store>;
