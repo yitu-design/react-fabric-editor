@@ -1,70 +1,62 @@
-import { Button } from '@/components/ui/button';
 import { StoreType } from '../model/store';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Slider } from 'antd';
+import { Button, Popover, Slider, Select } from 'antd';
 
 export const DownloadButton = ({ store }: { store: StoreType }) => {
-  // console.log('DownloadButton store ---> ', store);
   const [type, setType] = useState('png');
   const [quality, setQuality] = useState(1);
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button size="sm" style={{ width: 155 }}>
-          <Download />
-          Download
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-80">
-        <DropdownMenuItem disabled>File type</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <div style={{ padding: '10px' }}>
-          <Select value={type} onValueChange={setType}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder={type} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="png">PNG</SelectItem>
-              <SelectItem value="jpeg">JPEG</SelectItem>
-            </SelectContent>
-          </Select>
+    <Popover
+      content={
+        <div className="w-80">
+          <div className="mb-4">
+            <div style={{ color: '#999', marginBottom: '8px' }}>File type</div>
+            <Select value={type} onChange={setType} style={{ width: '100%' }}>
+              <Select.Option value="png">PNG</Select.Option>
+              <Select.Option value="jpeg">JPEG</Select.Option>
+            </Select>
+          </div>
+          <div className="mb-4">
+            <div style={{ color: '#999', marginBottom: '8px' }}>Quality</div>
+            <div style={{ padding: '0 15px' }}>
+              <Slider
+                min={0.2}
+                max={1}
+                value={quality}
+                step={0.2}
+                onChange={setQuality}
+                marks={{
+                  0.2: '20%',
+                  0.4: '40%',
+                  0.6: '60%',
+                  0.8: '80%',
+                  1: '100%',
+                }}
+              />
+            </div>
+          </div>
+          <div className="pt-4">
+            <Button
+              type="primary"
+              block
+              onClick={() => {
+                console.log(store);
+              }}
+              icon={<Download size={16} />}
+            >
+              Download {type.toUpperCase()}
+            </Button>
+          </div>
         </div>
-        <DropdownMenuItem disabled>Quality</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <div style={{ padding: '10px 20px' }}>
-          <Slider
-            min={0.2}
-            max={1}
-            value={quality}
-            step={0.2}
-            onChange={setQuality}
-            marks={{
-              0.2: '20%',
-              0.4: '40%',
-              0.6: '60%',
-              0.8: '80%',
-              1: '100%',
-            }}
-          />
-        </div>
-        <div style={{ padding: '10px' }}>
-          <Button
-            size="sm"
-            className="w-full"
-            onClick={() => {
-              console.log(store);
-            }}
-          >
-            <Download />
-            Download {type.toUpperCase()}
-          </Button>
-        </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      }
+      trigger="click"
+    >
+      <Button type="primary" icon={<Download size={16} />} style={{ width: 155 }}>
+        Download
+      </Button>
+    </Popover>
   );
 };
 
