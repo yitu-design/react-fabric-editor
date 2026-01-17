@@ -159,12 +159,27 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
               <Divider size="small">Space evenly</Divider>
               <div style={{ display: 'flex' }}>
                 <div style={{ width: '50%' }}>
-                  <Button type="text" block icon={<AlignVerticalSpaceAround size={16} />}>
+                  <Button
+                    type="text"
+                    block
+                    icon={<AlignVerticalSpaceAround size={16} />}
+                    onClick={() => {
+                      store.editor?.alignmentHandler.yequation();
+                    }}
+                  >
                     <span className="w-[70px] text-left text-xs">Vertically</span>
                   </Button>
                 </div>
                 <div style={{ width: '50%' }}>
-                  <Button type="text" block icon={<AlignHorizontalSpaceAround size={16} />}>
+                  <Button
+                    type="text"
+                    block
+                    icon={<AlignHorizontalSpaceAround size={16} />}
+                    onClick={() => {
+                      console.log('x 轴对齐');
+                      // store.editor?.alignmentHandler.vertically();
+                    }}
+                  >
                     <span className="w-[70px] text-left text-xs">Horizontally</span>
                   </Button>
                 </div>

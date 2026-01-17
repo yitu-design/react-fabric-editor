@@ -246,6 +246,95 @@ class AlignmentHandler extends Base {
       this.canvas.requestRenderAll();
     }
   };
+
+  /**
+   * 垂直对齐（垂直间距相等）
+   */
+  yequation() {
+    const { canvas } = this;
+    const activeObject = canvas.getActiveObject();
+    // width属性不准确，需要坐标换算
+    function getItemHeight(item: FabricObject) {
+      let y1 = Infinity,
+        y2 = -Infinity;
+      const coords = item.aCoords;
+      for (const key in coords) {
+        const coordKey = key as keyof typeof coords;
+        if (coords[coordKey].y < y1) {
+          y1 = coords[coordKey].y;
+        }
+        if (coords[coordKey].y > y2) {
+          y2 = coords[coordKey].y;
+        }
+      }
+      return y2 - y1;
+    }
+    // 获取所有元素高度
+    function getAllItemHeight() {
+      const activeObjects = activeObject as ActiveSelection;
+      let count = 0;
+      activeObjects.forEachObject((item: FabricObject) => {
+        count += getItemHeight(item);
+      });
+      return count;
+    }
+    // 获取平均间距
+    function spacHeight() {
+      if (!activeObject) return;
+      const activeObjects = activeObject as ActiveSelection;
+      const count = getAllItemHeight();
+      const allSpac = activeObjects.height - count;
+      return allSpac / (activeObjects._objects.length - 1);
+    }
+    // 获取当前元素之前所有元素的高度
+    function getItemTop(i: number) {
+      const activeObjects = activeObject as ActiveSelection;
+      if (i === 0) return 0;
+      let height = 0;
+      for (let index = 0; index < i; index++) {
+        height += getItemHeight(activeObjects._objects[index]);
+      }
+      return height;
+    }
+
+    if (activeObject && activeObject instanceof ActiveSelection) {
+      console.log('多选');
+      const selectedObjects = activeObject.getObjects();
+      // 排序
+      selectedObjects.sort((a, b) => a.top - b.top);
+      // 平均间距计算
+      const itemSpac = spacHeight() as number;
+      // 组原点高度
+      const yHeight = Number(activeObject.height) / 2;
+      activeObject.forEachObject((item: FabricObject, i: number) => {
+        // 获取当前元素之前所有元素的高度
+        const preHeight = getItemTop(i);
+        // 顶部距离 间距 * 索引 + 之前元素高度 - 原点高度
+        const top = itemSpac * i + preHeight - yHeight;
+        item.set('top', top);
+      });
+    }
+
+    const objecs = canvas.getActiveObjects();
+    canvas.discardActiveObject();
+    objecs.forEach(item => {
+      let y = Infinity;
+      const coords = item.aCoords;
+      for (const key in coords) {
+        const coordKey = key as keyof typeof coords;
+        if (coords[coordKey].y < y) {
+          y = coords[coordKey].y;
+        }
+      }
+      item.set('top', 2 * item.top - y);
+    });
+
+    const sel = new ActiveSelection(objecs, {
+      canvas: canvas,
+    });
+    canvas.setActiveObject(sel);
+    canvas.requestRenderAll();
+  }
 }
 
 export default AlignmentHandler;
