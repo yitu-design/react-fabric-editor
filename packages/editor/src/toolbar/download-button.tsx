@@ -2,6 +2,7 @@ import { StoreType } from '../model/store';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Popover, Slider, Select } from 'antd';
+import { downloadFile } from '@/utils/download';
 
 export const DownloadButton = ({ store }: { store: StoreType }) => {
   const [type, setType] = useState('png');
@@ -41,8 +42,23 @@ export const DownloadButton = ({ store }: { store: StoreType }) => {
             <Button
               type="primary"
               block
-              onClick={() => {
-                console.log(store);
+              onClick={async () => {
+                // 导出json
+                const json = store.toJSON();
+                console.log('导出json', json);
+
+                // 导出的blob
+                const blob = await store.toBlob();
+                console.log('导出blob', blob);
+
+                // 导出 toObject
+                const obj = store.toObject();
+                console.log('导出toObject', obj);
+
+                // 导出toDataURL
+                const dataURL = await store.toDataURL();
+                console.log('导出toDataURL', dataURL);
+                downloadFile(dataURL!, `${store.name}.png`);
               }}
               icon={<Download size={16} />}
             >

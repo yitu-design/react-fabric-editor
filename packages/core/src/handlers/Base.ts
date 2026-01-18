@@ -3,6 +3,7 @@ import { EditorState } from '../interface';
 import { HandlersOptions, FabricCanvas } from '../interface';
 import { EditorConfig } from '../interface';
 
+// 公共基础类
 class Base {
   protected canvas: FabricCanvas;
   protected config: EditorConfig;

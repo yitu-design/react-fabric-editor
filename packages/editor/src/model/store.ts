@@ -56,6 +56,7 @@ export const forEveryChild = (e: any, callback: (e: ElementType) => boolean | vo
  */
 export const Store = types
   .model('Store', {
+    name: 'yitu-design',
     width: 1080,
     height: 1080,
     scale: 1,
@@ -245,8 +246,12 @@ export const Store = types
   }))
   // 导出模块
   .actions(self => ({
-    async toDataURL() {},
-    async toBlob() {},
+    async toDataURL() {
+      return self.editor?.rendererHandler.toDataURL();
+    },
+    async toBlob() {
+      return self.editor?.rendererHandler.toBlob();
+    },
     async saveAsImage(
       options?: ExportOptions & {
         fileName?: string;
@@ -255,7 +260,12 @@ export const Store = types
       if (!self.editor) return;
       const { fileName, ...exportProps } = options || {};
     },
-    toJSON() {},
+    toJSON() {
+      return self.editor?.rendererHandler.toJSON();
+    },
+    toObject() {
+      return self.editor?.rendererHandler.toObject();
+    },
     loadJSON() {},
     clear() {},
     addFont() {},

@@ -26,3 +26,6 @@ declare module 'fabric' {
     }>;
   }
 }
+
+// 不知道为什么写在这里不管用
+// FabricObject.customProperties = ['name', 'id', 'locked'];
