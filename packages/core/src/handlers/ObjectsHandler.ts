@@ -32,6 +32,7 @@ class ObjectsHandler extends Base {
     const textValue = 'fabric.js sandbox';
     const text = new Textbox(textValue, {
       id: nanoid(6),
+      name: Math.random().toString(36).substring(2, 15), // 随便给个名字
       originX: 'left',
       originY: 'top',
       left: 0,

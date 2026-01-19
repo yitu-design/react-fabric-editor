@@ -1,33 +1,68 @@
-import Base from './Base';
 import { FabricObject, StaticCanvas } from 'fabric';
-FabricObject.customProperties = ['name', 'id', 'locked'];
+
+import Base from './Base';
+import { PROPERTIES_TO_INCLUDE } from '../constants';
+
+FabricObject.customProperties = PROPERTIES_TO_INCLUDE;
+
+export interface ExportOptions {
+  multiplier: number;
+  format?: 'jpeg' | 'png' | 'webp';
+  quality?: number;
+  enableRetinaScaling?: boolean;
+  left?: number;
+  top?: number;
+  width?: number;
+  height?: number;
+  filter?: (object: any) => boolean;
+}
 
 // 渲染处理器
 class RendererHandler extends Base {
-  public async render(template: any) {
-    return await this.toDataURL(template, {});
-  }
-  public async toDataURL(template?: any, params?: Record<string, any>): Promise<Blob | null> {
+  // public async render(template: any) {
+  //   return await this.toDataURL(template);
+  // }
+
+  // 导出base64
+  public async toDataURL(options?: ExportOptions): Promise<string | null> {
     return new Promise(async (resolve, reject) => {
-      const staticCanvas = new StaticCanvas(undefined, {
-        width: this.editor.workareaHandler.getWorkarea()?.width,
-        height: this.editor.workareaHandler.getWorkarea()?.height,
+      const workarea = this.editor.workareaHandler.getWorkarea();
+      const staticCanvas = new StaticCanvas(undefined);
+      // this.setDimensions(staticCanvas, frame);
+      staticCanvas.setDimensions({
+        width: workarea?.width,
+        height: workarea?.height,
       });
+      // await this.loadTemplate(staticCanvas, template, params);
       const json = this.canvas.toJSON();
-      console.log('json ---> ', json);
-      //   this.setDimensions(staticCanvas, frame);
+      console.log('json ---> toDataURL', json);
       await staticCanvas.loadFromJSON(json);
-      //   await this.loadTemplate(staticCanvas, template, params);
-      // IF CONTAINS VIDEO, add await
-      const data = staticCanvas.toBlob({
-        format: 'png',
-        quality: 1,
-        multiplier: 1,
-      });
+      const data = staticCanvas.toDataURL(options);
       // return data
       resolve(data);
     });
   }
+
+  // 导出blob
+  public async toBlob(options?: ExportOptions): Promise<Blob | null> {
+    return new Promise(async (resolve, reject) => {
+      const workarea = this.editor.workareaHandler.getWorkarea();
+      const staticCanvas = new StaticCanvas(undefined);
+      // this.setDimensions(staticCanvas, frame);
+      staticCanvas.setDimensions({
+        width: workarea?.width,
+        height: workarea?.height,
+      });
+      // await this.loadTemplate(staticCanvas, template, params);
+      const json = this.canvas.toJSON();
+      console.log('json ---> toBlob', json);
+      await staticCanvas.loadFromJSON(json);
+      const data = staticCanvas.toBlob(options);
+      // return data
+      resolve(data);
+    });
+  }
+
   private async loadTemplate(staticCanvas: StaticCanvas, template: any, params: Record<string, any>) {
     const { frame } = template;
     // this.setDimensions(staticCanvas, frame);
@@ -42,9 +77,11 @@ class RendererHandler extends Base {
     //   }
     // }
   }
+
   //   private setDimensions(staticCanvas: StaticCanvas, { width, height }: { width: number; height: number }) {
   //     staticCanvas.setWidth(width).setHeight(height);
   //   }
+
   // 导出base64
   //   public toDataURL = () => {
   //     return this.canvas.toDataURL({
@@ -53,14 +90,7 @@ class RendererHandler extends Base {
   //       multiplier: 1,
   //     });
   //   };
-  // 导出blob
-  public toBlob = () => {
-    return this.canvas.toBlob({
-      format: 'png',
-      quality: 1,
-      multiplier: 1,
-    });
-  };
+
   // 导出json
   public toJSON = () => {
     return this.canvas.toJSON();

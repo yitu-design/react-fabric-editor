@@ -1,13 +1,17 @@
 import { types, Instance, cast } from 'mobx-state-tree';
 import { Editor } from '@ydesign/core';
+import { downloadFile } from '@/utils/download';
 
 export interface ExportOptions {
-  pixelRatio?: number;
-  ignoreBackground?: boolean;
-  pageId?: string;
-  includeBleed?: boolean;
-  mimeType?: 'image/png' | 'image/jpeg';
+  multiplier: number;
+  format?: 'jpeg' | 'png' | 'webp';
   quality?: number;
+  enableRetinaScaling?: boolean;
+  left?: number;
+  top?: number;
+  width?: number;
+  height?: number;
+  filter?: (object: any) => boolean;
 }
 
 // 基础属性，所有元素都有
@@ -246,19 +250,24 @@ export const Store = types
   }))
   // 导出模块
   .actions(self => ({
-    async toDataURL() {
-      return self.editor?.rendererHandler.toDataURL();
+    async toDataURL(options?: ExportOptions) {
+      return self.editor?.rendererHandler.toDataURL(options);
     },
-    async toBlob() {
-      return self.editor?.rendererHandler.toBlob();
+    async toBlob(options?: ExportOptions) {
+      return self.editor?.rendererHandler.toBlob(options);
     },
+    // 导出图到本地
     async saveAsImage(
       options?: ExportOptions & {
         fileName?: string;
       }
     ) {
       if (!self.editor) return;
-      const { fileName, ...exportProps } = options || {};
+      const { fileName, ...exportProps } = options || { multiplier: 1 };
+      const blob = await self.editor.rendererHandler.toBlob(exportProps);
+      if (!blob) return;
+      // 下载到本地
+      downloadFile(blob, fileName || 'yitu' + '.' + exportProps.format);
     },
     toJSON() {
       return self.editor?.rendererHandler.toJSON();
