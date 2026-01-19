@@ -40,6 +40,8 @@ class RendererHandler extends Base {
       const data = staticCanvas.toDataURL(options);
       // return data
       resolve(data);
+      console.log('导出完毕，执行销毁 staticCanvas toDataURL');
+      staticCanvas.dispose();
     });
   }
 
@@ -60,6 +62,8 @@ class RendererHandler extends Base {
       const data = staticCanvas.toBlob(options);
       // return data
       resolve(data);
+      console.log('导出完毕，执行销毁 staticCanvas toBlob');
+      staticCanvas.dispose();
     });
   }
 

@@ -49,11 +49,11 @@ export const DownloadButton = ({ store }: { store: StoreType }) => {
             <div style={{ padding: '0 15px' }}>
               <Slider
                 min={0.5}
-                max={3.5}
+                max={3}
                 value={multiplier}
                 step={0.5}
                 onChange={setMultiplier}
-                marks={{ 0.5: 0.5, 1: 1, 1.5: 1.5, 2: 2, 2.5: 2.5, 3: 3, 3.5: 3.5 }}
+                marks={{ 0.5: 0.5, 1: 1, 1.5: 1.5, 2: 2, 2.5: 2.5, 3: 3 }}
               />
             </div>
             <div className="text-sm text-gray-500 py-1">
