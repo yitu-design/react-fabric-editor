@@ -3,7 +3,7 @@ import { ColorPicker, Tooltip, Button } from 'antd';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ChangeEvent } from 'react';
-import { cssGradient2FabricGradient, fabricGradient2CSSGradient } from '@ydesign/core';
+import { cssGradient2FabricGradient } from '@ydesign/core';
 import { localFileToURL } from '@/utils/file';
 
 const uploadFunc = async (e: File) => localFileToURL(e);
@@ -24,42 +24,49 @@ const getRandomColor = () => {
 // 背景选择器
 export const BackgroundPicker = ({ store }: { store: StoreType }) => {
   const workarea = store.editor?.workareaHandler.workarea;
-  let fillValue = workarea?.fill;
-  if (typeof fillValue === 'object') {
-    fillValue = fabricGradient2CSSGradient(fillValue);
-  }
-  const DEFAULT_COLOR = [
-    {
-      color: 'rgb(16, 142, 233)',
-      percent: 0,
-    },
-    {
-      color: 'rgb(135, 208, 104)',
-      percent: 100,
-    },
-  ];
+  const fill = workarea?.fill;
 
-  const value = fillValue;
-  console.log('BackgroundPicker ---> workarea', value);
-  const isEmpty = !value || value === '#fff' || value === 'rgb(255, 255, 255)' || value === 'rgba(255, 255, 255, 1)';
+  // 将 fabric 的渐变/颜色转换为 ColorPicker 需要的格式
+  const getColorPickerValue = () => {
+    if (!fill) return undefined;
+
+    // 纯色字符串
+    if (typeof fill === 'string') {
+      return fill;
+    }
+
+    // fabric Gradient 对象 -> ColorPicker 渐变数组格式
+    if (typeof fill === 'object' && 'colorStops' in fill && Array.isArray(fill.colorStops)) {
+      return fill.colorStops.map((stop: { color: string; offset: number }) => ({
+        color: stop.color,
+        percent: stop.offset * 100,
+      }));
+    }
+
+    return undefined;
+  };
+
+  const value = getColorPickerValue();
+  // const DEFAULT_COLOR = [
+  //   { color: 'rgb(16, 142, 233)', percent: 0 },
+  //   { color: 'rgb(135, 208, 104)', percent: 100 },
+  // ];
 
   return (
     <Tooltip title="背景颜色">
       <div style={{ height: 32 }}>
         <ColorPicker
-          defaultValue={DEFAULT_COLOR}
+          // defaultValue={DEFAULT_COLOR}
           value={value}
           allowClear
           mode={['single', 'gradient']}
           onChangeComplete={color => {
             const backgroundColor = color.toCssString();
             if (backgroundColor.includes('gradient')) {
-              console.log('渐变色');
-              // 解析为fabric认可的渐变色
+              // 解析为 fabric 认可的渐变色
               const gradient = cssGradient2FabricGradient(backgroundColor);
               store.editor?.workareaHandler.setWorkareaBgColor(gradient);
             } else {
-              console.log('纯色');
               store.editor?.workareaHandler.setWorkareaBgColor(backgroundColor);
             }
           }}
