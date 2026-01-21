@@ -1,11 +1,24 @@
 import { StoreType } from '../model/store';
-import { ColorPicker, Tooltip } from 'antd';
-import { Button } from '@/components/ui/button';
+import { ColorPicker, Tooltip, Button } from 'antd';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
-type PageProps = {
-  store: StoreType;
-  components?: any;
+import { ChangeEvent } from 'react';
+
+import { localFileToURL } from '@/utils/file';
+
+const uploadFunc = async (e: File) => localFileToURL(e);
+/**
+ * TODO：临时方法添加元素
+ * 生成随机颜色
+ * @returns 十六进制颜色值，如 '#FF5733'
+ */
+const getRandomColor = () => {
+  const letters = '0123456789ABCDEF';
+  let color = '#';
+  for (let i = 0; i < 6; i++) {
+    color += letters[Math.floor(Math.random() * 16)];
+  }
+  return color;
 };
 
 // 背景选择器
@@ -37,12 +50,33 @@ const BackgroundPicker = () => {
 };
 
 // 添加图片
-const AddImage = () => {
+const AddImage = ({ store }: { store: StoreType }) => {
+  const handleFileInput = async (e: ChangeEvent<HTMLInputElement>) => {
+    const { target } = e;
+    if (!target.files || target.files.length === 0) return;
+
+    for (const file of target.files) {
+      // 本地模式
+      const url = await uploadFunc(file);
+      store.editor?.objectsHandler.add({ src: url, type: 'image' });
+    }
+
+    target.value = '';
+  };
   return (
     <div>
-      <Button variant="ghost" size="sm">
-        <CirclePlus /> add image
-      </Button>
+      <label htmlFor="input-file">
+        <Button
+          type="text"
+          styles={{ root: { padding: '0 8px' } }}
+          onClick={() => {
+            (document.querySelector('#input-file') as HTMLInputElement)?.click();
+          }}
+        >
+          <CirclePlus size={16} /> add image
+        </Button>
+        <input type="file" id="input-file" style={{ display: 'none' }} onChange={handleFileInput} multiple accept="image/*" />
+      </label>
     </div>
   );
 };
@@ -52,13 +86,24 @@ const AddText = ({ store }: { store: StoreType }) => {
   return (
     <div>
       <Button
-        variant="ghost"
-        size="sm"
+        type="text"
+        styles={{ root: { padding: '0 8px' } }}
         onClick={() => {
-          store.editor?.objectsHandler.add();
+          store.editor?.objectsHandler.add({
+            originX: 'left',
+            originY: 'top',
+            left: 0,
+            top: 0,
+            fontSize: 100,
+            textAlign: 'left',
+            fill: getRandomColor(), // 使用随机颜色
+            text: 'Hello World',
+            type: 'textbox',
+          });
         }}
       >
-        <CirclePlus /> add text
+        <CirclePlus size={16} />
+        add text
       </Button>
     </div>
   );
@@ -69,8 +114,11 @@ const PROPS_MAP: { [key: string]: any } = {
   DefaultAddImage: AddImage,
   DefaultAddText: AddText,
 };
-
-const DefaultToolbar = ({ store, components }: PageProps) => {
+type PageProps = {
+  store: StoreType;
+  components?: any;
+};
+export const DefaultToolbar = ({ store, components }: PageProps) => {
   const keys = ['DefaultBackgroundPicker', 'DefaultAddImage', 'DefaultAddText'];
   const currentTextToolbar = extendToolbar({ type: 'text', usedItems: keys, components: components });
   return (

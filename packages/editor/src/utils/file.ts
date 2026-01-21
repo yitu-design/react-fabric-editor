@@ -1,0 +1,6 @@
+export async function localFileToURL(e: File) {
+  return new Promise((o, r) => {
+    const n = new FileReader();
+    (n.readAsDataURL(e), (n.onload = () => o(n.result)), (n.onerror = e => r(e)));
+  });
+}

@@ -12,7 +12,9 @@ import { LockButton } from './lock-button';
 import { DuplicateButton } from './duplicate-button';
 import { RemoveButton } from './remove-button';
 import { GroupButton } from './group-button';
-import DefaultToolbar from './default-toolbar';
+import { DefaultToolbar } from './default-toolbar';
+import { ImageToolbar } from './image-toolbar';
+
 import { Separator } from '@/components/ui/separator';
 
 const NavbarContainer = styled.div`
@@ -38,6 +40,7 @@ export const NavBarGroup = styled.div`
 
 const ComponentsTypes: Record<string, React.FC<any>> = {
   textbox: TextToolbar,
+  image: ImageToolbar,
   many: () => <div>多选</div>,
 };
 

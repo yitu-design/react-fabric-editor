@@ -1,6 +1,6 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { ActiveSelection } from 'fabric';
+import { ActiveSelection, Textbox } from 'fabric';
 
 class CustomHandler extends Base {
   constructor(props: HandlersOptions) {
@@ -13,6 +13,11 @@ class CustomHandler extends Base {
     this.canvas.selectionColor = 'rgba(55, 130, 247, 0.15)';
     this.canvas.selectionBorderColor = '#3782F7';
     this.canvas.selectionLineWidth = 1.5;
+
+    Textbox.ownDefaults = {
+      ...Textbox.ownDefaults,
+      _wordJoiners: /[\t\r]/, // 文字非空格不换行
+    };
 
     // 方法 1: 使用 ownDefaults 设置 ActiveSelection 的默认样式（推荐）
     ActiveSelection.ownDefaults = {

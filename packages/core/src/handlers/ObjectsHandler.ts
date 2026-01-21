@@ -2,7 +2,7 @@
  * 对象处理 主要对画布上的对象进行处理
  */
 import Base from './Base';
-import { Textbox, util, FabricObject, ActiveSelection, Group, Point } from 'fabric';
+import { Textbox, util, FabricObject, ActiveSelection, Group, Point, FabricImage } from 'fabric';
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
 
@@ -13,47 +13,63 @@ class ObjectsHandler extends Base {
   public isCut: any;
   public copyStyleClipboard: any;
 
-  /**
-   * TODO：临时方法添加元素
-   * 生成随机颜色
-   * @returns 十六进制颜色值，如 '#FF5733'
-   */
-  private getRandomColor(): string {
-    const letters = '0123456789ABCDEF';
-    let color = '#';
-    for (let i = 0; i < 6; i++) {
-      color += letters[Math.floor(Math.random() * 16)];
+  public add(obj: any, centered = true, loaded = false) {
+    const newOption = obj;
+    if (obj.type === 'image') {
+      this.addImage(newOption, centered, loaded);
+      return;
     }
-    return color;
+    if (obj.type === 'textbox') {
+      this.addText(newOption, centered, loaded);
+      return;
+    }
   }
-
-  // TODO：临时方法添加元素
-  public add() {
-    const textValue = 'fabric.js sandbox';
-    const text = new Textbox(textValue, {
+  addText(obj: any, centered = true, loaded = false) {
+    const { text, type, ...otherOption } = obj;
+    const textEle = new Textbox(text, {
       id: nanoid(6),
       name: Math.random().toString(36).substring(2, 15), // 随便给个名字
-      originX: 'left',
-      originY: 'top',
-      left: 0,
-      top: 0,
-      textAlign: 'left',
-      fill: this.getRandomColor(), // 使用随机颜色
-      styles: util.stylesFromArray(
-        [
-          {
-            style: {
-              fontWeight: 'bold',
-              fontSize: 64,
-            },
-            start: 0,
-            end: 9,
-          },
-        ],
-        textValue
-      ),
+      ...otherOption,
     });
-    this.canvas.add(text);
+    console.log(textEle);
+    this.canvas.add(textEle);
+  }
+
+  addImage(obj: any, centered = true, loaded = false) {
+    const image = new Image();
+    const { src, ...otherOption } = obj;
+    const createImage = (img: HTMLImageElement) => {
+      const createdObj = new FabricImage(img, {
+        src,
+        ...otherOption,
+      });
+      createdObj.id = nanoid(6);
+      createdObj.name = Math.random().toString(36).substring(2, 15); // 随便给个名字
+
+      const workarea = this.editor.workareaHandler.getWorkarea();
+      if (workarea) {
+        // 计算合适的缩放比例，取宽高中较小的比例，最大占 workarea 的 80%
+        const maxRatio = 0.8;
+        const scaleX = (workarea.width * maxRatio) / createdObj.width;
+        const scaleY = (workarea.height * maxRatio) / createdObj.height;
+        const scale = Math.min(scaleX, scaleY, 1); // 不超过原始大小
+        createdObj.scale(scale);
+
+        // 居中到 workarea
+        createdObj.set({
+          left: workarea.left + (workarea.width - createdObj.getScaledWidth()) / 2,
+          top: workarea.top + (workarea.height - createdObj.getScaledHeight()) / 2,
+        });
+      }
+      this.canvas.add(createdObj);
+    };
+    if (src) {
+      image.onload = () => {
+        createImage(image);
+      };
+      image.src = src;
+      return;
+    }
   }
 
   /**
