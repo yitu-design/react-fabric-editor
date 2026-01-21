@@ -1,6 +1,6 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { Rect, iMatrix, Point } from 'fabric';
+import { Rect, iMatrix, Point, Gradient } from 'fabric';
 import { throttle } from 'lodash-es';
 
 /**
@@ -106,6 +106,20 @@ class WorkareaHandler extends Base {
 
   destroy() {
     this.resizeObserver.unobserve(this.editor.canvasContainer);
+  }
+
+  setWorkareaBgColor(color: any) {
+    console.log('color', color);
+    // 看是不是渐变色
+    if (typeof color === 'object') {
+      this.workarea.set('fill', new Gradient(color));
+    } else {
+      this.workarea.set('fill', color);
+    }
+
+    this.canvas.requestRenderAll();
+    // 通知刷新
+    this.editor.emit('object:modified', color);
   }
 
   // 这个就是等于 fitRatio

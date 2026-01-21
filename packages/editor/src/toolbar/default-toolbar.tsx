@@ -3,7 +3,7 @@ import { ColorPicker, Tooltip, Button } from 'antd';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ChangeEvent } from 'react';
-
+import { cssGradient2FabricGradient, fabricGradient2CSSGradient } from '@ydesign/core';
 import { localFileToURL } from '@/utils/file';
 
 const uploadFunc = async (e: File) => localFileToURL(e);
@@ -22,7 +22,12 @@ const getRandomColor = () => {
 };
 
 // 背景选择器
-const BackgroundPicker = () => {
+export const BackgroundPicker = ({ store }: { store: StoreType }) => {
+  const workarea = store.editor?.workareaHandler.workarea;
+  let fillValue = workarea?.fill;
+  if (typeof fillValue === 'object') {
+    fillValue = fabricGradient2CSSGradient(fillValue);
+  }
   const DEFAULT_COLOR = [
     {
       color: 'rgb(16, 142, 233)',
@@ -33,15 +38,30 @@ const BackgroundPicker = () => {
       percent: 100,
     },
   ];
+
+  const value = fillValue;
+  console.log('BackgroundPicker ---> workarea', value);
+  const isEmpty = !value || value === '#fff' || value === 'rgb(255, 255, 255)' || value === 'rgba(255, 255, 255, 1)';
+
   return (
     <Tooltip title="背景颜色">
       <div style={{ height: 32 }}>
         <ColorPicker
           defaultValue={DEFAULT_COLOR}
+          value={value}
           allowClear
           mode={['single', 'gradient']}
           onChangeComplete={color => {
-            console.log(color.toCssString());
+            const backgroundColor = color.toCssString();
+            if (backgroundColor.includes('gradient')) {
+              console.log('渐变色');
+              // 解析为fabric认可的渐变色
+              const gradient = cssGradient2FabricGradient(backgroundColor);
+              store.editor?.workareaHandler.setWorkareaBgColor(gradient);
+            } else {
+              console.log('纯色');
+              store.editor?.workareaHandler.setWorkareaBgColor(backgroundColor);
+            }
           }}
         />
       </div>

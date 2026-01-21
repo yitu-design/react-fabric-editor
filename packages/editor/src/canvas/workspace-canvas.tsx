@@ -51,6 +51,9 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
     // 设置事件监听
     store.setupEditorListeners();
 
+    //@ts-ignore
+    window._c = editor;
+
     return () => {
       console.log('更新 canvas');
       editor.destroy();

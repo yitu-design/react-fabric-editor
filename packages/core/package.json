@@ -13,11 +13,14 @@
   "author": "junhaoliao",
   "license": "ISC",
   "devDependencies": {
+    "@types/gradient-parser": "^1.1.0",
     "@types/lodash-es": "^4.17.12",
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "colord": "^2.9.3",
     "fabric": "^6.7.1",
+    "gradient-parser": "^1.1.1",
     "lodash-es": "^4.17.21",
     "nanoid": "^5.1.6"
   }
