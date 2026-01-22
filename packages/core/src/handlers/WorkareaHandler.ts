@@ -1,6 +1,6 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { Rect, iMatrix, Point, Gradient } from 'fabric';
+import { Rect, iMatrix, Point, Gradient, TFiller } from 'fabric';
 import { throttle } from 'lodash-es';
 
 /**
@@ -28,7 +28,7 @@ class WorkareaHandler extends Base {
   _initWorkspace() {
     const { width, height, background } = this.config.workareaConfig;
     const workarea = new Rect({
-      fill: background,
+      fill: typeof background === 'string' ? background : (new Gradient(background) as TFiller),
       width,
       height,
       id: 'workarea',
