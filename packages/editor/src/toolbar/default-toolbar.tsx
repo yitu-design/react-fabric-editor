@@ -62,7 +62,7 @@ export const BackgroundPicker = ({ store }: { store: StoreType }) => {
           mode={['single', 'gradient']}
           onChangeComplete={color => {
             const backgroundColor = color.toCssString();
-            console.log('backgroundColor', backgroundColor);
+            // console.log('backgroundColor', backgroundColor);
             if (backgroundColor.includes('gradient')) {
               // 解析为 fabric 认可的渐变色
               const gradient = cssGradient2FabricGradient(backgroundColor);
