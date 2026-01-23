@@ -1,12 +1,14 @@
 /**
  * 对象处理 主要对画布上的对象进行处理
  */
-import Base from './Base';
 import { FabricObject, ActiveSelection, Group, Point } from 'fabric';
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
+
+import Base from './Base';
 import { ILayerOptions, ILayer } from '../interface';
 import ObjectImporter from '../utils/object-importer';
+import { saveOne } from '../utils';
 
 class ObjectsHandler extends Base {
   public clipboard: any;
@@ -135,6 +137,9 @@ class ObjectsHandler extends Base {
       }
       canvas.requestRenderAll();
       refObject.setCoords();
+
+      //  this.editor.history.save()
+      saveOne(this.editor.historyHandler, 'update');
 
       // 发送对象修改事件
       this.editor.emit('object:modified', { target: refObject, action: 'update' });

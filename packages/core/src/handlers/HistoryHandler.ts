@@ -21,7 +21,8 @@ export type TransactionType =
   | 'sendToBack'
   | 'redo'
   | 'undo'
-  | 'layout';
+  | 'layout'
+  | 'update';
 
 export interface TransactionEvent {
   json: string;

@@ -148,7 +148,7 @@ class ObjectImporter {
     } = item as Required<ILayer>;
     let baseOptions = {
       id: id ? id : nanoid(6),
-      name: name ? name : type,
+      name: name ? name : `${type}_${nanoid(6)}`,
       angle: angle ? angle : 0,
       top: inGroup ? top : options.top + top,
       left: inGroup ? left : options.left + left,
