@@ -86,7 +86,11 @@ const AddImage = ({ store }: { store: StoreType }) => {
     for (const file of target.files) {
       // 本地模式
       const url = await uploadFunc(file);
-      store.editor?.objectsHandler.add({ src: url, type: 'image' });
+      const options = {
+        type: 'image',
+        src: url,
+      };
+      store.editor?.objectsHandler.add(options);
     }
 
     target.value = '';
@@ -120,8 +124,8 @@ const AddText = ({ store }: { store: StoreType }) => {
           store.editor?.objectsHandler.add({
             originX: 'left',
             originY: 'top',
-            left: 0,
-            top: 0,
+            // left: 0,
+            // top: 0,
             fontSize: 100,
             textAlign: 'left',
             fill: getRandomColor(), // 使用随机颜色

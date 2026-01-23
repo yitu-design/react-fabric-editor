@@ -2,11 +2,11 @@
  * 对象处理 主要对画布上的对象进行处理
  */
 import Base from './Base';
-import { Textbox, FabricObject, ActiveSelection, Group, Point, FabricImage } from 'fabric';
+import { FabricObject, ActiveSelection, Group, Point } from 'fabric';
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
-
-export type ILayerOptions = FabricObject | Group | ActiveSelection;
+import { ILayerOptions, ILayer } from '../interface';
+import ObjectImporter from '../utils/object-importer';
 
 class ObjectsHandler extends Base {
   public clipboard: any;
@@ -69,66 +69,22 @@ class ObjectsHandler extends Base {
     }
   }
 
-  add(obj: any, centered = true, loaded = false, group = false, transaction = true) {
-    const newOption = obj;
+  async add(item: Partial<ILayer>, centered = true, loaded = false, group = false, transaction = true) {
+    const { canvas } = this;
+    const options = this.editor.workareaHandler.options;
+    const objectImporter = new ObjectImporter(this.editor);
+    const refItem = item as unknown as ILayer;
 
-    // image 是异步加载，内部自行处理 canvas.add
-    if (obj.type === 'image') {
-      this.addImage(newOption, centered, loaded);
-    } else if (obj.type === 'textbox') {
-      const createdObj = this.addText(newOption, centered, loaded);
-      this.canvas.add(createdObj);
-    }
+    const object: FabricObject = await objectImporter.import(refItem, options);
+
+    canvas.add(object);
+    // canvas.centerObject(object);
+    canvas.setActiveObject(object);
+
+    this.updateContextObjects();
 
     if (!this.editor.historyHandler.active && !loaded && transaction) {
       this.editor.historyHandler.save('add');
-    }
-  }
-
-  addText(obj: any, centered = true, loaded = false) {
-    const { text, type, ...otherOption } = obj;
-    const textEle = new Textbox(text, {
-      id: nanoid(6),
-      name: Math.random().toString(36).substring(2, 15), // 随便给个名字
-      ...otherOption,
-    });
-    return textEle;
-  }
-
-  addImage(obj: any, centered = true, loaded = false) {
-    const image = new Image();
-    const { src, ...otherOption } = obj;
-    const createImage = (img: HTMLImageElement) => {
-      const createdObj = new FabricImage(img, {
-        src,
-        ...otherOption,
-      });
-      createdObj.id = nanoid(6);
-      createdObj.name = Math.random().toString(36).substring(2, 15); // 随便给个名字
-
-      const workarea = this.editor.workareaHandler.getWorkarea();
-      if (workarea) {
-        // 计算合适的缩放比例，取宽高中较小的比例，最大占 workarea 的 80%
-        const maxRatio = 0.8;
-        const scaleX = (workarea.width * maxRatio) / createdObj.width;
-        const scaleY = (workarea.height * maxRatio) / createdObj.height;
-        const scale = Math.min(scaleX, scaleY, 1); // 不超过原始大小
-        createdObj.scale(scale);
-
-        // 居中到 workarea
-        createdObj.set({
-          left: workarea.left + (workarea.width - createdObj.getScaledWidth()) / 2,
-          top: workarea.top + (workarea.height - createdObj.getScaledHeight()) / 2,
-        });
-      }
-      this.canvas.add(createdObj);
-    };
-    if (src) {
-      image.onload = () => {
-        createImage(image);
-      };
-      image.src = src;
-      return;
     }
   }
 

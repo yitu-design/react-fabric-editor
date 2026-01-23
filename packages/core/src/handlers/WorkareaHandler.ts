@@ -2,6 +2,7 @@ import Base from './Base';
 import { HandlersOptions } from '../interface';
 import { Rect, iMatrix, Point, Gradient, TFiller } from 'fabric';
 import { throttle } from 'lodash-es';
+import { ILayer } from '../interface';
 
 /**
  * 工作区处理
@@ -120,6 +121,11 @@ class WorkareaHandler extends Base {
     this.canvas.requestRenderAll();
     // 通知刷新
     this.editor.emit('object:modified', color);
+  }
+
+  get options(): Required<ILayer> {
+    const options = this.workarea.toJSON();
+    return options as Required<ILayer>;
   }
 
   // 这个就是等于 fitRatio
