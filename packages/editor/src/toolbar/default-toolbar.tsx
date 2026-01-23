@@ -22,7 +22,7 @@ const getRandomColor = () => {
 };
 
 // 背景选择器
-export const BackgroundPicker = ({ store }: { store: StoreType }) => {
+const BackgroundPicker = ({ store }: { store: StoreType }) => {
   const workarea = store.editor?.workareaHandler.workarea;
   const fill = workarea?.fill;
 

@@ -1,4 +1,4 @@
-import { FabricObject } from 'fabric';
+import { FabricObject, util } from 'fabric';
 import { DebouncedFunc, sortBy, throttle } from 'lodash-es';
 import Base from './Base';
 import { HandlersOptions } from '../interface';
@@ -7,11 +7,11 @@ import { HandlersOptions } from '../interface';
 export type TransactionType =
   | 'add'
   | 'remove'
-  | 'modified'
-  | 'moved'
-  | 'scaled'
-  | 'rotated'
-  | 'skewed'
+  | 'modified' // 好像取消了以下4种，统一叫 modified
+  //   | 'moved'
+  //   | 'scaled'
+  //   | 'rotated'
+  //   | 'skewed'
   | 'group'
   | 'ungroup'
   | 'paste'
@@ -100,6 +100,9 @@ class HistoryHandler extends Base {
 
       const normalized = this.normalizeObjects(objects);
       this.currentObjects = this.sortObjects(normalized);
+
+      // 是否通知渲染
+      this.editor.emit('object:modified', { target: null, action: 'save' });
     } catch (error) {
       console.error(error);
     }
@@ -142,7 +145,29 @@ class HistoryHandler extends Base {
     }
   }, 100);
 
-  public replay = (transaction: TransactionEvent) => {};
+  public replay = async (transaction: TransactionEvent) => {
+    try {
+      this.currentObjects = this.normalizeObjects(JSON.parse(transaction.json) as FabricObject[]);
+      this.active = true;
+      this.canvas.renderOnAddRemove = false;
+      this.editor.objectsHandler.clear();
+      this.canvas.discardActiveObject();
+
+      const enlivenObjects = await util.enlivenObjects<FabricObject>(this.currentObjects);
+      enlivenObjects.forEach(obj => {
+        this.canvas.add(obj);
+      });
+
+      this.active = false;
+      this.canvas.renderOnAddRemove = true;
+      this.canvas.renderAll();
+      // 这里也是要通知UI的状态更新的
+      this.editor.emit('object:modified', { target: null, action: 'replay' });
+    } catch (error) {
+      console.error('[TransactionHandler] Replay failed:', error);
+      this.active = false;
+    }
+  };
 
   public canUndo = () => this.undos.length > 0;
   public canRedo = () => this.redos.length > 0;

@@ -1,6 +1,6 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { TEvent, Point, TPointerEvent } from 'fabric';
+import { TEvent, TPointerEvent, ModifiedEvent, Point, Textbox } from 'fabric';
 import shourcutsManager from '../utils/shourcutsManager';
 import { PROPERTIES_TO_INCLUDE } from '../constants';
 
@@ -19,6 +19,7 @@ class EventHandler extends Base {
       'selection:created': this.handleSelection,
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
+      'object:modified': this.objectModified,
     });
 
     this.canvas.wrapperEl.addEventListener('keydown', this.onKeyDown.bind(this), false);
@@ -30,10 +31,21 @@ class EventHandler extends Base {
       'selection:created': this.handleSelection,
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
+      'object:modified': this.objectModified,
     });
 
     this.canvas.wrapperEl.removeEventListener('keydown', this.onKeyDown.bind(this));
   }
+
+  objectModified = (event: ModifiedEvent<TPointerEvent>) => {
+    console.log('objectModified event ---> ', event);
+    const { target } = event;
+    if (target instanceof Textbox) {
+      this.scaleTextbox(target);
+    }
+    // this.editor.history.save();
+    this.editor.historyHandler.save('modified');
+  };
 
   onMouseWheel = (opt: TEvent<WheelEvent>) => {
     const event = opt.e;
@@ -103,7 +115,7 @@ class EventHandler extends Base {
       throw TypeError('还未初始化 canvas');
     }
     const activeObjects = this.canvas.getActiveObjects();
-    console.log('handleSelection activeObjects ---> ', activeObjects);
+    // console.log('handleSelection activeObjects ---> ', activeObjects);
     this.state.setActiveObject(activeObjects.map(e => e.id));
   };
 
@@ -113,6 +125,16 @@ class EventHandler extends Base {
       this.editor.objectsHandler.remove();
     }
   }
+
+  scaleTextbox = (target: Textbox) => {
+    const { fontSize, width, scaleX } = target;
+    target.set({
+      fontSize: fontSize! * scaleX!,
+      width: width! * scaleX!,
+      scaleX: 1,
+      scaleY: 1,
+    });
+  };
 }
 
 export default EventHandler;

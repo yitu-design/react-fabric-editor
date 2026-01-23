@@ -8,7 +8,6 @@ export type WorkspaceProps = {
   components?: any;
 };
 export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
-  console.log(store.width);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {

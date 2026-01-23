@@ -9,7 +9,6 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
   const hasElements = store.selectedShapes.length > 0;
   const s = store.selectedShapes[0];
   const value = Math.round(100 * (null === s || void 0 === s ? void 0 : s.opacity));
-  console.log('value', value);
 
   const onChange: InputNumberProps['onChange'] = newValue => {
     const val = Math.max(0, Math.min(newValue as number, 100));

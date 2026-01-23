@@ -63,6 +63,11 @@ class ZoomHandler extends Base {
   }
 
   /**
+   * 所有内容都可以在画布中显示时，将所有内容居中
+   */
+  centerViewport() {}
+
+  /**
    * 判断内容是否超出视窗范围
    */
   get isOutsideViewport() {

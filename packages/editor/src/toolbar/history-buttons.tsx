@@ -4,17 +4,19 @@ import { Tooltip } from 'antd';
 import { Undo2, Redo2 } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '../model/store';
+import { useEffect } from 'react';
 
 export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
+  useEffect(() => {}, [store._updateTrigger]);
   return (
     <NavBarGroup style={{ float: 'left', paddingRight: 10 }}>
       <Tooltip title="撤销" placement="bottom">
         <Button
           variant="ghost"
           size="icon"
-          disabled
+          disabled={!store.editor?.historyHandler.canUndo()}
           onClick={() => {
-            console.log('undo', store);
+            store.editor?.historyHandler.undo();
           }}
         >
           <Undo2 />
@@ -24,8 +26,9 @@ export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
         <Button
           variant="ghost"
           size="icon"
+          disabled={!store.editor?.historyHandler.canRedo()}
           onClick={() => {
-            console.log('redo', store);
+            store.editor?.historyHandler.redo();
           }}
         >
           <Redo2 />

@@ -83,6 +83,7 @@ class ObjectsHandler extends Base {
 
     this.updateContextObjects();
 
+    // 保存
     if (!this.editor.historyHandler.active && !loaded && transaction) {
       this.editor.historyHandler.save('add');
     }
@@ -169,6 +170,9 @@ class ObjectsHandler extends Base {
     this.canvas.discardActiveObject();
     this.canvas.renderAll();
     // this.editor.history.save();
+    if (!this.editor.historyHandler.active) {
+      this.editor.historyHandler.save('remove');
+    }
     this.updateContextObjects();
   };
 

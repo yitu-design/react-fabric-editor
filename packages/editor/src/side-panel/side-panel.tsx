@@ -247,6 +247,8 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
     n.current && ((n.current = false), store.openSidePanel(defaultSection));
   })();
 
+  console.log('defaultSection ---> ', defaultSection);
+
   const isMobile = useMobile();
   useLayoutEffect(() => {
     if (isMobile) {
