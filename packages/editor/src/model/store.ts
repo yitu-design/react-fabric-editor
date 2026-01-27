@@ -280,7 +280,6 @@ export const Store = types
     loadJSON: flow(function* (data: any) {
       if (!self.editor) return;
       const workarea = yield self.editor.sceneHandler.importFromJSON(data);
-      console.log('workarea', workarea);
       // 修改UI的一些细节
       if (workarea) {
         self.width = workarea.width;
