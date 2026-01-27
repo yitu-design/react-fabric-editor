@@ -1,6 +1,10 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { ActiveSelection, Textbox } from 'fabric';
+import { ActiveSelection, Textbox, FabricObject } from 'fabric';
+
+import { PROPERTIES_TO_INCLUDE } from '../constants';
+
+FabricObject.customProperties = PROPERTIES_TO_INCLUDE;
 
 class CustomHandler extends Base {
   constructor(props: HandlersOptions) {

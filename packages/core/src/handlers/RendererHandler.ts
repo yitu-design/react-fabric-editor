@@ -1,9 +1,5 @@
-import { FabricObject, StaticCanvas } from 'fabric';
-
+import { StaticCanvas } from 'fabric';
 import Base from './Base';
-import { PROPERTIES_TO_INCLUDE } from '../constants';
-
-FabricObject.customProperties = PROPERTIES_TO_INCLUDE;
 
 export interface ExportOptions {
   multiplier: number;

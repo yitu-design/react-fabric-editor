@@ -51,3 +51,5 @@ export interface ITemplate {
   objects: ILayer[];
   clipPath: Rect;
 }
+
+export { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText };

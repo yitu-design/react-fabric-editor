@@ -122,6 +122,7 @@ export const Store = types
       self.editor?.objectsHandler.clone();
     },
     addElement() {},
+    set() {},
     // 订阅 editor 事件
     setupEditorListeners() {
       if (!self.editor) return;
