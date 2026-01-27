@@ -14,6 +14,7 @@ import LayerHandler from './handlers/LayerHandler';
 import AlignmentHandler from './handlers/AlignmentHandler';
 import RendererHandler from './handlers/RendererHandler';
 import HistoryHandler from './handlers/HistoryHandler';
+import SceneHandler from './handlers/SceneHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -33,6 +34,7 @@ export class Editor extends EventManager {
   public alignmentHandler: AlignmentHandler;
   public rendererHandler: RendererHandler;
   public historyHandler: HistoryHandler;
+  public sceneHandler: SceneHandler;
 
   constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
     super();
@@ -76,6 +78,7 @@ export class Editor extends EventManager {
     this.alignmentHandler = new AlignmentHandler(options);
     this.rendererHandler = new RendererHandler(options);
     this.historyHandler = new HistoryHandler(options);
+    this.sceneHandler = new SceneHandler(options);
   };
 
   public debug() {

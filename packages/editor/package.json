@@ -68,6 +68,10 @@
     "./toolbar": {
       "import": "./dist/toolbar/toolbar.js",
       "types": "./dist/toolbar/toolbar.d.ts"
+    },
+    "./project": {
+      "import": "./dist/project.js",
+      "types": "./dist/project.d.ts"
     }
   },
   "author": "junhaoliao",

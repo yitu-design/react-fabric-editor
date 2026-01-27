@@ -36,7 +36,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
       key: index,
       label: (
         <div
-          style={{ minWidth: 80 }}
+          style={{ minWidth: 80, textAlign: 'center' }}
           onClick={() => {
             store.editor?.zoomHandler.zoomToRatio(item);
           }}

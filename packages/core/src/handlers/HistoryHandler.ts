@@ -22,7 +22,8 @@ export type TransactionType =
   | 'redo'
   | 'undo'
   | 'layout'
-  | 'update';
+  | 'update'
+  | 'load';
 
 export interface TransactionEvent {
   json: string;
@@ -95,15 +96,18 @@ class HistoryHandler extends Base {
       if (this.undos.length > this.MAX_HISTORY_SIZE) {
         this.undos.shift();
       }
+      // 如果是加载模板需要重制一下历史记录
+      if (type === 'load') {
+        this.initialize();
+      }
 
       const objects = this.canvas.toJSON().objects;
-      console.log('save objects:', objects);
 
       const normalized = this.normalizeObjects(objects);
       this.currentObjects = this.sortObjects(normalized);
 
       // 是否通知渲染
-      this.editor.emit('object:modified', { target: null, action: 'save' });
+      this.editor.emit('object:modified', { target: null, action: `save:${type}` });
     } catch (error) {
       console.error(error);
     }

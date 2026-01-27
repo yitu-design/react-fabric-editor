@@ -66,8 +66,8 @@ export const DownloadButton = ({ store }: { store: StoreType }) => {
               block
               onClick={async () => {
                 // 导出json
-                // const json = store.toJSON();
-                // console.log('导出json', json);
+                const json = store.toJSON();
+                console.log('导出json', json);
                 // 导出的base64
                 // const base64 = await store.toDataURL();
                 // console.log('导出base64', base64);

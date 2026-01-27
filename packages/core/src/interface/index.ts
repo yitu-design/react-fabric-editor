@@ -1,5 +1,5 @@
 import { Editor } from '../editor';
-import { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox } from 'fabric';
+import { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText } from 'fabric';
 
 export interface HandlersOptions {
   canvas: FabricCanvas;
@@ -44,4 +44,10 @@ export type FabricCanvas<T extends any = Canvas> = T & FabricCanvasOption;
 
 export type ILayerOptions = FabricObject | Group | ActiveSelection;
 
-export type ILayer = FabricImage | Textbox;
+export type ILayer = FabricObject | FabricImage | Textbox | Group | FabricText | Rect | IText;
+
+export interface ITemplate {
+  version: string;
+  objects: ILayer[];
+  clipPath: Rect;
+}

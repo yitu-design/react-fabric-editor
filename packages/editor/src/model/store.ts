@@ -1,4 +1,4 @@
-import { types, Instance, cast } from 'mobx-state-tree';
+import { types, Instance, cast, flow } from 'mobx-state-tree';
 import { Editor } from '@ydesign/core';
 import { downloadFile } from '@/utils/download';
 
@@ -91,6 +91,7 @@ export const Store = types
       return t;
     },
   }))
+  // UI层的
   .actions(self => ({
     _setEditor(editor: Editor) {
       self.editor = editor;
@@ -131,6 +132,7 @@ export const Store = types
       });
     },
   }))
+  // 图层管理
   .actions(self => ({
     _forEachElementUp(ids: Array<string>, callback: Function) {
       if (!self.editor) return;
@@ -248,7 +250,7 @@ export const Store = types
     // 指定元素层级
     setElementZIndex() {},
   }))
-  // 导出模块
+  // 导入导出
   .actions(self => ({
     async toDataURL(options?: ExportOptions) {
       return self.editor?.rendererHandler.toDataURL(options);
@@ -275,7 +277,16 @@ export const Store = types
     toObject() {
       return self.editor?.rendererHandler.toObject();
     },
-    loadJSON() {},
+    loadJSON: flow(function* (data: any) {
+      if (!self.editor) return;
+      const workarea = yield self.editor.sceneHandler.importFromJSON(data);
+      console.log('workarea', workarea);
+      // 修改UI的一些细节
+      if (workarea) {
+        self.width = workarea.width;
+        self.height = workarea.height;
+      }
+    }),
     clear() {},
     addFont() {},
     removeFont() {},
