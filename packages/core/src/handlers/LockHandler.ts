@@ -86,6 +86,7 @@ class LockHandler extends Base {
       }
       setLockState(refObject, true);
       this.canvas.requestRenderAll();
+      this.editor.historyHandler.save('lock');
       this.editor.emit('object:modified', { target: refObject, action: 'lock' });
     }
   };
@@ -106,6 +107,7 @@ class LockHandler extends Base {
       }
       setLockState(refObject, false);
       this.canvas.requestRenderAll();
+      this.editor.historyHandler.save('unlock');
       this.editor.emit('object:modified', { target: refObject, action: 'unlock' });
     }
   };

@@ -23,7 +23,9 @@ export type TransactionType =
   | 'undo'
   | 'layout'
   | 'update'
-  | 'load';
+  | 'load'
+  | 'lock'
+  | 'unlock';
 
 export interface TransactionEvent {
   json: string;

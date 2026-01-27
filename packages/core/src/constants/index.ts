@@ -3,14 +3,14 @@ import { EditorConfig } from '../interface';
 export const PROPERTIES_TO_INCLUDE = [
   'id',
   'name',
-  // 'selectable', // 可选择
-  // 'hasControls', // 是否显示控制器
-  // 'lockMovementX',
-  // 'lockMovementY',
+  'selectable', // 可选择
+  'hasControls', // 是否显示控制器
+  'lockMovementX',
+  'lockMovementY',
   // 'lockRotation',
   // 'lockScalingX',
   // 'lockScalingY',
-  // 'editable',
+  'editable', // 文本是否可编辑
   'locked',
 ];
 
