@@ -1,11 +1,10 @@
 import { observer } from 'mobx-react-lite';
-import type { StoreType } from '../model/store';
 import styled from 'styled-components';
-import { Button } from '@/components/ui/button';
-import { ButtonGroup } from '@/components/ui/button-group';
+import type { MenuProps } from 'antd';
 import { ZoomOut, ZoomIn, Shrink, Expand } from 'lucide-react';
-import { Tooltip } from 'antd';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Button, Space, Tooltip, Dropdown } from 'antd';
+
+import type { StoreType } from '../model/store';
 
 const Container = styled.div`
   position: relative;
@@ -31,51 +30,47 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   const minScale = Math.min(MIN_SCALE, store.scaleToFit);
   const isMax = store.scale < maxScale;
   const isMin = store.scale > minScale;
-  return (
-    <ButtonGroup>
-      <ButtonGroup>
-        <Button size="icon-sm" variant="outline" onClick={() => store.editor?.zoomHandler.zoomOut()} disabled={!isMin}>
-          <ZoomOut />
-        </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" className="min-w-[65px]" aria-label="More Options">
-              {Math.round(100 * store.scale)}%
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="center">
-            {SCALE_VARIATIONS.map(item => {
-              return (
-                <DropdownMenuItem
-                  key={item}
-                  onClick={() => {
-                    store.editor?.zoomHandler.zoomToRatio(item);
-                  }}
-                >
-                  {Math.round(100 * item)}%
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <Button size="icon-sm" variant="outline" onClick={() => store.editor?.zoomHandler.zoomIn()} disabled={!isMax}>
-          <ZoomIn />
-        </Button>
-      </ButtonGroup>
 
-      <ButtonGroup>
+  const items: MenuProps['items'] = SCALE_VARIATIONS.map((item, index) => {
+    return {
+      key: index,
+      label: (
+        <div
+          style={{ minWidth: 80 }}
+          onClick={() => {
+            store.editor?.zoomHandler.zoomToRatio(item);
+          }}
+        >{`${Math.round(100 * item)}%`}</div>
+      ),
+    };
+  });
+
+  return (
+    <>
+      <Space.Compact>
+        <Button disabled={!isMin} onClick={() => store.editor?.zoomHandler.zoomOut()}>
+          <ZoomOut size={16} />
+        </Button>
+        <Dropdown menu={{ items }} placement="top">
+          <Button>{Math.round(100 * store.scale)}%</Button>
+        </Dropdown>
+        <Button disabled={!isMax} onClick={() => store.editor?.zoomHandler.zoomIn()}>
+          <ZoomIn size={16} />
+        </Button>
+      </Space.Compact>
+      <Space.Compact style={{ marginLeft: 10 }}>
         <Tooltip title="适合屏幕">
-          <Button variant="outline" size="icon-sm" aria-label="适合屏幕" onClick={() => store.editor?.workareaHandler.auto()}>
-            <Shrink />
+          <Button onClick={() => store.editor?.workareaHandler.auto()}>
+            <Shrink size={16} />
           </Button>
         </Tooltip>
-        <Tooltip title="填满屏幕" placement="bottom">
-          <Button variant="outline" size="icon-sm" aria-label="填满屏幕" onClick={() => store.editor?.workareaHandler.one()}>
-            <Expand />
+        <Tooltip title="填满屏幕">
+          <Button onClick={() => store.editor?.workareaHandler.one()}>
+            <Expand size={16} />
           </Button>
         </Tooltip>
-      </ButtonGroup>
-    </ButtonGroup>
+      </Space.Compact>
+    </>
   );
 });
 

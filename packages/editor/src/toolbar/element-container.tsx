@@ -2,9 +2,8 @@ import { useState, useRef, useLayoutEffect } from 'react';
 import styled from 'styled-components';
 import { mobileStyle } from '../utils/screen';
 import { OverflowList } from 'react-overflow-list';
-import { Button } from '@/components/ui/button';
 import { Ellipsis } from 'lucide-react';
-import { Popover } from 'antd';
+import { Popover, Button } from 'antd';
 
 const Container = styled.div`
   display: flex;
@@ -128,8 +127,8 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
                 placement="bottom"
               >
                 <Button
-                  variant="ghost"
-                  size="icon-sm"
+                  type="text"
+                  size="small"
                   //   style={{ marginLeft: 10 }}
                   onMouseDownCapture={event => {
                     event.preventDefault();

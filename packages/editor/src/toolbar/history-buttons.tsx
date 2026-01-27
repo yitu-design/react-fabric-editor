@@ -1,6 +1,5 @@
 import { NavBarGroup } from './toolbar';
-import { Button } from '@/components/ui/button';
-import { Tooltip } from 'antd';
+import { Tooltip, Button } from 'antd';
 import { Undo2, Redo2 } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '../model/store';
@@ -12,26 +11,34 @@ export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
     <NavBarGroup style={{ float: 'left', paddingRight: 10 }}>
       <Tooltip title="撤销" placement="bottom">
         <Button
-          variant="ghost"
-          size="icon"
+          type="text"
           disabled={!store.editor?.historyHandler.canUndo()}
+          styles={{
+            root: {
+              padding: '0 7px',
+            },
+          }}
           onClick={() => {
             store.editor?.historyHandler.undo();
           }}
         >
-          <Undo2 />
+          <Undo2 size={16} />
         </Button>
       </Tooltip>
       <Tooltip title="重做" placement="bottom">
         <Button
-          variant="ghost"
-          size="icon"
+          type="text"
           disabled={!store.editor?.historyHandler.canRedo()}
+          styles={{
+            root: {
+              padding: '0 7px',
+            },
+          }}
           onClick={() => {
             store.editor?.historyHandler.redo();
           }}
         >
-          <Redo2 />
+          <Redo2 size={16} />
         </Button>
       </Tooltip>
     </NavBarGroup>

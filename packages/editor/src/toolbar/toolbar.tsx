@@ -15,7 +15,7 @@ import { GroupButton } from './group-button';
 import { DefaultToolbar } from './default-toolbar';
 import { ImageToolbar } from './image-toolbar';
 
-import { Separator } from '@/components/ui/separator';
+import { Divider } from 'antd';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -97,7 +97,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
           <Remove store={store} />
           {ActionControls && (
             <>
-              <Separator orientation="vertical" style={{ margin: '0 15px' }} />
+              <Divider orientation="vertical" style={{ margin: '0 15px' }} />
               <ActionControls store={store} />
             </>
           )}
