@@ -13,7 +13,7 @@ const Container = styled.div`
 
 const ContainerInner = styled.div`
   position: absolute;
-  bottom: 10px;
+  bottom: 6px;
   width: auto;
   left: 50%;
   transform: translateX(-50%);

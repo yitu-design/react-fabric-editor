@@ -14,6 +14,7 @@ import { RemoveButton } from './remove-button';
 import { GroupButton } from './group-button';
 import { DefaultToolbar } from './default-toolbar';
 import { ImageToolbar } from './image-toolbar';
+import { ManyToolbar } from './many-toolbar';
 
 import { Divider } from 'antd';
 
@@ -41,7 +42,7 @@ export const NavBarGroup = styled.div`
 const ComponentsTypes: Record<string, React.FC<any>> = {
   textbox: TextToolbar,
   image: ImageToolbar,
-  many: () => <div>多选</div>,
+  many: ManyToolbar,
 };
 
 export function registerToolbarComponent(type: string, reactComponent: any) {

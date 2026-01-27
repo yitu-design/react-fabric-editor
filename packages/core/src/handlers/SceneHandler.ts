@@ -6,7 +6,7 @@ import { ITemplate } from '../interface';
  * 多页面处理器
  */
 class SceneHandler extends Base {
-  public importFromJSON = async (template: ITemplate) => {
+  importFromJSON = async (template: ITemplate) => {
     console.log('template ---> ', template);
     this.editor.objectsHandler.clear();
 
