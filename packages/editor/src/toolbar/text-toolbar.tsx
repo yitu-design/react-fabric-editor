@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ColorPicker } from 'antd';
-import { Textbox } from '@ydesign/core';
+import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 
 type PageProps = {
   store: StoreType;
@@ -14,6 +14,7 @@ type InputProps = {
 };
 const TextFill = observer(({ elements, store }: InputProps) => {
   const fill = elements[0].fill;
+  // 需要转换为antd认的value
   const getColorPickerValue = () => {
     if (!fill) return undefined;
 
@@ -33,6 +34,7 @@ const TextFill = observer(({ elements, store }: InputProps) => {
     return undefined;
   };
   const value = getColorPickerValue();
+  // console.log('text fill value', value);
   return (
     <ColorPicker
       value={value}
@@ -42,9 +44,16 @@ const TextFill = observer(({ elements, store }: InputProps) => {
         const colorValue = color.toCssString();
         if (colorValue.includes('gradient')) {
           console.log('渐变色');
+          // 解析为 fabric 认可的渐变色
+          const gradient = cssGradient2FabricGradient(colorValue);
+          console.log(gradient);
+          store.editor?.objectsHandler.setTextStyle({
+            fill: gradient,
+          });
         } else {
           console.log('纯色');
-          store.editor?.objectsHandler.update({
+          console.log(colorValue);
+          store.editor?.objectsHandler.setTextStyle({
             fill: colorValue,
           });
         }

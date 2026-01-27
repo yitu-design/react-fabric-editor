@@ -1,9 +1,9 @@
 /**
  * 对象处理 主要对画布上的对象进行处理
  */
-import { FabricObject, ActiveSelection, Group, Point } from 'fabric';
+import { FabricObject, ActiveSelection, Group, Point, Textbox, Gradient } from 'fabric';
 import { nanoid } from 'nanoid';
-import { isArray } from 'lodash-es';
+import { fill, isArray } from 'lodash-es';
 
 import Base from './Base';
 import { ILayerOptions, ILayer } from '../interface';
@@ -92,7 +92,48 @@ class ObjectsHandler extends Base {
   }
 
   /**
+   * 单独设置字体的样式（因为文字有局部样式）
+   * @param options
+   * @param id
+   */
+  setTextStyle(options: Partial<Textbox>, id?: string) {
+    let refObject = this.canvas.getActiveObject();
+    if (id) {
+      refObject = this.findOneById(id);
+    }
+    const canvas = this.canvas;
+    if (refObject) {
+      for (const property in options) {
+        const key = property as keyof Textbox;
+        if (refObject instanceof ActiveSelection) {
+          refObject._objects.forEach(item => {
+            if (item instanceof Textbox) {
+              if (typeof options[key] === 'object') {
+                item.set(key, new Gradient(options[key] as any));
+              } else {
+                item.set(key, options[key]);
+              }
+              item.setCoords();
+            }
+          });
+        } else {
+          if (typeof options[key] === 'object') {
+            refObject.set(key, new Gradient(options[key] as any));
+          } else {
+            refObject.set(key, options[key]);
+          }
+          refObject.setCoords();
+        }
+      }
+      canvas.requestRenderAll();
+      saveOne(this.editor.historyHandler, 'update');
+      this.editor.emit('object:modified', { target: refObject, action: 'update' });
+    }
+  }
+
+  /**
    *
+   * 公共的属性设置（可以设置大部分属性）
    * @param options object properties to be updated
    * @param id if provided, will update the update by id
    */
@@ -139,6 +180,7 @@ class ObjectsHandler extends Base {
       refObject.setCoords();
 
       //  this.editor.history.save()
+      // 不能直接去save，一定要节流执行
       saveOne(this.editor.historyHandler, 'update');
 
       // 发送对象修改事件
@@ -153,6 +195,8 @@ class ObjectsHandler extends Base {
         this.canvas.remove(object);
       }
     });
+    // 把工作区默认设置为白色
+    this.editor.workareaHandler.workarea.set({ fill: '#fff' });
     this.canvas.renderAll();
   }
 

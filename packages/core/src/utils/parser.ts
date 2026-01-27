@@ -89,7 +89,7 @@ export const fabricGradient2CSSGradient = (originGradient: any) => {
  * radial-gradient(circle, #333 0%, #333 50%, #eee 75%, #333 75%)
  * @returns 转换后的渐变属性
  */
-export const cssGradient2FabricGradient = (originColor: string) => {
+export const cssGradient2FabricGradient = (originColor: string): any => {
   const parseGradient = gradientParse.parse(originColor);
   if (parseGradient.length > 0 && parseGradient[0].type === 'linear-gradient') {
     return linearGradient2Fabric(parseGradient[0]);
@@ -98,6 +98,7 @@ export const cssGradient2FabricGradient = (originColor: string) => {
   if (parseGradient.length > 0 && parseGradient[0].type === 'radial-gradient') {
     return radialGradient2Fabric(parseGradient[0]);
   }
+  return null;
 };
 
 /**
@@ -169,6 +170,7 @@ const linearGradient2Fabric = (linearGradient: any) => {
     colorStops: resetColorStops(linearGradient.colorStops),
   };
 };
+
 /**
  * 将css的径向渐变转换为fabric的渐变
  * @param radialGradient 解析出来的径向渐变
