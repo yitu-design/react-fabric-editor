@@ -43,16 +43,12 @@ const TextFill = observer(({ elements, store }: InputProps) => {
       onChangeComplete={color => {
         const colorValue = color.toCssString();
         if (colorValue.includes('gradient')) {
-          console.log('渐变色');
           // 解析为 fabric 认可的渐变色
           const gradient = cssGradient2FabricGradient(colorValue);
-          console.log(gradient);
           store.editor?.objectsHandler.setTextStyle({
             fill: gradient,
           });
         } else {
-          console.log('纯色');
-          console.log(colorValue);
           store.editor?.objectsHandler.setTextStyle({
             fill: colorValue,
           });

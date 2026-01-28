@@ -117,12 +117,24 @@ class ObjectsHandler extends Base {
             }
           });
         } else {
+          const textboxEle = refObject as Textbox;
+          const { selectionStart, selectionEnd } = textboxEle;
+          // 渐变色
           if (typeof options[key] === 'object') {
-            refObject.set(key, new Gradient(options[key] as any));
+            const gradient = new Gradient(options[key] as any);
+            if (selectionStart !== selectionEnd) {
+              textboxEle.setSelectionStyles({ [key]: gradient }, selectionStart, selectionEnd);
+            } else {
+              textboxEle.set(key, gradient);
+            }
           } else {
-            refObject.set(key, options[key]);
+            if (selectionStart !== selectionEnd) {
+              textboxEle.setSelectionStyles({ [key]: options[key] }, selectionStart, selectionEnd);
+            } else {
+              textboxEle.set(key, options[key]);
+            }
           }
-          refObject.setCoords();
+          textboxEle.setCoords();
         }
       }
       canvas.requestRenderAll();
