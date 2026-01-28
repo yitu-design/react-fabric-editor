@@ -2,10 +2,27 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ColorPicker, Popover, Button } from 'antd';
+import { ColorPicker, Popover, Button, Input } from 'antd';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
+import type { FONT } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
+import { ChevronDown } from 'lucide-react';
+import type { GetProps } from 'antd';
+import { FixedSizeList } from 'react-window';
+import styled from 'styled-components';
+
+const FontImg = styled.img`
+  height: 20px;
+
+  .bp5-dark & {
+    filter: invert(1);
+  }
+`;
+
+type SearchProps = GetProps<typeof Input.Search>;
+
+const { Search } = Input;
 
 type PageProps = {
   store: StoreType;
@@ -16,17 +33,106 @@ type InputProps = {
   store: StoreType;
 };
 type FontMenuProps = {
-  fonts: any[];
+  fonts: string[];
   activeFont: string;
   activeFontLabel: string;
   store: StoreType;
-  onFontSelect: (font: any) => void;
+  onFontSelect: (font: string) => void;
+};
+type SearchFontProps = {
+  onChange: SearchProps['onSearch'];
+  defaultValue: string;
+};
+type FontItemProps = {
+  fontFamily: string;
+  modifiers: {
+    active: boolean;
+    disabled?: boolean;
+  };
+  store: StoreType;
+  handleClick: (font: string) => void;
+  isCustom?: FONT;
+};
+
+/**
+ * 字体列表项组件
+ * 支持显示分隔线和字体名称
+ */
+const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontItemProps) => {
+  const [l, s] = useState(!isCustom);
+
+  // 加载字体（如果尚未加载）
+  useEffect(() => {
+    l || store.loadFont(fontFamily);
+  }, [fontFamily, l]);
+
+  // 分隔线处理
+  if (fontFamily === '_divider') {
+    return <div style={{ borderTop: '1px solid #e8e8e8', margin: '5px 0' }} />;
+  }
+
+  console.log('l ---> ', l);
+  const m = l ? fontFamily : fontFamily;
+
+  return (
+    <Button
+      type={modifiers.active ? 'primary' : 'text'}
+      block
+      style={{ justifyContent: 'start' }}
+      onClick={() => handleClick(fontFamily)}
+      disabled={modifiers.disabled}
+      styles={{
+        root: {
+          fontFamily: '"' + fontFamily + '"',
+          textOverflow: 'ellipsis',
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+        },
+      }}
+    >
+      {m}
+    </Button>
+  );
+};
+
+const SearchFont = ({ onChange, defaultValue }: SearchFontProps) => {
+  return <Search placeholder={defaultValue} allowClear onSearch={onChange} style={{ width: 210 }} />;
 };
 
 const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: FontMenuProps) => {
-  console.log(store, fonts, activeFont, activeFontLabel, onFontSelect);
+  const [keyword, setKeyword] = useState('');
+
+  // 过滤字体列表
+  const filteredFonts = fonts.filter(font => font.toLowerCase().includes(keyword.toLowerCase()));
+
   return (
-    <Popover content={<div>字体列表</div>}>
+    <Popover
+      content={
+        <div>
+          <SearchFont defaultValue={keyword} onChange={value => setKeyword(value ?? '')} />
+          <div style={{ paddingTop: 5 }}>
+            <FixedSizeList itemCount={filteredFonts.length} itemSize={30} width={210} height={Math.min(400, 30 * filteredFonts.length) + 10}>
+              {({ index, style }) => {
+                const fontFamily = filteredFonts[index];
+                return (
+                  <div style={style}>
+                    <FontItem
+                      key={fontFamily}
+                      fontFamily={fontFamily}
+                      modifiers={{ active: activeFont === fontFamily }}
+                      handleClick={() => onFontSelect(fontFamily)}
+                      store={store}
+                      isCustom={store.fonts.find(e => e.fontFamily === fontFamily) || globalFonts.find(e => e.fontFamily === fontFamily)}
+                    />
+                  </div>
+                );
+              }}
+            </FixedSizeList>
+          </div>
+        </div>
+      }
+      trigger="click"
+    >
       <Button
         type="text"
         style={{
@@ -38,6 +144,7 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
         }}
       >
         {activeFontLabel}
+        <ChevronDown size={16} />
       </Button>
     </Popover>
   );
@@ -49,9 +156,18 @@ const TextFontFamily = observer(({ elements, store }: InputProps) => {
   l.length > 15 && (l = l.slice(0, 15) + '...');
   // 他在获取模板中的所有字体
   const fontsList = getJSONFontFamily(store.objects);
-  // n.find(e => ('text' === e.type && a.push(e.fontFamily), !1));
   const renderFontList = [...new Set(fontsList.concat('_divider').concat(i))];
-  return <FontMenu fonts={renderFontList} activeFont={elements[0].fontFamily} activeFontLabel={l} store={store} onFontSelect={() => {}} />;
+  return (
+    <FontMenu
+      fonts={renderFontList}
+      activeFont={elements[0].fontFamily}
+      activeFontLabel={l}
+      store={store}
+      onFontSelect={e => {
+        console.log('e =->', e);
+      }}
+    />
+  );
 });
 const TextFill = observer(({ elements, store }: InputProps) => {
   const textbox = elements[0];
