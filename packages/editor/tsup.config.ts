@@ -4,10 +4,10 @@ export default defineConfig([
   {
     entry: ['src/**/*.ts', 'src/**/*.tsx'],
     dts: true,
-    splitting: false,
+    splitting: true, // 开启代码分割，共享模块只打包一次
     sourcemap: false,
-    minify: false, // dev 时关闭压缩，加快构建
-    clean: true, // watch 模式下不要 clean
+    minify: false,
+    clean: true,
     format: ['esm'],
     outDir: 'dist',
     ignoreWatch: ['**/node_modules/**', '**/dist/**'],

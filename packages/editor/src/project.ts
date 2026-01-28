@@ -1,7 +1,11 @@
-// 默认的项目配置
+/**
+ * 默认的项目配置
+ * 这属于业务管理的公共代码，每个业务都可以自定义这一块
+ */
 import * as mobx from 'mobx';
 import { createContext, useContext } from 'react';
 import { StoreType } from './model/store';
+import { FONT, replaceGlobalFonts } from '@/utils';
 
 interface ProjectOptions {
   store: StoreType;
@@ -16,6 +20,16 @@ class Project {
   // 加载数据
   async firstLoad(data?: any) {
     this.store.loadJSON(data);
+  }
+
+  // 设置全局字体列表
+  async getGlobalFont(fonts?: FONT[]) {
+    if (fonts?.length) {
+      replaceGlobalFonts(fonts);
+      console.log('注册字体');
+      return fonts;
+    }
+    return [];
   }
 }
 

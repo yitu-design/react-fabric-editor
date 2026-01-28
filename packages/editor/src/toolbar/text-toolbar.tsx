@@ -4,7 +4,7 @@ import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ColorPicker } from 'antd';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
-import { convertFillToPickerValue } from '../utils';
+import { convertFillToPickerValue, globalFonts } from '@/utils';
 
 type PageProps = {
   store: StoreType;
@@ -93,10 +93,26 @@ const TextFill = observer(({ elements, store }: InputProps) => {
     />
   );
 });
+const TextFontFamily = observer(({ elements, store }: InputProps) => {
+  console.log('elements', elements);
+  const allFontList = store.fonts.concat(globalFonts).map(e => ({
+    fontFamily: e.fontFamily,
+    src: e.url,
+    styles: e.styles,
+  }));
+  console.log(allFontList);
+  return (
+    <div>
+      {allFontList.map(e => {
+        return <div key={e.fontFamily}>{e.fontFamily}</div>;
+      })}
+    </div>
+  );
+});
 
 const PROPS_MAP: { [key: string]: any } = {
   TextFill: TextFill,
-  TextFontFamily: () => <div>TextFontFamily</div>,
+  TextFontFamily: TextFontFamily,
   TextFontSize: () => <div>TextFontSize</div>,
   TextFontVariant: () => <div>TextFontVariant</div>,
   TextSpacing: () => <div>TextSpacing</div>,

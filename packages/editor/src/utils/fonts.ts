@@ -3,6 +3,8 @@ import * as mobx from 'mobx';
 export type FONT = {
   fontFamily: string;
   url?: string;
+  img?: string;
+  name?: string;
   styles?: Array<{
     src: string;
     fontStyle?: string;
@@ -10,10 +12,10 @@ export type FONT = {
   }>;
 };
 
-// 全局字体
+// 全局字体列表
 export const globalFonts: mobx.IObservableArray<FONT> = mobx.observable([]);
 
-// 添加到全局字体
+// 添加单个字体到全局
 export function addGlobalFont(font: FONT) {
   globalFonts.push(font);
 }
@@ -216,4 +218,58 @@ export function injectCustomFont(font: FONT): void {
   });
 
   injectedFontsCache[fontFamily] = true;
+}
+
+// ==================== Google Fonts ====================
+
+// 已注入的 Google 字体缓存
+const injectedGoogleFontsCache: Record<string, boolean> = {};
+
+// Google Fonts 字体变体配置
+let googleFontsVariants = '400,400italic,700,700italic';
+
+/**
+ * 设置 Google Fonts 字体变体
+ * @param variants - 变体字符串，如 '400,700,900'
+ */
+export function setGoogleFontsVariants(variants: string): void {
+  googleFontsVariants = variants;
+}
+
+/**
+ * 获取当前 Google Fonts 字体变体配置
+ */
+export function getGoogleFontsVariants(): string {
+  return googleFontsVariants;
+}
+
+/**
+ * 生成 Google Fonts CSS URL
+ * @param fontFamily - 字体名称
+ */
+export function getGoogleFontsUrl(fontFamily: string): string {
+  const encodedFamily = fontFamily.replace(/ /g, '+');
+  return `https://fonts.googleapis.com/css?family=${encodedFamily}:${googleFontsVariants}`;
+}
+
+/**
+ * 注入 Google 字体到页面
+ * 通过动态创建 <link> 标签加载 Google Fonts CSS
+ *
+ * @param fontFamily - 字体名称
+ */
+export function injectGoogleFont(fontFamily: string): void {
+  // 已注入则跳过
+  if (injectedGoogleFontsCache[fontFamily]) {
+    return;
+  }
+
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.type = 'text/css';
+  link.href = getGoogleFontsUrl(fontFamily);
+
+  document.head.appendChild(link);
+
+  injectedGoogleFontsCache[fontFamily] = true;
 }

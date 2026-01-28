@@ -1,6 +1,7 @@
 import { types, Instance, cast, flow } from 'mobx-state-tree';
 import { Editor } from '@ydesign/core';
 import { downloadFile } from '@/utils/download';
+import * as fonts from '@/utils';
 
 export interface ExportOptions {
   multiplier: number;
@@ -51,7 +52,13 @@ export const forEveryChild = (e: any, callback: (e: ElementType) => boolean | vo
   }
 };
 
-export const Font = types.model('Font', { fontFamily: types.string, url: types.optional(types.string, ''), styles: types.frozen() });
+export const Font = types.model('Font', {
+  fontFamily: types.string,
+  name: types.optional(types.string, ''),
+  url: types.optional(types.string, ''),
+  img: types.optional(types.string, ''),
+  styles: types.frozen(),
+});
 
 /**
  * 三个对象要搞清楚关系
@@ -291,9 +298,44 @@ export const Store = types
       }
     }),
     clear() {},
+  }))
+  // 字体这块的处理
+  .actions(self => ({
     addFont() {},
     removeFont() {},
-    async loadFont() {},
+    /**
+     * 加载字体（注入 CSS 并等待字体可用）
+     * @param fontFamily - 字体名称
+     */
+    async loadFont(fontFamily: string) {
+      // 查找字体配置：优先从 store 中查找，其次从全局字体中查找
+      const fontConfig = self.fonts.find(f => f.fontFamily === fontFamily) || fonts.globalFonts.find(f => f.fontFamily === fontFamily);
+
+      // 默认字体变体
+      const defaultStyles = [
+        { fontStyle: 'normal', fontWeight: 'normal' },
+        { fontStyle: 'normal', fontWeight: 'bold' },
+      ];
+
+      let stylesToLoad = defaultStyles;
+
+      if (fontConfig) {
+        // 自定义字体：使用配置的样式，并注入 @font-face
+        if (fontConfig.styles) {
+          stylesToLoad = fontConfig.styles.map((style: { fontStyle?: string; fontWeight?: string }) => ({
+            fontStyle: style.fontStyle || 'normal',
+            fontWeight: style.fontWeight || 'normal',
+          }));
+        }
+        fonts.injectCustomFont(fontConfig);
+      } else {
+        // Google 字体：通过 <link> 标签加载
+        fonts.injectGoogleFont(fontFamily);
+      }
+
+      // 等待所有字体变体加载完成
+      return Promise.all(stylesToLoad.map(style => fonts.loadFont(fontFamily, style.fontStyle, style.fontWeight)));
+    },
   }));
 
 export type StoreType = Instance<typeof Store>;
