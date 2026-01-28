@@ -33,3 +33,26 @@ export const getRandomColor = () => {
   }
   return color;
 };
+
+/**
+ * 抽取出当前使用的字体
+ * @param objects - fabric 对象数组
+ * @returns 字体列表
+ */
+export const getJSONFontFamily = (objects: any[]): string[] => {
+  const fontsList: string[] = [];
+  for (const item of objects) {
+    if (item.type === 'group') {
+      const fontAry = getJSONFontFamily(item.objects);
+      fontsList.push(...fontAry);
+    }
+
+    if (item.type === 'textbox') {
+      if (!fontsList.some(fontFamily => fontFamily === item.fontFamily)) {
+        fontsList.push(item.fontFamily);
+      }
+    }
+  }
+
+  return fontsList;
+};

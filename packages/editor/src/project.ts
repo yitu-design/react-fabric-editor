@@ -5,7 +5,7 @@
 import * as mobx from 'mobx';
 import { createContext, useContext } from 'react';
 import { StoreType } from './model/store';
-import { FONT, replaceGlobalFonts } from '@/utils';
+import { FONT, replaceGlobalFonts } from '@/utils/fonts';
 
 interface ProjectOptions {
   store: StoreType;

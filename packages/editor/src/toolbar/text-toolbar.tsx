@@ -2,9 +2,10 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ColorPicker } from 'antd';
+import { ColorPicker, Popover, Button } from 'antd';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
-import { convertFillToPickerValue, globalFonts } from '@/utils';
+import { globalFonts } from '@/utils/fonts';
+import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
 
 type PageProps = {
   store: StoreType;
@@ -14,7 +15,44 @@ type InputProps = {
   elements: Array<Textbox>;
   store: StoreType;
 };
+type FontMenuProps = {
+  fonts: any[];
+  activeFont: string;
+  activeFontLabel: string;
+  store: StoreType;
+  onFontSelect: (font: any) => void;
+};
 
+const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: FontMenuProps) => {
+  console.log(store, fonts, activeFont, activeFontLabel, onFontSelect);
+  return (
+    <Popover content={<div>字体列表</div>}>
+      <Button
+        type="text"
+        style={{
+          marginRight: 5,
+          fontFamily: '"' + activeFont + '"',
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          maxHeight: 30,
+        }}
+      >
+        {activeFontLabel}
+      </Button>
+    </Popover>
+  );
+};
+
+const TextFontFamily = observer(({ elements, store }: InputProps) => {
+  const i = store.fonts.concat(globalFonts).map(e => e.fontFamily);
+  let l = elements[0].fontFamily;
+  l.length > 15 && (l = l.slice(0, 15) + '...');
+  // 他在获取模板中的所有字体
+  const fontsList = getJSONFontFamily(store.objects);
+  // n.find(e => ('text' === e.type && a.push(e.fontFamily), !1));
+  const renderFontList = [...new Set(fontsList.concat('_divider').concat(i))];
+  return <FontMenu fonts={renderFontList} activeFont={elements[0].fontFamily} activeFontLabel={l} store={store} onFontSelect={() => {}} />;
+});
 const TextFill = observer(({ elements, store }: InputProps) => {
   const textbox = elements[0];
   const [currentFill, setCurrentFill] = useState<any>(textbox.fill);
@@ -93,23 +131,6 @@ const TextFill = observer(({ elements, store }: InputProps) => {
     />
   );
 });
-const TextFontFamily = observer(({ elements, store }: InputProps) => {
-  console.log('elements', elements);
-  const allFontList = store.fonts.concat(globalFonts).map(e => ({
-    fontFamily: e.fontFamily,
-    src: e.url,
-    styles: e.styles,
-  }));
-  console.log(allFontList);
-  return (
-    <div>
-      {allFontList.map(e => {
-        return <div key={e.fontFamily}>{e.fontFamily}</div>;
-      })}
-    </div>
-  );
-});
-
 const PROPS_MAP: { [key: string]: any } = {
   TextFill: TextFill,
   TextFontFamily: TextFontFamily,

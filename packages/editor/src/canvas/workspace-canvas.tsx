@@ -35,14 +35,12 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
         editor: store.editor,
         activeObject: store.selectedElements,
         // TODO: 临时数据
-        objects: [],
+        objects: store.objects,
         zoomRatio: store.scale,
         setEditor: store._setEditor,
         setActiveObject: store.selectElements,
         // TODO: 临时数据
-        setObjects: (o: any) => {
-          console.log('更新上下文 ---> ', o);
-        },
+        setObjects: store.setObjects,
         setZoomRatio: store.setScale,
       },
     });

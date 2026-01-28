@@ -1,7 +1,7 @@
 import { types, Instance, cast, flow } from 'mobx-state-tree';
 import { Editor } from '@ydesign/core';
 import { downloadFile } from '@/utils/download';
-import * as fonts from '@/utils';
+import * as fonts from '@/utils/fonts';
 
 export interface ExportOptions {
   multiplier: number;
@@ -81,18 +81,21 @@ export const Store = types
     fonts: types.array(Font),
     editor: types.frozen<Editor | null>(null),
     custom: types.frozen(),
+    objects: types.frozen(),
     _key: '',
     _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
   })
   .views(self => ({
+    // 当前选中的元素，会根据ids返回元素实例
     get selectedElements(): ElementType[] {
       // 依赖 _updateTrigger 来强制重新计算
       const _trigger = self._updateTrigger;
-      console.log('selectedElementsIds 有变化', _trigger);
+      console.log(_trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
   }))
   .views(self => ({
+    // 递归获取选中的元素
     get selectedShapes() {
       const t: ElementType[] = [];
       forEveryChild({ objects: self.selectedElements }, e => {
@@ -112,6 +115,10 @@ export const Store = types
     },
   }))
   .actions(self => ({
+    setObjects(objects: any) {
+      console.log('更新上下文 ---> 不是普通对象，是fabric的实例', objects);
+      self.objects = objects;
+    },
     selectElements(ids: string[]) {
       self.selectedElementsIds = cast(ids);
     },
@@ -132,7 +139,6 @@ export const Store = types
       self.editor?.objectsHandler.clone();
     },
     addElement() {},
-    set() {},
     // 订阅 editor 事件
     setupEditorListeners() {
       if (!self.editor) return;
@@ -339,7 +345,6 @@ export const Store = types
   }));
 
 export type StoreType = Instance<typeof Store>;
-
 export interface StoreProps {
   key: string;
 }
