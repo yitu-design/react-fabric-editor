@@ -51,6 +51,8 @@ export const forEveryChild = (e: any, callback: (e: ElementType) => boolean | vo
   }
 };
 
+export const Font = types.model('Font', { fontFamily: types.string, url: types.optional(types.string, ''), styles: types.frozen() });
+
 /**
  * 三个对象要搞清楚关系
  *  1. selectedElementsIds: 选中的元素id数组
@@ -69,6 +71,7 @@ export const Store = types
     dpi: 72,
     openedSidePanel: '',
     selectedElementsIds: types.array(types.string),
+    fonts: types.array(Font),
     editor: types.frozen<Editor | null>(null),
     custom: types.frozen(),
     _key: '',
