@@ -5,49 +5,15 @@ import { extendToolbar, ElementContainer } from './element-container';
 import { ChangeEvent } from 'react';
 import { cssGradient2FabricGradient } from '@ydesign/core';
 import { localFileToURL } from '@/utils/file';
+import { convertFillToPickerValue, getRandomColor } from '@/utils';
 
 const uploadFunc = async (e: File) => localFileToURL(e);
-/**
- * TODO：临时方法添加元素
- * 生成随机颜色
- * @returns 十六进制颜色值，如 '#FF5733'
- */
-const getRandomColor = () => {
-  const letters = '0123456789ABCDEF';
-  let color = '#';
-  for (let i = 0; i < 6; i++) {
-    color += letters[Math.floor(Math.random() * 16)];
-  }
-  return color;
-};
 
 // 背景选择器
 const BackgroundPicker = ({ store }: { store: StoreType }) => {
   const workarea = store.editor?.workareaHandler.workarea;
   const fill = workarea?.fill;
-
-  // 将 fabric 的渐变/颜色转换为 ColorPicker 需要的格式
-  const getColorPickerValue = () => {
-    if (!fill) return undefined;
-
-    // 纯色字符串
-    if (typeof fill === 'string') {
-      return fill;
-    }
-
-    // fabric Gradient 对象 -> ColorPicker 渐变数组格式
-    if (typeof fill === 'object' && 'colorStops' in fill && Array.isArray(fill.colorStops)) {
-      return fill.colorStops.map((stop: { color: string; offset: number }) => ({
-        color: stop.color,
-        percent: stop.offset * 100,
-      }));
-    }
-
-    return undefined;
-  };
-
-  const value = getColorPickerValue();
-
+  const value = convertFillToPickerValue(fill);
   return (
     <Tooltip title="背景颜色">
       <div style={{ height: 32 }}>
@@ -57,7 +23,6 @@ const BackgroundPicker = ({ store }: { store: StoreType }) => {
           mode={['single', 'gradient']}
           onChangeComplete={color => {
             const backgroundColor = color.toCssString();
-            // console.log('backgroundColor', backgroundColor);
             if (backgroundColor.includes('gradient')) {
               // 解析为 fabric 认可的渐变色
               const gradient = cssGradient2FabricGradient(backgroundColor);
