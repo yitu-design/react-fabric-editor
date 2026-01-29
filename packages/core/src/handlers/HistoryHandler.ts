@@ -168,6 +168,7 @@ class HistoryHandler extends Base {
       this.active = false;
       this.canvas.renderOnAddRemove = true;
       this.canvas.renderAll();
+
       // 这里也是要通知UI的状态更新的
       this.editor.emit('object:modified', { target: null, action: 'replay' });
     } catch (error) {

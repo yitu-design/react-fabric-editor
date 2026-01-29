@@ -110,6 +110,8 @@ export const FiltersPicker = observer(
                     checked={!!strokeWidth}
                     onChange={e => {
                       set({ strokeWidth: e ? 2 : 0, stroke: e ? 'red' : null });
+                      setStrokeWidth(e ? 2 : 0);
+                      setStroke(e ? 'red' : null);
                     }}
                   ></Switch>
                 </div>

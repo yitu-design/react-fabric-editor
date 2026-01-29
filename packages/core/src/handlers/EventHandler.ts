@@ -38,7 +38,6 @@ class EventHandler extends Base {
   }
 
   objectModified = (event: ModifiedEvent<TPointerEvent>) => {
-    console.log('objectModified event ---> ', event);
     const { target } = event;
     if (target instanceof Textbox) {
       this.scaleTextbox(target);
