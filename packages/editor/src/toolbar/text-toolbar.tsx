@@ -174,7 +174,6 @@ const TextFontFamily = observer(({ elements, store }: InputProps) => {
   l.length > 15 && (l = l.slice(0, 15) + '...');
   // 他在获取模板中的所有字体
   const fontsList = getJSONFontFamily(store.objects);
-  console.log('fontsList =-> ', fontsList);
   const renderFontList = [...new Set(fontsList.concat('_divider').concat(i))];
   return (
     <FontMenu

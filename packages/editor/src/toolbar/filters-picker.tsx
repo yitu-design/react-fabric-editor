@@ -66,17 +66,18 @@ export const FiltersPicker = observer(
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
     const isShape = isVectorShape(currentElement);
-    const v = isImage || isShape; // 图片或形状都可以用的
+    const isImageOrShape = isImage || isShape;
+
     const [blurEnabled, setBlurEnabled] = useState(false);
     const [blurValue, setBlurValue] = useState(10);
-    const strokeWidth = currentElement?.strokeWidth;
-    const stroke = currentElement?.stroke;
+    const [stroke, setStroke] = useState(currentElement?.stroke);
+    const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
+    // const strokeWidth = currentElement?.strokeWidth;
+    // const stroke = currentElement?.stroke;
 
     console.log('是不是文字', isText);
     console.log('是不是图片', isImage);
     console.log('是不是形状', isShape);
-    console.log(store, v, currentElement);
-    console.log('strokeWidth ---> ', strokeWidth);
 
     const set = (options: any) => {
       store.editor?.objectsHandler.setTextStyle(options);
@@ -87,7 +88,7 @@ export const FiltersPicker = observer(
         trigger="click"
         content={
           <div style={{ width: '250px', maxHeight: 'calc(100vh - 150px)', overflow: 'auto' }}>
-            <ItemFilters
+            {/* <ItemFilters
               label="Blur"
               enabled={blurEnabled}
               onEnabledChange={e => {
@@ -99,7 +100,7 @@ export const FiltersPicker = observer(
               onNumberValueChange={e => {
                 setBlurValue(e);
               }}
-            ></ItemFilters>
+            ></ItemFilters> */}
             {/* 文字描边 */}
             {isText && (
               <>
@@ -120,12 +121,14 @@ export const FiltersPicker = observer(
                         onChange={color => {
                           const colors = color.toCssString();
                           set({ stroke: colors });
+                          setStroke(colors);
                         }}
                       />
                       <InputNumber
                         value={strokeWidth}
                         onChange={e => {
                           set({ strokeWidth: p(e!, 1, 30) });
+                          setStrokeWidth(p(e!, 1, 30));
                         }}
                         style={{ width: 60 }}
                         min={1}

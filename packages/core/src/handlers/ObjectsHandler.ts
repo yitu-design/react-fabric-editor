@@ -141,7 +141,7 @@ class ObjectsHandler extends Base {
       }
       canvas.requestRenderAll();
       saveOne(this.editor.historyHandler, 'update');
-      this.editor.emit('object:modified', { target: refObject, action: 'update' });
+      // this.editor.emit('object:modified', { target: refObject, action: 'update' });
     }
   }
 

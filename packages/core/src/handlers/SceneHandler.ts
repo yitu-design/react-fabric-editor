@@ -7,7 +7,6 @@ import { ITemplate } from '../interface';
  */
 class SceneHandler extends Base {
   importFromJSON = async (template: ITemplate) => {
-    console.log('template ---> ', template);
     this.editor.objectsHandler.clear();
 
     // 这是一种最快的加载方式

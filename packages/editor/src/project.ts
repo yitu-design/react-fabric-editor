@@ -26,7 +26,6 @@ class Project {
   async getGlobalFont(fonts?: FONT[]) {
     if (fonts?.length) {
       replaceGlobalFonts(fonts);
-      console.log('注册字体');
       return fonts;
     }
     return [];

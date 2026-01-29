@@ -92,7 +92,7 @@ export const Store = types
     get selectedElements(): ElementType[] {
       // 依赖 _updateTrigger 来强制重新计算
       const _trigger = self._updateTrigger;
-      console.log(_trigger);
+      console.log('需要触发UI ---> ', _trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
   }))
@@ -145,7 +145,7 @@ export const Store = types
     setupEditorListeners() {
       if (!self.editor) return;
       self.editor.on('object:modified', (event: any) => {
-        console.log('对象属性变化:', event);
+        console.log('对象属性变化: ---> ', event);
         // 通过 action 触发更新
         self._triggerUpdate();
       });

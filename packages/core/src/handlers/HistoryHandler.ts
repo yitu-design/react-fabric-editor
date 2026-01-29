@@ -108,8 +108,8 @@ class HistoryHandler extends Base {
       const normalized = this.normalizeObjects(objects);
       this.currentObjects = this.sortObjects(normalized);
 
-      // 是否通知渲染
-      this.editor.emit('object:modified', { target: null, action: `save:${type}` });
+      // 是否通知渲染（这里主要是通知撤销组件的状态）
+      // this.editor.emit('object:modified', { target: null, action: `save:${type}` });
     } catch (error) {
       console.error(error);
     }
