@@ -2,12 +2,12 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ColorPicker, Popover, Button, Input, InputNumber } from 'antd';
+import { ColorPicker, Popover, Button, Input, InputNumber, Space, Slider } from 'antd';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
 import type { FONT } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, TextAlignStart, Bold, Italic, Underline, Strikethrough, ListChevronsUpDown } from 'lucide-react';
 import { FixedSizeList } from 'react-window';
 import styled from 'styled-components';
 import type { InputNumberProps } from 'antd';
@@ -153,7 +153,7 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
     </Popover>
   );
 };
-
+export const ALIGN_OPTIONS = ['left', 'center', 'right', 'justify'];
 const TextFontFamily = observer(({ elements, store }: InputProps) => {
   const i = store.fonts.concat(globalFonts).map(e => e.fontFamily);
   let l = elements[0].fontFamily;
@@ -257,24 +257,111 @@ const TextFill = observer(({ elements, store }: InputProps) => {
 const TextFontSize = observer(({ elements, store }: InputProps) => {
   const onChange: InputNumberProps['onChange'] = value => {
     if (!Number.isNaN(value)) {
-      const val = Number(value);
-      elements.forEach(element => {
-        store.editor?.objectsHandler.setTextStyle({
-          fontSize: val,
-          width: Math.max(val, element.width),
-        });
+      store.editor?.objectsHandler.setTextStyle({
+        fontSize: Number(value),
       });
     }
   };
   return <InputNumber min={5} max={4 * store.height} value={Math.round(elements[0].fontSize)} onChange={onChange} style={{ width: 70 }} />;
+});
+const TextFontVariant = observer(({ elements, store }: InputProps) => {
+  const element = elements[0];
+  console.log(element, store);
+  return (
+    <Space.Compact>
+      {/* 文本对齐 */}
+      <Button type="text" icon={<TextAlignStart size={16} style={{ display: 'flex' }} />}></Button>
+      {/* 文本加粗 */}
+      <Button type="text" icon={<Bold size={16} style={{ display: 'flex' }} />}></Button>
+      {/* 文本倾斜 */}
+      <Button type="text" icon={<Italic size={16} style={{ display: 'flex' }} />}></Button>
+      {/* 文本下划线 */}
+      <Button type="text" icon={<Underline size={16} style={{ display: 'flex' }} />}></Button>
+      {/* 文本删除线 */}
+      <Button type="text" icon={<Strikethrough size={16} style={{ display: 'flex' }} />}></Button>
+    </Space.Compact>
+  );
+});
+const TextSpacing = observer(({ elements, store }: InputProps) => {
+  const element = elements[0];
+  const styles = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: '5px',
+    paddingBottom: '5px',
+  };
+  const set = (options: any) => {
+    store.editor?.objectsHandler.setTextStyle(options);
+  };
+
+  const lineHeight = 'number' == typeof element.lineHeight ? 100 * element.lineHeight : 120;
+
+  return (
+    <Popover
+      trigger={'click'}
+      content={
+        <div style={{ padding: '0 6px', width: '230px' }}>
+          <div style={styles}>
+            <div>Line height</div>
+            <div>
+              <InputNumber
+                min={50}
+                max={250}
+                value={Math.round(lineHeight)}
+                style={{ width: 80 }}
+                onChange={e => {
+                  set({ lineHeight: e! / 100 });
+                }}
+              />
+            </div>
+          </div>
+          <Slider
+            value={Math.round(lineHeight)}
+            min={50}
+            max={250}
+            step={1}
+            onChange={e => {
+              set({ lineHeight: e! / 100 });
+            }}
+          />
+          <div style={styles}>
+            <div>Letter spacing</div>
+            <div>
+              <InputNumber
+                min={-50}
+                max={250}
+                value={Math.round(element.charSpacing / 10)}
+                style={{ width: 80 }}
+                onChange={e => {
+                  set({ charSpacing: (e ?? 0) * 10 });
+                }}
+              />
+            </div>
+          </div>
+          <Slider
+            value={Math.round(element.charSpacing / 10)}
+            min={-50}
+            max={250}
+            step={1}
+            onChange={e => {
+              set({ charSpacing: (e ?? 0) * 10 });
+            }}
+          />
+        </div>
+      }
+    >
+      <Button type="text" icon={<ListChevronsUpDown size={16} style={{ display: 'flex' }} />}></Button>
+    </Popover>
+  );
 });
 
 const PROPS_MAP: { [key: string]: any } = {
   TextFill: TextFill,
   TextFontFamily: TextFontFamily,
   TextFontSize: TextFontSize,
-  TextFontVariant: () => <div>TextFontVariant</div>,
-  TextSpacing: () => <div>TextSpacing</div>,
+  TextFontVariant: TextFontVariant,
+  TextSpacing: TextSpacing,
   TextFilters: () => <div>TextFilters</div>,
   TextAiWrite: () => <div>AIText</div>,
 };
