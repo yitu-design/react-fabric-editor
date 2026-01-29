@@ -7,10 +7,12 @@ import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
 import type { FONT } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
-import { ChevronDown, TextAlignStart, Bold, Italic, Underline, Strikethrough, ListChevronsUpDown } from 'lucide-react';
+import { ChevronDown, TextAlignStart, Bold, Italic, Underline, Strikethrough, ListChevronsUpDown, TextWrap } from 'lucide-react';
 import { FixedSizeList } from 'react-window';
 import styled from 'styled-components';
 import type { InputNumberProps } from 'antd';
+import { FiltersPicker } from './filters-picker';
+import { TextAiWrite } from './text-ai-write';
 
 const FontImg = styled.img`
   height: 20px;
@@ -279,6 +281,8 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
       <Button type="text" icon={<Underline size={16} style={{ display: 'flex' }} />}></Button>
       {/* 文本删除线 */}
       <Button type="text" icon={<Strikethrough size={16} style={{ display: 'flex' }} />}></Button>
+      {/* 自动换行 */}
+      <Button type="text" icon={<TextWrap size={16} style={{ display: 'flex' }} />}></Button>
     </Space.Compact>
   );
 });
@@ -362,8 +366,8 @@ const PROPS_MAP: { [key: string]: any } = {
   TextFontSize: TextFontSize,
   TextFontVariant: TextFontVariant,
   TextSpacing: TextSpacing,
-  TextFilters: () => <div>TextFilters</div>,
-  TextAiWrite: () => <div>AIText</div>,
+  TextFilters: FiltersPicker,
+  TextAiWrite: TextAiWrite,
 };
 
 export const TextToolbar = observer(({ store, components }: PageProps) => {
