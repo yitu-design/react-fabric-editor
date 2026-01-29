@@ -8,7 +8,6 @@ import { globalFonts } from '@/utils/fonts';
 import type { FONT } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
 import { ChevronDown } from 'lucide-react';
-import type { GetProps } from 'antd';
 import { FixedSizeList } from 'react-window';
 import styled from 'styled-components';
 
@@ -19,8 +18,6 @@ const FontImg = styled.img`
     filter: invert(1);
   }
 `;
-
-type SearchProps = GetProps<typeof Input.Search>;
 
 const { Search } = Input;
 
@@ -40,7 +37,7 @@ type FontMenuProps = {
   onFontSelect: (font: string) => void;
 };
 type SearchFontProps = {
-  onChange: SearchProps['onSearch'];
+  onChange: (font: string) => void;
   defaultValue: string;
 };
 type FontItemProps = {
@@ -71,7 +68,7 @@ const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontI
     return <div style={{ borderTop: '1px solid #e8e8e8', margin: '5px 0' }} />;
   }
 
-  console.log('l ---> ', l);
+  // console.log('l ---> ', l);
   const m = l ? fontFamily : fontFamily;
 
   return (
@@ -84,6 +81,8 @@ const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontI
       styles={{
         root: {
           fontFamily: '"' + fontFamily + '"',
+        },
+        content: {
           textOverflow: 'ellipsis',
           overflow: 'hidden',
           whiteSpace: 'nowrap',
@@ -96,15 +95,22 @@ const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontI
 };
 
 const SearchFont = ({ onChange, defaultValue }: SearchFontProps) => {
-  return <Search placeholder={defaultValue} allowClear onSearch={onChange} style={{ width: 210 }} />;
+  return (
+    <Search
+      placeholder={defaultValue}
+      allowClear
+      onChange={e => {
+        onChange(e.target.value);
+      }}
+      style={{ width: 210 }}
+    />
+  );
 };
 
 const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: FontMenuProps) => {
   const [keyword, setKeyword] = useState('');
-
   // 过滤字体列表
   const filteredFonts = fonts.filter(font => font.toLowerCase().includes(keyword.toLowerCase()));
-
   return (
     <Popover
       content={
@@ -164,7 +170,7 @@ const TextFontFamily = observer(({ elements, store }: InputProps) => {
       activeFontLabel={l}
       store={store}
       onFontSelect={e => {
-        console.log('e =->', e);
+        console.log('e =-> 设置这个字体', e);
       }}
     />
   );
