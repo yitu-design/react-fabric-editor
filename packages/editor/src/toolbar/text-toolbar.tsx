@@ -2,12 +2,24 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ColorPicker, Popover, Button, Input, InputNumber, Space, Slider } from 'antd';
+import { ColorPicker, Popover, Button, Input, InputNumber, Space, Slider, Tooltip } from 'antd';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
 import type { FONT } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
-import { ChevronDown, TextAlignStart, Bold, Italic, Underline, Strikethrough, ListChevronsUpDown, TextWrap } from 'lucide-react';
+import {
+  ChevronDown,
+  TextAlignStart,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignJustify,
+  Bold,
+  Italic,
+  Underline,
+  Strikethrough,
+  ListChevronsUpDown,
+  TextWrap,
+} from 'lucide-react';
 import { FixedSizeList } from 'react-window';
 import styled from 'styled-components';
 import type { InputNumberProps } from 'antd';
@@ -268,21 +280,107 @@ const TextFontSize = observer(({ elements, store }: InputProps) => {
 });
 const TextFontVariant = observer(({ elements, store }: InputProps) => {
   const element = elements[0];
-  console.log(element, store);
+  const textAlign = element.textAlign;
+  const fontWeight = element.fontWeight;
+  const fontStyle = element.fontStyle;
+  const underline = element.underline;
+  const linethrough = element.linethrough;
+  const splitByGrapheme = element.splitByGrapheme;
+
   return (
     <Space.Compact>
       {/* 文本对齐 */}
-      <Button type="text" icon={<TextAlignStart size={16} style={{ display: 'flex' }} />}></Button>
+      <Tooltip placement="bottom" title={`Text align ${textAlign}`}>
+        <Button
+          type="text"
+          icon={
+            'left' === textAlign ? (
+              <TextAlignStart size={16} style={{ display: 'flex' }} />
+            ) : 'center' === textAlign ? (
+              <TextAlignCenter size={16} style={{ display: 'flex' }} />
+            ) : 'right' === textAlign ? (
+              <TextAlignEnd size={16} style={{ display: 'flex' }} />
+            ) : (
+              <TextAlignJustify size={16} style={{ display: 'flex' }} />
+            )
+          }
+          onClick={() => {
+            const t = (ALIGN_OPTIONS.indexOf(textAlign) + 1 + ALIGN_OPTIONS.length) % ALIGN_OPTIONS.length;
+            const o = ALIGN_OPTIONS[t];
+            // console.log(o);
+            store.editor?.objectsHandler.setTextStyle({
+              textAlign: o,
+            });
+          }}
+        ></Button>
+      </Tooltip>
+
       {/* 文本加粗 */}
-      <Button type="text" icon={<Bold size={16} style={{ display: 'flex' }} />}></Button>
+      <Tooltip placement="bottom" title={'Bold'}>
+        <Button
+          type={'bold' === fontWeight || '700' === fontWeight ? 'primary' : 'text'}
+          icon={<Bold size={16} style={{ display: 'flex' }} />}
+          onClick={() => {
+            const t = 'bold' === fontWeight || '700' === fontWeight;
+            t
+              ? store.editor?.objectsHandler.setTextStyle({ fontWeight: 'normal' })
+              : store.editor?.objectsHandler.setTextStyle({ fontWeight: 'bold' });
+          }}
+        ></Button>
+      </Tooltip>
+
       {/* 文本倾斜 */}
-      <Button type="text" icon={<Italic size={16} style={{ display: 'flex' }} />}></Button>
+      <Tooltip placement="bottom" title={'Italic'}>
+        <Button
+          type={'italic' === fontStyle ? 'primary' : 'text'}
+          icon={<Italic size={16} style={{ display: 'flex' }} />}
+          onClick={() => {
+            const t = 'italic' === fontStyle;
+            t
+              ? store.editor?.objectsHandler.setTextStyle({ fontStyle: 'normal' })
+              : store.editor?.objectsHandler.setTextStyle({ fontStyle: 'italic' });
+          }}
+        ></Button>
+      </Tooltip>
+
       {/* 文本下划线 */}
-      <Button type="text" icon={<Underline size={16} style={{ display: 'flex' }} />}></Button>
+      <Tooltip placement="bottom" title={'Underline'}>
+        <Button
+          type={underline ? 'primary' : 'text'}
+          icon={<Underline size={16} style={{ display: 'flex' }} />}
+          onClick={() => {
+            store.editor?.objectsHandler.setTextStyle({
+              underline: !underline,
+            });
+          }}
+        ></Button>
+      </Tooltip>
+
       {/* 文本删除线 */}
-      <Button type="text" icon={<Strikethrough size={16} style={{ display: 'flex' }} />}></Button>
+      <Tooltip placement="bottom" title={'Strikethrough'}>
+        <Button
+          type={linethrough ? 'primary' : 'text'}
+          icon={<Strikethrough size={16} style={{ display: 'flex' }} />}
+          onClick={() => {
+            store.editor?.objectsHandler.setTextStyle({
+              linethrough: !linethrough,
+            });
+          }}
+        ></Button>
+      </Tooltip>
+
       {/* 自动换行 */}
-      <Button type="text" icon={<TextWrap size={16} style={{ display: 'flex' }} />}></Button>
+      <Tooltip placement="bottom" title={'Split by grapheme'}>
+        <Button
+          type={splitByGrapheme ? 'primary' : 'text'}
+          icon={<TextWrap size={16} style={{ display: 'flex' }} />}
+          onClick={() => {
+            store.editor?.objectsHandler.setTextStyle({
+              splitByGrapheme: !splitByGrapheme,
+            });
+          }}
+        ></Button>
+      </Tooltip>
     </Space.Compact>
   );
 });
