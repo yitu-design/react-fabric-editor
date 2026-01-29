@@ -105,6 +105,7 @@ class ObjectsHandler extends Base {
     if (refObject) {
       for (const property in options) {
         const key = property as keyof Textbox;
+        // 多选不能会局部修改
         if (refObject instanceof ActiveSelection) {
           refObject._objects.forEach(item => {
             if (item instanceof Textbox) {
@@ -122,13 +123,14 @@ class ObjectsHandler extends Base {
           // 渐变色
           if (typeof options[key] === 'object') {
             const gradient = new Gradient(options[key] as any);
-            if (selectionStart !== selectionEnd) {
+            // splitByGrapheme 和 textAlign 不能局部修改的
+            if (selectionStart !== selectionEnd && key !== 'textAlign' && key !== 'splitByGrapheme') {
               textboxEle.setSelectionStyles({ [key]: gradient }, selectionStart, selectionEnd);
             } else {
               textboxEle.set(key, gradient);
             }
           } else {
-            if (selectionStart !== selectionEnd) {
+            if (selectionStart !== selectionEnd && key !== 'textAlign' && key !== 'splitByGrapheme') {
               textboxEle.setSelectionStyles({ [key]: options[key] }, selectionStart, selectionEnd);
             } else {
               textboxEle.set(key, options[key]);
