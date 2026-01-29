@@ -1,3 +1,4 @@
+import { FabricObject } from '@ydesign/core';
 /**
  * 将 fill 值转换为 ColorPicker 可识别的格式
  */
@@ -56,3 +57,19 @@ export const getJSONFontFamily = (objects: any[]): string[] => {
 
   return fontsList;
 };
+
+const VECTOR_SHAPE_TYPES = new Set([
+  'ellipse',
+  'polygon',
+  'triangle',
+  'rect',
+  'line',
+  'circle',
+  // 你如果也算“矢量”，通常还会加：
+  'polyline',
+  'path',
+]);
+
+export function isVectorShape(obj?: FabricObject) {
+  return !!obj && VECTOR_SHAPE_TYPES.has(obj.type);
+}
