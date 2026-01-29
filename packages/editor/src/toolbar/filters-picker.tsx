@@ -8,7 +8,7 @@ import { isVectorShape } from '../utils';
 // 图片
 // 文字
 // 形状
-// 他们会共用一些特效
+// 他们会共用这个组件
 
 export const FiltersPicker = observer(
   ({ element, store, elements }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
@@ -17,6 +17,7 @@ export const FiltersPicker = observer(
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
     const isShape = isVectorShape(currentElement);
+    const v = isImage || isShape; // 图片或形状都可以用的
     console.log('是不是文字', isText);
     console.log('是不是图片', isImage);
     console.log('是不是形状', isShape);
