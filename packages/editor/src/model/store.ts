@@ -52,13 +52,15 @@ export const forEveryChild = (e: any, callback: (e: ElementType) => boolean | vo
   }
 };
 
-export const Font = types.model('Font', {
-  fontFamily: types.string,
-  name: types.optional(types.string, ''),
-  url: types.optional(types.string, ''),
-  img: types.optional(types.string, ''),
-  styles: types.frozen(),
-});
+export const Font = types
+  .model('Font', {
+    fontFamily: types.string,
+    name: types.optional(types.string, ''),
+    url: types.optional(types.string, ''),
+    img: types.optional(types.string, ''),
+    styles: types.frozen(),
+  })
+  .preProcessSnapshot(e => Object.assign(Object.assign({}, e), { fontFamily: e.fontFamily || e.name }));
 
 /**
  * 三个对象要搞清楚关系

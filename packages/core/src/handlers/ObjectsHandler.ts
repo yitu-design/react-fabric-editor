@@ -295,6 +295,7 @@ class ObjectsHandler extends Base {
     this.canvas.requestRenderAll();
   };
 
+  // 更新上下文
   updateContextObjects = () => {
     const objects = this.canvas.getObjects();
     // const filteredObjects = objects.filter(o => o.id !== 'workarea');

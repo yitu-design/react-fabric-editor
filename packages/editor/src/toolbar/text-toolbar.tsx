@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ColorPicker, Popover, Button, Input } from 'antd';
+import { ColorPicker, Popover, Button, Input, InputNumber } from 'antd';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
 import type { FONT } from '@/utils/fonts';
@@ -10,6 +10,7 @@ import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
 import { ChevronDown } from 'lucide-react';
 import { FixedSizeList } from 'react-window';
 import styled from 'styled-components';
+import type { InputNumberProps } from 'antd';
 
 const FontImg = styled.img`
   height: 20px;
@@ -51,12 +52,9 @@ type FontItemProps = {
   isCustom?: FONT;
 };
 
-/**
- * 字体列表项组件
- * 支持显示分隔线和字体名称
- */
 const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontItemProps) => {
   const [l, s] = useState(!isCustom);
+  console.log(s, FontImg);
 
   // 加载字体（如果尚未加载）
   useEffect(() => {
@@ -65,7 +63,7 @@ const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontI
 
   // 分隔线处理
   if (fontFamily === '_divider') {
-    return <div style={{ borderTop: '1px solid #e8e8e8', margin: '5px 0' }} />;
+    return <div style={{ width: '100%', height: 1, background: '#e8e8e8' }} />;
   }
 
   // console.log('l ---> ', l);
@@ -93,8 +91,7 @@ const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontI
     </Button>
   );
 };
-
-const SearchFont = ({ onChange, defaultValue }: SearchFontProps) => {
+const FontSearch = ({ onChange, defaultValue }: SearchFontProps) => {
   return (
     <Search
       placeholder={defaultValue}
@@ -106,7 +103,6 @@ const SearchFont = ({ onChange, defaultValue }: SearchFontProps) => {
     />
   );
 };
-
 const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: FontMenuProps) => {
   const [keyword, setKeyword] = useState('');
   // 过滤字体列表
@@ -115,13 +111,13 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
     <Popover
       content={
         <div>
-          <SearchFont defaultValue={keyword} onChange={value => setKeyword(value ?? '')} />
+          <FontSearch defaultValue={'搜索字体'} onChange={value => setKeyword(value ?? '')} />
           <div style={{ paddingTop: 5 }}>
-            <FixedSizeList itemCount={filteredFonts.length} itemSize={30} width={210} height={Math.min(400, 30 * filteredFonts.length) + 10}>
+            <FixedSizeList itemCount={filteredFonts.length} itemSize={28} width={210} height={Math.min(400, 28 * filteredFonts.length) + 10}>
               {({ index, style }) => {
                 const fontFamily = filteredFonts[index];
                 return (
-                  <div style={style}>
+                  <div style={{ ...style, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <FontItem
                       key={fontFamily}
                       fontFamily={fontFamily}
@@ -147,10 +143,12 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
           overflow: 'hidden',
           whiteSpace: 'nowrap',
           maxHeight: 30,
+          padding: '0 10px',
         }}
+        icon={<ChevronDown size={16} style={{ display: 'flex' }} />}
+        iconPlacement={'end'}
       >
         {activeFontLabel}
-        <ChevronDown size={16} />
       </Button>
     </Popover>
   );
@@ -162,6 +160,7 @@ const TextFontFamily = observer(({ elements, store }: InputProps) => {
   l.length > 15 && (l = l.slice(0, 15) + '...');
   // 他在获取模板中的所有字体
   const fontsList = getJSONFontFamily(store.objects);
+  console.log('fontsList =-> ', fontsList);
   const renderFontList = [...new Set(fontsList.concat('_divider').concat(i))];
   return (
     <FontMenu
@@ -169,8 +168,10 @@ const TextFontFamily = observer(({ elements, store }: InputProps) => {
       activeFont={elements[0].fontFamily}
       activeFontLabel={l}
       store={store}
-      onFontSelect={e => {
-        console.log('e =-> 设置这个字体', e);
+      onFontSelect={fontFamily => {
+        store.editor?.objectsHandler.setTextStyle({
+          fontFamily,
+        });
       }}
     />
   );
@@ -253,10 +254,25 @@ const TextFill = observer(({ elements, store }: InputProps) => {
     />
   );
 });
+const TextFontSize = observer(({ elements, store }: InputProps) => {
+  const onChange: InputNumberProps['onChange'] = value => {
+    if (!Number.isNaN(value)) {
+      const val = Number(value);
+      elements.forEach(element => {
+        store.editor?.objectsHandler.setTextStyle({
+          fontSize: val,
+          width: Math.max(val, element.width),
+        });
+      });
+    }
+  };
+  return <InputNumber min={5} max={4 * store.height} value={Math.round(elements[0].fontSize)} onChange={onChange} style={{ width: 70 }} />;
+});
+
 const PROPS_MAP: { [key: string]: any } = {
   TextFill: TextFill,
   TextFontFamily: TextFontFamily,
-  TextFontSize: () => <div>TextFontSize</div>,
+  TextFontSize: TextFontSize,
   TextFontVariant: () => <div>TextFontVariant</div>,
   TextSpacing: () => <div>TextSpacing</div>,
   TextFilters: () => <div>TextFilters</div>,

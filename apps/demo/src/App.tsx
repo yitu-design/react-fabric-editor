@@ -26,6 +26,18 @@ function App({ store }: { store: StoreType }) {
         url: '//static.taishan.qq.com/editor/font_new/sucaijishi-kft_mini.woff2',
         img: '//static.taishan.qq.com/editor/material/a36fba1a-d80d-4069-880d-21544b6fe177.png',
       },
+      {
+        url: '//static.taishan.qq.com/editor/font/7d731481e9c4c5be457ebf734ae9ba61_mini.woff2',
+        name: 'AlibabaPuHuiTi-2-55-Regular',
+        fontFamily: 'AlibabaPuHuiTi_2_55_Regular',
+        img: '//static.taishan.qq.com/editor/material/90b81794fa29ebd9a96702cbb0adfa34.png',
+      },
+      {
+        url: '//static.taishan.qq.com/editor/font/092a99ee52bbaef7481cc96c5b85b992_mini.woff2',
+        name: 'AlibabaPuHuiTi-2-65-Medium',
+        fontFamily: 'AlibabaPuHuiTi_2_65_Medium',
+        img: '//static.taishan.qq.com/editor/material/45569bf740d700f0533071eac6bb4492.png',
+      },
     ]);
   }, []);
   return (
