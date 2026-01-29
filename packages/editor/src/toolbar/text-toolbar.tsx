@@ -268,14 +268,22 @@ const TextFill = observer(({ elements, store }: InputProps) => {
   );
 });
 const TextFontSize = observer(({ elements, store }: InputProps) => {
+  const [fontSize, setFontSize] = useState(elements[0].fontSize);
+
+  // 同步外部变化到本地 state
+  useEffect(() => {
+    setFontSize(elements[0].fontSize);
+  }, [elements[0]?.fontSize]);
+
   const onChange: InputNumberProps['onChange'] = value => {
     if (!Number.isNaN(value)) {
       store.editor?.objectsHandler.setTextStyle({
         fontSize: Number(value),
       });
+      setFontSize(Number(value));
     }
   };
-  return <InputNumber min={5} max={4 * store.height} value={Math.round(elements[0].fontSize)} onChange={onChange} style={{ width: 70 }} />;
+  return <InputNumber min={5} max={4 * store.height} value={Math.round(fontSize)} onChange={onChange} style={{ width: 70 }} />;
 });
 const TextFontVariant = observer(({ elements, store }: InputProps) => {
   const element = elements[0];
