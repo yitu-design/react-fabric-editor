@@ -1,5 +1,5 @@
 import { StoreType } from '../model/store';
-import { Button } from '@/components/ui/button';
+import { Button } from 'antd';
 
 export const TemplatesPanel = ({ store }: { store: StoreType }) => {
   // console.log('TemplatesPanel', store);
@@ -16,7 +16,6 @@ export const TemplatesPanel = ({ store }: { store: StoreType }) => {
     >
       模板中心
       <Button
-        size="sm"
         onClick={() => {
           // store.editor?.objectsHandler.add();
         }}
@@ -24,8 +23,6 @@ export const TemplatesPanel = ({ store }: { store: StoreType }) => {
         添加文字
       </Button>
       <Button
-        size="sm"
-        disabled
         onClick={() => {
           const activeObject: any | null = store.editor?.customCanvas.canvas.getActiveObject();
           if (activeObject) {

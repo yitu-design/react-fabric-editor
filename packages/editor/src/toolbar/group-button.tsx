@@ -1,5 +1,5 @@
 import { StoreType } from '../model/store';
-import { Button } from '@/components/ui/button';
+import { Button } from 'antd';
 import { observer } from 'mobx-react-lite';
 
 export const GroupButton = observer(({ store }: { store: StoreType }) => {
@@ -9,12 +9,12 @@ export const GroupButton = observer(({ store }: { store: StoreType }) => {
   return (
     <>
       {isGroup && (
-        <Button variant="ghost" size="sm" onClick={() => {}}>
+        <Button type="text" onClick={() => {}}>
           Group
         </Button>
       )}
       {isUnGroup && (
-        <Button variant="ghost" size="sm" onClick={() => {}}>
+        <Button type="text" onClick={() => {}}>
           Ungroup
         </Button>
       )}
