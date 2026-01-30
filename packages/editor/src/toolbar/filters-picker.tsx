@@ -66,10 +66,10 @@ export const FiltersPicker = observer(
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
     const isShape = isVectorShape(currentElement);
-    const isImageOrShape = isImage || isShape;
+    // const isImageOrShape = isImage || isShape;
 
-    const [blurEnabled, setBlurEnabled] = useState(false);
-    const [blurValue, setBlurValue] = useState(10);
+    // const [blurEnabled, setBlurEnabled] = useState(false);
+    // const [blurValue, setBlurValue] = useState(10);
     const [stroke, setStroke] = useState(currentElement?.stroke);
     const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
     // const strokeWidth = currentElement?.strokeWidth;
@@ -109,8 +109,8 @@ export const FiltersPicker = observer(
                   <Switch
                     checked={!!strokeWidth}
                     onChange={e => {
-                      set({ strokeWidth: e ? 2 : 0, stroke: e ? 'red' : null });
-                      setStrokeWidth(e ? 2 : 0);
+                      set({ strokeWidth: e ? 10 : 0, stroke: e ? 'red' : null });
+                      setStrokeWidth(e ? 10 : 0);
                       setStroke(e ? 'red' : null);
                     }}
                   ></Switch>

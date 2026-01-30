@@ -287,12 +287,18 @@ const TextFontSize = observer(({ elements, store }: InputProps) => {
 });
 const TextFontVariant = observer(({ elements, store }: InputProps) => {
   const element = elements[0];
-  const textAlign = element.textAlign;
-  const fontWeight = element.fontWeight;
-  const fontStyle = element.fontStyle;
-  const underline = element.underline;
-  const linethrough = element.linethrough;
-  const splitByGrapheme = element.splitByGrapheme;
+  // const textAlign = element.textAlign;
+  // const fontWeight = element.fontWeight;
+  // const fontStyle = element.fontStyle;
+  // const underline = element.underline;
+  // const linethrough = element.linethrough;
+  // const splitByGrapheme = element.splitByGrapheme;
+  const [textAlign, setTextAlign] = useState(element.textAlign);
+  const [fontWeight, setFontWeight] = useState(element.fontWeight);
+  const [fontStyle, setFontStyle] = useState(element.fontStyle);
+  const [underline, setUnderline] = useState(element.underline);
+  const [linethrough, setLinethrough] = useState(element.linethrough);
+  const [splitByGrapheme, setSplitByGrapheme] = useState(element.splitByGrapheme);
 
   return (
     <Space.Compact>
@@ -314,10 +320,12 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
           onClick={() => {
             const t = (ALIGN_OPTIONS.indexOf(textAlign) + 1 + ALIGN_OPTIONS.length) % ALIGN_OPTIONS.length;
             const o = ALIGN_OPTIONS[t];
-            // console.log(o);
+            // 让画布改
             store.editor?.objectsHandler.setTextStyle({
               textAlign: o,
             });
+            // 让UI改
+            setTextAlign(o);
           }}
         ></Button>
       </Tooltip>
@@ -329,9 +337,13 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
           icon={<Bold size={16} style={{ display: 'flex' }} />}
           onClick={() => {
             const t = 'bold' === fontWeight || '700' === fontWeight;
-            t
-              ? store.editor?.objectsHandler.setTextStyle({ fontWeight: 'normal' })
-              : store.editor?.objectsHandler.setTextStyle({ fontWeight: 'bold' });
+            if (t) {
+              store.editor?.objectsHandler.setTextStyle({ fontWeight: 'normal' });
+              setFontWeight('normal');
+            } else {
+              store.editor?.objectsHandler.setTextStyle({ fontWeight: 'bold' });
+              setFontWeight('bold');
+            }
           }}
         ></Button>
       </Tooltip>
@@ -343,9 +355,13 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
           icon={<Italic size={16} style={{ display: 'flex' }} />}
           onClick={() => {
             const t = 'italic' === fontStyle;
-            t
-              ? store.editor?.objectsHandler.setTextStyle({ fontStyle: 'normal' })
-              : store.editor?.objectsHandler.setTextStyle({ fontStyle: 'italic' });
+            if (t) {
+              store.editor?.objectsHandler.setTextStyle({ fontStyle: 'normal' });
+              setFontStyle('normal');
+            } else {
+              store.editor?.objectsHandler.setTextStyle({ fontStyle: 'italic' });
+              setFontStyle('italic');
+            }
           }}
         ></Button>
       </Tooltip>
@@ -359,6 +375,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
             store.editor?.objectsHandler.setTextStyle({
               underline: !underline,
             });
+            setUnderline(!underline);
           }}
         ></Button>
       </Tooltip>
@@ -372,6 +389,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
             store.editor?.objectsHandler.setTextStyle({
               linethrough: !linethrough,
             });
+            setLinethrough(!linethrough);
           }}
         ></Button>
       </Tooltip>
@@ -385,6 +403,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
             store.editor?.objectsHandler.setTextStyle({
               splitByGrapheme: !splitByGrapheme,
             });
+            setSplitByGrapheme(!splitByGrapheme);
           }}
         ></Button>
       </Tooltip>
@@ -400,11 +419,13 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
     paddingTop: '5px',
     paddingBottom: '5px',
   };
+  const lh = 'number' == typeof element.lineHeight ? 100 * element.lineHeight : 120;
+  const [lineHeight, setLineHeight] = useState(lh);
+  const [charSpacing, setCharSpacing] = useState(element.charSpacing);
+
   const set = (options: any) => {
     store.editor?.objectsHandler.setTextStyle(options);
   };
-
-  const lineHeight = 'number' == typeof element.lineHeight ? 100 * element.lineHeight : 120;
 
   return (
     <Popover
@@ -421,6 +442,7 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
                 style={{ width: 80 }}
                 onChange={e => {
                   set({ lineHeight: e! / 100 });
+                  setLineHeight(e!);
                 }}
               />
             </div>
@@ -432,6 +454,7 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
             step={1}
             onChange={e => {
               set({ lineHeight: e! / 100 });
+              setLineHeight(e);
             }}
           />
           <div style={styles}>
@@ -440,21 +463,23 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
               <InputNumber
                 min={-50}
                 max={250}
-                value={Math.round(element.charSpacing / 10)}
+                value={Math.round(charSpacing / 10)}
                 style={{ width: 80 }}
                 onChange={e => {
                   set({ charSpacing: (e ?? 0) * 10 });
+                  setCharSpacing((e ?? 0) * 10);
                 }}
               />
             </div>
           </div>
           <Slider
-            value={Math.round(element.charSpacing / 10)}
+            value={Math.round(charSpacing / 10)}
             min={-50}
             max={250}
             step={1}
             onChange={e => {
               set({ charSpacing: (e ?? 0) * 10 });
+              setCharSpacing((e ?? 0) * 10);
             }}
           />
         </div>
