@@ -10,7 +10,7 @@ export const TextAiWrite = observer(() => {
         icon={<Pencil size={16} style={{ display: 'flex' }} />}
         styles={{
           root: {
-            padding: '0 6px',
+            padding: '0 10px',
           },
         }}
       >

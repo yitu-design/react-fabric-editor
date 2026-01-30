@@ -219,6 +219,7 @@ export const FiltersPicker = observer(
                 <div style={style2}>
                   <div>Color</div>
                   <ColorPicker
+                    defaultFormat="rgb"
                     value={shadowOptions.color}
                     onChange={e => {
                       shadowHandleChange('color', e.toRgbString());
@@ -235,7 +236,7 @@ export const FiltersPicker = observer(
           icon={<Sparkles size={16} style={{ display: 'flex' }} />}
           styles={{
             root: {
-              padding: '0 6px',
+              padding: '0 10px',
             },
           }}
         >

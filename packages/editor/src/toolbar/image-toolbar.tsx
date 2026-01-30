@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite';
 import type { StoreType } from '../model/store';
 import { FiltersPicker } from '../toolbar/filters-picker';
 import { extendToolbar, ElementContainer } from './element-container';
+import { FlipButton } from './flip-button';
 
 type Props = {
   store: StoreType;
@@ -9,7 +10,7 @@ type Props = {
 };
 
 const PROPS_MAP: { [key: string]: any } = {
-  ImageFlip: () => <div>ImageFlip</div>,
+  ImageFlip: FlipButton,
   ImageFilters: FiltersPicker,
 };
 export const ImageToolbar = observer(({ store, components }: Props) => {
