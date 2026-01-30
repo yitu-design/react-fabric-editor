@@ -5,6 +5,8 @@ import { StoreType } from '../model/store';
 import { FabricObject, Textbox } from '@ydesign/core';
 import { isVectorShape } from '../utils';
 import { useState } from 'react';
+// import type { ColorPickerProps, GetProp } from 'antd';
+// type Color = GetProp<ColorPickerProps, 'value'>;
 
 // 图片
 // 文字
@@ -68,8 +70,14 @@ export const FiltersPicker = observer(
     const isImage = currentElement?.type === 'image';
     const isShape = isVectorShape(currentElement);
     // const isImageOrShape = isImage || isShape;
+    console.log('是不是文字', isText);
+    console.log('是不是图片', isImage);
+    console.log('是不是形状', isShape);
     const [blurEnabled, setBlurEnabled] = useState(false);
     const [blurValue, setBlurValue] = useState(10);
+
+    const style1 = { display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: 6 };
+    const style2 = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 6 };
 
     const [stroke, setStroke] = useState(currentElement?.stroke);
     const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
@@ -83,10 +91,6 @@ export const FiltersPicker = observer(
       nonScaling: false,
       type: 'shadow',
     });
-
-    console.log('是不是文字', isText);
-    console.log('是不是图片', isImage);
-    console.log('是不是形状', isShape);
 
     const set = (options: any) => {
       store.editor?.objectsHandler.setTextStyle(options);
@@ -116,11 +120,11 @@ export const FiltersPicker = observer(
               onNumberValueChange={e => {
                 setBlurValue(e);
               }}
-            ></ItemFilters>
+            />
             {/* 文字描边 */}
             {isText && (
               <>
-                <div style={{ display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: '6px' }}>
+                <div style={style1}>
                   <span>Text Stroke</span>
                   <Switch
                     checked={!!strokeWidth}
@@ -129,7 +133,7 @@ export const FiltersPicker = observer(
                       setStrokeWidth(e ? 10 : 0);
                       setStroke(e ? 'red' : null);
                     }}
-                  ></Switch>
+                  />
                 </div>
                 {!!strokeWidth && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px' }}>
@@ -150,31 +154,24 @@ export const FiltersPicker = observer(
                       style={{ width: 60 }}
                       min={1}
                       max={Math.round((currentElement as Textbox).fontSize / 2)}
-                    ></InputNumber>
+                    />
                   </div>
                 )}
               </>
             )}
             {/* shadow 图片or文字or形状 */}
-            <div style={{ display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: '6px' }}>
+            <div style={style1}>
               <span>Shadow</span>
               <Switch
                 checked={!!shadowOptions.enabled}
                 onChange={e => {
                   shadowHandleChange('enabled', e);
                 }}
-              ></Switch>
+              />
             </div>
             {shadowOptions.enabled && (
               <>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '6px',
-                  }}
-                >
+                <div style={style2}>
                   <div>Blur</div>
                   <div>
                     <InputNumber
@@ -185,10 +182,49 @@ export const FiltersPicker = observer(
                       onChange={e => {
                         shadowHandleChange('blur', e);
                       }}
-                    ></InputNumber>
+                    />
                   </div>
                 </div>
                 <Slider value={shadowOptions.blur} onChange={e => shadowHandleChange('blur', e)} min={0} max={50} />
+                <div style={style2}>
+                  <div>Offset X</div>
+                  <div>
+                    <InputNumber
+                      value={shadowOptions.offsetX}
+                      style={{ width: 60 }}
+                      min={-50}
+                      max={50}
+                      onChange={e => {
+                        shadowHandleChange('offsetX', p(e!, -50, 50));
+                      }}
+                    />
+                  </div>
+                </div>
+                <Slider value={shadowOptions.offsetX} onChange={e => shadowHandleChange('offsetX', e)} min={-50} max={50} />
+                <div style={style2}>
+                  <div>Offset Y</div>
+                  <div>
+                    <InputNumber
+                      value={shadowOptions.offsetY}
+                      style={{ width: 60 }}
+                      min={-50}
+                      max={50}
+                      onChange={e => {
+                        shadowHandleChange('offsetY', p(e!, -50, 50));
+                      }}
+                    />
+                  </div>
+                </div>
+                <Slider value={shadowOptions.offsetY} onChange={e => shadowHandleChange('offsetY', e)} min={-50} max={50} />
+                <div style={style2}>
+                  <div>Color</div>
+                  <ColorPicker
+                    value={shadowOptions.color}
+                    onChange={e => {
+                      shadowHandleChange('color', e.toRgbString());
+                    }}
+                  />
+                </div>
               </>
             )}
           </div>
