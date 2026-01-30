@@ -1,6 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import type { FabricImage } from '@ydesign/core';
-import { Button } from 'antd';
+import { Button, Tooltip } from 'antd';
+import { Crop } from 'lucide-react';
 
 import type { StoreType } from '../model/store';
 import { FiltersPicker } from '../toolbar/filters-picker';
@@ -28,9 +29,18 @@ export const ImageFitToBackground = ({ element }: { element: FabricImage }) => {
 };
 export const ImageCrop = observer(() => {
   return (
-    <Button type="text" styles={ButtonStyle}>
-      Crop
-    </Button>
+    <Tooltip title="Crop">
+      <Button
+        type="text"
+        styles={{
+          root: {
+            padding: '0 7px',
+          },
+        }}
+      >
+        <Crop size={16} />
+      </Button>
+    </Tooltip>
   );
 });
 export const ImageClip = observer(() => {
