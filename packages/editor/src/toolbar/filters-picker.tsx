@@ -23,7 +23,16 @@ type FilterProps = {
   min: number;
   max: number;
 };
-const ItemFilters = ({ label, enabled, visible = true, onEnabledChange, numberValue, min, max, onNumberValueChange }: FilterProps) => {
+const ImageFilters = ({
+  label,
+  enabled,
+  visible = true,
+  onEnabledChange,
+  numberValue,
+  min,
+  max,
+  onNumberValueChange,
+}: FilterProps) => {
   return visible ? (
     <>
       <div style={{ display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: '6px' }}>
@@ -69,10 +78,10 @@ export const FiltersPicker = observer(
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
     const isShape = isVectorShape(currentElement);
-    // const isImageOrShape = isImage || isShape;
+    const isImageOrShape = isImage || isShape;
     console.log('是不是文字', isText);
     console.log('是不是图片', isImage);
-    console.log('是不是形状', isShape);
+    console.log('是不是形状', isImageOrShape);
     const [blurEnabled, setBlurEnabled] = useState(false);
     const [blurValue, setBlurValue] = useState(10);
 
@@ -108,11 +117,15 @@ export const FiltersPicker = observer(
         trigger="click"
         content={
           <div style={{ width: '280px', maxHeight: 'calc(100vh - 150px)', overflow: 'auto' }}>
-            <ItemFilters
+            <ImageFilters
               label="Blur"
+              visible={isImage}
               enabled={blurEnabled}
               onEnabledChange={e => {
                 setBlurEnabled(e);
+                if (e) {
+                  store.editor?.imageFiltersHandler.applyBlur(true, 0.5);
+                }
               }}
               min={0}
               max={100}

@@ -325,7 +325,8 @@ export const Store = types
      */
     async loadFont(fontFamily: string) {
       // 查找字体配置：优先从 store 中查找，其次从全局字体中查找
-      const fontConfig = self.fonts.find(f => f.fontFamily === fontFamily) || fonts.globalFonts.find(f => f.fontFamily === fontFamily);
+      const fontConfig =
+        self.fonts.find(f => f.fontFamily === fontFamily) || fonts.globalFonts.find(f => f.fontFamily === fontFamily);
 
       // 默认字体变体
       const defaultStyles = [

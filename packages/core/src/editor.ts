@@ -15,6 +15,7 @@ import AlignmentHandler from './handlers/AlignmentHandler';
 import RendererHandler from './handlers/RendererHandler';
 import HistoryHandler from './handlers/HistoryHandler';
 import SceneHandler from './handlers/SceneHandler';
+import ImageFiltersHandler from './handlers/ImageFiltersHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -35,8 +36,19 @@ export class Editor extends EventManager {
   public rendererHandler: RendererHandler;
   public historyHandler: HistoryHandler;
   public sceneHandler: SceneHandler;
+  public imageFiltersHandler: ImageFiltersHandler;
 
-  constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
+  constructor({
+    id,
+    state,
+    config,
+    container,
+  }: {
+    id: string;
+    container: HTMLElement;
+    config: Partial<EditorConfig>;
+    state?: EditorState;
+  }) {
     super();
     this.state = state ? state : new State();
     this.config = {
@@ -79,6 +91,7 @@ export class Editor extends EventManager {
     this.rendererHandler = new RendererHandler(options);
     this.historyHandler = new HistoryHandler(options);
     this.sceneHandler = new SceneHandler(options);
+    this.imageFiltersHandler = new ImageFiltersHandler(options);
   };
 
   public debug() {

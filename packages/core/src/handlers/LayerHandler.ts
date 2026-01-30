@@ -2,7 +2,6 @@ import { FabricObject } from 'fabric';
 import Base from './Base';
 import { HandlersOptions } from '../interface';
 
-// 不知道为什么 typings/fabric-extend.d.ts 里没有定义 FabricObject
 declare module 'fabric' {
   interface FabricObject {
     id?: string;

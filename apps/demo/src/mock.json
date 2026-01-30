@@ -102,7 +102,12 @@
       "lockSkewingY": false,
       "hasControls": true,
       "editable": true,
-      "filters": [],
+      "filters": [
+        {
+          "type": "Blur",
+          "blur": 0.5
+        }
+      ],
       "selectable": true,
       "crossOrigin": "anonymous"
     },
