@@ -4,8 +4,7 @@ import { Popover, Button } from 'antd';
 import { Rotate3d, FlipHorizontal, FlipVertical } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 
-export const FlipButton = ({ element, elements, store }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
-  console.log(element, elements, store);
+export const FlipButton = ({ element, store }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
   const [state, setState] = useState({ flipX: false, flipY: false });
 
   const flipHorizontally = useCallback(() => {
