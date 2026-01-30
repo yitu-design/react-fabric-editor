@@ -1,5 +1,9 @@
 import { Editor } from '../editor';
-import { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText } from 'fabric';
+import { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText, SerializedShadowOptions } from 'fabric';
+
+export interface ShadowOptions extends SerializedShadowOptions {
+  enabled: boolean;
+}
 
 export interface HandlersOptions {
   canvas: FabricCanvas;

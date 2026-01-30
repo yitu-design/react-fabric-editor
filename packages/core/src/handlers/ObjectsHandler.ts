@@ -3,12 +3,13 @@
  */
 import { FabricObject, ActiveSelection, Group, Point, Textbox, Gradient } from 'fabric';
 import { nanoid } from 'nanoid';
-import { fill, isArray } from 'lodash-es';
+import { isArray } from 'lodash-es';
 
 import Base from './Base';
-import { ILayerOptions, ILayer } from '../interface';
+import { ILayerOptions, ILayer, ShadowOptions } from '../interface';
 import ObjectImporter from '../utils/object-importer';
 import { saveOne } from '../utils';
+import { setObjectShadow } from '../utils/fabric';
 
 class ObjectsHandler extends Base {
   public clipboard: any;
@@ -292,11 +293,28 @@ class ObjectsHandler extends Base {
     this.canvas.requestRenderAll();
   };
 
+  /**
+   * Set object shadow
+   * @param options ShadowOptions
+   */
+  public setShadow = (options: ShadowOptions) => {
+    const activeObject = this.canvas.getActiveObject();
+    if (activeObject instanceof Group) {
+      console.log('多选', activeObject);
+      activeObject._objects.forEach(object => {
+        setObjectShadow(object, options);
+      });
+    } else {
+      console.log('单选', activeObject);
+      setObjectShadow(activeObject, options);
+    }
+    this.canvas.requestRenderAll();
+    // this.editor.history.save();
+  };
+
   // 更新上下文
   updateContextObjects = () => {
     const objects = this.canvas.getObjects();
-    // const filteredObjects = objects.filter(o => o.id !== 'workarea');
-    // console.log('updateContextObjects ---> ', objects);
     this.state.setObjects(objects);
   };
 }

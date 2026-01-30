@@ -63,17 +63,26 @@ export const FiltersPicker = observer(
   ({ element, store, elements }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
     const b = elements || [element];
     const currentElement = b[0];
+    console.log('当前元素', currentElement);
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
     const isShape = isVectorShape(currentElement);
     // const isImageOrShape = isImage || isShape;
-
     const [blurEnabled, setBlurEnabled] = useState(false);
     const [blurValue, setBlurValue] = useState(10);
-    // const strokeWidth = currentElement?.strokeWidth;
-    // const stroke = currentElement?.stroke;
+
     const [stroke, setStroke] = useState(currentElement?.stroke);
     const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
+    const [shadowOptions, setShadowOptions] = useState({
+      enabled: !!currentElement?.shadow, // 这是一个虚拟的属性，UI层使用，fabric不需要的属性
+      offsetX: currentElement?.shadow?.offsetX || 15,
+      offsetY: currentElement?.shadow?.offsetY || 15,
+      blur: currentElement?.shadow?.blur || 25,
+      color: currentElement?.shadow?.color || 'rgba(0,0,0,0.45)',
+      affectStroke: false,
+      nonScaling: false,
+      type: 'shadow',
+    });
 
     console.log('是不是文字', isText);
     console.log('是不是图片', isImage);
@@ -81,6 +90,13 @@ export const FiltersPicker = observer(
 
     const set = (options: any) => {
       store.editor?.objectsHandler.setTextStyle(options);
+    };
+
+    const shadowHandleChange = (key: string, value: any) => {
+      setShadowOptions({ ...shadowOptions, [key]: value });
+      if (store.editor) {
+        store.editor.objectsHandler.setShadow({ ...shadowOptions, [key]: value });
+      }
     };
 
     return (
@@ -139,7 +155,42 @@ export const FiltersPicker = observer(
                 )}
               </>
             )}
-            {/* 阴影 图片or文字 */}
+            {/* shadow 图片or文字or形状 */}
+            <div style={{ display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: '6px' }}>
+              <span>Shadow</span>
+              <Switch
+                checked={!!shadowOptions.enabled}
+                onChange={e => {
+                  shadowHandleChange('enabled', e);
+                }}
+              ></Switch>
+            </div>
+            {shadowOptions.enabled && (
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '6px',
+                  }}
+                >
+                  <div>Blur</div>
+                  <div>
+                    <InputNumber
+                      value={shadowOptions.blur}
+                      style={{ width: 60 }}
+                      min={0}
+                      max={50}
+                      onChange={e => {
+                        shadowHandleChange('blur', e);
+                      }}
+                    ></InputNumber>
+                  </div>
+                </div>
+                <Slider value={shadowOptions.blur} onChange={e => shadowHandleChange('blur', e)} min={0} max={50} />
+              </>
+            )}
           </div>
         }
       >
