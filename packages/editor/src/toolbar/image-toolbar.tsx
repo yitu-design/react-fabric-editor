@@ -15,7 +15,7 @@ type Props = {
 };
 const ButtonStyle = {
   root: {
-    padding: '0 10px',
+    padding: '0 6px',
   },
 };
 export const ImageFitToBackground = ({ element }: { element: FabricImage }) => {

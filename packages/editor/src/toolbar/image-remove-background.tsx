@@ -7,7 +7,7 @@ export const ImageRemoveBackground = () => {
       type="text"
       styles={{
         root: {
-          padding: '0 10px',
+          padding: '0 6px',
         },
       }}
     >
