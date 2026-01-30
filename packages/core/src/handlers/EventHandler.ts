@@ -42,7 +42,6 @@ class EventHandler extends Base {
     if (target instanceof Textbox) {
       this.scaleTextbox(target);
     }
-    // this.editor.history.save();
     this.editor.historyHandler.save('modified');
   };
 
@@ -109,12 +108,11 @@ class EventHandler extends Base {
   };
 
   handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
-    // console.log('handleSelection ---> ', target);
     if (!this.canvas) {
       throw TypeError('还未初始化 canvas');
     }
     const activeObjects = this.canvas.getActiveObjects();
-    // console.log('handleSelection activeObjects ---> ', activeObjects);
+    // 设置激活对象，不是靠emit来触发的
     this.state.setActiveObject(activeObjects.map(e => e.id));
   };
 

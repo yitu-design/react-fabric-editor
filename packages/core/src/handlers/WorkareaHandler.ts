@@ -110,7 +110,6 @@ class WorkareaHandler extends Base {
   }
 
   setWorkareaBgColor(color: any) {
-    console.log('color', color);
     // 看是不是渐变色
     if (typeof color === 'object') {
       this.workarea.set('fill', new Gradient(color));

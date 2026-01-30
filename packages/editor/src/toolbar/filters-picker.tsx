@@ -68,12 +68,12 @@ export const FiltersPicker = observer(
     const isShape = isVectorShape(currentElement);
     // const isImageOrShape = isImage || isShape;
 
-    // const [blurEnabled, setBlurEnabled] = useState(false);
-    // const [blurValue, setBlurValue] = useState(10);
-    const [stroke, setStroke] = useState(currentElement?.stroke);
-    const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
+    const [blurEnabled, setBlurEnabled] = useState(false);
+    const [blurValue, setBlurValue] = useState(10);
     // const strokeWidth = currentElement?.strokeWidth;
     // const stroke = currentElement?.stroke;
+    const [stroke, setStroke] = useState(currentElement?.stroke);
+    const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
 
     console.log('是不是文字', isText);
     console.log('是不是图片', isImage);
@@ -87,8 +87,8 @@ export const FiltersPicker = observer(
       <Popover
         trigger="click"
         content={
-          <div style={{ width: '250px', maxHeight: 'calc(100vh - 150px)', overflow: 'auto' }}>
-            {/* <ItemFilters
+          <div style={{ width: '280px', maxHeight: 'calc(100vh - 150px)', overflow: 'auto' }}>
+            <ItemFilters
               label="Blur"
               enabled={blurEnabled}
               onEnabledChange={e => {
@@ -100,7 +100,7 @@ export const FiltersPicker = observer(
               onNumberValueChange={e => {
                 setBlurValue(e);
               }}
-            ></ItemFilters> */}
+            ></ItemFilters>
             {/* 文字描边 */}
             {isText && (
               <>
@@ -116,31 +116,30 @@ export const FiltersPicker = observer(
                   ></Switch>
                 </div>
                 {!!strokeWidth && (
-                  <>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px' }}>
-                      <ColorPicker
-                        value={stroke as string}
-                        onChange={color => {
-                          const colors = color.toCssString();
-                          set({ stroke: colors });
-                          setStroke(colors);
-                        }}
-                      />
-                      <InputNumber
-                        value={strokeWidth}
-                        onChange={e => {
-                          set({ strokeWidth: p(e!, 1, 30) });
-                          setStrokeWidth(p(e!, 1, 30));
-                        }}
-                        style={{ width: 60 }}
-                        min={1}
-                        max={Math.round((currentElement as Textbox).fontSize / 2)}
-                      ></InputNumber>
-                    </div>
-                  </>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px' }}>
+                    <ColorPicker
+                      value={stroke as string}
+                      onChange={color => {
+                        const colors = color.toCssString();
+                        set({ stroke: colors });
+                        setStroke(colors);
+                      }}
+                    />
+                    <InputNumber
+                      value={strokeWidth}
+                      onChange={e => {
+                        set({ strokeWidth: p(e!, 1, 30) });
+                        setStrokeWidth(p(e!, 1, 30));
+                      }}
+                      style={{ width: 60 }}
+                      min={1}
+                      max={Math.round((currentElement as Textbox).fontSize / 2)}
+                    ></InputNumber>
+                  </div>
                 )}
               </>
             )}
+            {/* 阴影 图片or文字 */}
           </div>
         }
       >

@@ -86,13 +86,14 @@ export const Store = types
     objects: types.frozen(),
     _key: '',
     _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
+    _updateHistory: 0, // 用于强制触发历史记录状态的更新
   })
   .views(self => ({
     // 当前选中的元素，会根据ids返回元素实例
     get selectedElements(): ElementType[] {
       // 依赖 _updateTrigger 来强制重新计算
       const _trigger = self._updateTrigger;
-      console.log('需要触发UI ---> ', _trigger);
+      console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
   }))
@@ -111,9 +112,12 @@ export const Store = types
     _setEditor(editor: Editor) {
       self.editor = editor;
     },
-    // 私有 action：触发更新
+    // 为了触发某些UI状态的更新添加的私有属性
     _triggerUpdate() {
       self._updateTrigger = self._updateTrigger + 1;
+    },
+    _historyUpdate() {
+      self._updateHistory = self._updateHistory + 1;
     },
   }))
   .actions(self => ({
@@ -145,9 +149,13 @@ export const Store = types
     setupEditorListeners() {
       if (!self.editor) return;
       self.editor.on('object:modified', (event: any) => {
-        console.log('对象属性变化: ---> ', event);
+        console.log('聚焦对象属性变化: ---> ', event);
         // 通过 action 触发更新
         self._triggerUpdate();
+      });
+      self.editor.on('history:change', (event: any) => {
+        console.log('历史记录变化: ---> ', event);
+        self._historyUpdate();
       });
     },
   }))

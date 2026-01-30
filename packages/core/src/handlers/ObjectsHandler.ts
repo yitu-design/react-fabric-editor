@@ -141,7 +141,6 @@ class ObjectsHandler extends Base {
       }
       canvas.requestRenderAll();
       saveOne(this.editor.historyHandler, 'update');
-      // this.editor.emit('object:modified', { target: refObject, action: 'update' });
     }
   }
 
@@ -193,12 +192,8 @@ class ObjectsHandler extends Base {
       canvas.requestRenderAll();
       refObject.setCoords();
 
-      //  this.editor.history.save()
       // 不能直接去save，一定要节流执行
       saveOne(this.editor.historyHandler, 'update');
-
-      // 发送对象修改事件
-      this.editor.emit('object:modified', { target: refObject, action: 'update' });
     }
   };
 

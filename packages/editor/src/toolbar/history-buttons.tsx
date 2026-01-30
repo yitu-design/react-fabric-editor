@@ -6,7 +6,7 @@ import { StoreType } from '../model/store';
 import { useEffect } from 'react';
 
 export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
-  useEffect(() => {}, [store._updateTrigger]);
+  useEffect(() => {}, [store._updateHistory]);
   return (
     <NavBarGroup style={{ float: 'left', paddingRight: 10 }}>
       <Tooltip title="撤销" placement="bottom">
