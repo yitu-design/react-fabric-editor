@@ -2,7 +2,7 @@ import { Popover, Button, Switch, Slider, InputNumber, ColorPicker } from 'antd'
 import { observer } from 'mobx-react-lite';
 import { Sparkles } from 'lucide-react';
 import { StoreType } from '../model/store';
-import type { FabricObject, Textbox, BlurFilter } from '@ydesign/core';
+import type { FabricObject, Textbox, FabricImage } from '@ydesign/core';
 import { isVectorShape } from '../utils';
 import { useEffect, useState } from 'react';
 
@@ -78,6 +78,7 @@ export const FiltersPicker = observer(
   ({ element, store, elements }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
     const b = elements || [element];
     const currentElement = b[0];
+    console.log('currentElement ->', currentElement);
     const editor = store.editor;
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
@@ -122,13 +123,13 @@ export const FiltersPicker = observer(
     }, [currentElement]);
 
     const set = (options: any) => {
-      store.editor?.objectsHandler.setTextStyle(options);
+      editor?.objectsHandler.setTextStyle(options);
     };
 
     const shadowHandleChange = (key: string, value: any) => {
       setShadowOptions({ ...shadowOptions, [key]: value });
-      if (store.editor) {
-        store.editor.objectsHandler.setShadow({ ...shadowOptions, [key]: value });
+      if (editor) {
+        editor.objectsHandler.setShadow({ ...shadowOptions, [key]: value });
       }
     };
 
@@ -142,16 +143,24 @@ export const FiltersPicker = observer(
               visible={isImage}
               enabled={blurEnabled}
               onEnabledChange={e => {
-                console.log('e ->', e);
-                // setBlurEnabled(e);
+                const fabricImg = currentElement as FabricImage;
+                if (e) {
+                  editor?.imageFiltersHandler._createFilter(fabricImg, 'blur', {
+                    blur: 0.5,
+                  });
+                  setBlurEnabled(true);
+                } else {
+                  editor?.imageFiltersHandler._removeFilter(fabricImg, 'blur');
+                  setBlurEnabled(false);
+                }
               }}
               min={0}
               max={1}
               step={0.1}
               numberValue={blurValue}
               onNumberValueChange={e => {
-                console.log(' e --->', e);
-                // setBlurValue(e);
+                editor?.imageFiltersHandler._changeAttr('blur', 'blur', e);
+                setBlurValue(e);
               }}
             />
             {/* 文字描边 */}

@@ -1,4 +1,4 @@
-import { FabricImage } from 'fabric';
+import { FabricImage, filters } from 'fabric';
 import Base from './Base';
 
 // 无参数滤镜
@@ -172,6 +172,7 @@ export interface BlurFilter {
 }
 
 export const FILTER_TYPES = ['blur'];
+
 export interface IFilter {
   type: (typeof FILTER_TYPES)[number];
   [key: string]: any;
@@ -190,14 +191,47 @@ class ImageFiltersHandler extends Base {
   }
 
   /**
-   * Create filter by type
+   * 设置滤镜值
+   * @param type
+   * @param key
+   * @param value
    */
-  createFilter = (_filter: IFilter) => {};
+  _changeAttr(type: string, key: string, value: any) {
+    const activeObject = this.canvas.getActiveObject() as FabricImage;
+    const itemFilter = this.getFilter(type, activeObject);
+    if (itemFilter) {
+      (itemFilter as any)[key] = value;
+    } else {
+      const imgFilter = this._createFilter(activeObject, type);
+      (imgFilter as any)[key] = value;
+    }
+    activeObject.applyFilters();
+    this.canvas.renderAll();
+  }
 
   /**
-   * Create filter by types
+   * Create filter instance
+   * @param {fabric.Image} sourceImg - Source image to apply filter
+   * @param {string} type - Filter type
+   * @param {Object} [options] - Options of filter
+   * @returns {Object} Fabric object of filter
+   * @private
    */
-  createFilters = (_filters: IFilter[]) => {};
+  _createFilter(sourceImg: FabricImage, type: string, options?: any) {
+    let filterObj;
+    // capitalize first letter for matching with fabric image filter name
+    const fabricType = this._getFabricFilterType(type);
+    console.log('fabricType ---> ', fabricType);
+    const ImageFilter = (filters as any)[fabricType];
+    if (ImageFilter) {
+      filterObj = new ImageFilter(options);
+      filterObj.options = options;
+      sourceImg.filters.push(filterObj);
+    }
+    sourceImg.applyFilters();
+    this.canvas.renderAll();
+    return filterObj;
+  }
 
   /**
    * Get applied filter instance
@@ -224,6 +258,19 @@ class ImageFiltersHandler extends Base {
     }
 
     return imgFilter;
+  }
+
+  /**
+   * Remove applied filter instance
+   * @param {fabric.Image} sourceImg - Source image to apply filter
+   * @param {string} type - Filter type
+   * @private
+   */
+  _removeFilter(sourceImg: FabricImage, type: string) {
+    const fabricType = this._getFabricFilterType(type);
+    sourceImg.filters = sourceImg.filters.filter(value => value.type !== fabricType);
+    sourceImg.applyFilters();
+    this.canvas.renderAll();
   }
 }
 
