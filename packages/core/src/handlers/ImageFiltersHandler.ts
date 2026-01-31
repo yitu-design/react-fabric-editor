@@ -191,6 +191,19 @@ class ImageFiltersHandler extends Base {
   }
 
   /**
+   * 无参数滤镜修改状态
+   * @param type
+   * @param value
+   */
+  changeFilters(type: string, value: any) {}
+
+  /**
+   * 有参数滤镜修改状态
+   * @param type
+   */
+  changeFiltersByParams(type: string) {}
+
+  /**
    * 设置滤镜值
    * @param type
    * @param key

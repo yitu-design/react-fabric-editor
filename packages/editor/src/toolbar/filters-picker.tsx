@@ -82,8 +82,9 @@ export const FiltersPicker = observer(
     const editor = store.editor;
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
-    // const isShape = isVectorShape(currentElement);
-    // const isImageOrShape = isImage || isShape;
+    const isShape = isVectorShape(currentElement);
+    const isImageOrShape = isImage || isShape;
+    console.log('isImageOrShape ---> ', isImageOrShape);
 
     // TODO
     const blurFilter: any = editor?.imageFiltersHandler.getFilter('blur');
@@ -123,6 +124,8 @@ export const FiltersPicker = observer(
 
       setBlurEnabled(!!blurFilter);
       setBlurValue(blurFilter?.blur || 0.5);
+      setBrightnessEnabled(!!brightnessFilter);
+      setBrightnessValue(brightnessFilter?.brightness || 0.05);
     }, [currentElement]);
 
     const set = (options: any) => {
