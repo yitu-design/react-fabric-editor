@@ -2,11 +2,9 @@ import { Popover, Button, Switch, Slider, InputNumber, ColorPicker } from 'antd'
 import { observer } from 'mobx-react-lite';
 import { Sparkles } from 'lucide-react';
 import { StoreType } from '../model/store';
-import { FabricObject, Textbox } from '@ydesign/core';
+import type { FabricObject, Textbox, BlurFilter } from '@ydesign/core';
 import { isVectorShape } from '../utils';
 import { useEffect, useState } from 'react';
-// import type { ColorPickerProps, GetProp } from 'antd';
-// type Color = GetProp<ColorPickerProps, 'value'>;
 
 // 图片
 // 文字
@@ -24,6 +22,7 @@ type FilterProps = {
   onNumberValueChange: (value: number) => void;
   min: number;
   max: number;
+  step: number;
 };
 const ImageFilters = ({
   label,
@@ -34,6 +33,7 @@ const ImageFilters = ({
   min,
   max,
   onNumberValueChange,
+  step,
 }: FilterProps) => {
   return visible ? (
     <>
@@ -56,12 +56,14 @@ const ImageFilters = ({
               }}
               min={min}
               max={max}
+              step={step}
             ></Slider>
           </div>
           <InputNumber
             size="small"
             style={{ width: 60, marginLeft: 10 }}
             value={numberValue}
+            step={step}
             onChange={e => {
               onNumberValueChange(p(e!, min, max));
             }}
@@ -76,16 +78,16 @@ export const FiltersPicker = observer(
   ({ element, store, elements }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
     const b = elements || [element];
     const currentElement = b[0];
-    console.log('currentElement id ===> ', currentElement?.id);
+    const editor = store.editor;
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
     const isShape = isVectorShape(currentElement);
     const isImageOrShape = isImage || isShape;
-    console.log('是不是文字', isText);
-    console.log('是不是图片', isImage);
-    console.log('是不是形状', isImageOrShape);
-    // const [blurEnabled, setBlurEnabled] = useState(false);
-    // const [blurValue, setBlurValue] = useState(10);
+
+    // TODO
+    const blurFilter: any = editor?.imageFiltersHandler.getFilter('blur');
+    const [blurEnabled, setBlurEnabled] = useState(!!blurFilter);
+    const [blurValue, setBlurValue] = useState(blurFilter?.blur || 0.5);
 
     const [stroke, setStroke] = useState(currentElement?.stroke);
     const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
@@ -101,6 +103,7 @@ export const FiltersPicker = observer(
     });
 
     useEffect(() => {
+      // TODO：需要重制状态
       setStroke(currentElement?.stroke);
       setStrokeWidth(currentElement?.strokeWidth);
       setShadowOptions({
@@ -113,6 +116,9 @@ export const FiltersPicker = observer(
         nonScaling: false,
         type: 'shadow',
       });
+
+      setBlurEnabled(!!blurFilter);
+      setBlurValue(blurFilter?.blur || 0.5);
     }, [currentElement]);
 
     const set = (options: any) => {
@@ -131,23 +137,23 @@ export const FiltersPicker = observer(
         trigger="click"
         content={
           <div style={{ width: '280px', maxHeight: 'calc(100vh - 150px)', overflow: 'auto' }}>
-            {/* <ImageFilters
+            <ImageFilters
               label="Blur"
               visible={isImage}
               enabled={blurEnabled}
               onEnabledChange={e => {
-                setBlurEnabled(e);
-                if (e) {
-                  store.editor?.imageFiltersHandler.applyBlur(true, 0.5);
-                }
+                console.log('e ->', e);
+                // setBlurEnabled(e);
               }}
               min={0}
-              max={100}
+              max={1}
+              step={0.1}
               numberValue={blurValue}
               onNumberValueChange={e => {
-                setBlurValue(e);
+                console.log(' e --->', e);
+                // setBlurValue(e);
               }}
-            /> */}
+            />
             {/* 文字描边 */}
             {isText && (
               <>

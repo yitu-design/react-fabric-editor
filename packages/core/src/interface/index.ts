@@ -1,5 +1,19 @@
 import { Editor } from '../editor';
-import { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText, SerializedShadowOptions } from 'fabric';
+import {
+  Canvas,
+  FabricObject,
+  Group,
+  ActiveSelection,
+  FabricImage,
+  Textbox,
+  FabricText,
+  Rect,
+  IText,
+  SerializedShadowOptions,
+} from 'fabric';
+import type { BlurFilter } from '../handlers/ImageFiltersHandler';
+
+// 滤镜参数定义
 
 export interface ShadowOptions extends SerializedShadowOptions {
   enabled: boolean;
@@ -56,4 +70,4 @@ export interface ITemplate {
   clipPath: Rect;
 }
 
-export { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText };
+export { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText, BlurFilter };

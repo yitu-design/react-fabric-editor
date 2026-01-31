@@ -20,7 +20,6 @@ const ButtonStyle = {
   },
 };
 export const ImageFitToBackground = ({ element }: { element: FabricImage }) => {
-  console.log(element);
   return (
     <Button type="text" styles={ButtonStyle}>
       Fit to page
