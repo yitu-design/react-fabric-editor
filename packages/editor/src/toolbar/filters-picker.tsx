@@ -47,7 +47,7 @@ const ImageFilters = ({
         ></Switch>
       </div>
       {enabled ? (
-        <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', marginTop: 10 }}>
+        <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', marginTop: 10, marginBottom: 10 }}>
           <div style={{ flex: 1 }}>
             <Slider
               value={numberValue}
@@ -77,6 +77,7 @@ const ImageFilters = ({
 export const FiltersPicker = observer(
   ({ element, store, elements }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
     const b = elements || [element];
+    console.log('b ->', b);
     const currentElement = b[0];
     console.log('currentElement ->', currentElement);
     const editor = store.editor;
