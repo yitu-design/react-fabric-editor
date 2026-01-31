@@ -1,5 +1,12 @@
 import { FabricImage, filters } from 'fabric';
 import Base from './Base';
+console.log(filters);
+// UI类型
+export const uiType = {
+  SELECT: 'select',
+  COLOR: 'color',
+  NUMBER: 'number',
+};
 
 // 无参数滤镜
 const noParamsFilters = {
@@ -11,13 +18,6 @@ const noParamsFilters = {
   Polaroid: false,
   Invert: false,
   Sepia: false,
-};
-
-// UI类型
-export const uiType = {
-  SELECT: 'select',
-  COLOR: 'color',
-  NUMBER: 'number',
 };
 
 // 有参数滤镜

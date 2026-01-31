@@ -89,10 +89,14 @@ export const FiltersPicker = observer(
     // TODO
     const blurFilter: any = editor?.imageFiltersHandler.getFilter('blur');
     const brightnessFilter: any = editor?.imageFiltersHandler.getFilter('brightness');
+    const contrastFilter: any = editor?.imageFiltersHandler.getFilter('contrast');
+
     const [blurEnabled, setBlurEnabled] = useState(!!blurFilter);
     const [blurValue, setBlurValue] = useState(blurFilter?.blur || 0.5);
     const [brightnessEnabled, setBrightnessEnabled] = useState(!!brightnessFilter);
     const [brightnessValue, setBrightnessValue] = useState(brightnessFilter?.brightness || 0.05);
+    const [contrastEnabled, setContrastEnabled] = useState(!!contrastFilter);
+    const [contrastValue, setContrastValue] = useState(contrastFilter?.contrast || 0.25);
 
     const [stroke, setStroke] = useState(currentElement?.stroke);
     const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
@@ -126,6 +130,8 @@ export const FiltersPicker = observer(
       setBlurValue(blurFilter?.blur || 0.5);
       setBrightnessEnabled(!!brightnessFilter);
       setBrightnessValue(brightnessFilter?.brightness || 0.05);
+      setContrastEnabled(!!contrastFilter);
+      setContrastValue(contrastFilter?.contrast || 0.25);
     }, [currentElement]);
 
     const set = (options: any) => {
@@ -170,6 +176,7 @@ export const FiltersPicker = observer(
                 setBlurValue(e);
               }}
             />
+            {/* Brightness */}
             <ImageFilters
               label="Brightness"
               visible={isImage}
@@ -193,6 +200,32 @@ export const FiltersPicker = observer(
               onNumberValueChange={e => {
                 editor?.imageFiltersHandler._changeAttr('brightness', 'brightness', e);
                 setBrightnessValue(e);
+              }}
+            />
+            {/* Contrast */}
+            <ImageFilters
+              label="Contrast"
+              visible={isImage}
+              enabled={contrastEnabled}
+              onEnabledChange={e => {
+                const fabricImg = currentElement as FabricImage;
+                if (e) {
+                  editor?.imageFiltersHandler._createFilter(fabricImg, 'contrast', {
+                    contrast: 0.25,
+                  });
+                  setContrastEnabled(true);
+                } else {
+                  editor?.imageFiltersHandler._removeFilter(fabricImg, 'contrast');
+                  setContrastEnabled(false);
+                }
+              }}
+              min={-1}
+              max={1}
+              step={0.01}
+              numberValue={contrastValue}
+              onNumberValueChange={e => {
+                editor?.imageFiltersHandler._changeAttr('contrast', 'contrast', e);
+                setContrastValue(e);
               }}
             />
             {/* 文字描边 */}
