@@ -131,6 +131,8 @@ class EventHandler extends Base {
       scaleX: 1,
       scaleY: 1,
     });
+    // TODO:带修复
+    this.editor.emit('textbox:modified', { target, action: 'text:scale' });
   };
 }
 

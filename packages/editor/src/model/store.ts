@@ -87,11 +87,11 @@ export const Store = types
     _key: '',
     _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
     _updateHistory: 0, // 用于强制触发历史记录状态的更新
+    _updateFontSize: 0, // 用于强制触发字体大小更新
   })
   .views(self => ({
     // 当前选中的元素，会根据ids返回元素实例
     get selectedElements(): ElementType[] {
-      // 依赖 _updateTrigger 来强制重新计算
       const _trigger = self._updateTrigger;
       console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
@@ -112,17 +112,18 @@ export const Store = types
     _setEditor(editor: Editor) {
       self.editor = editor;
     },
-    // 为了触发某些UI状态的更新添加的私有属性
     _triggerUpdate() {
       self._updateTrigger = self._updateTrigger + 1;
     },
     _historyUpdate() {
       self._updateHistory = self._updateHistory + 1;
     },
+    _fontSizeUpdate() {
+      self._updateFontSize = self._updateFontSize + 1;
+    },
   }))
   .actions(self => ({
     setObjects(objects: any) {
-      console.log('更新上下文 ---> 不是普通对象，是fabric的实例', objects);
       self.objects = objects;
     },
     selectElements(ids: string[]) {
@@ -148,14 +149,16 @@ export const Store = types
     // 订阅 editor 事件
     setupEditorListeners() {
       if (!self.editor) return;
-      self.editor.on('object:modified', (event: any) => {
-        console.log('聚焦对象属性变化: ---> ', event);
-        // 通过 action 触发更新
+      self.editor.on('object:modified', () => {
+        console.log('聚焦对象属性变化: ---> ');
         self._triggerUpdate();
       });
-      self.editor.on('history:change', (event: any) => {
-        console.log('历史记录变化: ---> ', event);
+      self.editor.on('history:change', () => {
+        console.log('历史记录变化: ---> ');
         self._historyUpdate();
+      });
+      self.editor.on('textbox:modified', () => {
+        self._fontSizeUpdate();
       });
     },
   }))

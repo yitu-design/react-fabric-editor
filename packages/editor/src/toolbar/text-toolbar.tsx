@@ -127,7 +127,12 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
         <div>
           <FontSearch defaultValue={'搜索字体'} onChange={value => setKeyword(value ?? '')} />
           <div style={{ paddingTop: 5 }}>
-            <FixedSizeList itemCount={filteredFonts.length} itemSize={28} width={210} height={Math.min(400, 28 * filteredFonts.length) + 10}>
+            <FixedSizeList
+              itemCount={filteredFonts.length}
+              itemSize={28}
+              width={210}
+              height={Math.min(400, 28 * filteredFonts.length) + 10}
+            >
               {({ index, style }) => {
                 const fontFamily = filteredFonts[index];
                 return (
@@ -138,7 +143,9 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
                       modifiers={{ active: activeFont === fontFamily }}
                       handleClick={() => onFontSelect(fontFamily)}
                       store={store}
-                      isCustom={store.fonts.find(e => e.fontFamily === fontFamily) || globalFonts.find(e => e.fontFamily === fontFamily)}
+                      isCustom={
+                        store.fonts.find(e => e.fontFamily === fontFamily) || globalFonts.find(e => e.fontFamily === fontFamily)
+                      }
                     />
                   </div>
                 );
@@ -273,7 +280,7 @@ const TextFontSize = observer(({ elements, store }: InputProps) => {
   // 同步外部变化到本地 state
   useEffect(() => {
     setFontSize(elements[0].fontSize);
-  }, [elements[0]?.fontSize]);
+  }, [elements[0]?.fontSize, store._updateFontSize]);
 
   const onChange: InputNumberProps['onChange'] = value => {
     if (!Number.isNaN(value)) {
@@ -287,19 +294,20 @@ const TextFontSize = observer(({ elements, store }: InputProps) => {
 });
 const TextFontVariant = observer(({ elements, store }: InputProps) => {
   const element = elements[0];
-  // const textAlign = element.textAlign;
-  // const fontWeight = element.fontWeight;
-  // const fontStyle = element.fontStyle;
-  // const underline = element.underline;
-  // const linethrough = element.linethrough;
-  // const splitByGrapheme = element.splitByGrapheme;
   const [textAlign, setTextAlign] = useState(element.textAlign);
   const [fontWeight, setFontWeight] = useState(element.fontWeight);
   const [fontStyle, setFontStyle] = useState(element.fontStyle);
   const [underline, setUnderline] = useState(element.underline);
   const [linethrough, setLinethrough] = useState(element.linethrough);
   const [splitByGrapheme, setSplitByGrapheme] = useState(element.splitByGrapheme);
-
+  useEffect(() => {
+    setTextAlign(element.textAlign);
+    setFontWeight(element.fontWeight);
+    setFontStyle(element.fontStyle);
+    setUnderline(element.underline);
+    setLinethrough(element.linethrough);
+    setSplitByGrapheme(element.splitByGrapheme);
+  }, [element]);
   return (
     <Space.Compact>
       {/* 文本对齐 */}
@@ -509,7 +517,9 @@ export const TextToolbar = observer(({ store, components }: PageProps) => {
       items={currentTextToolbar}
       itemRender={(r: string) => {
         const RenderComponent = components[r] || PROPS_MAP[r];
-        return RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />;
+        return (
+          RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />
+        );
       }}
     ></ElementContainer>
   );

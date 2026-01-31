@@ -4,7 +4,7 @@ import { Sparkles } from 'lucide-react';
 import { StoreType } from '../model/store';
 import { FabricObject, Textbox } from '@ydesign/core';
 import { isVectorShape } from '../utils';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 // import type { ColorPickerProps, GetProp } from 'antd';
 // type Color = GetProp<ColorPickerProps, 'value'>;
 
@@ -13,6 +13,8 @@ import { useState } from 'react';
 // 形状
 // 他们会共用这个组件
 const p = (e: number, t: number, n: number) => Math.max(t, Math.min(n, e));
+const style1 = { display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: 6 };
+const style2 = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 6 };
 type FilterProps = {
   label?: string;
   enabled?: boolean;
@@ -74,7 +76,7 @@ export const FiltersPicker = observer(
   ({ element, store, elements }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
     const b = elements || [element];
     const currentElement = b[0];
-    console.log('当前元素', currentElement);
+    console.log('currentElement id ===> ', currentElement?.id);
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
     const isShape = isVectorShape(currentElement);
@@ -82,11 +84,8 @@ export const FiltersPicker = observer(
     console.log('是不是文字', isText);
     console.log('是不是图片', isImage);
     console.log('是不是形状', isImageOrShape);
-    const [blurEnabled, setBlurEnabled] = useState(false);
-    const [blurValue, setBlurValue] = useState(10);
-
-    const style1 = { display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: 6 };
-    const style2 = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 6 };
+    // const [blurEnabled, setBlurEnabled] = useState(false);
+    // const [blurValue, setBlurValue] = useState(10);
 
     const [stroke, setStroke] = useState(currentElement?.stroke);
     const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
@@ -100,6 +99,21 @@ export const FiltersPicker = observer(
       nonScaling: false,
       type: 'shadow',
     });
+
+    useEffect(() => {
+      setStroke(currentElement?.stroke);
+      setStrokeWidth(currentElement?.strokeWidth);
+      setShadowOptions({
+        enabled: !!currentElement?.shadow,
+        offsetX: currentElement?.shadow?.offsetX || 15,
+        offsetY: currentElement?.shadow?.offsetY || 15,
+        blur: currentElement?.shadow?.blur || 25,
+        color: currentElement?.shadow?.color || 'rgba(0,0,0,0.45)',
+        affectStroke: false,
+        nonScaling: false,
+        type: 'shadow',
+      });
+    }, [currentElement]);
 
     const set = (options: any) => {
       store.editor?.objectsHandler.setTextStyle(options);
@@ -117,7 +131,7 @@ export const FiltersPicker = observer(
         trigger="click"
         content={
           <div style={{ width: '280px', maxHeight: 'calc(100vh - 150px)', overflow: 'auto' }}>
-            <ImageFilters
+            {/* <ImageFilters
               label="Blur"
               visible={isImage}
               enabled={blurEnabled}
@@ -133,7 +147,7 @@ export const FiltersPicker = observer(
               onNumberValueChange={e => {
                 setBlurValue(e);
               }}
-            />
+            /> */}
             {/* 文字描边 */}
             {isText && (
               <>
