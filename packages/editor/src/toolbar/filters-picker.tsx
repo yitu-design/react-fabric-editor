@@ -82,13 +82,16 @@ export const FiltersPicker = observer(
     const editor = store.editor;
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
-    const isShape = isVectorShape(currentElement);
-    const isImageOrShape = isImage || isShape;
+    // const isShape = isVectorShape(currentElement);
+    // const isImageOrShape = isImage || isShape;
 
     // TODO
     const blurFilter: any = editor?.imageFiltersHandler.getFilter('blur');
+    const brightnessFilter: any = editor?.imageFiltersHandler.getFilter('brightness');
     const [blurEnabled, setBlurEnabled] = useState(!!blurFilter);
     const [blurValue, setBlurValue] = useState(blurFilter?.blur || 0.5);
+    const [brightnessEnabled, setBrightnessEnabled] = useState(!!brightnessFilter);
+    const [brightnessValue, setBrightnessValue] = useState(brightnessFilter?.brightness || 0.05);
 
     const [stroke, setStroke] = useState(currentElement?.stroke);
     const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
@@ -138,6 +141,7 @@ export const FiltersPicker = observer(
         trigger="click"
         content={
           <div style={{ width: '280px', maxHeight: 'calc(100vh - 150px)', overflow: 'auto' }}>
+            {/* Blur */}
             <ImageFilters
               label="Blur"
               visible={isImage}
@@ -161,6 +165,31 @@ export const FiltersPicker = observer(
               onNumberValueChange={e => {
                 editor?.imageFiltersHandler._changeAttr('blur', 'blur', e);
                 setBlurValue(e);
+              }}
+            />
+            <ImageFilters
+              label="Brightness"
+              visible={isImage}
+              enabled={brightnessEnabled}
+              onEnabledChange={e => {
+                const fabricImg = currentElement as FabricImage;
+                if (e) {
+                  editor?.imageFiltersHandler._createFilter(fabricImg, 'brightness', {
+                    brightness: 0.05,
+                  });
+                  setBrightnessEnabled(true);
+                } else {
+                  editor?.imageFiltersHandler._removeFilter(fabricImg, 'brightness');
+                  setBrightnessEnabled(false);
+                }
+              }}
+              min={-1}
+              max={1}
+              step={0.01}
+              numberValue={brightnessValue}
+              onNumberValueChange={e => {
+                editor?.imageFiltersHandler._changeAttr('brightness', 'brightness', e);
+                setBrightnessValue(e);
               }}
             />
             {/* 文字描边 */}
