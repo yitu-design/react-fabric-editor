@@ -1,4 +1,4 @@
-import { FabricImage, filters } from 'fabric';
+import { FabricImage, filters, ActiveSelection } from 'fabric';
 import Base from './Base';
 console.log(filters);
 // UI类型
@@ -210,15 +210,36 @@ class ImageFiltersHandler extends Base {
    * @param value
    */
   _changeAttr(type: string, key: string, value: any) {
-    const activeObject = this.canvas.getActiveObject() as FabricImage;
-    const itemFilter = this.getFilter(type, activeObject);
-    if (itemFilter) {
-      (itemFilter as any)[key] = value;
-    } else {
-      const imgFilter = this._createFilter(activeObject, type);
-      (imgFilter as any)[key] = value;
+    const activeObject = this.canvas.getActiveObject();
+
+    // Handle multi-selection
+    if (activeObject instanceof ActiveSelection) {
+      const selectedObjects = activeObject.getObjects();
+      selectedObjects.forEach((obj: any) => {
+        if (obj.type === 'image') {
+          const itemFilter = this.getFilter(type, obj);
+          if (itemFilter) {
+            (itemFilter as any)[key] = value;
+          } else {
+            const imgFilter = this._createFilter(obj, type);
+            (imgFilter as any)[key] = value;
+          }
+          obj.applyFilters();
+        }
+      });
+    } else if (activeObject && activeObject.type === 'image') {
+      const activeObjectImg = activeObject as FabricImage;
+      // Handle single image selection
+      const itemFilter = this.getFilter(type, activeObjectImg);
+      if (itemFilter) {
+        (itemFilter as any)[key] = value;
+      } else {
+        const imgFilter = this._createFilter(activeObjectImg, type);
+        (imgFilter as any)[key] = value;
+      }
+      activeObjectImg.applyFilters();
     }
-    activeObject.applyFilters();
+
     this.canvas.renderAll();
   }
 
@@ -231,17 +252,35 @@ class ImageFiltersHandler extends Base {
    * @private
    */
   _createFilter(sourceImg: FabricImage, type: string, options?: any) {
+    const activeObject = this.canvas.getActiveObject();
     let filterObj;
     // capitalize first letter for matching with fabric image filter name
     const fabricType = this._getFabricFilterType(type);
-    console.log('fabricType ---> ', fabricType);
     const ImageFilter = (filters as any)[fabricType];
+
     if (ImageFilter) {
       filterObj = new ImageFilter(options);
       filterObj.options = options;
-      sourceImg.filters.push(filterObj);
+
+      // Handle both single image and multi-selection
+      if (activeObject instanceof ActiveSelection) {
+        // Apply filter to all selected images in ActiveSelection
+        const selectedObjects = activeObject.getObjects();
+        selectedObjects.forEach((obj: any) => {
+          if (obj.type === 'image') {
+            const newFilter = new ImageFilter(options);
+            newFilter.options = options;
+            obj.filters.push(newFilter);
+            obj.applyFilters();
+          }
+        });
+      } else if (sourceImg) {
+        // Single image selection
+        sourceImg.filters.push(filterObj);
+        sourceImg.applyFilters();
+      }
     }
-    sourceImg.applyFilters();
+
     this.canvas.renderAll();
     return filterObj;
   }
@@ -279,10 +318,30 @@ class ImageFiltersHandler extends Base {
    * @param {string} type - Filter type
    * @private
    */
-  _removeFilter(sourceImg: FabricImage, type: string) {
-    const fabricType = this._getFabricFilterType(type);
-    sourceImg.filters = sourceImg.filters.filter(value => value.type !== fabricType);
-    sourceImg.applyFilters();
+  _removeFilter(sourceImg?: FabricImage, type?: string) {
+    const activeObject = this.canvas.getActiveObject();
+    const fabricType = this._getFabricFilterType(type || '');
+
+    // Handle multi-selection
+    if (activeObject instanceof ActiveSelection) {
+      const selectedObjects = activeObject.getObjects();
+      selectedObjects.forEach((obj: any) => {
+        if (obj.type === 'image') {
+          obj.filters = obj.filters.filter((value: any) => value.type !== fabricType);
+          obj.applyFilters();
+        }
+      });
+    } else if (activeObject && activeObject.type === 'image') {
+      const activeObjectImg = activeObject as FabricImage;
+      // Handle single image selection
+      activeObjectImg.filters = activeObjectImg.filters.filter((value: any) => value.type !== fabricType);
+      activeObjectImg.applyFilters();
+    } else if (sourceImg) {
+      // Backward compatibility: support direct image parameter
+      sourceImg.filters = sourceImg.filters.filter(value => value.type !== fabricType);
+      sourceImg.applyFilters();
+    }
+
     this.canvas.renderAll();
   }
 }
