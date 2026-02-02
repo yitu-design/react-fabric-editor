@@ -87,10 +87,15 @@ export const FiltersPicker = observer(
     const isImageOrShape = isImage || isShape;
     console.log('isImageOrShape ---> ', isImageOrShape);
 
-    // TODO
+    // 有参数滤镜
     const blurFilter: any = editor?.imageFiltersHandler.getFilter('blur');
     const brightnessFilter: any = editor?.imageFiltersHandler.getFilter('brightness');
     const contrastFilter: any = editor?.imageFiltersHandler.getFilter('contrast');
+    const saturationFilter: any = editor?.imageFiltersHandler.getFilter('saturation');
+    const vibranceFilter: any = editor?.imageFiltersHandler.getFilter('vibrance');
+    const hueRotationFilter: any = editor?.imageFiltersHandler.getFilter('hueRotation');
+    const noiseFilter: any = editor?.imageFiltersHandler.getFilter('noise');
+    const pixelateFilter: any = editor?.imageFiltersHandler.getFilter('pixelate');
 
     const [blurEnabled, setBlurEnabled] = useState(!!blurFilter);
     const [blurValue, setBlurValue] = useState(blurFilter?.blur || 0.5);
@@ -98,6 +103,16 @@ export const FiltersPicker = observer(
     const [brightnessValue, setBrightnessValue] = useState(brightnessFilter?.brightness || 0.05);
     const [contrastEnabled, setContrastEnabled] = useState(!!contrastFilter);
     const [contrastValue, setContrastValue] = useState(contrastFilter?.contrast || 0.25);
+    const [saturationEnabled, setSaturationEnabled] = useState(!!saturationFilter);
+    const [saturationValue, setSaturationValue] = useState(saturationFilter?.saturation || 1);
+    const [vibranceEnabled, setVibranceEnabled] = useState(!!vibranceFilter);
+    const [vibranceValue, setVibranceValue] = useState(vibranceFilter?.vibrance || 1);
+    const [hueRotationEnabled, setHueRotationEnabled] = useState(!!hueRotationFilter);
+    const [hueRotationValue, setHueRotationValue] = useState(hueRotationFilter?.rotation || -0.5);
+    const [noiseEnabled, setNoiseEnabled] = useState(!!noiseFilter);
+    const [noiseValue, setNoiseValue] = useState(noiseFilter?.noise || 30);
+    const [pixelateEnabled, setPixelateEnabled] = useState(!!pixelateFilter);
+    const [pixelateValue, setPixelateValue] = useState(pixelateFilter?.blocksize || 30);
 
     const [stroke, setStroke] = useState(currentElement?.stroke);
     const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
@@ -133,6 +148,16 @@ export const FiltersPicker = observer(
       setBrightnessValue(brightnessFilter?.brightness || 0.05);
       setContrastEnabled(!!contrastFilter);
       setContrastValue(contrastFilter?.contrast || 0.25);
+      setSaturationEnabled(!!saturationFilter);
+      setSaturationValue(saturationFilter?.saturation || 1);
+      setVibranceEnabled(!!vibranceFilter);
+      setVibranceValue(vibranceFilter?.vibrance || 1);
+      setHueRotationEnabled(!!hueRotationFilter);
+      setHueRotationValue(hueRotationFilter?.rotation || -0.5);
+      setNoiseEnabled(!!noiseFilter);
+      setNoiseValue(noiseFilter?.noise || 30);
+      setPixelateEnabled(!!pixelateFilter);
+      setPixelateValue(pixelateFilter?.blocksize || 30);
     }, [currentElement]);
 
     const set = (options: any) => {
@@ -229,6 +254,137 @@ export const FiltersPicker = observer(
                 setContrastValue(e);
               }}
             />
+            {/* Saturation */}
+            <ImageFilters
+              label="Saturation"
+              visible={isImage}
+              enabled={saturationEnabled}
+              onEnabledChange={e => {
+                const fabricImg = currentElement as FabricImage;
+                if (e) {
+                  editor?.imageFiltersHandler._createFilter(fabricImg, 'saturation', {
+                    saturation: 1,
+                  });
+                  setSaturationEnabled(true);
+                } else {
+                  editor?.imageFiltersHandler._removeFilter(fabricImg, 'saturation');
+                  setSaturationEnabled(false);
+                }
+              }}
+              min={-1}
+              max={1}
+              step={0.01}
+              numberValue={saturationValue}
+              onNumberValueChange={e => {
+                editor?.imageFiltersHandler._changeAttr('saturation', 'saturation', e);
+                setSaturationValue(e);
+              }}
+            />
+            {/* Vibrance */}
+            <ImageFilters
+              label="Vibrance"
+              visible={isImage}
+              enabled={vibranceEnabled}
+              onEnabledChange={e => {
+                const fabricImg = currentElement as FabricImage;
+                if (e) {
+                  editor?.imageFiltersHandler._createFilter(fabricImg, 'vibrance', {
+                    vibrance: 1,
+                  });
+                  setVibranceEnabled(true);
+                } else {
+                  editor?.imageFiltersHandler._removeFilter(fabricImg, 'vibrance');
+                  setVibranceEnabled(false);
+                }
+              }}
+              min={-1}
+              max={1}
+              step={0.01}
+              numberValue={vibranceValue}
+              onNumberValueChange={e => {
+                editor?.imageFiltersHandler._changeAttr('vibrance', 'vibrance', e);
+                setVibranceValue(e);
+              }}
+            />
+            {/* HueRotation */}
+            <ImageFilters
+              label="HueRotation"
+              visible={isImage}
+              enabled={hueRotationEnabled}
+              onEnabledChange={e => {
+                const fabricImg = currentElement as FabricImage;
+                if (e) {
+                  editor?.imageFiltersHandler._createFilter(fabricImg, 'hueRotation', {
+                    rotation: -0.5,
+                  });
+                  setHueRotationEnabled(true);
+                } else {
+                  editor?.imageFiltersHandler._removeFilter(fabricImg, 'hueRotation');
+                  setHueRotationEnabled(false);
+                }
+              }}
+              min={-1}
+              max={1}
+              step={0.01}
+              numberValue={hueRotationValue}
+              onNumberValueChange={e => {
+                editor?.imageFiltersHandler._changeAttr('hueRotation', 'rotation', e);
+                setHueRotationValue(e);
+              }}
+            />
+            {/* Noise */}
+            <ImageFilters
+              label="Noise"
+              visible={isImage}
+              enabled={noiseEnabled}
+              onEnabledChange={e => {
+                const fabricImg = currentElement as FabricImage;
+                if (e) {
+                  editor?.imageFiltersHandler._createFilter(fabricImg, 'noise', {
+                    noise: 30,
+                  });
+                  setNoiseEnabled(true);
+                } else {
+                  editor?.imageFiltersHandler._removeFilter(fabricImg, 'noise');
+                  setNoiseEnabled(false);
+                }
+              }}
+              min={0}
+              max={1000}
+              step={1}
+              numberValue={noiseValue}
+              onNumberValueChange={e => {
+                editor?.imageFiltersHandler._changeAttr('noise', 'noise', e);
+                setNoiseValue(e);
+              }}
+            />
+            {/* Pixelate */}
+            <ImageFilters
+              label="Pixelate"
+              visible={isImage}
+              enabled={pixelateEnabled}
+              onEnabledChange={e => {
+                const fabricImg = currentElement as FabricImage;
+                if (e) {
+                  editor?.imageFiltersHandler._createFilter(fabricImg, 'pixelate', {
+                    blocksize: 10,
+                  });
+                  setPixelateEnabled(true);
+                } else {
+                  editor?.imageFiltersHandler._removeFilter(fabricImg, 'pixelate');
+                  setPixelateEnabled(false);
+                }
+              }}
+              min={0.01}
+              max={100}
+              step={0.01}
+              numberValue={pixelateValue}
+              onNumberValueChange={e => {
+                editor?.imageFiltersHandler._changeAttr('pixelate', 'blocksize', e);
+                setPixelateValue(e);
+              }}
+            />
+
             {/* 文字描边 */}
             {isText && (
               <>
