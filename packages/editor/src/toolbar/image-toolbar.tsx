@@ -9,6 +9,7 @@ import { extendToolbar, ElementContainer } from './element-container';
 import { FlipButton } from './flip-button';
 import { ImageRemoveBackground } from './image-remove-background';
 import { ImageEraserPen } from './image-eraser-pen';
+import { getImageSize, getCrop } from '../utils/image';
 
 type Props = {
   store: StoreType;
@@ -19,9 +20,21 @@ const ButtonStyle = {
     padding: '0 6px',
   },
 };
-export const ImageFitToBackground = ({ element }: { element: FabricImage }) => {
+export const ImageFitToBackground = ({ element, store }: { element: FabricImage; store: StoreType }) => {
   return (
-    <Button type="text" styles={ButtonStyle}>
+    <Button
+      type="text"
+      styles={ButtonStyle}
+      onClick={async () => {
+        const w = store.width + 2 * store.bleed;
+        const h = store.height + 2 * store.bleed;
+        console.log('w, h ---> ', w, h);
+        const img = await getImageSize(element.getSrc());
+        const cropImg = getCrop({ width: w, height: h }, img);
+        console.log('cropImg', cropImg);
+        // 设置这个图片
+      }}
+    >
       Fit to page
     </Button>
   );

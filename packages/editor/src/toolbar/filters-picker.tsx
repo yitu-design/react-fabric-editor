@@ -77,9 +77,9 @@ const ImageFilters = ({
 export const FiltersPicker = observer(
   ({ element, store, elements }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
     const b = elements || [element];
-    console.log('b ->', b);
+    // console.log('b ->', b);
     const currentElement = b[0];
-    console.log('currentElement ->', currentElement);
+    // console.log('currentElement ->', currentElement);
     const editor = store.editor;
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
