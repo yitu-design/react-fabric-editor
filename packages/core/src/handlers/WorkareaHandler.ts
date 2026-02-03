@@ -119,7 +119,7 @@ class WorkareaHandler extends Base {
 
     this.canvas.requestRenderAll();
     // 通知刷新
-    this.editor.emit('object:modified', color);
+    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea:bg' });
   }
 
   get options(): Required<ILayer> {
