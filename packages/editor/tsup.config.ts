@@ -6,7 +6,7 @@ export default defineConfig([
     dts: true,
     splitting: true, // 开启代码分割，共享模块只打包一次
     sourcemap: false,
-    minify: false,
+    minify: true,
     clean: true,
     format: ['esm'],
     outDir: 'dist',
