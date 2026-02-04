@@ -4,6 +4,9 @@
   "description": "编辑器画布渲染库，汇集操作画布的所有方法",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist",
     "LICENSE",
