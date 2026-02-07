@@ -16,6 +16,7 @@ import RendererHandler from './handlers/RendererHandler';
 import HistoryHandler from './handlers/HistoryHandler';
 import SceneHandler from './handlers/SceneHandler';
 import ImageFiltersHandler from './handlers/ImageFiltersHandler';
+import ImageCropHandler from './handlers/ImageCropHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -37,6 +38,7 @@ export class Editor extends EventManager {
   public historyHandler: HistoryHandler;
   public sceneHandler: SceneHandler;
   public imageFiltersHandler: ImageFiltersHandler;
+  public imageCropHandler: ImageCropHandler;
 
   constructor({
     id,
@@ -92,6 +94,7 @@ export class Editor extends EventManager {
     this.historyHandler = new HistoryHandler(options);
     this.sceneHandler = new SceneHandler(options);
     this.imageFiltersHandler = new ImageFiltersHandler(options);
+    this.imageCropHandler = new ImageCropHandler(options);
   };
 
   public debug() {

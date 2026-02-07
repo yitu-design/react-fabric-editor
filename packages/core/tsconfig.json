@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
-    "target": "ES5",
-    "module": "ESNext",
-    "lib": ["DOM", "ES2015", "ESNext"],
+    "target": "esnext", // 不能是es5了，因为es5不支持
+    "module": "esnext",
+    "lib": ["esnext", "dom", "dom.iterable", "scripthost"],
     "moduleResolution": "node",
     "declaration": true,
     "outDir": "./dist",

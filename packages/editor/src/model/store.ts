@@ -130,6 +130,7 @@ export const Store = types
       self.objects = objects;
     },
     selectElements(ids: string[]) {
+      console.log('selectElements 123 ---> ', ids);
       self.selectedElementsIds = cast(ids);
     },
     openSidePanel(t: string) {

@@ -42,6 +42,9 @@ export const NavBarGroup = styled.div`
 const ComponentsTypes: Record<string, React.FC<any>> = {
   textbox: TextToolbar,
   image: ImageToolbar,
+  cropimage: () => {
+    return <div>裁剪模式</div>;
+  },
   many: ManyToolbar,
 };
 
@@ -59,10 +62,14 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const oneElement = 1 === store.selectedElements.length; // 是否只有一个元素
   const currentElement = store.selectedElements[0]; // 当前选中的元素
   const isLocked = store.selectedElements.length && store.selectedElements.every(e => e?.locked); // 是否有锁
+  const isCrop = oneElement && currentElement?.cropModeEnabled; // 是否启动裁剪模式
+  console.log('isCrop', isCrop);
 
   let CurrentToolbar = oneElement && ComponentsTypes[currentElement?.type];
   // 这里的目的为了可以多个同类型的元素设置
-  oneType ? (CurrentToolbar = ComponentsTypes[currentElement?.type]) : store.selectedElements.length > 1 && (CurrentToolbar = ComponentsTypes.many);
+  oneType
+    ? (CurrentToolbar = ComponentsTypes[currentElement?.type])
+    : store.selectedElements.length > 1 && (CurrentToolbar = ComponentsTypes.many);
 
   const customComponents = useRef(components);
   (Object.keys(components).some(e => components[e] !== customComponents.current[e]) ||
@@ -70,7 +77,8 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
     (customComponents.current = Object.assign({}, components));
 
   const jsComponents = customComponents.current;
-  const ActionControls = (null == jsComponents ? void 0 : jsComponents.ActionControls) || (downloadButtonEnabled ? DownloadButton : null);
+  const ActionControls =
+    (null == jsComponents ? void 0 : jsComponents.ActionControls) || (downloadButtonEnabled ? DownloadButton : null);
   const Position = (null == jsComponents ? void 0 : jsComponents.Position) || PositionPicker;
   const Opacity = (null == jsComponents ? void 0 : jsComponents.Opacity) || OpacityPicker;
   const Lock = (null == jsComponents ? void 0 : jsComponents.Lock) || LockButton;
@@ -83,26 +91,28 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
     <NavbarContainer className="bp5-navbar design-toolbar">
       <NavInner>
         {/* 左侧公共 */}
-        <History store={store} />
+        {!isCrop && <History store={store} />}
         {/* 默认的工具栏 */}
         {!currentElement && <DefaultToolbar store={store} components={jsComponents} />}
         {/* 当前选中的元素的工具栏 */}
         {CurrentToolbar && !isLocked && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
         {/* 右侧公共 */}
-        <NavBarGroup style={{ float: 'right' }}>
-          <Group store={store} />
-          <Position store={store} />
-          {!isLocked && <Opacity store={store} />}
-          <Lock store={store} />
-          <Duplicate store={store} />
-          <Remove store={store} />
-          {ActionControls && (
-            <>
-              <Divider orientation="vertical" style={{ margin: '0 15px' }} />
-              <ActionControls store={store} />
-            </>
-          )}
-        </NavBarGroup>
+        {!isCrop && (
+          <NavBarGroup style={{ float: 'right' }}>
+            <Group store={store} />
+            <Position store={store} />
+            {!isLocked && <Opacity store={store} />}
+            <Lock store={store} />
+            <Duplicate store={store} />
+            <Remove store={store} />
+            {ActionControls && (
+              <>
+                <Divider orientation="vertical" style={{ margin: '0 15px' }} />
+                <ActionControls store={store} />
+              </>
+            )}
+          </NavBarGroup>
+        )}
       </NavInner>
     </NavbarContainer>
   );

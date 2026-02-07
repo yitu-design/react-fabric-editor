@@ -112,6 +112,8 @@ class EventHandler extends Base {
       throw TypeError('还未初始化 canvas');
     }
     const activeObjects = this.canvas.getActiveObjects();
+    console.log('activeObjects --->', activeObjects);
+    // if (activeObjects.length === 0 || activeObjects[0].type === 'cropimage') return;
     // 设置激活对象，不是靠emit来触发的
     this.state.setActiveObject(activeObjects.map(e => e.id));
   };

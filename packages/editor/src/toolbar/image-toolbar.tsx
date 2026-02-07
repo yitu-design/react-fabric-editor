@@ -39,7 +39,7 @@ export const ImageFitToBackground = ({ element, store }: { element: FabricImage;
     </Button>
   );
 };
-export const ImageCrop = observer(() => {
+export const ImageCrop = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
   return (
     <Tooltip title="Crop">
       <Button
@@ -48,6 +48,9 @@ export const ImageCrop = observer(() => {
           root: {
             padding: '0 7px',
           },
+        }}
+        onClick={() => {
+          store.editor?.imageCropHandler.cropStart(element, 0, element.getSrc());
         }}
       >
         <Crop size={16} />
