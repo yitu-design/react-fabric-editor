@@ -39,6 +39,8 @@ class EventHandler extends Base {
 
   objectModified = (event: ModifiedEvent<TPointerEvent>) => {
     const { target } = event;
+    // 裁剪模式不做处理
+    if (target.type === 'cropimage') return;
     if (target instanceof Textbox) {
       this.scaleTextbox(target);
     }

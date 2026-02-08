@@ -101,10 +101,10 @@ class ZoomHandler extends Base {
     const topRight = new Point(elementRight, elementTop);
     const bottomLeft = new Point(elementLeft, elementBottom);
     const bottomRight = new Point(elementRight, elementBottom);
-    const screenTopLeft = util.transformPoint(topLeft, viewportTransform);
-    const screenTopRight = util.transformPoint(topRight, viewportTransform);
-    const screenBottomLeft = util.transformPoint(bottomLeft, viewportTransform);
-    const screenBottomRight = util.transformPoint(bottomRight, viewportTransform);
+    const screenTopLeft = new Point(topLeft.x, topLeft.y).transform(viewportTransform);
+    const screenTopRight = new Point(topRight.x, topRight.y).transform(viewportTransform);
+    const screenBottomLeft = new Point(bottomLeft.x, bottomLeft.y).transform(viewportTransform);
+    const screenBottomRight = new Point(bottomRight.x, bottomRight.y).transform(viewportTransform);
 
     // 获取画布宽度和高度
     const canvasWidth = this.canvas.getWidth();

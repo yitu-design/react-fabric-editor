@@ -42,9 +42,7 @@ export const NavBarGroup = styled.div`
 const ComponentsTypes: Record<string, React.FC<any>> = {
   textbox: TextToolbar,
   image: ImageToolbar,
-  cropimage: () => {
-    return <div>裁剪模式</div>;
-  },
+  cropimage: ImageToolbar,
   many: ManyToolbar,
 };
 
@@ -62,8 +60,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const oneElement = 1 === store.selectedElements.length; // 是否只有一个元素
   const currentElement = store.selectedElements[0]; // 当前选中的元素
   const isLocked = store.selectedElements.length && store.selectedElements.every(e => e?.locked); // 是否有锁
-  const isCrop = oneElement && currentElement?.cropModeEnabled; // 是否启动裁剪模式
-  console.log('isCrop', isCrop);
+  const isCrop = oneElement && currentElement?.isCropping; // 是否启动裁剪模式
 
   let CurrentToolbar = oneElement && ComponentsTypes[currentElement?.type];
   // 这里的目的为了可以多个同类型的元素设置

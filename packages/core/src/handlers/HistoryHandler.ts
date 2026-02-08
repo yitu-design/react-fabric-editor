@@ -86,6 +86,7 @@ class HistoryHandler extends Base {
   };
 
   public save = (type: TransactionType) => {
+    console.log('type ---> ', type);
     // canvasActions.transaction 是一个开关，来控制是否开启撤销/重做的
     // if (!this.handler.canvasActions.transaction) {
     //   return;

@@ -12,7 +12,7 @@ class ImageCropHandler extends Base {
   private originSrc: string; // 原图的src
   private isCropping: boolean = false; // 给UI层用的判断是否在裁剪
   public originImg: FabricImage; // 原图
-  public cropImg: any; // 裁剪元素
+  public cropImg: CropImage; // 裁剪元素
 
   /**
    * 开始图片裁剪
@@ -41,11 +41,10 @@ class ImageCropHandler extends Base {
         options.id = nanoid(6); // 更新一下id
 
         this.cropImg = new CropImage(img._originalElement, options);
-        console.log('this.cropImg', this.cropImg);
         this.canvas.add(this.cropImg);
         this.canvas.setActiveObject(this.cropImg);
-
-        // 临时删除原来的
+        this.cropImg.onMousedbclickEvent(); // 启动裁剪
+        // 暂时删除原来的img
         this.canvas.remove(this.originImg);
         this.canvas.renderAll();
       })
