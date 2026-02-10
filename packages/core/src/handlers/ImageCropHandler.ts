@@ -80,10 +80,11 @@ class ImageCropHandler extends Base {
     newImg.applyFilters();
 
     this.canvas.setActiveObject(newImg);
-    this.canvas.renderAll();
+    // this.canvas.renderAll();
     // 删除裁剪元素
     setTimeout(() => {
       this.canvas.remove(this.cropImg);
+      this.canvas.renderAll();
     });
   }
 
