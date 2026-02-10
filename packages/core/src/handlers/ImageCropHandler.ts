@@ -57,12 +57,51 @@ class ImageCropHandler extends Base {
    * 完成裁剪
    * @param cropImg 裁剪处理后的图
    */
-  cropDone() {}
+  cropDone(cropImg: CropImage) {
+    this.isCropping = false;
+    const originImgData = this.originImg.toJSON();
+    delete cropImg.id; // 不能用裁剪元素的id
+    const newImgData = Object.assign({}, originImgData, cropImg);
+    newImgData.src = this.originSrc;
+    delete newImgData.type;
+    // delete newImgData.cropModeEnabled;
+    delete newImgData.clipPath; // img的clipPath需要单独设置，不能作为对象直接构建的
+
+    const newImg = new FabricImage(this.originImg._originalElement, newImgData);
+    this.canvas.add(newImg);
+    // 设置回去图层
+    // newImg.moveTo(this.originIndex);
+    this.canvas.moveObjectTo(newImg, this.originIndex);
+    // 把一些效果设置回去
+    newImg.clipPath = this.originImg.clipPath;
+    newImg.filters = this.originImg.filters;
+    newImg.strokeWidth = this.originImg.strokeWidth;
+    newImg.stroke = this.originImg.stroke;
+    newImg.applyFilters();
+
+    this.canvas.setActiveObject(newImg);
+    this.canvas.renderAll();
+    // 删除裁剪元素
+    setTimeout(() => {
+      this.canvas.remove(this.cropImg);
+    });
+  }
 
   /**
    * 取消裁剪
    */
-  cropCancel() {}
+  cropCancel() {
+    this.isCropping = false;
+
+    this.canvas.add(this.originImg);
+    // this.originImg.moveTo(this.originIndex);
+    this.canvas.moveObjectTo(this.originImg, this.originIndex);
+    this.cropImg.onDeselectEvent(true);
+
+    this.canvas.setActiveObject(this.originImg);
+    this.canvas.renderAll();
+    this.canvas.remove(this.cropImg);
+  }
 
   /**
    * 当前是否正在进行裁剪

@@ -59,7 +59,7 @@ interface CropImageInstance extends FabricImage {
   cropAnchorPoint?: { x: number; y: number };
   _drawCroppingLines(ctx: CanvasRenderingContext2D): void;
   _drawCroppingPath(ctx: CanvasRenderingContext2D): void;
-  onDeselectEvent?(): void;
+  onDeselectEvent?(isOff?: boolean): void;
   onMousedbclickEvent?(): void;
   cropModeHandlerMoveImage?(): void;
   resetCropModeAnchors?(): void;
@@ -153,7 +153,12 @@ class CropImage extends FabricImage implements CropImageInstance {
     this.canvas!.off('mouse:move', canvasMouseMove);
   }
 
-  onDeselectEvent() {
+  /**
+   * 确定裁剪
+   * @param isOff 是否不触发完成事件 object:modified
+   * @returns
+   */
+  onDeselectEvent(isOff?: boolean) {
     const fabricCanvas = this.canvas;
     if (!fabricCanvas) return;
     unisolateObjectForEdit(this);
@@ -165,8 +170,9 @@ class CropImage extends FabricImage implements CropImageInstance {
     fabricCanvas.selection = true;
     this.controls = defaultControls();
     this.setCoords();
-    console.log(this);
-    // fireCropImageEvent(this);
+    if (!isOff) {
+      fireCropImageEvent(this);
+    }
   }
 
   getOriginalElementWidth() {

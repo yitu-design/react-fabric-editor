@@ -18,7 +18,7 @@ export function normalizePoint(
 
 export function fireCropImageEvent(target: fabric.Object) {
   target.canvas?.fire('object:modified', <any>{
-    action: 'cropImage',
+    action: 'cropimage',
     target,
   });
 }
@@ -319,10 +319,7 @@ function imageCornerTL(dim, finalMatrix, fabricObject /* currentControl */) {
   const matrix = fabricObject.calcTransformMatrix();
   const vpt = fabricObject.getViewportTransform();
   const _finalMatrix = fabric.util.multiplyTransformMatrices(vpt, matrix);
-  const point = new fabric.Point(
-    -fabricObject.width / 2 - fabricObject.cropX,
-    -fabricObject.height / 2 - fabricObject.cropY,
-  );
+  const point = new fabric.Point(-fabricObject.width / 2 - fabricObject.cropX, -fabricObject.height / 2 - fabricObject.cropY);
   return point.transform(_finalMatrix);
 }
 
@@ -334,7 +331,7 @@ function imageCornerTR(dim, finalMatrix, fabricObject /* currentControl */) {
   const fullWidth = fabricObject.getOriginalElementWidth();
   const point = new fabric.Point(
     fullWidth - fabricObject.width / 2 - fabricObject.cropX,
-    -fabricObject.height / 2 - fabricObject.cropY,
+    -fabricObject.height / 2 - fabricObject.cropY
   );
   return point.transform(_finalMatrix);
 }
@@ -348,7 +345,7 @@ function imageCornerBR(dim, finalMatrix, fabricObject /* currentControl */) {
   const fullHeight = fabricObject.getOriginalElementHeight();
   const point = new fabric.Point(
     fullWidth - fabricObject.width / 2 - fabricObject.cropX,
-    fullHeight - fabricObject.height / 2 - fabricObject.cropY,
+    fullHeight - fabricObject.height / 2 - fabricObject.cropY
   );
   return point.transform(_finalMatrix);
 }
@@ -361,7 +358,7 @@ function imageCornerBL(dim, finalMatrix, fabricObject /* currentControl */) {
   const fullHeight = fabricObject.getOriginalElementHeight();
   const point = new fabric.Point(
     -fabricObject.width / 2 - fabricObject.cropX,
-    fullHeight - fabricObject.height / 2 - fabricObject.cropY,
+    fullHeight - fabricObject.height / 2 - fabricObject.cropY
   );
   return point.transform(_finalMatrix);
 }

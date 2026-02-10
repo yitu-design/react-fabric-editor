@@ -50,7 +50,8 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
           },
         }}
         onClick={() => {
-          store.editor?.imageCropHandler.cropStart(element, 0, element.getSrc());
+          const index = store.editor?.layerHandler.getLayer();
+          store.editor?.imageCropHandler.cropStart(element, index, element.getSrc());
         }}
       >
         <Crop size={16} />

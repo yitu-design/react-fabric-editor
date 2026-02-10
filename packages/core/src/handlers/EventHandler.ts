@@ -38,13 +38,19 @@ class EventHandler extends Base {
   }
 
   objectModified = (event: ModifiedEvent<TPointerEvent>) => {
+    console.log('modified --->', event);
     const { target } = event;
-    // 裁剪模式不做处理
-    if (target.type === 'cropimage') return;
-    if (target instanceof Textbox) {
-      this.scaleTextbox(target);
+    if (event.action === 'cropimage') {
+      this.editor.imageCropHandler.cropDone(target.toJSON());
+      return;
     }
-    this.editor.historyHandler.save('modified');
+    // 不是裁剪模式都监听
+    if (!this.editor.imageCropHandler.isCroping()) {
+      if (target instanceof Textbox) {
+        this.scaleTextbox(target);
+      }
+      this.editor.historyHandler.save('modified');
+    }
   };
 
   onMouseWheel = (opt: TEvent<WheelEvent>) => {

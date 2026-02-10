@@ -16,7 +16,8 @@ import { DefaultToolbar } from './default-toolbar';
 import { ImageToolbar } from './image-toolbar';
 import { ManyToolbar } from './many-toolbar';
 
-import { Divider } from 'antd';
+import { Button, Divider, Space } from 'antd';
+import { Check, X } from 'lucide-react';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -39,10 +40,34 @@ export const NavBarGroup = styled.div`
   height: 50px;
 `;
 
+// 裁剪确定的UI
+const CropImageToolbar = ({ store }: { store: StoreType }) => {
+  return (
+    <Space style={{ height: 50 }}>
+      <Button
+        onClick={() => {
+          store.editor?.imageCropHandler.cropImg.onDeselectEvent();
+        }}
+      >
+        <Check size={16} />
+        完成
+      </Button>
+      <Button
+        onClick={() => {
+          store.editor?.imageCropHandler.cropCancel();
+        }}
+      >
+        <X size={16} />
+        取消
+      </Button>
+    </Space>
+  );
+};
+
 const ComponentsTypes: Record<string, React.FC<any>> = {
   textbox: TextToolbar,
   image: ImageToolbar,
-  cropimage: ImageToolbar,
+  cropimage: CropImageToolbar,
   many: ManyToolbar,
 };
 

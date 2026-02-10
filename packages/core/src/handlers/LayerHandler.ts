@@ -36,11 +36,25 @@ class LayerHandler extends Base {
     return this.effectiveLayerList;
   }
 
-  // 获取元素所在的层级 暂时没用到
-  // public getLayerIndex = (id: string) => {
-  //   const objects = this.canvas.getObjects();
-  //   return objects.findIndex(item => item.id === id);
-  // };
+  /**
+   * 获取元素所在的层级
+   * @param object 元素
+   * @returns 层级
+   */
+  public getLayer(object?: FabricObject) {
+    const currentObj = object || this.canvas.getActiveObject();
+    if (!currentObj) {
+      return 0;
+    }
+
+    const layers = this.getEffectiveLayers();
+    const index = layers.findIndex(e => e.id === currentObj.id);
+    if (index > -1) {
+      return index + 1;
+    }
+
+    return layers.length;
+  }
 
   /**
    * Moves an object or a selection up in stack of drawn objects (forward one layer).
