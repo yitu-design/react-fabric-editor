@@ -123,14 +123,10 @@ class EventHandler extends Base {
     console.log('handleSelection --->', target);
     const activeObjects = this.canvas.getActiveObjects();
     console.log('activeObjects --->', activeObjects);
-    // // 设置激活对象，不是靠emit来触发的
-    // this.state.setActiveObject(activeObjects.map(e => e.id));
-    if (activeObjects && activeObjects.length === 1) {
-      if (activeObjects[0].id) {
-        this.state.setActiveObject(activeObjects.map(e => e.id));
-      }
-    } else if (activeObjects && activeObjects.length > 1) {
-      this.state.setActiveObject(activeObjects.map(e => e.id));
+    // 过滤掉 id 为 undefined 的对象
+    const activeIds = activeObjects.map(e => e.id).filter((id): id is string => id !== undefined);
+    if (activeIds.length > 0) {
+      this.state.setActiveObject(activeIds);
     } else {
       this.state.setActiveObject([]);
     }

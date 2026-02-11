@@ -29,8 +29,6 @@ class AlignmentHandler extends Base {
           canvas: this.canvas,
         }) as FabricObject;
         this.canvas.setActiveObject(selection);
-        // 这里不要去设置 setActiveObject 只能传入字符串数组
-        // this.state.setActiveObject(selection.toJSON());
       } else {
         const currentObject = refObject;
         currentObject.set({
@@ -70,7 +68,6 @@ class AlignmentHandler extends Base {
           canvas: this.canvas,
         });
         this.canvas.setActiveObject(selection);
-        // this.state.setActiveObject(selection);
       } else {
         const currentObject = refObject;
         const currentObjectHeight = currentObject.getScaledHeight();
@@ -112,7 +109,6 @@ class AlignmentHandler extends Base {
           canvas: this.canvas,
         });
         this.canvas.setActiveObject(selection);
-        // this.state.setActiveObject(selection);
       } else {
         const currentObject = refObject;
         const currentObjectHeight = currentObject.getScaledHeight();
@@ -152,7 +148,6 @@ class AlignmentHandler extends Base {
           canvas: this.canvas,
         });
         this.canvas.setActiveObject(selection);
-        // this.state.setActiveObject(selection);
       } else {
         const currentObject = refObject;
         currentObject.set({
@@ -192,7 +187,6 @@ class AlignmentHandler extends Base {
           canvas: this.canvas,
         });
         this.canvas.setActiveObject(selection);
-        // this.state.setActiveObject(selection);
       } else {
         const currentObject = refObject;
         const currentObjectWidth = currentObject.getScaledWidth();
@@ -233,7 +227,6 @@ class AlignmentHandler extends Base {
           canvas: this.canvas,
         });
         this.canvas.setActiveObject(selection);
-        // this.state.setActiveObject(selection);
       } else {
         const currentObject = refObject;
         const currentObjectWidth = currentObject.getScaledWidth();
