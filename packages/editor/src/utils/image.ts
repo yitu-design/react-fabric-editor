@@ -25,21 +25,38 @@ type Size = {
   width: number;
   height: number;
 };
-export function getCrop(elementSize: Size, originalImageSize: Size) {
-  console.log(elementSize);
-  console.log(originalImageSize);
-  const { width, height } = elementSize;
-  const o = width / height;
-  let n, r;
-  o >= originalImageSize.width / originalImageSize.height
-    ? ((n = originalImageSize.width), (r = originalImageSize.width / o))
-    : ((n = originalImageSize.height * o), (r = originalImageSize.height));
-  const g = (originalImageSize.width - n) / 2,
-    c = (originalImageSize.height - r) / 2;
+
+/**
+ * 计算图片适配到目标尺寸的裁剪参数（Cover 模式，居中裁剪）
+ * @param targetSize 目标尺寸（画布/workarea）
+ * @param imageSize 原始图片尺寸
+ * @returns Fabric.js v6 裁剪参数（像素值）
+ */
+export function getCrop(targetSize: Size, imageSize: Size) {
+  const targetRatio = targetSize.width / targetSize.height;
+  const imageRatio = imageSize.width / imageSize.height;
+
+  let cropWidth: number;
+  let cropHeight: number;
+
+  if (targetRatio >= imageRatio) {
+    // 目标更宽，以图片宽度为基准，裁剪高度
+    cropWidth = imageSize.width;
+    cropHeight = imageSize.width / targetRatio;
+  } else {
+    // 目标更高，以图片高度为基准，裁剪宽度
+    cropWidth = imageSize.height * targetRatio;
+    cropHeight = imageSize.height;
+  }
+
+  // 居中裁剪
+  const cropX = (imageSize.width - cropWidth) / 2;
+  const cropY = (imageSize.height - cropHeight) / 2;
+
   return {
-    cropX: g / originalImageSize.width,
-    cropY: c / originalImageSize.height,
-    cropWidth: n / originalImageSize.width,
-    cropHeight: r / originalImageSize.height,
+    cropX,      // 像素值
+    cropY,      // 像素值
+    width: cropWidth,   // 裁剪后的宽度（像素）
+    height: cropHeight, // 裁剪后的高度（像素）
   };
 }

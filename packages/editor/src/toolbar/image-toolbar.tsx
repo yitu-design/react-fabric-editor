@@ -9,7 +9,7 @@ import { extendToolbar, ElementContainer } from './element-container';
 import { FlipButton } from './flip-button';
 import { ImageRemoveBackground } from './image-remove-background';
 import { ImageEraserPen } from './image-eraser-pen';
-import { getImageSize, getCrop } from '../utils/image';
+import { getCrop } from '../utils/image';
 
 type Props = {
   store: StoreType;
@@ -26,13 +26,35 @@ export const ImageFitToBackground = ({ element, store }: { element: FabricImage;
       type="text"
       styles={ButtonStyle}
       onClick={async () => {
-        const w = store.width + 2 * store.bleed;
-        const h = store.height + 2 * store.bleed;
-        console.log('w, h ---> ', w, h);
-        const img = await getImageSize(element.getSrc());
-        const cropImg = getCrop({ width: w, height: h }, img);
-        console.log('cropImg', cropImg);
-        // 设置这个图片
+        const targetWidth = store.width + 2 * store.bleed;
+        const targetHeight = store.height + 2 * store.bleed;
+
+        // 获取原始图片尺寸
+        const originalImage = element.getOriginalSize();
+        const imageSize = {
+          width: originalImage.width,
+          height: originalImage.height,
+        };
+
+        // 计算裁剪参数
+        const crop = getCrop({ width: targetWidth, height: targetHeight }, imageSize);
+
+        // 应用裁剪和缩放
+        element.set({
+          cropX: crop.cropX,
+          cropY: crop.cropY,
+          width: crop.width,
+          height: crop.height,
+          // 缩放到目标尺寸
+          scaleX: targetWidth / crop.width,
+          scaleY: targetHeight / crop.height,
+          // 定位到 workarea 左上角（考虑 bleed）
+          left: -store.bleed,
+          top: -store.bleed,
+        });
+
+        element.setCoords();
+        store.editor?.customCanvas?.canvas?.requestRenderAll();
       }}
     >
       Fit to page
