@@ -353,6 +353,8 @@ class ObjectsHandler extends Base {
       this.canvas.setActiveObject(selection);
     }
     this.canvas.renderAll();
+
+    this.updateContextObjects();
   };
 
   // 更新上下文
