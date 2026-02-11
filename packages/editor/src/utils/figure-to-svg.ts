@@ -1,22 +1,29 @@
-interface RectParams {
+// 基础尺寸类型（通用）
+interface SizeParams {
   width: number;
   height: number;
-  cornerRadius: number;
 }
 
-interface FigureParams extends RectParams {
+// 矩形参数（带圆角）
+interface RectParams extends SizeParams {
+  cornerRadius?: number;
+}
+
+// 图形完整参数
+interface FigureParams extends SizeParams {
   id?: string;
   fill: string;
   stroke: string;
   strokeWidth: number;
   dash?: number[];
   subType: string;
+  cornerRadius?: number; // 仅 rect 使用
 }
 
 type PathResult = string | { path: string; scaleX: number; scaleY: number };
 type PathDataFunc = (params: FigureParams) => PathResult;
 
-export const rectData = ({ width, height, cornerRadius }: RectParams): string => {
+export const rectData = ({ width, height, cornerRadius = 0 }: RectParams): string => {
   if (cornerRadius > 0) {
     const r = Math.min(cornerRadius, width / 2, height / 2);
     return `M 0 ${r} A ${r} ${r} 0 0 1 ${r} 0 L ${width - r} 0 A ${r} ${r} 0 0 1 ${width} ${r} L ${width} ${
@@ -25,9 +32,35 @@ export const rectData = ({ width, height, cornerRadius }: RectParams): string =>
   }
   return `M 0 0 L ${width} 0 L ${width} ${height} L 0 ${height} Z`;
 };
+export const circleData = ({ width, height }: SizeParams): string => {
+  const rx = width / 2;
+  const ry = height / 2;
+  return `M ${rx} ${ry} m -${rx}, 0 a ${rx},${ry} 0 1,0 ${width},0 a ${rx},${ry} 0 1,0 -${width},0`;
+};
+export function starPath({ width: t, height: h }: SizeParams) {
+  const i = t / 2,
+    C = h / 2,
+    e = t / 2,
+    a = h / 2,
+    g = e / 2,
+    d = a / 2;
+  let w = '',
+    o = Math.PI / 5;
+  for (let p = 0; p < 10; p++) {
+    const t = p % 2 == 0 ? a : d,
+      h = i + (p % 2 == 0 ? e : g) * Math.sin(p * o),
+      L = C - t * Math.cos(p * o);
+    0 === p ? (w = `M ${h} ${L}`) : (w += ` L ${h} ${L}`);
+  }
+  return w + ' Z';
+}
+export const triangleData = ({ width: t, height: h }: SizeParams) => `M ${t / 2} 0 L ${t} ${h} L 0 ${h} Z`;
 
 export const TYPES: Record<string, PathDataFunc> = {
   rect: rectData,
+  circle: circleData,
+  star: starPath,
+  triangle: triangleData,
 };
 
 function subTypeToPathDataFunc(subType: string): PathDataFunc {

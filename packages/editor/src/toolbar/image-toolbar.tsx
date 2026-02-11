@@ -1,7 +1,8 @@
 import { observer } from 'mobx-react-lite';
 import type { FabricImage } from '@ydesign/core';
-import { Button, Tooltip } from 'antd';
+import { Button, Tooltip, Popover } from 'antd';
 import { Crop } from 'lucide-react';
+import styled from 'styled-components';
 
 import type { StoreType } from '../model/store';
 import { FiltersPicker } from '../toolbar/filters-picker';
@@ -12,6 +13,7 @@ import { ImageEraserPen } from './image-eraser-pen';
 import { getCrop } from '../utils/image';
 import { TYPES, figureToSvg } from '../utils/figure-to-svg';
 import { svgToURL } from '../utils/svg';
+import { ImagesGrid } from '../side-panel/images-grid';
 
 const subTypes = Object.keys(TYPES);
 const FIGURE_DEFAULTS = [{ width: 300, height: 300, fill: 'lightgray', stroke: '#0c0c0c', strokeWidth: 0, url: '' }];
@@ -26,6 +28,10 @@ subTypes.forEach(e => {
 FIGURES.forEach((e: any) => {
   e.url = svgToURL(figureToSvg(e));
 });
+
+const ShapesContainer = styled.div`
+  height: 220px;
+`;
 
 type Props = {
   store: StoreType;
@@ -98,11 +104,37 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
   );
 });
 export const ImageClip = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
-  const o = Math.ceil(FIGURES.length / 4) || 1;
+  const ceilHeight = Math.ceil(FIGURES.length / 4) || 1;
+  console.log(element, store);
+
   return (
-    <Button type="text" styles={ButtonStyle}>
-      Apply mask
-    </Button>
+    <Popover
+      styles={{
+        container: {
+          padding: '5px 10px',
+        },
+      }}
+      content={
+        <ShapesContainer style={{ height: 110 * ceilHeight, width: 350 }}>
+          <ImagesGrid
+            shadowEnabled={false}
+            rowsNumber={4}
+            images={FIGURES}
+            getPreview={(e: any) => e.url}
+            isLoading={false}
+            itemHeight={100}
+            onSelect={e => {
+              console.log('---', e);
+            }}
+          />
+        </ShapesContainer>
+      }
+      trigger="click"
+    >
+      <Button type="text" styles={ButtonStyle}>
+        Apply mask
+      </Button>
+    </Popover>
   );
 });
 

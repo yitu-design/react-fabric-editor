@@ -7,7 +7,7 @@ export const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
 export const mobileStyle = (e: string) => `
 @media (max-width: ${MOBILE_BREAKPOINT}px) {
   ${e}
-  .zhihui-editor-mobile & {
+  .ydesign-editor-mobile & {
     ${e}
   }
 }
