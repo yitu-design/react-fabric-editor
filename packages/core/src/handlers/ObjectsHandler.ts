@@ -210,7 +210,9 @@ class ObjectsHandler extends Base {
     this.canvas.renderAll();
   }
 
-  // 删除当前元素
+  /**
+   * Remove active object
+   */
   remove = (id?: string) => {
     let refObject = this.canvas.getActiveObjects();
 
@@ -310,6 +312,61 @@ class ObjectsHandler extends Base {
     }
     this.canvas.requestRenderAll();
     // this.editor.history.save();
+  };
+
+  /**
+   * Group selected objects
+   */
+  public group = () => {
+    const activeSelection = this.canvas.getActiveObject() as ActiveSelection;
+    console.log('group activeSelection ---> ', activeSelection.type);
+    if (!activeSelection) {
+      return;
+    }
+    if (activeSelection.type !== 'activeselection') {
+      return;
+    }
+    // const objects = activeSelection.getObjects();
+    console.log('123123 ---');
+    const objects = activeSelection.removeAll();
+    console.log('objects ---> ', objects);
+    // 创建新 Group
+    const group = new Group(objects, {
+      // 可选：保留位置
+      left: activeSelection.left,
+      top: activeSelection.top,
+      subTargetCheck: true,
+      // interactive: true,
+    });
+    group.id = nanoid(6);
+    group.name = 'group_' + group.id;
+    this.canvas.add(group);
+    this.canvas.setActiveObject(group);
+    this.canvas.requestRenderAll();
+    // this.editor.history.save();
+
+    this.updateContextObjects();
+  };
+
+  public ungroup = () => {
+    // const frame = this.editor.frame.frame;
+    // const activeObject = this.canvas.getActiveObject() as ActiveSelection;
+    // if (!activeObject) {
+    //   return;
+    // }
+    // if (activeObject.type !== LayerType.GROUP.toLowerCase()) {
+    //   return;
+    // }
+    // activeObject.clipPath = null;
+    // const activeSelection = activeObject.toActiveSelection();
+    // // @ts-ignore
+    // activeSelection._objects.forEach(object => {
+    //   object.clipPath = frame;
+    // });
+    // this.state.setActiveObject(activeSelection);
+    // this.canvas.requestRenderAll();
+    // this.editor.history.save();
+    // this.updateContextObjects();
   };
 
   // 更新上下文

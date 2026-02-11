@@ -20,6 +20,9 @@ class EventHandler extends Base {
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
       'object:modified': this.objectModified,
+      'mouse:down': e => {
+        console.log('mouse:down', e);
+      },
     });
 
     this.canvas.wrapperEl.addEventListener('keydown', this.onKeyDown.bind(this), false);
@@ -116,6 +119,7 @@ class EventHandler extends Base {
   };
 
   handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
+    console.log('handleSelection --->', target);
     if (!this.canvas) {
       throw TypeError('还未初始化 canvas');
     }

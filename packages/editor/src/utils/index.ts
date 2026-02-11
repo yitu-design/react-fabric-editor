@@ -42,6 +42,8 @@ export const getRandomColor = () => {
  */
 export const getJSONFontFamily = (objects: any[]): string[] => {
   const fontsList: string[] = [];
+  console.log('objects getJSONFontFamily', objects);
+  if (!objects) return [];
   for (const item of objects) {
     if (item.type === 'group') {
       const fontAry = getJSONFontFamily(item.objects);

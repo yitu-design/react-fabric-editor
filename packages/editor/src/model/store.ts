@@ -96,7 +96,7 @@ export const Store = types
     // 当前选中的元素，会根据ids返回元素实例
     get selectedElements(): ElementType[] {
       const _trigger = self._updateTrigger;
-      console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger);
+      console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger, self.selectedElementsIds.toJSON());
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
   }))
