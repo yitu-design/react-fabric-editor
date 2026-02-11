@@ -105,7 +105,7 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
 });
 export const ImageClip = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
   const ceilHeight = Math.ceil(FIGURES.length / 4) || 1;
-  console.log(element, store);
+  console.log(element.clipPath, store);
 
   return (
     <Popover
@@ -115,14 +115,14 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
         },
       }}
       content={
-        <ShapesContainer style={{ height: 110 * ceilHeight, width: 350 }}>
+        <ShapesContainer style={{ height: 95 * ceilHeight, width: 300 }}>
           <ImagesGrid
             shadowEnabled={false}
             rowsNumber={4}
             images={FIGURES}
             getPreview={(e: any) => e.url}
             isLoading={false}
-            itemHeight={100}
+            itemHeight={85}
             onSelect={e => {
               console.log('---', e);
             }}

@@ -16,7 +16,7 @@ const ImagesRow = styled.div`
 `;
 
 const ImgWrapDiv = styled.div`
-  padding: 5px;
+  padding: 6px;
   width: 100%;
   &:hover .credit {
     opacity: 1;

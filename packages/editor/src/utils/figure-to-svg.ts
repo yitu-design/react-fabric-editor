@@ -55,12 +55,52 @@ export function starPath({ width: t, height: h }: SizeParams) {
   return w + ' Z';
 }
 export const triangleData = ({ width: t, height: h }: SizeParams) => `M ${t / 2} 0 L ${t} ${h} L 0 ${h} Z`;
+export const rightTriangleData = ({ width: t, height: h }: SizeParams) => `M 0 0 L ${t} 0 L 0 ${h} Z`;
+export function diamondPath({ width: t, height: h }: SizeParams) {
+  const i = t / 2,
+    C = h / 2;
+  return `M ${i} 0 L ${t} ${C} L ${i} ${h} L 0 ${C} Z`;
+}
+export function pentagonPath({ width: t, height: h }: SizeParams) {
+  const i = t / 2,
+    C = h / 2,
+    e = t / 2,
+    a = h / 2;
+  let g = '',
+    d = (2 * Math.PI) / 5;
+  for (let w = 0; w < 5; w++) {
+    const t = a,
+      h = i + e * Math.sin(w * d),
+      o = C - t * Math.cos(w * d);
+    0 === w ? (g = `M ${h} ${o}`) : (g += ` L ${h} ${o}`);
+  }
+  return g + ' Z';
+}
+export function hexagonPath({ width: t, height: h }: SizeParams) {
+  const i = t / 2,
+    C = h / 2,
+    e = t / 2,
+    a = h / 2;
+  let g = '',
+    d = (2 * Math.PI) / 6;
+  for (let w = 0; w < 6; w++) {
+    const t = a,
+      h = i + e * Math.sin(w * d),
+      o = C - t * Math.cos(w * d);
+    0 === w ? (g = `M ${h} ${o}`) : (g += ` L ${h} ${o}`);
+  }
+  return g + ' Z';
+}
 
 export const TYPES: Record<string, PathDataFunc> = {
   rect: rectData,
   circle: circleData,
   star: starPath,
   triangle: triangleData,
+  rightTriangle: rightTriangleData,
+  diamond: diamondPath,
+  pentagon: pentagonPath,
+  hexagon: hexagonPath,
 };
 
 function subTypeToPathDataFunc(subType: string): PathDataFunc {
