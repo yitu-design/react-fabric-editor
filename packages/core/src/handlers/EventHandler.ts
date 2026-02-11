@@ -1,8 +1,9 @@
+import { TEvent, TPointerEvent, ModifiedEvent, Point, Textbox, TPointerEventInfo } from 'fabric';
+
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { TEvent, TPointerEvent, ModifiedEvent, Point, Textbox } from 'fabric';
 import shourcutsManager from '../utils/shourcutsManager';
-import { PROPERTIES_TO_INCLUDE } from '../constants';
+// import { PROPERTIES_TO_INCLUDE } from '../constants';
 
 class EventHandler extends Base {
   constructor(props: HandlersOptions) {
@@ -15,14 +16,12 @@ class EventHandler extends Base {
     this.canvas.wrapperEl.style.outline = 'none';
 
     this.canvas.on({
-      'mouse:wheel': this.onMouseWheel,
       'selection:created': this.handleSelection,
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
+      'mouse:down': this.onMouseDown,
+      'mouse:wheel': this.onMouseWheel,
       'object:modified': this.objectModified,
-      'mouse:down': e => {
-        console.log('mouse:down', e);
-      },
     });
 
     this.canvas.wrapperEl.addEventListener('keydown', this.onKeyDown.bind(this), false);
@@ -30,10 +29,11 @@ class EventHandler extends Base {
 
   destroy() {
     this.canvas.off({
-      'mouse:wheel': this.onMouseWheel,
       'selection:created': this.handleSelection,
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
+      'mouse:down': this.onMouseDown,
+      'mouse:wheel': this.onMouseWheel,
       'object:modified': this.objectModified,
     });
 
@@ -119,15 +119,21 @@ class EventHandler extends Base {
   };
 
   handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
+    if (!this.canvas) throw TypeError('还未初始化 canvas');
     console.log('handleSelection --->', target);
-    if (!this.canvas) {
-      throw TypeError('还未初始化 canvas');
-    }
     const activeObjects = this.canvas.getActiveObjects();
     console.log('activeObjects --->', activeObjects);
-    // if (activeObjects.length === 0 || activeObjects[0].type === 'cropimage') return;
-    // 设置激活对象，不是靠emit来触发的
-    this.state.setActiveObject(activeObjects.map(e => e.id));
+    // // 设置激活对象，不是靠emit来触发的
+    // this.state.setActiveObject(activeObjects.map(e => e.id));
+    if (activeObjects && activeObjects.length === 1) {
+      if (activeObjects[0].id) {
+        this.state.setActiveObject(activeObjects.map(e => e.id));
+      }
+    } else if (activeObjects && activeObjects.length > 1) {
+      this.state.setActiveObject(activeObjects.map(e => e.id));
+    } else {
+      this.state.setActiveObject([]);
+    }
   };
 
   onKeyDown(event: KeyboardEvent) {
@@ -137,7 +143,11 @@ class EventHandler extends Base {
     }
   }
 
-  scaleTextbox = (target: Textbox) => {
+  private onMouseDown(event: TPointerEventInfo<TPointerEvent>) {
+    console.log('onMouseDown --->', event);
+  }
+
+  private scaleTextbox = (target: Textbox) => {
     const { fontSize, width, scaleX } = target;
     target.set({
       fontSize: fontSize! * scaleX!,

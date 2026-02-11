@@ -130,7 +130,6 @@ export const Store = types
       self.objects = objects;
     },
     selectElements(ids: string[]) {
-      console.log('selectElements 123 ---> ', ids);
       self.selectedElementsIds = cast(ids);
     },
     openSidePanel(t: string) {
@@ -154,11 +153,11 @@ export const Store = types
     setupEditorListeners() {
       if (!self.editor) return;
       self.editor.on('object:modified', () => {
-        console.log('聚焦对象属性变化: ---> ');
+        // console.log('聚焦对象属性变化: ---> ');
         self._triggerUpdate();
       });
       self.editor.on('history:change', () => {
-        console.log('历史记录变化: ---> ');
+        // console.log('历史记录变化: ---> ');
         self._historyUpdate();
       });
       self.editor.on('textbox:modified', () => {

@@ -11,7 +11,6 @@ export const GroupButton = observer(({ store }: { store: StoreType }) => {
         <Button
           type="text"
           onClick={() => {
-            console.log('group');
             store.editor?.objectsHandler.group();
           }}
         >
@@ -19,7 +18,12 @@ export const GroupButton = observer(({ store }: { store: StoreType }) => {
         </Button>
       )}
       {isUnGroup && (
-        <Button type="text" onClick={() => {}}>
+        <Button
+          type="text"
+          onClick={() => {
+            store.editor?.objectsHandler.ungroup();
+          }}
+        >
           Ungroup
         </Button>
       )}

@@ -318,55 +318,41 @@ class ObjectsHandler extends Base {
    * Group selected objects
    */
   public group = () => {
-    const activeSelection = this.canvas.getActiveObject() as ActiveSelection;
-    console.log('group activeSelection ---> ', activeSelection.type);
-    if (!activeSelection) {
-      return;
-    }
-    if (activeSelection.type !== 'activeselection') {
-      return;
-    }
-    // const objects = activeSelection.getObjects();
-    console.log('123123 ---');
-    const objects = activeSelection.removeAll();
-    console.log('objects ---> ', objects);
-    // 创建新 Group
-    const group = new Group(objects, {
-      // 可选：保留位置
-      left: activeSelection.left,
-      top: activeSelection.top,
+    const activeObjects = this.canvas.getActiveObjects();
+    if (!activeObjects) return;
+    this.canvas.discardActiveObject();
+    const id = nanoid(6);
+    const group = new Group(activeObjects, {
+      interactive: false,
       subTargetCheck: true,
-      // interactive: true,
     });
-    group.id = nanoid(6);
-    group.name = 'group_' + group.id;
+    group.id = id;
+    group.name = 'group_' + id;
+    this.canvas.remove(...activeObjects);
     this.canvas.add(group);
     this.canvas.setActiveObject(group);
-    this.canvas.requestRenderAll();
-    // this.editor.history.save();
 
     this.updateContextObjects();
   };
 
   public ungroup = () => {
-    // const frame = this.editor.frame.frame;
-    // const activeObject = this.canvas.getActiveObject() as ActiveSelection;
-    // if (!activeObject) {
-    //   return;
-    // }
-    // if (activeObject.type !== LayerType.GROUP.toLowerCase()) {
-    //   return;
-    // }
-    // activeObject.clipPath = null;
-    // const activeSelection = activeObject.toActiveSelection();
-    // // @ts-ignore
-    // activeSelection._objects.forEach(object => {
-    //   object.clipPath = frame;
-    // });
-    // this.state.setActiveObject(activeSelection);
-    // this.canvas.requestRenderAll();
-    // this.editor.history.save();
-    // this.updateContextObjects();
+    const activeObject = this.canvas.getActiveObject() as Group;
+    if (!activeObject) return;
+    const objects = activeObject.removeAll();
+    this.canvas.discardActiveObject();
+    if (activeObject.group) {
+      activeObject.group.add(...objects);
+      activeObject.group.remove(activeObject);
+    } else {
+      this.canvas.add(...objects);
+      this.canvas.remove(activeObject);
+    }
+    // 选中解组后的所有对象
+    if (objects.length > 0) {
+      const selection = new ActiveSelection(objects, { canvas: this.canvas });
+      this.canvas.setActiveObject(selection);
+    }
+    this.canvas.renderAll();
   };
 
   // 更新上下文

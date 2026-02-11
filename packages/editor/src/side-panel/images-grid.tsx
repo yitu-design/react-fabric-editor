@@ -121,6 +121,7 @@ export const ImagesGrid = <ImageType,>({
   const imgListContainerRef = useRef(null);
   const renderList = [];
   for (let f = 0; f < rows; f++) {
+    //@ts-ignore
     renderList.push((images || []).filter((e, t) => t % rows === f)); // 注意 image || [] 表达式 从右往左边执行
   }
 

@@ -105,6 +105,7 @@ class HistoryHandler extends Base {
       }
 
       const objects = this.canvas.toJSON().objects;
+      console.log('objects ---> ', objects);
 
       const normalized = this.normalizeObjects(objects);
       this.currentObjects = this.sortObjects(normalized);
