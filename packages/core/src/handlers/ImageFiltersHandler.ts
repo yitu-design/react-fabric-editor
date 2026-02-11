@@ -1,6 +1,6 @@
 import { FabricImage, filters, ActiveSelection } from 'fabric';
 import Base from './Base';
-console.log(filters);
+
 // UI类型
 export const uiType = {
   SELECT: 'select',

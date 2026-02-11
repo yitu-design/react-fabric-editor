@@ -10,6 +10,22 @@ import { FlipButton } from './flip-button';
 import { ImageRemoveBackground } from './image-remove-background';
 import { ImageEraserPen } from './image-eraser-pen';
 import { getCrop } from '../utils/image';
+import { TYPES, figureToSvg } from '../utils/figure-to-svg';
+import { svgToURL } from '../utils/svg';
+
+const subTypes = Object.keys(TYPES);
+const FIGURE_DEFAULTS = [{ width: 300, height: 300, fill: 'lightgray', stroke: '#0c0c0c', strokeWidth: 0, url: '' }];
+const FIGURES: any = [];
+
+subTypes.forEach(e => {
+  FIGURE_DEFAULTS.forEach(t => {
+    FIGURES.push(Object.assign({ subType: e }, t));
+  });
+});
+
+FIGURES.forEach((e: any) => {
+  e.url = svgToURL(figureToSvg(e));
+});
 
 type Props = {
   store: StoreType;
@@ -81,7 +97,8 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
     </Tooltip>
   );
 });
-export const ImageClip = observer(() => {
+export const ImageClip = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
+  const o = Math.ceil(FIGURES.length / 4) || 1;
   return (
     <Button type="text" styles={ButtonStyle}>
       Apply mask
