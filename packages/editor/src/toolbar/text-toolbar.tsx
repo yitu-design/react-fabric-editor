@@ -1,8 +1,9 @@
 import { observer } from 'mobx-react-lite';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ColorPicker, Popover, Button, Input, InputNumber, Space, Slider, Tooltip } from 'antd';
+import type { ColorPickerProps, GetProp } from 'antd';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
 import type { FONT } from '@/utils/fonts';
@@ -25,6 +26,8 @@ import styled from 'styled-components';
 import type { InputNumberProps } from 'antd';
 import { FiltersPicker } from './filters-picker';
 import { TextAiWrite } from './text-ai-write';
+
+type Color = GetProp<ColorPickerProps, 'value'>;
 
 const FontImg = styled.img`
   height: 20px;
@@ -196,9 +199,16 @@ const TextFontFamily = observer(({ elements, store }: InputProps) => {
     />
   );
 });
+// 获取 fill 的唯一 key，用于比较是否真正变化
+const getFillKey = (fill: any): string => {
+  if (!fill) return '';
+  if (typeof fill === 'string') return fill;
+  if (fill.colorStops) return JSON.stringify(fill.colorStops);
+  return JSON.stringify(fill);
+};
+
 const TextFill = observer(({ elements, store }: InputProps) => {
   const textbox = elements[0];
-  const [currentFill, setCurrentFill] = useState<any>(textbox.fill);
 
   /**
    * 获取当前选区的 fill 样式
@@ -219,13 +229,24 @@ const TextFill = observer(({ elements, store }: InputProps) => {
     return textbox.fill;
   }, [textbox]);
 
-  // 监听选区变化，更新颜色显示
+  // 本地状态：存储 antd Color 对象或转换后的值
+  const [localColor, setLocalColor] = useState<Color>(() => convertFillToPickerValue(getSelectionFill()));
+  // 追踪是否正在编辑
+  const isEditingRef = useRef(false);
+  // 追踪上一次的 fill key
+  const prevFillKeyRef = useRef<string>(getFillKey(getSelectionFill()));
+
+  // 监听选区变化，更新颜色显示（仅在非编辑状态下）
   useEffect(() => {
     const canvas = store.editor?.customCanvas?.canvas;
     if (!canvas) return;
 
     const handleSelectionChange = () => {
-      setCurrentFill(getSelectionFill());
+      if (!isEditingRef.current) {
+        const fill = getSelectionFill();
+        prevFillKeyRef.current = getFillKey(fill);
+        setLocalColor(convertFillToPickerValue(fill));
+      }
     };
 
     // 监听文本选区变化事件
@@ -234,9 +255,6 @@ const TextFill = observer(({ elements, store }: InputProps) => {
     canvas.on('text:editing:entered', handleSelectionChange);
     canvas.on('text:editing:exited', handleSelectionChange);
 
-    // 初始化
-    setCurrentFill(getSelectionFill());
-
     return () => {
       canvas.off('text:selection:changed', handleSelectionChange);
       canvas.off('text:editing:entered', handleSelectionChange);
@@ -244,18 +262,38 @@ const TextFill = observer(({ elements, store }: InputProps) => {
     };
   }, [store.editor?.customCanvas?.canvas, getSelectionFill]);
 
-  // 当元素变化时更新
+  // 当元素变化时更新（仅在非编辑状态下）
   useEffect(() => {
-    setCurrentFill(getSelectionFill());
+    if (!isEditingRef.current) {
+      const fill = getSelectionFill();
+      const currentKey = getFillKey(fill);
+      if (currentKey !== prevFillKeyRef.current) {
+        prevFillKeyRef.current = currentKey;
+        setLocalColor(convertFillToPickerValue(fill));
+      }
+    }
   }, [textbox, getSelectionFill]);
 
-  const value = convertFillToPickerValue(currentFill);
+  // 缓存 value，避免每次渲染生成新对象
+  const pickerValue = useMemo(() => localColor, [getFillKey(localColor)]);
 
   return (
     <ColorPicker
-      value={value}
+      value={pickerValue}
       allowClear
       mode={['single', 'gradient']}
+      onOpenChange={open => {
+        isEditingRef.current = open;
+        if (!open) {
+          // 关闭时同步最新状态
+          const fill = getSelectionFill();
+          prevFillKeyRef.current = getFillKey(fill);
+        }
+      }}
+      onChange={color => {
+        // 实时更新本地状态，保持 ColorPicker 的 UI 状态
+        setLocalColor(color);
+      }}
       onChangeComplete={color => {
         const colorValue = color.toCssString();
         if (colorValue.includes('gradient')) {
@@ -268,8 +306,6 @@ const TextFill = observer(({ elements, store }: InputProps) => {
             fill: colorValue,
           });
         }
-        // 更新当前显示
-        setCurrentFill(getSelectionFill());
       }}
     />
   );
