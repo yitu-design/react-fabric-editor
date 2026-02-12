@@ -44,7 +44,7 @@ function App({ store }: { store: StoreType }) {
     <div style={{ height: '100vh', width: '100vw' }}>
       <DesignEditorContainer className="design-app-container">
         <SidePanelWrap>
-          <SidePanel store={store} defaultSection="" />
+          <SidePanel store={store} defaultSection="shapes" />
         </SidePanelWrap>
         <WorkspaceWrap>
           <Toolbar store={store} downloadButtonEnabled={true} />

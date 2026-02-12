@@ -105,7 +105,7 @@ const HideButtonContainer = styled.div`
 const HideButton = ({ onClick }: { onClick: () => void }) => (
   <HideButtonContainer onClick={onClick}>
     <div>
-      <button className="grid relative justify-center arrow">
+      <button className="grid relative justify-center arrow cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 96" width="13" height="96" fill="none">
           <path d="M0,0 h1 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32 H0 z" className="fill-white dark:fill-[#0b0809]"></path>
           <path
@@ -116,7 +116,13 @@ const HideButton = ({ onClick }: { onClick: () => void }) => (
         <div className="absolute self-center">
           <span className="w-3 h-3 text-block inline-flex items-center box-border dark:text-white">
             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
-              <path fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.25" d="M7 3.17 4.88 5.3a1 1 0 0 0 0 1.42L7 8.83"></path>
+              <path
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1.25"
+                d="M7 3.17 4.88 5.3a1 1 0 0 0 0 1.42L7 8.83"
+              ></path>
             </svg>
           </span>
         </div>
