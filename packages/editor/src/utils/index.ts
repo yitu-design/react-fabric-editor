@@ -60,17 +60,7 @@ export const getJSONFontFamily = (objects: any[]): string[] => {
   return fontsList;
 };
 
-const VECTOR_SHAPE_TYPES = new Set([
-  'ellipse',
-  'polygon',
-  'triangle',
-  'rect',
-  'line',
-  'circle',
-  // 你如果也算“矢量”，通常还会加：
-  'polyline',
-  'path',
-]);
+const VECTOR_SHAPE_TYPES = new Set(['ellipse', 'polygon', 'triangle', 'rect', 'line', 'circle', 'polyline', 'path']);
 
 export function isVectorShape(obj?: FabricObject) {
   return !!obj && VECTOR_SHAPE_TYPES.has(obj.type);

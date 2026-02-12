@@ -9,7 +9,7 @@ export const ImageEraserPen = () => {
       icon={<Eraser size={16} style={{ display: 'flex' }} />}
       styles={{
         root: {
-          padding: '0 10px',
+          padding: '0 7px',
         },
       }}
     >

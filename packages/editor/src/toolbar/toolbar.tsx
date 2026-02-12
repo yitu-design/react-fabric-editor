@@ -15,6 +15,7 @@ import { GroupButton } from './group-button';
 import { DefaultToolbar } from './default-toolbar';
 import { ImageToolbar } from './image-toolbar';
 import { ManyToolbar } from './many-toolbar';
+import { FigureToolbar } from './figure-toolbar';
 
 import { Button, Divider, Space } from 'antd';
 import { Check, X } from 'lucide-react';
@@ -67,6 +68,7 @@ const CropImageToolbar = ({ store }: { store: StoreType }) => {
 const ComponentsTypes: Record<string, React.FC<any>> = {
   textbox: TextToolbar,
   image: ImageToolbar,
+  path: FigureToolbar,
   cropimage: CropImageToolbar,
   many: ManyToolbar,
 };

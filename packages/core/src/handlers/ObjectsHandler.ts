@@ -1,7 +1,7 @@
 /**
  * 对象处理 主要对画布上的对象进行处理
  */
-import { FabricObject, ActiveSelection, Group, Point, Textbox, Gradient } from 'fabric';
+import { FabricObject, ActiveSelection, Group, Point, Textbox, Gradient, Path } from 'fabric';
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
 
@@ -151,6 +151,11 @@ class ObjectsHandler extends Base {
    * @param options object properties to be updated
    * @param id if provided, will update the update by id
    */
+  // 判断是否为渐变色配置对象
+  private isGradientConfig = (value: any): boolean => {
+    return value !== null && typeof value === 'object' && !Array.isArray(value) && 'colorStops' in value;
+  };
+
   update = (options: Partial<ILayerOptions>, id?: string) => {
     let refObject = this.canvas.getActiveObject();
     if (id) {
@@ -167,7 +172,12 @@ class ObjectsHandler extends Base {
             const key = property as keyof FabricObject;
             const value = options[key];
             if (value !== undefined) {
-              obj.set(key, value);
+              // 判断是否为渐变色配置
+              if (this.isGradientConfig(value)) {
+                obj.set(key, new Gradient(value as any));
+              } else {
+                obj.set(key, value);
+              }
             }
           }
         });
@@ -186,13 +196,17 @@ class ObjectsHandler extends Base {
           const key = property as keyof FabricObject;
           const value = options[key];
           if (value !== undefined) {
-            refObject.set(key, value);
+            // 判断是否为渐变色配置
+            if (this.isGradientConfig(value)) {
+              refObject.set(key, new Gradient(value as any));
+            } else {
+              refObject.set(key, value);
+            }
           }
         }
       }
       canvas.requestRenderAll();
       refObject.setCoords();
-
       // 不能直接去save，一定要节流执行
       saveOne(this.editor.historyHandler, 'update');
     }
@@ -302,12 +316,10 @@ class ObjectsHandler extends Base {
   public setShadow = (options: ShadowOptions) => {
     const activeObject = this.canvas.getActiveObject();
     if (activeObject instanceof Group) {
-      console.log('多选', activeObject);
       activeObject._objects.forEach(object => {
         setObjectShadow(object, options);
       });
     } else {
-      console.log('单选', activeObject);
       setObjectShadow(activeObject, options);
     }
     this.canvas.requestRenderAll();
@@ -356,6 +368,35 @@ class ObjectsHandler extends Base {
 
     this.updateContextObjects();
   };
+
+  // 创建路径元素
+  createPathElement(path: string, left?: number, top?: number) {
+    const id = nanoid(6);
+    const pathElement = new Path(path, {
+      id: id,
+      left: left ? left : 0,
+      top: top ? top : 0,
+      hasControls: true,
+      hasBorders: true,
+      opacity: 1,
+      originX: 'left',
+      originY: 'top',
+      fill: '#ccc',
+      name: `path_${id}`,
+      strokeWidth: 0,
+    });
+    pathElement.left -= pathElement.width / 2;
+    pathElement.top -= pathElement.height / 2;
+    this.renderCanvas(pathElement);
+  }
+
+  // 添加到画布
+  renderCanvas(element: FabricObject) {
+    this.canvas.viewportCenterObject(element);
+    this.canvas.add(element);
+    this.canvas.setActiveObject(element);
+    this.canvas.renderAll();
+  }
 
   // 更新上下文
   updateContextObjects = () => {

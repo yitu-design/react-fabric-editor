@@ -57,7 +57,7 @@ export const FlipButton = ({ element, store }: { elements?: Array<FabricObject>;
         icon={<Rotate3d size={16} style={{ display: 'flex' }} />}
         styles={{
           root: {
-            padding: '0 10px',
+            padding: '0 7px',
           },
         }}
       >

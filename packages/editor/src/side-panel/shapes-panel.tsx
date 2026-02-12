@@ -1,34 +1,42 @@
 // import { Row, Col } from 'antd';
 import { StoreType } from '../model/store';
 import { PathShapeLibs } from '../config';
-
+import type { PathPoolItem } from '../config';
 import { cn } from '@/lib/utils';
 
 export const ShapesPanel = ({ store }: { store: StoreType }) => {
-  console.log('ShapesPanel', store);
+  // 添加形状
+  const drawPath = (shape: PathPoolItem) => {
+    store.editor?.objectsHandler.createPathElement(shape.path);
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'auto' }}>
       {PathShapeLibs.map((item, i) => {
         return (
           <div className="category" key={i}>
-            <div className={cn('category-name', 'text-sm p-2 mb-2')} key={item.type}>
+            <div className={cn('category-name', 'text-base px-2 mt-2')} key={item.type}>
               {item.type}
             </div>
             <div className={cn('shape-list', 'flex flex-wrap content-start mb-2')}>
               {item.children.map((shape, index) => {
                 return (
-                  <div className={cn('shape-item', 'w-[25%] h-0 pb-[25%] relative')} key={index}>
-                    <div className="shape-content">
-                      <svg overflow="visible" width="20" height="20">
+                  <div
+                    className={cn('shape-item', 'w-[25%] h-0 pb-[25%] relative cursor-pointer shrink-0 mb-[1.2%]')}
+                    key={index}
+                    onClick={() => drawPath(shape)}
+                  >
+                    <div className={cn('shape-content', 'absolute inset-0 flex justify-center items-center')}>
+                      <svg overflow="visible" width="60" height="60">
                         <g
-                          transform={`scale(${20 / shape.viewBox[0]}, ${20 / shape.viewBox[1]}) translate(0,0) matrix(1,0,0,1,0,0)`}
+                          transform={`scale(${60 / shape.viewBox[0]}, ${60 / shape.viewBox[1]}) translate(0,0) matrix(1,0,0,1,0,0)`}
                         >
                           <path
                             className="shape-path"
                             d={shape.path}
                             fill={'#ccc'}
-                            stroke="#000"
-                            strokeWidth={2}
+                            // stroke="#000"
+                            // strokeWidth={2}
                             strokeMiterlimit={8}
                             strokeLinecap="butt"
                             // vectorEffect="non-scaling-stroke"

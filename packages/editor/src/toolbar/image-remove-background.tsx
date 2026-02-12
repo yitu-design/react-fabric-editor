@@ -45,7 +45,7 @@ export const ImageRemoveBackground = ({ element }: { element: FabricImage }) => 
         type="text"
         styles={{
           root: {
-            padding: '0 6px',
+            padding: '0 7px',
           },
         }}
         onClick={() => setIsModalOpen(true)}
