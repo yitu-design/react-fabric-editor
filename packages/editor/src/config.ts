@@ -40,28 +40,39 @@ export interface PathPoolItem {
 }
 
 export interface PathListItem {
-  type: string;
+  name: string;
   children: PathPoolItem[];
 }
 
 export const PathShapeLibs: PathListItem[] = [
   {
-    type: '基础形状',
+    name: '形状',
     children: [
       {
         viewBox: [200, 200],
         path: 'M 0 0 L 200 0 L 200 200 L 0 200 Z',
         type: 'rect',
       },
+      {
+        viewBox: [200, 200],
+        path: circleData({ width: 200, height: 200 }),
+        type: 'circle',
+      },
+      {
+        viewBox: [200, 200],
+        path: 'M 0,50 A 100,50 0 1 1 200,50 A 100,50 0 1 1 0,50 Z',
+        type: 'ellipse',
+      },
+      {
+        viewBox: [200, 200],
+        path: 'M 100,50 L 200,150 L 0,150 Z',
+        type: 'triangle',
+      },
     ],
   },
   {
-    type: '常用形状',
+    name: '矩形',
     children: [
-      // {
-      //   viewBox: [200, 200],
-      //   path: 'M 0 0 L 200 0 L 200 200 L 0 200 Z',
-      // },
       {
         viewBox: [200, 200],
         path: 'M 50 0 L 150 0 Q 200 0 200 50 L 200 150 Q 200 200 150 200 L 50 200 Q 0 200 0 150 L 0 50 Q 0 0 50 0 Z',
@@ -90,13 +101,14 @@ export const PathShapeLibs: PathListItem[] = [
         viewBox: [200, 200],
         path: 'M 0 50 Q 0 0 50 0 L 150 0 Q 200 0 200 50 L 200 200 L 0 200 Z',
       },
+    ],
+  },
+  {
+    name: '常用形状',
+    children: [
       {
         viewBox: [200, 200],
         path: starPath({ width: 200, height: 200 }),
-      },
-      {
-        viewBox: [200, 200],
-        path: circleData({ width: 200, height: 200 }),
       },
       {
         viewBox: [200, 200],

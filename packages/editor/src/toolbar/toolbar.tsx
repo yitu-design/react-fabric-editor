@@ -69,6 +69,10 @@ const ComponentsTypes: Record<string, React.FC<any>> = {
   textbox: TextToolbar,
   image: ImageToolbar,
   path: FigureToolbar,
+  rect: FigureToolbar,
+  circle: FigureToolbar,
+  ellipse: FigureToolbar,
+  triangle: FigureToolbar,
   cropimage: CropImageToolbar,
   many: ManyToolbar,
 };

@@ -1,7 +1,19 @@
 /**
  * 对象处理 主要对画布上的对象进行处理
  */
-import { FabricObject, ActiveSelection, Group, Point, Textbox, Gradient, Path } from 'fabric';
+import {
+  FabricObject,
+  ActiveSelection,
+  Group,
+  Point,
+  Textbox,
+  Gradient,
+  Path,
+  Rect,
+  Circle,
+  Ellipse,
+  Triangle,
+} from 'fabric';
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
 
@@ -71,6 +83,17 @@ class ObjectsHandler extends Base {
       });
     }
   }
+
+  /**
+   *
+   * 公共的属性设置（可以设置大部分属性）
+   * @param options object properties to be updated
+   * @param id if provided, will update the update by id
+   */
+  // 判断是否为渐变色配置对象
+  private isGradientConfig = (value: any): boolean => {
+    return value !== null && typeof value === 'object' && !Array.isArray(value) && 'colorStops' in value;
+  };
 
   async add(item: Partial<ILayer>, centered = true, loaded = false, group = false, transaction = true) {
     const { canvas } = this;
@@ -146,16 +169,10 @@ class ObjectsHandler extends Base {
   }
 
   /**
-   *
-   * 公共的属性设置（可以设置大部分属性）
-   * @param options object properties to be updated
-   * @param id if provided, will update the update by id
+   * 更新对象属性
+   * @param options 属性配置选项
+   * @param id 对象ID，可选
    */
-  // 判断是否为渐变色配置对象
-  private isGradientConfig = (value: any): boolean => {
-    return value !== null && typeof value === 'object' && !Array.isArray(value) && 'colorStops' in value;
-  };
-
   update = (options: Partial<ILayerOptions>, id?: string) => {
     let refObject = this.canvas.getActiveObject();
     if (id) {
@@ -313,7 +330,7 @@ class ObjectsHandler extends Base {
    * Set object shadow
    * @param options ShadowOptions
    */
-  public setShadow = (options: ShadowOptions) => {
+  setShadow = (options: ShadowOptions) => {
     const activeObject = this.canvas.getActiveObject();
     if (activeObject instanceof Group) {
       activeObject._objects.forEach(object => {
@@ -329,7 +346,7 @@ class ObjectsHandler extends Base {
   /**
    * Group selected objects
    */
-  public group = () => {
+  group = () => {
     const activeObjects = this.canvas.getActiveObjects();
     if (!activeObjects) return;
     this.canvas.discardActiveObject();
@@ -347,7 +364,7 @@ class ObjectsHandler extends Base {
     this.updateContextObjects();
   };
 
-  public ungroup = () => {
+  ungroup = () => {
     const activeObject = this.canvas.getActiveObject() as Group;
     if (!activeObject) return;
     const objects = activeObject.removeAll();
@@ -369,7 +386,12 @@ class ObjectsHandler extends Base {
     this.updateContextObjects();
   };
 
-  // 创建路径元素
+  /**
+   * 创建路径元素
+   * @param path
+   * @param left
+   * @param top
+   */
   createPathElement(path: string, left?: number, top?: number) {
     const id = nanoid(6);
     const pathElement = new Path(path, {
@@ -388,6 +410,90 @@ class ObjectsHandler extends Base {
     pathElement.left -= pathElement.width / 2;
     pathElement.top -= pathElement.height / 2;
     this.renderCanvas(pathElement);
+  }
+
+  createShapeElement(type: string, left?: number, top?: number) {
+    const id = nanoid(6);
+    let shapeElement: any;
+    switch (type) {
+      case 'rect':
+        shapeElement = new Rect({
+          id: id,
+          left: left ? left : 0,
+          top: top ? top : 0,
+          hasControls: true,
+          hasBorders: true,
+          opacity: 1,
+          originX: 'left',
+          originY: 'top',
+          fill: '#ccc',
+          name: `rect_${id}`,
+          width: 200,
+          height: 200,
+          strokeWidth: 0,
+        });
+        break;
+      case 'circle':
+        shapeElement = new Circle({
+          id: id,
+          left: left ? left : 0,
+          top: top ? top : 0,
+          hasControls: true,
+          hasBorders: true,
+          opacity: 1,
+          originX: 'left',
+          originY: 'top',
+          fill: '#ccc',
+          name: `circle_${id}`,
+          radius: 100,
+          strokeWidth: 0,
+        });
+        break;
+      case 'ellipse':
+        shapeElement = new Ellipse({
+          id: id,
+          left: left ? left : 0,
+          top: top ? top : 0,
+          hasControls: true,
+          hasBorders: true,
+          opacity: 1,
+          originX: 'left',
+          originY: 'top',
+          fill: '#ccc',
+          name: `ellipse_${id}`,
+          rx: 200,
+          ry: 100,
+          strokeWidth: 0,
+        });
+        break;
+      case 'triangle':
+        shapeElement = new Triangle({
+          id: id,
+          left: left ? left : 0,
+          top: top ? top : 0,
+          hasControls: true,
+          hasBorders: true,
+          opacity: 1,
+          originX: 'left',
+          originY: 'top',
+          fill: '#ccc',
+          name: `triangle_${id}`,
+          width: 200,
+          height: 200,
+          strokeWidth: 0,
+        });
+        break;
+      default:
+        break;
+    }
+    if (shapeElement) {
+      shapeElement.left -= shapeElement.width / 2;
+      shapeElement.top -= shapeElement.height / 2;
+      console.log(shapeElement);
+      this.renderCanvas(shapeElement);
+    } else {
+      console.warn('未知的shape类型');
+    }
   }
 
   // 添加到画布

@@ -10,13 +10,17 @@ export const ShapesPanel = ({ store }: { store: StoreType }) => {
     store.editor?.objectsHandler.createPathElement(shape.path);
   };
 
+  // 原生形状
+  const drawShape = (shape: PathPoolItem) => {
+    store.editor?.objectsHandler.createShapeElement(shape.type!);
+  };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'auto' }}>
       {PathShapeLibs.map((item, i) => {
         return (
           <div className="category" key={i}>
-            <div className={cn('category-name', 'text-base px-2 mt-2')} key={item.type}>
-              {item.type}
+            <div className={cn('category-name', 'text-base px-2 mt-2')} key={item.name}>
+              {item.name}
             </div>
             <div className={cn('shape-list', 'flex flex-wrap content-start mb-2')}>
               {item.children.map((shape, index) => {
@@ -24,7 +28,13 @@ export const ShapesPanel = ({ store }: { store: StoreType }) => {
                   <div
                     className={cn('shape-item', 'w-[25%] h-0 pb-[25%] relative cursor-pointer shrink-0 mb-[1.2%]')}
                     key={index}
-                    onClick={() => drawPath(shape)}
+                    onClick={() => {
+                      if (shape.type) {
+                        drawShape(shape);
+                      } else {
+                        drawPath(shape);
+                      }
+                    }}
                   >
                     <div className={cn('shape-content', 'absolute inset-0 flex justify-center items-center')}>
                       <svg overflow="visible" width="60" height="60">
