@@ -7,7 +7,7 @@ import { convertFillToPickerValue } from '@/utils';
 import { FiltersPicker } from '../toolbar/filters-picker';
 
 import { useState, useRef, useMemo } from 'react';
-import { ColorPicker, Popover, Button } from 'antd';
+import { ColorPicker, Popover, Button, InputNumber, Slider } from 'antd';
 import type { ColorPickerProps, GetProp } from 'antd';
 import { Logs, Ban } from 'lucide-react';
 
@@ -176,18 +176,93 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
               </svg>
             </Button>
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 5 }}>
+            <div>Stroke Width</div>
+            <div>
+              <InputNumber
+                value={element?.strokeWidth}
+                style={{ width: 60 }}
+                min={0}
+                max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
+                onChange={e => {
+                  store.editor?.objectsHandler.update({ strokeWidth: e! });
+                  store._triggerUpdate();
+                }}
+              />
+            </div>
+          </div>
+          <Slider
+            value={element?.strokeWidth}
+            onChange={e => {
+              store.editor?.objectsHandler.update({ strokeWidth: e! });
+              store._triggerUpdate();
+            }}
+            min={0}
+            max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
+          />
         </div>
       }
     >
-      <Button type="text" styles={{ root: { padding: '0 7px' } }}>
-        <Logs size={16} />
+      <Button type="text" styles={{ root: { padding: '0 7px' } }} icon={<Logs size={16} style={{ display: 'flex' }} />}>
+        Stroke settings
       </Button>
     </Popover>
+  );
+});
+export const FigureStroke = observer(({ store, elements }: ButtonProps) => {
+  const figure = elements[0];
+
+  // 本地状态：存储 antd Color 对象或转换后的值
+  const [localColor, setLocalColor] = useState<Color>(() => convertFillToPickerValue(figure?.stroke));
+  // 追踪是否正在编辑
+  const isEditingRef = useRef(false);
+  // 追踪上一次的 fabric stroke key
+  const prevStrokeKeyRef = useRef<string>(getFillKey(figure?.stroke));
+
+  // 当 figure.stroke 变化且不在编辑中时，同步到本地状态
+  const currentStrokeKey = getFillKey(figure?.stroke);
+  if (currentStrokeKey !== prevStrokeKeyRef.current && !isEditingRef.current) {
+    prevStrokeKeyRef.current = currentStrokeKey;
+    setLocalColor(convertFillToPickerValue(figure?.stroke));
+  }
+
+  // 缓存 value，避免每次渲染生成新对象
+  const pickerValue = useMemo(() => localColor, [getFillKey(localColor)]);
+
+  // 没有描边宽度时不显示（hooks 之后再判断）
+  if (!figure?.strokeWidth) return null;
+
+  return (
+    <ColorPicker
+      value={pickerValue}
+      allowClear
+      mode={['single', 'gradient']}
+      onOpenChange={open => {
+        isEditingRef.current = open;
+        if (!open) {
+          prevStrokeKeyRef.current = getFillKey(figure.stroke);
+        }
+      }}
+      onChange={color => {
+        setLocalColor(color);
+      }}
+      onChangeComplete={color => {
+        const cssValue = color.toCssString();
+
+        if (cssValue.includes('gradient')) {
+          const gradient = cssGradient2FabricGradient(cssValue);
+          store.editor?.objectsHandler.update({ stroke: gradient });
+        } else {
+          store.editor?.objectsHandler.update({ stroke: cssValue });
+        }
+      }}
+    />
   );
 });
 
 const PROPS_MAP: { [key: string]: any } = {
   FigureFill,
+  FigureStroke,
   FigureSettings,
   FigureFilters: FiltersPicker,
 };
