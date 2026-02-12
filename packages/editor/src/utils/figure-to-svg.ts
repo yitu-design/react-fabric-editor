@@ -91,6 +91,28 @@ export function hexagonPath({ width: t, height: h }: SizeParams) {
   }
   return g + ' Z';
 }
+export function speechBubblePath({ width: t, height: h }: SizeParams) {
+  const i = 0.1 * Math.min(t, h),
+    C = 0.2 * t,
+    e = 0.2 * h,
+    a = 0.5 * t;
+  let g = `M ${i},0`;
+  return (
+    (g += ' H ' + (t - i)),
+    (g += ` A ${i},${i} 0 0 1 ${t},${i}`),
+    (g += ' V ' + (h - i - e)),
+    (g += ` A ${i},${i} 0 0 1 ${t - i},${h - e}`),
+    (g += ` H ${a + C / 2}`),
+    (g += ` L ${a},${h}`),
+    (g += ` L ${a - C / 2},${h - e}`),
+    (g += ` H ${i}`),
+    (g += ` A ${i},${i} 0 0 1 0,${h - i - e}`),
+    (g += ` V ${i}`),
+    (g += ` A ${i},${i} 0 0 1 ${i},0`),
+    (g += ' Z'),
+    g
+  );
+}
 
 export const TYPES: Record<string, PathDataFunc> = {
   rect: rectData,
@@ -101,6 +123,7 @@ export const TYPES: Record<string, PathDataFunc> = {
   diamond: diamondPath,
   pentagon: pentagonPath,
   hexagon: hexagonPath,
+  speechBubble: speechBubblePath,
 };
 
 function subTypeToPathDataFunc(subType: string): PathDataFunc {

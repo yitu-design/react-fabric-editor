@@ -60,7 +60,7 @@ export const getJSONFontFamily = (objects: any[]): string[] => {
   return fontsList;
 };
 
-const VECTOR_SHAPE_TYPES = new Set(['ellipse', 'polygon', 'triangle', 'rect', 'line', 'circle', 'polyline', 'path']);
+const VECTOR_SHAPE_TYPES = new Set(['ellipse', 'triangle', 'rect', 'line', 'circle', 'polygon', 'polyline', 'path']);
 
 export function isVectorShape(obj?: FabricObject) {
   return !!obj && VECTOR_SHAPE_TYPES.has(obj.type);
