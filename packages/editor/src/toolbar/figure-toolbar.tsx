@@ -23,7 +23,7 @@ type ButtonProps = {
 };
 
 // 获取 fill 的唯一 key，用于比较是否真正变化
-const getFillKey = (fill: any): string => {
+export const getFillKey = (fill: any): string => {
   if (!fill) return '';
   if (typeof fill === 'string') return fill;
   if (fill.colorStops) return JSON.stringify(fill.colorStops);

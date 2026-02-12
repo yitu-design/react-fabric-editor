@@ -1,30 +1,67 @@
 import { StoreType } from '../model/store';
 import { ColorPicker, Tooltip, Button } from 'antd';
+import type { ColorPickerProps, GetProp } from 'antd';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ChangeEvent } from 'react';
+import { ChangeEvent, useState, useRef, useMemo } from 'react';
 import { cssGradient2FabricGradient } from '@ydesign/core';
 import { localFileToURL } from '@/utils/file';
 import { convertFillToPickerValue, getRandomColor } from '@/utils';
+import { observer } from 'mobx-react-lite';
+
+type Color = GetProp<ColorPickerProps, 'value'>;
 
 const uploadFunc = async (e: File) => localFileToURL(e);
 
+// 获取 fill 的唯一 key，用于比较是否真正变化
+const getFillKey = (fill: any): string => {
+  if (!fill) return '';
+  if (typeof fill === 'string') return fill;
+  if (fill.colorStops) return JSON.stringify(fill.colorStops);
+  return JSON.stringify(fill);
+};
+
 // 背景选择器
-const BackgroundPicker = ({ store }: { store: StoreType }) => {
+const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
   const workarea = store.editor?.workareaHandler.workarea;
   const fill = workarea?.fill;
-  const value = convertFillToPickerValue(fill);
+
+  // 本地状态：存储 antd Color 对象或转换后的值
+  const [localColor, setLocalColor] = useState<Color>(() => convertFillToPickerValue(fill));
+  // 追踪是否正在编辑
+  const isEditingRef = useRef(false);
+  // 追踪上一次的 fabric fill key
+  const prevFillKeyRef = useRef<string>(getFillKey(fill));
+
+  // 当 fill 变化且不在编辑中时，同步到本地状态
+  const currentFillKey = getFillKey(fill);
+  if (currentFillKey !== prevFillKeyRef.current && !isEditingRef.current) {
+    prevFillKeyRef.current = currentFillKey;
+    setLocalColor(convertFillToPickerValue(fill));
+  }
+
+  // 缓存 value，避免每次渲染生成新对象
+  const pickerValue = useMemo(() => localColor, [getFillKey(localColor)]);
+
   return (
     <Tooltip title="背景颜色">
       <div style={{ height: 32 }}>
         <ColorPicker
-          value={value}
+          value={pickerValue}
           allowClear
           mode={['single', 'gradient']}
+          onOpenChange={open => {
+            isEditingRef.current = open;
+            if (!open) {
+              prevFillKeyRef.current = getFillKey(fill);
+            }
+          }}
+          onChange={color => {
+            setLocalColor(color);
+          }}
           onChangeComplete={color => {
             const backgroundColor = color.toCssString();
             if (backgroundColor.includes('gradient')) {
-              // 解析为 fabric 认可的渐变色
               const gradient = cssGradient2FabricGradient(backgroundColor);
               store.editor?.workareaHandler.setWorkareaBgColor(gradient);
             } else {
@@ -35,7 +72,7 @@ const BackgroundPicker = ({ store }: { store: StoreType }) => {
       </div>
     </Tooltip>
   );
-};
+});
 
 // 添加图片
 const AddImage = ({ store }: { store: StoreType }) => {
