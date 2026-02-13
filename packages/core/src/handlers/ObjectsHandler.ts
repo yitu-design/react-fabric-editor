@@ -408,8 +408,16 @@ class ObjectsHandler extends Base {
       name: `path_${id}`,
       strokeWidth: 0,
     });
-    pathElement.left -= pathElement.width / 2;
-    pathElement.top -= pathElement.height / 2;
+    // 适配到工作区 80% 的尺寸
+    const workarea = this.editor.workareaHandler.getWorkarea();
+    const targetWidth = workarea?.width! * 0.8;
+    const targetHeight = workarea?.height! * 0.8;
+    const pathScale = Math.min(targetWidth / pathElement.width!, targetHeight / pathElement.height!);
+    pathElement.scaleX = pathScale;
+    pathElement.scaleY = pathScale;
+    // 居中定位
+    pathElement.left -= (pathElement.width! * pathScale) / 2;
+    pathElement.top -= (pathElement.height! * pathScale) / 2;
     this.renderCanvas(pathElement);
   }
 
@@ -495,9 +503,29 @@ class ObjectsHandler extends Base {
         break;
     }
     if (shapeElement) {
-      shapeElement.left -= shapeElement.width / 2;
-      shapeElement.top -= shapeElement.height / 2;
-      console.log(shapeElement);
+      const workarea = this.editor.workareaHandler.getWorkarea();
+      // 获取形状实际尺寸
+      let shapeWidth: number;
+      let shapeHeight: number;
+      if (type === 'circle') {
+        shapeWidth = shapeHeight = shapeElement.radius * 2;
+      } else if (type === 'ellipse') {
+        shapeWidth = shapeElement.rx * 2;
+        shapeHeight = shapeElement.ry * 2;
+      } else {
+        shapeWidth = shapeElement.width!;
+        shapeHeight = shapeElement.height!;
+      }
+      // 适配到工作区 80% 的尺寸
+      const targetWidth = workarea?.width! * 0.8;
+      const targetHeight = workarea?.height! * 0.8;
+      const shapeScale = Math.min(targetWidth / shapeWidth, targetHeight / shapeHeight);
+      shapeElement.scaleX = shapeScale;
+      shapeElement.scaleY = shapeScale;
+      // 居中定位
+      shapeElement.left -= (shapeWidth * shapeScale) / 2;
+      shapeElement.top -= (shapeHeight * shapeScale) / 2;
+
       this.renderCanvas(shapeElement);
     } else {
       console.warn('未知的shape类型');
@@ -552,11 +580,21 @@ class ObjectsHandler extends Base {
           });
           break;
         case 'ellipse':
-          // 椭圆使用 viewBox 的一半作为 rx/ry
+          // 椭圆：rx/ry 定义实际形状，但需要基于椭圆实际尺寸来缩放
+          // 椭圆实际宽高是 rx*2 x ry*2
+          const rx = shapeWidth;
+          const ry = shapeHeight / 2;
+          const ellipseWidth = rx * 2; // 椭圆实际宽度
+          const ellipseHeight = ry * 2; // 椭圆实际高度
+          // 基于椭圆实际尺寸计算缩放
+          const ellipseScale = Math.min(imgWidth / ellipseWidth, imgHeight / ellipseHeight);
           clipPath = new Ellipse({
-            rx: shapeWidth / 2,
-            ry: shapeHeight / 2,
-            ...commonOptions,
+            rx,
+            ry,
+            scaleX: ellipseScale / element.scaleX!,
+            scaleY: ellipseScale / element.scaleY!,
+            left: -((ellipseWidth * ellipseScale) / element.scaleX!) / 2,
+            top: -((ellipseHeight * ellipseScale) / element.scaleY!) / 2,
           });
           break;
         case 'triangle':
