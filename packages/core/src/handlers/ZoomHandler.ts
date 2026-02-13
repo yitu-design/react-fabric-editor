@@ -4,20 +4,34 @@ import { Point, util } from 'fabric';
 class ZoomHandler extends Base {
   private minZoom = 0.1;
   private maxZoom = 3;
-  zoomIn() {
+
+  zoomIn(deltaY: number) {
     let zoomRatio = this.canvas.getZoom();
-    zoomRatio += 0.05;
+    if (deltaY > 0) {
+      zoomRatio *= 0.999 ** deltaY;
+    } else {
+      zoomRatio *= 0.999 ** deltaY;
+    }
+
     if (zoomRatio >= this.maxZoom) {
       zoomRatio = this.maxZoom;
     }
     const center = this.canvas.getCenter();
     this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
+
+    this.centerViewport();
+
+    // UI相关的
     this.state.setZoomRatio(zoomRatio);
   }
 
-  zoomOut() {
+  zoomOut(deltaY: number) {
     let zoomRatio = this.canvas.getZoom();
-    zoomRatio -= 0.05;
+    if (deltaY > 0) {
+      zoomRatio *= 0.999 ** deltaY;
+    } else {
+      zoomRatio *= 0.999 ** deltaY;
+    }
 
     if (zoomRatio <= this.minZoom) {
       zoomRatio = this.minZoom;
@@ -25,6 +39,8 @@ class ZoomHandler extends Base {
 
     const center = this.canvas.getCenter();
     this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
+
+    this.centerViewport();
     this.state.setZoomRatio(zoomRatio);
   }
 
@@ -63,9 +79,62 @@ class ZoomHandler extends Base {
   }
 
   /**
+   * 返回画布可以显示的最大值
+   */
+  getScaleMax() {
+    const workBg = this.editor.workareaHandler.getWorkarea();
+    if (!workBg) {
+      return 1;
+    }
+
+    const canvasWidth = this.canvas.getWidth();
+    const canvasHeight = this.canvas.getHeight();
+
+    const containerRatio = canvasWidth / canvasHeight;
+    const imageRatio = workBg.width / workBg.height;
+
+    if (imageRatio > containerRatio) {
+      // 图片的宽高比大于容器的宽高比，按照宽度缩放
+      return canvasWidth / workBg.width;
+    }
+
+    // 图片的宽高比小于或等于容器的宽高比，按照高度缩放
+    return canvasHeight / workBg.height;
+  }
+
+  /**
    * 所有内容都可以在画布中显示时，将所有内容居中
    */
-  centerViewport() {}
+  centerViewport() {
+    const zoom = this.canvas.getZoom();
+    const maxZoom = this.getScaleMax();
+
+    if (zoom <= maxZoom) {
+      const canvas = this.canvas;
+      const canvasWidth = canvas.getWidth();
+      const canvasHeight = canvas.getHeight();
+      const workarea = this.editor.workareaHandler.getWorkarea();
+      if (!workarea) return;
+
+      // workarea 的实际尺寸（考虑缩放）
+      const workareaWidth = workarea.width! * workarea.scaleX! * zoom;
+      const workareaHeight = workarea.height! * workarea.scaleY! * zoom;
+
+      // 计算 viewportTransform 的平移值，使 workarea 中心对齐 canvas 中心
+      // workarea 左上角在 canvas 中的目标位置 = canvas 中心 - workarea 尺寸的一半
+      const targetLeft = (canvasWidth - workareaWidth) / 2;
+      const targetTop = (canvasHeight - workareaHeight) / 2;
+
+      // viewportTransform[4] = targetLeft - workarea.left * zoom
+      // viewportTransform[5] = targetTop - workarea.top * zoom
+      const viewportTransform = this.canvas.viewportTransform;
+      viewportTransform[4] = targetLeft - workarea.left! * zoom;
+      viewportTransform[5] = targetTop - workarea.top! * zoom;
+      this.canvas.setViewportTransform(viewportTransform);
+
+      this.canvas.renderAll();
+    }
+  }
 
   /**
    * 判断内容是否超出视窗范围

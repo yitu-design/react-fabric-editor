@@ -60,6 +60,16 @@ class WorkareaHandler extends Base {
     this.resizeObserver.observe(this.editor.canvasContainer);
   }
 
+  /**
+   * 设置工作区大小
+   * @param param0 { width: number; height: number; isClear?: boolean }
+   */
+  setSize({ width, height }: { width: number; height: number; isClear?: boolean }) {}
+
+  /**
+   * 实时的获取 workarea
+   * @returns Rect
+   */
   getWorkarea() {
     return this.canvas.getObjects().find(item => item.id === 'workarea');
   }

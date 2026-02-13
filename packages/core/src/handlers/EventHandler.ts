@@ -41,7 +41,6 @@ class EventHandler extends Base {
   }
 
   objectModified = (event: ModifiedEvent<TPointerEvent>) => {
-    console.log('modified --->', event);
     const { target } = event;
     if (event.action === 'cropimage') {
       this.editor.imageCropHandler.cropDone(target.toJSON());
@@ -61,7 +60,16 @@ class EventHandler extends Base {
 
     // 按住了 ctrl 键，进行缩放
     if (shourcutsManager.isCtrlKey(event)) {
-      this.handleZoom(event);
+      // this.handleZoom(event);
+      // console.log(event.deltaY);
+      // 判断滚轮方向，实现放大和缩小
+      if (event.deltaY < 0) {
+        this.editor.zoomHandler.zoomIn(event.deltaY);
+      } else {
+        this.editor.zoomHandler.zoomOut(event.deltaY);
+      }
+      event.preventDefault();
+      event.stopPropagation();
       return;
     }
 
@@ -73,50 +81,60 @@ class EventHandler extends Base {
 
     const moverX = -event.deltaX;
     const moverY = -event.deltaY;
-    const half = 2;
+    // const half = 2;
 
-    const workarea = this.editor.workareaHandler.workarea;
-    const boundingRect = workarea.getBoundingRect();
-    console.log(moverX, moverY, boundingRect);
-    console.log(this.canvas.width);
+    const workarea = this.editor.workareaHandler.getWorkarea();
+    if (!workarea) return;
 
-    // 左侧超出返回
-    // if (moverX < 0 && boundingRect.left + (boundingRect.width - this.canvas.width / half) < 0) {
-    //   return;
-    // }
+    // 获取视口变换矩阵，计算 workarea 在视口中的实际位置
+    const vpt = this.canvas.viewportTransform;
+    const zoom = this.canvas.getZoom();
+    // workarea 在视口中的位置
+    const workareaLeft = workarea.left! * zoom + vpt[4];
+    const workareaTop = workarea.top! * zoom + vpt[5];
+    const workareaWidth = workarea.width! * workarea.scaleX! * zoom;
+    const workareaHeight = workarea.height! * workarea.scaleY! * zoom;
 
-    // // 右侧超出返回
-    // if (moverX > 0 && boundingRect.left > this.canvas.width / half) {
-    //   return;
-    // }
+    const halfWidth = workareaWidth / 2;
+    const halfHeight = workareaHeight / 2;
 
-    // // 头部超出返回
-    // if (moverY < 0 && boundingRect.top + (boundingRect.height - this.canvas.height / half) < 0) {
-    //   return;
-    // }
+    // moverX > 0: 视口右移，workarea 视觉上左移，限制 workarea 中心不能超出 canvas 左边缘
+    if (moverX > 0 && workareaLeft + halfWidth + moverX > this.canvas.width) {
+      return;
+    }
 
-    // // 底部超出返回
-    // if (moverY > 0 && boundingRect.top > this.canvas.height / half) {
-    //   return;
-    // }
+    // moverX < 0: 视口左移，workarea 视觉上右移，限制 workarea 中心不能超出 canvas 右边缘
+    if (moverX < 0 && workareaLeft + halfWidth + moverX < 0) {
+      return;
+    }
+
+    // moverY > 0: 视口下移，workarea 视觉上上移，限制 workarea 中心不能超出 canvas 顶边缘
+    if (moverY > 0 && workareaTop + halfHeight + moverY > this.canvas.height) {
+      return;
+    }
+
+    // moverY < 0: 视口上移，workarea 视觉上下移，限制 workarea 中心不能超出 canvas 底边缘
+    if (moverY < 0 && workareaTop + halfHeight + moverY < 0) {
+      return;
+    }
 
     const delta = new Point(moverX, moverY);
     this.canvas.relativePan(delta);
     this.canvas.requestRenderAll();
   };
 
-  handleZoom = (event: WheelEvent) => {
-    const delta = event.deltaY;
-    let zoomRatio = this.canvas.getZoom();
-    if (delta > 0) {
-      zoomRatio *= 0.999 ** delta;
-    } else {
-      zoomRatio *= 0.999 ** delta;
-    }
-    this.editor.zoomHandler.zoomToPoint(new Point(this.canvas.getWidth() / 2, this.canvas.getHeight() / 2), zoomRatio);
-    event.preventDefault();
-    event.stopPropagation();
-  };
+  // handleZoom = (event: WheelEvent) => {
+  //   // const delta = event.deltaY;
+  //   // let zoomRatio = this.canvas.getZoom();
+  //   // if (delta > 0) {
+  //   //   zoomRatio *= 0.999 ** delta;
+  //   // } else {
+  //   //   zoomRatio *= 0.999 ** delta;
+  //   // }
+  //   // this.editor.zoomHandler.zoomToPoint(new Point(this.canvas.getWidth() / 2, this.canvas.getHeight() / 2), zoomRatio);
+  //   // event.preventDefault();
+  //   // event.stopPropagation();
+  // };
 
   handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
     if (!this.canvas) throw TypeError('还未初始化 canvas');
