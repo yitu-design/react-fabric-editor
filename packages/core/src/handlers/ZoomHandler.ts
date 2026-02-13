@@ -1,20 +1,27 @@
 import Base from './Base';
 import { Point, util } from 'fabric';
+import type { TEvent } from 'fabric';
 
 class ZoomHandler extends Base {
   private minZoom = 0.1;
   private maxZoom = 3;
+  private stepNum = 1.2;
 
-  zoomIn(deltaY: number) {
+  /**
+   * 缩小
+   * @param event
+   */
+  zoomIn(event?: TEvent<WheelEvent>) {
     let zoomRatio = this.canvas.getZoom();
-    if (deltaY > 0) {
-      zoomRatio *= 0.999 ** deltaY;
+    if (event) {
+      const delta = event.e.deltaY;
+      zoomRatio *= 0.999 ** delta;
     } else {
-      zoomRatio *= 0.999 ** deltaY;
+      zoomRatio /= this.stepNum;
     }
 
-    if (zoomRatio >= this.maxZoom) {
-      zoomRatio = this.maxZoom;
+    if (zoomRatio <= this.minZoom) {
+      zoomRatio = this.minZoom;
     }
     const center = this.canvas.getCenter();
     this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
@@ -25,22 +32,28 @@ class ZoomHandler extends Base {
     this.state.setZoomRatio(zoomRatio);
   }
 
-  zoomOut(deltaY: number) {
+  /**
+   * 放大
+   * @param event
+   */
+  zoomOut(event?: TEvent<WheelEvent>) {
     let zoomRatio = this.canvas.getZoom();
-    if (deltaY > 0) {
-      zoomRatio *= 0.999 ** deltaY;
+    if (event) {
+      const delta = event.e.deltaY;
+      zoomRatio *= 0.999 ** delta;
     } else {
-      zoomRatio *= 0.999 ** deltaY;
+      zoomRatio *= this.stepNum;
     }
 
-    if (zoomRatio <= this.minZoom) {
-      zoomRatio = this.minZoom;
+    if (zoomRatio >= this.maxZoom) {
+      zoomRatio = this.maxZoom;
     }
 
     const center = this.canvas.getCenter();
     this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
 
     this.centerViewport();
+
     this.state.setZoomRatio(zoomRatio);
   }
 

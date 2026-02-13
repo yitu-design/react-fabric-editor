@@ -48,13 +48,13 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   return (
     <>
       <Space.Compact>
-        <Button disabled={!isMin} onClick={() => store.editor?.zoomHandler.zoomOut()}>
+        <Button disabled={!isMin} onClick={() => store.editor?.zoomHandler.zoomIn()}>
           <ZoomOut size={16} />
         </Button>
         <Dropdown menu={{ items }} placement="top">
           <Button>{Math.round(100 * store.scale)}%</Button>
         </Dropdown>
-        <Button disabled={!isMax} onClick={() => store.editor?.zoomHandler.zoomIn()}>
+        <Button disabled={!isMax} onClick={() => store.editor?.zoomHandler.zoomOut()}>
           <ZoomIn size={16} />
         </Button>
       </Space.Compact>

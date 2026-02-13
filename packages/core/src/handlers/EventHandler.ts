@@ -64,9 +64,9 @@ class EventHandler extends Base {
       // console.log(event.deltaY);
       // 判断滚轮方向，实现放大和缩小
       if (event.deltaY < 0) {
-        this.editor.zoomHandler.zoomIn(event.deltaY);
+        this.editor.zoomHandler.zoomIn(opt);
       } else {
-        this.editor.zoomHandler.zoomOut(event.deltaY);
+        this.editor.zoomHandler.zoomOut(opt);
       }
       event.preventDefault();
       event.stopPropagation();
