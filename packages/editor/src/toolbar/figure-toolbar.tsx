@@ -1,5 +1,5 @@
 import type { StoreType } from '@/model/store';
-import type { FabricObject } from '@ydesign/core';
+import type { FabricObject, Rect } from '@ydesign/core';
 import { cssGradient2FabricGradient } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
 import { extendToolbar, ElementContainer } from './element-container';
@@ -83,6 +83,7 @@ export const FigureFill = observer(({ store, elements }: ButtonProps) => {
   );
 });
 export const FigureSettings = observer(({ store, element }: ButtonProps) => {
+  console.log('element ---> ', element);
   return (
     <Popover
       trigger="click"
@@ -200,6 +201,43 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
             min={0}
             max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
           />
+          {element?.type === 'rect' && (
+            <>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingTop: 15,
+                  paddingBottom: 5,
+                }}
+              >
+                <div>Corner Radius</div>
+                <div>
+                  <InputNumber
+                    value={(element as Rect)?.rx}
+                    style={{ width: 60 }}
+                    min={0}
+                    max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
+                    onChange={e => {
+                      // rx 和 ry 保持一致才有效果的
+                      store.editor?.objectsHandler.update({ rx: e!, ry: e! });
+                      store._triggerUpdate();
+                    }}
+                  />
+                </div>
+              </div>
+              <Slider
+                value={(element as Rect)?.rx}
+                onChange={e => {
+                  store.editor?.objectsHandler.update({ rx: e!, ry: e! });
+                  store._triggerUpdate();
+                }}
+                min={0}
+                max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
+              />
+            </>
+          )}
         </div>
       }
     >
@@ -276,7 +314,11 @@ export const FigureToolbar = observer(({ store, components }: Props) => {
       items={currentFigureToolbar}
       itemRender={(r: string) => {
         const RenderComponent = components[r] || PROPS_MAP[r];
-        return RenderComponent && <RenderComponent elements={store.selectedElements} element={element} store={store} key={r} />;
+        return (
+          RenderComponent && (
+            <RenderComponent elements={store.selectedElements} element={element} store={store} key={r} />
+          )
+        );
       }}
     />
   );

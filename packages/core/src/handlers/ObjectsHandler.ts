@@ -412,6 +412,13 @@ class ObjectsHandler extends Base {
     this.renderCanvas(pathElement);
   }
 
+  /**
+   * 使用fabric自带的创建图形的方法
+   * - TODO：不知道有没有必要存在，理论上一个path方法就够了
+   * @param type
+   * @param left
+   * @param top
+   */
   createShapeElement(type: string, left?: number, top?: number) {
     const id = nanoid(6);
     let shapeElement: any;

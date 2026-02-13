@@ -10,6 +10,7 @@ import {
   Rect,
   IText,
   SerializedShadowOptions,
+  XY,
 } from 'fabric';
 import type { BlurFilter } from '../handlers/ImageFiltersHandler';
 
@@ -60,7 +61,7 @@ export interface FabricCanvasOption {
 
 export type FabricCanvas<T extends any = Canvas> = T & FabricCanvasOption;
 
-export type ILayerOptions = FabricObject | Group | ActiveSelection;
+export type ILayerOptions = FabricObject | Group | ActiveSelection | Rect;
 
 export type ILayer = FabricObject | FabricImage | Textbox | Group | FabricText | Rect | IText;
 
@@ -70,4 +71,4 @@ export interface ITemplate {
   clipPath: Rect;
 }
 
-export { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText, BlurFilter };
+export { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText, BlurFilter, XY };
