@@ -42,7 +42,6 @@ class WorkareaHandler extends Base {
     workarea.hoverCursor = 'default';
     this.canvas.add(workarea);
     this.canvas.renderAll();
-
     this.workarea = workarea;
     // if (this.canvas.clearHistory) {
     //   this.canvas.clearHistory();
@@ -52,8 +51,28 @@ class WorkareaHandler extends Base {
 
   _initResizeObserve() {
     const resizeObserver = new ResizeObserver(
-      throttle(() => {
-        this.auto();
+      throttle(entries => {
+        // this.auto();
+        for (const entry of entries) {
+          if (entry.target === this.editor.canvasContainer) {
+            const oldWidth = this.canvas.width;
+            const oldHeight = this.canvas.height;
+            const newWidth = entry.contentRect.width;
+            const newHeight = entry.contentRect.height;
+            // 设置新的画布大小
+            this.canvas.setWidth(newWidth);
+            this.canvas.setHeight(newHeight);
+            // 计算画布大小改变的偏移量
+            const deltaX = (newWidth - oldWidth) / 2;
+            const deltaY = (newHeight - oldHeight) / 2;
+            // 更新视窗变换以保持相对位置
+            const viewportTransform = this.canvas.viewportTransform;
+            viewportTransform[4] += deltaX;
+            viewportTransform[5] += deltaY;
+            this.canvas.setViewportTransform(viewportTransform);
+            this.canvas.renderAll();
+          }
+        }
       }, 50)
     );
     this.resizeObserver = resizeObserver;
