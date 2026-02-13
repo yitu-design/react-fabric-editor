@@ -73,7 +73,28 @@ class ImageCropHandler extends Base {
     // newImg.moveTo(this.originIndex);
     this.canvas.moveObjectTo(newImg, this.originIndex);
     // 把一些效果设置回去
-    newImg.clipPath = this.originImg.clipPath;
+    // clipPath 需要适配裁剪后的尺寸变化
+    if (this.originImg.clipPath) {
+      const originWidth = this.originImg.width * this.originImg.scaleX;
+      const originHeight = this.originImg.height * this.originImg.scaleY;
+      const newWidth = newImg.width * newImg.scaleX;
+      const newHeight = newImg.height * newImg.scaleY;
+
+      // 计算缩放比例
+      const scaleRatioX = newWidth / originWidth;
+      const scaleRatioY = newHeight / originHeight;
+
+      // 克隆 clipPath 并调整
+      this.originImg.clipPath.clone().then(clonedClipPath => {
+        clonedClipPath.scaleX = (clonedClipPath.scaleX || 1) * scaleRatioX;
+        clonedClipPath.scaleY = (clonedClipPath.scaleY || 1) * scaleRatioY;
+        // clipPath 的位置也需要按比例调整
+        clonedClipPath.left = (clonedClipPath.left || 0) * scaleRatioX;
+        clonedClipPath.top = (clonedClipPath.top || 0) * scaleRatioY;
+        newImg.clipPath = clonedClipPath;
+        this.canvas.renderAll();
+      });
+    }
     newImg.filters = this.originImg.filters;
     newImg.strokeWidth = this.originImg.strokeWidth;
     newImg.stroke = this.originImg.stroke;
@@ -85,6 +106,7 @@ class ImageCropHandler extends Base {
     setTimeout(() => {
       this.canvas.remove(this.cropImg);
       this.canvas.renderAll();
+      this.editor.emit('object:modified', { target: newImg, action: 'crop' });
     });
   }
 

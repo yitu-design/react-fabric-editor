@@ -518,27 +518,66 @@ class ObjectsHandler extends Base {
     // shape 的原始尺寸（viewBox）
     const [shapeWidth, shapeHeight] = shape.viewBox || [200, 200];
 
-    // 计算缩放比例，保持比例不变形（cover 模式，取较小的比例让形状完全在图片内）
+    // 计算缩放比例，保持比例不变形（取较小的比例让形状完全在图片内）
     const scaleX = imgWidth / shapeWidth;
     const scaleY = imgHeight / shapeHeight;
     const scale = Math.min(scaleX, scaleY);
 
+    // 通用的缩放和定位参数
+    const commonOptions = {
+      scaleX: scale / element.scaleX!,
+      scaleY: scale / element.scaleY!,
+      left: -((shapeWidth * scale) / element.scaleX!) / 2,
+      top: -((shapeHeight * scale) / element.scaleY!) / 2,
+    };
+
+    let clipPath;
+
     if (shape.type) {
-      console.log('创建原生的几个形状');
-      // TODO: 处理原生形状
+      // 使用原生形状
+      switch (shape.type) {
+        case 'rect':
+          clipPath = new Rect({
+            width: shapeWidth,
+            height: shapeHeight,
+            ...commonOptions,
+          });
+          break;
+        case 'circle':
+          // 圆形取宽高的较小值作为直径
+          const radius = Math.min(shapeWidth, shapeHeight) / 2;
+          clipPath = new Circle({
+            radius,
+            ...commonOptions,
+          });
+          break;
+        case 'ellipse':
+          // 椭圆使用 viewBox 的一半作为 rx/ry
+          clipPath = new Ellipse({
+            rx: shapeWidth / 2,
+            ry: shapeHeight / 2,
+            ...commonOptions,
+          });
+          break;
+        case 'triangle':
+          clipPath = new Triangle({
+            width: shapeWidth,
+            height: shapeHeight,
+            ...commonOptions,
+          });
+          break;
+        default:
+          // 未知类型，回退到 Path
+          clipPath = new Path(shape.path, commonOptions);
+          break;
+      }
     } else {
-      console.log('创建路径的形状');
-      const clipPath = new Path(shape.path, {
-        // 缩放到适配图片尺寸
-        scaleX: scale / element.scaleX!,
-        scaleY: scale / element.scaleY!,
-        // 居中定位（相对于图片中心）
-        left: -((shapeWidth * scale) / element.scaleX!) / 2,
-        top: -((shapeHeight * scale) / element.scaleY!) / 2,
-      });
-      element.set({ clipPath });
-      this.canvas.renderAll();
+      // 没有 type，使用 Path
+      clipPath = new Path(shape.path, commonOptions);
     }
+
+    element.set({ clipPath });
+    this.canvas.renderAll();
   }
 
   // 添加到画布
