@@ -61,7 +61,7 @@ class EventHandler extends Base {
     // 按住了 ctrl 键，进行缩放
     if (shourcutsManager.isCtrlKey(event)) {
       // this.handleZoom(event);
-      // console.log(event.deltaY);
+      // console.log(event.deltaY, '123');
       // 判断滚轮方向，实现放大和缩小
       if (event.deltaY < 0) {
         this.editor.zoomHandler.zoomIn(opt);
@@ -95,26 +95,26 @@ class EventHandler extends Base {
     const workareaWidth = workarea.width! * workarea.scaleX! * zoom;
     const workareaHeight = workarea.height! * workarea.scaleY! * zoom;
 
-    const halfWidth = workareaWidth / 2;
-    const halfHeight = workareaHeight / 2;
+    const canvasHalfWidth = this.canvas.width / 2;
+    const canvasHalfHeight = this.canvas.height / 2;
 
-    // moverX > 0: 视口右移，workarea 视觉上左移，限制 workarea 中心不能超出 canvas 左边缘
-    if (moverX > 0 && workareaLeft + halfWidth + moverX > this.canvas.width) {
+    // 左侧超出：向左移动时，workarea 右边缘不能小于 canvas 宽度的一半
+    if (moverX < 0 && workareaLeft + workareaWidth - canvasHalfWidth + moverX < 0) {
       return;
     }
 
-    // moverX < 0: 视口左移，workarea 视觉上右移，限制 workarea 中心不能超出 canvas 右边缘
-    if (moverX < 0 && workareaLeft + halfWidth + moverX < 0) {
+    // 右侧超出：向右移动时，workarea 左边缘不能大于 canvas 宽度的一半
+    if (moverX > 0 && workareaLeft + moverX > canvasHalfWidth) {
       return;
     }
 
-    // moverY > 0: 视口下移，workarea 视觉上上移，限制 workarea 中心不能超出 canvas 顶边缘
-    if (moverY > 0 && workareaTop + halfHeight + moverY > this.canvas.height) {
+    // 顶部超出：向上移动时，workarea 底边缘不能小于 canvas 高度的一半
+    if (moverY < 0 && workareaTop + workareaHeight - canvasHalfHeight + moverY < 0) {
       return;
     }
 
-    // moverY < 0: 视口上移，workarea 视觉上下移，限制 workarea 中心不能超出 canvas 底边缘
-    if (moverY < 0 && workareaTop + halfHeight + moverY < 0) {
+    // 底部超出：向下移动时，workarea 顶边缘不能大于 canvas 高度的一半
+    if (moverY > 0 && workareaTop + moverY > canvasHalfHeight) {
       return;
     }
 

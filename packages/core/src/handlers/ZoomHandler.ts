@@ -7,10 +7,6 @@ class ZoomHandler extends Base {
   private maxZoom = 3;
   private stepNum = 1.2;
 
-  /**
-   * 缩小
-   * @param event
-   */
   zoomIn(event?: TEvent<WheelEvent>) {
     let zoomRatio = this.canvas.getZoom();
     if (event) {
@@ -32,10 +28,6 @@ class ZoomHandler extends Base {
     this.state.setZoomRatio(zoomRatio);
   }
 
-  /**
-   * 放大
-   * @param event
-   */
   zoomOut(event?: TEvent<WheelEvent>) {
     let zoomRatio = this.canvas.getZoom();
     if (event) {
