@@ -1,6 +1,13 @@
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
 import type { StoreType } from '@/model/store';
+import { DownloadButton } from '@/toolbar/download-button';
+import { FileMenu } from './file-menu';
+import type { ProjectType } from '../project';
+import { useProject } from '../project';
+
+import { Divider, Input, Tooltip, Button } from 'antd';
+import { CloudUpload } from 'lucide-react';
 
 const NavbarContainer = styled('div')`
   white-space: nowrap;
@@ -22,12 +29,63 @@ const NavInner = styled('div')`
     display: flex;
   }
 `;
+const NavbarLeft = styled('div')`
+  float: left;
+  display: flex;
+  align-items: center;
+  height: 50px;
+`;
+const NavbarRight = styled('div')`
+  float: right;
+  display: flex;
+  align-items: center;
+  height: 50px;
+`;
+
+// 保存状态
+const Status = observer(({ project }: { project: ProjectType }) => {
+  console.log(project.status);
+  return (
+    <Tooltip title={'保存作图记录'}>
+      <Button type="text" style={{ marginLeft: 16 }} icon={<CloudUpload size={16} style={{ display: 'flex' }} />}>
+        Save
+      </Button>
+    </Tooltip>
+  );
+});
 
 export const Topbar = observer(({ store }: { store: StoreType }) => {
-  console.log(store);
+  const project = useProject();
   return (
     <NavbarContainer className="topbar border-b-1 border-b-gray-200">
-      <NavInner></NavInner>
+      <NavInner>
+        <NavbarLeft>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingRight: 8, paddingLeft: 16 }}>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="20" height="20" fill="blue"></rect>
+            </svg>
+            <span style={{ fontWeight: 500, fontSize: 20, lineHeight: '100%', letterSpacing: 0.25 }}>Ydesign</span>
+          </div>
+          <Divider orientation="vertical" />
+          <FileMenu store={store} />
+          <div
+            style={{
+              paddingLeft: 10,
+              maxWidth: 200,
+            }}
+          >
+            <Input placeholder="Design name"></Input>
+          </div>
+          <div style={{ paddingLeft: 16 }} className="text-gray-600">
+            {store.width} x {store.height}
+          </div>
+
+          <Status project={project}></Status>
+        </NavbarLeft>
+        <NavbarRight>
+          <DownloadButton store={store}></DownloadButton>
+        </NavbarRight>
+      </NavInner>
     </NavbarContainer>
   );
 });

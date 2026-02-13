@@ -13,6 +13,7 @@ interface ProjectOptions {
 
 class Project {
   public store: StoreType;
+  public status = 'saved'; // or 'has-changes' or 'saving' or 'loading'
   constructor({ store }: ProjectOptions) {
     mobx.makeAutoObservable(this);
     this.store = store;
@@ -43,4 +44,5 @@ export const useProject = (): Project => {
 };
 
 export const createProject = (options: ProjectOptions) => new Project(options);
+export type ProjectType = InstanceType<typeof Project>;
 export default createProject;
