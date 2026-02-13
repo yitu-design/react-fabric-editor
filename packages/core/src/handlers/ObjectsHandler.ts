@@ -13,6 +13,7 @@ import {
   Circle,
   Ellipse,
   Triangle,
+  FabricImage,
 } from 'fabric';
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
@@ -500,6 +501,43 @@ class ObjectsHandler extends Base {
       this.renderCanvas(shapeElement);
     } else {
       console.warn('未知的shape类型');
+    }
+  }
+
+  /**
+   * 创建剪切蒙版
+   * @param shape PathPoolItem
+   */
+  createMaskElement(element: FabricImage, shape: any) {
+    console.log('创建剪切蒙版', shape);
+
+    // 获取图片的实际尺寸（考虑缩放）
+    const imgWidth = element.width! * element.scaleX!;
+    const imgHeight = element.height! * element.scaleY!;
+
+    // shape 的原始尺寸（viewBox）
+    const [shapeWidth, shapeHeight] = shape.viewBox || [200, 200];
+
+    // 计算缩放比例，保持比例不变形（cover 模式，取较小的比例让形状完全在图片内）
+    const scaleX = imgWidth / shapeWidth;
+    const scaleY = imgHeight / shapeHeight;
+    const scale = Math.min(scaleX, scaleY);
+
+    if (shape.type) {
+      console.log('创建原生的几个形状');
+      // TODO: 处理原生形状
+    } else {
+      console.log('创建路径的形状');
+      const clipPath = new Path(shape.path, {
+        // 缩放到适配图片尺寸
+        scaleX: scale / element.scaleX!,
+        scaleY: scale / element.scaleY!,
+        // 居中定位（相对于图片中心）
+        left: -((shapeWidth * scale) / element.scaleX!) / 2,
+        top: -((shapeHeight * scale) / element.scaleY!) / 2,
+      });
+      element.set({ clipPath });
+      this.canvas.renderAll();
     }
   }
 

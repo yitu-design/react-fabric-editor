@@ -113,6 +113,33 @@ export function speechBubblePath({ width: t, height: h }: SizeParams) {
     g
   );
 }
+export function crossPath({ width: t, height: h }: SizeParams) {
+  const i = 0.3 * t,
+    C = 0.3 * h,
+    e = t / 2,
+    a = h / 2,
+    g = e - i / 2,
+    d = e + i / 2,
+    w = a - C / 2,
+    o = a + C / 2;
+  let p = `M ${g},0 `;
+  return (
+    (p += `H ${d} `),
+    (p += `V ${w} `),
+    (p += `H ${t} `),
+    (p += `V ${o} `),
+    (p += `H ${d} `),
+    (p += `V ${h} `),
+    (p += `H ${g} `),
+    (p += `V ${o} `),
+    (p += 'H 0 '),
+    (p += `V ${w} `),
+    (p += `H ${g} `),
+    (p += 'V 0 '),
+    (p += 'Z'),
+    p
+  );
+}
 
 export const TYPES: Record<string, PathDataFunc> = {
   rect: rectData,
@@ -124,6 +151,7 @@ export const TYPES: Record<string, PathDataFunc> = {
   pentagon: pentagonPath,
   hexagon: hexagonPath,
   speechBubble: speechBubblePath,
+  cross: crossPath,
 };
 
 function subTypeToPathDataFunc(subType: string): PathDataFunc {

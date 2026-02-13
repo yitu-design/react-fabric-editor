@@ -1,12 +1,13 @@
 import {
-  starPath,
   circleData,
   triangleData,
   rightTriangleData,
+  starPath,
   diamondPath,
   pentagonPath,
   hexagonPath,
   speechBubblePath,
+  crossPath,
 } from '@/utils/figure-to-svg';
 import { XY } from '@ydesign/core';
 
@@ -134,6 +135,10 @@ export const PathShapeLibs: PathListItem[] = [
       {
         viewBox: [200, 200],
         path: speechBubblePath({ width: 200, height: 200 }),
+      },
+      {
+        viewBox: [200, 200],
+        path: crossPath({ width: 200, height: 200 }),
       },
     ],
   },

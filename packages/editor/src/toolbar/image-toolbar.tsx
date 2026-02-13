@@ -13,7 +13,10 @@ import { ImageEraserPen } from './image-eraser-pen';
 import { getCrop } from '../utils/image';
 import { TYPES, figureToSvg } from '../utils/figure-to-svg';
 import { svgToURL } from '../utils/svg';
-import { ImagesGrid } from '../side-panel/images-grid';
+// import { ImagesGrid } from '../side-panel/images-grid';
+import { PathShapeLibs } from '@/config';
+import type { PathPoolItem } from '@/config';
+import { cn } from '@/lib/utils';
 
 const subTypes = Object.keys(TYPES);
 const FIGURE_DEFAULTS = [{ width: 300, height: 300, fill: 'lightgray', stroke: '#0c0c0c', strokeWidth: 0, url: '' }];
@@ -104,10 +107,22 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
   );
 });
 export const ImageClip = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
-  const ceilHeight = Math.ceil(FIGURES.length / 4) || 1;
-  console.log(element.clipPath, store);
+  const shapes = PathShapeLibs.reduce<PathPoolItem[]>((acc, item) => acc.concat(item.children), []);
+  const ceilHeight = Math.ceil(shapes.length / 4) || 1;
 
-  return (
+  return element.clipPath ? (
+    <Button
+      type="text"
+      styles={ButtonStyle}
+      onClick={() => {
+        element.set({ clipPath: null });
+        store.editor?.customCanvas?.canvas?.requestRenderAll();
+        store._triggerUpdate();
+      }}
+    >
+      Remove mask
+    </Button>
+  ) : (
     <Popover
       styles={{
         container: {
@@ -115,19 +130,40 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
         },
       }}
       content={
-        <ShapesContainer style={{ height: 95 * ceilHeight, width: 300 }}>
-          <ImagesGrid
-            shadowEnabled={false}
-            rowsNumber={4}
-            images={FIGURES}
-            getPreview={(e: any) => e.url}
-            isLoading={false}
-            itemHeight={85}
-            onSelect={e => {
-              console.log('---', e);
-            }}
-          />
-        </ShapesContainer>
+        <div style={{ maxHeight: 313, overflowY: 'auto' }}>
+          <ShapesContainer style={{ height: 80 * ceilHeight, width: 300 }}>
+            <div className={cn('shape-list', 'flex flex-wrap content-start mb-2')}>
+              {shapes.map((shape, index) => {
+                return (
+                  <div
+                    className={cn('shape-item', 'w-[25%] h-0 pb-[25%] relative cursor-pointer shrink-0 mb-[1.2%]')}
+                    key={index}
+                    onClick={() => {
+                      store.editor?.objectsHandler.createMaskElement(element, shape);
+                      store._triggerUpdate();
+                    }}
+                  >
+                    <div className={cn('shape-content', 'absolute inset-0 flex justify-center items-center')}>
+                      <svg overflow="visible" width="50" height="50">
+                        <g
+                          transform={`scale(${50 / shape.viewBox[0]}, ${50 / shape.viewBox[1]}) translate(0,0) matrix(1,0,0,1,0,0)`}
+                        >
+                          <path
+                            className="shape-path"
+                            d={shape.path}
+                            fill={'#ccc'}
+                            strokeMiterlimit={8}
+                            strokeLinecap="butt"
+                          />
+                        </g>
+                      </svg>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </ShapesContainer>
+        </div>
       }
       trigger="click"
     >
@@ -166,7 +202,9 @@ export const ImageToolbar = observer(({ store, components }: Props) => {
       itemRender={(r: string) => {
         const RenderComponent = components[r] || PROPS_MAP[r];
         return (
-          RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />
+          RenderComponent && (
+            <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />
+          )
         );
       }}
     ></ElementContainer>

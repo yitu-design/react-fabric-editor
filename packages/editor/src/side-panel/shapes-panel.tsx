@@ -37,9 +37,9 @@ export const ShapesPanel = ({ store }: { store: StoreType }) => {
                     }}
                   >
                     <div className={cn('shape-content', 'absolute inset-0 flex justify-center items-center')}>
-                      <svg overflow="visible" width="60" height="60">
+                      <svg overflow="visible" width="50" height="50">
                         <g
-                          transform={`scale(${60 / shape.viewBox[0]}, ${60 / shape.viewBox[1]}) translate(0,0) matrix(1,0,0,1,0,0)`}
+                          transform={`scale(${50 / shape.viewBox[0]}, ${50 / shape.viewBox[1]}) translate(0,0) matrix(1,0,0,1,0,0)`}
                         >
                           <path
                             className="shape-path"
