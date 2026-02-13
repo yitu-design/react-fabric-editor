@@ -83,7 +83,26 @@ class WorkareaHandler extends Base {
    * 设置工作区大小
    * @param param0 { width: number; height: number; isClear?: boolean }
    */
-  setSize({ width, height }: { width: number; height: number; isClear?: boolean }) {}
+  setSize({ width, height, isClear = false }: { width: number; height: number; isClear?: boolean }) {
+    // 清除画布（保留 workarea）并重置背景色
+    if (isClear) {
+      const objects = this.canvas.getObjects().filter(obj => obj.id !== 'workarea');
+      objects.forEach(obj => this.canvas.remove(obj));
+      // 重置背景色为默认配置
+      const { background } = this.config.workareaConfig;
+      this.workarea.set('fill', typeof background === 'string' ? background : new Gradient(background));
+    }
+
+    // 设置新尺寸
+    this.workarea.set({ width, height });
+    this.workarea.setCoords();
+
+    // 重新居中并适配
+    this.auto();
+
+    // 触发修改事件
+    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea:resize' });
+  }
 
   /**
    * 实时的获取 workarea
