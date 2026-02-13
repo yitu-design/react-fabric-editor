@@ -9,7 +9,7 @@ import { ILayer } from '../interface';
  */
 class WorkareaHandler extends Base {
   public workarea: Rect;
-  public zoomRatio: number = 0.8;
+  public zoomRatio: number = 0.7;
   private resizeObserver!: ResizeObserver;
 
   constructor(props: HandlersOptions) {
@@ -21,11 +21,12 @@ class WorkareaHandler extends Base {
     if (!this.editor.canvasContainer) {
       throw new Error('canvasContainer is missing, plz check!');
     }
+    // 初始化工作区
     this._initWorkspace();
+    // 初始化监听
     this._initResizeObserve();
   };
 
-  // 初始化工作区
   _initWorkspace() {
     const { width, height, background } = this.config.workareaConfig;
     const workarea = new Rect({
@@ -49,7 +50,6 @@ class WorkareaHandler extends Base {
     this.auto();
   }
 
-  // 初始化监听
   _initResizeObserve() {
     const resizeObserver = new ResizeObserver(
       throttle(() => {
@@ -86,7 +86,7 @@ class WorkareaHandler extends Base {
       this.canvas.requestRenderAll();
     });
 
-    this.state.setZoomRatio(scale);
+    this.state.setZoomRatio(scale); // 通知UI
   }
 
   one() {

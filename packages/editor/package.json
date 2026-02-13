@@ -76,6 +76,14 @@
     "./project": {
       "import": "./dist/project.js",
       "types": "./dist/project.d.ts"
+    },
+    "./topbar/*": {
+      "import": "./dist/topbar/*.js",
+      "types": "./dist/topbar/*.d.ts"
+    },
+    "./topbar": {
+      "import": "./dist/topbar/topbar.js",
+      "types": "./dist/topbar/topbar.d.ts"
     }
   },
   "author": "junhaoliao",

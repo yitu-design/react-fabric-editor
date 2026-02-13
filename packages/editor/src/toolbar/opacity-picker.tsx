@@ -2,16 +2,27 @@ import { Blend } from 'lucide-react';
 import { Popover, Tooltip, Button, InputNumber, Slider } from 'antd';
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '@/model/store';
-// import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { InputNumberProps } from 'antd';
 
 export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
   const hasElements = store.selectedShapes.length > 0;
-  const s = store.selectedShapes[0];
-  const value = Math.round(100 * (null === s || void 0 === s ? void 0 : s.opacity));
+  const element = store.selectedShapes[0];
+
+  const [opacity, setOpacity] = useState(() => {
+    return Math.round(100 * (element?.opacity ?? 1));
+  });
+
+  // 监听外部元素变化，同步到本地状态
+  useEffect(() => {
+    if (element) {
+      setOpacity(Math.round(100 * (element.opacity ?? 1)));
+    }
+  }, [element, element?.opacity]);
 
   const onChange: InputNumberProps['onChange'] = newValue => {
     const val = Math.max(0, Math.min(newValue as number, 100));
+    setOpacity(val);
     store.editor?.objectsHandler.update({
       opacity: val / 100,
     });
@@ -25,12 +36,12 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
             <div style={{ textAlign: 'center', marginBottom: 10 }}>Transparency</div>
             <div style={{ display: 'flex' }}>
               <div style={{ width: 170, paddingRight: 20 }}>
-                <Slider min={0} max={100} onChange={onChange} value={value} />
+                <Slider min={0} max={100} onChange={onChange} value={opacity} />
               </div>
               <InputNumber
                 min={0}
                 max={100}
-                value={value}
+                value={opacity}
                 onChange={onChange}
                 size="small"
                 styles={{

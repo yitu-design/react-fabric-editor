@@ -5,6 +5,8 @@ import type { StoreType } from '@ydesign/react-editor/model/store';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { useProject } from '@ydesign/react-editor/project';
+import { Topbar } from '@ydesign/react-editor/topbar';
+
 import { useEffect } from 'react';
 
 // 需要引入样式文件
@@ -41,17 +43,27 @@ function App({ store }: { store: StoreType }) {
     ]);
   }, []);
   return (
-    <div style={{ height: '100vh', width: '100vw' }}>
-      <DesignEditorContainer className="design-app-container">
-        <SidePanelWrap>
-          <SidePanel store={store} defaultSection="shapes" />
-        </SidePanelWrap>
-        <WorkspaceWrap>
-          <Toolbar store={store} downloadButtonEnabled={true} />
-          <Workspace store={store} />
-          <ZoomButtons store={store} />
-        </WorkspaceWrap>
-      </DesignEditorContainer>
+    <div
+      style={{
+        width: '100vw',
+        height: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <Topbar store={store} />
+      <div style={{ height: 'calc(100% - 50px)', width: '100vw' }}>
+        <DesignEditorContainer className="design-app-container">
+          <SidePanelWrap>
+            <SidePanel store={store} defaultSection="shapes" />
+          </SidePanelWrap>
+          <WorkspaceWrap>
+            <Toolbar store={store} downloadButtonEnabled={true} />
+            <Workspace store={store} />
+            <ZoomButtons store={store} />
+          </WorkspaceWrap>
+        </DesignEditorContainer>
+      </div>
     </div>
   );
 }
