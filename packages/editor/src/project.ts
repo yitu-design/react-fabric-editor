@@ -12,8 +12,13 @@ interface ProjectOptions {
 }
 
 class Project {
-  public store: StoreType;
-  public status = 'saved'; // or 'has-changes' or 'saving' or 'loading'
+  store: StoreType;
+  status = 'saved'; // or 'has-changes' or 'saving' or 'loading'
+  name = '';
+  id = '';
+  user = {};
+  skipSaving = false;
+  cloudEnabled = false;
   constructor({ store }: ProjectOptions) {
     mobx.makeAutoObservable(this);
     this.store = store;

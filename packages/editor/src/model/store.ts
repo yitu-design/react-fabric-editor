@@ -149,6 +149,11 @@ export const Store = types
       self.editor?.objectsHandler.clone();
     },
     addElement() {},
+    setSize({ width, height, isClear }: { width: number; height: number; isClear?: boolean }) {
+      self.width = width;
+      self.height = height;
+      self.editor?.workareaHandler.setSize({ width, height, isClear });
+    },
     // 订阅 editor 事件
     setupEditorListeners() {
       if (!self.editor) return;

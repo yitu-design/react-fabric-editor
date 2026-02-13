@@ -77,7 +77,7 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
             <Input placeholder="Design name"></Input>
           </div>
           <div style={{ paddingLeft: 16 }} className="text-gray-600">
-            {store.width} x {store.height}
+            {store.width} x {store.height} px
           </div>
 
           <Status project={project}></Status>
