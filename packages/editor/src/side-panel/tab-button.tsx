@@ -19,7 +19,7 @@ const SidePanelTab = styled.div`
   // 这个看到时候可不可以用 变量来实现，需要让用户能配置
   &:hover,
   &.active {
-    background-color: oklch(0.488 0.243 264.376 / 20%);
+    background-color: rgba(22, 119, 255, 0.3);
   }
 `;
 

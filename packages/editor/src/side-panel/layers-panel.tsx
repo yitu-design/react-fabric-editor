@@ -2,12 +2,14 @@ import { observer } from 'mobx-react-lite';
 import { ReactSortable } from 'react-sortablejs';
 import { useState } from 'react';
 import { findIndex } from 'es-toolkit/compat';
-import { Card } from 'antd';
+import { Card, Input } from 'antd';
+import { GripVertical } from 'lucide-react';
+import type { Textbox } from '@ydesign/core';
 
 import { StoreType } from '../model/store';
 import { removeTags } from '@/utils/text';
 
-const SortItem = observer(({ element, store }: { element: any; store: StoreType }) => {
+const SortItem = observer(({ element, store }: { element: Textbox; store: StoreType }) => {
   const [edit, setEdit] = useState(false);
   const selectIndex = findIndex(store.selectedElements, item => item.id === element.id) >= 0;
   const name = edit ? element.name || '' : element.name || removeTags(element.text) || `#${element.id || '空'}`;
@@ -16,15 +18,35 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
       className={selectIndex ? 'selected' : ''}
       style={{
         marginBottom: 6,
-        backgroundColor: selectIndex ? 'rgb(0, 161, 255, 0.2)' : '',
+        backgroundColor: selectIndex ? 'rgba(22, 119, 255, 0.3)' : '',
       }}
       styles={{
         body: {
-          padding: 15,
+          padding: '8px 16px',
         },
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}>{name}</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ lineHeight: '30px', display: 'flex' }}>
+          <div
+            className="drag-handle"
+            style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'move', height: 30 }}
+          >
+            <GripVertical size={16} />
+          </div>
+          <div style={{ padding: '0 7px', opacity: 0.5, width: 66 }}>{element.type}</div>
+          <div style={{ maxWidth: 142 }}>
+            <Input
+              style={{ minWidth: 130 }}
+              placeholder="Type element name..."
+              value={name}
+              onChange={e => {
+                console.log('e ---> ', e);
+              }}
+            />
+          </div>
+        </div>
+      </div>
     </Card>
   );
 });

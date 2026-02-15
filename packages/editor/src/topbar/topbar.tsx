@@ -62,7 +62,7 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
         <NavbarLeft>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingRight: 16, paddingLeft: 16 }}>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="20" height="20" fill="blue"></rect>
+              <rect width="20" height="20" fill="rgb(22, 119, 255)"></rect>
             </svg>
             <span style={{ fontWeight: 500, fontSize: 20, lineHeight: '100%', letterSpacing: 0.25 }}>Ydesign</span>
           </div>
