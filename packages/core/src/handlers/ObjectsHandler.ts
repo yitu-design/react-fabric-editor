@@ -285,6 +285,55 @@ class ObjectsHandler extends Base {
     }
   };
 
+  select = (id?: string) => {
+    this.canvas.discardActiveObject();
+    if (id) {
+      const [object] = this.findById(id) as FabricObject[];
+      if (object) {
+        // this.canvas.disableEvents();
+        this.canvas.setActiveObject(object);
+        if (object.group) {
+          object.hasControls = false;
+        }
+        // this.canvas.enableEvents();
+        this.canvas.requestRenderAll();
+
+        const activeObject = this.canvas.getActiveObject();
+        if (activeObject) {
+          this.state.setActiveObject([activeObject.id!]);
+        }
+      }
+    } else {
+      const filteredObjects = this.canvas.getObjects().filter(object => {
+        if (object.id === 'workarea') {
+          return false;
+        } else if (!object.evented) {
+          return false;
+        } else if (object.locked) {
+          return false;
+        }
+        return true;
+      });
+      if (!filteredObjects.length) {
+        return;
+      }
+      if (filteredObjects.length === 1) {
+        this.canvas.setActiveObject(filteredObjects[0]);
+        this.canvas.renderAll();
+
+        this.state.setActiveObject(filteredObjects.map(obj => obj.id!));
+        return;
+      }
+      const activeSelection = new ActiveSelection(filteredObjects, {
+        canvas: this.canvas,
+      });
+      this.canvas.setActiveObject(activeSelection);
+      this.canvas.renderAll();
+
+      this.state.setActiveObject(activeSelection._objects.map(obj => obj.id!));
+    }
+  };
+
   findByIdInObjecs = (id: string, objects: FabricObject[]): any => {
     let item = null;
 

@@ -17,6 +17,7 @@ import {
   Smartphone,
   Monitor,
   Square,
+  Languages,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -42,18 +43,31 @@ const presetSizes = [
   { name: 'PPT（16:9）', width: 1920, height: 1080, unit: 'px' },
 ];
 
-// 最近使用
-// const recentSizes = [
-//   { name: '一寸证件照', width: 25, height: 35, unit: 'mm' },
-//   { name: '手机海报', width: 1242, height: 2208, unit: 'px' },
-//   { name: '电商主图（1:1）', width: 1440, height: 1440, unit: 'px' },
-// ];
-
 const items: MenuProps['items'] = [
   {
     label: '创建设计',
     key: 'new_design',
     icon: <Plus size={16} />,
+  },
+  {
+    label: '语言',
+    key: 'language',
+    icon: (
+      // antd有子元素的menu图标有点对不齐，需要套一层DIV自己控制
+      <div style={{ height: 22, display: 'flex', alignItems: 'center' }}>
+        <Languages size={16} />
+      </div>
+    ),
+    children: [
+      {
+        key: 'en',
+        label: 'English',
+      },
+      {
+        key: 'zh',
+        label: '中文',
+      },
+    ],
   },
 ];
 
@@ -110,7 +124,7 @@ export const FileMenu = ({ store }: { store: StoreType }) => {
 
   return (
     <>
-      <Dropdown menu={{ items, onClick }} trigger={['click']} styles={{ root: { width: 168 } }}>
+      <Dropdown menu={{ items, onClick }} trigger={['click']} styles={{ root: { width: 188 } }}>
         <Button type="text">
           <Menu size={16} />
         </Button>

@@ -86,7 +86,7 @@ export const Store = types
     fonts: types.array(Font),
     editor: types.frozen<Editor | null>(null),
     custom: types.frozen(),
-    objects: types.frozen(),
+    objects: types.frozen<any[]>([]),
     _key: '',
     _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
     _updateHistory: 0, // 用于强制触发历史记录状态的更新
@@ -318,7 +318,7 @@ export const Store = types
     loadJSON: flow(function* (data: any) {
       if (!self.editor) return;
       const workarea = yield self.editor.sceneHandler.importFromJSON(data);
-      // 修改UI的一些细节
+      // UI的宽高状态也要跟着变化
       if (workarea) {
         self.width = workarea.width;
         self.height = workarea.height;

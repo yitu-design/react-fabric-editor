@@ -19,7 +19,7 @@ class EventHandler extends Base {
       'selection:created': this.handleSelection,
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
-      'mouse:down': this.onMouseDown,
+      // 'mouse:down': this.onMouseDown,
       'mouse:wheel': this.onMouseWheel,
       'object:modified': this.objectModified,
     });
@@ -32,7 +32,7 @@ class EventHandler extends Base {
       'selection:created': this.handleSelection,
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
-      'mouse:down': this.onMouseDown,
+      // 'mouse:down': this.onMouseDown,
       'mouse:wheel': this.onMouseWheel,
       'object:modified': this.objectModified,
     });
@@ -60,8 +60,6 @@ class EventHandler extends Base {
 
     // 按住了 ctrl 键，进行缩放
     if (shourcutsManager.isCtrlKey(event)) {
-      // this.handleZoom(event);
-      // console.log(event.deltaY, '123');
       // 判断滚轮方向，实现放大和缩小
       if (event.deltaY < 0) {
         this.editor.zoomHandler.zoomIn(opt);
@@ -123,19 +121,6 @@ class EventHandler extends Base {
     this.canvas.requestRenderAll();
   };
 
-  // handleZoom = (event: WheelEvent) => {
-  //   // const delta = event.deltaY;
-  //   // let zoomRatio = this.canvas.getZoom();
-  //   // if (delta > 0) {
-  //   //   zoomRatio *= 0.999 ** delta;
-  //   // } else {
-  //   //   zoomRatio *= 0.999 ** delta;
-  //   // }
-  //   // this.editor.zoomHandler.zoomToPoint(new Point(this.canvas.getWidth() / 2, this.canvas.getHeight() / 2), zoomRatio);
-  //   // event.preventDefault();
-  //   // event.stopPropagation();
-  // };
-
   handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
     if (!this.canvas) throw TypeError('还未初始化 canvas');
     console.log('handleSelection --->', target);
@@ -154,12 +139,15 @@ class EventHandler extends Base {
     if (shourcutsManager.isDelete(event)) {
       event.preventDefault();
       this.editor.objectsHandler.remove();
+    } else if (shourcutsManager.isCtrlA(event)) {
+      event.preventDefault();
+      this.editor.objectsHandler.select();
     }
   }
 
-  private onMouseDown(event: TPointerEventInfo<TPointerEvent>) {
-    console.log('onMouseDown --->', event);
-  }
+  // private onMouseDown(event: TPointerEventInfo<TPointerEvent>) {
+  //   console.log('onMouseDown --->', event);
+  // }
 
   private scaleTextbox = (target: Textbox) => {
     const { fontSize, width, scaleX } = target;

@@ -6,7 +6,7 @@ import { FileMenu } from './file-menu';
 import type { ProjectType } from '../project';
 import { useProject } from '../project';
 
-import { Divider, Input, Tooltip, Button } from 'antd';
+import { Input, Tooltip, Button } from 'antd';
 import { CloudUpload } from 'lucide-react';
 
 const NavbarContainer = styled('div')`
@@ -60,13 +60,13 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
     <NavbarContainer className="topbar border-b-1 border-b-gray-200">
       <NavInner>
         <NavbarLeft>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingRight: 8, paddingLeft: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingRight: 16, paddingLeft: 16 }}>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="20" height="20" fill="blue"></rect>
             </svg>
             <span style={{ fontWeight: 500, fontSize: 20, lineHeight: '100%', letterSpacing: 0.25 }}>Ydesign</span>
           </div>
-          <Divider orientation="vertical" />
+          {/* <Divider orientation="vertical" style={{ height: '1.3em', borderColor: '#ebe6e7' }} /> */}
           <FileMenu store={store} />
           <div
             style={{
