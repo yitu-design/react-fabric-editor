@@ -22,7 +22,7 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
       }}
       styles={{
         body: {
-          padding: '8px 16px',
+          padding: '8px 10px',
         },
       }}
     >
