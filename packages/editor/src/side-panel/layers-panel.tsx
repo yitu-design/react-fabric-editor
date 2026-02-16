@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { findIndex } from 'es-toolkit/compat';
 import { Button, Card, Input } from 'antd';
 import { GripVertical, Eye, EyeClosed, LockKeyholeOpen, LockKeyhole, Trash } from 'lucide-react';
-import type { Textbox } from '@ydesign/core';
+// import type { Textbox } from '@ydesign/core';
 
 import { StoreType } from '../model/store';
 import { removeTags } from '@/utils/text';
 
-const SortItem = observer(({ element, store }: { element: Textbox; store: StoreType }) => {
+const SortItem = observer(({ element, store }: { element: any; store: StoreType }) => {
   const [edit, setEdit] = useState(false);
   const selectIndex = findIndex(store.selectedElements, item => item?.id === element?.id) >= 0;
   const name = edit ? element.name || '' : element.name || removeTags(element.text) || `#${element.id || '空'}`;
@@ -29,7 +29,7 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
         const a = e.ctrlKey || e.metaKey || e.shiftKey ? [...store.selectedElements] : [];
         if (findIndex(a, o => o.id === element.id) < 0) {
           a.push(element);
-          store.selectElements(a.map(item => item.id!));
+          store.selectElements(a.map(item => item.id));
 
           // 启动渲染器去选择元素
           // store.selectElementsHandler(a);

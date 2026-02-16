@@ -16,7 +16,7 @@ const ImagesRow = styled.div`
 `;
 
 const ImgWrapDiv = styled.div`
-  padding: 6px;
+  padding: 4px;
   width: 100%;
   &:hover .credit {
     opacity: 1;
@@ -62,7 +62,7 @@ const NoResults = styled.p`
 const ImageCol = ({ url, onSelect, shadowEnabled, className, itemHeight, crossOrigin, onLoad, credit }: any) => {
   return (
     <ImgWrapDiv className="ydesign-close-panel" onClick={onSelect}>
-      <ImgContainerDiv $dataShadowenabled={shadowEnabled}>
+      <ImgContainerDiv $dataShadowenabled={shadowEnabled} className="border-1 border-gray-200">
         <Img
           className={className}
           style={{
@@ -145,7 +145,7 @@ export const ImagesGrid = <ImageType,>({
     <ImagesListContainer
       ref={imgListContainerRef}
       onScroll={e => {
-        console.log(e);
+        // console.log(e);
       }}
     >
       {renderList.map((item, i) => {

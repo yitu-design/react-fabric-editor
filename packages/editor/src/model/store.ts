@@ -18,9 +18,9 @@ export interface ExportOptions {
 
 // 基础属性，所有元素都有
 export interface BaseElement {
-  id?: string;
-  name?: string;
+  id: string;
   type: string;
+  name?: string;
   locked?: boolean;
   [key: string]: any; // 允许额外属性
 }

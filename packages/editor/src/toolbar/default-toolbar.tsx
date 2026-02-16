@@ -22,7 +22,7 @@ const getFillKey = (fill: any): string => {
 };
 
 // 背景选择器
-const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
+export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
   const workarea = store.editor?.workareaHandler.workarea;
   const fill = workarea?.fill;
 
@@ -104,7 +104,14 @@ const AddImage = ({ store }: { store: StoreType }) => {
         >
           <CirclePlus size={16} /> add image
         </Button>
-        <input type="file" id="input-file" style={{ display: 'none' }} onChange={handleFileInput} multiple accept="image/*" />
+        <input
+          type="file"
+          id="input-file"
+          style={{ display: 'none' }}
+          onChange={handleFileInput}
+          multiple
+          accept="image/*"
+        />
       </label>
     </div>
   );
