@@ -108,7 +108,7 @@ class ObjectsHandler extends Base {
     // canvas.centerObject(object);
     canvas.setActiveObject(object);
 
-    this.updateContextObjects();
+    this.updateContextObjects(); // add
 
     // 保存
     if (!this.editor.historyHandler.active && !loaded && transaction) {
@@ -225,8 +225,9 @@ class ObjectsHandler extends Base {
       }
       canvas.requestRenderAll();
       refObject.setCoords();
-      // 不能直接去save，一定要节流执行
+      // 不能直接去save，一定要节流执行，不然像opacity这种属性变化会过于频繁
       saveOne(this.editor.historyHandler, 'update');
+      this.updateContextObjects(); // update
     }
   };
 
@@ -266,7 +267,7 @@ class ObjectsHandler extends Base {
     if (!this.editor.historyHandler.active) {
       this.editor.historyHandler.save('remove');
     }
-    this.updateContextObjects();
+    this.updateContextObjects(); // remove
   };
 
   clone = () => {
@@ -370,7 +371,7 @@ class ObjectsHandler extends Base {
       if (o.id === id) {
         this.canvas.remove(o);
         // this.editor.history.save()
-        this.updateContextObjects();
+        this.updateContextObjects(); // removeById
       }
     });
     this.canvas.requestRenderAll();
@@ -411,7 +412,7 @@ class ObjectsHandler extends Base {
     this.canvas.add(group);
     this.canvas.setActiveObject(group);
 
-    this.updateContextObjects();
+    this.updateContextObjects(); // Group
   };
 
   ungroup = () => {
@@ -433,7 +434,7 @@ class ObjectsHandler extends Base {
     }
     this.canvas.renderAll();
 
-    this.updateContextObjects();
+    this.updateContextObjects(); // ungroup
   };
 
   /**

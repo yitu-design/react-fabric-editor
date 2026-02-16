@@ -2,8 +2,8 @@ import { observer } from 'mobx-react-lite';
 import { ReactSortable } from 'react-sortablejs';
 import { useState } from 'react';
 import { findIndex } from 'es-toolkit/compat';
-import { Card, Input } from 'antd';
-import { GripVertical } from 'lucide-react';
+import { Button, Card, Input } from 'antd';
+import { GripVertical, Eye, EyeClosed, LockKeyholeOpen, LockKeyhole, Trash } from 'lucide-react';
 import type { Textbox } from '@ydesign/core';
 
 import { StoreType } from '../model/store';
@@ -22,7 +22,8 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
       }}
       styles={{
         body: {
-          padding: '8px 10px',
+          padding: '8px 5px',
+          // paddingRight: 5,
         },
       }}
     >
@@ -34,8 +35,8 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
           >
             <GripVertical size={16} />
           </div>
-          <div style={{ padding: '0 7px', opacity: 0.5, width: 66 }}>{element.type}</div>
-          <div style={{ maxWidth: 142 }}>
+          <div style={{ padding: '0 7px', opacity: 0.5, width: 65 }}>{element.type}</div>
+          <div style={{ maxWidth: 138 }}>
             <Input
               style={{ minWidth: 130 }}
               placeholder="Type element name..."
@@ -46,6 +47,45 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
             />
           </div>
         </div>
+        <div>
+          <Button
+            type="text"
+            styles={{ root: { padding: '0 7px' } }}
+            onClick={() => {
+              store.editor?.objectsHandler.update(
+                {
+                  visible: !element.visible,
+                },
+                element.id
+              );
+              store._triggerUpdate();
+            }}
+          >
+            {element.visible ? <Eye size={16} /> : <EyeClosed size={16} />}
+          </Button>
+          <Button
+            type="text"
+            styles={{ root: { padding: '0 7px' } }}
+            onClick={() => {
+              if (element?.lockMovementX) {
+                store.editor?.lockHandler.unlock(element.id);
+              } else {
+                store.editor?.lockHandler.lock(element.id);
+              }
+            }}
+          >
+            {element.lockMovementX ? <LockKeyhole size={16} /> : <LockKeyholeOpen size={16} />}
+          </Button>
+          <Button
+            type="text"
+            styles={{ root: { padding: '0 7px' } }}
+            onClick={() => {
+              store.editor?.objectsHandler.remove(element.id);
+            }}
+          >
+            <Trash size={16} />
+          </Button>
+        </div>
       </div>
     </Card>
   );
@@ -53,6 +93,7 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
 
 export const LayersPanel = observer(({ store }: { store: StoreType }) => {
   const objects = store.objects.filter(item => item.id !== 'workarea');
+  console.log('objects 更新 ---> ', objects);
   return (
     <div style={{ height: '100%', overflow: 'auto' }}>
       <div style={{ height: 40, paddingTop: 5 }}>Elements on your active page:</div>

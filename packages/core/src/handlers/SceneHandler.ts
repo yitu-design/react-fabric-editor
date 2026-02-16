@@ -20,7 +20,7 @@ class SceneHandler extends Base {
 
     // this.editor.zoomHandler.zoomToFit();
     this.editor.workareaHandler.auto();
-    this.editor.objectsHandler.updateContextObjects();
+    this.editor.objectsHandler.updateContextObjects(); // importFromJSON
     this.editor.historyHandler.save('load');
 
     return newWorkarea;
