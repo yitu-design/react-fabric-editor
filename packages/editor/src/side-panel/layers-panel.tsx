@@ -23,7 +23,6 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
       styles={{
         body: {
           padding: '8px 5px',
-          // paddingRight: 5,
         },
       }}
     >
@@ -42,15 +41,19 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
               placeholder="Type element name..."
               value={name}
               onFocus={() => {
-                console.log('focus');
                 setEdit(true);
               }}
               onBlur={() => {
-                console.log('blur');
                 setEdit(false);
               }}
               onChange={e => {
-                console.log('e ---> ', e.target.value);
+                store.editor?.objectsHandler.update(
+                  {
+                    name: e.target.value,
+                  },
+                  element.id
+                );
+                store._triggerUpdate();
               }}
             />
           </div>
@@ -101,13 +104,29 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
 
 export const LayersPanel = observer(({ store }: { store: StoreType }) => {
   const objects = store.objects.filter(item => item.id !== 'workarea');
-  console.log('objects 更新 ---> ', objects);
+  const children = objects.reverse();
+  console.log('LayersPanel objects 更新 ---> ', children);
   return (
     <div style={{ height: '100%', overflow: 'auto' }}>
       <div style={{ height: 40, paddingTop: 5 }}>Elements on your active page:</div>
-      <div>{objects.length === 0 ? <div>No elements on the page...</div> : null}</div>
-      <ReactSortable list={objects} direction="horizontal" setList={newState => {}}>
-        {objects.map(item => (
+      <div>{children.length === 0 ? <div>No elements on the page...</div> : null}</div>
+      <ReactSortable
+        list={children}
+        direction="horizontal"
+        setList={newState => {
+          newState.forEach((ele, index) => {
+            const i = newState.length - index;
+            // console.log('LayersPanel setList 更新 ---> ', store.objects.indexOf(ele));
+            // console.log('LayersPanel setList 更新 ---> i ---> ', store.objects.indexOf(ele), i);
+
+            if (store.objects.indexOf(ele) !== i) {
+              // store.setElementZIndex(ele.id, i);
+              store.editor?.layerHandler.setElementZIndex(i, ele.id);
+            }
+          });
+        }}
+      >
+        {children.map(item => (
           <SortItem key={item.id} element={item} store={store} />
         ))}
       </ReactSortable>

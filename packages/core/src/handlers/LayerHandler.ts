@@ -26,14 +26,28 @@ class LayerHandler extends Base {
     this.effectiveLayerList = this.layerList.filter(item => !['workarea'].includes(item.id!));
   }
 
-  public getAllLayers() {
+  getAllLayers() {
     this.getLayers();
     return this.layerList;
   }
 
-  public getEffectiveLayers() {
+  getEffectiveLayers() {
     this.getLayers();
     return this.effectiveLayerList;
+  }
+
+  setElementZIndex(zIndex: number, id?: string) {
+    let refObject = this.canvas.getActiveObject();
+    if (id) {
+      refObject = this.editor.objectsHandler.findOneById(id);
+    }
+    if (refObject) {
+      const objects = this.canvas.getObjects();
+      objects.splice(zIndex, 0, refObject);
+      this.canvas.requestRenderAll();
+
+      this.editor.objectsHandler.updateContextObjects();
+    }
   }
 
   /**
@@ -41,7 +55,7 @@ class LayerHandler extends Base {
    * @param object 元素
    * @returns 层级
    */
-  public getLayer(object?: FabricObject) {
+  getLayer(object?: FabricObject) {
     const currentObj = object || this.canvas.getActiveObject();
     if (!currentObj) {
       return 0;
@@ -59,7 +73,7 @@ class LayerHandler extends Base {
   /**
    * Moves an object or a selection up in stack of drawn objects (forward one layer).
    */
-  public bringForward = (id?: string) => {
+  bringForward = (id?: string) => {
     let refObject = this.canvas.getActiveObject();
     if (id) {
       refObject = this.editor.objectsHandler.findOneById(id);
@@ -73,7 +87,7 @@ class LayerHandler extends Base {
   /**
    * Moves an object or a selection to the top of the stack of drawn objects.
    */
-  public bringToFront = (id?: string) => {
+  bringToFront = (id?: string) => {
     let refObject = this.canvas.getActiveObject();
     if (id) {
       refObject = this.editor.objectsHandler.findOneById(id);
@@ -87,7 +101,7 @@ class LayerHandler extends Base {
   /**
    * Moves an object or a selection down in stack of drawn objects (backward one layer).
    */
-  public sendBackwards = (id?: string) => {
+  sendBackwards = (id?: string) => {
     let refObject = this.canvas.getActiveObject();
     if (id) {
       refObject = this.editor.objectsHandler.findOneById(id);
@@ -102,7 +116,7 @@ class LayerHandler extends Base {
    * Moves an object or a selection to the bottom of the stack of drawn objects.
    * 但保持在 workarea 之上
    */
-  public sendToBack = (id?: string) => {
+  sendToBack = (id?: string) => {
     let refObject = this.canvas.getActiveObject();
     if (id) {
       refObject = this.editor.objectsHandler.findOneById(id);

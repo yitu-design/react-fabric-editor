@@ -335,6 +335,20 @@ class ObjectsHandler extends Base {
     }
   };
 
+  public findByName = (name: string) => {
+    return this.canvas.getObjects().filter(o => o.name === name);
+  };
+
+  public removeByName = (name: string) => {
+    this.canvas.getObjects().forEach(o => {
+      if (o.name === name) {
+        this.canvas.remove(o);
+        // this.editor.history.save();
+      }
+    });
+    this.canvas.requestRenderAll();
+  };
+
   findByIdInObjecs = (id: string, objects: FabricObject[]): any => {
     let item = null;
 
