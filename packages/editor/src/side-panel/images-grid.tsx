@@ -144,7 +144,7 @@ export const ImagesGrid = <ImageType,>({
   return (
     <ImagesListContainer
       ref={imgListContainerRef}
-      onScroll={e => {
+      onScroll={() => {
         // console.log(e);
       }}
     >
