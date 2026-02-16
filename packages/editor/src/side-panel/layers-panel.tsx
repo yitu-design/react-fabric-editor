@@ -41,8 +41,16 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
               style={{ minWidth: 130 }}
               placeholder="Type element name..."
               value={name}
+              onFocus={() => {
+                console.log('focus');
+                setEdit(true);
+              }}
+              onBlur={() => {
+                console.log('blur');
+                setEdit(false);
+              }}
               onChange={e => {
-                console.log('e ---> ', e);
+                console.log('e ---> ', e.target.value);
               }}
             />
           </div>
