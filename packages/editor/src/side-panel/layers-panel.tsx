@@ -11,7 +11,7 @@ import { removeTags } from '@/utils/text';
 
 const SortItem = observer(({ element, store }: { element: Textbox; store: StoreType }) => {
   const [edit, setEdit] = useState(false);
-  const selectIndex = findIndex(store.selectedElements, item => item.id === element.id) >= 0;
+  const selectIndex = findIndex(store.selectedElements, item => item?.id === element?.id) >= 0;
   const name = edit ? element.name || '' : element.name || removeTags(element.text) || `#${element.id || '空'}`;
   return (
     <Card
@@ -24,6 +24,18 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
         body: {
           padding: '8px 5px',
         },
+      }}
+      onMouseDown={e => {
+        const a = e.ctrlKey || e.metaKey || e.shiftKey ? [...store.selectedElements] : [];
+        if (findIndex(a, o => o.id === element.id) < 0) {
+          a.push(element);
+          store.selectElements(a.map(item => item.id!));
+
+          // 启动渲染器去选择元素
+          // store.selectElementsHandler(a);
+          // @ts-ignore
+          store.editor?.objectsHandler.selectElements(a);
+        }
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -103,9 +115,9 @@ const SortItem = observer(({ element, store }: { element: Textbox; store: StoreT
 });
 
 export const LayersPanel = observer(({ store }: { store: StoreType }) => {
-  const objects = store.objects.filter(item => item.id !== 'workarea');
+  const objects = store.objects.filter(item => item?.id !== 'workarea');
   const children = objects.reverse();
-  console.log('LayersPanel objects 更新 ---> ', children);
+
   return (
     <div style={{ height: '100%', overflow: 'auto' }}>
       <div style={{ height: 40, paddingTop: 5 }}>Elements on your active page:</div>
@@ -116,12 +128,11 @@ export const LayersPanel = observer(({ store }: { store: StoreType }) => {
         setList={newState => {
           newState.forEach((ele, index) => {
             const i = newState.length - index;
-            // console.log('LayersPanel setList 更新 ---> ', store.objects.indexOf(ele));
-            // console.log('LayersPanel setList 更新 ---> i ---> ', store.objects.indexOf(ele), i);
-
             if (store.objects.indexOf(ele) !== i) {
-              // store.setElementZIndex(ele.id, i);
-              store.editor?.layerHandler.setElementZIndex(i, ele.id);
+              // store.editor?.layerHandler.setElementZIndex(i, ele.id);
+              store.editor?.layerHandler.updateLayerOrderByTargetIndex(i, true, ele);
+
+              store._triggerUpdate(); // 调完之后一些聚焦对象状态也要更新的
             }
           });
         }}

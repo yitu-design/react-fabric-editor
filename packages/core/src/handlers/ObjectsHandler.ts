@@ -335,11 +335,47 @@ class ObjectsHandler extends Base {
     }
   };
 
-  public findByName = (name: string) => {
+  /**
+   * selectElements
+   * @param ary 设置选中指定的的fabric元素
+   */
+  public selectElements(ary: FabricObject[]) {
+    this.canvas.discardActiveObject(); // 一定要取消选择，确保每次都是 selection:created
+    if (ary.length > 1) {
+      const selectEle: FabricObject[] = [];
+      for (const item of ary) {
+        const obj = this.canvas.getObjects().find(k => k.id === item.id);
+        if (obj) {
+          selectEle.push(obj);
+        }
+      }
+      if (selectEle.length) {
+        const activeSelection = new ActiveSelection(selectEle, {
+          canvas: this.canvas,
+        });
+        this.canvas.setActiveObject(activeSelection);
+        this.canvas.renderAll();
+      }
+    } else {
+      const obj = this.canvas.getObjects().find(item => item.id === ary[0].id);
+      if (obj) {
+        this.canvas.setActiveObject(obj);
+        this.canvas.renderAll();
+      }
+    }
+  }
+
+  deselect = () => {
+    this.canvas.discardActiveObject();
+    this.canvas.requestRenderAll();
+    this.state.setActiveObject([]);
+  };
+
+  findByName = (name: string) => {
     return this.canvas.getObjects().filter(o => o.name === name);
   };
 
-  public removeByName = (name: string) => {
+  removeByName = (name: string) => {
     this.canvas.getObjects().forEach(o => {
       if (o.name === name) {
         this.canvas.remove(o);
@@ -693,6 +729,9 @@ class ObjectsHandler extends Base {
   // 更新上下文
   updateContextObjects = () => {
     const objects = this.canvas.getObjects();
+    objects.forEach(item => {
+      item.setCoords();
+    });
     this.state.setObjects(objects);
   };
 }

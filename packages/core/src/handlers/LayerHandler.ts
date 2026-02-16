@@ -36,18 +36,55 @@ class LayerHandler extends Base {
     return this.effectiveLayerList;
   }
 
-  setElementZIndex(zIndex: number, id?: string) {
-    let refObject = this.canvas.getActiveObject();
-    if (id) {
-      refObject = this.editor.objectsHandler.findOneById(id);
+  /**
+   * 移动元素
+   * @param direct 1向上移动 -1向下移动
+   * @param obj 被移动的元素，不传入时默认画布中当前选择的元素
+   * @returns
+   */
+  public updateLayerOrderByDirect(direct: -1 | 1, obj?: FabricObject) {
+    const currentObj = obj ?? this.canvas.getActiveObject();
+    if (!currentObj) {
+      return;
     }
-    if (refObject) {
-      const objects = this.canvas.getObjects();
-      objects.splice(zIndex, 0, refObject);
-      this.canvas.requestRenderAll();
 
-      this.editor.objectsHandler.updateContextObjects();
+    if (direct === -1) {
+      this.canvas.sendObjectBackwards(currentObj);
+    } else {
+      this.canvas.bringObjectForward(currentObj);
     }
+  }
+
+  /**
+   * 移动元素到指定图层
+   * @param target 想要移动到的图层index
+   * @param moveInEffectiveLayer 是否在有效图层中移动，默认为是
+   * @param obj 被移动的元素，不传入时默认画布中当前选择的元素
+   * @returns
+   */
+  public updateLayerOrderByTargetIndex(target: number, moveInEffectiveLayer = true, obj?: FabricObject) {
+    this.getLayers();
+    const layerList = this.layerList;
+    const currentObj = obj ?? this.canvas.getActiveObject();
+    if (!currentObj) {
+      return false;
+    }
+
+    if (target < 0 || target > layerList.length - 1) {
+      return false;
+    }
+
+    const currentLayerIndex = layerList.findIndex(e => e.id === currentObj.id);
+    const delta = currentLayerIndex < target ? 1 : -1;
+    let step = Math.abs(currentLayerIndex - target);
+    while (step > 0) {
+      this.updateLayerOrderByDirect(delta, currentObj);
+      step -= 1;
+    }
+
+    this.editor.objectsHandler.updateContextObjects(); // 移动元素到指定图层
+
+    return true;
   }
 
   /**
@@ -81,6 +118,7 @@ class LayerHandler extends Base {
     if (refObject) {
       this.canvas.bringObjectForward(refObject);
       this.canvas.requestRenderAll();
+      this.editor.objectsHandler.updateContextObjects();
     }
   };
 
@@ -95,9 +133,9 @@ class LayerHandler extends Base {
     if (refObject) {
       this.canvas.bringObjectToFront(refObject);
       this.canvas.requestRenderAll();
+      this.editor.objectsHandler.updateContextObjects();
     }
   };
-
   /**
    * Moves an object or a selection down in stack of drawn objects (backward one layer).
    */
@@ -109,6 +147,7 @@ class LayerHandler extends Base {
     if (refObject) {
       this.canvas.sendObjectBackwards(refObject);
       this.canvas.requestRenderAll();
+      this.editor.objectsHandler.updateContextObjects();
     }
   };
 
@@ -129,6 +168,7 @@ class LayerHandler extends Base {
         this.canvas.sendObjectToBack(workarea);
       }
       this.canvas.requestRenderAll();
+      this.editor.objectsHandler.updateContextObjects();
     }
   };
 }

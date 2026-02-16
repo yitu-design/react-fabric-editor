@@ -1,5 +1,6 @@
 import { types, Instance, cast, flow } from 'mobx-state-tree';
 import { Editor } from '@ydesign/core';
+// import type { FabricObject } from '@ydesign/core';
 import { downloadFile } from '@/utils/download';
 import * as fonts from '@/utils/fonts';
 
@@ -17,7 +18,8 @@ export interface ExportOptions {
 
 // 基础属性，所有元素都有
 export interface BaseElement {
-  id: string;
+  id?: string;
+  name?: string;
   type: string;
   locked?: boolean;
   [key: string]: any; // 允许额外属性
