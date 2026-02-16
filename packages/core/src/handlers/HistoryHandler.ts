@@ -170,6 +170,8 @@ class HistoryHandler extends Base {
       this.active = false;
       this.canvas.renderOnAddRemove = true;
       this.canvas.renderAll();
+
+      this.editor.objectsHandler.updateContextObjects();
       this.editor.emit('history:change', { target: null, action: 'replay' });
     } catch (error) {
       console.error('[TransactionHandler] Replay failed:', error);
