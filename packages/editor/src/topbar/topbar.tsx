@@ -60,7 +60,16 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
     <NavbarContainer className="topbar border-b-1 border-b-gray-200">
       <NavInner>
         <NavbarLeft>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingRight: 16, paddingLeft: 16 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              paddingRight: 16,
+              paddingLeft: 16,
+              userSelect: 'none',
+            }}
+          >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="20" height="20" fill="rgb(22, 119, 255)"></rect>
             </svg>
