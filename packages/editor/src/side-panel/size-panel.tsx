@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import { Button, Switch, Tooltip, InputNumber, Select } from 'antd';
 import { Info, Instagram, Linkedin, Twitter, Video, Printer } from 'lucide-react';
@@ -59,6 +59,39 @@ const SIZE_CATEGORIES = [
     ],
   },
 ];
+
+const NumericInputDelayed = (props: any) => {
+  const { value, onChange } = props;
+  console.log(props, ';213');
+  const [val, setVal] = useState(value);
+  const valRef = useRef(value);
+  valRef.current = val;
+  const setNum = () => {
+    onChange(Math.max(props.min || 0, parseFloat(valRef.current)));
+  };
+
+  useEffect(() => {
+    setVal(value);
+  }, [value]);
+
+  return (
+    <InputNumber
+      {...props}
+      value={val}
+      onChange={n => {
+        if (!Number.isNaN(n)) {
+          setVal(n as number);
+        }
+      }}
+      onBlur={setNum}
+      onKeyDown={e => {
+        if (e.key === 'Enter') {
+          setNum();
+        }
+      }}
+    />
+  );
+};
 
 export const SizePanel = observer(({ store }: { store: StoreType }) => {
   const [isMagic, setIsMagic] = useState(true);
@@ -126,7 +159,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         </div>
         <div style={{ width: '50%', display: 'inline-block' }}>Width{` (${store.unit})`}</div>
         <div style={{ width: '50%', display: 'inline-block' }}>
-          <InputNumber
+          <NumericInputDelayed
             min={unit}
             max={1e4}
             value={computedWidth}
@@ -134,19 +167,27 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
             styles={{
               actions: { opacity: 1, width: 24 },
             }}
+            onChange={(e: number) => {
+              e || (e = computedWidth);
+              setComputedWidth(e);
+            }}
           />
         </div>
       </div>
       <div style={{ paddingBottom: '15px' }}>
         <div style={{ width: '50%', display: 'inline-block' }}>Height{` (${store.unit})`}</div>
         <div style={{ width: '50%', display: 'inline-block' }}>
-          <InputNumber
+          <NumericInputDelayed
             min={unit}
             max={1e4}
             value={computedHeight}
             style={{ width: '100%' }}
             styles={{
               actions: { opacity: 1, width: 24 },
+            }}
+            onChange={(e: number) => {
+              e || (e = computedHeight);
+              setComputedHeight(e);
             }}
           />
         </div>
