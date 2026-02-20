@@ -96,8 +96,7 @@ export const FileMenu = ({ store }: { store: StoreType }) => {
       width = Math.round(customWidth * 37.795275591);
       height = Math.round(customHeight * 37.795275591);
     }
-    // store.editor?.workareaHandler.setSize({ width, height, isClear: true });
-    store.setSize({ width, height, isClear: true });
+    store.setSize({ width, height });
     setIsModalOpen(false);
   };
 
@@ -108,8 +107,7 @@ export const FileMenu = ({ store }: { store: StoreType }) => {
       width = Math.round(preset.width * 3.7795275591);
       height = Math.round(preset.height * 3.7795275591);
     }
-    // store.editor?.workareaHandler.setSize({ width, height, isClear: true });
-    store.setSize({ width, height, isClear: true });
+    store.setSize({ width, height });
     setIsModalOpen(false);
   };
 

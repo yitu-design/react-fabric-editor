@@ -1,27 +1,10 @@
-type Unit = 'px' | 'pt' | 'mm' | 'cm' | 'in';
-
-interface PxToUnitParams {
+export type UnitType = 'pt' | 'mm' | 'cm' | 'in' | 'px';
+type fromPx = {
   px: number;
-  unit?: Unit;
+  unit: UnitType;
   dpi: number;
-}
-
-interface PxToUnitRoundedParams {
-  px: number;
-  unit?: Unit;
-  precious?: number;
-  dpi?: number;
-}
-
-interface UnitToPxParams {
-  unitVal: number;
-  dpi: number;
-  unit: Unit;
-}
-
-interface UnitStringParams extends PxToUnitParams {}
-
-export function pxToUnit({ px, unit = 'px', dpi }: PxToUnitParams): number {
+};
+export function pxToUnit({ px, unit = 'px', dpi }: fromPx) {
   switch (unit) {
     case 'pt':
     default:
@@ -35,15 +18,22 @@ export function pxToUnit({ px, unit = 'px', dpi }: PxToUnitParams): number {
   }
 }
 
-export function pxToUnitRounded({ px, precious = 2, dpi = 72, unit = 'px' }: PxToUnitRoundedParams): number {
+export function pxToUnitRounded({
+  px,
+  precious = 2,
+  dpi = 72,
+  unit = 'px',
+}: fromPx & {
+  precious?: number;
+}) {
   return parseFloat(pxToUnit({ px, dpi, unit }).toFixed(precious));
 }
 
-export function unitToPx({ unitVal, dpi, unit }: UnitToPxParams): number {
+export function unitToPx({ unitVal, dpi, unit }: { unitVal: any; dpi: any; unit: any }) {
   return unitVal / pxToUnit({ px: 1, unit, dpi });
 }
 
-export function pxToUnitString(params: UnitStringParams): string {
+export function pxToUnitString(params: fromPx): string {
   const value = parseFloat(pxToUnit(params).toFixed(1));
   const { unit = 'px' } = params;
 

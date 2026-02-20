@@ -4,7 +4,7 @@ import { Button, Switch, Tooltip, InputNumber, Select } from 'antd';
 import { Info, Instagram, Linkedin, Twitter, Video, Printer } from 'lucide-react';
 
 import type { StoreType } from '../model/store';
-import { pxToUnit, pxToUnitRounded } from '@/utils/unit';
+import { pxToUnit, pxToUnitRounded, unitToPx } from '@/utils/unit';
 
 const SIZE_CATEGORIES = [
   {
@@ -96,7 +96,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
               <Info size={16} />
             </Button>
           </Tooltip>
-          <Switch checked={isMagic} onChange={setIsMagic} style={{ position: 'absolute', right: 15 }} />
+          <Switch checked={isMagic} onChange={setIsMagic} />
         </div>
         <div style={{ width: '50%', display: 'inline-block' }}>Width{` (${store.unit})`}</div>
         <div style={{ width: '50%', display: 'inline-block' }}>
@@ -188,7 +188,12 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
                         gap: 0,
                       },
                     }}
-                    block
+                    onClick={() => {
+                      const c = unitToPx({ unitVal: width, dpi: store.dpi, unit: unit });
+                      const m = unitToPx({ unitVal: height, dpi: store.dpi, unit: unit });
+                      store.setUnit({ unit: unit, dpi: store.dpi });
+                      store.setSize({ width: c, height: m, useMagic: isMagic });
+                    }}
                   >
                     <div style={{ fontSize: '22px', marginBottom: '4px' }}>{icon}</div>
                     <div>{name}</div>

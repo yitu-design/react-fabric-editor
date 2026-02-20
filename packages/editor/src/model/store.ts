@@ -128,7 +128,7 @@ export const Store = types
     },
   }))
   .actions(self => ({
-    setUnit({ unit, dpi }: { unit: string; dpi: number }) {
+    setUnit({ unit, dpi }: { unit: any; dpi: any }) {
       self.unit = unit || self.unit;
       self.dpi = dpi || self.dpi;
     },
@@ -155,10 +155,20 @@ export const Store = types
       self.editor?.objectsHandler.clone();
     },
     addElement() {},
-    setSize({ width, height, isClear }: { width: number; height: number; isClear?: boolean }) {
+    setSize({
+      width,
+      height,
+      useMagic,
+      softChange,
+    }: {
+      width: number;
+      height: number;
+      useMagic?: boolean;
+      softChange?: boolean;
+    }) {
       self.width = width;
       self.height = height;
-      self.editor?.workareaHandler.setSize({ width, height, isClear });
+      self.editor?.workareaHandler.setSize({ width, height });
     },
     // 订阅 editor 事件
     setupEditorListeners() {
