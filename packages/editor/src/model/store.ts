@@ -128,6 +128,10 @@ export const Store = types
     },
   }))
   .actions(self => ({
+    setUnit({ unit, dpi }: { unit: string; dpi: number }) {
+      self.unit = unit || self.unit;
+      self.dpi = dpi || self.dpi;
+    },
     setObjects(objects: any) {
       self.objects = objects;
     },
