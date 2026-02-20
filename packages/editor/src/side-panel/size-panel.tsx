@@ -77,7 +77,23 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
   }, [H, store.unit, store.dpi]);
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', paddingRight: '3px' }}>
+    <div
+      className="no-scrollbar"
+      style={{
+        height: '100%',
+        overflow: 'auto',
+        paddingRight: '3px',
+      }}
+    >
+      <style>{`
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
       <div style={{ paddingBottom: '15px' }}>
         <div
           style={{
@@ -156,7 +172,15 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         </div>
       </div>
       <div style={{ paddingBottom: '15px' }}>
-        <Button type="primary" onClick={() => {}} block>
+        <Button
+          type="primary"
+          onClick={() => {
+            const a = unitToPx({ unitVal: computedWidth, dpi: store.dpi, unit: store.unit });
+            const r = unitToPx({ unitVal: computedHeight, dpi: store.dpi, unit: store.unit });
+            store.setSize({ width: a, height: r, useMagic: isMagic });
+          }}
+          block
+        >
           Resize
         </Button>
       </div>
