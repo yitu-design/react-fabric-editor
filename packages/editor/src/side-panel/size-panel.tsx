@@ -79,23 +79,33 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
   return (
     <div style={{ height: '100%', overflow: 'auto', paddingRight: '3px' }}>
       <div style={{ paddingBottom: '15px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', marginTop: 8, marginBottom: 25 }}>
-          <span>Use magic resize</span>
-          <Tooltip
-            title="Magic resize will automatically resize and move all elements on the canvas"
-            placement="bottom"
-          >
-            <Button
-              type="text"
-              styles={{
-                root: {
-                  padding: '0 7px',
-                },
-              }}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            marginTop: 8,
+            marginBottom: 25,
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <span>Use magic resize</span>
+            <Tooltip
+              title="Magic resize will automatically resize and move all elements on the canvas"
+              placement="bottom"
             >
-              <Info size={16} />
-            </Button>
-          </Tooltip>
+              <Button
+                type="text"
+                styles={{
+                  root: {
+                    padding: '0 7px',
+                  },
+                }}
+              >
+                <Info size={16} />
+              </Button>
+            </Tooltip>
+          </div>
           <Switch checked={isMagic} onChange={setIsMagic} />
         </div>
         <div style={{ width: '50%', display: 'inline-block' }}>Width{` (${store.unit})`}</div>
@@ -196,7 +206,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
                     }}
                   >
                     <div style={{ fontSize: '22px', marginBottom: '4px' }}>{icon}</div>
-                    <div>{name}</div>
+                    <div style={{ fontSize: '12px' }}>{name}</div>
                     <div style={{ fontSize: '0.7rem', opacity: 0.7 }}>
                       {width}x{height} {unit}
                     </div>
