@@ -155,17 +155,8 @@ export const Store = types
       self.editor?.objectsHandler.clone();
     },
     addElement() {},
-    setSize({
-      width,
-      height,
-      useMagic,
-      softChange,
-    }: {
-      width: number;
-      height: number;
-      useMagic?: boolean;
-      softChange?: boolean;
-    }) {
+    setSize({ width, height, useMagic }: { width: number; height: number; useMagic?: boolean }) {
+      console.log('设置画布尺寸: ---> ', width, height, useMagic);
       self.width = width;
       self.height = height;
       self.editor?.workareaHandler.setSize({ width, height });

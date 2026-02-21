@@ -29,7 +29,7 @@ class ObjectsHandler extends Base {
   public isCut: any;
   public copyStyleClipboard: any;
 
-  private duplicate(object: FabricObject, callback: (clones: FabricObject[]) => void) {
+  private async duplicate(object: FabricObject, callback: (clones: FabricObject[]) => void) {
     // 这里需要注意，多选的元素也是 ActiveSelection
     if (object instanceof ActiveSelection) {
       console.log('复制的是多选');
@@ -43,45 +43,43 @@ class ObjectsHandler extends Base {
         // 将相对坐标转换为绝对坐标
         const point = new Point(obj.left!, obj.top!).transform(matrix);
 
-        obj.clone(['keyValues', 'src']).then(clone => {
-          clone.clipPath = undefined;
-          clone.id = nanoid(6);
-          clone.set({
-            left: point.x + 10,
-            top: point.y + 10,
-          });
-          this.canvas.add(clone);
-          duplicates.push(clone);
-          completed++;
+        const clone = await obj.clone(['keyValues', 'src']);
 
-          if (completed === objects.length) {
-            callback(duplicates);
-          }
-        });
-      }
-    } else if (object instanceof Group) {
-      console.log('复制的是组');
-      object.clone(['keyValues', 'src']).then(clone => {
-        clone.id = nanoid(6);
-        clone.set({
-          left: clone.left! + 10,
-          top: clone.top! + 10,
-        });
-        this.canvas.add(clone);
-        callback([clone]);
-      });
-    } else {
-      console.log('复制单个元素');
-      object.clone(['keyValues', 'src']).then(clone => {
         clone.clipPath = undefined;
         clone.id = nanoid(6);
         clone.set({
-          left: clone.left! + 10,
-          top: clone.top! + 10,
+          left: point.x + 10,
+          top: point.y + 10,
         });
         this.canvas.add(clone);
-        callback([clone]);
+        duplicates.push(clone);
+        completed++;
+
+        if (completed === objects.length) {
+          callback(duplicates);
+        }
+      }
+    } else if (object instanceof Group) {
+      console.log('复制的是组');
+      const clone = await object.clone(['keyValues', 'src']);
+      clone.id = nanoid(6);
+      clone.set({
+        left: clone.left! + 10,
+        top: clone.top! + 10,
       });
+      this.canvas.add(clone);
+      callback([clone]);
+    } else {
+      console.log('复制单个元素');
+      const clone = await object.clone(['keyValues', 'src']);
+      clone.clipPath = undefined;
+      clone.id = nanoid(6);
+      clone.set({
+        left: clone.left! + 10,
+        top: clone.top! + 10,
+      });
+      this.canvas.add(clone);
+      callback([clone]);
     }
   }
 
@@ -276,10 +274,16 @@ class ObjectsHandler extends Base {
       if (activeObject) {
         this.duplicate(activeObject, duplicates => {
           this.canvas.discardActiveObject(); // 先取消原选区
-          const selection = new ActiveSelection(duplicates, {
-            canvas: this.canvas,
-          }) as FabricObject;
-          this.canvas.setActiveObject(selection);
+          if (duplicates.length > 1) {
+            console.log('多选的', duplicates);
+            const selection = new ActiveSelection(duplicates, {
+              canvas: this.canvas,
+            });
+            this.canvas.setActiveObject(selection);
+          } else {
+            console.log('单选的', duplicates);
+            this.canvas.setActiveObject(duplicates[0]);
+          }
           this.canvas.requestRenderAll();
         });
       }
