@@ -1,5 +1,5 @@
-import { types, Instance, cast, flow } from 'mobx-state-tree';
-import { Editor } from '@ydesign/core';
+import { types, Instance, cast, flow, destroy } from 'mobx-state-tree';
+import { Editor, FabricObject } from '@ydesign/core';
 // import type { FabricObject } from '@ydesign/core';
 import { downloadFile } from '@/utils/download';
 import * as fonts from '@/utils/fonts';
@@ -43,13 +43,13 @@ export type ElementType =
 
 export type ElementsArray = ElementType[];
 
-export const forEveryChild = (e: any, callback: (e: ElementType) => boolean | void) => {
-  if (e?.objects) {
-    for (const r of e.objects) {
-      if (callback(r) === true) {
+export const forEveryChild = (node: any, cb: any) => {
+  if (node?.objects) {
+    for (const r of node.objects) {
+      if (!0 === cb(r)) {
         break;
       }
-      forEveryChild(r, callback);
+      forEveryChild(r, cb);
     }
   }
 };
@@ -105,12 +105,26 @@ export const Store = types
   .views(self => ({
     // 递归获取选中的元素
     get selectedShapes() {
-      const t: ElementType[] = [];
-      forEveryChild({ objects: self.selectedElements }, e => {
+      const t: FabricObject[] = [];
+      forEveryChild({ objects: self.selectedElements }, (e: FabricObject) => {
         'group' !== e?.type && t.push(e);
       });
       return t;
     },
+    find(callback: (e: any) => boolean) {
+      let i: any;
+      const objects = self.editor?.customCanvas.canvas.getObjects();
+      if (objects) {
+        forEveryChild({ objects }, (e: FabricObject) => {
+          if (!i && callback(e)) {
+            i = e;
+            return !0;
+          }
+        });
+        return i;
+      }
+    },
+    getElementById() {},
   }))
   // UI层的
   .actions(self => ({
@@ -128,6 +142,10 @@ export const Store = types
     },
   }))
   .actions(self => ({
+    // 修改属性
+    set(e: FabricObject, options: any) {
+      self.editor?.objectsHandler.update(options, e.id);
+    },
     setUnit({ unit, dpi }: { unit: any; dpi: any }) {
       self.unit = unit || self.unit;
       self.dpi = dpi || self.dpi;
@@ -339,8 +357,18 @@ export const Store = types
   }))
   // 字体这块的处理
   .actions(self => ({
-    addFont() {},
-    removeFont() {},
+    removeFont(fontFamily: string) {
+      self.fonts
+        .filter(item => item.fontFamily === fontFamily)
+        .forEach(e => {
+          destroy(e);
+        });
+    },
+    addFont(font: fonts.FONT) {
+      this.removeFont(font.fontFamily);
+      self.fonts.push(font);
+      this.loadFont(font.fontFamily);
+    },
     /**
      * 加载字体（注入 CSS 并等待字体可用）
      * @param fontFamily - 字体名称
