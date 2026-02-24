@@ -15,7 +15,19 @@ export const ShapesPanel = ({ store }: { store: StoreType }) => {
     store.editor?.objectsHandler.createShapeElement(shape.type!);
   };
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'auto' }}>
+    <div
+      style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'auto' }}
+      className="no-scrollbar"
+    >
+      <style>{`
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
       {PathShapeLibs.map((item, i) => {
         return (
           <div className="category" key={i}>
