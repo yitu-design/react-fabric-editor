@@ -29,7 +29,7 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
         const a = e.ctrlKey || e.metaKey || e.shiftKey ? [...store.selectedElements] : [];
         if (findIndex(a, o => o.id === element.id) < 0) {
           a.push(element);
-          store.selectElements(a.map(item => item.id));
+          store.selectElements(a.map(item => item.id!));
 
           // 启动渲染器去选择元素
           // store.selectElementsHandler(a);

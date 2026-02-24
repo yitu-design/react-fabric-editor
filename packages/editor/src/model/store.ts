@@ -1,6 +1,7 @@
+import type { FabricObject } from '@ydesign/core';
+
 import { types, Instance, cast, flow, destroy } from 'mobx-state-tree';
-import { Editor, FabricObject } from '@ydesign/core';
-// import type { FabricObject } from '@ydesign/core';
+import { Editor } from '@ydesign/core';
 import { downloadFile } from '@/utils/download';
 import * as fonts from '@/utils/fonts';
 
@@ -17,31 +18,31 @@ export interface ExportOptions {
 }
 
 // 基础属性，所有元素都有
-export interface BaseElement {
-  id: string;
-  type: string;
-  name?: string;
-  locked?: boolean;
-  [key: string]: any; // 允许额外属性
-}
+// export interface BaseElement {
+//   id: string;
+//   type: string;
+//   name?: string;
+//   locked?: boolean;
+//   [key: string]: any; // 允许额外属性
+// }
 
-// 定义每个元素的类型
-export type ElementType =
-  | (BaseElement & {
-      type: 'textbox';
-      text: string;
-    })
-  | (BaseElement & {
-      type: 'image';
-      src: string;
-    })
-  | (BaseElement & {
-      type: 'group';
-      objects: ElementsArray;
-    })
-  | BaseElement; // 兜底：未知类型
+// // 定义每个元素的类型
+// export type ElementType =
+//   | (BaseElement & {
+//       type: 'textbox';
+//       text: string;
+//     })
+//   | (BaseElement & {
+//       type: 'image';
+//       src: string;
+//     })
+//   | (BaseElement & {
+//       type: 'group';
+//       objects: ElementsArray;
+//     })
+//   | BaseElement; // 兜底：未知类型
 
-export type ElementsArray = ElementType[];
+// export type ElementsArray = ElementType[];
 
 export const forEveryChild = (node: any, cb: any) => {
   if (node?.objects) {
@@ -85,6 +86,7 @@ export const Store = types
     rulesVisible: false,
     openedSidePanel: '',
     selectedElementsIds: types.array(types.string),
+    backgroundColor: types.optional(types.union(types.string, types.frozen<Record<string, any>>()), '#fff'),
     fonts: types.array(Font),
     editor: types.frozen<Editor | null>(null),
     custom: types.frozen(),
@@ -96,7 +98,7 @@ export const Store = types
   })
   .views(self => ({
     // 当前选中的元素，会根据ids返回元素实例
-    get selectedElements(): ElementType[] {
+    get selectedElements(): FabricObject[] {
       const _trigger = self._updateTrigger;
       console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger, self.selectedElementsIds.toJSON());
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
@@ -141,6 +143,7 @@ export const Store = types
       self._updateFontSize = self._updateFontSize + 1;
     },
   }))
+  // UI层的
   .actions(self => ({
     // 修改属性
     set(e: FabricObject, options: any) {
@@ -233,6 +236,7 @@ export const Store = types
       return !1;
     },
   }))
+  // 图层管理
   .actions(self => ({
     // 可否往上
     canMoveElementsUp(ids: Array<string>) {
@@ -351,6 +355,7 @@ export const Store = types
       if (workarea) {
         self.width = workarea.width;
         self.height = workarea.height;
+        self.backgroundColor = workarea.fill;
       }
     }),
     clear() {},

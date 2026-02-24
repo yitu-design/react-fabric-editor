@@ -6,11 +6,19 @@ import { ITemplate } from '../interface';
  * 多页面处理器
  */
 class SceneHandler extends Base {
-  importFromJSON = async (template: ITemplate) => {
+  async importFromJSON(template: ITemplate) {
     this.editor.objectsHandler.clear();
+
+    // 记录当前画布尺寸（loadFromJSON 会覆盖 canvas 的 width/height）
+    const { canvasContainer } = this.editor;
+    const canvasWidth = canvasContainer.offsetWidth;
+    const canvasHeight = canvasContainer.offsetHeight;
 
     // 这是一种最快的加载方式
     await this.canvas.loadFromJSON(template);
+
+    // 恢复正确的画布尺寸（setWidth/setHeight 已弃用，使用 setDimensions）
+    this.canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
 
     // 重要：loadFromJSON 会重新创建所有对象，需要重新获取 workarea 引用
     const newWorkarea = this.canvas.getObjects().find(o => o.id === 'workarea') as Rect;
@@ -18,13 +26,12 @@ class SceneHandler extends Base {
       this.editor.workareaHandler.workarea = newWorkarea;
     }
 
-    // this.editor.zoomHandler.zoomToFit();
     this.editor.workareaHandler.auto();
     this.editor.objectsHandler.updateContextObjects(); // importFromJSON
     this.editor.historyHandler.save('load');
 
     return newWorkarea;
-  };
+  }
 }
 
 export default SceneHandler;
