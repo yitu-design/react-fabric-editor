@@ -15,6 +15,25 @@ const TextContainer = styled.div`
   }
 `;
 
+const TextButton = (props: any) => {
+  const { onSelect, children, ...rest } = props;
+  return (
+    <Button
+      type="text"
+      block
+      className="polotno-close-panel"
+      onClick={() => {
+        if (onSelect) {
+          onSelect();
+        }
+      }}
+      {...rest}
+    >
+      {children}
+    </Button>
+  );
+};
+
 export const TextPanel = ({ store }: { store: StoreType }) => {
   console.log('TextPanel', store);
   const [mode, setMode] = useState('text');
@@ -28,33 +47,61 @@ export const TextPanel = ({ store }: { store: StoreType }) => {
     setMode(key);
   };
 
+  const addText = (options: {
+    text: string;
+    fontSize: number;
+    fontFamily: string;
+    width?: number;
+    left?: number;
+    top?: number;
+  }) => {
+    const textWidth = options.width || store.width / 2;
+    const x = options.left || store.width / 2 - textWidth / 2;
+    const y = options.top || store.height / 2 - options.fontSize / 2;
+    const size = (store.width + store.height) / 2160;
+    store.addElement(
+      Object.assign(Object.assign({ type: 'textbox', fontFamily: 'Roboto' }, options), {
+        left: x,
+        top: y,
+        width: textWidth,
+        fontSize: options.fontSize * size,
+      })
+    );
+  };
+
   const items: TabsProps['items'] = [
     {
       key: 'text',
       label: 'Text',
       children: (
         <TextContainer>
-          <Button
-            type="text"
-            block
+          <TextButton
             style={{ marginBottom: '5px', width: '100%', fontSize: '25px', fontFamily: 'Roboto', padding: '20px 0' }}
+            onSelect={(e: any) => {
+              console.log('e ---> Header', e);
+              addText({ text: 'Header', fontSize: 76, fontFamily: 'Roboto' });
+            }}
           >
             Create header
-          </Button>
-          <Button
-            type="text"
-            block
+          </TextButton>
+          <TextButton
             style={{ marginBottom: '5px', width: '100%', fontSize: '18px', fontFamily: 'Roboto', padding: '20px 0' }}
+            onSelect={(e: any) => {
+              console.log('e ---> Sub Header', e);
+              addText({ text: 'Sub Header', fontSize: 44, fontFamily: 'Roboto' });
+            }}
           >
             Create sub header
-          </Button>
-          <Button
-            type="text"
-            block
+          </TextButton>
+          <TextButton
             style={{ marginBottom: '5px', width: '100%', fontSize: '14px', fontFamily: 'Roboto', padding: '20px 0' }}
+            onSelect={(e: any) => {
+              console.log('e ---> Body Text', e);
+              addText({ text: 'Body Text', fontSize: 30, fontFamily: 'Roboto' });
+            }}
           >
             Create body text
-          </Button>
+          </TextButton>
         </TextContainer>
       ),
     },

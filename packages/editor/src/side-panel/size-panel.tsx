@@ -256,6 +256,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
                       justifyContent: 'center',
                       textAlign: 'center',
                       fontSize: '13px',
+                      maxWidth: 103,
                     }}
                     styles={{
                       root: {

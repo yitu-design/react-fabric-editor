@@ -154,7 +154,11 @@ export const Store = types
     clone() {
       self.editor?.objectsHandler.clone();
     },
-    addElement() {},
+    // 添加元素
+    addElement(options: any) {
+      console.log('添加json数据', options);
+      self.editor?.objectsHandler.addJson(options);
+    },
     setSize({ width, height, useMagic }: { width: number; height: number; useMagic?: boolean }) {
       console.log('设置画布尺寸: ---> ', width, height, useMagic);
       self.width = width;

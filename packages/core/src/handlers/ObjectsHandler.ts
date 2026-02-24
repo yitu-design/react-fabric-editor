@@ -14,6 +14,7 @@ import {
   Ellipse,
   Triangle,
   FabricImage,
+  util,
 } from 'fabric';
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
@@ -94,6 +95,14 @@ class ObjectsHandler extends Base {
     return value !== null && typeof value === 'object' && !Array.isArray(value) && 'colorStops' in value;
   };
 
+  /**
+   * 添加元素
+   * @param item
+   * @param centered
+   * @param loaded
+   * @param group
+   * @param transaction
+   */
   async add(item: Partial<ILayer>, centered = true, loaded = false, group = false, transaction = true) {
     const { canvas } = this;
     const options = this.editor.workareaHandler.options;
@@ -112,6 +121,25 @@ class ObjectsHandler extends Base {
     if (!this.editor.historyHandler.active && !loaded && transaction) {
       this.editor.historyHandler.save('add');
     }
+  }
+
+  /**
+   * 批量添加元素
+   * @param json json 字符串
+   */
+  async addJson(json: { [key: string]: string } | string) {
+    const objects = (await util.enlivenObjects([json])) as FabricObject[];
+    console.log('objects ---> ', objects);
+
+    for (const element of objects) {
+      console.log('element ---> ', element);
+      element.id = nanoid(6);
+      element.name = `addJson_${element.id}`;
+      this.canvas.add(element);
+      this.canvas.setActiveObject(element);
+    }
+
+    this.updateContextObjects(); // addJson
   }
 
   /**
