@@ -1499,7 +1499,7 @@ const FontItem = observer(
             onRemove();
           }}
         >
-          <Trash size={16} />
+          <Trash size={16} style={{ color: 'white' }} />
         </Button>
       </FontContainer>
     );
