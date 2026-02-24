@@ -7,6 +7,7 @@ declare module 'fabric' {
     id?: string; // 新增的属性，可选
     name?: string; // 新增的属性，可选
     locked?: boolean; // 新增的属性，可选
+    isCropping?: boolean;
   }
 
   // 扩展 ActiveSelection 的静态属性

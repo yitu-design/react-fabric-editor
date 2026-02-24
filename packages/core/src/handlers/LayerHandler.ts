@@ -7,6 +7,7 @@ declare module 'fabric' {
     id?: string;
     name?: string;
     locked?: boolean;
+    isCropping?: boolean;
   }
 }
 
