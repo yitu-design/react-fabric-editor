@@ -156,11 +156,21 @@ export const ImagesGrid = <ImageType,>({
 
   return (
     <ImagesListContainer
+      className="no-scrollbar"
       ref={imgListContainerRef}
       onScroll={() => {
         // console.log(e);
       }}
     >
+      <style>{`
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
       {renderList.map((item, i) => {
         return (
           <ImagesRow key={i} style={{ width: 100 / rows + '%' }}>
