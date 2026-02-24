@@ -1607,6 +1607,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
               console.log('args ---> ', args);
             }}
             itemHeight={150}
+            spacing={10}
           />
         </TextContainer>
       ),

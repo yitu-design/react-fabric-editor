@@ -22,20 +22,20 @@ import {
   TextWrap,
 } from 'lucide-react';
 import { FixedSizeList } from 'react-window';
-import styled from 'styled-components';
+// import styled from 'styled-components';
 import type { InputNumberProps } from 'antd';
 import { FiltersPicker } from './filters-picker';
 import { TextAiWrite } from './text-ai-write';
 
 type Color = GetProp<ColorPickerProps, 'value'>;
 
-const FontImg = styled.img`
-  height: 20px;
+// const FontImg = styled.img`
+//   height: 20px;
 
-  .bp5-dark & {
-    filter: invert(1);
-  }
-`;
+//   .bp5-dark & {
+//     filter: invert(1);
+//   }
+// `;
 
 const { Search } = Input;
 
@@ -71,7 +71,7 @@ type FontItemProps = {
 
 const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontItemProps) => {
   const [l, s] = useState(!isCustom);
-  console.log(s, FontImg);
+  console.log('FontItem ---> ', s);
 
   // 加载字体（如果尚未加载）
   useEffect(() => {
@@ -83,7 +83,6 @@ const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontI
     return <div style={{ width: '100%', height: 1, background: '#e8e8e8' }} />;
   }
 
-  // console.log('l ---> ', l);
   const m = l ? fontFamily : fontFamily;
 
   return (
@@ -147,7 +146,8 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
                       handleClick={() => onFontSelect(fontFamily)}
                       store={store}
                       isCustom={
-                        store.fonts.find(e => e.fontFamily === fontFamily) || globalFonts.find(e => e.fontFamily === fontFamily)
+                        store.fonts.find(e => e.fontFamily === fontFamily) ||
+                        globalFonts.find(e => e.fontFamily === fontFamily)
                       }
                     />
                   </div>
@@ -326,7 +326,15 @@ const TextFontSize = observer(({ elements, store }: InputProps) => {
       setFontSize(Number(value));
     }
   };
-  return <InputNumber min={5} max={4 * store.height} value={Math.round(fontSize)} onChange={onChange} style={{ width: 70 }} />;
+  return (
+    <InputNumber
+      min={5}
+      max={4 * store.height}
+      value={Math.round(fontSize)}
+      onChange={onChange}
+      style={{ width: 70 }}
+    />
+  );
 });
 const TextFontVariant = observer(({ elements, store }: InputProps) => {
   const element = elements[0];
@@ -546,7 +554,15 @@ const PROPS_MAP: { [key: string]: any } = {
 
 export const TextToolbar = observer(({ store, components }: PageProps) => {
   const selectedElements = store.selectedElements;
-  const keys = ['TextFill', 'TextFontFamily', 'TextFontSize', 'TextFontVariant', 'TextSpacing', 'TextFilters', 'TextAiWrite'];
+  const keys = [
+    'TextFill',
+    'TextFontFamily',
+    'TextFontSize',
+    'TextFontVariant',
+    'TextSpacing',
+    'TextFilters',
+    'TextAiWrite',
+  ];
   const currentTextToolbar = extendToolbar({ type: 'text', usedItems: keys, components: components });
   return (
     <ElementContainer
@@ -554,7 +570,9 @@ export const TextToolbar = observer(({ store, components }: PageProps) => {
       itemRender={(r: string) => {
         const RenderComponent = components[r] || PROPS_MAP[r];
         return (
-          RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />
+          RenderComponent && (
+            <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />
+          )
         );
       }}
     ></ElementContainer>

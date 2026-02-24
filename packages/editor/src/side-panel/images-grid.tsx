@@ -24,11 +24,12 @@ const ImgWrapDiv = styled.div`
   ${mobileStyle(`.credit {opacity: 1;}`)}
 `;
 
-const ImgContainerDiv = styled.div<{ $dataShadowenabled?: boolean }>`
+const ImgContainerDiv = styled.div<{ $dataShadowenabled?: boolean; $spacing?: string }>`
   border-radius: 5px;
   position: relative;
   overflow: hidden;
   box-shadow: ${props => (props.$dataShadowenabled ? '0 0 5px rgba(16, 22, 26, 0.3)' : '')};
+  padding: ${props => (props.$spacing ? props.$spacing + 'px' : '0px')};
 `;
 
 const Img = styled.img`
@@ -59,10 +60,20 @@ const NoResults = styled.p`
   padding: 30px;
 `;
 
-const ImageCol = ({ url, onSelect, shadowEnabled, className, itemHeight, crossOrigin, onLoad, credit }: any) => {
+const ImageCol = ({
+  url,
+  onSelect,
+  shadowEnabled,
+  className,
+  itemHeight,
+  crossOrigin,
+  onLoad,
+  credit,
+  spacing,
+}: any) => {
   return (
     <ImgWrapDiv className="ydesign-close-panel" onClick={onSelect}>
-      <ImgContainerDiv $dataShadowenabled={shadowEnabled} className="border-1 border-gray-200">
+      <ImgContainerDiv $spacing={spacing} $dataShadowenabled={shadowEnabled} className="border-1 border-gray-200">
         <Img
           className={className}
           style={{
@@ -100,6 +111,7 @@ type Props<ImageType> = {
   crossOrigin?: string;
   shadowEnabled?: boolean;
   itemHeight?: number;
+  spacing?: number;
   error?: any;
   hideNoResults?: boolean;
 };
@@ -116,6 +128,7 @@ export const ImagesGrid = <ImageType,>({
   itemHeight,
   error,
   hideNoResults = false,
+  spacing,
 }: Props<ImageType>) => {
   const rows = rowsNumber || 2;
   const imgListContainerRef = useRef(null);
@@ -166,6 +179,7 @@ export const ImagesGrid = <ImageType,>({
                   itemHeight={itemHeight}
                   className={getImageClassName && getImageClassName(child)}
                   onLoad={S}
+                  spacing={spacing}
                 />
               );
             })}
