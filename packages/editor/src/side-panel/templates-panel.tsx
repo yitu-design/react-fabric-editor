@@ -3,7 +3,9 @@ import type { StoreType } from '../model/store';
 import { Input } from 'antd';
 import { observer } from 'mobx-react-lite';
 import { ImagesGrid } from './images-grid';
-// templates mock数据
+import { translate } from '@/utils/l10n';
+
+// templates mock数据 TODO：待删除
 const templatesData = [
   {
     url: 'https://zh.gtimg.com/e9/atom-parser/psd/upload-parse-only/616136edba8103014b0b7797/psd/20017af2f28b3047c19c040e39e80611/dba81d9a-9fd0-480b-8738-da150b9f051b.png',
@@ -2628,7 +2630,7 @@ export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '0 4px', marginBottom: 10 }}>
-        <Search placeholder="Search templates..."></Search>
+        <Search placeholder={translate('sidePanel.searchPlaceholder')}></Search>
       </div>
       <ImagesGrid
         shadowEnabled={false}

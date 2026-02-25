@@ -7,6 +7,7 @@ export { SectionTab } from './tab-button';
 import { LayoutTemplate, TypeOutline, Image, Shapes, Upload, Wallpaper, Layers, ImageUpscale } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useMobile, mobileStyle } from '../utils/screen';
+import { translate } from '../utils/l10n';
 
 import { TemplatesPanel } from './templates-panel';
 import { TextPanel } from './text-panel';
@@ -16,6 +17,7 @@ import { UploadPanel } from './upload-panel';
 import { BackgroundPanel } from './background-panel';
 import { LayersPanel } from './layers-panel';
 import { SizePanel } from './size-panel';
+
 interface SectionTabProps {
   onClick: any;
   active: boolean;
@@ -107,7 +109,10 @@ const HideButton = ({ onClick }: { onClick: () => void }) => (
     <div>
       <button className="grid relative justify-center arrow cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 96" width="13" height="96" fill="none">
-          <path d="M0,0 h1 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32 H0 z" className="fill-white dark:fill-[#0b0809]"></path>
+          <path
+            d="M0,0 h1 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32 H0 z"
+            className="fill-white dark:fill-[#0b0809]"
+          ></path>
           <path
             d="M0.5,0 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32"
             className="fill-white stroke-gray-200 dark:fill-[#0b0809] dark:stroke-[#0b0809]"
@@ -135,7 +140,7 @@ export const TemplatesSection: Section = {
   name: 'templates',
   Tab: observer((props: SectionTabProps) => {
     return (
-      <SectionTab {...{ name: 'templates', ...props }}>
+      <SectionTab {...{ name: translate('sidePanel.templates'), ...props }}>
         <LayoutTemplate style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
@@ -148,7 +153,7 @@ export const TextSection: Section = {
   name: 'text',
   Tab: observer((props: SectionTabProps) => {
     return (
-      <SectionTab {...{ name: 'text', ...props }}>
+      <SectionTab {...{ name: translate('sidePanel.text'), ...props }}>
         <TypeOutline style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
@@ -161,7 +166,7 @@ export const PhotosSection: Section = {
   name: 'photos',
   Tab: observer((props: SectionTabProps) => {
     return (
-      <SectionTab {...{ name: 'photos', ...props }}>
+      <SectionTab {...{ name: translate('sidePanel.photos'), ...props }}>
         <Image style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
@@ -174,7 +179,7 @@ export const ShapesSection: Section = {
   name: 'shapes',
   Tab: observer((props: SectionTabProps) => {
     return (
-      <SectionTab {...{ name: 'shapes', ...props }}>
+      <SectionTab {...{ name: translate('sidePanel.shapes'), ...props }}>
         <Shapes style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
@@ -187,7 +192,7 @@ export const UploadSection: Section = {
   name: 'upload',
   Tab: observer((props: SectionTabProps) => {
     return (
-      <SectionTab {...{ name: 'upload', ...props }}>
+      <SectionTab {...{ name: translate('sidePanel.upload'), ...props }}>
         <Upload style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
@@ -200,7 +205,7 @@ export const BackgroundSection: Section = {
   name: 'background',
   Tab: observer((props: SectionTabProps) => {
     return (
-      <SectionTab {...{ name: 'background', ...props }}>
+      <SectionTab {...{ name: translate('sidePanel.background'), ...props }}>
         <Wallpaper style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
@@ -213,7 +218,7 @@ export const LayersSection: Section = {
   name: 'layers',
   Tab: observer((props: SectionTabProps) => {
     return (
-      <SectionTab {...{ name: 'layers', ...props }}>
+      <SectionTab {...{ name: translate('sidePanel.layers'), ...props }}>
         <Layers style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
@@ -226,7 +231,7 @@ export const SizeSection: Section = {
   name: 'size',
   Tab: observer((props: SectionTabProps) => {
     return (
-      <SectionTab {...{ name: 'size', ...props }}>
+      <SectionTab {...{ name: translate('sidePanel.resize'), ...props }}>
         <ImageUpscale style={{ display: 'inline-block' }} size={20} />
       </SectionTab>
     );
@@ -273,22 +278,22 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
   const tabsRef = useRef<HTMLDivElement>(null);
   return (
     <SidePanelContainer className={`bp5-navbar design-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}>
-      <SideTabsContainer className="design-side-tabs-container border-r-1 border-gray-200 dark:border-gray-800" ref={tabsRef}>
+      <SideTabsContainer
+        className="design-side-tabs-container border-r-1 border-gray-200 dark:border-gray-800"
+        ref={tabsRef}
+      >
         <SideTabsInner className="design-side-tabs-inner">
           {renderSections.map(({ name, Tab }) => {
             return (
               <Tab
                 key={name}
-                {...{
-                  name: name,
-                  onClick: () => {
-                    if (name === store.openedSidePanel) {
-                      store.openSidePanel('');
-                    } else {
-                      store.openSidePanel(name);
-                    }
-                  },
-                  active: store.openedSidePanel === name,
+                active={store.openedSidePanel === name}
+                onClick={() => {
+                  if (name === store.openedSidePanel) {
+                    store.openSidePanel('');
+                  } else {
+                    store.openSidePanel(name);
+                  }
                 }}
               />
             );

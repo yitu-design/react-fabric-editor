@@ -1,6 +1,7 @@
 import { Dropdown, Button, Modal, Input, Select } from 'antd';
 import type { MenuProps } from 'antd';
 import type { StoreType } from '@/model/store';
+import type { ProjectType } from '@/project';
 import {
   Menu,
   Plus,
@@ -18,8 +19,10 @@ import {
   Monitor,
   Square,
   Languages,
+  Check,
 } from 'lucide-react';
 import { useState } from 'react';
+import { observer } from 'mobx-react-lite';
 
 // 左侧分类菜单
 const categories = [
@@ -43,40 +46,48 @@ const presetSizes = [
   { name: 'PPT（16:9）', width: 1920, height: 1080, unit: 'px' },
 ];
 
-const items: MenuProps['items'] = [
-  {
-    label: '创建设计',
-    key: 'new_design',
-    icon: <Plus size={16} />,
-  },
-  {
-    label: '语言',
-    key: 'language',
-    icon: (
-      // antd有子元素的menu图标有点对不齐，需要套一层DIV自己控制
-      <div style={{ height: 22, display: 'flex', alignItems: 'center' }}>
-        <Languages size={16} />
-      </div>
-    ),
-    children: [
-      {
-        key: 'en',
-        label: 'English',
-      },
-      {
-        key: 'zh',
-        label: '中文',
-      },
-    ],
-  },
-];
-
-export const FileMenu = ({ store }: { store: StoreType }) => {
+export const FileMenu = observer(({ store, project }: { store: StoreType; project: ProjectType }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
   const [customWidth, setCustomWidth] = useState<number>(800);
   const [customHeight, setCustomHeight] = useState<number>(800);
   const [unit, setUnit] = useState('px');
+
+  const items: MenuProps['items'] = [
+    {
+      label: '创建设计',
+      key: 'new_design',
+      icon: <Plus size={16} />,
+    },
+    {
+      label: '语言',
+      key: 'language',
+      icon: (
+        // antd有子元素的menu图标有点对不齐，需要套一层DIV自己控制
+        <div style={{ height: 22, display: 'flex', alignItems: 'center' }}>
+          <Languages size={16} />
+        </div>
+      ),
+      children: [
+        {
+          key: 'en',
+          label: 'English',
+          onClick: () => {
+            project.setLanguage('en');
+          },
+          extra: project.language === 'en' ? <Check size={16} /> : null,
+        },
+        {
+          key: 'zh',
+          label: '中文',
+          onClick: () => {
+            project.setLanguage('zh');
+          },
+          extra: project.language === 'zh' ? <Check size={16} /> : null,
+        },
+      ],
+    },
+  ];
 
   const onClick: MenuProps['onClick'] = ({ key }) => {
     if (key === 'new_design') {
@@ -127,6 +138,7 @@ export const FileMenu = ({ store }: { store: StoreType }) => {
           <Menu size={16} />
         </Button>
       </Dropdown>
+      {/* 新建设计弹窗 */}
       <Modal
         title="创建设计"
         open={isModalOpen}
@@ -267,4 +279,4 @@ export const FileMenu = ({ store }: { store: StoreType }) => {
       </Modal>
     </>
   );
-};
+});

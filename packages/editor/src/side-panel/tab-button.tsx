@@ -2,6 +2,7 @@ import styled from 'styled-components';
 
 const SidePanelTab = styled.div`
   width: 100%;
+  min-width: 78px;
   height: 72px;
   padding-top: 15px;
   padding-left: 5px;

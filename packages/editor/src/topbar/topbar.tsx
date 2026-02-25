@@ -76,7 +76,7 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
             <span style={{ fontWeight: 500, fontSize: 20, lineHeight: '100%', letterSpacing: 0.25 }}>Ydesign</span>
           </div>
           {/* <Divider orientation="vertical" style={{ height: '1.3em', borderColor: '#ebe6e7' }} /> */}
-          <FileMenu store={store} />
+          <FileMenu store={store} project={project} />
           <div
             style={{
               paddingLeft: 10,

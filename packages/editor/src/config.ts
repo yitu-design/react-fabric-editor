@@ -445,3 +445,6 @@ export const PathLineLibs: PresetLine[] = [
     ],
   },
 ];
+
+// ==================
+export { setTranslations, getTranslations } from './utils/l10n';

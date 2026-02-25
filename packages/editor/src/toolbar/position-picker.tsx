@@ -17,6 +17,8 @@ import {
   AlignHorizontalSpaceAround,
 } from 'lucide-react';
 
+import { translate } from '@/utils/l10n';
+
 export const PositionPicker = observer(({ store }: { store: StoreType }) => {
   const hasSelection = store.selectedElements.length > 0;
   const selectedIds = store.selectedElementsIds;
@@ -190,8 +192,9 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
       trigger="click"
       placement="bottom"
     >
-      <Button type="text" disabled={!hasSelection} styles={{ root: { padding: '0 7px' } }}>
-        <Layers size={16} /> Position
+      <Button type="text" disabled={!hasSelection} styles={{ root: { padding: '0 7px', minWidth: 92 } }}>
+        <Layers size={16} />
+        {`${translate('toolbar.position')}`}
       </Button>
     </Popover>
   );
