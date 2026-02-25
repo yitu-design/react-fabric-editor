@@ -1,8 +1,92 @@
-import { StoreType } from '../model/store';
+import type { StoreType } from '../model/store';
 
+import { Button } from 'antd';
+import { useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
+
+import { localFileToURL } from '@/utils/file';
+import { ImagesGrid } from './images-grid';
+
+let uploadFunc = async (e: File) => localFileToURL(e);
+export function setUploadFunc(func: any) {
+  uploadFunc = func;
+}
+let assetsList: any[] = [];
+function getType(e: File) {
+  const { type } = e;
+  return type.indexOf('svg') >= 0
+    ? 'svg'
+    : type.indexOf('gif') >= 0
+      ? 'gif'
+      : type.indexOf('image') >= 0
+        ? 'image'
+        : type.indexOf('video') >= 0
+          ? 'video'
+          : type.indexOf('audio') >= 0
+            ? 'audio'
+            : 'image';
+}
 export const UploadPanel = ({ store }: { store: StoreType }) => {
   console.log('UploadPanel', store);
-  return <div>上传图片</div>;
+  const [list, setList] = useState(assetsList);
+  const [loading, setLoading] = useState(!1);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ height: '45px', paddingTop: '5px' }}>Upload your assets</div>
+      <div style={{ marginBottom: '15px' }}>
+        <label htmlFor="input-file">
+          <Button
+            loading={loading}
+            block
+            onClick={() => {
+              if (fileRef.current) {
+                fileRef.current.click();
+              }
+            }}
+          >
+            <Plus size={16} />
+            Add file
+          </Button>
+          <input
+            type="file"
+            ref={fileRef}
+            style={{ display: 'none' }}
+            onChange={async e => {
+              const { target } = e;
+              console.log(target);
+              setLoading(!0);
+              try {
+                if (target.files) {
+                  for (const file of target.files) {
+                    const url = await uploadFunc(file);
+                    const type = getType(file);
+                    let preview = url;
+                    setList(prev => prev.concat([{ url: url, type: type, preview: preview }]));
+                  }
+                }
+              } catch (e) {
+                console.error(e);
+              }
+              setLoading(!1);
+              target.value = '';
+            }}
+            multiple
+          />
+        </label>
+      </div>
+      <ImagesGrid
+        images={list}
+        isLoading={loading}
+        getPreview={e => e.preview}
+        loadMore={false}
+        onSelect={item => {
+          console.log('item ---> ', item);
+        }}
+      />
+    </div>
+  );
 };
 
 export default UploadPanel;
