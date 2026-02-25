@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
+import { translate } from '@/utils/l10n';
 
 // 左侧分类菜单
 const categories = [
@@ -55,12 +56,12 @@ export const FileMenu = observer(({ store, project }: { store: StoreType; projec
 
   const items: MenuProps['items'] = [
     {
-      label: '创建设计',
+      label: translate('topbar.newDesign'),
       key: 'new_design',
       icon: <Plus size={16} />,
     },
     {
-      label: '语言',
+      label: translate('topbar.language'),
       key: 'language',
       icon: (
         // antd有子元素的menu图标有点对不齐，需要套一层DIV自己控制

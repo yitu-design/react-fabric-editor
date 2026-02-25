@@ -101,7 +101,10 @@
       "tryAgain": "Try Again",
       "insert": "Insert",
       "promptPlaceholder": "Describe what you want to generate"
-    }
+    },
+
+    "addImage": "Add image",
+    "addText": "Add text"
   },
   "workspace": {
     "noPages": "There are no pages yet...",
@@ -167,11 +170,9 @@
 
     "units": "Units"
   },
-  "pagesTimeline": {
-    "pages": "Pages",
-    "removePage": "Remove page",
-    "addPage": "Add page",
-    "duplicatePage": "Duplicate page",
-    "removeAudio": "Remove audio"
+  "topbar": {
+    "newDesign": "Create new design",
+    "language": "Language",
+    "editableTextPlaceholder": "Design name"
   }
 }

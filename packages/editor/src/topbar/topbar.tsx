@@ -8,6 +8,7 @@ import { useProject } from '../project';
 
 import { Input, Tooltip, Button } from 'antd';
 import { CloudUpload } from 'lucide-react';
+import { translate } from '@/utils/l10n';
 
 const NavbarContainer = styled('div')`
   white-space: nowrap;
@@ -83,10 +84,10 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
               maxWidth: 200,
             }}
           >
-            <Input placeholder="Design name"></Input>
+            <Input placeholder={translate('topbar.editableTextPlaceholder')}></Input>
           </div>
           <div style={{ paddingLeft: 16 }} className="text-gray-600">
-            {Math.round(store.width)} x {Math.round(store.height)} px
+            {Math.round(store.width)} x {Math.round(store.height)} {store.unit}
           </div>
 
           <Status project={project}></Status>

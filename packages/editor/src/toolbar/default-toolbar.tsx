@@ -9,6 +9,8 @@ import { localFileToURL } from '@/utils/file';
 import { convertFillToPickerValue, getRandomColor } from '@/utils';
 import { observer } from 'mobx-react-lite';
 
+import { translate } from '@/utils/l10n';
+
 type Color = GetProp<ColorPickerProps, 'value'>;
 
 const uploadFunc = async (e: File) => localFileToURL(e);
@@ -75,7 +77,7 @@ export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
 });
 
 // 添加图片
-const AddImage = ({ store }: { store: StoreType }) => {
+const AddImage = observer(({ store }: { store: StoreType }) => {
   const handleFileInput = async (e: ChangeEvent<HTMLInputElement>) => {
     const { target } = e;
     if (!target.files || target.files.length === 0) return;
@@ -102,7 +104,7 @@ const AddImage = ({ store }: { store: StoreType }) => {
             (document.querySelector('#input-file') as HTMLInputElement)?.click();
           }}
         >
-          <CirclePlus size={16} /> add image
+          <CirclePlus size={16} /> {translate('toolbar.addImage')}
         </Button>
         <input
           type="file"
@@ -115,10 +117,10 @@ const AddImage = ({ store }: { store: StoreType }) => {
       </label>
     </div>
   );
-};
+});
 
 // 添加文字
-const AddText = ({ store }: { store: StoreType }) => {
+const AddText = observer(({ store }: { store: StoreType }) => {
   return (
     <div>
       <Button
@@ -139,11 +141,11 @@ const AddText = ({ store }: { store: StoreType }) => {
         }}
       >
         <CirclePlus size={16} />
-        add text
+        {translate('toolbar.addText')}
       </Button>
     </div>
   );
-};
+});
 
 const PROPS_MAP: { [key: string]: any } = {
   DefaultBackgroundPicker: BackgroundPicker,

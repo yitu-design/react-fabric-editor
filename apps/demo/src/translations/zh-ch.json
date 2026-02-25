@@ -105,7 +105,10 @@
       "tryAgain": "重试",
       "insert": "插入",
       "promptPlaceholder": "描述您想要生成的内容"
-    }
+    },
+
+    "addImage": "插入图片",
+    "addText": "添加文字"
   },
   "workspace": {
     "noPages": "尚未创建任何页面",
@@ -171,11 +174,9 @@
 
     "units": "单位"
   },
-  "pagesTimeline": {
-    "pages": "页面",
-    "removePage": "删除页面",
-    "addPage": "添加页面",
-    "duplicatePage": "复制页面",
-    "removeAudio": "删除音频"
+  "topbar": {
+    "newDesign": "新建设计",
+    "language": "语言",
+    "editableTextPlaceholder": "设计名称"
   }
 }

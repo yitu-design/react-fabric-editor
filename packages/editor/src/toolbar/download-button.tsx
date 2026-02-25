@@ -1,9 +1,12 @@
-import { StoreType } from '../model/store';
+import type { StoreType } from '../model/store';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Popover, Slider, Select } from 'antd';
 
-export const DownloadButton = ({ store }: { store: StoreType }) => {
+import { observer } from 'mobx-react-lite';
+import { translate } from '@/utils/l10n';
+
+export const DownloadButton = observer(({ store }: { store: StoreType }) => {
   const [type, setType] = useState<'png' | 'jpeg' | 'webp'>('png');
   const [quality, setQuality] = useState(1);
   const [multiplier, setMultiplier] = useState(1);
@@ -82,7 +85,7 @@ export const DownloadButton = ({ store }: { store: StoreType }) => {
               }}
               icon={<Download size={16} />}
             >
-              Download {type.toUpperCase()}
+              {translate('toolbar.download')} {type.toUpperCase()}
             </Button>
           </div>
         </div>
@@ -90,10 +93,10 @@ export const DownloadButton = ({ store }: { store: StoreType }) => {
       trigger="click"
     >
       <Button type="primary" icon={<Download size={16} />} style={{ width: 155 }}>
-        Download
+        {translate('toolbar.download')}
       </Button>
     </Popover>
   );
-};
+});
 
 export default DownloadButton;

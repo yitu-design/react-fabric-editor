@@ -112,6 +112,9 @@ const translations = observable({
       insert: 'Insert',
       promptPlaceholder: 'Describe what you want to generate',
     },
+
+    addImage: 'Add image',
+    addText: 'Add text',
   },
   workspace: {
     noPages: 'There are no pages yet...',
@@ -176,13 +179,6 @@ const translations = observable({
 
     units: 'Units',
   },
-  pagesTimeline: {
-    pages: 'Pages',
-    removePage: 'Remove page',
-    addPage: 'Add page',
-    duplicatePage: 'Duplicate page',
-    removeAudio: 'Remove audio',
-  },
   contextMenu: {
     duplicate: 'Duplicate',
     remove: 'Remove',
@@ -195,6 +191,11 @@ const translations = observable({
     moveDown: 'Move down',
     moveBack: 'Move back',
     moveForward: 'Move forward',
+  },
+  topbar: {
+    newDesign: 'Create new design',
+    language: 'Language',
+    editableTextPlaceholder: 'Design name',
   },
 });
 
