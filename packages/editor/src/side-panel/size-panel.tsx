@@ -5,6 +5,7 @@ import { Info, Instagram, Linkedin, Twitter, Video, Printer } from 'lucide-react
 
 import type { StoreType } from '../model/store';
 import { pxToUnit, pxToUnitRounded, unitToPx } from '@/utils/unit';
+import { translate } from '@/utils/l10n';
 
 const SIZE_CATEGORIES = [
   {
@@ -62,7 +63,6 @@ const SIZE_CATEGORIES = [
 
 const NumericInputDelayed = (props: any) => {
   const { value, onChange } = props;
-  console.log(props, ';213');
   const [val, setVal] = useState(value);
   const valRef = useRef(value);
   valRef.current = val;
@@ -138,11 +138,8 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <span>Use magic resize</span>
-            <Tooltip
-              title="Magic resize will automatically resize and move all elements on the canvas"
-              placement="bottom"
-            >
+            <span>{translate('sidePanel.useMagicResize')}</span>
+            <Tooltip title={translate('sidePanel.magicResizeDescription')} placement="bottom">
               <Button
                 type="text"
                 styles={{
@@ -157,7 +154,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
           </div>
           <Switch checked={isMagic} onChange={setIsMagic} />
         </div>
-        <div style={{ width: '50%', display: 'inline-block' }}>Width{` (${store.unit})`}</div>
+        <div style={{ width: '50%', display: 'inline-block' }}>{`${translate('sidePanel.width')} (${store.unit})`}</div>
         <div style={{ width: '50%', display: 'inline-block' }}>
           <NumericInputDelayed
             min={unit}
@@ -175,7 +172,9 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         </div>
       </div>
       <div style={{ paddingBottom: '15px' }}>
-        <div style={{ width: '50%', display: 'inline-block' }}>Height{` (${store.unit})`}</div>
+        <div
+          style={{ width: '50%', display: 'inline-block' }}
+        >{`${translate('sidePanel.height')} (${store.unit})`}</div>
         <div style={{ width: '50%', display: 'inline-block' }}>
           <NumericInputDelayed
             min={unit}
@@ -193,7 +192,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         </div>
       </div>
       <div style={{ paddingBottom: '15px' }}>
-        <div style={{ width: '50%', display: 'inline-block' }}>Units</div>
+        <div style={{ width: '50%', display: 'inline-block' }}>{translate('sidePanel.units')}</div>
         <div style={{ width: '50%', display: 'inline-block' }}>
           <Select
             value={store.unit}
@@ -222,7 +221,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
           }}
           block
         >
-          Resize
+          {translate('sidePanel.resize')}
         </Button>
       </div>
       {SIZE_CATEGORIES.map(item => {

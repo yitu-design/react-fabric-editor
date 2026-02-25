@@ -173,6 +173,8 @@ const translations = observable({
     createSubHeader: 'Create sub header',
     bodyText: 'Body text',
     createBody: 'Create body text',
+
+    units: 'Units',
   },
   pagesTimeline: {
     pages: 'Pages',

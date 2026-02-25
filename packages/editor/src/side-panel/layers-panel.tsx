@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { findIndex } from 'es-toolkit/compat';
 import { Button, Card, Input } from 'antd';
 import { GripVertical, Eye, EyeClosed, LockKeyholeOpen, LockKeyhole, Trash } from 'lucide-react';
-// import type { Textbox } from '@ydesign/core';
 
 import { StoreType } from '../model/store';
 import { removeTags } from '@/utils/text';
+import { translate } from '@/utils/l10n';
 
 const SortItem = observer(({ element, store }: { element: any; store: StoreType }) => {
   const [edit, setEdit] = useState(false);
@@ -50,7 +50,7 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
           <div style={{ maxWidth: 138 }}>
             <Input
               style={{ minWidth: 130 }}
-              placeholder="Type element name..."
+              placeholder={translate('sidePanel.namePlaceholder')}
               value={name}
               onFocus={() => {
                 setEdit(true);
@@ -120,8 +120,8 @@ export const LayersPanel = observer(({ store }: { store: StoreType }) => {
 
   return (
     <div style={{ height: '100%', overflow: 'auto' }}>
-      <div style={{ height: 40, paddingTop: 5 }}>Elements on your active page:</div>
-      <div>{children.length === 0 ? <div>No elements on the page...</div> : null}</div>
+      <div style={{ height: 40, paddingTop: 5 }}>{translate('sidePanel.layersTip')}</div>
+      <div>{children.length === 0 ? <div>{translate('sidePanel.noLayers')}</div> : null}</div>
       <ReactSortable
         list={children}
         direction="horizontal"

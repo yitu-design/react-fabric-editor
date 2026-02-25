@@ -551,6 +551,8 @@ class ObjectsHandler extends Base {
     pathElement.left -= (pathElement.width! * pathScale) / 2;
     pathElement.top -= (pathElement.height! * pathScale) / 2;
     this.renderCanvas(pathElement);
+
+    this.updateContextObjects();
   }
 
   /**
@@ -659,6 +661,8 @@ class ObjectsHandler extends Base {
       shapeElement.top -= (shapeHeight * shapeScale) / 2;
 
       this.renderCanvas(shapeElement);
+
+      this.updateContextObjects();
     } else {
       console.warn('未知的shape类型');
     }

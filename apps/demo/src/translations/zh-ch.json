@@ -167,7 +167,9 @@
     "bodyText": "正文",
     "createBody": "创建正文",
     "icons": "图标",
-    "clipImage": "图片蒙版"
+    "clipImage": "图片蒙版",
+
+    "units": "单位"
   },
   "pagesTimeline": {
     "pages": "页面",
