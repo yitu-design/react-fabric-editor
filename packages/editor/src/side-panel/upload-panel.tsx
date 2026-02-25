@@ -2,7 +2,7 @@ import type { StoreType } from '../model/store';
 
 import { Button } from 'antd';
 import { useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Trash } from 'lucide-react';
 
 import { localFileToURL } from '@/utils/file';
 import { ImagesGrid } from './images-grid';
@@ -63,7 +63,9 @@ export const UploadPanel = ({ store }: { store: StoreType }) => {
                     const url = await uploadFunc(file);
                     const type = getType(file);
                     let preview = url;
-                    setList(prev => prev.concat([{ url: url, type: type, preview: preview }]));
+                    setList(prev =>
+                      prev.concat([{ url: url, type: type, preview: preview, id: String(Math.random() * 1000) }])
+                    );
                   }
                 }
               } catch (e) {
@@ -83,6 +85,22 @@ export const UploadPanel = ({ store }: { store: StoreType }) => {
         loadMore={false}
         onSelect={item => {
           console.log('item ---> ', item);
+        }}
+        getCredit={item => {
+          return (
+            <div>
+              <Button
+                type="text"
+                style={{ color: 'white' }}
+                onClick={e => {
+                  e.stopPropagation();
+                  setList(prev => prev.filter(e => e.id !== item.id));
+                }}
+              >
+                <Trash size={16} />
+              </Button>
+            </div>
+          );
         }}
       />
     </div>
