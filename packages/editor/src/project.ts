@@ -5,7 +5,22 @@
 import * as mobx from 'mobx';
 import { createContext, useContext } from 'react';
 import { StoreType } from './model/store';
-import { FONT, replaceGlobalFonts } from '@/utils/fonts';
+import { replaceGlobalFonts } from '@/utils/fonts';
+import type { FONT } from '@/utils/fonts';
+
+const getFromStorage = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch (e) {
+    return null;
+  }
+};
+
+const setToStorage = (key: string, value: any) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch (e) {}
+};
 
 interface ProjectOptions {
   store: StoreType;
@@ -13,20 +28,48 @@ interface ProjectOptions {
 
 class Project {
   store: StoreType;
-  status = 'saved'; // or 'has-changes' or 'saving' or 'loading'
-  name = '';
   id = '';
+  name = '';
   user = {};
   skipSaving = false;
   cloudEnabled = false;
+  status = 'saved'; // or 'has-changes' or 'saving' or 'loading'
+  language = getFromStorage('ydesign-language') || navigator.language || 'en';
+  designsLength = 0;
+
   constructor({ store }: ProjectOptions) {
     mobx.makeAutoObservable(this);
     this.store = store;
   }
+
+  setLanguage(lang: string) {
+    this.language = lang;
+    setToStorage('ydesign-language', lang);
+  }
+
+  requestSave() {}
+
   // 加载数据
   async firstLoad(data?: any) {
     this.store.loadJSON(data);
   }
+
+  async loadById(id: string) {
+    console.log('loadById', id);
+  }
+
+  updateUrlWithProjectId() {
+    if (!this.id || this.id === 'local') {
+      window.history.replaceState({}, '', `/`);
+      return;
+    }
+    let url = new URL(window.location.href);
+    let params = new URLSearchParams(url.search);
+    params.set('id', this.id);
+    window.history.replaceState({}, '', `/design/${this.id}`);
+  }
+
+  async save() {}
 
   // 设置全局字体列表
   async getGlobalFont(fonts?: FONT[]) {
