@@ -1,11 +1,16 @@
-import { StoreType } from '../model/store';
+import type { StoreType } from '../model/store';
 import { observable } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { BackgroundPicker } from '@/toolbar/default-toolbar';
 import { ImagesGrid } from '@/side-panel/images-grid';
+import { Input } from 'antd';
 
-// mock
+import { translate } from '@/utils/l10n';
+
+const { Search } = Input;
+
+// 背景的 mock 数据 TODO：待删除
 const data = [
   'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY5OTZ8MHwxfHNlYXJjaHwxfHxncmFkaWVudHxlbnwwfHx8fDE3NjAwMzAwMjJ8MA&ixlib=rb-4.1.0&q=80&w=400',
   'https://images.unsplash.com/photo-1635776062360-af423602aff3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY5OTZ8MHwxfHNlYXJjaHwyfHxncmFkaWVudHxlbnwwfHx8fDE3NjAwMzAwMjJ8MA&ixlib=rb-4.1.0&q=80&w=400',
@@ -83,6 +88,9 @@ export const BackgroundPanel = observer(({ store }: { store: StoreType }) => {
         {colors.map(color => (
           <Colored key={color} color={color} onClick={() => {}}></Colored>
         ))}
+      </div>
+      <div style={{ padding: '0 4px', marginBottom: 10 }}>
+        <Search placeholder={translate('sidePanel.searchPlaceholder')}></Search>
       </div>
       <ImagesGrid
         images={data}

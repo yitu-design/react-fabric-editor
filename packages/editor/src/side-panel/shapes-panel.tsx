@@ -1,10 +1,12 @@
-// import { Row, Col } from 'antd';
+import type { PathPoolItem } from '../config';
+
 import { StoreType } from '../model/store';
 import { PathShapeLibs } from '../config';
-import type { PathPoolItem } from '../config';
 import { cn } from '@/lib/utils';
+import { translate } from '@/utils/l10n';
+import { observer } from 'mobx-react-lite';
 
-export const ShapesPanel = ({ store }: { store: StoreType }) => {
+export const ShapesPanel = observer(({ store }: { store: StoreType }) => {
   // 添加形状
   const drawPath = (shape: PathPoolItem) => {
     store.editor?.objectsHandler.createPathElement(shape.path);
@@ -32,7 +34,7 @@ export const ShapesPanel = ({ store }: { store: StoreType }) => {
         return (
           <div className="category" key={i}>
             <div className={cn('category-name', 'text-base px-2 mt-2')} key={item.name}>
-              {item.name}
+              {translate('sidePanel.shapes')}
             </div>
             <div className={cn('shape-list', 'flex flex-wrap content-start mb-2')}>
               {item.children.map((shape, index) => {
@@ -75,4 +77,4 @@ export const ShapesPanel = ({ store }: { store: StoreType }) => {
       })}
     </div>
   );
-};
+});

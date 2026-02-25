@@ -1,7 +1,10 @@
 import type { StoreType } from '../model/store';
 
+import { translate } from '@/utils/l10n';
 import { ImagesGrid } from './images-grid';
 import { Input } from 'antd';
+import { observer } from 'mobx-react-lite';
+
 const { Search } = Input;
 
 // 图片mock数据
@@ -468,12 +471,11 @@ const imgsData = [
   },
 ];
 
-export const PhotosPanel = ({ store }: { store: StoreType }) => {
-  console.log('PhotosPanel', store);
+export const PhotosPanel = observer(({ store }: { store: StoreType }) => {
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '0 4px', marginBottom: 10 }}>
-        <Search placeholder="Search for photos..."></Search>
+        <Search placeholder={translate('sidePanel.searchPlaceholder')}></Search>
       </div>
       <ImagesGrid
         shadowEnabled={false}
@@ -482,9 +484,9 @@ export const PhotosPanel = ({ store }: { store: StoreType }) => {
         isLoading={false}
         error={false}
         onSelect={img => {
-          console.log('args ---> ', img);
+          console.log('args ---> ', store, img);
         }}
       />
     </div>
   );
-};
+});

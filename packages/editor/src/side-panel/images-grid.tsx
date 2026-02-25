@@ -2,8 +2,10 @@ import { FabricObject } from '@ydesign/core';
 import styled from 'styled-components';
 import { useRef, useEffect } from 'react';
 import { Spin } from 'antd';
+import { observer } from 'mobx-react-lite';
 
 import { mobileStyle } from '../utils/screen';
+import { translate } from '@/utils/l10n';
 
 const ImagesListContainer = styled.div`
   height: 100%;
@@ -115,54 +117,49 @@ type Props<ImageType> = {
   error?: any;
   hideNoResults?: boolean;
 };
-export const ImagesGrid = <ImageType,>({
-  images,
-  rowsNumber,
-  isLoading,
-  getPreview,
-  getCredit,
-  getImageClassName,
-  onSelect,
-  crossOrigin = 'anonymous',
-  shadowEnabled,
-  itemHeight,
-  error,
-  hideNoResults = false,
-  spacing,
-}: Props<ImageType>) => {
-  const rows = rowsNumber || 2;
-  const imgListContainerRef = useRef(null);
-  const renderList = [];
-  for (let f = 0; f < rows; f++) {
-    //@ts-ignore
-    renderList.push((images || []).filter((e, t) => t % rows === f)); // 注意 image || [] 表达式 从右往左边执行
-  }
+export const ImagesGrid = observer(
+  <ImageType,>({
+    images,
+    rowsNumber,
+    isLoading,
+    getPreview,
+    getCredit,
+    getImageClassName,
+    onSelect,
+    crossOrigin = 'anonymous',
+    shadowEnabled,
+    itemHeight,
+    error,
+    hideNoResults = false,
+    spacing,
+  }: Props<ImageType>) => {
+    const rows = rowsNumber || 2;
+    const imgListContainerRef = useRef(null);
+    const renderList = [];
+    for (let f = 0; f < rows; f++) {
+      //@ts-ignore
+      renderList.push((images || []).filter((e, t) => t % rows === f)); // 注意 image || [] 表达式 从右往左边执行
+    }
 
-  const H = useRef(null);
-  const j = () => {};
-  const S = () => {
-    j();
-  };
-
-  useEffect(() => {
-    j();
-    return () => {
-      if (H.current) {
-        window.clearTimeout(H.current);
-        H.current = null;
-      }
+    const H = useRef(null);
+    const j = () => {};
+    const S = () => {
+      j();
     };
-  }, [images?.length, isLoading]);
 
-  return (
-    <ImagesListContainer
-      className="no-scrollbar"
-      ref={imgListContainerRef}
-      onScroll={() => {
-        // console.log(e);
-      }}
-    >
-      <style>{`
+    useEffect(() => {
+      j();
+      return () => {
+        if (H.current) {
+          window.clearTimeout(H.current);
+          H.current = null;
+        }
+      };
+    }, [images?.length, isLoading]);
+
+    return (
+      <ImagesListContainer className="no-scrollbar" ref={imgListContainerRef} onScroll={() => {}}>
+        <style>{`
         .no-scrollbar::-webkit-scrollbar {
           display: none;
         }
@@ -171,38 +168,41 @@ export const ImagesGrid = <ImageType,>({
           scrollbar-width: none;
         }
       `}</style>
-      {renderList.map((item, i) => {
-        return (
-          <ImagesRow key={i} style={{ width: 100 / rows + '%' }}>
-            {item.map((child, j) => {
-              return (
-                <ImageCol
-                  key={j}
-                  image={child}
-                  url={getPreview(child)}
-                  onSelect={(e?: any, r?: any, o?: any) => {
-                    onSelect(child, e, r, o);
-                  }}
-                  credit={getCredit && getCredit(child)}
-                  crossOrigin={crossOrigin}
-                  shadowEnabled={shadowEnabled}
-                  itemHeight={itemHeight}
-                  className={getImageClassName && getImageClassName(child)}
-                  onLoad={S}
-                  spacing={spacing}
-                />
-              );
-            })}
-            {isLoading && (
-              <div style={{ padding: 30 }}>
-                <Spin></Spin>
-              </div>
-            )}
-          </ImagesRow>
-        );
-      })}
-      {!isLoading && (!images || !images.length) && !error && !hideNoResults && <NoResults>No results found</NoResults>}
-      {error && <NoResults>Loading is failed...</NoResults>}
-    </ImagesListContainer>
-  );
-};
+        {renderList.map((item, i) => {
+          return (
+            <ImagesRow key={i} style={{ width: 100 / rows + '%' }}>
+              {item.map((child, j) => {
+                return (
+                  <ImageCol
+                    key={j}
+                    image={child}
+                    url={getPreview(child)}
+                    onSelect={(e?: any, r?: any, o?: any) => {
+                      onSelect(child, e, r, o);
+                    }}
+                    credit={getCredit && getCredit(child)}
+                    crossOrigin={crossOrigin}
+                    shadowEnabled={shadowEnabled}
+                    itemHeight={itemHeight}
+                    className={getImageClassName && getImageClassName(child)}
+                    onLoad={S}
+                    spacing={spacing}
+                  />
+                );
+              })}
+              {isLoading && (
+                <div style={{ padding: 30 }}>
+                  <Spin></Spin>
+                </div>
+              )}
+            </ImagesRow>
+          );
+        })}
+        {!isLoading && (!images || !images.length) && !error && !hideNoResults && (
+          <NoResults>{translate('sidePanel.noResults')}</NoResults>
+        )}
+        {error && <NoResults>{translate('sidePanel.error')}</NoResults>}
+      </ImagesListContainer>
+    );
+  }
+);

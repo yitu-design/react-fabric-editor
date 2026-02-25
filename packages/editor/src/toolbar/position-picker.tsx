@@ -192,7 +192,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
       trigger="click"
       placement="bottom"
     >
-      <Button type="text" disabled={!hasSelection} styles={{ root: { padding: '0 7px', minWidth: 92 } }}>
+      <Button type="text" disabled={!hasSelection} styles={{ root: { padding: '0 7px' } }}>
         <Layers size={16} />
         {`${translate('toolbar.position')}`}
       </Button>

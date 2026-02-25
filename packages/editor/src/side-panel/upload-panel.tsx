@@ -6,6 +6,8 @@ import { Plus, Trash } from 'lucide-react';
 
 import { localFileToURL } from '@/utils/file';
 import { ImagesGrid } from './images-grid';
+import { translate } from '@/utils/l10n';
+import { observer } from 'mobx-react-lite';
 
 let uploadFunc = async (e: File) => localFileToURL(e);
 export function setUploadFunc(func: any) {
@@ -26,15 +28,14 @@ function getType(e: File) {
             ? 'audio'
             : 'image';
 }
-export const UploadPanel = ({ store }: { store: StoreType }) => {
-  console.log('UploadPanel', store);
+export const UploadPanel = observer(({ store }: { store: StoreType }) => {
   const [list, setList] = useState(assetsList);
   const [loading, setLoading] = useState(!1);
   const fileRef = useRef<HTMLInputElement>(null);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ height: '45px', paddingTop: '5px' }}>Upload your assets</div>
+      <div style={{ height: '45px', paddingTop: '5px' }}>{translate('sidePanel.uploadTip')}</div>
       <div style={{ marginBottom: '15px' }}>
         <label htmlFor="input-file">
           <Button
@@ -47,7 +48,7 @@ export const UploadPanel = ({ store }: { store: StoreType }) => {
             }}
           >
             <Plus size={16} />
-            Add file
+            {translate('sidePanel.uploadImage')}
           </Button>
           <input
             type="file"
@@ -84,7 +85,7 @@ export const UploadPanel = ({ store }: { store: StoreType }) => {
         getPreview={e => e.preview}
         loadMore={false}
         onSelect={item => {
-          console.log('item ---> ', item);
+          console.log('item ---> ', store, item);
         }}
         getCredit={item => {
           return (
@@ -105,6 +106,6 @@ export const UploadPanel = ({ store }: { store: StoreType }) => {
       />
     </div>
   );
-};
+});
 
 export default UploadPanel;

@@ -8,6 +8,8 @@ import styled from 'styled-components';
 import { ImagesGrid } from './images-grid';
 import { Upload, Trash } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
+import { translate } from '@/utils/l10n';
+
 // import { isMobile } from '@/utils/screen';
 
 // mock数据
@@ -1565,35 +1567,35 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
   const items: TabsProps['items'] = [
     {
       key: 'text',
-      label: 'Text',
+      label: translate('sidePanel.text'),
       children: (
         <TextContainer>
           <TextButton
             style={{ marginBottom: '5px', width: '100%', fontSize: '25px', fontFamily: 'Roboto', padding: '20px 0' }}
             onSelect={(e: any) => {
               console.log('e ---> Header', e);
-              addText({ text: 'Header', fontSize: 76, fontFamily: 'Roboto' });
+              addText({ text: translate('sidePanel.headerText'), fontSize: 76, fontFamily: 'Roboto' });
             }}
           >
-            Create header
+            {translate('sidePanel.createHeader')}
           </TextButton>
           <TextButton
             style={{ marginBottom: '5px', width: '100%', fontSize: '18px', fontFamily: 'Roboto', padding: '20px 0' }}
             onSelect={(e: any) => {
               console.log('e ---> Sub Header', e);
-              addText({ text: 'Sub Header', fontSize: 44, fontFamily: 'Roboto' });
+              addText({ text: translate('sidePanel.subHeaderText'), fontSize: 44, fontFamily: 'Roboto' });
             }}
           >
-            Create sub header
+            {translate('sidePanel.createSubHeader')}
           </TextButton>
           <TextButton
             style={{ marginBottom: '5px', width: '100%', fontSize: '14px', fontFamily: 'Roboto', padding: '20px 0' }}
             onSelect={(e: any) => {
               console.log('e ---> Body Text', e);
-              addText({ text: 'Body Text', fontSize: 30, fontFamily: 'Roboto' });
+              addText({ text: translate('sidePanel.bodyText'), fontSize: 30, fontFamily: 'Roboto' });
             }}
           >
-            Create body text
+            {translate('sidePanel.createBody')}
           </TextButton>
           <ImagesGrid
             shadowEnabled={false}
@@ -1614,7 +1616,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
     },
     {
       key: 'myFonts',
-      label: 'My fonts',
+      label: translate('sidePanel.myFonts'),
       children: (
         <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 50px)' }}>
           <label htmlFor="polotno-font-upload">
@@ -1628,7 +1630,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
               }}
             >
               <Upload size={16} />
-              Upload font
+              {translate('sidePanel.uploadFont')}
             </Button>
             <input
               type="file"
