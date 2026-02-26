@@ -1,9 +1,12 @@
 import { Blend } from 'lucide-react';
 import { Popover, Tooltip, Button, InputNumber, Slider } from 'antd';
 import { observer } from 'mobx-react-lite';
-import { StoreType } from '@/model/store';
 import { useState, useEffect } from 'react';
+
+import type { StoreType } from '@/model/store';
 import type { InputNumberProps } from 'antd';
+
+import { translate } from '@/utils/l10n';
 
 export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
   const hasElements = store.selectedShapes.length > 0;
@@ -29,11 +32,11 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
   };
 
   return (
-    <Tooltip title="Opacity" placement="bottom">
+    <Tooltip title={translate('toolbar.transparency')} placement="bottom">
       <Popover
         content={
           <div>
-            <div style={{ textAlign: 'center', marginBottom: 10 }}>Transparency</div>
+            <div style={{ textAlign: 'center', marginBottom: 10 }}>{translate('toolbar.transparency')}</div>
             <div style={{ display: 'flex' }}>
               <div style={{ width: 170, paddingRight: 20 }}>
                 <Slider min={0} max={100} onChange={onChange} value={opacity} />

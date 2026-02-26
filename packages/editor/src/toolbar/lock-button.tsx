@@ -4,12 +4,15 @@ import { StoreType } from '@/model/store';
 import { useLock } from '@/hooks/use-lock';
 import { observer } from 'mobx-react-lite';
 
+import { translate } from '@/utils/l10n';
+
 export const LockButton = observer(({ store }: { store: StoreType }) => {
   const { disabled, locked, lock, unlock } = useLock({ store });
   const Icon = locked ? LockKeyhole : LockKeyholeOpen;
+  const text = translate(locked ? 'toolbar.lockedDescription' : 'toolbar.unlockedDescription');
 
   return (
-    <Tooltip title="Lock" placement="bottom">
+    <Tooltip title={text} placement="bottom">
       <Button
         type="text"
         styles={{ root: { padding: '0 7px' } }}

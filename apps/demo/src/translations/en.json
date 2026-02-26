@@ -28,6 +28,10 @@
 
     "position": "Position",
     "layering": "Layering",
+    "toForward": "To Front",
+    "up": "Forward",
+    "down": "Backward",
+    "toBottom": "To back",
     "alignLeft": "Align left",
     "alignCenter": "Align center",
     "alignRight": "Align right",
@@ -55,8 +59,8 @@
     "removeMask": "Remove mask",
 
     "transparency": "Transparency",
-    "lockedDescription": "Object is locked. Unlock it to allow changes from canvas.",
-    "unlockedDescription": "Object is unlocked. Lock it to prevent changes from canvas.",
+    "lockedDescription": "Object is locked.",
+    "unlockedDescription": "Object is unlocked.",
     "removeElements": "Remove elements",
     "duplicateElements": "Duplicate elements",
     "download": "Download",

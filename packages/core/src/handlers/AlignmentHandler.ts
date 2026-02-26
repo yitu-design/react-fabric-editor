@@ -279,30 +279,27 @@ class AlignmentHandler extends Base {
       const allSpac = activeObjects.height - count;
       return allSpac / (activeObjects._objects.length - 1);
     }
-    // 获取当前元素之前所有元素的高度
-    function getItemTop(i: number) {
-      const activeObjects = activeObject as ActiveSelection;
+    // 获取当前元素之前所有元素的高度（基于排序后的数组）
+    function getItemTop(sortedObjects: FabricObject[], i: number) {
       if (i === 0) return 0;
       let height = 0;
       for (let index = 0; index < i; index++) {
-        height += getItemHeight(activeObjects._objects[index]);
+        height += getItemHeight(sortedObjects[index]);
       }
       return height;
     }
 
     if (activeObject && activeObject instanceof ActiveSelection) {
-      console.log('多选');
       const selectedObjects = activeObject.getObjects();
-      // 排序
+      // 按 top 排序
       selectedObjects.sort((a, b) => a.top - b.top);
       // 平均间距计算
       const itemSpac = spacHeight() as number;
       // 组原点高度
       const yHeight = Number(activeObject.height) / 2;
-      activeObject.forEachObject((item: FabricObject, i: number) => {
-        // 获取当前元素之前所有元素的高度
-        const preHeight = getItemTop(i);
-        // 顶部距离 间距 * 索引 + 之前元素高度 - 原点高度
+      // 使用排序后的数组遍历，保证顺序正确
+      selectedObjects.forEach((item: FabricObject, i: number) => {
+        const preHeight = getItemTop(selectedObjects, i);
         const top = itemSpac * i + preHeight - yHeight;
         item.set('top', top);
       });
@@ -371,32 +368,27 @@ class AlignmentHandler extends Base {
         return allSpac / (activeObjects._objects.length - 1);
       }
     }
-    // 获取当前元素之前所有元素的高度
-    function getItemLeft(i: number) {
+    // 获取当前元素之前所有元素的宽度（基于排序后的数组）
+    function getItemLeft(sortedObjects: FabricObject[], i: number) {
       if (i === 0) return 0;
       let width = 0;
-      if (activeObject) {
-        const activeObjects = activeObject as ActiveSelection;
-        for (let index = 0; index < i; index++) {
-          width += getItemWidth(activeObjects._objects[index]);
-        }
+      for (let index = 0; index < i; index++) {
+        width += getItemWidth(sortedObjects[index]);
       }
-
       return width;
     }
 
     if (activeObject && activeObject instanceof ActiveSelection) {
       const selectedObjects = activeObject.getObjects();
-      // 排序
+      // 按 left 排序
       selectedObjects.sort((a, b) => a.left - b.left);
       // 平均间距计算
       const itemSpac = spacWidth() as number;
-      // 组原点高度
+      // 组原点宽度
       const yHeight = Number(activeObject.width) / 2;
-      activeObject.forEachObject((item: FabricObject, i: number) => {
-        // 获取当前元素之前所有元素的高度
-        const preHeight = getItemLeft(i);
-        // 顶部距离 间距 * 索引 + 之前元素高度 - 原点高度
+      // 使用排序后的数组遍历，保证顺序正确
+      selectedObjects.forEach((item: FabricObject, i: number) => {
+        const preHeight = getItemLeft(selectedObjects, i);
         const top = itemSpac * i + preHeight - yHeight;
         item.set('left', top);
       });

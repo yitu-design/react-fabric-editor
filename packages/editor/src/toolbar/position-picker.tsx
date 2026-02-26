@@ -34,7 +34,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
       }}
       content={
         <div style={{ width: 280 }}>
-          <Divider size="small">layering</Divider>
+          <Divider size="small">{translate('toolbar.layering')}</Divider>
           <div style={{ display: 'flex' }}>
             <div style={{ width: '50%' }}>
               <Button
@@ -46,7 +46,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                   store.moveElementsUp(selectedIds);
                 }}
               >
-                <span className="w-[70px] text-left text-xs">Forward</span>
+                <span className="w-[70px] text-left text-xs">{translate('toolbar.up')}</span>
               </Button>
               <Button
                 type="text"
@@ -57,7 +57,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                   store.moveElementsTop(selectedIds);
                 }}
               >
-                <span className="w-[70px] text-left text-xs">To Front</span>
+                <span className="w-[70px] text-left text-xs">{translate('toolbar.toForward')}</span>
               </Button>
             </div>
             <div style={{ width: '50%' }}>
@@ -70,7 +70,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                   store.moveElementsDown(selectedIds);
                 }}
               >
-                <span className="w-[70px] text-left text-xs">Backward</span>
+                <span className="w-[70px] text-left text-xs">{translate('toolbar.down')}</span>
               </Button>
               <Button
                 type="text"
@@ -81,13 +81,13 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                   store.moveElementsBottom(selectedIds);
                 }}
               >
-                <span className="w-[70px] text-left text-xs">To Back</span>
+                <span className="w-[70px] text-left text-xs">{translate('toolbar.toBottom')}</span>
               </Button>
             </div>
           </div>
           {!allLocked && (
             <>
-              <Divider size="small">Position</Divider>
+              <Divider size="small">{translate('toolbar.position')}</Divider>
               <div style={{ display: 'flex' }}>
                 <div style={{ width: '50%' }}>
                   <Button
@@ -98,7 +98,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                       store.editor?.alignmentHandler.alignLeft();
                     }}
                   >
-                    <span className="w-[70px] text-left text-xs">Align left</span>
+                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignLeft')}</span>
                   </Button>
                   <Button
                     type="text"
@@ -108,7 +108,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                       store.editor?.alignmentHandler.alignCenter();
                     }}
                   >
-                    <span className="w-[70px] text-left text-xs">Align center</span>
+                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignCenter')}</span>
                   </Button>
                   <Button
                     type="text"
@@ -118,7 +118,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                       store.editor?.alignmentHandler.alignRight();
                     }}
                   >
-                    <span className="w-[70px] text-left text-xs">Align right</span>
+                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignRight')}</span>
                   </Button>
                 </div>
                 <div style={{ width: '50%' }}>
@@ -130,7 +130,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                       store.editor?.alignmentHandler.alignTop();
                     }}
                   >
-                    <span className="w-[70px] text-left text-xs">Align top</span>
+                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignTop')}</span>
                   </Button>
                   <Button
                     type="text"
@@ -140,7 +140,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                       store.editor?.alignmentHandler.alignMiddle();
                     }}
                   >
-                    <span className="w-[70px] text-left text-xs">Align middle</span>
+                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignMiddle')}</span>
                   </Button>
                   <Button
                     type="text"
@@ -150,7 +150,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                       store.editor?.alignmentHandler.alignBottom();
                     }}
                   >
-                    <span className="w-[70px] text-left text-xs">Align bottom</span>
+                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignBottom')}</span>
                   </Button>
                 </div>
               </div>
@@ -158,7 +158,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
           )}
           {isMultiLocked && (
             <>
-              <Divider size="small">Space evenly</Divider>
+              <Divider size="small">{translate('toolbar.spaceEvenly')}</Divider>
               <div style={{ display: 'flex' }}>
                 <div style={{ width: '50%' }}>
                   <Button
@@ -169,7 +169,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                       store.editor?.alignmentHandler.yequation();
                     }}
                   >
-                    <span className="w-[70px] text-left text-xs">Vertically</span>
+                    <span className="w-[70px] text-left text-xs">{translate('toolbar.verticalDistribution')}</span>
                   </Button>
                 </div>
                 <div style={{ width: '50%' }}>
@@ -181,7 +181,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                       store.editor?.alignmentHandler.xequation();
                     }}
                   >
-                    <span className="w-[70px] text-left text-xs">Horizontally</span>
+                    <span className="w-[70px] text-left text-xs">{translate('toolbar.horizontalDistribution')}</span>
                   </Button>
                 </div>
               </div>
@@ -194,7 +194,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
     >
       <Button type="text" disabled={!hasSelection} styles={{ root: { padding: '0 7px' } }}>
         <Layers size={16} />
-        {`${translate('toolbar.position')}`}
+        {translate('toolbar.position')}
       </Button>
     </Popover>
   );
