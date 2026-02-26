@@ -32,6 +32,16 @@ const translations = observable({
     border: 'Border',
     cornerRadius: 'Corner Radius',
 
+    textleft: 'Text align left',
+    textcenter: 'Text align center',
+    textright: 'Text align right',
+    textjustify: 'Text align justify',
+    textBold: 'Bold',
+    textItalic: 'Italic',
+    textUnderline: 'Underline',
+    textStrikethrough: 'Strikethrough',
+    splitByGrapheme: 'Split by grapheme',
+
     position: 'Position',
     layering: 'Layering',
     toForward: 'To Front',

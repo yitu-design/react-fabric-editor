@@ -27,6 +27,8 @@ import type { InputNumberProps } from 'antd';
 import { FiltersPicker } from './filters-picker';
 import { TextAiWrite } from './text-ai-write';
 
+import { translate } from '@/utils/l10n';
+
 type Color = GetProp<ColorPickerProps, 'value'>;
 
 // const FontImg = styled.img`
@@ -355,7 +357,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
   return (
     <Space.Compact>
       {/* 文本对齐 */}
-      <Tooltip placement="bottom" title={`Text align ${textAlign}`}>
+      <Tooltip placement="bottom" title={translate(`toolbar.text${textAlign}`)}>
         <Button
           type="text"
           icon={
@@ -383,7 +385,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
       </Tooltip>
 
       {/* 文本加粗 */}
-      <Tooltip placement="bottom" title={'Bold'}>
+      <Tooltip placement="bottom" title={translate('toolbar.textBold')}>
         <Button
           type={'bold' === fontWeight || '700' === fontWeight ? 'primary' : 'text'}
           icon={<Bold size={16} style={{ display: 'flex' }} />}
@@ -401,7 +403,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
       </Tooltip>
 
       {/* 文本倾斜 */}
-      <Tooltip placement="bottom" title={'Italic'}>
+      <Tooltip placement="bottom" title={translate('toolbar.textItalic')}>
         <Button
           type={'italic' === fontStyle ? 'primary' : 'text'}
           icon={<Italic size={16} style={{ display: 'flex' }} />}
@@ -419,7 +421,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
       </Tooltip>
 
       {/* 文本下划线 */}
-      <Tooltip placement="bottom" title={'Underline'}>
+      <Tooltip placement="bottom" title={translate('toolbar.textUnderline')}>
         <Button
           type={underline ? 'primary' : 'text'}
           icon={<Underline size={16} style={{ display: 'flex' }} />}
@@ -433,7 +435,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
       </Tooltip>
 
       {/* 文本删除线 */}
-      <Tooltip placement="bottom" title={'Strikethrough'}>
+      <Tooltip placement="bottom" title={translate('toolbar.textStrikethrough')}>
         <Button
           type={linethrough ? 'primary' : 'text'}
           icon={<Strikethrough size={16} style={{ display: 'flex' }} />}
@@ -447,7 +449,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
       </Tooltip>
 
       {/* 自动换行 */}
-      <Tooltip placement="bottom" title={'Split by grapheme'}>
+      <Tooltip placement="bottom" title={translate('toolbar.splitByGrapheme')}>
         <Button
           type={splitByGrapheme ? 'primary' : 'text'}
           icon={<TextWrap size={16} style={{ display: 'flex' }} />}
@@ -485,7 +487,7 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
       content={
         <div style={{ padding: '0 6px', width: '230px' }}>
           <div style={styles}>
-            <div>Line height</div>
+            <div>{translate('toolbar.lineHeight')}</div>
             <div>
               <InputNumber
                 min={50}
@@ -510,7 +512,7 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
             }}
           />
           <div style={styles}>
-            <div>Letter spacing</div>
+            <div>{translate('toolbar.letterSpacing')}</div>
             <div>
               <InputNumber
                 min={-50}

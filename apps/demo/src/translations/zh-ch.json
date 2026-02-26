@@ -26,6 +26,16 @@
     "border": "边框",
     "cornerRadius": "圆角半径",
 
+    "textleft": "左对齐",
+    "textcenter": "居中对齐",
+    "textright": "右对齐",
+    "textjustify": "两端对齐",
+    "textBold": "粗体",
+    "textItalic": "斜体",
+    "textUnderline": "下划线",
+    "textStrikethrough": "删除线",
+    "splitByGrapheme": "按字符拆分",
+
     "position": "位置",
     "layering": "图层",
     "toForward": "置于顶部",
