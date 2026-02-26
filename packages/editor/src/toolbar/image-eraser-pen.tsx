@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react';
 import { FabricImage } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
 
+import { translate } from '@/utils/l10n';
+
 const EraserPenDialog = observer(
   ({ isOpen, onClose, element }: { isOpen: boolean; onClose: () => void; element: FabricImage }) => {
     const [src, setSrc] = useState(element.getSrc());
@@ -13,7 +15,7 @@ const EraserPenDialog = observer(
     }, [element.id]);
     return (
       <Modal
-        title="Eraser pen"
+        title={translate('toolbar.eraserPenTitle')}
         open={isOpen}
         onOk={onClose}
         onCancel={onClose}
@@ -30,6 +32,8 @@ const EraserPenDialog = observer(
             padding: '35px 0',
           },
         }}
+        okText={translate('toolbar.confirmEraserPen')}
+        cancelText={translate('toolbar.cancelEraserPen')}
       >
         <img src={src} style={{ width: '100%', maxHeight: '400px', objectFit: 'contain' }} />
       </Modal>
@@ -37,7 +41,7 @@ const EraserPenDialog = observer(
   }
 );
 
-export const ImageEraserPen = ({ element }: { element: FabricImage }) => {
+export const ImageEraserPen = observer(({ element }: { element: FabricImage }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
@@ -52,9 +56,9 @@ export const ImageEraserPen = ({ element }: { element: FabricImage }) => {
         }}
         onClick={() => setIsModalOpen(true)}
       >
-        Eraser pen
+        {translate('toolbar.eraserPen')}
       </Button>
       <EraserPenDialog isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} element={element} />
     </>
   );
-};
+});

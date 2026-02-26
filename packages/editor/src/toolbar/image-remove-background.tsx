@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { FabricImage } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
 
+import { translate } from '@/utils/l10n';
+
 const RemoveBackgroundDialog = observer(
   ({ isOpen, onClose, element }: { isOpen: boolean; onClose: () => void; element: FabricImage }) => {
     const [src, setSrc] = useState(element.getSrc());
@@ -12,7 +14,7 @@ const RemoveBackgroundDialog = observer(
     }, [element.id]);
     return (
       <Modal
-        title="Remove background from image"
+        title={translate('toolbar.removeBackgroundTitle')}
         open={isOpen}
         onOk={onClose}
         onCancel={onClose}
@@ -29,6 +31,8 @@ const RemoveBackgroundDialog = observer(
             padding: '35px 0',
           },
         }}
+        okText={translate('toolbar.confirmRemoveBackground')}
+        cancelText={translate('toolbar.cancelRemoveBackground')}
       >
         <img src={src} style={{ width: '100%', maxHeight: '400px', objectFit: 'contain' }} />
       </Modal>
@@ -36,7 +40,7 @@ const RemoveBackgroundDialog = observer(
   }
 );
 
-export const ImageRemoveBackground = ({ element }: { element: FabricImage }) => {
+export const ImageRemoveBackground = observer(({ element }: { element: FabricImage }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
@@ -50,9 +54,9 @@ export const ImageRemoveBackground = ({ element }: { element: FabricImage }) => 
         }}
         onClick={() => setIsModalOpen(true)}
       >
-        Remove background
+        {translate('toolbar.removeBackground')}
       </Button>
       <RemoveBackgroundDialog isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} element={element} />
     </>
   );
-};
+});

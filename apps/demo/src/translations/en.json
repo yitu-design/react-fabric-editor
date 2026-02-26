@@ -1,5 +1,7 @@
 {
   "toolbar": {
+    "undo": "Undo",
+    "redo": "Redo",
     "duration": "Duration",
     "opacity": "Opacity",
     "effects": "Effects",
@@ -41,6 +43,10 @@
     "removeBackgroundTitle": "Remove background from image",
     "cancelRemoveBackground": "Cancel",
     "confirmRemoveBackground": "Confirm",
+    "eraserPen": "Eraser pen",
+    "eraserPenTitle": "Remove with an eraser tool",
+    "cancelEraserPen": "Cancel",
+    "confirmEraserPen": "Confirm",
     "crop": "Crop",
     "cropDone": "Done",
     "cropCancel": "Cancel",
