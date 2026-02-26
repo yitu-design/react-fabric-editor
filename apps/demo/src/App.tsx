@@ -73,7 +73,7 @@ function App({ store }: { store: StoreType }) {
       <div style={{ height: 'calc(100% - 50px)', width: '100vw' }}>
         <DesignEditorContainer className="design-app-container">
           <SidePanelWrap>
-            <SidePanel store={store} defaultSection="upload" />
+            <SidePanel store={store} defaultSection="xxoo" />
           </SidePanelWrap>
           <WorkspaceWrap>
             <Toolbar store={store} />

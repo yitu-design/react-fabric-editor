@@ -1,15 +1,18 @@
+// 图片
+// 文字
+// 形状
+// 他们会共用这个组件
+
 import { Popover, Button, Switch, Slider, InputNumber, ColorPicker } from 'antd';
 import { observer } from 'mobx-react-lite';
 import { Sparkles } from 'lucide-react';
 import { StoreType } from '../model/store';
 import type { FabricObject, Textbox, FabricImage } from '@ydesign/core';
-import { isVectorShape } from '../utils';
+// import { isVectorShape } from '../utils';
 import { useEffect, useState } from 'react';
 
-// 图片
-// 文字
-// 形状
-// 他们会共用这个组件
+import { translate } from '@/utils/l10n';
+
 const p = (e: number, t: number, n: number) => Math.max(t, Math.min(n, e));
 const style1 = { display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: 6 };
 const style2 = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 6 };
@@ -47,7 +50,9 @@ const ImageFilters = ({
         ></Switch>
       </div>
       {enabled ? (
-        <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', marginTop: 10, marginBottom: 10 }}>
+        <div
+          style={{ display: 'flex', width: '100%', justifyContent: 'space-between', marginTop: 10, marginBottom: 10 }}
+        >
           <div style={{ flex: 1 }}>
             <Slider
               value={numberValue}
@@ -83,9 +88,9 @@ export const FiltersPicker = observer(
     const editor = store.editor;
     const isText = currentElement?.type === 'textbox';
     const isImage = currentElement?.type === 'image';
-    const isShape = isVectorShape(currentElement);
-    const isImageOrShape = isImage || isShape;
-    console.log('isImageOrShape ---> ', isImageOrShape);
+    // const isShape = isVectorShape(currentElement);
+    // const isImageOrShape = isImage || isShape;
+    // console.log('isImageOrShape ---> ', isImageOrShape);
 
     // 有参数滤镜
     const blurFilter: any = editor?.imageFiltersHandler.getFilter('blur');
@@ -178,7 +183,7 @@ export const FiltersPicker = observer(
           <div style={{ width: '280px', maxHeight: 'calc(100vh - 150px)', overflow: 'auto' }}>
             {/* Blur */}
             <ImageFilters
-              label="Blur"
+              label={translate('toolbar.blur')}
               visible={isImage}
               enabled={blurEnabled}
               onEnabledChange={e => {
@@ -204,7 +209,7 @@ export const FiltersPicker = observer(
             />
             {/* Brightness */}
             <ImageFilters
-              label="Brightness"
+              label={translate('toolbar.brightness')}
               visible={isImage}
               enabled={brightnessEnabled}
               onEnabledChange={e => {
@@ -230,7 +235,7 @@ export const FiltersPicker = observer(
             />
             {/* Contrast */}
             <ImageFilters
-              label="Contrast"
+              label={translate('toolbar.contrast')}
               visible={isImage}
               enabled={contrastEnabled}
               onEnabledChange={e => {
@@ -256,7 +261,7 @@ export const FiltersPicker = observer(
             />
             {/* Saturation */}
             <ImageFilters
-              label="Saturation"
+              label={translate('toolbar.saturation')}
               visible={isImage}
               enabled={saturationEnabled}
               onEnabledChange={e => {
@@ -282,7 +287,7 @@ export const FiltersPicker = observer(
             />
             {/* Vibrance */}
             <ImageFilters
-              label="Vibrance"
+              label={translate('toolbar.vibrance')}
               visible={isImage}
               enabled={vibranceEnabled}
               onEnabledChange={e => {
@@ -308,7 +313,7 @@ export const FiltersPicker = observer(
             />
             {/* HueRotation */}
             <ImageFilters
-              label="HueRotation"
+              label={translate('toolbar.hueRotation')}
               visible={isImage}
               enabled={hueRotationEnabled}
               onEnabledChange={e => {
@@ -334,7 +339,7 @@ export const FiltersPicker = observer(
             />
             {/* Noise */}
             <ImageFilters
-              label="Noise"
+              label={translate('toolbar.noise')}
               visible={isImage}
               enabled={noiseEnabled}
               onEnabledChange={e => {
@@ -360,7 +365,7 @@ export const FiltersPicker = observer(
             />
             {/* Pixelate */}
             <ImageFilters
-              label="Pixelate"
+              label={translate('toolbar.pixelate')}
               visible={isImage}
               enabled={pixelateEnabled}
               onEnabledChange={e => {
@@ -389,7 +394,7 @@ export const FiltersPicker = observer(
             {isText && (
               <>
                 <div style={style1}>
-                  <span>Text Stroke</span>
+                  <span>{translate('toolbar.textStroke')}</span>
                   <Switch
                     checked={!!strokeWidth}
                     onChange={e => {
@@ -425,7 +430,7 @@ export const FiltersPicker = observer(
             )}
             {/* shadow 图片or文字or形状 */}
             <div style={style1}>
-              <span>Shadow</span>
+              <span>{translate('toolbar.shadow')}</span>
               <Switch
                 checked={!!shadowOptions.enabled}
                 onChange={e => {
@@ -436,7 +441,7 @@ export const FiltersPicker = observer(
             {shadowOptions.enabled && (
               <>
                 <div style={style2}>
-                  <div>Blur</div>
+                  <div>{translate('toolbar.blur')}</div>
                   <div>
                     <InputNumber
                       value={shadowOptions.blur}
@@ -451,7 +456,7 @@ export const FiltersPicker = observer(
                 </div>
                 <Slider value={shadowOptions.blur} onChange={e => shadowHandleChange('blur', e)} min={0} max={50} />
                 <div style={style2}>
-                  <div>Offset X</div>
+                  <div>{translate('toolbar.offsetX')}</div>
                   <div>
                     <InputNumber
                       value={shadowOptions.offsetX}
@@ -464,9 +469,14 @@ export const FiltersPicker = observer(
                     />
                   </div>
                 </div>
-                <Slider value={shadowOptions.offsetX} onChange={e => shadowHandleChange('offsetX', e)} min={-50} max={50} />
+                <Slider
+                  value={shadowOptions.offsetX}
+                  onChange={e => shadowHandleChange('offsetX', e)}
+                  min={-50}
+                  max={50}
+                />
                 <div style={style2}>
-                  <div>Offset Y</div>
+                  <div>{translate('toolbar.offsetY')}</div>
                   <div>
                     <InputNumber
                       value={shadowOptions.offsetY}
@@ -479,9 +489,14 @@ export const FiltersPicker = observer(
                     />
                   </div>
                 </div>
-                <Slider value={shadowOptions.offsetY} onChange={e => shadowHandleChange('offsetY', e)} min={-50} max={50} />
+                <Slider
+                  value={shadowOptions.offsetY}
+                  onChange={e => shadowHandleChange('offsetY', e)}
+                  min={-50}
+                  max={50}
+                />
                 <div style={style2}>
-                  <div>Color</div>
+                  <div>{translate('toolbar.color')}</div>
                   <ColorPicker
                     defaultFormat="rgb"
                     value={shadowOptions.color}
@@ -504,7 +519,7 @@ export const FiltersPicker = observer(
             },
           }}
         >
-          Effects
+          {translate('toolbar.effects')}
         </Button>
       </Popover>
     );

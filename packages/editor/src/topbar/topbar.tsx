@@ -48,7 +48,7 @@ const Status = observer(({ project }: { project: ProjectType }) => {
   console.log(project.status);
   return (
     <Tooltip title={'保存作图记录'}>
-      <Button type="text" style={{ marginLeft: 16 }} icon={<CloudUpload size={16} style={{ display: 'flex' }} />}>
+      <Button type="text" style={{ marginLeft: 14 }} icon={<CloudUpload size={16} style={{ display: 'flex' }} />}>
         Save
       </Button>
     </Tooltip>
@@ -86,7 +86,7 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
           >
             <Input placeholder={translate('topbar.editableTextPlaceholder')}></Input>
           </div>
-          <div style={{ paddingLeft: 16 }} className="text-gray-600">
+          <div style={{ paddingLeft: 16, fontSize: 14 }} className="text-gray-600">
             {Math.round(store.width)} x {Math.round(store.height)} {store.unit}
           </div>
 

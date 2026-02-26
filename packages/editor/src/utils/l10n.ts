@@ -6,6 +6,8 @@ import { observable, action, toJS } from 'mobx';
  */
 const translations = observable({
   toolbar: {
+    undo: 'Undo',
+    redo: 'Redo',
     duration: 'Duration',
     opacity: 'Opacity',
     effects: 'Effects',
@@ -14,16 +16,22 @@ const translations = observable({
     backgroundCornerRadius: 'Corner radius',
     backgroundOpacity: 'Opacity',
     backgroundPadding: 'Padding',
+    backgroundColor: 'Background color',
     brightness: 'Brightness',
     filters: 'Filters',
     sepia: 'Sepia',
     grayscale: 'Grayscale',
+    contrast: 'Contrast',
+    saturation: 'Saturation',
+    vibrance: 'Vibrance',
+    hueRotation: 'Hue Rotation',
+    noise: 'Noise',
+    pixelate: 'Pixelate',
     textStroke: 'Text Stroke',
     shadow: 'Shadow',
     border: 'Border',
     cornerRadius: 'Corner Radius',
-    copyStyle: 'Copy style',
-    uppercase: 'Uppercase',
+
     position: 'Position',
     layering: 'Layering',
     toForward: 'To Front',
@@ -36,6 +44,7 @@ const translations = observable({
     alignTop: 'Align top',
     alignMiddle: 'Align middle',
     alignBottom: 'Align bottom',
+
     flip: 'Flip',
     flipHorizontally: 'Flip horizontally',
     flipVertically: 'Flip vertically',
@@ -50,6 +59,7 @@ const translations = observable({
     clip: 'Apply mask',
     removeClip: 'Remove mask',
     removeMask: 'Remove mask',
+
     transparency: 'Transparency',
     lockedDescription: 'Object is locked. Unlock it to allow changes from canvas.',
     unlockedDescription: 'Object is unlocked. Lock it to prevent changes from canvas.',
@@ -63,6 +73,7 @@ const translations = observable({
     offsetX: 'Offset X',
     offsetY: 'Offset Y',
     color: 'Color',
+
     selectable: 'Selectable',
     draggable: 'Draggable',
     removable: 'Removable',
@@ -73,11 +84,11 @@ const translations = observable({
     showInExport: 'Show in export',
     ungroupElements: 'Ungroup',
     groupElements: 'Group',
+
     lineSize: 'Line size',
     fade: 'Fade',
     move: 'Move',
     zoom: 'Zoom',
-    animate: 'Animate',
     rotate: 'Rotate',
     none: 'None',
     bounce: 'Bounce',
@@ -87,6 +98,7 @@ const translations = observable({
     horizontalDistribution: 'Horizontally',
     verticalDistribution: 'Vertically',
     strokeWidth: 'Stroke Width',
+    strokeSettings: 'Stroke Settings',
     colorPicker: {
       solid: 'Solid',
       linear: 'Linear',
@@ -115,6 +127,10 @@ const translations = observable({
 
     addImage: 'Add image',
     addText: 'Add text',
+    fileType: 'File type',
+    quality: 'Quality',
+    multiplier: 'Multiplier',
+    size: 'Size',
   },
   workspace: {
     noPages: 'There are no pages yet...',
@@ -153,7 +169,6 @@ const translations = observable({
     background: 'Background',
     resize: 'Resize',
     layers: 'Layers',
-    animate: 'Animate',
     layerTypes: {
       image: 'Image',
       text: 'Text',
@@ -179,19 +194,19 @@ const translations = observable({
 
     units: 'Units',
   },
-  contextMenu: {
-    duplicate: 'Duplicate',
-    remove: 'Remove',
-    lock: 'Lock',
-    unlock: 'Unlock',
-    copy: 'Copy',
-    paste: 'Paste',
-    copyStyle: 'Copy style',
-    moveUp: 'Move up',
-    moveDown: 'Move down',
-    moveBack: 'Move back',
-    moveForward: 'Move forward',
-  },
+  // contextMenu: {
+  //   duplicate: 'Duplicate',
+  //   remove: 'Remove',
+  //   lock: 'Lock',
+  //   unlock: 'Unlock',
+  //   copy: 'Copy',
+  //   paste: 'Paste',
+  //   copyStyle: 'Copy style',
+  //   moveUp: 'Move up',
+  //   moveDown: 'Move down',
+  //   moveBack: 'Move back',
+  //   moveForward: 'Move forward',
+  // },
   topbar: {
     newDesign: 'Create new design',
     language: 'Language',

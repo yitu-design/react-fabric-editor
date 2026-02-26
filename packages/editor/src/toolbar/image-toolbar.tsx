@@ -1,10 +1,12 @@
-import { observer } from 'mobx-react-lite';
 import type { FabricImage } from '@ydesign/core';
+import type { PathPoolItem } from '@/config';
+import type { StoreType } from '../model/store';
+
+import { observer } from 'mobx-react-lite';
 import { Button, Tooltip, Popover } from 'antd';
 import { Crop } from 'lucide-react';
 import styled from 'styled-components';
 
-import type { StoreType } from '../model/store';
 import { FiltersPicker } from '../toolbar/filters-picker';
 import { extendToolbar, ElementContainer } from './element-container';
 import { FlipButton } from './flip-button';
@@ -15,8 +17,8 @@ import { TYPES, figureToSvg } from '../utils/figure-to-svg';
 import { svgToURL } from '../utils/svg';
 // import { ImagesGrid } from '../side-panel/images-grid';
 import { PathShapeLibs } from '@/config';
-import type { PathPoolItem } from '@/config';
 import { cn } from '@/lib/utils';
+import { translate } from '@/utils/l10n';
 
 const subTypes = Object.keys(TYPES);
 const FIGURE_DEFAULTS = [{ width: 300, height: 300, fill: 'lightgray', stroke: '#0c0c0c', strokeWidth: 0, url: '' }];
@@ -45,7 +47,7 @@ const ButtonStyle = {
     padding: '0 7px',
   },
 };
-export const ImageFitToBackground = ({ element, store }: { element: FabricImage; store: StoreType }) => {
+export const ImageFitToBackground = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
   return (
     <Button
       type="text"
@@ -82,13 +84,13 @@ export const ImageFitToBackground = ({ element, store }: { element: FabricImage;
         store.editor?.customCanvas?.canvas?.requestRenderAll();
       }}
     >
-      Fit to page
+      {translate('toolbar.fitToBackground')}
     </Button>
   );
-};
+});
 export const ImageCrop = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
   return (
-    <Tooltip title="Crop">
+    <Tooltip title={translate('toolbar.crop')}>
       <Button
         type="text"
         styles={{
@@ -120,7 +122,7 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
         store._triggerUpdate();
       }}
     >
-      Remove mask
+      {translate('toolbar.removeClip')}
     </Button>
   ) : (
     <Popover
@@ -168,7 +170,7 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
       trigger="click"
     >
       <Button type="text" styles={ButtonStyle}>
-        Apply mask
+        {translate('toolbar.clip')}
       </Button>
     </Popover>
   );

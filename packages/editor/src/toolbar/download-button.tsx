@@ -17,7 +17,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
         <div className="w-80">
           <div className="mb-4">
             <div style={{ marginBottom: '8px' }} className="text-gray-500">
-              File type
+              {translate('toolbar.fileType')}
             </div>
             <Select value={type} onChange={setType} style={{ width: '100%' }}>
               <Select.Option value="png">PNG</Select.Option>
@@ -26,7 +26,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
           </div>
           <div className="mb-4">
             <div style={{ marginBottom: '8px' }} className="text-gray-500">
-              Quality
+              {translate('toolbar.quality')}
             </div>
             <div style={{ padding: '0 15px' }}>
               <Slider
@@ -47,7 +47,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
           </div>
           <div className="mb-4">
             <div style={{ marginBottom: '8px' }} className="text-gray-500">
-              Multiplier
+              {translate('toolbar.multiplier')}
             </div>
             <div style={{ padding: '0 15px' }}>
               <Slider
@@ -60,7 +60,8 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
               />
             </div>
             <div className="text-sm text-gray-500 py-1">
-              size：{Math.round(store.width * multiplier)} x {Math.round(store.height * multiplier)} px
+              {translate('toolbar.size')}：{Math.round(store.width * multiplier)} x{' '}
+              {Math.round(store.height * multiplier)} px
             </div>
           </div>
           <div>

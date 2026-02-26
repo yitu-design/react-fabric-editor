@@ -4,10 +4,12 @@ import { StoreType } from '@/model/store';
 import { observer } from 'mobx-react-lite';
 import { useDuplicateElement } from '@/hooks/use-duplicate-element';
 
+import { translate } from '@/utils/l10n';
+
 export const DuplicateButton = observer(({ store }: { store: StoreType }) => {
   const { disabled, duplicate } = useDuplicateElement({ store });
   return (
-    <Tooltip title="Duplicate" placement="bottom">
+    <Tooltip title={translate('toolbar.duplicateElements')} placement="bottom">
       <Button
         type="text"
         styles={{ root: { padding: '0 7px' } }}

@@ -1,5 +1,7 @@
 import type { StoreType } from '@/model/store';
 import type { FabricObject, Rect } from '@ydesign/core';
+import type { ColorPickerProps, GetProp } from 'antd';
+
 import { cssGradient2FabricGradient } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
 import { extendToolbar, ElementContainer } from './element-container';
@@ -8,8 +10,8 @@ import { FiltersPicker } from '../toolbar/filters-picker';
 
 import { useState, useRef, useMemo } from 'react';
 import { ColorPicker, Popover, Button, InputNumber, Slider } from 'antd';
-import type { ColorPickerProps, GetProp } from 'antd';
 import { Logs, Ban } from 'lucide-react';
+import { translate } from '@/utils/l10n';
 
 type Color = GetProp<ColorPickerProps, 'value'>;
 type Props = {
@@ -83,7 +85,6 @@ export const FigureFill = observer(({ store, elements }: ButtonProps) => {
   );
 });
 export const FigureSettings = observer(({ store, element }: ButtonProps) => {
-  console.log('element ---> ', element);
   return (
     <Popover
       trigger="click"
@@ -178,7 +179,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
             </Button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 5 }}>
-            <div>Stroke Width</div>
+            <div>{translate('toolbar.strokeWidth')}</div>
             <div>
               <InputNumber
                 value={element?.strokeWidth}
@@ -212,7 +213,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
                   paddingBottom: 5,
                 }}
               >
-                <div>Corner Radius</div>
+                <div>{translate('toolbar.cornerRadius')}</div>
                 <div>
                   <InputNumber
                     value={(element as Rect)?.rx}
@@ -242,7 +243,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
       }
     >
       <Button type="text" styles={{ root: { padding: '0 7px' } }} icon={<Logs size={16} style={{ display: 'flex' }} />}>
-        Stroke settings
+        {translate('toolbar.strokeSettings')}
       </Button>
     </Popover>
   );

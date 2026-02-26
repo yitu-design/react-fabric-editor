@@ -1,5 +1,7 @@
 {
   "toolbar": {
+    "undo": "撤销",
+    "redo": "重做",
     "duration": "时长",
     "opacity": "不透明度",
     "effects": "特效",
@@ -8,9 +10,17 @@
     "backgroundCornerRadius": "圆角半径",
     "backgroundOpacity": "透明度",
     "backgroundPadding": "内边距",
+    "backgroundColor": "背景颜色",
     "brightness": "亮度",
+    "filters": "滤镜",
     "sepia": "褐调",
     "grayscale": "灰度",
+    "contrast": "对比度",
+    "saturation": "饱和度",
+    "vibrance": "鲜艳度",
+    "hueRotation": "色相旋转",
+    "noise": "噪点",
+    "pixelate": "像素化",
     "textStroke": "文字描边",
     "shadow": "阴影",
     "border": "边框",
@@ -78,11 +88,11 @@
     "fade": "渐隐",
     "move": "移动",
     "zoom": "缩放",
-    "animate": "动画",
     "spaceEvenly": "均匀间隔",
     "horizontalDistribution": "水平分布",
     "verticalDistribution": "垂直分布",
     "strokeWidth": "描边宽度",
+    "strokeSettings": "描边设置",
     "colorPicker": {
       "solid": "纯色",
       "linear": "渐变"
@@ -108,7 +118,11 @@
     },
 
     "addImage": "插入图片",
-    "addText": "添加文字"
+    "addText": "添加文字",
+    "fileType": "文件类型",
+    "quality": "质量",
+    "multiplier": "倍数",
+    "size": "尺寸"
   },
   "workspace": {
     "noPages": "尚未创建任何页面",

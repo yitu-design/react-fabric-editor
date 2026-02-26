@@ -8,9 +8,17 @@
     "backgroundCornerRadius": "Corner radius",
     "backgroundOpacity": "Opacity",
     "backgroundPadding": "Padding",
+    "backgroundColor": "Background color",
     "brightness": "Brightness",
+    "filters": "Filters",
     "sepia": "Sepia",
     "grayscale": "Grayscale",
+    "contrast": "Contrast",
+    "saturation": "Saturation",
+    "vibrance": "Vibrance",
+    "hueRotation": "Hue Rotation",
+    "noise": "Noise",
+    "pixelate": "Pixelate",
     "textStroke": "Text Stroke",
     "shadow": "Shadow",
     "border": "Border",
@@ -74,11 +82,11 @@
     "fade": "Fade",
     "move": "Move",
     "zoom": "Zoom",
-    "animate": "Animate",
     "spaceEvenly": "Space evenly",
     "horizontalDistribution": "Horizontally",
     "verticalDistribution": "Vertically",
     "strokeWidth": "Stroke Width",
+    "strokeSettings": "Stroke Settings",
     "colorPicker": {
       "solid": "Solid",
       "linear": "Linear"
@@ -104,7 +112,11 @@
     },
 
     "addImage": "Add image",
-    "addText": "Add text"
+    "addText": "Add text",
+    "fileType": "File type",
+    "quality": "Quality",
+    "multiplier": "Multiplier",
+    "size": "Size"
   },
   "workspace": {
     "noPages": "There are no pages yet...",

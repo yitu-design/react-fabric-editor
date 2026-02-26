@@ -46,7 +46,7 @@ export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
   const pickerValue = useMemo(() => localColor, [getFillKey(localColor)]);
 
   return (
-    <Tooltip title="背景颜色">
+    <Tooltip title={translate('toolbar.backgroundColor')}>
       <div style={{ height: 32 }}>
         <ColorPicker
           value={pickerValue}
