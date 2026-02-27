@@ -1,7 +1,7 @@
 import type { FabricObject } from '@ydesign/core';
+import { Editor } from '@ydesign/core';
 
 import { types, Instance, cast, flow, destroy } from 'mobx-state-tree';
-import { Editor } from '@ydesign/core';
 import { downloadFile } from '@/utils/download';
 import * as fonts from '@/utils/fonts';
 

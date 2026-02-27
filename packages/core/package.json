@@ -16,7 +16,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsc --watch",
-    "build": "tsc",
+    "build": "npm run clean && tsc",
+    "clean": "rimraf dist",
     "prepublish": "pnpm build"
   },
   "author": "junhaoliao",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@types/gradient-parser": "^1.1.0",
     "@types/lodash-es": "^4.17.12",
+    "rimraf": "^6.1.3",
     "typescript": "^5.9.3"
   },
   "dependencies": {
