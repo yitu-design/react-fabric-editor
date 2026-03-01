@@ -145,6 +145,9 @@ export const Store = types
   }))
   // UI层的
   .actions(self => ({
+    setBackgroundColor(color: string | Record<string, any>) {
+      self.backgroundColor = color;
+    },
     // 修改属性
     set(e: FabricObject, options: any) {
       self.editor?.objectsHandler.update(options, e.id);
