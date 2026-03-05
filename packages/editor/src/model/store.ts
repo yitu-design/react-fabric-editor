@@ -183,10 +183,11 @@ export const Store = types
       console.log('添加json数据', options);
       self.editor?.objectsHandler.addJson(options);
     },
-    setSize({ width, height, useMagic }: { width: number; height: number; useMagic?: boolean }) {
-      console.log('设置画布尺寸: ---> ', width, height, useMagic);
+    setSize({ width, height }: { width: number; height: number; useMagic?: boolean }) {
+      // UI的尺寸设置
       self.width = width;
       self.height = height;
+      // 画布的设置
       self.editor?.workareaHandler.setSize({ width, height });
     },
     // 订阅 editor 事件

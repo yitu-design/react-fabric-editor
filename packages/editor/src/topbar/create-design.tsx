@@ -496,9 +496,8 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
       title="创建设计"
       open={visible}
       onCancel={onClose}
-      // onOk={onConfirm}
       footer={null}
-      width={'70%'}
+      width={880}
       maskClosable={false}
       styles={{
         body: {

@@ -79,10 +79,6 @@ class WorkareaHandler extends Base {
     this.resizeObserver.observe(this.editor.canvasContainer);
   }
 
-  /**
-   * 设置工作区大小
-   * @param param0 { width: number; height: number; isClear?: boolean }
-   */
   setSize({ width, height, isClear = false }: { width: number; height: number; isClear?: boolean }) {
     // 清除画布（保留 workarea）并重置背景色
     if (isClear) {

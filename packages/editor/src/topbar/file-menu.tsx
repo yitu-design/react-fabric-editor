@@ -1,13 +1,16 @@
-import { Dropdown, Button } from 'antd';
 import type { MenuProps } from 'antd';
 import type { StoreType } from '@/model/store';
 import type { ProjectType } from '@/project';
-import { Menu, Plus, Languages, Check } from 'lucide-react';
+
+import { Dropdown, Button, Modal } from 'antd';
+import { Menu, Plus, Languages, Check, CircleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { translate } from '@/utils/l10n';
 
 import { CreateDesign } from './create-design';
+
+const { confirm } = Modal;
 
 export const FileMenu = observer(({ store, project }: { store: StoreType; project: ProjectType }) => {
   const [isModalOpen, setIsModalOpen] = useState(true);
@@ -66,8 +69,17 @@ export const FileMenu = observer(({ store, project }: { store: StoreType; projec
         visible={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onConfirm={size => {
-          console.log('size ---> ', size);
-          // setIsModalOpen(false);
+          // 这个放在编辑器里面的创建设计弹窗，所以需要做出保存提示
+          confirm({
+            title: '创建设计后，将新建画布，当前海报内容可在作图记录中查看。',
+            okText: '确定',
+            cancelText: '取消',
+            onOk() {
+              console.log('OK');
+              console.log('size ---> ', size);
+              // 新开url跳转
+            },
+          });
         }}
         store={store}
       />
