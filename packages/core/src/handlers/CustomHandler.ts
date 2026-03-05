@@ -50,7 +50,7 @@ class CustomHandler extends Base {
 
     this.canvas.on('mouse:over', event => {
       const target = event.target;
-      if (target) {
+      if (target && target.id !== 'workarea') {
         const ctx = this.canvas.getContext();
         let drawText = '双击编辑文字';
         if (target.type === 'textbox') {
