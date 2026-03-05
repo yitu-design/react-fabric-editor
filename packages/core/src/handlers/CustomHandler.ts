@@ -47,7 +47,61 @@ class CustomHandler extends Base {
     // 方法 2: 直接修改 prototype（兼容旧版写法）
     // ActiveSelection.prototype.borderDashArray = [5, 5];
     // ActiveSelection.prototype.borderColor = '#3782F7';
+
+    this.canvas.on('mouse:over', event => {
+      const target = event.target;
+      if (target) {
+        const ctx = this.canvas.getContext();
+        let drawText = '双击编辑文字';
+        if (target.type === 'textbox') {
+          const vpt = this.canvas.viewportTransform;
+          // 获取对象坐标（不含 viewport 变换）
+          const bound = target.getBoundingRect();
+          // 应用 viewport 变换后的实际屏幕坐标
+          const left = bound.left * vpt[0] + vpt[4];
+          const top = bound.top * vpt[3] + vpt[5];
+          const tooltipPadding = 17.5;
+          const tooltipHeight = 30;
+          const tooltipGap = 10;
+
+          ctx.save();
+          ctx.font = '14px Microsoft YaHei';
+          const { width } = ctx.measureText(drawText);
+          const tooltipWidth = width + tooltipPadding * 2;
+          const tooltipX = left;
+          const tooltipY = top - tooltipHeight - tooltipGap;
+
+          this.roundRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight, 4);
+          ctx.fillStyle = '#fff';
+          ctx.textBaseline = 'top';
+          ctx.fillText(drawText, tooltipX + tooltipPadding, tooltipY + 8);
+          ctx.restore();
+        }
+
+        target._renderControls(ctx, { hasControls: false });
+      }
+    });
   }
+
+  // 画线
+  private roundRect = (x: number, y: number, w: number, h: number, radius: number) => {
+    const ctx = this.canvas.getContext();
+    const r = x + w;
+    const b = y + h;
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(r - radius, y);
+    ctx.quadraticCurveTo(r, y, r, y + radius);
+    ctx.lineTo(r, y + h - radius);
+    ctx.quadraticCurveTo(r, b, r - radius, b);
+    ctx.lineTo(x + radius, b);
+    ctx.quadraticCurveTo(x, b, x, b - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.stroke();
+    ctx.fillStyle = '#000';
+    ctx.fill();
+  };
 }
 
 export default CustomHandler;

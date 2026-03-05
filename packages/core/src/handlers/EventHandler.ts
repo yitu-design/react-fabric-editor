@@ -21,6 +21,7 @@ class EventHandler extends Base {
       'selection:cleared': this.handleSelection,
       // 'mouse:down': this.onMouseDown,
       'mouse:wheel': this.onMouseWheel,
+      'mouse:out': this.onMouseOut,
       'object:modified': this.objectModified,
     });
 
@@ -34,6 +35,7 @@ class EventHandler extends Base {
       'selection:cleared': this.handleSelection,
       // 'mouse:down': this.onMouseDown,
       'mouse:wheel': this.onMouseWheel,
+      'mouse:out': this.onMouseOut,
       'object:modified': this.objectModified,
     });
 
@@ -53,6 +55,10 @@ class EventHandler extends Base {
       }
       this.editor.historyHandler.save('modified');
     }
+  };
+
+  onMouseOut = () => {
+    this.canvas.renderAll();
   };
 
   onMouseWheel = (opt: TEvent<WheelEvent>) => {
