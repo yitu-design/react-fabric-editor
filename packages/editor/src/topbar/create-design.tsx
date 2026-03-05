@@ -46,6 +46,34 @@ const presetSizes = [
         width: 800,
         height: 800,
       },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '手机海报',
+        desc: '1242x2208px',
+        width: 1242,
+        height: 2208,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '小红书封面',
+        desc: '1242x1656px',
+        width: 1242,
+        height: 1656,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '竖版视频封面',
+        desc: '1080x1920px',
+        width: 1080,
+        height: 1920,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: 'PPT（16:9）',
+        desc: '1920x1080px',
+        width: 1920,
+        height: 1080,
+      },
     ],
   },
 ];
@@ -67,11 +95,102 @@ const OpenBtn = styled.div`
   }
 `;
 
+const CreaterContent = styled.div`
+  flex: 1;
+  margin-left: 14px;
+
+  .scrollbars div:first-child {
+    scroll-behavior: smooth;
+  }
+`;
+
+const CanvasSize = styled.div`
+  width: 100%;
+  height: 100%;
+  position: relative;
+  padding-top: 16px;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  border-radius: 8px;
+  background-color: #f6f7fa;
+
+  .canvasSizeName {
+    color: #616366;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    margin-top: 8px;
+  }
+
+  .canvasSizeSize {
+    height: 14px;
+    overflow: hidden;
+    width: 100%;
+    margin-top: 4px;
+
+    span {
+      color: #abadb2;
+      display: block;
+      font-size: 20px;
+      font-weight: 400;
+      height: 200%;
+      line-height: 26px;
+      text-align: center;
+      -webkit-transform: scale(0.5);
+      transform: scale(0.5);
+      -webkit-transform-origin: top left;
+      transform-origin: top left;
+      width: 200%;
+    }
+  }
+
+  .canvasSizeMask {
+    background: rgba(0, 0, 0, 0.25);
+    display: none;
+    height: 100%;
+    left: 0;
+    position: absolute;
+    top: 0;
+    width: 100%;
+  }
+  .canvasSizeMask,
+  .canvasSizeMask button {
+    justify-content: center;
+    align-items: center;
+  }
+
+  .canvasSizeMask button {
+    background-color: #fff;
+    width: 66px;
+    height: 26px;
+    display: flex;
+    padding: 0 8px;
+    outline: none;
+    line-height: 16px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #1c1d1f;
+    border-radius: 6px;
+  }
+  .canvasSizeMask button:active {
+    background-color: #f2f2f2;
+  }
+
+  &:hover .canvasSizeMask {
+    display: flex;
+  }
+`;
+
 interface CreateDesignProps {
   store: StoreType;
   visible: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  mode?: 'create' | 'open'; // 如果是create就设置本地画布尺寸即可，如果是open就需要新建一个url跳转
 }
 export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps) => {
   const [activeCategory, setActiveCategory] = useState('all');
@@ -109,7 +228,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
           </div>
         ))}
       </div>
-      <div className={cn('createrContent', 'flex-1 ml-4')}>
+      <CreaterContent>
         <div className="scrollbars" style={{ position: 'relative', overflow: 'hidden', width: '100%', height: '100%' }}>
           <div style={{ position: 'absolute', inset: 0, overflow: 'scroll' }}>
             <div className="createrContentInner">
@@ -127,18 +246,33 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
               {presetSizes.map(item => (
                 <div className={cn('Widget categorySection', 'mt-4')} data-category-id={item.key} key={item.key}>
                   <div className={cn('categoryHeader', 'flex items-center justify-between')}>
-                    <div className="categoryTitle">{item.label}</div>
-                    <div className="categoryFoldBtn">
-                      <span>查看更多</span>
+                    <div className="categoryTitle text-sm font-semibold">{item.label}</div>
+                    <div className="categoryFoldBtn flex items-center cursor-pointer">
+                      <span className="text-[#616366]">查看更多</span>
                     </div>
                   </div>
-                  <ul></ul>
+                  <ul className="flex mt-4 flex-wrap gap-3">
+                    {item.sizes.map((size, index) => (
+                      <li key={index} style={{ width: 'calc((100% - 60px) / 6)', height: 97 }}>
+                        <CanvasSize>
+                          {size.icon}
+                          <div className="canvasSizeName">{size.name}</div>
+                          <div className="canvasSizeSize">
+                            <span>{size.desc}</span>
+                          </div>
+                          <div className="canvasSizeMask">
+                            <button type="button">创建</button>
+                          </div>
+                        </CanvasSize>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
           </div>
         </div>
-      </div>
+      </CreaterContent>
     </Modal>
   );
 };
