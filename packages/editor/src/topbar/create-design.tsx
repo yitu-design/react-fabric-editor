@@ -76,6 +76,108 @@ const presetSizes = [
       },
     ],
   },
+  {
+    key: 'ecommerce',
+    label: '电商物料',
+    sizes: [
+      {
+        icon: <FolderPlus size={24} />,
+        name: '电商主图（1:1）',
+        desc: '1440x1440px',
+        width: 1440,
+        height: 1440,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '电商主图（1:1）',
+        desc: '800x800px',
+        width: 800,
+        height: 800,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '电商主图（3:4）',
+        desc: '1440x1920px',
+        width: 1440,
+        height: 1920,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '电商主图（3:4）',
+        desc: '750x1000px',
+        width: 750,
+        height: 1000,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '直播间背景',
+        desc: '1242x2690px',
+        width: 1242,
+        height: 2690,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '电商详情页',
+        desc: '750x1000px',
+        width: 750,
+        height: 1000,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '电商竖版海报',
+        desc: '1200x1920px',
+        width: 1200,
+        height: 1920,
+      },
+    ],
+  },
+  {
+    key: 'office',
+    label: '行政办公',
+    sizes: [
+      {
+        icon: <FolderPlus size={24} />,
+        name: '简历',
+        desc: '2480x3507px',
+        width: 2480,
+        height: 3507,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '工牌工作证',
+        desc: '709x1087px',
+        width: 709,
+        height: 1087,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '奖状证书',
+        desc: '3437x2550px',
+        width: 3437,
+        height: 2550,
+      },
+    ],
+  },
+  {
+    key: 'presentation',
+    label: '演示文稿',
+    sizes: [
+      {
+        icon: <FolderPlus size={24} />,
+        name: 'PPT（16:9）',
+        desc: '1920x1080px',
+        width: 1920,
+        height: 1080,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: 'PPT（4:3）',
+        desc: '1024x768px',
+        width: 1024,
+        height: 768,
+      },
+    ],
+  },
 ];
 
 const OpenBtn = styled.div`
@@ -98,9 +200,19 @@ const OpenBtn = styled.div`
 const CreaterContent = styled.div`
   flex: 1;
   margin-left: 14px;
-
+  height: 100%;
   .scrollbars div:first-child {
     scroll-behavior: smooth;
+  }
+
+  .Widget.categorySection[data-is-folded='false'] .categoryFoldBtn,
+  .Widget.categorySection[data-is-multi-row='false'] .categoryFoldBtn {
+    display: none;
+  }
+
+  .Widget.categorySection[data-is-folded='true'] ul {
+    height: 97px;
+    overflow: hidden;
   }
 `;
 
@@ -194,6 +306,15 @@ interface CreateDesignProps {
 }
 export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps) => {
   const [activeCategory, setActiveCategory] = useState('all');
+  // const [sizeList, setSizeList] = useState(presetSizes);
+  const [foldedMap, setFoldedMap] = useState<Record<string, boolean>>(() => {
+    const map: Record<string, boolean> = {};
+    presetSizes.forEach(item => {
+      map[item.key] = item.sizes.length > 6;
+    });
+    return map;
+  });
+
   return (
     <Modal
       title="创建设计"
@@ -208,6 +329,10 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
           display: 'flex',
           flex: 1,
           padding: '20px 0',
+          height: '100%',
+        },
+        container: {
+          height: 550,
         },
       }}
     >
@@ -244,10 +369,19 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
                 </OpenBtn>
               </div>
               {presetSizes.map(item => (
-                <div className={cn('Widget categorySection', 'mt-4')} data-category-id={item.key} key={item.key}>
+                <div
+                  key={item.key}
+                  className={cn('Widget categorySection', 'mt-6')}
+                  data-category-id={item.key}
+                  data-is-folded={foldedMap[item.key] ?? false}
+                  data-is-multi-row={item.sizes.length > 6 ? true : false} // 是否有更多尺寸
+                >
                   <div className={cn('categoryHeader', 'flex items-center justify-between')}>
                     <div className="categoryTitle text-sm font-semibold">{item.label}</div>
-                    <div className="categoryFoldBtn flex items-center cursor-pointer">
+                    <div
+                      className="categoryFoldBtn flex items-center cursor-pointer"
+                      onClick={() => setFoldedMap(prev => ({ ...prev, [item.key]: false }))}
+                    >
                       <span className="text-[#616366]">查看更多</span>
                     </div>
                   </div>
