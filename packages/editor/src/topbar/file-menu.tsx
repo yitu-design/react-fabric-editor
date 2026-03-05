@@ -65,8 +65,9 @@ export const FileMenu = observer(({ store, project }: { store: StoreType; projec
       <CreateDesign
         visible={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onConfirm={() => {
-          setIsModalOpen(false);
+        onConfirm={size => {
+          console.log('size ---> ', size);
+          // setIsModalOpen(false);
         }}
         store={store}
       />

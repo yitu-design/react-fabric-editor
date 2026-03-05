@@ -38,6 +38,7 @@ const presetSizes = [
         desc: '1440x1440px',
         width: 1440,
         height: 1440,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -45,6 +46,7 @@ const presetSizes = [
         desc: '800x800px',
         width: 800,
         height: 800,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -52,6 +54,7 @@ const presetSizes = [
         desc: '1242x2208px',
         width: 1242,
         height: 2208,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -59,6 +62,7 @@ const presetSizes = [
         desc: '1242x1656px',
         width: 1242,
         height: 1656,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -66,6 +70,7 @@ const presetSizes = [
         desc: '1080x1920px',
         width: 1080,
         height: 1920,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -73,6 +78,7 @@ const presetSizes = [
         desc: '1920x1080px',
         width: 1920,
         height: 1080,
+        unit: 'px',
       },
     ],
   },
@@ -86,6 +92,7 @@ const presetSizes = [
         desc: '1440x1440px',
         width: 1440,
         height: 1440,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -93,6 +100,7 @@ const presetSizes = [
         desc: '800x800px',
         width: 800,
         height: 800,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -100,6 +108,7 @@ const presetSizes = [
         desc: '1440x1920px',
         width: 1440,
         height: 1920,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -107,6 +116,7 @@ const presetSizes = [
         desc: '750x1000px',
         width: 750,
         height: 1000,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -114,6 +124,7 @@ const presetSizes = [
         desc: '1242x2690px',
         width: 1242,
         height: 2690,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -121,6 +132,7 @@ const presetSizes = [
         desc: '750x1000px',
         width: 750,
         height: 1000,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -128,6 +140,7 @@ const presetSizes = [
         desc: '1200x1920px',
         width: 1200,
         height: 1920,
+        unit: 'px',
       },
     ],
   },
@@ -141,6 +154,7 @@ const presetSizes = [
         desc: '2480x3507px',
         width: 2480,
         height: 3507,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -148,6 +162,7 @@ const presetSizes = [
         desc: '709x1087px',
         width: 709,
         height: 1087,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -155,6 +170,7 @@ const presetSizes = [
         desc: '3437x2550px',
         width: 3437,
         height: 2550,
+        unit: 'px',
       },
     ],
   },
@@ -168,6 +184,7 @@ const presetSizes = [
         desc: '1920x1080px',
         width: 1920,
         height: 1080,
+        unit: 'px',
       },
       {
         icon: <FolderPlus size={24} />,
@@ -175,6 +192,147 @@ const presetSizes = [
         desc: '1024x768px',
         width: 1024,
         height: 768,
+        unit: 'px',
+      },
+    ],
+  },
+  {
+    key: 'social',
+    label: '社交媒体',
+    sizes: [
+      {
+        icon: <FolderPlus size={24} />,
+        name: '手机海报',
+        desc: '1242x2208px',
+        width: 1242,
+        height: 2208,
+        unit: 'px',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '手机全屏海报',
+        desc: '1242x2688px',
+        width: 1242,
+        height: 2688,
+        unit: 'px',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '竖版视频封面',
+        desc: '1080x1920px',
+        width: 1080,
+        height: 1920,
+        unit: 'px',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '横版视频封面',
+        desc: '1920x1080px',
+        width: 1920,
+        height: 1080,
+        unit: 'px',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '小红书封面',
+        desc: '1242x1656px',
+        width: 1242,
+        height: 1656,
+        unit: 'px',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '抖音图文带货',
+        desc: '1242x1656px',
+        width: 1242,
+        height: 1656,
+        unit: 'px',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '公众号首图',
+        desc: '900x383px',
+        width: 900,
+        height: 383,
+        unit: 'px',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '公众号次图',
+        desc: '900x800px',
+        width: 900,
+        height: 800,
+        unit: 'px',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '长图海报',
+        desc: '800x2000px',
+        width: 800,
+        height: 2000,
+        unit: 'px',
+      },
+    ],
+  },
+  {
+    key: 'print',
+    label: '印刷物料',
+    sizes: [
+      {
+        icon: <FolderPlus size={24} />,
+        name: '一寸证件照',
+        desc: '23x35mm',
+        width: 25,
+        height: 35,
+        unit: 'mm',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '二寸证件照',
+        desc: '35x53mm',
+        width: 35,
+        height: 53,
+        unit: 'mm',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '1.8米展架',
+        desc: '80x180cm',
+        width: 80,
+        height: 180,
+        unit: 'cm',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '2m易拉宝',
+        desc: '80x200cm',
+        width: 80,
+        height: 200,
+        unit: 'cm',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '名片',
+        desc: '96x60mm',
+        width: 96,
+        height: 60,
+        unit: 'mm',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '优惠券',
+        desc: '186x66mm',
+        width: 186,
+        height: 66,
+        unit: 'mm',
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '传单',
+        desc: '216x291cm',
+        width: 216,
+        height: 291,
+        unit: 'cm',
       },
     ],
   },
@@ -201,6 +359,11 @@ const CreaterContent = styled.div`
   flex: 1;
   margin-left: 14px;
   height: 100%;
+
+  .createrContentInner {
+    margin-bottom: 16px;
+  }
+
   .scrollbars div:first-child {
     scroll-behavior: smooth;
   }
@@ -297,11 +460,13 @@ const CanvasSize = styled.div`
   }
 `;
 
+type Size = { name: string; desc: string; width: number; height: number; unit: string };
+
 interface CreateDesignProps {
   store: StoreType;
   visible: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: (size: Size) => void;
   mode?: 'create' | 'open'; // 如果是create就设置本地画布尺寸即可，如果是open就需要新建一个url跳转
 }
 export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps) => {
@@ -331,7 +496,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
       title="创建设计"
       open={visible}
       onCancel={onClose}
-      onOk={onConfirm}
+      // onOk={onConfirm}
       footer={null}
       width={'70%'}
       maskClosable={false}
@@ -405,7 +570,12 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
                           <div className="canvasSizeSize">
                             <span>{size.desc}</span>
                           </div>
-                          <div className="canvasSizeMask">
+                          <div
+                            className="canvasSizeMask"
+                            onClick={() => {
+                              onConfirm(size);
+                            }}
+                          >
                             <button type="button">创建</button>
                           </div>
                         </CanvasSize>
