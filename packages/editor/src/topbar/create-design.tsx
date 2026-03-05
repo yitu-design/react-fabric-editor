@@ -14,7 +14,7 @@ import {
   FolderPlus,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import styled from 'styled-components';
 
 const categories = [
@@ -306,6 +306,17 @@ interface CreateDesignProps {
 }
 export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps) => {
   const [activeCategory, setActiveCategory] = useState('all');
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const handleCategoryClick = (key: string) => {
+    setActiveCategory(key);
+    const container = scrollRef.current;
+    if (!container) return;
+    const target = container.querySelector(`[data-category-id="${key}"]`) as HTMLElement;
+    if (target) {
+      container.scrollTo({ top: target.offsetTop, behavior: 'smooth' });
+    }
+  };
   // const [sizeList, setSizeList] = useState(presetSizes);
   const [foldedMap, setFoldedMap] = useState<Record<string, boolean>>(() => {
     const map: Record<string, boolean> = {};
@@ -346,7 +357,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
               'flex h-[40px] px-2 mb-2 cursor-pointer rounded-md items-center hover:bg-[#f2f2f2] text-[#333]',
               { 'bg-[#1677ff4d] hover:bg-[#1677ff4d]': item.key === activeCategory }
             )}
-            onClick={() => setActiveCategory(item.key)}
+            onClick={() => handleCategoryClick(item.key)}
           >
             <item.icon size={16} className="ml-2" />
             <span className="ml-2">{item.label}</span>
@@ -355,7 +366,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
       </div>
       <CreaterContent>
         <div className="scrollbars" style={{ position: 'relative', overflow: 'hidden', width: '100%', height: '100%' }}>
-          <div style={{ position: 'absolute', inset: 0, overflow: 'scroll' }}>
+          <div ref={scrollRef} style={{ position: 'absolute', inset: 0, overflow: 'scroll' }}>
             <div className="createrContentInner">
               <div data-category-id="all"></div>
               <div className="openBtns flex">
