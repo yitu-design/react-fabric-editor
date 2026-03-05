@@ -2,9 +2,20 @@
 import type { StoreType } from '@/model/store';
 
 import { Modal } from 'antd';
-import { Grid2X2, Star, ShoppingBag, FileText, Presentation, Share2, Printer } from 'lucide-react';
+import {
+  Grid2X2,
+  Star,
+  ShoppingBag,
+  FileText,
+  Presentation,
+  Share2,
+  Printer,
+  ImagePlus,
+  FolderPlus,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import styled from 'styled-components';
 
 const categories = [
   { key: 'all', label: '全部', icon: Grid2X2 },
@@ -15,6 +26,46 @@ const categories = [
   { key: 'social', label: '社交媒体', icon: Share2 },
   { key: 'print', label: '印刷物料', icon: Printer },
 ];
+
+const presetSizes = [
+  {
+    key: 'common',
+    label: '常用尺寸',
+    sizes: [
+      {
+        icon: <FolderPlus size={24} />,
+        name: '电商主图（1:1）',
+        desc: '1440x1440px',
+        width: 1440,
+        height: 1440,
+      },
+      {
+        icon: <FolderPlus size={24} />,
+        name: '电商主图（1:1）',
+        desc: '800x800px',
+        width: 800,
+        height: 800,
+      },
+    ],
+  },
+];
+
+const OpenBtn = styled.div`
+  padding: 16px 24px;
+  height: 60px;
+  flex: 1;
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  border-radius: 8px;
+  border: 1px dashed #d0d2d6;
+  &:hover {
+    background-color: rgba(0, 31, 92, 0.06);
+  }
+  span {
+    margin-left: 8px;
+  }
+`;
 
 interface CreateDesignProps {
   store: StoreType;
@@ -62,9 +113,28 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
         <div className="scrollbars" style={{ position: 'relative', overflow: 'hidden', width: '100%', height: '100%' }}>
           <div style={{ position: 'absolute', inset: 0, overflow: 'scroll' }}>
             <div className="createrContentInner">
-              <div data-category-id="all">123</div>
-              <div className="openBtns"></div>
-              <div className="Widget categorySection" data-category-id="2"></div>
+              <div data-category-id="all"></div>
+              <div className="openBtns flex">
+                <OpenBtn>
+                  <ImagePlus style={{ color: '#1677ff' }} />
+                  <span>打开图片</span>
+                </OpenBtn>
+                <OpenBtn style={{ marginLeft: 12 }}>
+                  <FolderPlus style={{ color: '#1677ff' }} />
+                  <span>打开PSD</span>
+                </OpenBtn>
+              </div>
+              {presetSizes.map(item => (
+                <div className={cn('Widget categorySection', 'mt-4')} data-category-id={item.key} key={item.key}>
+                  <div className={cn('categoryHeader', 'flex items-center justify-between')}>
+                    <div className="categoryTitle">{item.label}</div>
+                    <div className="categoryFoldBtn">
+                      <span>查看更多</span>
+                    </div>
+                  </div>
+                  <ul></ul>
+                </div>
+              ))}
             </div>
           </div>
         </div>
