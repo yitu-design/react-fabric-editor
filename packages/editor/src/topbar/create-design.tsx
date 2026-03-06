@@ -1,7 +1,8 @@
 // 公共的创建设计组件
 import type { StoreType } from '@/model/store';
 
-import { Modal } from 'antd';
+import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip } from 'antd';
+import type { Color } from 'antd/es/color-picker';
 import {
   Grid2X2,
   Star,
@@ -12,10 +13,13 @@ import {
   Printer,
   ImagePlus,
   FolderPlus,
+  LockKeyholeOpen,
+  LockKeyhole,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useRef, useState } from 'react';
+import { useRef, useState, useMemo, useCallback } from 'react';
 import styled from 'styled-components';
+import { unitToPx, pxToUnitRounded } from '@/utils/unit';
 
 const categories = [
   { key: 'all', label: '全部', icon: Grid2X2 },
@@ -460,6 +464,42 @@ const CanvasSize = styled.div`
   }
 `;
 
+const CustomCreateBox = styled.div`
+  display: flex;
+  margin-top: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
+
+  .sizeWarning {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: #ff4d4f;
+    background-color: #fff2f0;
+    border: 1px solid #ffccc7;
+    border-radius: 4px;
+  }
+
+  .Widget.sizeInpueBox {
+    display: flex;
+    align-items: center;
+
+    flex: 1;
+  }
+
+  .Widget.sizeInpueBox .sizeInput {
+    flex: 1;
+  }
+  .Widget.sizeInpueBox .linkIcon {
+    padding: 8px;
+    background-color: #001f5c0f;
+    border-radius: 8px;
+    margin: 0 4px;
+  }
+`;
+
 type Size = { name: string; desc: string; width: number; height: number; unit: string };
 
 interface CreateDesignProps {
@@ -469,9 +509,107 @@ interface CreateDesignProps {
   onConfirm: (size: Size) => void;
   mode?: 'create' | 'open'; // 如果是create就设置本地画布尺寸即可，如果是open就需要新建一个url跳转
 }
+// 默认 DPI（fabric 底层统一 72）
+const DEFAULT_DPI = 72;
+// 尺寸限制（px）
+const MIN_SIZE_PX = 20;
+const MAX_SIZE_PX = 8000;
+
 export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps) => {
   const [activeCategory, setActiveCategory] = useState('all');
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // 自定义创建区域状态
+  const [customWidth, setCustomWidth] = useState<number | null>(null);
+  const [customHeight, setCustomHeight] = useState<number | null>(null);
+  const [customUnit, setCustomUnit] = useState<string>('px');
+  const [isLocked, setIsLocked] = useState(false);
+  const [aspectRatio, setAspectRatio] = useState<number>(1);
+  const [bgColor, setBgColor] = useState<string>('#ffffffff');
+
+  // 将当前输入值转换为 px
+  const widthInPx = useMemo(
+    () => (customWidth ? unitToPx({ unitVal: customWidth, dpi: DEFAULT_DPI, unit: customUnit }) : 0),
+    [customWidth, customUnit]
+  );
+  const heightInPx = useMemo(
+    () => (customHeight ? unitToPx({ unitVal: customHeight, dpi: DEFAULT_DPI, unit: customUnit }) : 0),
+    [customHeight, customUnit]
+  );
+
+  // 校验尺寸是否在范围内
+  const hasValue = customWidth != null && customHeight != null && customWidth > 0 && customHeight > 0;
+  const isTooLarge = hasValue && (widthInPx > MAX_SIZE_PX || heightInPx > MAX_SIZE_PX);
+  const isTooSmall = hasValue && (widthInPx < MIN_SIZE_PX || heightInPx < MIN_SIZE_PX);
+  const isInvalid = !hasValue || isTooLarge || isTooSmall;
+
+  const sizeWarning = isTooLarge
+    ? `超出画布尺寸限制：${MAX_SIZE_PX} * ${MAX_SIZE_PX} px`
+    : isTooSmall
+      ? `低于画布尺寸限制：${MIN_SIZE_PX} * ${MIN_SIZE_PX} px`
+      : '';
+
+  // 宽度变化（锁定比例时联动高度）
+  const handleWidthChange = useCallback(
+    (val: number | null) => {
+      setCustomWidth(val);
+      if (isLocked && val && val > 0) {
+        setCustomHeight(parseFloat((val / aspectRatio).toFixed(2)));
+      }
+    },
+    [isLocked, aspectRatio]
+  );
+
+  // 高度变化（锁定比例时联动宽度）
+  const handleHeightChange = useCallback(
+    (val: number | null) => {
+      setCustomHeight(val);
+      if (isLocked && val && val > 0) {
+        setCustomWidth(parseFloat((val * aspectRatio).toFixed(2)));
+      }
+    },
+    [isLocked, aspectRatio]
+  );
+
+  // 切换锁定比例
+  const toggleLock = useCallback(() => {
+    if (!isLocked && customWidth && customHeight && customWidth > 0 && customHeight > 0) {
+      setAspectRatio(customWidth / customHeight);
+    }
+    setIsLocked(prev => !prev);
+  }, [isLocked, customWidth, customHeight]);
+
+  // 单位切换
+  const handleUnitChange = useCallback(
+    (newUnit: string) => {
+      // 先把当前值转回 px，再转成新单位
+      if (customWidth) {
+        const wPx = unitToPx({ unitVal: customWidth, dpi: DEFAULT_DPI, unit: customUnit });
+        setCustomWidth(pxToUnitRounded({ px: wPx, dpi: DEFAULT_DPI, unit: newUnit as any }));
+      }
+      if (customHeight) {
+        const hPx = unitToPx({ unitVal: customHeight, dpi: DEFAULT_DPI, unit: customUnit });
+        setCustomHeight(pxToUnitRounded({ px: hPx, dpi: DEFAULT_DPI, unit: newUnit as any }));
+      }
+      setCustomUnit(newUnit);
+    },
+    [customWidth, customHeight, customUnit]
+  );
+
+  // 创建跳转
+  const handleCreate = useCallback(() => {
+    if (isInvalid) return;
+    const createInfo = JSON.stringify({ bg: { backgroundColor: bgColor } });
+    const params = new URLSearchParams({
+      create: '',
+      createEmptyPoster: 'true',
+      createInfo,
+      height: String(Math.round(heightInPx)),
+      unit: customUnit,
+      width: String(Math.round(widthInPx)),
+    });
+    window.open(`/?${params.toString()}`, '_blank');
+  }, [isInvalid, bgColor, heightInPx, widthInPx, customUnit]);
 
   const handleCategoryClick = (key: string) => {
     setActiveCategory(key);
@@ -482,7 +620,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
       container.scrollTo({ top: target.offsetTop, behavior: 'smooth' });
     }
   };
-  // const [sizeList, setSizeList] = useState(presetSizes);
+
   const [foldedMap, setFoldedMap] = useState<Record<string, boolean>>(() => {
     const map: Record<string, boolean> = {};
     presetSizes.forEach(item => {
@@ -498,7 +636,10 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
       onCancel={onClose}
       footer={null}
       width={880}
-      maskClosable={false}
+      mask={{
+        closable: false,
+      }}
+      // maskClosable={false}
       styles={{
         body: {
           display: 'flex',
@@ -560,6 +701,80 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
                       <span className="text-[#616366]">查看更多</span>
                     </div>
                   </div>
+                  {item.key === 'common' && (
+                    <CustomCreateBox>
+                      {sizeWarning && <div className="sizeWarning">{sizeWarning}</div>}
+                      <div className="Widget sizeInpueBox">
+                        <div className="sizeInput">
+                          <InputNumber
+                            prefix="宽"
+                            value={customWidth}
+                            min={0}
+                            status={isTooLarge || isTooSmall ? 'error' : undefined}
+                            onChange={handleWidthChange}
+                            styles={{
+                              actions: { opacity: 1, width: 24 },
+                            }}
+                            style={{ width: '100%' }}
+                          />
+                        </div>
+                        <Tooltip title={isLocked ? '解锁比例' : '锁定比例'}>
+                          <div className="linkIcon" style={{ cursor: 'pointer' }} onClick={toggleLock}>
+                            {isLocked ? <LockKeyhole size={16} /> : <LockKeyholeOpen size={16} />}
+                          </div>
+                        </Tooltip>
+                        <div className="sizeInput">
+                          <InputNumber
+                            prefix="高"
+                            value={customHeight}
+                            min={0}
+                            status={isTooLarge || isTooSmall ? 'error' : undefined}
+                            onChange={handleHeightChange}
+                            styles={{
+                              actions: { opacity: 1, width: 24 },
+                            }}
+                            style={{ width: '100%' }}
+                          />
+                        </div>
+                        <div className="sizeUnitSelect" style={{ width: 98, marginLeft: 12 }}>
+                          <Select
+                            value={customUnit}
+                            style={{ width: 98 }}
+                            onChange={handleUnitChange}
+                            options={[
+                              { label: 'px 像素', value: 'px' },
+                              { label: 'cm 厘米', value: 'cm' },
+                              { label: 'mm 毫米', value: 'mm' },
+                            ]}
+                          />
+                        </div>
+                      </div>
+                      <div className="widgets-color-picker" style={{ width: 98, marginLeft: 12 }}>
+                        <ColorPicker
+                          mode="single"
+                          format="hex"
+                          value={bgColor}
+                          onChange={(color: Color) => setBgColor(color.toHexString())}
+                          styles={{
+                            root: {
+                              width: 98,
+                            },
+                            body: {
+                              width: 92,
+                            },
+                          }}
+                        />
+                      </div>
+                      <Button
+                        type="primary"
+                        disabled={isInvalid}
+                        style={{ width: 98, marginLeft: 12 }}
+                        onClick={handleCreate}
+                      >
+                        创建
+                      </Button>
+                    </CustomCreateBox>
+                  )}
                   <ul className="flex mt-4 flex-wrap gap-3">
                     {item.sizes.map((size, index) => (
                       <li key={index} style={{ width: 'calc((100% - 60px) / 6)', height: 97 }}>

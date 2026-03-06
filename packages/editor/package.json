@@ -107,7 +107,7 @@
   "license": "SEE LICENSE IN LICENSE.md",
   "dependencies": {
     "@ydesign/core": "workspace:^",
-    "antd": "^6.0.0",
+    "antd": "^6.3.1",
     "clsx": "^2.1.1",
     "es-toolkit": "^1.44.0",
     "lucide-react": "^0.553.0",

@@ -3,7 +3,7 @@ import type { StoreType } from '@/model/store';
 import type { ProjectType } from '@/project';
 
 import { Dropdown, Button, Modal } from 'antd';
-import { Menu, Plus, Languages, Check, CircleAlert } from 'lucide-react';
+import { Menu, Plus, Languages, Check } from 'lucide-react';
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { translate } from '@/utils/l10n';
@@ -51,7 +51,7 @@ export const FileMenu = observer(({ store, project }: { store: StoreType; projec
     },
   ];
 
-  const onClick: MenuProps['onClick'] = ({ key }) => {
+  const onClick: MenuProps['onClick'] = ({ key }: { key: string }) => {
     if (key === 'new_design') {
       setIsModalOpen(true);
     }
@@ -77,6 +77,23 @@ export const FileMenu = observer(({ store, project }: { store: StoreType; projec
             onOk() {
               console.log('OK');
               console.log('size ---> ', size);
+              // {
+              //   "icon": {
+              //       "type": {},
+              //       "key": null,
+              //       "ref": null,
+              //       "props": {
+              //           "size": 24
+              //       },
+              //       "_owner": null,
+              //       "_store": {}
+              //   },
+              //   "name": "电商主图（1:1）",
+              //   "desc": "800x800px",
+              //   "width": 800,
+              //   "height": 800,
+              //   "unit": "px"
+              // }
               // 新开url跳转
             },
           });

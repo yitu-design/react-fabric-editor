@@ -198,6 +198,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
             value={store.unit}
             style={{ width: '100%' }}
             onChange={value => {
+              // const defaultDpi: Record<string, number> = { px: 72, cm: 110, mm: 300 };
               store.setUnit({
                 unit: value,
                 dpi: store.dpi,
@@ -206,7 +207,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
             options={[
               { label: 'px', value: 'px' },
               { label: 'cm', value: 'cm' },
-              { label: 'in', value: 'in' },
+              { label: 'mm', value: 'mm' },
             ]}
           />
         </div>
