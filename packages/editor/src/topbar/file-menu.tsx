@@ -77,24 +77,17 @@ export const FileMenu = observer(({ store, project }: { store: StoreType; projec
             onOk() {
               console.log('OK');
               console.log('size ---> ', size);
-              // {
-              //   "icon": {
-              //       "type": {},
-              //       "key": null,
-              //       "ref": null,
-              //       "props": {
-              //           "size": 24
-              //       },
-              //       "_owner": null,
-              //       "_store": {}
-              //   },
-              //   "name": "电商主图（1:1）",
-              //   "desc": "800x800px",
-              //   "width": 800,
-              //   "height": 800,
-              //   "unit": "px"
-              // }
-              // 新开url跳转
+              const createInfo = JSON.stringify({ bg: { backgroundColor: size.bgColor } });
+              const params = new URLSearchParams({
+                create: '',
+                createEmptyPoster: 'true',
+                createInfo,
+                height: String(size.height),
+                unit: size.unit,
+                width: String(size.width),
+              });
+              console.log('params 的参数 ---> ', params.toString());
+              window.open(`/?${params.toString()}`, '_blank');
             },
           });
         }}

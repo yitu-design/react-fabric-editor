@@ -500,7 +500,7 @@ const CustomCreateBox = styled.div`
   }
 `;
 
-type Size = { name: string; desc: string; width: number; height: number; unit: string };
+type Size = { name: string; desc: string; width: number; height: number; unit: string; bgColor?: string };
 
 interface CreateDesignProps {
   store: StoreType;
@@ -525,7 +525,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
   const [customUnit, setCustomUnit] = useState<string>('px');
   const [isLocked, setIsLocked] = useState(false);
   const [aspectRatio, setAspectRatio] = useState<number>(1);
-  const [bgColor, setBgColor] = useState<string>('#ffffffff');
+  const [bgColor, setBgColor] = useState<string>('#ffffff');
 
   // 将当前输入值转换为 px
   const widthInPx = useMemo(
@@ -554,7 +554,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
     (val: number | null) => {
       setCustomWidth(val);
       if (isLocked && val && val > 0) {
-        setCustomHeight(parseFloat((val / aspectRatio).toFixed(2)));
+        setCustomHeight(Math.round(val / aspectRatio));
       }
     },
     [isLocked, aspectRatio]
@@ -565,7 +565,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
     (val: number | null) => {
       setCustomHeight(val);
       if (isLocked && val && val > 0) {
-        setCustomWidth(parseFloat((val * aspectRatio).toFixed(2)));
+        setCustomWidth(Math.round(val * aspectRatio));
       }
     },
     [isLocked, aspectRatio]
@@ -585,11 +585,11 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
       // 先把当前值转回 px，再转成新单位
       if (customWidth) {
         const wPx = unitToPx({ unitVal: customWidth, dpi: DEFAULT_DPI, unit: customUnit });
-        setCustomWidth(pxToUnitRounded({ px: wPx, dpi: DEFAULT_DPI, unit: newUnit as any }));
+        setCustomWidth(Math.round(pxToUnitRounded({ px: wPx, dpi: DEFAULT_DPI, unit: newUnit as any })));
       }
       if (customHeight) {
         const hPx = unitToPx({ unitVal: customHeight, dpi: DEFAULT_DPI, unit: customUnit });
-        setCustomHeight(pxToUnitRounded({ px: hPx, dpi: DEFAULT_DPI, unit: newUnit as any }));
+        setCustomHeight(Math.round(pxToUnitRounded({ px: hPx, dpi: DEFAULT_DPI, unit: newUnit as any })));
       }
       setCustomUnit(newUnit);
     },
@@ -719,6 +719,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
                             prefix="宽"
                             value={customWidth}
                             min={0}
+                            precision={0}
                             status={isTooLarge || isTooSmall ? 'error' : undefined}
                             onChange={handleWidthChange}
                             styles={{
@@ -737,6 +738,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
                             prefix="高"
                             value={customHeight}
                             min={0}
+                            precision={0}
                             status={isTooLarge || isTooSmall ? 'error' : undefined}
                             onChange={handleHeightChange}
                             styles={{
@@ -796,7 +798,7 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
                           <div
                             className="canvasSizeMask"
                             onClick={() => {
-                              onConfirm(size);
+                              onConfirm({ ...size, bgColor });
                             }}
                           >
                             <button type="button">创建</button>
