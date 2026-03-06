@@ -44,14 +44,18 @@ function App({ store }: { store: StoreType }) {
   const project = useProject();
 
   useEffect(() => {
-    // 加载模板数据
+    /**
+     * 加载模板数据
+     *  如果是 createEmptyPoster 模式表示创建空白页面，不要去加载数据了
+     *  type=record 表示记录记录模式
+     *  :id 默认是模板模式
+     */
     project.firstLoad(templateData);
     // 加载全局字体（直接使用从主入口导入的 replaceGlobalFonts）
     project.getGlobalFont(fonts);
   }, []);
 
   useEffect(() => {
-    console.log('语言变化需要执行 ---> ', project.language);
     if (project.language.startsWith('zh')) {
       setTranslations(zhCh, { validate: true });
     }

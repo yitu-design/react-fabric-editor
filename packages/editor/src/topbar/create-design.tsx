@@ -675,11 +675,20 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
             <div className="createrContentInner">
               <div data-category-id="all"></div>
               <div className="openBtns flex">
-                <OpenBtn>
+                <OpenBtn
+                  onClick={() => {
+                    alert('图片模式开发中...');
+                  }}
+                >
                   <ImagePlus style={{ color: '#1677ff' }} />
                   <span>打开图片</span>
                 </OpenBtn>
-                <OpenBtn style={{ marginLeft: 12 }}>
+                <OpenBtn
+                  style={{ marginLeft: 12 }}
+                  onClick={() => {
+                    alert('psd开发中');
+                  }}
+                >
                   <FolderPlus style={{ color: '#1677ff' }} />
                   <span>打开PSD</span>
                 </OpenBtn>
