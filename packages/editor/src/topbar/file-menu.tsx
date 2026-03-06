@@ -13,7 +13,7 @@ import { CreateDesign } from './create-design';
 const { confirm } = Modal;
 
 export const FileMenu = observer(({ store, project }: { store: StoreType; project: ProjectType }) => {
-  const [isModalOpen, setIsModalOpen] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const items: MenuProps['items'] = [
     {

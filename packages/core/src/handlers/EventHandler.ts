@@ -21,12 +21,33 @@ class EventHandler extends Base {
       'selection:cleared': this.handleSelection,
       // 'mouse:down': this.onMouseDown,
       'mouse:wheel': this.onMouseWheel,
+      'mouse:over': this.onMouseOver,
       'mouse:out': this.onMouseOut,
       'object:modified': this.objectModified,
     });
 
     this.canvas.wrapperEl.addEventListener('keydown', this.onKeyDown.bind(this), false);
   }
+
+  // 画线
+  private roundRect = (x: number, y: number, w: number, h: number, radius: number) => {
+    const ctx = this.canvas.getContext();
+    const r = x + w;
+    const b = y + h;
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(r - radius, y);
+    ctx.quadraticCurveTo(r, y, r, y + radius);
+    ctx.lineTo(r, y + h - radius);
+    ctx.quadraticCurveTo(r, b, r - radius, b);
+    ctx.lineTo(x + radius, b);
+    ctx.quadraticCurveTo(x, b, x, b - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.stroke();
+    ctx.fillStyle = '#000';
+    ctx.fill();
+  };
 
   destroy() {
     this.canvas.off({
@@ -35,6 +56,7 @@ class EventHandler extends Base {
       'selection:cleared': this.handleSelection,
       // 'mouse:down': this.onMouseDown,
       'mouse:wheel': this.onMouseWheel,
+      'mouse:over': this.onMouseOver,
       'mouse:out': this.onMouseOut,
       'object:modified': this.objectModified,
     });
@@ -54,6 +76,42 @@ class EventHandler extends Base {
         this.scaleTextbox(target);
       }
       this.editor.historyHandler.save('modified');
+    }
+  };
+
+  onMouseOver = (event: TPointerEventInfo) => {
+    const target = event.target;
+    // 判断是不是裁剪模式
+    const isCroping = this.editor.imageCropHandler.isCroping();
+    if (target && target.id !== 'workarea' && !isCroping) {
+      const ctx = this.canvas.getContext();
+      let drawText = '双击编辑文字';
+      if (target.type === 'textbox') {
+        const vpt = this.canvas.viewportTransform;
+        // 获取对象坐标（不含 viewport 变换）
+        const bound = target.getBoundingRect();
+        // 应用 viewport 变换后的实际屏幕坐标
+        const left = bound.left * vpt[0] + vpt[4];
+        const top = bound.top * vpt[3] + vpt[5];
+        const tooltipPadding = 17.5;
+        const tooltipHeight = 30;
+        const tooltipGap = 10;
+
+        ctx.save();
+        ctx.font = '14px Microsoft YaHei';
+        const { width } = ctx.measureText(drawText);
+        const tooltipWidth = width + tooltipPadding * 2;
+        const tooltipX = left;
+        const tooltipY = top - tooltipHeight - tooltipGap;
+
+        this.roundRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight, 4);
+        ctx.fillStyle = '#fff';
+        ctx.textBaseline = 'top';
+        ctx.fillText(drawText, tooltipX + tooltipPadding, tooltipY + 8);
+        ctx.restore();
+      }
+
+      target._renderControls(ctx, { hasControls: false });
     }
   };
 

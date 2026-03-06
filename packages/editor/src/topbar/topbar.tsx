@@ -9,6 +9,7 @@ import { useProject } from '../project';
 import { Input, Tooltip, Button } from 'antd';
 import { CloudUpload } from 'lucide-react';
 import { translate } from '@/utils/l10n';
+import { pxToUnitRounded } from '@/utils/unit';
 
 const NavbarContainer = styled('div')`
   white-space: nowrap;
@@ -87,7 +88,8 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
             <Input placeholder={translate('topbar.editableTextPlaceholder')}></Input>
           </div>
           <div style={{ paddingLeft: 16, fontSize: 14 }} className="text-gray-600">
-            {Math.round(store.width)} x {Math.round(store.height)} {store.unit}
+            {pxToUnitRounded({ px: store.width, unit: store.unit as any, dpi: store.dpi })} x{' '}
+            {pxToUnitRounded({ px: store.height, unit: store.unit as any, dpi: store.dpi })} {store.unit}
           </div>
 
           <Status project={project}></Status>
