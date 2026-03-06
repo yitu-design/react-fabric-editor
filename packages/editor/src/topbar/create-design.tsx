@@ -585,11 +585,11 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
       // 先把当前值转回 px，再转成新单位
       if (customWidth) {
         const wPx = unitToPx({ unitVal: customWidth, dpi: DEFAULT_DPI, unit: customUnit });
-        setCustomWidth(Math.round(pxToUnitRounded({ px: wPx, dpi: DEFAULT_DPI, unit: newUnit as any })));
+        setCustomWidth(Math.round(pxToUnitRounded({ px: wPx, dpi: DEFAULT_DPI, unit: newUnit as any, precious: 0 })));
       }
       if (customHeight) {
         const hPx = unitToPx({ unitVal: customHeight, dpi: DEFAULT_DPI, unit: customUnit });
-        setCustomHeight(Math.round(pxToUnitRounded({ px: hPx, dpi: DEFAULT_DPI, unit: newUnit as any })));
+        setCustomHeight(Math.round(pxToUnitRounded({ px: hPx, dpi: DEFAULT_DPI, unit: newUnit as any, precious: 0 })));
       }
       setCustomUnit(newUnit);
     },

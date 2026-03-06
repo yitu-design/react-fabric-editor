@@ -8,8 +8,11 @@ import { useProject } from '@ydesign/react-editor/project';
 import { Topbar } from '@ydesign/react-editor/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
 
+import type { ParamsType } from './main';
+
 import { useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
 
 // 需要引入样式文件
 import '@ydesign/react-editor/style.css';
@@ -40,8 +43,9 @@ const fonts = [
   },
 ];
 
-function App({ store }: { store: StoreType }) {
+function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();
+  console.log('params', params);
 
   useEffect(() => {
     /**
@@ -50,7 +54,46 @@ function App({ store }: { store: StoreType }) {
      *  type=record 表示记录记录模式
      *  :id 默认是模板模式
      */
-    project.firstLoad(templateData);
+    if (params.createEmptyPoster) {
+      // 创建空白模式
+      const rawWidth = Number(params.width) || 1000;
+      const rawHeight = Number(params.height) || 1000;
+      const unit = params.unit || 'px';
+      const dpi = store.dpi || 72;
+      // 传入的宽高是对应单位的值，需要转换为 px 存储
+      const widthPx = unitToPx({ unitVal: rawWidth, dpi, unit });
+      const heightPx = unitToPx({ unitVal: rawHeight, dpi, unit });
+      let bgColor = '#ffffff';
+      try {
+        const info = params.createInfo ? JSON.parse(params.createInfo) : {};
+        bgColor = info?.bg?.backgroundColor || '#ffffff';
+      } catch {}
+      store.setSize({ width: Math.round(widthPx), height: Math.round(heightPx) });
+      store.setUnit({ unit });
+      store.setBackgroundColor(bgColor);
+
+      // 默认添加一个文字
+      const fontSize = 44;
+      const textWidth = Math.round(widthPx) / 2;
+      const x = widthPx / 2 - textWidth / 2;
+      const y = heightPx / 2 - fontSize / 2;
+      const size = (widthPx + heightPx) / 2160;
+      store.addElement(
+        Object.assign(
+          { type: 'textbox', fontFamily: 'Roboto', text: '双击编辑文字' },
+          {
+            left: x,
+            top: y,
+            width: textWidth,
+            fontSize: fontSize * size,
+            splitByGrapheme: true,
+          }
+        )
+      );
+    } else {
+      project.firstLoad(templateData);
+    }
+
     // 加载全局字体（直接使用从主入口导入的 replaceGlobalFonts）
     project.getGlobalFont(fonts);
   }, []);

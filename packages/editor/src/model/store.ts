@@ -146,13 +146,17 @@ export const Store = types
   // UI层的
   .actions(self => ({
     setBackgroundColor(color: string | Record<string, any>) {
+      // UI层的更新
       self.backgroundColor = color;
+      // 画布层的更新
+      self.editor?.workareaHandler.setWorkareaBgColor(color);
     },
     // 修改属性
     set(e: FabricObject, options: any) {
       self.editor?.objectsHandler.update(options, e.id);
     },
-    setUnit({ unit, dpi }: { unit: any; dpi: any }) {
+    // 设置单位
+    setUnit({ unit, dpi }: { unit: any; dpi?: any }) {
       self.unit = unit || self.unit;
       self.dpi = dpi || self.dpi;
     },
@@ -183,6 +187,7 @@ export const Store = types
       console.log('添加json数据', options);
       self.editor?.objectsHandler.addJson(options);
     },
+    // 设置画布的尺寸
     setSize({ width, height }: { width: number; height: number; useMagic?: boolean }) {
       // UI的尺寸设置
       self.width = width;

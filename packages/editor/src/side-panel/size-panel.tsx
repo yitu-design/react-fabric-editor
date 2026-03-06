@@ -103,10 +103,10 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
   const H = store.height;
 
   useEffect(() => {
-    setComputedWidth(pxToUnitRounded({ px: W, unit: store.unit as any, dpi: store.dpi }));
+    setComputedWidth(pxToUnitRounded({ px: W, unit: store.unit as any, dpi: store.dpi, precious: 0 }));
   }, [W, store.unit, store.dpi]);
   useEffect(() => {
-    setComputedHeight(pxToUnitRounded({ px: H, unit: store.unit as any, dpi: store.dpi }));
+    setComputedHeight(pxToUnitRounded({ px: H, unit: store.unit as any, dpi: store.dpi, precious: 0 }));
   }, [H, store.unit, store.dpi]);
 
   return (

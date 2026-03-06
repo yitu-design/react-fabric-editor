@@ -88,8 +88,8 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
             <Input placeholder={translate('topbar.editableTextPlaceholder')}></Input>
           </div>
           <div style={{ paddingLeft: 16, fontSize: 14 }} className="text-gray-600">
-            {pxToUnitRounded({ px: store.width, unit: store.unit as any, dpi: store.dpi })} x{' '}
-            {pxToUnitRounded({ px: store.height, unit: store.unit as any, dpi: store.dpi })} {store.unit}
+            {pxToUnitRounded({ px: store.width, unit: store.unit as any, dpi: store.dpi, precious: 0 })} x{' '}
+            {pxToUnitRounded({ px: store.height, unit: store.unit as any, dpi: store.dpi, precious: 0 })} {store.unit}
           </div>
 
           <Status project={project}></Status>
