@@ -604,9 +604,9 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
       create: '',
       createEmptyPoster: 'true',
       createInfo,
-      height: String(Math.round(heightInPx)),
+      height: String(customHeight),
       unit: customUnit,
-      width: String(Math.round(widthInPx)),
+      width: String(customWidth),
     });
     window.open(`/?${params.toString()}`, '_blank');
   }, [isInvalid, bgColor, heightInPx, widthInPx, customUnit]);
