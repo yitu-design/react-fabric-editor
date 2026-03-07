@@ -1,5 +1,6 @@
 // 公共的创建设计组件
 import type { StoreType } from '@/model/store';
+import type { ProjectType } from '@/project';
 
 import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip } from 'antd';
 import type { Color } from 'antd/es/color-picker';
@@ -504,6 +505,7 @@ type Size = { name: string; desc: string; width: number; height: number; unit: s
 
 interface CreateDesignProps {
   store: StoreType;
+  project: ProjectType;
   visible: boolean;
   onClose: () => void;
   onConfirm: (size: Size) => void;
@@ -515,7 +517,7 @@ const DEFAULT_DPI = 72;
 const MIN_SIZE_PX = 20;
 const MAX_SIZE_PX = 8000;
 
-export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps) => {
+export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDesignProps) => {
   const [activeCategory, setActiveCategory] = useState('all');
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -608,7 +610,9 @@ export const CreateDesign = ({ visible, onClose, onConfirm }: CreateDesignProps)
       unit: customUnit,
       width: String(customWidth),
     });
-    window.open(`/?${params.toString()}`, '_blank');
+    console.log('params 的参数 ---> ', params.toString());
+    console.log('project ', project.urls.editorUrl);
+    window.open(`${project.urls.editorUrl}?${params.toString()}`, '_blank');
   }, [isInvalid, bgColor, heightInPx, widthInPx, customUnit]);
 
   const handleCategoryClick = (key: string) => {

@@ -87,11 +87,13 @@ export const FileMenu = observer(({ store, project }: { store: StoreType; projec
                 width: String(size.width),
               });
               console.log('params 的参数 ---> ', params.toString());
-              window.open(`/?${params.toString()}`, '_blank');
+              console.log('需要跳转的编辑器地址', project.urls.editorUrl);
+              window.open(`${project.urls.editorUrl}?${params.toString()}`, '_blank');
             },
           });
         }}
         store={store}
+        project={project}
       />
     </>
   );

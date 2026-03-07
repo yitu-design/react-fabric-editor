@@ -36,6 +36,10 @@ class Project {
   status = 'saved'; // or 'has-changes' or 'saving' or 'loading'
   language = getFromStorage('ydesign-language') || navigator.language || 'en';
   designsLength = 0;
+  // 保存各种路由处理
+  urls = {
+    editorUrl: '/design',
+  };
 
   constructor({ store }: ProjectOptions) {
     mobx.makeAutoObservable(this);
