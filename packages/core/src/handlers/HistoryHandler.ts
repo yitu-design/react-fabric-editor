@@ -10,6 +10,7 @@ import { HandlersOptions } from '../interface';
  * 2）快速修改一个key的值（比如update value）会保存多个记录
  * 3）在当前位置继续编辑，历史记录会添加到最后
  * 4）页面设置没有回滚
+ * 5）历史记录保存最大值
  */
 
 export type TransactionType =
