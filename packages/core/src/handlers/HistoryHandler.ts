@@ -4,6 +4,14 @@ import Base from './Base';
 import { HandlersOptions } from '../interface';
 // import { PROPERTIES_TO_INCLUDE } from '../constants';
 
+/**
+ * TODO：撤销重做有几个需要改进的点
+ * 1）一次修改多个key，会添加多条记录
+ * 2）快速修改一个key的值（比如update value）会保存多个记录
+ * 3）在当前位置继续编辑，历史记录会添加到最后
+ * 4）页面设置没有回滚
+ */
+
 export type TransactionType =
   | 'add'
   | 'remove'
