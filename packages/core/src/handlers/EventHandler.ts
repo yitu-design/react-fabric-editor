@@ -19,7 +19,7 @@ class EventHandler extends Base {
       'selection:created': this.handleSelection,
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
-      // 'mouse:down': this.onMouseDown,
+      'mouse:down': this.onMouseDown,
       'mouse:wheel': this.onMouseWheel,
       'mouse:over': this.onMouseOver,
       'mouse:out': this.onMouseOut,
@@ -29,7 +29,6 @@ class EventHandler extends Base {
     this.canvas.wrapperEl.addEventListener('keydown', this.onKeyDown.bind(this), false);
   }
 
-  // 画线
   private roundRect = (x: number, y: number, w: number, h: number, radius: number) => {
     const ctx = this.canvas.getContext();
     const r = x + w;
@@ -49,12 +48,24 @@ class EventHandler extends Base {
     ctx.fill();
   };
 
+  private scaleTextbox = (target: Textbox) => {
+    const { fontSize, width, scaleX } = target;
+    target.set({
+      fontSize: fontSize! * scaleX!,
+      width: width! * scaleX!,
+      scaleX: 1,
+      scaleY: 1,
+    });
+    // TODO:带修复
+    this.editor.emit('textbox:modified', { target, action: 'text:scale' });
+  };
+
   destroy() {
     this.canvas.off({
       'selection:created': this.handleSelection,
       'selection:updated': this.handleSelection,
       'selection:cleared': this.handleSelection,
-      // 'mouse:down': this.onMouseDown,
+      'mouse:down': this.onMouseDown,
       'mouse:wheel': this.onMouseWheel,
       'mouse:over': this.onMouseOver,
       'mouse:out': this.onMouseOut,
@@ -209,21 +220,7 @@ class EventHandler extends Base {
     }
   }
 
-  // private onMouseDown(event: TPointerEventInfo<TPointerEvent>) {
-  //   console.log('onMouseDown --->', event);
-  // }
-
-  private scaleTextbox = (target: Textbox) => {
-    const { fontSize, width, scaleX } = target;
-    target.set({
-      fontSize: fontSize! * scaleX!,
-      width: width! * scaleX!,
-      scaleX: 1,
-      scaleY: 1,
-    });
-    // TODO:带修复
-    this.editor.emit('textbox:modified', { target, action: 'text:scale' });
-  };
+  onMouseDown = () => {};
 }
 
 export default EventHandler;

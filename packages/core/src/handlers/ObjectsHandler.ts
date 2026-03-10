@@ -22,7 +22,7 @@ import { isArray } from 'lodash-es';
 import Base from './Base';
 import { ILayerOptions, ILayer, ShadowOptions } from '../interface';
 import ObjectImporter from '../utils/object-importer';
-import { saveOne } from '../utils';
+import { saveDebounce } from '../utils';
 import { setObjectShadow } from '../utils/fabric';
 
 class ObjectsHandler extends Base {
@@ -191,7 +191,7 @@ class ObjectsHandler extends Base {
         }
       }
       canvas.requestRenderAll();
-      saveOne(this.editor.historyHandler, 'update');
+      saveDebounce(this.editor.historyHandler, 'update');
     }
   }
 
@@ -252,7 +252,7 @@ class ObjectsHandler extends Base {
       canvas.requestRenderAll();
       refObject.setCoords();
       // 不能直接去save，一定要节流执行，不然像opacity这种属性变化会过于频繁
-      saveOne(this.editor.historyHandler, 'update');
+      saveDebounce(this.editor.historyHandler, 'update');
       this.updateContextObjects(); // update
     }
   };
@@ -289,7 +289,7 @@ class ObjectsHandler extends Base {
 
     this.canvas.discardActiveObject();
     this.canvas.renderAll();
-    // this.editor.history.save();
+
     if (!this.editor.historyHandler.active) {
       this.editor.historyHandler.save('remove');
     }
@@ -411,7 +411,6 @@ class ObjectsHandler extends Base {
     this.canvas.getObjects().forEach(o => {
       if (o.name === name) {
         this.canvas.remove(o);
-        // this.editor.history.save();
       }
     });
     this.canvas.requestRenderAll();
@@ -452,7 +451,6 @@ class ObjectsHandler extends Base {
     this.canvas.getObjects().forEach(o => {
       if (o.id === id) {
         this.canvas.remove(o);
-        // this.editor.history.save()
         this.updateContextObjects(); // removeById
       }
     });
@@ -473,7 +471,6 @@ class ObjectsHandler extends Base {
       setObjectShadow(activeObject, options);
     }
     this.canvas.requestRenderAll();
-    // this.editor.history.save();
   };
 
   /**
