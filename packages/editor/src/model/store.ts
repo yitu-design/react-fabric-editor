@@ -93,7 +93,6 @@ export const Store = types
     objects: types.frozen<any[]>([]),
     _key: '',
     _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
-    _updateHistory: 0, // 用于强制触发历史记录状态的更新
     _updateFontSize: 0, // 用于强制触发字体大小更新
   })
   .views(self => ({
@@ -135,9 +134,6 @@ export const Store = types
     },
     _triggerUpdate() {
       self._updateTrigger = self._updateTrigger + 1;
-    },
-    _historyUpdate() {
-      self._updateHistory = self._updateHistory + 1;
     },
     _fontSizeUpdate() {
       self._updateFontSize = self._updateFontSize + 1;
@@ -199,12 +195,7 @@ export const Store = types
     setupEditorListeners() {
       if (!self.editor) return;
       self.editor.on('object:modified', () => {
-        // console.log('聚焦对象属性变化: ---> ');
         self._triggerUpdate();
-      });
-      self.editor.on('history:change', () => {
-        // console.log('历史记录变化: ---> ');
-        self._historyUpdate();
       });
       self.editor.on('textbox:modified', () => {
         self._fontSizeUpdate();

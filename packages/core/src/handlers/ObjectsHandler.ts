@@ -101,9 +101,8 @@ class ObjectsHandler extends Base {
    * @param centered
    * @param loaded
    * @param group
-   * @param transaction
    */
-  async add(item: Partial<ILayer>, centered = true, loaded = false, group = false, transaction = true) {
+  async add(item: Partial<ILayer>, centered = true, loaded = false, group = false) {
     const { canvas } = this;
     const options = this.editor.workareaHandler.options;
     const objectImporter = new ObjectImporter(this.editor);
@@ -112,15 +111,10 @@ class ObjectsHandler extends Base {
     const object: FabricObject = await objectImporter.import(refItem, options);
 
     canvas.add(object);
-    // canvas.centerObject(object);
     canvas.setActiveObject(object);
 
     this.updateContextObjects(); // add
-
-    // 保存
-    if (!this.editor.historyHandler.active && !loaded && transaction) {
-      this.editor.historyHandler.save('add');
-    }
+    this.editor.historyHandler.save('add');
   }
 
   /**
@@ -265,7 +259,7 @@ class ObjectsHandler extends Base {
       }
     });
     // 把工作区默认设置为白色
-    this.editor.workareaHandler.workarea.set({ fill: '#fff' });
+    // this.editor.workareaHandler.workarea.set({ fill: '#fff' });
     this.canvas.renderAll();
   }
 
@@ -371,7 +365,7 @@ class ObjectsHandler extends Base {
    * selectElements
    * @param ary 设置选中指定的的fabric元素
    */
-  public selectElements(ary: FabricObject[]) {
+  selectElements(ary: FabricObject[]) {
     this.canvas.discardActiveObject(); // 一定要取消选择，确保每次都是 selection:created
     if (ary.length > 1) {
       const selectEle: FabricObject[] = [];

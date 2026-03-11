@@ -27,8 +27,9 @@ class SceneHandler extends Base {
     }
 
     this.editor.workareaHandler.auto();
-    this.editor.objectsHandler.updateContextObjects(); // importFromJSON
-    this.editor.historyHandler.save('load');
+    this.editor.objectsHandler.updateContextObjects();
+
+    this.editor.historyHandler.initialize();
 
     return newWorkarea;
   }

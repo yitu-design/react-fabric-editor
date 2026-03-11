@@ -198,9 +198,7 @@ class EventHandler extends Base {
 
   handleSelection = (target: Partial<TEvent<TPointerEvent>>) => {
     if (!this.canvas) throw TypeError('还未初始化 canvas');
-    console.log('handleSelection --->', target);
     const activeObjects = this.canvas.getActiveObjects();
-    console.log('activeObjects --->', activeObjects);
     // 过滤掉 id 为 undefined 的对象
     const activeIds = activeObjects.map(e => e.id).filter((id): id is string => id !== undefined);
     if (activeIds.length > 0) {
