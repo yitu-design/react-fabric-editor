@@ -131,6 +131,8 @@ export const LayersPanel = observer(({ store }: { store: StoreType }) => {
             if (store.objects.indexOf(ele) !== i) {
               store.editor?.layerHandler.updateLayerOrderByTargetIndex(i, true, ele);
               // store._triggerUpdate(); // 调完之后一些聚焦对象状态也要更新的
+              // console.log('排序', i, ele);
+              store.editor?.historyHandler.saveDebounced('update');
             }
           });
         }}

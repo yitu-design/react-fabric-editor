@@ -83,7 +83,8 @@ class LayerHandler extends Base {
       step -= 1;
     }
 
-    this.editor.historyHandler.save('update');
+    // this.editor.historyHandler.save('update');
+    // this.editor.objectsHandler.updateContextObjects();
 
     return true;
   }
