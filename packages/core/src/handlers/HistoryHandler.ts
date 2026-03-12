@@ -1,7 +1,7 @@
 import type { HandlersOptions } from '../interface';
 
 import { FabricObject, util } from 'fabric';
-import { DebouncedFunc, sortBy, throttle } from 'lodash-es';
+import { DebouncedFunc, throttle, debounce } from 'lodash-es';
 import Base from './Base';
 
 /**
@@ -91,6 +91,8 @@ class HistoryHandler extends Base {
     }
     this.emitStatus();
   };
+
+  saveDebounced = debounce(this.save, 1000);
 
   /**
    * Undo transaction

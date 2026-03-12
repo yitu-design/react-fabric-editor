@@ -22,7 +22,6 @@ import { isArray } from 'lodash-es';
 import Base from './Base';
 import { ILayerOptions, ILayer, ShadowOptions } from '../interface';
 import ObjectImporter from '../utils/object-importer';
-import { saveDebounce } from '../utils';
 import { setObjectShadow } from '../utils/fabric';
 
 class ObjectsHandler extends Base {
@@ -184,7 +183,7 @@ class ObjectsHandler extends Base {
         }
       }
       canvas.requestRenderAll();
-      saveDebounce(this.editor.historyHandler, 'update');
+      this.editor.historyHandler.saveDebounced('update');
     }
   }
 
@@ -244,8 +243,8 @@ class ObjectsHandler extends Base {
       }
       canvas.requestRenderAll();
       refObject.setCoords();
-      // 不能直接去save，一定要节流执行，不然像opacity这种属性变化会过于频繁
-      saveDebounce(this.editor.historyHandler, 'update');
+
+      this.editor.historyHandler.saveDebounced('update');
     }
   };
 
