@@ -138,6 +138,10 @@ export const Store = types
     _fontSizeUpdate() {
       self._updateFontSize = self._updateFontSize + 1;
     },
+    // 仅更新 store 中的背景色（不触发画布更新，用于撤销重做同步）
+    _syncBackgroundColor(color: any) {
+      self.backgroundColor = color;
+    },
   }))
   // UI层的
   .actions(self => ({
@@ -200,6 +204,12 @@ export const Store = types
       });
       self.editor.on('textbox:modified', () => {
         self._fontSizeUpdate();
+      });
+      // 撤销重做时同步背景色到 UI
+      self.editor.on('history:changed', (data: any) => {
+        if (data?.backgroundColor !== undefined) {
+          self._syncBackgroundColor(data.backgroundColor);
+        }
       });
     },
   }))

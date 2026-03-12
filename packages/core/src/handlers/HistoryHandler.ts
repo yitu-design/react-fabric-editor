@@ -1,6 +1,6 @@
 import type { HandlersOptions } from '../interface';
 
-import { FabricObject, util } from 'fabric';
+import { FabricObject, Gradient, util } from 'fabric';
 import { DebouncedFunc, throttle, debounce } from 'lodash-es';
 import Base from './Base';
 
@@ -33,11 +33,13 @@ export type TransactionType =
 export interface HistoryProps {
   type: TransactionType;
   json: any;
+  backgroundColor?: any; // workarea 背景色
   index?: number;
 }
 
 class HistoryHandler extends Base {
   private current: FabricObject[] = [];
+  private currentBgColor: any = '';
   private redos: HistoryProps[];
   private undos: HistoryProps[];
   // private histories: HistoryProps[];
@@ -53,6 +55,7 @@ class HistoryHandler extends Base {
   initialize() {
     const canvasJSON = this.canvas.toJSON();
     this.current = canvasJSON.objects;
+    this.currentBgColor = this.editor.workareaHandler?.workarea?.fill || '';
     this.redos = [];
     this.undos = [];
   }
@@ -71,12 +74,15 @@ class HistoryHandler extends Base {
     try {
       if (this.current) {
         const json = this.current;
+        const backgroundColor = this.currentBgColor;
         this.undos.push({
           type: type,
           json,
+          backgroundColor,
         });
         const canvasJSON = this.canvas.toJSON();
         this.current = canvasJSON.objects;
+        this.currentBgColor = this.editor.workareaHandler?.workarea?.fill || '';
         // 保存的时候顺便更新上下文
         this.editor.objectsHandler.updateContextObjects();
       }
@@ -100,6 +106,7 @@ class HistoryHandler extends Base {
       this.redos.push({
         type: 'redo',
         json: this.current,
+        backgroundColor: this.currentBgColor,
       });
       this.restore(undo);
     }
@@ -116,6 +123,7 @@ class HistoryHandler extends Base {
     this.undos.push({
       type: 'undo',
       json: this.current,
+      backgroundColor: this.currentBgColor,
     });
     this.restore(redo);
   }, 100);
@@ -131,6 +139,19 @@ class HistoryHandler extends Base {
       enlivenObjects.forEach(enlivenObject => {
         this.canvas.add(enlivenObject);
       });
+
+      // 恢复背景色
+      if (transaction.backgroundColor !== undefined) {
+        this.currentBgColor = transaction.backgroundColor;
+        const color = transaction.backgroundColor;
+        if (typeof color === 'object') {
+          this.editor.workareaHandler.workarea.set('fill', new Gradient(color));
+        } else {
+          this.editor.workareaHandler.workarea.set('fill', color);
+        }
+        this.canvas.requestRenderAll();
+      }
+
       this.emitStatus();
       this.active = false;
 
@@ -148,6 +169,7 @@ class HistoryHandler extends Base {
     this.editor.emit('history:changed', {
       hasUndo: this.undos.length >= 1,
       hasRedo: this.redos.length > 0,
+      backgroundColor: this.currentBgColor,
     });
   };
 

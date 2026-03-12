@@ -1,5 +1,5 @@
 import { StoreType } from '../model/store';
-import { ColorPicker, Tooltip, Button } from 'antd';
+import { ColorPicker, Tooltip, Button, message } from 'antd';
 import type { ColorPickerProps, GetProp } from 'antd';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
@@ -82,6 +82,7 @@ const AddImage = observer(({ store }: { store: StoreType }) => {
     const { target } = e;
     if (!target.files || target.files.length === 0) return;
 
+    message.loading('图片上传中...', 0);
     for (const file of target.files) {
       // 本地模式
       const url = await uploadFunc(file);
@@ -93,6 +94,8 @@ const AddImage = observer(({ store }: { store: StoreType }) => {
     }
 
     target.value = '';
+    message.destroy();
+    message.success('图片上传成功');
   };
   return (
     <div>

@@ -159,7 +159,7 @@ class WorkareaHandler extends Base {
     }
 
     this.canvas.requestRenderAll();
-    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea:bg' });
+    this.editor.historyHandler.saveDebounced('update');
   }
 
   get options(): Required<ILayer> {
