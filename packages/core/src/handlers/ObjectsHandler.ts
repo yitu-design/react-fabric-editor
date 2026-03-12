@@ -459,6 +459,7 @@ class ObjectsHandler extends Base {
       setObjectShadow(activeObject, options);
     }
     this.canvas.requestRenderAll();
+    this.editor.historyHandler.saveDebounced('update');
   };
 
   /**
@@ -737,6 +738,8 @@ class ObjectsHandler extends Base {
 
     element.set({ clipPath });
     this.canvas.renderAll();
+
+    this.editor.historyHandler.save('update');
   }
 
   // 添加到画布

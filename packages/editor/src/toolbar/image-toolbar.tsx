@@ -48,6 +48,7 @@ const ButtonStyle = {
   },
 };
 export const ImageFitToBackground = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
+  const editor = store.editor;
   return (
     <Button
       type="text"
@@ -81,7 +82,8 @@ export const ImageFitToBackground = observer(({ element, store }: { element: Fab
         });
 
         element.setCoords();
-        store.editor?.customCanvas?.canvas?.requestRenderAll();
+        editor?.customCanvas?.canvas?.requestRenderAll();
+        editor?.historyHandler.save('update');
       }}
     >
       {translate('toolbar.fitToBackground')}
@@ -120,6 +122,7 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
         element.set({ clipPath: null });
         store.editor?.customCanvas?.canvas?.requestRenderAll();
         store._triggerUpdate();
+        store.editor?.historyHandler.save('update');
       }}
     >
       {translate('toolbar.removeClip')}

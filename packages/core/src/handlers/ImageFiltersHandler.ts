@@ -240,6 +240,8 @@ class ImageFiltersHandler extends Base {
       activeObjectImg.applyFilters();
     }
 
+    this.editor.historyHandler.saveDebounced('update');
+
     this.canvas.renderAll();
   }
 
@@ -282,6 +284,8 @@ class ImageFiltersHandler extends Base {
     }
 
     this.canvas.renderAll();
+
+    this.editor.historyHandler.saveDebounced('update');
     return filterObj;
   }
 
@@ -343,6 +347,8 @@ class ImageFiltersHandler extends Base {
     }
 
     this.canvas.renderAll();
+
+    this.editor.historyHandler.saveDebounced('update');
   }
 }
 

@@ -334,7 +334,10 @@ const TextFontSize = observer(({ elements, store }: InputProps) => {
       max={4 * store.height}
       value={Math.round(fontSize)}
       onChange={onChange}
-      style={{ width: 70 }}
+      style={{ width: 75 }}
+      styles={{
+        actions: { opacity: 1, width: 24 },
+      }}
     />
   );
 });
