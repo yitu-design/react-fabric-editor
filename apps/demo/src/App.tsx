@@ -120,7 +120,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       <div style={{ height: 'calc(100% - 50px)', width: '100vw' }}>
         <DesignEditorContainer className="design-app-container">
           <SidePanelWrap>
-            <SidePanel store={store} defaultSection="xxoo" />
+            <SidePanel store={store} defaultSection="size" />
           </SidePanelWrap>
           <WorkspaceWrap>
             <Toolbar store={store} />
