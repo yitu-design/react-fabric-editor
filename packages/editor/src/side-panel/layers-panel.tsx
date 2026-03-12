@@ -129,10 +129,8 @@ export const LayersPanel = observer(({ store }: { store: StoreType }) => {
           newState.forEach((ele, index) => {
             const i = newState.length - index;
             if (store.objects.indexOf(ele) !== i) {
-              // store.editor?.layerHandler.setElementZIndex(i, ele.id);
               store.editor?.layerHandler.updateLayerOrderByTargetIndex(i, true, ele);
-
-              store._triggerUpdate(); // 调完之后一些聚焦对象状态也要更新的
+              // store._triggerUpdate(); // 调完之后一些聚焦对象状态也要更新的
             }
           });
         }}

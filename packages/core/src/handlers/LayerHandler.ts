@@ -43,7 +43,7 @@ class LayerHandler extends Base {
    * @param obj 被移动的元素，不传入时默认画布中当前选择的元素
    * @returns
    */
-  public updateLayerOrderByDirect(direct: -1 | 1, obj?: FabricObject) {
+  updateLayerOrderByDirect(direct: -1 | 1, obj?: FabricObject) {
     const currentObj = obj ?? this.canvas.getActiveObject();
     if (!currentObj) {
       return;
@@ -63,7 +63,7 @@ class LayerHandler extends Base {
    * @param obj 被移动的元素，不传入时默认画布中当前选择的元素
    * @returns
    */
-  public updateLayerOrderByTargetIndex(target: number, moveInEffectiveLayer = true, obj?: FabricObject) {
+  updateLayerOrderByTargetIndex(target: number, moveInEffectiveLayer = true, obj?: FabricObject) {
     this.getLayers();
     const layerList = this.layerList;
     const currentObj = obj ?? this.canvas.getActiveObject();
@@ -83,7 +83,7 @@ class LayerHandler extends Base {
       step -= 1;
     }
 
-    this.editor.objectsHandler.updateContextObjects(); // 移动元素到指定图层
+    this.editor.historyHandler.save('update');
 
     return true;
   }

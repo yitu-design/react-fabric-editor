@@ -16,11 +16,7 @@ import Base from './Base';
 export type TransactionType =
   | 'add'
   | 'remove'
-  | 'modified' // 好像取消了以下4种，统一叫 modified
-  //   | 'moved'
-  //   | 'scaled'
-  //   | 'rotated'
-  //   | 'skewed'
+  | 'modified'
   | 'group'
   | 'ungroup'
   | 'paste'
@@ -28,16 +24,14 @@ export type TransactionType =
   | 'bringToFront'
   | 'sendBackwards'
   | 'sendToBack'
-  // | 'redo'
-  // | 'undo'
-  // | 'layout'
-  | 'update'
-  // | 'load'
+  | 'redo'
+  | 'undo'
+  | 'update' //
   | 'lock'
   | 'unlock';
 
 export interface HistoryProps {
-  type: string;
+  type: TransactionType;
   json: any;
   index?: number;
 }

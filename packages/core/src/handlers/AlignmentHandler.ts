@@ -6,7 +6,7 @@ class AlignmentHandler extends Base {
    * Moves an object to the top of the frame. If multiple objects are selected,
    * will move all objects to the top of the selection.
    */
-  public alignTop = (id?: string) => {
+  alignTop = (id?: string) => {
     const workarea = this.editor.workareaHandler.getWorkarea();
 
     let refObject = this.canvas.getActiveObject();
@@ -37,6 +37,7 @@ class AlignmentHandler extends Base {
         currentObject.setCoords();
       }
       this.canvas.requestRenderAll();
+      this.editor.historyHandler.save('update');
     }
   };
 
@@ -44,7 +45,7 @@ class AlignmentHandler extends Base {
    * Moves an object to the middle of the frame. If multiple objects are selected,
    * will move all objects to the middle of the selection.
    */
-  public alignMiddle = (id?: string) => {
+  alignMiddle = (id?: string) => {
     const workarea = this.editor.workareaHandler.getWorkarea();
     let refObject = this.canvas.getActiveObject() as Required<FabricObject>;
     if (id) {
@@ -78,6 +79,7 @@ class AlignmentHandler extends Base {
         currentObject.setCoords();
       }
       this.canvas.requestRenderAll();
+      this.editor.historyHandler.save('update');
     }
   };
 
@@ -85,7 +87,7 @@ class AlignmentHandler extends Base {
    * Moves an object to the bottom of the frame. If multiple objects are selected,
    * will move all objects to the bottom of the selection.
    */
-  public alignBottom = (id?: string) => {
+  alignBottom = (id?: string) => {
     const workarea = this.editor.workareaHandler.getWorkarea();
     let refObject = this.canvas.getActiveObject() as Required<FabricObject>;
     if (id) {
@@ -119,6 +121,7 @@ class AlignmentHandler extends Base {
         currentObject.setCoords();
       }
       this.canvas.requestRenderAll();
+      this.editor.historyHandler.save('update');
     }
   };
 
@@ -126,7 +129,7 @@ class AlignmentHandler extends Base {
    * Moves an object to the left of the frame. If multiple objects are selected,
    * will move all objects to the left of the selection.
    */
-  public alignLeft = (id?: string) => {
+  alignLeft = (id?: string) => {
     const workarea = this.editor.workareaHandler.getWorkarea();
     let refObject = this.canvas.getActiveObject();
     if (id) {
@@ -156,6 +159,7 @@ class AlignmentHandler extends Base {
         currentObject.setCoords();
       }
       this.canvas.requestRenderAll();
+      this.editor.historyHandler.save('update');
     }
   };
 
@@ -163,7 +167,7 @@ class AlignmentHandler extends Base {
    * Moves an object to the center of the frame. If multiple objects are selected,
    * will move all objects to the center of the selection.
    */
-  public alignCenter = (id?: string) => {
+  alignCenter = (id?: string) => {
     const workarea = this.editor.workareaHandler.getWorkarea();
     let refObject = this.canvas.getActiveObject() as Required<FabricObject>;
     if (id) {
@@ -197,6 +201,7 @@ class AlignmentHandler extends Base {
         currentObject.setCoords();
       }
       this.canvas.requestRenderAll();
+      this.editor.historyHandler.save('update');
     }
   };
 
@@ -204,7 +209,7 @@ class AlignmentHandler extends Base {
    * Moves an object to the right of the frame. If multiple objects are selected,
    * will move all objects to the right of the selection.
    */
-  public alignRight = (id?: string) => {
+  alignRight = (id?: string) => {
     const workarea = this.editor.workareaHandler.getWorkarea();
     let refObject = this.canvas.getActiveObject() as Required<FabricObject>;
     if (id) {
@@ -237,6 +242,7 @@ class AlignmentHandler extends Base {
         currentObject.setCoords();
       }
       this.canvas.requestRenderAll();
+      this.editor.historyHandler.save('update');
     }
   };
 
@@ -324,6 +330,7 @@ class AlignmentHandler extends Base {
     });
     canvas.setActiveObject(sel);
     canvas.requestRenderAll();
+    this.editor.historyHandler.saveDebounced('update');
   }
 
   /**
@@ -413,6 +420,7 @@ class AlignmentHandler extends Base {
     });
     canvas.setActiveObject(sel);
     canvas.requestRenderAll();
+    this.editor.historyHandler.saveDebounced('update');
   }
 }
 export default AlignmentHandler;
