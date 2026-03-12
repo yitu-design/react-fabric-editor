@@ -131,6 +131,7 @@ export const LayersPanel = observer(({ store }: { store: StoreType }) => {
             if (store.objects.indexOf(ele) !== i) {
               store.editor?.layerHandler.updateLayerOrderByTargetIndex(i, true, ele);
               store._triggerUpdate(); // 这里不能删除，主要是右侧的图层顺序组件需要它的状态
+              // 这里会有个问题，从上往下排序的时候会执行多次
               store.editor?.historyHandler.saveDebounced('update');
             }
           });
