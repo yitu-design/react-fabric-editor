@@ -137,7 +137,9 @@ class HistoryHandler extends Base {
       this.active = true;
       const enlivenObjects = await util.enlivenObjects<FabricObject>(objects);
       enlivenObjects.forEach(enlivenObject => {
-        this.canvas.add(enlivenObject);
+        if (enlivenObject.id !== 'workarea') {
+          this.canvas.add(enlivenObject);
+        }
       });
 
       // 恢复背景色

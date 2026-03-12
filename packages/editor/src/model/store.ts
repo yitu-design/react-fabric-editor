@@ -17,33 +17,6 @@ export interface ExportOptions {
   filter?: (object: any) => boolean;
 }
 
-// 基础属性，所有元素都有
-// export interface BaseElement {
-//   id: string;
-//   type: string;
-//   name?: string;
-//   locked?: boolean;
-//   [key: string]: any; // 允许额外属性
-// }
-
-// // 定义每个元素的类型
-// export type ElementType =
-//   | (BaseElement & {
-//       type: 'textbox';
-//       text: string;
-//     })
-//   | (BaseElement & {
-//       type: 'image';
-//       src: string;
-//     })
-//   | (BaseElement & {
-//       type: 'group';
-//       objects: ElementsArray;
-//     })
-//   | BaseElement; // 兜底：未知类型
-
-// export type ElementsArray = ElementType[];
-
 export const forEveryChild = (node: any, cb: any) => {
   if (node?.objects) {
     for (const r of node.objects) {

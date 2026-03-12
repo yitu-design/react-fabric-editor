@@ -77,6 +77,7 @@ class WorkareaHandler extends Base {
   }
 
   setSize({ width, height, isClear = false }: { width: number; height: number; isClear?: boolean }) {
+    this.canvas.discardActiveObject();
     // 清除画布（保留 workarea）并重置背景色
     if (isClear) {
       const objects = this.canvas.getObjects().filter(obj => obj.id !== 'workarea');
