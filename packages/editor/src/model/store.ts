@@ -194,7 +194,8 @@ export const Store = types
     // 订阅 editor 事件
     setupEditorListeners() {
       if (!self.editor) return;
-      self.editor.on('object:modified', () => {
+      self.editor.on('object:modified', (action: any) => {
+        console.log('action ---> ', action);
         self._triggerUpdate();
       });
       self.editor.on('textbox:modified', () => {

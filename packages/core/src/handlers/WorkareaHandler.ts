@@ -43,9 +43,6 @@ class WorkareaHandler extends Base {
     this.canvas.add(workarea);
     this.canvas.renderAll();
     this.workarea = workarea;
-    // if (this.canvas.clearHistory) {
-    //   this.canvas.clearHistory();
-    // }
     this.auto();
   }
 
@@ -97,7 +94,7 @@ class WorkareaHandler extends Base {
     this.auto();
 
     // 触发修改事件
-    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea:resize' });
+    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea' });
   }
 
   /**
@@ -162,8 +159,7 @@ class WorkareaHandler extends Base {
     }
 
     this.canvas.requestRenderAll();
-    // 通知刷新
-    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea:bg' });
+    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea' });
   }
 
   get options(): Required<ILayer> {
@@ -171,13 +167,6 @@ class WorkareaHandler extends Base {
     return options as Required<ILayer>;
   }
 
-  // 这个就是等于 fitRatio
-  // _getScale() {
-  //   return util.findScaleToFit(this.getWorkarea()!, {
-  //     width: this.editor.canvasContainer.offsetWidth,
-  //     height: this.editor.canvasContainer.offsetHeight,
-  //   });
-  // }
   get fitRatio() {
     const options = this.workarea || { width: 0, height: 0 };
     const canvasWidth = this.canvas.getWidth();

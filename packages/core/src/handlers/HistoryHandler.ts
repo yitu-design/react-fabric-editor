@@ -23,7 +23,7 @@ export type TransactionType =
   //   | 'skewed'
   | 'group'
   | 'ungroup'
-  // | 'paste'
+  | 'paste'
   | 'bringForward'
   | 'bringToFront'
   | 'sendBackwards'
@@ -31,7 +31,7 @@ export type TransactionType =
   // | 'redo'
   // | 'undo'
   // | 'layout'
-  // | 'update'
+  | 'update'
   // | 'load'
   | 'lock'
   | 'unlock';
@@ -46,9 +46,9 @@ class HistoryHandler extends Base {
   private current: FabricObject[] = [];
   private redos: HistoryProps[];
   private undos: HistoryProps[];
-  private histories: HistoryProps[];
-  public historyIndex: number = -1;
-  public maxHistoryNumber: number = 30;
+  // private histories: HistoryProps[];
+  // public historyIndex: number = -1;
+  // public maxHistoryNumber: number = 30;
   public active: boolean = false;
 
   constructor(props: HandlersOptions) {

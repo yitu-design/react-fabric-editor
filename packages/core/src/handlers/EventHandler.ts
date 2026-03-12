@@ -77,7 +77,7 @@ class EventHandler extends Base {
 
   objectModified = (event: ModifiedEvent<TPointerEvent>) => {
     const { target } = event;
-    if (event.action === 'cropimage') {
+    if (event.action === 'crop') {
       this.editor.imageCropHandler.cropDone(target.toJSON());
       return;
     }

@@ -284,9 +284,7 @@ class ObjectsHandler extends Base {
     this.canvas.discardActiveObject();
     this.canvas.renderAll();
 
-    if (!this.editor.historyHandler.active) {
-      this.editor.historyHandler.save('remove');
-    }
+    this.editor.historyHandler.save('remove');
     this.updateContextObjects(); // remove
   };
 

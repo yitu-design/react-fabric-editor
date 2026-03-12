@@ -18,12 +18,18 @@ export function normalizePoint(
 
 export function fireCropImageEvent(target: fabric.Object) {
   target.canvas?.fire('object:modified', <any>{
-    action: 'cropimage',
+    action: 'crop',
     target,
   });
 }
 
-export function calcScale(newPoint: { x: number; y: number }, height: number, width: number, flipX?: boolean, flipY?: boolean) {
+export function calcScale(
+  newPoint: { x: number; y: number },
+  height: number,
+  width: number,
+  flipX?: boolean,
+  flipY?: boolean
+) {
   const scaleX = Math.abs(newPoint.x / width);
   const scaleY = Math.abs(newPoint.y / height);
   if (flipX || flipY) {
@@ -293,8 +299,12 @@ const cropFromTopLeft = withReadapatingTheShape((eventData, transform, x, y) => 
 // @ts-ignore
 const cropFromBottomRight = withReadapatingTheShape((eventData, transform, x, y) => {
   const { target } = transform;
-  const right = target.flipX ? cropFromRightFlig(eventData, transform, x, y) : cropFromRight(eventData, transform, x, y);
-  const bottom = target.flipY ? cropFromBottomFlig(eventData, transform, x, y) : cropFromBottom(eventData, transform, x, y);
+  const right = target.flipX
+    ? cropFromRightFlig(eventData, transform, x, y)
+    : cropFromRight(eventData, transform, x, y);
+  const bottom = target.flipY
+    ? cropFromBottomFlig(eventData, transform, x, y)
+    : cropFromBottom(eventData, transform, x, y);
   return right || bottom;
 });
 
@@ -302,14 +312,18 @@ const cropFromBottomRight = withReadapatingTheShape((eventData, transform, x, y)
 const cropFromBottomLeft = withReadapatingTheShape((eventData, transform, x, y) => {
   const { target } = transform;
   const left = target.flipX ? cropFromLeftFlig(eventData, transform, x, y) : cropFromLeft(eventData, transform, x, y);
-  const bottom = target.flipY ? cropFromBottomFlig(eventData, transform, x, y) : cropFromBottom(eventData, transform, x, y);
+  const bottom = target.flipY
+    ? cropFromBottomFlig(eventData, transform, x, y)
+    : cropFromBottom(eventData, transform, x, y);
   return left || bottom;
 });
 
 // @ts-ignore
 const cropFromTopRight = withReadapatingTheShape((eventData, transform, x, y) => {
   const { target } = transform;
-  const right = target.flipX ? cropFromRightFlig(eventData, transform, x, y) : cropFromRight(eventData, transform, x, y);
+  const right = target.flipX
+    ? cropFromRightFlig(eventData, transform, x, y)
+    : cropFromRight(eventData, transform, x, y);
   const top = target.flipY ? cropFromTopFlig(eventData, transform, x, y) : cropFromTop(eventData, transform, x, y);
   return right || top;
 });
@@ -319,7 +333,10 @@ function imageCornerTL(dim, finalMatrix, fabricObject /* currentControl */) {
   const matrix = fabricObject.calcTransformMatrix();
   const vpt = fabricObject.getViewportTransform();
   const _finalMatrix = fabric.util.multiplyTransformMatrices(vpt, matrix);
-  const point = new fabric.Point(-fabricObject.width / 2 - fabricObject.cropX, -fabricObject.height / 2 - fabricObject.cropY);
+  const point = new fabric.Point(
+    -fabricObject.width / 2 - fabricObject.cropX,
+    -fabricObject.height / 2 - fabricObject.cropY
+  );
   return point.transform(_finalMatrix);
 }
 

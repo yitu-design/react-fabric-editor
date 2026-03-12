@@ -1,5 +1,6 @@
 import { debounce } from 'lodash-es';
-import HistoryHandler, { TransactionType } from '../handlers/HistoryHandler';
+import type HistoryHandler from '../handlers/HistoryHandler';
+import type { TransactionType } from '../handlers/HistoryHandler';
 
 // 只执行最后一次保存
 export const saveDebounce = debounce((history: HistoryHandler, type: TransactionType) => {
