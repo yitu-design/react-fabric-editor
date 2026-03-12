@@ -148,8 +148,8 @@ export const Store = types
       self.editor?.workareaHandler.setWorkareaBgColor(color);
     },
     // 修改属性
-    set(e: FabricObject, options: any) {
-      self.editor?.objectsHandler.update(options, e.id);
+    set(options: any, element?: FabricObject) {
+      self.editor?.objectsHandler.update(options, element?.id);
     },
     // 设置单位
     setUnit({ unit, dpi }: { unit: any; dpi?: any }) {

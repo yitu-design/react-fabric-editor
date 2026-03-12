@@ -101,12 +101,13 @@ class ImageCropHandler extends Base {
     newImg.applyFilters();
 
     this.canvas.setActiveObject(newImg);
-    // this.canvas.renderAll();
+
     // 删除裁剪元素
     setTimeout(() => {
       this.canvas.remove(this.cropImg);
       this.canvas.renderAll();
-      this.editor.emit('object:modified', { target: newImg, action: 'crop' });
+      console.log('裁剪完成');
+      this.editor.historyHandler.save('update');
     });
   }
 

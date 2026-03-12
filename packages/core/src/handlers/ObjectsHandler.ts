@@ -113,7 +113,6 @@ class ObjectsHandler extends Base {
     canvas.add(object);
     canvas.setActiveObject(object);
 
-    this.updateContextObjects(); // add
     this.editor.historyHandler.save('add');
   }
 
@@ -133,7 +132,7 @@ class ObjectsHandler extends Base {
       this.canvas.setActiveObject(element);
     }
 
-    this.updateContextObjects(); // addJson
+    this.editor.historyHandler.save('add');
   }
 
   /**
@@ -247,7 +246,6 @@ class ObjectsHandler extends Base {
       refObject.setCoords();
       // 不能直接去save，一定要节流执行，不然像opacity这种属性变化会过于频繁
       saveDebounce(this.editor.historyHandler, 'update');
-      this.updateContextObjects(); // update
     }
   };
 
@@ -285,7 +283,6 @@ class ObjectsHandler extends Base {
     this.canvas.renderAll();
 
     this.editor.historyHandler.save('remove');
-    this.updateContextObjects(); // remove
   };
 
   clone = () => {
@@ -305,6 +302,7 @@ class ObjectsHandler extends Base {
             this.canvas.setActiveObject(duplicates[0]);
           }
           this.canvas.requestRenderAll();
+          this.editor.historyHandler.save('add');
         });
       }
     }
@@ -443,7 +441,6 @@ class ObjectsHandler extends Base {
     this.canvas.getObjects().forEach(o => {
       if (o.id === id) {
         this.canvas.remove(o);
-        this.updateContextObjects(); // removeById
       }
     });
     this.canvas.requestRenderAll();
@@ -483,7 +480,7 @@ class ObjectsHandler extends Base {
     this.canvas.add(group);
     this.canvas.setActiveObject(group);
 
-    this.updateContextObjects(); // Group
+    this.editor.historyHandler.save('group');
   };
 
   ungroup = () => {
@@ -505,7 +502,7 @@ class ObjectsHandler extends Base {
     }
     this.canvas.renderAll();
 
-    this.updateContextObjects(); // ungroup
+    this.editor.historyHandler.save('ungroup');
   };
 
   /**
@@ -541,7 +538,7 @@ class ObjectsHandler extends Base {
     pathElement.top -= (pathElement.height! * pathScale) / 2;
     this.renderCanvas(pathElement);
 
-    this.updateContextObjects();
+    this.editor.historyHandler.save('add');
   }
 
   /**
@@ -651,7 +648,7 @@ class ObjectsHandler extends Base {
 
       this.renderCanvas(shapeElement);
 
-      this.updateContextObjects();
+      this.editor.historyHandler.save('add');
     } else {
       console.warn('未知的shape类型');
     }

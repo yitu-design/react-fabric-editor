@@ -83,6 +83,8 @@ class HistoryHandler extends Base {
         });
         const canvasJSON = this.canvas.toJSON();
         this.current = canvasJSON.objects;
+        // 保存的时候顺便更新上下文
+        this.editor.objectsHandler.updateContextObjects();
       }
     } catch (err) {
       console.log(err);

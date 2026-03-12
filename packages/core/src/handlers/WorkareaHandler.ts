@@ -94,7 +94,7 @@ class WorkareaHandler extends Base {
     this.auto();
 
     // 触发修改事件
-    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea' });
+    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea:size' });
   }
 
   /**
@@ -159,7 +159,7 @@ class WorkareaHandler extends Base {
     }
 
     this.canvas.requestRenderAll();
-    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea' });
+    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea:bg' });
   }
 
   get options(): Required<ILayer> {

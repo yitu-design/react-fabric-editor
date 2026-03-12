@@ -1660,7 +1660,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
                 onRemove={() => {
                   store.find(e => {
                     if ('textbox' === e.type && e.fontFamily === font.fontFamily) {
-                      store.set(e, { fontFamily: 'Roboto' });
+                      store.set({ fontFamily: 'Roboto' }, e);
                     }
                     return false;
                   });

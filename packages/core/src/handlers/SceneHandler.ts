@@ -26,10 +26,9 @@ class SceneHandler extends Base {
       this.editor.workareaHandler.workarea = newWorkarea;
     }
 
-    this.editor.workareaHandler.auto();
-    this.editor.objectsHandler.updateContextObjects();
-
-    this.editor.historyHandler.initialize();
+    this.editor.workareaHandler.auto(); // 适配屏幕
+    this.editor.historyHandler.initialize(); // 初始化历史记录
+    this.editor.objectsHandler.updateContextObjects(); // 更新objects数据
 
     return newWorkarea;
   }

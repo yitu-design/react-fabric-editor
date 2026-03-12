@@ -87,8 +87,6 @@ class LockHandler extends Base {
       setLockState(refObject, true);
       this.canvas.requestRenderAll();
       this.editor.historyHandler.save('lock');
-      this.editor.objectsHandler.updateContextObjects();
-
       this.editor.emit('object:modified', { target: refObject, action: 'lock' }); // 触发聚焦对象的刷新
     }
   };
@@ -110,8 +108,6 @@ class LockHandler extends Base {
       setLockState(refObject, false);
       this.canvas.requestRenderAll();
       this.editor.historyHandler.save('unlock');
-      this.editor.objectsHandler.updateContextObjects();
-
       this.editor.emit('object:modified', { target: refObject, action: 'unlock' }); // 触发聚焦对象的刷新
     }
   };

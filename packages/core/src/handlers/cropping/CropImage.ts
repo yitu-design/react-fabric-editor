@@ -155,7 +155,7 @@ class CropImage extends FabricImage implements CropImageInstance {
 
   /**
    * 确定裁剪
-   * @param isOff 是否不触发完成事件 object:modified
+   * @param isOff 是否不触发完成事件
    * @returns
    */
   onDeselectEvent(isOff?: boolean) {
@@ -309,7 +309,11 @@ class CropImage extends FabricImage implements CropImageInstance {
     const { action, target } = transform;
     if (action.substring(0, 5) === 'scale') {
       // give us the current position of the opposite corner
-      target.cropAnchorPoint = target.translateToOriginPoint(target.getCenterPoint(), transform.originX, transform.originY);
+      target.cropAnchorPoint = target.translateToOriginPoint(
+        target.getCenterPoint(),
+        transform.originX,
+        transform.originY
+      );
     }
   }
 
