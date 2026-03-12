@@ -25,21 +25,21 @@ const getFillKey = (fill: any): string => {
 
 // 背景选择器
 export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
-  const workarea = store.editor?.workareaHandler.workarea;
-  const fill = workarea?.fill;
+  // 以 store.backgroundColor 作为数据源，实现多处组件状态共享
+  const storeColor = store.backgroundColor;
 
   // 本地状态：存储 antd Color 对象或转换后的值
-  const [localColor, setLocalColor] = useState<Color>(() => convertFillToPickerValue(fill));
+  const [localColor, setLocalColor] = useState<Color>(() => convertFillToPickerValue(storeColor));
   // 追踪是否正在编辑
   const isEditingRef = useRef(false);
-  // 追踪上一次的 fabric fill key
-  const prevFillKeyRef = useRef<string>(getFillKey(fill));
+  // 追踪上一次的 store backgroundColor key
+  const prevFillKeyRef = useRef<string>(getFillKey(storeColor));
 
-  // 当 fill 变化且不在编辑中时，同步到本地状态
-  const currentFillKey = getFillKey(fill);
+  // 当 store.backgroundColor 变化且不在编辑中时，同步到本地状态
+  const currentFillKey = getFillKey(storeColor);
   if (currentFillKey !== prevFillKeyRef.current && !isEditingRef.current) {
     prevFillKeyRef.current = currentFillKey;
-    setLocalColor(convertFillToPickerValue(fill));
+    setLocalColor(convertFillToPickerValue(storeColor));
   }
 
   // 缓存 value，避免每次渲染生成新对象
@@ -55,7 +55,7 @@ export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
           onOpenChange={open => {
             isEditingRef.current = open;
             if (!open) {
-              prevFillKeyRef.current = getFillKey(fill);
+              prevFillKeyRef.current = getFillKey(storeColor);
             }
           }}
           onChange={color => {
@@ -65,9 +65,9 @@ export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
             const backgroundColor = color.toCssString();
             if (backgroundColor.includes('gradient')) {
               const gradient = cssGradient2FabricGradient(backgroundColor);
-              store.editor?.workareaHandler.setWorkareaBgColor(gradient);
+              store.setBackgroundColor(gradient);
             } else {
-              store.editor?.workareaHandler.setWorkareaBgColor(backgroundColor);
+              store.setBackgroundColor(backgroundColor);
             }
           }}
         />
