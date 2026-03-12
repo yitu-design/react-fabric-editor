@@ -119,7 +119,8 @@ class LayerHandler extends Base {
     if (refObject) {
       this.canvas.bringObjectForward(refObject);
       this.canvas.requestRenderAll();
-      this.editor.objectsHandler.updateContextObjects();
+
+      this.editor.historyHandler.save('bringForward');
     }
   };
 
@@ -134,7 +135,7 @@ class LayerHandler extends Base {
     if (refObject) {
       this.canvas.bringObjectToFront(refObject);
       this.canvas.requestRenderAll();
-      this.editor.objectsHandler.updateContextObjects();
+      this.editor.historyHandler.save('bringToFront');
     }
   };
   /**
@@ -148,7 +149,7 @@ class LayerHandler extends Base {
     if (refObject) {
       this.canvas.sendObjectBackwards(refObject);
       this.canvas.requestRenderAll();
-      this.editor.objectsHandler.updateContextObjects();
+      this.editor.historyHandler.save('sendBackwards');
     }
   };
 
@@ -169,7 +170,7 @@ class LayerHandler extends Base {
         this.canvas.sendObjectToBack(workarea);
       }
       this.canvas.requestRenderAll();
-      this.editor.objectsHandler.updateContextObjects();
+      this.editor.historyHandler.save('sendToBack');
     }
   };
 }
