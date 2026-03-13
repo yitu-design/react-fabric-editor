@@ -86,7 +86,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       } catch {}
       store.setSize({ width: Math.round(widthPx), height: Math.round(heightPx) });
       store.setUnit({ unit });
-      store.setBackgroundColor(bgColor);
+      store.setBackgroundColor(bgColor); // 会有个延迟保存的操作
 
       // 默认添加一个文字
       const fontSize = 44;
@@ -94,18 +94,24 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       const x = widthPx / 2 - textWidth / 2;
       const y = heightPx / 2 - fontSize / 2;
       const size = (widthPx + heightPx) / 2160;
-      store.addElement(
-        Object.assign(
-          { type: 'textbox', fontFamily: 'Roboto', text: '双击编辑文字' },
-          {
-            left: x,
-            top: y,
-            width: textWidth,
-            fontSize: fontSize * size,
-            splitByGrapheme: true,
-          }
+      store
+        .addElement(
+          Object.assign(
+            { type: 'textbox', fontFamily: 'Roboto', text: '双击编辑文字' },
+            {
+              left: x,
+              top: y,
+              width: textWidth,
+              fontSize: fontSize * size,
+              splitByGrapheme: true,
+            }
+          )
         )
-      );
+        ?.then(() => {
+          setTimeout(() => {
+            store.editor?.historyHandler.reset();
+          }, 1000);
+        });
     } else {
       project.firstLoad(templateData);
     }

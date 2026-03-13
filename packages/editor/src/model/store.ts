@@ -163,7 +163,7 @@ export const Store = types
     // 添加元素
     addElement(options: any) {
       console.log('添加json数据', options);
-      self.editor?.objectsHandler.addJson(options);
+      return self.editor?.objectsHandler.addJson(options);
     },
     // 设置画布的尺寸
     setSize({ width, height }: { width: number; height: number; useMagic?: boolean }) {

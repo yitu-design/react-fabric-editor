@@ -121,10 +121,10 @@ class ObjectsHandler extends Base {
    */
   async addJson(json: { [key: string]: string } | string) {
     const objects = (await util.enlivenObjects([json])) as FabricObject[];
-    console.log('objects ---> ', objects);
+    // console.log('objects ---> ', objects);
 
     for (const element of objects) {
-      console.log('element ---> ', element);
+      // console.log('element ---> ', element);
       element.id = nanoid(6);
       element.name = `addJson_${element.id}`;
       this.canvas.add(element);
