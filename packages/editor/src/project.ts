@@ -103,6 +103,7 @@ class Project {
     console.log('storeJSON', storeJSON);
 
     try {
+      // 模拟保存数据的异步操作
       await new Promise(resolve => setTimeout(resolve, 2000));
     } catch (error) {
       console.error('save error', error);
