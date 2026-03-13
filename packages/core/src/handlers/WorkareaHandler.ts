@@ -9,7 +9,7 @@ import { ILayer } from '../interface';
  */
 class WorkareaHandler extends Base {
   public workarea: Rect;
-  public zoomRatio: number = 0.7;
+  public zoomRatio: number = 0.6;
   private resizeObserver!: ResizeObserver;
 
   constructor(props: HandlersOptions) {
