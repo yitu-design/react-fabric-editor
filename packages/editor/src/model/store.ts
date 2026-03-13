@@ -4,7 +4,7 @@ import { Editor } from '@ydesign/core';
 import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
 import { downloadFile } from '@/utils/download';
 import * as fonts from '@/utils/fonts';
-
+import { observable, toJS } from 'mobx';
 import { isEqual } from 'es-toolkit/compat';
 
 export interface ExportOptions {
@@ -50,6 +50,7 @@ export const Font = types
 export const Store = types
   .model('Store', {
     name: 'yitu-design',
+    token: '',
     width: 1080,
     height: 1080,
     scale: 1,
@@ -416,10 +417,18 @@ export const Store = types
 export type StoreType = Instance<typeof Store>;
 export interface StoreProps {
   key: string;
+  token?: string;
 }
-export function createStore({ key }: StoreProps) {
+
+let TOKEN = observable({ value: '' });
+
+export const getToken = () => toJS(TOKEN);
+
+export function createStore({ key, token }: StoreProps) {
+  TOKEN = { value: token ?? '' };
   return Store.create({
     _key: key,
+    token: token ?? '',
   });
 }
 
