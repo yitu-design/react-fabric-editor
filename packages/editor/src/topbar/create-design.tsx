@@ -396,7 +396,7 @@ const CanvasSize = styled.div`
   align-items: center;
 
   border-radius: 8px;
-  background-color: #f6f7fa;
+  background-color: rgba(0, 0, 0, 0.05);
 
   .canvasSizeName {
     color: #616366;
@@ -663,8 +663,10 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
             data-active={item.key === activeCategory}
             className={cn(
               'createrSideBarItem',
-              'flex h-[40px] px-2 mb-2 cursor-pointer rounded-md items-center hover:bg-[#f2f2f2] text-[#333]',
-              { 'bg-[#1677ff4d] hover:bg-[#1677ff4d]': item.key === activeCategory }
+              'flex h-[40px] px-2 mb-2 cursor-pointer rounded-md items-center hover:bg-[#1677ff4d]',
+              {
+                'bg-[#1677ff4d] hover:bg-[#1677ff4d]': item.key === activeCategory,
+              }
             )}
             onClick={() => handleCategoryClick(item.key)}
           >
