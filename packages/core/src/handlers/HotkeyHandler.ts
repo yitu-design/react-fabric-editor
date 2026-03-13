@@ -100,6 +100,26 @@ class HotkeyHandler extends Base {
       },
       description: '重做',
     });
+
+    // 成组
+    this.register({
+      hotkey: 'ctrl+g, command+g',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.group();
+      },
+      description: '成组',
+    });
+
+    // 解组
+    this.register({
+      hotkey: 'ctrl+shift+g, command+shift+g',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.ungroup();
+      },
+      description: '解组',
+    });
   }
 
   // ─── 公共 API ─────────────────────────────────────────────────
