@@ -25,8 +25,6 @@ class EventHandler extends Base {
       'mouse:out': this.onMouseOut,
       'object:modified': this.objectModified,
     });
-
-    this.canvas.wrapperEl.addEventListener('keydown', this.onKeyDown.bind(this), false);
   }
 
   private roundRect = (x: number, y: number, w: number, h: number, radius: number) => {
@@ -71,8 +69,6 @@ class EventHandler extends Base {
       'mouse:out': this.onMouseOut,
       'object:modified': this.objectModified,
     });
-
-    this.canvas.wrapperEl.removeEventListener('keydown', this.onKeyDown.bind(this));
   }
 
   objectModified = (event: ModifiedEvent<TPointerEvent>) => {
@@ -207,16 +203,6 @@ class EventHandler extends Base {
       this.state.setActiveObject([]);
     }
   };
-
-  onKeyDown(event: KeyboardEvent) {
-    if (shourcutsManager.isDelete(event)) {
-      event.preventDefault();
-      this.editor.objectsHandler.remove();
-    } else if (shourcutsManager.isCtrlA(event)) {
-      event.preventDefault();
-      this.editor.objectsHandler.select();
-    }
-  }
 
   onMouseDown = () => {};
 }

@@ -17,6 +17,7 @@ import HistoryHandler from './handlers/HistoryHandler';
 import SceneHandler from './handlers/SceneHandler';
 import ImageFiltersHandler from './handlers/ImageFiltersHandler';
 import ImageCropHandler from './handlers/ImageCropHandler';
+import HotkeyHandler from './handlers/HotkeyHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -31,6 +32,7 @@ export class Editor extends EventManager {
   public zoomHandler: ZoomHandler;
   public objectsHandler: ObjectsHandler;
   public eventHandler: EventHandler;
+  public hotkeyHandler: HotkeyHandler;
   public lockHandler: LockHandler;
   public layerHandler: LayerHandler;
   public alignmentHandler: AlignmentHandler;
@@ -87,6 +89,7 @@ export class Editor extends EventManager {
     this.zoomHandler = new ZoomHandler(options);
     this.objectsHandler = new ObjectsHandler(options);
     this.eventHandler = new EventHandler(options);
+    this.hotkeyHandler = new HotkeyHandler(options);
     this.lockHandler = new LockHandler(options);
     this.layerHandler = new LayerHandler(options);
     this.alignmentHandler = new AlignmentHandler(options);
@@ -105,6 +108,7 @@ export class Editor extends EventManager {
   }
 
   public destroy() {
+    this.hotkeyHandler.destroy();
     this.customCanvas.destroy();
   }
 }
