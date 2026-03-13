@@ -120,6 +120,26 @@ class HotkeyHandler extends Base {
       },
       description: '解组',
     });
+
+    // up
+    // this.register({
+    //   hotkey: 'up',
+    //   handler: event => {
+    //     event.preventDefault();
+    //     this.editor.objectsHandler.update('up');
+    //   },
+    //   description: '向上移动',
+    // });
+
+    // esc
+    this.register({
+      hotkey: 'esc',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.deselect();
+      },
+      description: '取消选中',
+    });
   }
 
   // ─── 公共 API ─────────────────────────────────────────────────
