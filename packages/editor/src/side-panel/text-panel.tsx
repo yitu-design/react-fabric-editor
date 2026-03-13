@@ -3,7 +3,7 @@ import type { TabsProps } from 'antd';
 import type { FONT } from '@/utils/fonts';
 
 import { useEffect, useState } from 'react';
-import { Tabs, Button } from 'antd';
+import { Tabs, Button, message } from 'antd';
 import styled from 'styled-components';
 import { ImagesGrid } from './images-grid';
 import { Upload, Trash } from 'lucide-react';
@@ -1641,10 +1641,12 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
                 const { target } = e;
                 const file = target.files?.[0];
                 if (file) {
-                  console.log(file);
+                  message.loading('Uploading font...', 0);
                   const base64 = await toBase64(file);
                   const fontName = file.name.split('.')[0];
                   store.addFont({ fontFamily: fontName, name: fontName, url: base64 as string });
+                  message.destroy();
+                  message.success('Font uploaded successfully!');
                 }
               }}
             />
