@@ -7,10 +7,11 @@ import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { useProject } from '@ydesign/react-editor/project';
 import { Topbar } from '@ydesign/react-editor/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
+import { ConfigProvider, theme } from 'antd';
 
 import type { ParamsType } from './main';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { unitToPx } from '@ydesign/react-editor/utils/unit';
 
@@ -43,9 +44,23 @@ const fonts = [
   },
 ];
 
+function usePrefersDark() {
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setDark(mql.matches);
+    onChange();
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  return dark;
+}
+
 function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();
-  console.log('params', params);
+  const dark = usePrefersDark();
 
   useEffect(() => {
     /**
@@ -108,28 +123,34 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
   }, [project.language]);
 
   return (
-    <div
-      style={{
-        width: '100vw',
-        height: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
+    <ConfigProvider
+      theme={{
+        algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
       }}
     >
-      <Topbar store={store} />
-      <div style={{ height: 'calc(100% - 50px)', width: '100vw' }}>
-        <DesignEditorContainer className="design-app-container">
-          <SidePanelWrap>
-            <SidePanel store={store} defaultSection="xxx" />
-          </SidePanelWrap>
-          <WorkspaceWrap>
-            <Toolbar store={store} />
-            <Workspace store={store} />
-            <ZoomButtons store={store} />
-          </WorkspaceWrap>
-        </DesignEditorContainer>
+      <div
+        style={{
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <Topbar store={store} />
+        <div style={{ height: 'calc(100% - 50px)', width: '100vw' }}>
+          <DesignEditorContainer className="design-app-container">
+            <SidePanelWrap>
+              <SidePanel store={store} defaultSection="xxx" />
+            </SidePanelWrap>
+            <WorkspaceWrap>
+              <Toolbar store={store} />
+              <Workspace store={store} />
+              <ZoomButtons store={store} />
+            </WorkspaceWrap>
+          </DesignEditorContainer>
+        </div>
       </div>
-    </div>
+    </ConfigProvider>
   );
 }
 
