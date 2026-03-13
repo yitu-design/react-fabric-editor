@@ -70,7 +70,16 @@ const Status = observer(({ project }: { project: ProjectType }) => {
   const config = statusConfig[project.status] || statusConfig.saved;
   return (
     <Tooltip title={translate(config.textKey)}>
-      <Button type="text" style={{ marginLeft: 14, color: config.color }} icon={config.icon}>
+      <Button
+        type="text"
+        style={{ marginLeft: 14, color: config.color }}
+        icon={config.icon}
+        onClick={() => {
+          if (project.status === 'loading' || project.status === 'saved') {
+            project.save();
+          }
+        }}
+      >
         {translate(config.textKey)}
       </Button>
     </Tooltip>
