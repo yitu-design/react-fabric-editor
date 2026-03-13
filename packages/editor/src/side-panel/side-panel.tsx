@@ -18,6 +18,8 @@ import { BackgroundPanel } from './background-panel';
 import { LayersPanel } from './layers-panel';
 import { SizePanel } from './size-panel';
 
+import { theme } from 'antd';
+
 interface SectionTabProps {
   onClick: any;
   active: boolean;
@@ -257,7 +259,7 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
     const n = useRef(true);
     n.current && ((n.current = false), store.openSidePanel(defaultSection));
   })();
-
+  const { token } = theme.useToken();
   const isMobile = useMobile();
   useLayoutEffect(() => {
     if (isMobile) {
@@ -277,10 +279,14 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
   })?.Panel;
   const tabsRef = useRef<HTMLDivElement>(null);
   return (
-    <SidePanelContainer className={`bp5-navbar design-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}>
+    <SidePanelContainer
+      className={`bp5-navbar design-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}
+      style={{ backgroundColor: token.colorBgContainer, color: token.colorText }}
+    >
       <SideTabsContainer
-        className="design-side-tabs-container border-r-1 border-gray-200 dark:border-gray-800"
+        className="design-side-tabs-container"
         ref={tabsRef}
+        style={{ borderRight: `1px solid ${token.colorBorder}` }}
       >
         <SideTabsInner className="design-side-tabs-inner">
           {renderSections.map(({ name, Tab }) => {
@@ -302,7 +308,8 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
       </SideTabsContainer>
       {Panel && (
         <PanelContainer
-          className={clsx('bp5-navbar design-panel-container', 'border-r-1 border-gray-200 dark:border-gray-800')}
+          className={clsx('bp5-navbar design-panel-container')}
+          style={{ borderRight: `1px solid ${token.colorBorder}` }}
           onClick={e => {
             const closePanel = (e.target as HTMLElement).closest('.design-close-panel');
             const mobile = (e.target as HTMLElement).closest('.design-mobile');

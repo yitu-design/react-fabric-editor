@@ -6,7 +6,7 @@ import { FileMenu } from './file-menu';
 import type { ProjectType } from '../project';
 import { useProject } from '../project';
 
-import { Input, Tooltip, Button } from 'antd';
+import { Input, Tooltip, Button, theme } from 'antd';
 import { CloudUpload, Loader, Check } from 'lucide-react';
 import { translate } from '@/utils/l10n';
 import { pxToUnitRounded } from '@/utils/unit';
@@ -88,8 +88,17 @@ const Status = observer(({ project }: { project: ProjectType }) => {
 
 export const Topbar = observer(({ store }: { store: StoreType }) => {
   const project = useProject();
+  const { token } = theme.useToken();
+
   return (
-    <NavbarContainer className="topbar border-b-1 border-b-gray-200">
+    <NavbarContainer
+      className="topbar"
+      style={{
+        backgroundColor: token.colorBgContainer,
+        color: token.colorText,
+        borderBottom: `1px solid ${token.colorBorder}`,
+      }}
+    >
       <NavInner>
         <NavbarLeft>
           <div

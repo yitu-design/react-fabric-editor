@@ -44,6 +44,7 @@ const fonts = [
   },
 ];
 
+// 跟随系统切换主题
 function usePrefersDark() {
   const [dark, setDark] = useState(false);
 
@@ -140,7 +141,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         <div style={{ height: 'calc(100% - 50px)', width: '100vw' }}>
           <DesignEditorContainer className="design-app-container">
             <SidePanelWrap>
-              <SidePanel store={store} defaultSection="xxx" />
+              <SidePanel store={store} />
             </SidePanelWrap>
             <WorkspaceWrap>
               <Toolbar store={store} />
