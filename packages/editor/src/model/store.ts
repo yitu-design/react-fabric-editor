@@ -1,9 +1,11 @@
 import type { FabricObject } from '@ydesign/core';
 import { Editor } from '@ydesign/core';
 
-import { types, Instance, cast, flow, destroy } from 'mobx-state-tree';
+import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
 import { downloadFile } from '@/utils/download';
 import * as fonts from '@/utils/fonts';
+
+import { isEqual } from 'es-toolkit/compat';
 
 export interface ExportOptions {
   multiplier: number;
@@ -392,6 +394,22 @@ export const Store = types
 
       // 等待所有字体变体加载完成
       return Promise.all(stylesToLoad.map(style => fonts.loadFont(fontFamily, style.fontStyle, style.fontWeight)));
+    },
+  }))
+  // 监听数据变化
+  .actions(self => ({
+    on(eventName: any, callback: any) {
+      if (eventName === 'change') {
+        let beforeObjects = getSnapshot(self.objects);
+        return onSnapshot(self.objects, objects => {
+          const afterObjects = objects;
+          // deepEqual 深度对比 有数据不一样才去做变化
+          if (!isEqual(beforeObjects, afterObjects)) {
+            beforeObjects = afterObjects;
+            callback(afterObjects);
+          }
+        });
+      }
     },
   }));
 

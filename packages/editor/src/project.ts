@@ -36,6 +36,7 @@ class Project {
   status = 'saved'; // or 'has-changes' or 'saving' or 'loading'
   language = getFromStorage('ydesign-language') || navigator.language || 'en';
   designsLength = 0;
+  private saveTimeout: ReturnType<typeof setTimeout> | null = null;
   // 保存各种路由处理
   urls = {
     editorUrl: '/design',
@@ -44,6 +45,10 @@ class Project {
   constructor({ store }: ProjectOptions) {
     mobx.makeAutoObservable(this);
     this.store = store;
+
+    store.on('change', () => {
+      this.requestSave();
+    });
   }
 
   setLanguage(lang: string) {
@@ -51,7 +56,17 @@ class Project {
     setToStorage('ydesign-language', lang);
   }
 
-  requestSave() {}
+  requestSave() {
+    this.status = 'has-changes';
+    if (this.saveTimeout) {
+      return;
+    }
+    this.saveTimeout = setTimeout(() => {
+      this.saveTimeout = null;
+      // skip autosave if no project opened
+      this.save();
+    }, 5000);
+  }
 
   // 加载数据
   async firstLoad(data?: any) {
@@ -73,7 +88,9 @@ class Project {
     window.history.replaceState({}, '', `/design/${this.id}`);
   }
 
-  async save() {}
+  async save() {
+    console.log('有变化');
+  }
 
   // 设置全局字体列表
   async getGlobalFont(fonts?: FONT[]) {
