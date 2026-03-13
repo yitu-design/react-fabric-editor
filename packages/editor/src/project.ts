@@ -27,16 +27,18 @@ interface ProjectOptions {
 }
 
 class Project {
+  private saveTimeout: ReturnType<typeof setTimeout> | null = null;
+  private isOne: boolean = false; // 判断是否是第一次存储
   store: StoreType;
   id = '';
   name = '';
   user = {};
   skipSaving = false;
   cloudEnabled = false;
-  status = 'saved'; // or 'has-changes' or 'saving' or 'loading'
+  status = 'loading'; // or 'has-changes' or 'saving' or 'saved'
   language = getFromStorage('ydesign-language') || navigator.language || 'en';
   designsLength = 0;
-  private saveTimeout: ReturnType<typeof setTimeout> | null = null;
+
   // 保存各种路由处理
   urls = {
     editorUrl: '/design',
@@ -47,6 +49,11 @@ class Project {
     this.store = store;
 
     store.on('change', () => {
+      if (!this.isOne) {
+        this.isOne = true;
+
+        return;
+      }
       this.requestSave();
     });
   }
@@ -58,6 +65,7 @@ class Project {
 
   requestSave() {
     this.status = 'has-changes';
+    console.log('---> ', this.status);
     if (this.saveTimeout) {
       return;
     }
@@ -89,7 +97,18 @@ class Project {
   }
 
   async save() {
-    console.log('有变化');
+    this.status = 'saving';
+    console.log('---> ', this.status);
+    const storeJSON = this.store.toJSON();
+    console.log('storeJSON', storeJSON);
+
+    try {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    } catch (error) {
+      console.error('save error', error);
+    }
+    this.status = 'saved';
+    console.log('---> ', this.status);
   }
 
   // 设置全局字体列表

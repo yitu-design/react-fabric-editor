@@ -7,7 +7,7 @@ import type { ProjectType } from '../project';
 import { useProject } from '../project';
 
 import { Input, Tooltip, Button } from 'antd';
-import { CloudUpload } from 'lucide-react';
+import { CloudUpload, Loader, Check } from 'lucide-react';
 import { translate } from '@/utils/l10n';
 import { pxToUnitRounded } from '@/utils/unit';
 
@@ -45,12 +45,33 @@ const NavbarRight = styled('div')`
 `;
 
 // 保存状态
+const statusConfig: Record<string, { icon: React.ReactNode; textKey: string; color?: string }> = {
+  loading: {
+    icon: <CloudUpload size={16} style={{ display: 'flex', animation: 'spin 1s linear infinite' }} />,
+    textKey: 'topbar.statusLoading',
+  },
+  saved: {
+    icon: <Check size={16} style={{ display: 'flex', color: '#52c41a' }} />,
+    textKey: 'topbar.statusSaved',
+    color: '#52c41a',
+  },
+  'has-changes': {
+    icon: <CloudUpload size={16} style={{ display: 'flex', color: '#faad14' }} />,
+    textKey: 'topbar.statusHasChanges',
+    color: '#faad14',
+  },
+  saving: {
+    icon: <Loader size={16} style={{ display: 'flex', animation: 'spin 1s linear infinite' }} />,
+    textKey: 'topbar.statusSaving',
+  },
+};
+
 const Status = observer(({ project }: { project: ProjectType }) => {
-  console.log(project.status);
+  const config = statusConfig[project.status] || statusConfig.saved;
   return (
-    <Tooltip title={'保存作图记录'}>
-      <Button type="text" style={{ marginLeft: 14 }} icon={<CloudUpload size={16} style={{ display: 'flex' }} />}>
-        Save
+    <Tooltip title={translate(config.textKey)}>
+      <Button type="text" style={{ marginLeft: 14, color: config.color }} icon={config.icon}>
+        {translate(config.textKey)}
       </Button>
     </Tooltip>
   );

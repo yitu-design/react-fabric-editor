@@ -205,6 +205,10 @@
   "topbar": {
     "newDesign": "新建设计",
     "language": "语言",
-    "editableTextPlaceholder": "设计名称"
+    "editableTextPlaceholder": "设计名称",
+    "statusLoading": "保存",
+    "statusSaved": "已保存",
+    "statusHasChanges": "有未保存的修改",
+    "statusSaving": "正在保存..."
   }
 }

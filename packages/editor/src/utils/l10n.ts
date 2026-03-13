@@ -225,6 +225,10 @@ const translations = observable({
     newDesign: 'Create new design',
     language: 'Language',
     editableTextPlaceholder: 'Design name',
+    statusLoading: 'Save',
+    statusSaved: 'Saved',
+    statusHasChanges: 'Unsaved changes',
+    statusSaving: 'Saving...',
   },
 });
 
