@@ -307,6 +307,35 @@ class ObjectsHandler extends Base {
     }
   };
 
+  /**
+   * 移动箭头
+   * @param direction 方向
+   * @param amount 移动距离
+   * @param id 对象ID，可选
+   */
+  arrowMoving({ direction, amount }: { direction: 'up' | 'down' | 'left' | 'right'; amount: number; id?: string }) {
+    const activeObject = this.canvas.getActiveObject();
+    if (activeObject) {
+      switch (direction) {
+        case 'up':
+          activeObject.set('top', activeObject.top! - amount);
+          break;
+        case 'down':
+          activeObject.set('top', activeObject.top! + amount);
+          break;
+        case 'left':
+          activeObject.set('left', activeObject.left! - amount);
+          break;
+        case 'right':
+          activeObject.set('left', activeObject.left! + amount);
+          break;
+      }
+      activeObject.setCoords();
+      this.canvas.requestRenderAll();
+      this.editor.historyHandler.saveDebounced('update');
+    }
+  }
+
   select = (id?: string) => {
     this.canvas.discardActiveObject();
     if (id) {

@@ -121,15 +121,82 @@ class HotkeyHandler extends Base {
       description: '解组',
     });
 
-    // up
-    // this.register({
-    //   hotkey: 'up',
-    //   handler: event => {
-    //     event.preventDefault();
-    //     this.editor.objectsHandler.update('up');
-    //   },
-    //   description: '向上移动',
-    // });
+    // 向上移动
+    this.register({
+      hotkey: 'up',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.arrowMoving({ direction: 'up', amount: 2 });
+      },
+      description: '向上移动',
+    });
+    // 向下移动
+    this.register({
+      hotkey: 'down',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.arrowMoving({ direction: 'down', amount: 2 });
+      },
+      description: '向下移动',
+    });
+    // 向左移动
+    this.register({
+      hotkey: 'left',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.arrowMoving({ direction: 'left', amount: 2 });
+      },
+      description: '向左移动',
+    });
+    // 向右移动
+    this.register({
+      hotkey: 'right',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.arrowMoving({ direction: 'right', amount: 2 });
+      },
+      description: '向右移动',
+    });
+
+    // 向上移动（大步）
+    this.register({
+      hotkey: 'shift+up',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.arrowMoving({ direction: 'up', amount: 15 });
+      },
+      description: '向上移动（大步）',
+    });
+
+    // 向下移动（大步）
+    this.register({
+      hotkey: 'shift+down',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.arrowMoving({ direction: 'down', amount: 15 });
+      },
+      description: '向下移动（大步）',
+    });
+
+    // 向左移动（大步）
+    this.register({
+      hotkey: 'shift+left',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.arrowMoving({ direction: 'left', amount: 15 });
+      },
+      description: '向左移动（大步）',
+    });
+
+    // 向右移动（大步）
+    this.register({
+      hotkey: 'shift+right',
+      handler: event => {
+        event.preventDefault();
+        this.editor.objectsHandler.arrowMoving({ direction: 'right', amount: 15 });
+      },
+      description: '向右移动（大步）',
+    });
 
     // esc
     this.register({
@@ -167,9 +234,17 @@ class HotkeyHandler extends Base {
       hotkeys.unbind(hotkey, this.bindings.get(hotkey)!.handler);
     }
 
+    // 包装 handler：裁剪模式下跳过所有快捷键
+    const wrappedHandler: KeyHandler = (event, hk) => {
+      if (this.editor.imageCropHandler?.isCroping()) {
+        return;
+      }
+      handler(event, hk);
+    };
+
     // ⭐ 核心：element 指定为 canvas.wrapperEl，只监听此元素上的键盘事件
-    hotkeys(hotkey, { scope: 'editor', element: this.targetElement }, handler);
-    this.bindings.set(hotkey, binding);
+    hotkeys(hotkey, { scope: 'editor', element: this.targetElement }, wrappedHandler);
+    this.bindings.set(hotkey, { ...binding, handler: wrappedHandler });
   }
 
   /**
