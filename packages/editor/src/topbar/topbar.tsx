@@ -47,7 +47,7 @@ const NavbarRight = styled('div')`
 // 保存状态
 const statusConfig: Record<string, { icon: React.ReactNode; textKey: string; color?: string }> = {
   loading: {
-    icon: <CloudUpload size={16} style={{ display: 'flex', animation: 'spin 1s linear infinite' }} />,
+    icon: <CloudUpload size={16} style={{ display: 'flex' }} />,
     textKey: 'topbar.statusLoading',
   },
   saved: {
@@ -61,7 +61,7 @@ const statusConfig: Record<string, { icon: React.ReactNode; textKey: string; col
     color: '#faad14',
   },
   saving: {
-    icon: <Loader size={16} style={{ display: 'flex', animation: 'spin 1s linear infinite' }} />,
+    icon: <Loader size={16} style={{ display: 'flex' }} />,
     textKey: 'topbar.statusSaving',
   },
 };
