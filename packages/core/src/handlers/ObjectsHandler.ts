@@ -753,10 +753,7 @@ class ObjectsHandler extends Base {
   // 更新上下文
   updateContextObjects = () => {
     const objects = this.canvas.getObjects();
-    objects.forEach(item => {
-      item.setCoords();
-    });
-    this.state.setObjects(objects);
+    this.state.setObjects(objects.map(obj => obj.toJSON()));
   };
 }
 

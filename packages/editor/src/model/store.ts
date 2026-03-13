@@ -63,7 +63,7 @@ export const Store = types
     fonts: types.array(Font),
     editor: types.frozen<Editor | null>(null),
     custom: types.frozen(),
-    objects: types.frozen<any[]>([]),
+    objects: types.array(types.frozen()), // 这里还是不行存fabric的实例，所有的数据都是响应式的
     _key: '',
     _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
     _updateFontSize: 0, // 用于强制触发字体大小更新
@@ -72,7 +72,7 @@ export const Store = types
     // 当前选中的元素，会根据ids返回元素实例
     get selectedElements(): FabricObject[] {
       const _trigger = self._updateTrigger;
-      console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger, self.selectedElementsIds.toJSON());
+      console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
   }))
@@ -98,7 +98,9 @@ export const Store = types
         return i;
       }
     },
-    getElementById() {},
+    getElementById(id: string) {
+      return self.editor?.objectsHandler.findOneById(id);
+    },
   }))
   // UI层的
   .actions(self => ({
@@ -171,8 +173,7 @@ export const Store = types
     // 订阅 editor 事件
     setupEditorListeners() {
       if (!self.editor) return;
-      self.editor.on('object:modified', (action: any) => {
-        console.log('action ---> ', action);
+      self.editor.on('object:modified', () => {
         self._triggerUpdate();
       });
       self.editor.on('textbox:modified', () => {

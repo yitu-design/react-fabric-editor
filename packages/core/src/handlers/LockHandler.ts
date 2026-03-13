@@ -29,18 +29,6 @@ class LockHandler extends Base {
     super(props);
     this.init();
   }
-
-  init() {
-    // 监听框选事件，过滤掉锁定的元素
-    this.canvas.on('selection:created', () => {
-      this.filterLockedFromSelection();
-    });
-
-    this.canvas.on('selection:updated', () => {
-      this.filterLockedFromSelection();
-    });
-  }
-
   /**
    * 从当前选区中移除锁定的元素
    */
@@ -70,10 +58,21 @@ class LockHandler extends Base {
     }
   };
 
+  init() {
+    // 监听框选事件，过滤掉锁定的元素
+    this.canvas.on('selection:created', () => {
+      this.filterLockedFromSelection();
+    });
+
+    this.canvas.on('selection:updated', () => {
+      this.filterLockedFromSelection();
+    });
+  }
+
   /**
    * Lock object movement and disable controls
    */
-  public lock = (id?: string) => {
+  lock = (id?: string) => {
     let refObject: FabricObject | null | undefined = this.canvas.getActiveObject();
     if (id) {
       refObject = this.editor.objectsHandler.findOneById(id);
@@ -87,14 +86,16 @@ class LockHandler extends Base {
       setLockState(refObject, true);
       this.canvas.requestRenderAll();
       this.editor.historyHandler.save('lock');
-      this.editor.emit('object:modified', { target: refObject, action: 'lock' }); // 触发聚焦对象的刷新
+
+      // 要触发刷新，不触发刷新的话UI层的显示会有问题的
+      this.editor.emit('object:modified', { target: refObject, action: 'lock' });
     }
   };
 
   /**
    * Unlock active object
    */
-  public unlock = (id?: string) => {
+  unlock = (id?: string) => {
     let refObject: FabricObject | null | undefined = this.canvas.getActiveObject();
     if (id) {
       refObject = this.editor.objectsHandler.findOneById(id);
@@ -108,7 +109,9 @@ class LockHandler extends Base {
       setLockState(refObject, false);
       this.canvas.requestRenderAll();
       this.editor.historyHandler.save('unlock');
-      this.editor.emit('object:modified', { target: refObject, action: 'unlock' }); // 触发聚焦对象的刷新
+
+      // 触发聚焦对象的刷新
+      this.editor.emit('object:modified', { target: refObject, action: 'unlock' });
     }
   };
 }

@@ -115,8 +115,17 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
 });
 
 export const LayersPanel = observer(({ store }: { store: StoreType }) => {
-  const objects = store.objects.filter(item => item?.id !== 'workarea');
-  const children = objects.reverse();
+  const objects = store.objects;
+  const children = objects
+    .map(item => ({
+      id: item.id,
+      name: item.name,
+      type: item.type,
+      visible: item.visible,
+      lockMovementX: item.lockMovementX,
+    }))
+    .filter(item => item.id !== 'workarea');
+  children.reverse();
 
   return (
     <div style={{ height: '100%', overflow: 'auto' }}>
@@ -126,11 +135,13 @@ export const LayersPanel = observer(({ store }: { store: StoreType }) => {
         list={children}
         direction="horizontal"
         setList={newState => {
-          newState.forEach((ele, index) => {
+          newState.forEach((item, index) => {
             const i = newState.length - index;
-            if (store.objects.indexOf(ele) !== i) {
-              store.editor?.layerHandler.updateLayerOrderByTargetIndex(i, true, ele);
-              store._triggerUpdate(); // 这里不能删除，主要是右侧的图层顺序组件需要它的状态
+            const j = findIndex(store.objects, ele => ele.id === item.id);
+            if (j !== i) {
+              store.editor?.layerHandler.updateLayerOrderByTargetIndex(i, true, item);
+              // 这里不能删除，主要是右侧的图层顺序组件需要它的状态
+              store._triggerUpdate();
               // 这里会有个问题，从上往下排序的时候会执行多次
               store.editor?.historyHandler.saveDebounced('update');
             }

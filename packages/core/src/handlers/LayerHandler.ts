@@ -63,10 +63,10 @@ class LayerHandler extends Base {
    * @param obj 被移动的元素，不传入时默认画布中当前选择的元素
    * @returns
    */
-  updateLayerOrderByTargetIndex(target: number, moveInEffectiveLayer = true, obj?: FabricObject) {
+  updateLayerOrderByTargetIndex(target: number, moveInEffectiveLayer = true, obj?: { id: string }) {
     this.getLayers();
     const layerList = this.layerList;
-    const currentObj = obj ?? this.canvas.getActiveObject();
+    const currentObj = obj && obj.id ? this.editor.objectsHandler.findOneById(obj.id) : this.canvas.getActiveObject();
     if (!currentObj) {
       return false;
     }

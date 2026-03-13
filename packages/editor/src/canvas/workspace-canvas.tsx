@@ -34,12 +34,10 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       state: {
         editor: store.editor,
         activeObject: store.selectedElements,
-        // TODO: 临时数据
         objects: store.objects,
         zoomRatio: store.scale,
         setEditor: store._setEditor,
         setActiveObject: store.selectElements,
-        // TODO: 临时数据
         setObjects: store.setObjects,
         setZoomRatio: store.setScale,
       },
@@ -52,7 +50,6 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
     window._c = editor;
 
     return () => {
-      console.log('更新 canvas');
       editor.destroy();
     };
   }, []);
@@ -65,7 +62,10 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       className="bg-[#ecf0f1] dark:bg-[#92969d]"
     >
       {/* 内部阴影 */}
-      <div className="inside-shadow w-full h-full shadow-inner" style={{ position: 'absolute', zIndex: 2, pointerEvents: 'none' }}></div>
+      <div
+        className="inside-shadow w-full h-full shadow-inner"
+        style={{ position: 'absolute', zIndex: 2, pointerEvents: 'none' }}
+      ></div>
       <div
         style={{
           position: 'absolute',
