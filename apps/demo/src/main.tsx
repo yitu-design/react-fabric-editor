@@ -18,6 +18,7 @@ const getParams = () => {
     createEmptyPoster: params.get('createEmptyPoster') === 'true',
     createInfo: params.get('createInfo'),
     unit: params.get('unit'),
+    open: params.get('open'),
   };
 };
 

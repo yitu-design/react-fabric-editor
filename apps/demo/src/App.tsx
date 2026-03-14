@@ -88,30 +88,50 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       store.setUnit({ unit });
       store.setBackgroundColor(bgColor); // 会有个延迟保存的操作
 
-      // 默认添加一个文字
-      const fontSize = 44;
-      const textWidth = Math.round(widthPx) / 2;
-      const x = widthPx / 2 - textWidth / 2;
-      const y = heightPx / 2 - fontSize / 2;
-      const size = (widthPx + heightPx) / 2160;
-      store
-        .addElement(
-          Object.assign(
-            { type: 'textbox', fontFamily: 'Roboto', text: '双击编辑文字' },
-            {
-              left: x,
-              top: y,
-              width: textWidth,
-              fontSize: fontSize * size,
-              splitByGrapheme: true,
-            }
+      // 判断是否为图片打开模式（open 参数双重编码）
+      const openParam = params.open;
+      if (openParam) {
+        const imageUrl = decodeURIComponent(decodeURIComponent(openParam));
+        store
+          .addElement({
+            type: 'image',
+            src: imageUrl,
+            left: 0,
+            top: 0,
+            width: Math.round(widthPx),
+            height: Math.round(heightPx),
+          })
+          ?.then(() => {
+            setTimeout(() => {
+              store.editor?.historyHandler.reset();
+            }, 1000);
+          });
+      } else {
+        // 默认添加一个文字
+        const fontSize = 44;
+        const textWidth = Math.round(widthPx) / 2;
+        const x = widthPx / 2 - textWidth / 2;
+        const y = heightPx / 2 - fontSize / 2;
+        const size = (widthPx + heightPx) / 2160;
+        store
+          .addElement(
+            Object.assign(
+              { type: 'textbox', fontFamily: 'Roboto', text: '双击编辑文字' },
+              {
+                left: x,
+                top: y,
+                width: textWidth,
+                fontSize: fontSize * size,
+                splitByGrapheme: true,
+              }
+            )
           )
-        )
-        ?.then(() => {
-          setTimeout(() => {
-            store.editor?.historyHandler.reset();
-          }, 1000);
-        });
+          ?.then(() => {
+            setTimeout(() => {
+              store.editor?.historyHandler.reset();
+            }, 1000);
+          });
+      }
     } else {
       project.firstLoad(templateData);
     }

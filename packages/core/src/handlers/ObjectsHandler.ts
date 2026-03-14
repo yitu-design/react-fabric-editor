@@ -120,11 +120,15 @@ class ObjectsHandler extends Base {
    * @param json json 字符串
    */
   async addJson(json: { [key: string]: string } | string) {
-    const objects = (await util.enlivenObjects([json])) as FabricObject[];
-    // console.log('objects ---> ', objects);
+    // 如果是图片类型的 JSON，确保带上 crossOrigin 避免跨域污染 canvas
+    const jsonObj = typeof json === 'string' ? JSON.parse(json) : json;
+    if (jsonObj.type === 'image' && !jsonObj.crossOrigin) {
+      jsonObj.crossOrigin = 'anonymous';
+    }
+
+    const objects = (await util.enlivenObjects([jsonObj])) as FabricObject[];
 
     for (const element of objects) {
-      // console.log('element ---> ', element);
       element.id = nanoid(6);
       element.name = `addJson_${element.id}`;
       this.canvas.add(element);

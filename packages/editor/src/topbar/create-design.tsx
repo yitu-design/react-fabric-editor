@@ -683,7 +683,33 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
               <div className="openBtns flex">
                 <OpenBtn
                   onClick={() => {
-                    alert('图片模式开发中...');
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.onchange = () => {
+                      const file = input.files?.[0];
+                      if (!file) return;
+                      const img = new Image();
+                      // mock数据
+                      const objectUrl =
+                        'https://pub-d7c4dca6f69c4b329766184b707dc826.r2.dev/images/2026-03-14/25c84a10-32d1-47ef-b064-b017a7fca496/2d5a5d83-aaed-4fd4-a53b-e2e3fbf25940/8adeb8f2-b47a-40d7-9586-96b814bc479b.jpeg';
+                      img.onload = () => {
+                        const w = img.naturalWidth;
+                        const h = img.naturalHeight;
+                        URL.revokeObjectURL(objectUrl);
+                        // 双重编码，与 designkit 格式一致
+                        const encodedUrl = encodeURIComponent(encodeURIComponent(objectUrl));
+                        const params = new URLSearchParams({
+                          createEmptyPoster: 'true',
+                          width: String(w),
+                          height: String(h),
+                          unit: 'px',
+                        });
+                        window.open(`${project.urls.editorUrl}/?${params.toString()}&open=${encodedUrl}`, '_blank');
+                      };
+                      img.src = objectUrl;
+                    };
+                    input.click();
                   }}
                 >
                   <ImagePlus style={{ color: '#1677ff' }} />
