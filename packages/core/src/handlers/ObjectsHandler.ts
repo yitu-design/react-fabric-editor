@@ -313,8 +313,8 @@ class ObjectsHandler extends Base {
    * @param amount 移动距离
    * @param id 对象ID，可选
    */
-  arrowMoving({ direction, amount }: { direction: 'up' | 'down' | 'left' | 'right'; amount: number; id?: string }) {
-    const activeObject = this.canvas.getActiveObject();
+  arrowMoving({ direction, amount, id }: { direction: 'up' | 'down' | 'left' | 'right'; amount: number; id?: string }) {
+    const activeObject = id ? this.findOneById(id) : this.canvas.getActiveObject();
     if (activeObject) {
       switch (direction) {
         case 'up':
