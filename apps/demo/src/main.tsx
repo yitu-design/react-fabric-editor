@@ -5,7 +5,11 @@ import { createProject, ProjectContext } from '@ydesign/react-editor/project';
 
 import App from './App.tsx';
 
-const store = createStore({ key: 'nFA5H9elEytDyPyvKL7T' });
+const store = createStore({
+  key: 'nFA5H9elEytDyPyvKL7T',
+  token:
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiJlOTJlMTIzYy0zYWUwLTQzZWYtODkyYy1lMDBlNTYwODYzMGYiLCJ1c2VybmFtZSI6IjJkNWE1ZDgzLWFhZWQtNGZkNC1hNTNiLWUyZTNmYmYyNTk0MCIsInN1YiI6IjQ2MDIwMDEyM0BxcS5jb20iLCJvcmdhbml6YXRpb25JZHMiOlsiMjVjODRhMTAtMzJkMS00N2VmLWIwNjQtYjAxN2E3ZmNhNDk2Il0sImlzUGFzc3dvcmRMb2dpbiI6dHJ1ZSwiaWF0IjoxNzczNDcxNzk5LCJleHAiOjE3NzQwNzY1OTl9.eMHsMrj-q0rKil8ukxgryu2wNwEdsZ8wPqzVF2KG5WQ',
+});
 const project = createProject({ store });
 
 const getParams = () => {

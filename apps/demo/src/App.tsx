@@ -7,7 +7,7 @@ import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { useProject } from '@ydesign/react-editor/project';
 import { Topbar } from '@ydesign/react-editor/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
-import { ConfigProvider, theme } from 'antd';
+import { App as AntdApp, ConfigProvider, theme } from 'antd';
 
 import type { ParamsType } from './main';
 
@@ -155,6 +155,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
       }}
     >
+      <AntdApp>
       <div
         style={{
           width: '100vw',
@@ -177,6 +178,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           </DesignEditorContainer>
         </div>
       </div>
+      </AntdApp>
     </ConfigProvider>
   );
 }

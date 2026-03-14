@@ -2,7 +2,7 @@
 import type { StoreType } from '@/model/store';
 import type { ProjectType } from '@/project';
 
-import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip } from 'antd';
+import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip, App } from 'antd';
 import type { Color } from 'antd/es/color-picker';
 import {
   Grid2X2,
@@ -21,6 +21,10 @@ import { cn } from '@/lib/utils';
 import { useRef, useState, useMemo, useCallback } from 'react';
 import styled from 'styled-components';
 import { unitToPx, pxToUnitRounded } from '@/utils/unit';
+
+import axios from '@/utils/use-axios';
+import type { ApiResponse, UploadImageResult } from '@/utils/use-axios';
+import { uploadImage } from '@/utils/api';
 
 const categories = [
   { key: 'all', label: '全部', icon: Grid2X2 },
@@ -518,6 +522,7 @@ const MIN_SIZE_PX = 20;
 const MAX_SIZE_PX = 8000;
 
 export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDesignProps) => {
+  const { message, modal } = App.useApp();
   const [activeCategory, setActiveCategory] = useState('all');
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -686,28 +691,69 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                     const input = document.createElement('input');
                     input.type = 'file';
                     input.accept = 'image/*';
-                    input.onchange = () => {
+                    input.onchange = async () => {
                       const file = input.files?.[0];
                       if (!file) return;
-                      const img = new Image();
-                      // mock数据
-                      const objectUrl =
-                        'https://pub-d7c4dca6f69c4b329766184b707dc826.r2.dev/images/2026-03-14/25c84a10-32d1-47ef-b064-b017a7fca496/2d5a5d83-aaed-4fd4-a53b-e2e3fbf25940/8adeb8f2-b47a-40d7-9586-96b814bc479b.jpeg';
-                      img.onload = () => {
-                        const w = img.naturalWidth;
-                        const h = img.naturalHeight;
-                        URL.revokeObjectURL(objectUrl);
-                        // 双重编码，与 designkit 格式一致
-                        const encodedUrl = encodeURIComponent(encodeURIComponent(objectUrl));
+                      try {
+                        message.loading('正在上传...', 0);
+                        const postUrl = uploadImage();
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        const res = (await axios.post(postUrl, formData, {
+                          headers: { 'Content-Type': 'multipart/form-data' },
+                        })) as unknown as ApiResponse<UploadImageResult>;
+                        console.log('res', res);
+                        const { url, width, height } = res.result;
+                        console.log('url', url, width, height);
+                        const encodedUrl = encodeURIComponent(encodeURIComponent(url));
                         const params = new URLSearchParams({
                           createEmptyPoster: 'true',
-                          width: String(w),
-                          height: String(h),
+                          width: String(width),
+                          height: String(height),
                           unit: 'px',
                         });
-                        window.open(`${project.urls.editorUrl}/?${params.toString()}&open=${encodedUrl}`, '_blank');
-                      };
-                      img.src = objectUrl;
+                        message.destroy();
+                        const targetUrl = `${project.urls.editorUrl}/?${params.toString()}&open=${encodedUrl}`;
+                        const newWindow = window.open(targetUrl, '_blank');
+                        if (!newWindow || newWindow.closed) {
+                          // 弹窗被拦截，弹出引导提示
+                          modal.info({
+                            title: '允许显示弹出窗口',
+                            width: 480,
+                            content: (
+                              <div style={{ padding: '16px 0' }}>
+                                <p style={{ marginBottom: 8, color: '#666' }}>你需要授权本站在浏览器打开多个窗口。</p>
+                                <div style={{ marginBottom: 12 }}>
+                                  <p>
+                                    <b>第1步</b>
+                                  </p>
+                                  <p>点击浏览器右侧顶部弹出的阻止程序图标。</p>
+                                </div>
+                                <div style={{ marginBottom: 12 }}>
+                                  <p>
+                                    <b>第2步</b>
+                                  </p>
+                                  <p>点击始终允许显示弹出式窗口和进行重定向。</p>
+                                </div>
+                                <div style={{ marginBottom: 12 }}>
+                                  <p>
+                                    <b>第3步</b>
+                                  </p>
+                                  <p>点击完成按钮，即可正常使用功能啦~</p>
+                                </div>
+                              </div>
+                            ),
+                            okText: '我知道啦',
+                            onOk: () => {
+                              window.open(targetUrl, '_blank');
+                            },
+                          });
+                        }
+                      } catch (err: any) {
+                        message.destroy();
+                        message.error('上传失败，请重试');
+                        console.error('上传失败:', err?.response?.status, err?.response?.data || err.message);
+                      }
                     };
                     input.click();
                   }}
