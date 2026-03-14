@@ -119,7 +119,7 @@ class ObjectsHandler extends Base {
    * 批量添加元素
    * @param json json 字符串
    */
-  async addJson(json: { [key: string]: string } | string) {
+  async addJson(json: { [key: string]: string } | string, isHistory = true) {
     // 如果是图片类型的 JSON，确保带上 crossOrigin 避免跨域污染 canvas
     const jsonObj = typeof json === 'string' ? JSON.parse(json) : json;
     if (jsonObj.type === 'image' && !jsonObj.crossOrigin) {
@@ -135,7 +135,9 @@ class ObjectsHandler extends Base {
       this.canvas.setActiveObject(element);
     }
 
-    this.editor.historyHandler.save('add');
+    if (isHistory) {
+      this.editor.historyHandler.save('add');
+    }
   }
 
   /**

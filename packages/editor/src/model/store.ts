@@ -123,11 +123,11 @@ export const Store = types
   }))
   // UI层的
   .actions(self => ({
-    setBackgroundColor(color: string | Record<string, any>) {
+    setBackgroundColor(color: string | Record<string, any>, isHistory?: boolean) {
       // UI层的更新
       self.backgroundColor = color;
       // 画布层的更新
-      self.editor?.workareaHandler.setWorkareaBgColor(color);
+      self.editor?.workareaHandler.setWorkareaBgColor(color, isHistory);
     },
     // 修改属性
     set(options: any, element?: FabricObject) {
@@ -160,10 +160,15 @@ export const Store = types
     clone() {
       self.editor?.objectsHandler.clone();
     },
-    // 添加元素
-    addElement(options: any) {
+    /**
+     * 添加jsons元素
+     * @param options 元素json数据
+     * @param isHistory 是否记录历史
+     * @returns
+     */
+    addElement(options: any, isHistory?: boolean) {
       console.log('添加json数据', options);
-      return self.editor?.objectsHandler.addJson(options);
+      return self.editor?.objectsHandler.addJson(options, isHistory);
     },
     // 设置画布的尺寸
     setSize({ width, height }: { width: number; height: number; useMagic?: boolean }) {

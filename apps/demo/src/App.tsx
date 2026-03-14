@@ -63,7 +63,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();
   const dark = usePrefersDark();
 
-  useEffect(() => {
+  const loadData = async () => {
     /**
      * 加载模板数据
      *  如果是 createEmptyPoster 模式表示创建空白页面，不要去加载数据了
@@ -86,26 +86,24 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       } catch {}
       store.setSize({ width: Math.round(widthPx), height: Math.round(heightPx) });
       store.setUnit({ unit });
-      store.setBackgroundColor(bgColor); // 会有个延迟保存的操作
+      store.setBackgroundColor(bgColor, false); // 会有个延迟保存的操作
 
       // 判断是否为图片打开模式（open 参数双重编码）
       const openParam = params.open;
       if (openParam) {
         const imageUrl = decodeURIComponent(decodeURIComponent(openParam));
-        store
-          .addElement({
+        await store.addElement(
+          {
             type: 'image',
             src: imageUrl,
             left: 0,
             top: 0,
             width: Math.round(widthPx),
             height: Math.round(heightPx),
-          })
-          ?.then(() => {
-            setTimeout(() => {
-              store.editor?.historyHandler.reset();
-            }, 1000);
-          });
+          },
+          false
+        );
+        store.editor?.historyHandler.initialize();
       } else {
         // 默认添加一个文字
         const fontSize = 44;
@@ -113,24 +111,20 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         const x = widthPx / 2 - textWidth / 2;
         const y = heightPx / 2 - fontSize / 2;
         const size = (widthPx + heightPx) / 2160;
-        store
-          .addElement(
-            Object.assign(
-              { type: 'textbox', fontFamily: 'Roboto', text: '双击编辑文字' },
-              {
-                left: x,
-                top: y,
-                width: textWidth,
-                fontSize: fontSize * size,
-                splitByGrapheme: true,
-              }
-            )
-          )
-          ?.then(() => {
-            setTimeout(() => {
-              store.editor?.historyHandler.reset();
-            }, 1000);
-          });
+        await store.addElement(
+          {
+            type: 'textbox',
+            fontFamily: 'Roboto',
+            text: '双击编辑文字',
+            left: x,
+            top: y,
+            width: textWidth,
+            fontSize: fontSize * size,
+            splitByGrapheme: true,
+          },
+          false
+        );
+        store.editor?.historyHandler.initialize();
       }
     } else {
       project.firstLoad(templateData);
@@ -138,6 +132,10 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
 
     // 加载全局字体（直接使用从主入口导入的 replaceGlobalFonts）
     project.getGlobalFont(fonts);
+  };
+
+  useEffect(() => {
+    loadData();
   }, []);
 
   useEffect(() => {
@@ -156,28 +154,28 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       }}
     >
       <AntdApp>
-      <div
-        style={{
-          width: '100vw',
-          height: '100vh',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <Topbar store={store} />
-        <div style={{ height: 'calc(100% - 50px)', width: '100vw' }}>
-          <DesignEditorContainer className="design-app-container">
-            <SidePanelWrap>
-              <SidePanel store={store} />
-            </SidePanelWrap>
-            <WorkspaceWrap>
-              <Toolbar store={store} />
-              <Workspace store={store} />
-              <ZoomButtons store={store} />
-            </WorkspaceWrap>
-          </DesignEditorContainer>
+        <div
+          style={{
+            width: '100vw',
+            height: '100vh',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <Topbar store={store} />
+          <div style={{ height: 'calc(100% - 50px)', width: '100vw' }}>
+            <DesignEditorContainer className="design-app-container">
+              <SidePanelWrap>
+                <SidePanel store={store} />
+              </SidePanelWrap>
+              <WorkspaceWrap>
+                <Toolbar store={store} />
+                <Workspace store={store} />
+                <ZoomButtons store={store} />
+              </WorkspaceWrap>
+            </DesignEditorContainer>
+          </div>
         </div>
-      </div>
       </AntdApp>
     </ConfigProvider>
   );

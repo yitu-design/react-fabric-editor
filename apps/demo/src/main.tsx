@@ -5,10 +5,12 @@ import { createProject, ProjectContext } from '@ydesign/react-editor/project';
 
 import App from './App.tsx';
 
+// 正式环境的token
+const token =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiI2NzQyMjJmZi1kZTYzLTRiMWEtYTUyMy00ZjU4YjdkNTgwM2QiLCJ1c2VybmFtZSI6ImI4YTdjNWU1LWM3ZTUtNDViYi05MzFkLWFmNWU1NGE3YzczZSIsInN1YiI6IjQ2MDIwMDEyM0BxcS5jb20iLCJvcmdhbml6YXRpb25JZHMiOlsiNWU3ODQ0NDctNmFhNS00Y2JmLThkNjctMGI5MjE1ZTdjN2JlIl0sImlzUGFzc3dvcmRMb2dpbiI6dHJ1ZSwiaWF0IjoxNzczNDk5MzQ4LCJleHAiOjE3NzQxMDQxNDh9.C9JAdTMhtZ8K9ZAWnnQhc-D19q7HlEDE50qCgk9LRfA';
 const store = createStore({
   key: 'nFA5H9elEytDyPyvKL7T',
-  token:
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiJlOTJlMTIzYy0zYWUwLTQzZWYtODkyYy1lMDBlNTYwODYzMGYiLCJ1c2VybmFtZSI6IjJkNWE1ZDgzLWFhZWQtNGZkNC1hNTNiLWUyZTNmYmYyNTk0MCIsInN1YiI6IjQ2MDIwMDEyM0BxcS5jb20iLCJvcmdhbml6YXRpb25JZHMiOlsiMjVjODRhMTAtMzJkMS00N2VmLWIwNjQtYjAxN2E3ZmNhNDk2Il0sImlzUGFzc3dvcmRMb2dpbiI6dHJ1ZSwiaWF0IjoxNzczNDcxNzk5LCJleHAiOjE3NzQwNzY1OTl9.eMHsMrj-q0rKil8ukxgryu2wNwEdsZ8wPqzVF2KG5WQ',
+  token: token,
 });
 const project = createProject({ store });
 

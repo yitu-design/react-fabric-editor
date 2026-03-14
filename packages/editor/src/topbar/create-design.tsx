@@ -751,8 +751,9 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                         }
                       } catch (err: any) {
                         message.destroy();
-                        message.error('上传失败，请重试');
-                        console.error('上传失败:', err?.response?.status, err?.response?.data || err.message);
+                        const errMsg = err?.message || '上传失败，请重试';
+                        message.error(errMsg);
+                        console.error('上传失败:', errMsg, err);
                       }
                     };
                     input.click();

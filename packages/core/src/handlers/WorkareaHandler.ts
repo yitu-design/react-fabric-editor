@@ -151,7 +151,7 @@ class WorkareaHandler extends Base {
     this.resizeObserver.unobserve(this.editor.canvasContainer);
   }
 
-  setWorkareaBgColor(color: any) {
+  setWorkareaBgColor(color: any, isHistory = true) {
     // 看是不是渐变色
     if (typeof color === 'object') {
       this.workarea.set('fill', new Gradient(color));
@@ -160,7 +160,10 @@ class WorkareaHandler extends Base {
     }
 
     this.canvas.requestRenderAll();
-    this.editor.historyHandler.saveDebounced('update');
+
+    if (isHistory) {
+      this.editor.historyHandler.saveDebounced('update');
+    }
   }
 
   get options(): Required<ILayer> {

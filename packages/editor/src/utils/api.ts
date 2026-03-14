@@ -2,8 +2,8 @@
  * 后台的接口汇总
  */
 
-// export const URL = 'https://api.yitupic.com'; // 正式环境
-export const URL = 'http://localhost:9003'; // 本地环境
+export const URL = 'https://api.yitupic.com'; // 正式环境
+// export const URL = 'http://localhost:9003'; // 本地环境
 export const API = `${URL}/api`;
 export const getAPI = () => URL + '/api';
 
