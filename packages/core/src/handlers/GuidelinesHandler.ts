@@ -12,9 +12,21 @@ class GuidelinesHandler extends Base {
   public aligningLineWidth: any;
   public aligningLineColor: any;
   public ctx: CanvasRenderingContext2D;
+  private _enabled: boolean = true;
+
   constructor(props: HandlersOptions) {
     super(props);
     this.initAligningGuidelines(this.canvas);
+  }
+
+  /** 禁用参考线（裁剪模式时调用） */
+  disable() {
+    this._enabled = false;
+  }
+
+  /** 启用参考线（裁剪完成/取消时调用） */
+  enable() {
+    this._enabled = true;
   }
 
   initAligningGuidelines(canvas: FabricCanvas) {
@@ -67,7 +79,9 @@ class GuidelinesHandler extends Base {
     const verticalLines: Array<{ x: number; y1: number; y2: number }> = [];
     const horizontalLines: Array<{ x1: number; x2: number; y: number }> = [];
 
+    const self = this;
     canvas.on('object:moving', function (e) {
+      if (!self._enabled) return;
       const activeObject = e.target;
       if (!activeObject) return;
 

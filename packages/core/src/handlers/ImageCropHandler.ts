@@ -22,6 +22,7 @@ class ImageCropHandler extends Base {
    */
   cropStart(imgElement: FabricImage, index = 0, orginSrc: string) {
     this.isCropping = true;
+    this.editor.guidelinesHandler.disable();
 
     this.originImg = imgElement;
     this.originIndex = index;
@@ -59,6 +60,7 @@ class ImageCropHandler extends Base {
    */
   cropDone(cropImg: CropImage) {
     this.isCropping = false;
+    this.editor.guidelinesHandler.enable();
     const originImgData = this.originImg.toJSON();
     delete cropImg.id; // 不能用裁剪元素的id
     const newImgData = Object.assign({}, originImgData, cropImg);
@@ -116,6 +118,7 @@ class ImageCropHandler extends Base {
    */
   cropCancel() {
     this.isCropping = false;
+    this.editor.guidelinesHandler.enable();
 
     this.canvas.add(this.originImg);
     // this.originImg.moveTo(this.originIndex);
