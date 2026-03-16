@@ -78,7 +78,7 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
       <div style={{ height: '100%' }}>
         <Dragger {...props}>
           <p className="flex items-center justify-center">
-            <Inbox size={60} />
+            <Inbox size={65} color="#4d4d4d" />
           </p>
           <p className="ant-upload-text">拖拽文件到此处上传或点击上传</p>
           <p className="ant-upload-hint">
