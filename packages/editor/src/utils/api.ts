@@ -16,12 +16,15 @@ export const URLS: Record<string, (...args: any[]) => string> = {
   templateDetail: (id: string) => `${getAPI()}/templates/detail/${id}`,
   // 上传图片
   uploadImage: () => `${getAPI()}/images/upload`,
+  // psd解析
+  psdParse: () => `${getAPI()}/psd/parser`,
 };
 
 export const getFontList = () => URLS.fontList();
 export const templateList = () => URLS.templateList();
 export const templateDetail = (id: string) => URLS.templateDetail(id);
 export const uploadImage = () => URLS.uploadImage();
+export const psdParse = () => URLS.psdParse();
 
 export const setAPI = (o: string, t: (...args: any[]) => string) => {
   URLS[o] = t;

@@ -25,6 +25,7 @@ import { unitToPx, pxToUnitRounded } from '@/utils/unit';
 import axios from '@/utils/use-axios';
 import type { ApiResponse, UploadImageResult } from '@/utils/use-axios';
 import { uploadImage } from '@/utils/api';
+import { PSDParser } from './psd-parser';
 
 const categories = [
   { key: 'all', label: '全部', icon: Grid2X2 },
@@ -534,6 +535,8 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
   const [aspectRatio, setAspectRatio] = useState<number>(1);
   const [bgColor, setBgColor] = useState<string>('#ffffff');
 
+  const [psdVisible, setPsdVisible] = useState(false);
+
   // 将当前输入值转换为 px
   const widthInPx = useMemo(
     () => (customWidth ? unitToPx({ unitVal: customWidth, dpi: DEFAULT_DPI, unit: customUnit }) : 0),
@@ -639,259 +642,267 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
   });
 
   return (
-    <Modal
-      title="创建设计"
-      open={visible}
-      onCancel={onClose}
-      footer={null}
-      width={880}
-      mask={{
-        closable: false,
-      }}
-      // maskClosable={false}
-      styles={{
-        body: {
-          display: 'flex',
-          flex: 1,
-          padding: '20px 0',
-          height: '100%',
-        },
-        container: {
-          height: 550,
-        },
-      }}
-    >
-      <div className="createrSideBar" style={{ width: 140 }}>
-        {categories.map(item => (
+    <>
+      <Modal
+        title="创建设计"
+        open={visible}
+        onCancel={onClose}
+        footer={null}
+        width={880}
+        mask={{
+          closable: false,
+        }}
+        styles={{
+          body: {
+            display: 'flex',
+            flex: 1,
+            padding: '20px 0',
+            height: '100%',
+          },
+          container: {
+            height: 550,
+          },
+        }}
+      >
+        <div className="createrSideBar" style={{ width: 140 }}>
+          {categories.map(item => (
+            <div
+              key={item.key}
+              data-active={item.key === activeCategory}
+              className={cn(
+                'createrSideBarItem',
+                'flex h-[40px] px-2 mb-2 cursor-pointer rounded-md items-center hover:bg-[#1677ff4d]',
+                {
+                  'bg-[#1677ff4d] hover:bg-[#1677ff4d]': item.key === activeCategory,
+                }
+              )}
+              onClick={() => handleCategoryClick(item.key)}
+            >
+              <item.icon size={16} className="ml-2" />
+              <span className="ml-2">{item.label}</span>
+            </div>
+          ))}
+        </div>
+        <CreaterContent>
           <div
-            key={item.key}
-            data-active={item.key === activeCategory}
-            className={cn(
-              'createrSideBarItem',
-              'flex h-[40px] px-2 mb-2 cursor-pointer rounded-md items-center hover:bg-[#1677ff4d]',
-              {
-                'bg-[#1677ff4d] hover:bg-[#1677ff4d]': item.key === activeCategory,
-              }
-            )}
-            onClick={() => handleCategoryClick(item.key)}
+            className="scrollbars"
+            style={{ position: 'relative', overflow: 'hidden', width: '100%', height: '100%' }}
           >
-            <item.icon size={16} className="ml-2" />
-            <span className="ml-2">{item.label}</span>
-          </div>
-        ))}
-      </div>
-      <CreaterContent>
-        <div className="scrollbars" style={{ position: 'relative', overflow: 'hidden', width: '100%', height: '100%' }}>
-          <div ref={scrollRef} style={{ position: 'absolute', inset: 0, overflow: 'scroll' }}>
-            <div className="createrContentInner">
-              <div data-category-id="all"></div>
-              <div className="openBtns flex">
-                <OpenBtn
-                  onClick={() => {
-                    const input = document.createElement('input');
-                    input.type = 'file';
-                    input.accept = 'image/*';
-                    input.onchange = async () => {
-                      const file = input.files?.[0];
-                      if (!file) return;
-                      try {
-                        message.loading('正在上传...', 0);
-                        const postUrl = uploadImage();
-                        const formData = new FormData();
-                        formData.append('file', file);
-                        const res = (await axios.post(postUrl, formData, {
-                          headers: { 'Content-Type': 'multipart/form-data' },
-                        })) as unknown as ApiResponse<UploadImageResult>;
-                        console.log('res', res);
-                        const { url, width, height } = res.result;
-                        console.log('url', url, width, height);
-                        const encodedUrl = encodeURIComponent(encodeURIComponent(url));
-                        const params = new URLSearchParams({
-                          createEmptyPoster: 'true',
-                          width: String(width),
-                          height: String(height),
-                          unit: 'px',
-                        });
-                        message.destroy();
-                        const targetUrl = `${project.urls.editorUrl}/?${params.toString()}&open=${encodedUrl}`;
-                        const newWindow = window.open(targetUrl, '_blank');
-                        if (!newWindow || newWindow.closed) {
-                          // 弹窗被拦截，弹出引导提示
-                          modal.info({
-                            title: '允许显示弹出窗口',
-                            width: 480,
-                            content: (
-                              <div style={{ padding: '16px 0' }}>
-                                <p style={{ marginBottom: 8, color: '#666' }}>你需要授权本站在浏览器打开多个窗口。</p>
-                                <div style={{ marginBottom: 12 }}>
-                                  <p>
-                                    <b>第1步</b>
-                                  </p>
-                                  <p>点击浏览器右侧顶部弹出的阻止程序图标。</p>
-                                </div>
-                                <div style={{ marginBottom: 12 }}>
-                                  <p>
-                                    <b>第2步</b>
-                                  </p>
-                                  <p>点击始终允许显示弹出式窗口和进行重定向。</p>
-                                </div>
-                                <div style={{ marginBottom: 12 }}>
-                                  <p>
-                                    <b>第3步</b>
-                                  </p>
-                                  <p>点击完成按钮，即可正常使用功能啦~</p>
-                                </div>
-                              </div>
-                            ),
-                            okText: '我知道啦',
-                            onOk: () => {
-                              window.open(targetUrl, '_blank');
-                            },
+            <div ref={scrollRef} style={{ position: 'absolute', inset: 0, overflow: 'scroll' }}>
+              <div className="createrContentInner">
+                <div data-category-id="all"></div>
+                <div className="openBtns flex">
+                  <OpenBtn
+                    onClick={() => {
+                      const input = document.createElement('input');
+                      input.type = 'file';
+                      input.accept = 'image/*';
+                      input.onchange = async () => {
+                        const file = input.files?.[0];
+                        if (!file) return;
+                        try {
+                          message.loading('正在上传...', 0);
+                          const postUrl = uploadImage();
+                          const formData = new FormData();
+                          formData.append('file', file);
+                          const res = (await axios.post(postUrl, formData, {
+                            headers: { 'Content-Type': 'multipart/form-data' },
+                          })) as unknown as ApiResponse<UploadImageResult>;
+                          console.log('res', res);
+                          const { url, width, height } = res.result;
+                          console.log('url', url, width, height);
+                          const encodedUrl = encodeURIComponent(encodeURIComponent(url));
+                          const params = new URLSearchParams({
+                            createEmptyPoster: 'true',
+                            width: String(width),
+                            height: String(height),
+                            unit: 'px',
                           });
+                          message.destroy();
+                          const targetUrl = `${project.urls.editorUrl}/?${params.toString()}&open=${encodedUrl}`;
+                          const newWindow = window.open(targetUrl, '_blank');
+                          if (!newWindow || newWindow.closed) {
+                            // 弹窗被拦截，弹出引导提示
+                            modal.info({
+                              title: '允许显示弹出窗口',
+                              width: 480,
+                              content: (
+                                <div style={{ padding: '16px 0' }}>
+                                  <p style={{ marginBottom: 8, color: '#666' }}>你需要授权本站在浏览器打开多个窗口。</p>
+                                  <div style={{ marginBottom: 12 }}>
+                                    <p>
+                                      <b>第1步</b>
+                                    </p>
+                                    <p>点击浏览器右侧顶部弹出的阻止程序图标。</p>
+                                  </div>
+                                  <div style={{ marginBottom: 12 }}>
+                                    <p>
+                                      <b>第2步</b>
+                                    </p>
+                                    <p>点击始终允许显示弹出式窗口和进行重定向。</p>
+                                  </div>
+                                  <div style={{ marginBottom: 12 }}>
+                                    <p>
+                                      <b>第3步</b>
+                                    </p>
+                                    <p>点击完成按钮，即可正常使用功能啦~</p>
+                                  </div>
+                                </div>
+                              ),
+                              okText: '我知道啦',
+                              // onOk: () => {
+                              //   window.open(targetUrl, '_blank');
+                              // },
+                            });
+                          }
+                        } catch (err: any) {
+                          message.destroy();
+                          const errMsg = err?.message || '上传失败，请重试';
+                          message.error(errMsg);
+                          console.error('上传失败:', errMsg, err);
                         }
-                      } catch (err: any) {
-                        message.destroy();
-                        const errMsg = err?.message || '上传失败，请重试';
-                        message.error(errMsg);
-                        console.error('上传失败:', errMsg, err);
-                      }
-                    };
-                    input.click();
-                  }}
-                >
-                  <ImagePlus style={{ color: '#1677ff' }} />
-                  <span>打开图片</span>
-                </OpenBtn>
-                <OpenBtn
-                  style={{ marginLeft: 12 }}
-                  onClick={() => {
-                    alert('psd开发中');
-                  }}
-                >
-                  <FolderPlus style={{ color: '#1677ff' }} />
-                  <span>打开PSD</span>
-                </OpenBtn>
-              </div>
-              {presetSizes.map(item => (
-                <div
-                  key={item.key}
-                  className={cn('Widget categorySection', 'mt-6')}
-                  data-category-id={item.key}
-                  data-is-folded={foldedMap[item.key] ?? false}
-                  data-is-multi-row={item.sizes.length > 6 ? true : false} // 是否有更多尺寸
-                >
-                  <div className={cn('categoryHeader', 'flex items-center justify-between')}>
-                    <div className="categoryTitle text-sm font-semibold">{item.label}</div>
-                    <div
-                      className="categoryFoldBtn flex items-center cursor-pointer"
-                      onClick={() => setFoldedMap(prev => ({ ...prev, [item.key]: false }))}
+                      };
+                      input.click();
+                    }}
+                  >
+                    <ImagePlus style={{ color: '#1677ff' }} />
+                    <span>打开图片</span>
+                  </OpenBtn>
+                  <Tooltip title="仅支持psd格式文件">
+                    <OpenBtn
+                      style={{ marginLeft: 12 }}
+                      onClick={() => {
+                        setPsdVisible(true);
+                        console.log('点击');
+                      }}
                     >
-                      <span className="text-[#616366]">查看更多</span>
-                    </div>
-                  </div>
-                  {item.key === 'common' && (
-                    <CustomCreateBox>
-                      {sizeWarning && <div className="sizeWarning">{sizeWarning}</div>}
-                      <div className="Widget sizeInpueBox">
-                        <div className="sizeInput">
-                          <InputNumber
-                            prefix="宽"
-                            value={customWidth}
-                            min={0}
-                            precision={0}
-                            status={isTooLarge || isTooSmall ? 'error' : undefined}
-                            onChange={handleWidthChange}
-                            styles={{
-                              actions: { opacity: 1, width: 24 },
-                            }}
-                            style={{ width: '100%' }}
-                          />
-                        </div>
-                        <Tooltip title={isLocked ? '解锁比例' : '锁定比例'}>
-                          <div className="linkIcon" style={{ cursor: 'pointer' }} onClick={toggleLock}>
-                            {isLocked ? <LockKeyhole size={16} /> : <LockKeyholeOpen size={16} />}
-                          </div>
-                        </Tooltip>
-                        <div className="sizeInput">
-                          <InputNumber
-                            prefix="高"
-                            value={customHeight}
-                            min={0}
-                            precision={0}
-                            status={isTooLarge || isTooSmall ? 'error' : undefined}
-                            onChange={handleHeightChange}
-                            styles={{
-                              actions: { opacity: 1, width: 24 },
-                            }}
-                            style={{ width: '100%' }}
-                          />
-                        </div>
-                        <div className="sizeUnitSelect" style={{ width: 98, marginLeft: 12 }}>
-                          <Select
-                            value={customUnit}
-                            style={{ width: 98 }}
-                            onChange={handleUnitChange}
-                            options={[
-                              { label: 'px 像素', value: 'px' },
-                              { label: 'cm 厘米', value: 'cm' },
-                              { label: 'mm 毫米', value: 'mm' },
-                            ]}
-                          />
-                        </div>
-                      </div>
-                      <div className="widgets-color-picker" style={{ width: 98, marginLeft: 12 }}>
-                        <ColorPicker
-                          mode="single"
-                          format="hex"
-                          value={bgColor}
-                          onChange={(color: Color) => setBgColor(color.toHexString())}
-                          styles={{
-                            root: {
-                              width: 98,
-                            },
-                            body: {
-                              width: 92,
-                            },
-                          }}
-                        />
-                      </div>
-                      <Button
-                        type="primary"
-                        disabled={isInvalid}
-                        style={{ width: 98, marginLeft: 12 }}
-                        onClick={handleCreate}
-                      >
-                        创建
-                      </Button>
-                    </CustomCreateBox>
-                  )}
-                  <ul className="flex mt-4 flex-wrap gap-3">
-                    {item.sizes.map((size, index) => (
-                      <li key={index} style={{ width: 'calc((100% - 60px) / 6)', height: 97 }}>
-                        <CanvasSize>
-                          {size.icon}
-                          <div className="canvasSizeName">{size.name}</div>
-                          <div className="canvasSizeSize">
-                            <span>{size.desc}</span>
-                          </div>
-                          <div
-                            className="canvasSizeMask"
-                            onClick={() => {
-                              onConfirm({ ...size, bgColor });
-                            }}
-                          >
-                            <button type="button">创建</button>
-                          </div>
-                        </CanvasSize>
-                      </li>
-                    ))}
-                  </ul>
+                      <FolderPlus style={{ color: '#1677ff' }} />
+                      <span>打开PSD</span>
+                    </OpenBtn>
+                  </Tooltip>
                 </div>
-              ))}
+                {presetSizes.map(item => (
+                  <div
+                    key={item.key}
+                    className={cn('Widget categorySection', 'mt-6')}
+                    data-category-id={item.key}
+                    data-is-folded={foldedMap[item.key] ?? false}
+                    data-is-multi-row={item.sizes.length > 6 ? true : false} // 是否有更多尺寸
+                  >
+                    <div className={cn('categoryHeader', 'flex items-center justify-between')}>
+                      <div className="categoryTitle text-sm font-semibold">{item.label}</div>
+                      <div
+                        className="categoryFoldBtn flex items-center cursor-pointer"
+                        onClick={() => setFoldedMap(prev => ({ ...prev, [item.key]: false }))}
+                      >
+                        <span className="text-[#616366]">查看更多</span>
+                      </div>
+                    </div>
+                    {item.key === 'common' && (
+                      <CustomCreateBox>
+                        {sizeWarning && <div className="sizeWarning">{sizeWarning}</div>}
+                        <div className="Widget sizeInpueBox">
+                          <div className="sizeInput">
+                            <InputNumber
+                              prefix="宽"
+                              value={customWidth}
+                              min={0}
+                              precision={0}
+                              status={isTooLarge || isTooSmall ? 'error' : undefined}
+                              onChange={handleWidthChange}
+                              styles={{
+                                actions: { opacity: 1, width: 24 },
+                              }}
+                              style={{ width: '100%' }}
+                            />
+                          </div>
+                          <Tooltip title={isLocked ? '解锁比例' : '锁定比例'}>
+                            <div className="linkIcon" style={{ cursor: 'pointer' }} onClick={toggleLock}>
+                              {isLocked ? <LockKeyhole size={16} /> : <LockKeyholeOpen size={16} />}
+                            </div>
+                          </Tooltip>
+                          <div className="sizeInput">
+                            <InputNumber
+                              prefix="高"
+                              value={customHeight}
+                              min={0}
+                              precision={0}
+                              status={isTooLarge || isTooSmall ? 'error' : undefined}
+                              onChange={handleHeightChange}
+                              styles={{
+                                actions: { opacity: 1, width: 24 },
+                              }}
+                              style={{ width: '100%' }}
+                            />
+                          </div>
+                          <div className="sizeUnitSelect" style={{ width: 98, marginLeft: 12 }}>
+                            <Select
+                              value={customUnit}
+                              style={{ width: 98 }}
+                              onChange={handleUnitChange}
+                              options={[
+                                { label: 'px 像素', value: 'px' },
+                                { label: 'cm 厘米', value: 'cm' },
+                                { label: 'mm 毫米', value: 'mm' },
+                              ]}
+                            />
+                          </div>
+                        </div>
+                        <div className="widgets-color-picker" style={{ width: 98, marginLeft: 12 }}>
+                          <ColorPicker
+                            mode="single"
+                            format="hex"
+                            value={bgColor}
+                            onChange={(color: Color) => setBgColor(color.toHexString())}
+                            styles={{
+                              root: {
+                                width: 98,
+                              },
+                              body: {
+                                width: 92,
+                              },
+                            }}
+                          />
+                        </div>
+                        <Button
+                          type="primary"
+                          disabled={isInvalid}
+                          style={{ width: 98, marginLeft: 12 }}
+                          onClick={handleCreate}
+                        >
+                          创建
+                        </Button>
+                      </CustomCreateBox>
+                    )}
+                    <ul className="flex mt-4 flex-wrap gap-3">
+                      {item.sizes.map((size, index) => (
+                        <li key={index} style={{ width: 'calc((100% - 60px) / 6)', height: 97 }}>
+                          <CanvasSize>
+                            {size.icon}
+                            <div className="canvasSizeName">{size.name}</div>
+                            <div className="canvasSizeSize">
+                              <span>{size.desc}</span>
+                            </div>
+                            <div
+                              className="canvasSizeMask"
+                              onClick={() => {
+                                onConfirm({ ...size, bgColor });
+                              }}
+                            >
+                              <button type="button">创建</button>
+                            </div>
+                          </CanvasSize>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </CreaterContent>
-    </Modal>
+        </CreaterContent>
+      </Modal>
+      <PSDParser visible={psdVisible} onClose={() => setPsdVisible(false)} />
+    </>
   );
 };
