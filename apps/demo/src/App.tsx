@@ -92,14 +92,17 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       const openParam = params.open;
       if (openParam) {
         const imageUrl = decodeURIComponent(decodeURIComponent(openParam));
-        await store.addElement({
-          type: 'image',
-          src: imageUrl,
-          left: 0,
-          top: 0,
-          width: Math.round(widthPx),
-          height: Math.round(heightPx),
-        });
+        await store.addElement(
+          {
+            type: 'image',
+            src: imageUrl,
+            left: 0,
+            top: 0,
+            width: Math.round(widthPx),
+            height: Math.round(heightPx),
+          },
+          false
+        );
         store.editor?.historyHandler.initialize();
       } else {
         // 默认添加一个文字
@@ -108,16 +111,19 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         const x = widthPx / 2 - textWidth / 2;
         const y = heightPx / 2 - fontSize / 2;
         const size = (widthPx + heightPx) / 2160;
-        await store.addElement({
-          type: 'textbox',
-          fontFamily: 'Roboto',
-          text: '双击编辑文字',
-          left: x,
-          top: y,
-          width: textWidth,
-          fontSize: fontSize * size,
-          splitByGrapheme: true,
-        });
+        await store.addElement(
+          {
+            type: 'textbox',
+            fontFamily: 'Roboto',
+            text: '双击编辑文字',
+            left: x,
+            top: y,
+            width: textWidth,
+            fontSize: fontSize * size,
+            splitByGrapheme: true,
+          },
+          false
+        );
         store.editor?.historyHandler.initialize();
       }
     } else {
