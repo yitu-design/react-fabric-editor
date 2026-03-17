@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
 import type { StoreType } from '@/model/store';
@@ -6,14 +7,33 @@ import { FileMenu } from './file-menu';
 import type { ProjectType } from '../project';
 import { useProject } from '../project';
 
-import { Input, Tooltip, Button, theme } from 'antd';
+import { Input, Tooltip, Button, theme, Divider } from 'antd';
 import { CloudUpload, Loader, Check } from 'lucide-react';
 import { translate } from '@/utils/l10n';
 import { pxToUnitRounded } from '@/utils/unit';
 
+import { DEFAULT_LOGO } from '@/assets/logo';
+
+export interface TopbarProps {
+  store: StoreType;
+  /**
+   * 自定义 Logo 配置
+   * - 传入 string（URL 或 base64）时，自动渲染为 <img>
+   * - 传入 ReactNode 时，直接渲染（如 SVG 组件、自定义 JSX 等）
+   * - 不传时使用内置默认 Logo
+   */
+  logo?: ReactNode | string;
+  /**
+   * Logo 点击跳转地址
+   * - 传入 URL 字符串时，点击 logo 会在新标签页打开该地址
+   * - 不传时点击 logo 默认回退上一页（history.back()）
+   */
+  logoUrl?: string;
+}
+
 const NavbarContainer = styled('div')`
   white-space: nowrap;
-  height: 50px;
+  height: 55px;
   padding: 0 15px;
   position: relative;
   width: 100%;
@@ -35,13 +55,13 @@ const NavbarLeft = styled('div')`
   float: left;
   display: flex;
   align-items: center;
-  height: 50px;
+  height: 55px;
 `;
 const NavbarRight = styled('div')`
   float: right;
   display: flex;
   align-items: center;
-  height: 50px;
+  height: 55px;
 `;
 
 // 保存状态
@@ -86,9 +106,24 @@ const Status = observer(({ project }: { project: ProjectType }) => {
   );
 });
 
-export const Topbar = observer(({ store }: { store: StoreType }) => {
+export const Topbar = observer(({ store, logo, logoUrl }: TopbarProps) => {
   const project = useProject();
   const { token } = theme.useToken();
+
+  // 根据 logo prop 类型决定渲染内容
+  const logoElement =
+    logo === undefined ? <img src={DEFAULT_LOGO} className="h-[28px]" /> : typeof logo === 'string' ? <img src={logo} className="h-[28px]" /> : logo;
+
+  // 有 logoUrl 时用 <a> 包裹跳转，否则点击回退上一页
+  const logoContent = logoUrl ? (
+    <a href={logoUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center' }}>
+      {logoElement}
+    </a>
+  ) : (
+    <div style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => window.history.back()}>
+      {logoElement}
+    </div>
+  );
 
   return (
     <NavbarContainer
@@ -105,18 +140,11 @@ export const Topbar = observer(({ store }: { store: StoreType }) => {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
-              paddingRight: 16,
-              paddingLeft: 16,
-              userSelect: 'none',
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="20" height="20" fill="rgb(22, 119, 255)"></rect>
-            </svg>
-            <span style={{ fontWeight: 500, fontSize: 20, lineHeight: '100%', letterSpacing: 0.25 }}>Ydesign</span>
+            {logoContent}
           </div>
-          {/* <Divider orientation="vertical" style={{ height: '1.3em', borderColor: '#ebe6e7' }} /> */}
+          <Divider orientation="vertical" style={{ height: '1.3em', borderColor: '#ebe6e7', marginLeft: 15 }} />
           <FileMenu store={store} project={project} />
           <div
             style={{

@@ -145,6 +145,10 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
     <ConfigProvider
       theme={{
         algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        token: {
+          colorPrimary: '#2253eb',
+          colorLink: '#2253eb',
+        },
       }}
     >
       <AntdApp>
@@ -157,7 +161,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           }}
         >
           <Topbar store={store} />
-          <div style={{ height: 'calc(100% - 50px)', width: '100vw' }}>
+          <div style={{ height: 'calc(100% - 55px)', width: '100vw' }}>
             <DesignEditorContainer className="design-app-container">
               <SidePanelWrap>
                 <SidePanel store={store} />

@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { theme } from 'antd';
 
 const SidePanelTab = styled.div`
   width: 100%;
@@ -12,15 +13,9 @@ const SidePanelTab = styled.div`
   cursor: pointer;
   white-space: pre;
 
-  .bp5-dark &:hover,
-  .bp5-dark &.active {
-    color: #48aff0 !important;
-  }
-
-  // 这个看到时候可不可以用 变量来实现，需要让用户能配置
   &:hover,
   &.active {
-    background-color: rgba(22, 119, 255, 0.3);
+    background-color: var(--side-panel-tab-active-bg);
   }
 `;
 
@@ -32,8 +27,14 @@ interface SectionTabProps {
   iconSize?: number;
 }
 export const SectionTab = ({ children, name, iconSize, onClick, active }: SectionTabProps) => {
+  const { token } = theme.useToken();
+
   return (
-    <SidePanelTab className={`design-side-panel-tab ${active ? 'active' : ''}`} onClick={onClick}>
+    <SidePanelTab
+      className={`design-side-panel-tab ${active ? 'active' : ''}`}
+      onClick={onClick}
+      style={{ '--side-panel-tab-active-bg': token.colorPrimaryBg } as React.CSSProperties}
+    >
       <div style={{ fontSize: iconSize || 14 }}>{children}</div>
       <div style={{ paddingTop: 3, userSelect: 'none' }}>{name}</div>
     </SidePanelTab>
