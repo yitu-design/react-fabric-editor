@@ -129,7 +129,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         store.editor?.historyHandler.initialize();
       }
     } else {
-      project.firstLoad(templateData);
+      project.firstLoad();
     }
 
     // 加载全局字体（直接使用从主入口导入的 replaceGlobalFonts）

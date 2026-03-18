@@ -8,6 +8,10 @@ import { StoreType } from './model/store';
 import { replaceGlobalFonts } from '@/utils/fonts';
 import type { FONT } from '@/utils/fonts';
 
+import { resourcesDetail } from '@/utils/api';
+import axios from '@/utils/use-axios';
+import type { ApiResponse } from '@/utils/use-axios';
+
 const getFromStorage = (key: string) => {
   try {
     return localStorage.getItem(key);
@@ -65,7 +69,6 @@ class Project {
 
   requestSave() {
     this.status = 'has-changes';
-    console.log('---> ', this.status);
     if (this.saveTimeout) {
       return;
     }
@@ -76,13 +79,38 @@ class Project {
     }, 5000);
   }
 
-  // 加载数据
+  /**
+   * 加载数据
+   * @param data JSON数据
+   */
   async firstLoad(data?: any) {
-    this.store.loadJSON(data);
+    if (data) {
+      this.store.loadJSON(data);
+    } else {
+      // 先获取当前url状态
+      const url = new URL(window.location.href);
+      const params = new URLSearchParams(url.search);
+      const type = params.get('type') || ''; // 先看来源是什么
+      const id = params.get('id') || ''; // 模板id
+      console.log('来源 ---> ', type, id);
+      this.loadById(id, type);
+    }
   }
 
-  async loadById(id: string) {
-    console.log('loadById', id);
+  async loadById(id?: string, type?: string) {
+    if (id) {
+      console.log('去远程获取数据');
+      // 个人资产
+      if (type === 'me') {
+        const post = resourcesDetail(id, 'template');
+        const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<any>;
+        const { content } = res.result;
+        console.log('content ---> ', content);
+        this.store.loadJSON(content);
+      }
+    } else {
+      console.log('没有id无法获取远程数据');
+    }
   }
 
   updateUrlWithProjectId() {
@@ -96,9 +124,9 @@ class Project {
     window.history.replaceState({}, '', `/design/${this.id}`);
   }
 
+  // 保存数据
   async save() {
     this.status = 'saving';
-    console.log('---> ', this.status);
     const storeJSON = this.store.toJSON();
     console.log('storeJSON', storeJSON);
 
@@ -109,7 +137,6 @@ class Project {
       console.error('save error', error);
     }
     this.status = 'saved';
-    console.log('---> ', this.status);
   }
 
   // 设置全局字体列表

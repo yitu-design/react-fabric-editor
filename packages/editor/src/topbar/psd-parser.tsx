@@ -48,7 +48,7 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
       formData.append('file', file);
 
       axios
-        .post(psdParse(), formData, {
+        .post(psdParse().url, formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
           onUploadProgress(e) {
             if (e.total && onProgress) {
@@ -82,8 +82,8 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
         message.success(`${info.file.name} 解析成功`);
 
         // TODO: 这里可以处理解析结果，比如加载到编辑器中
-        // const result = info.file.response;
-        // console.log('PSD 解析结果:', result);
+        const result = info.file.response;
+        console.log('PSD 解析结果:', result);
       } else if (status === 'error') {
         // 关闭 loading
         hideLoadingRef.current?.();

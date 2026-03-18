@@ -14,6 +14,13 @@ class SceneHandler extends Base {
     const canvasWidth = canvasContainer.offsetWidth;
     const canvasHeight = canvasContainer.offsetHeight;
 
+    // 格式化 template 数据：id 转字符串 + workarea 补全锁定属性
+    if (template.objects && Array.isArray(template.objects)) {
+      template.objects = this.formatObjects(template.objects);
+    }
+
+    console.log('template.objects ---> ', template.objects);
+
     // 这是一种最快的加载方式
     await this.canvas.loadFromJSON(template);
 
@@ -31,6 +38,52 @@ class SceneHandler extends Base {
     this.editor.objectsHandler.updateContextObjects(); // 更新objects数据
 
     return newWorkarea;
+  }
+
+  /**
+   * 格式化对象数据（递归处理 group）
+   * - id 强制转为字符串
+   * - image 补全 crossOrigin，防止 canvas 被污染无法导出
+   * - workarea 补全锁定属性
+   */
+  private formatObjects(objects: any[]): any[] {
+    return objects.map((obj: any) => {
+      // id 强制转字符串
+      if (obj.id !== undefined) {
+        obj = { ...obj, id: String(obj.id) };
+      }
+
+      // group 递归处理子对象
+      if (obj.type === 'group' && Array.isArray(obj.objects)) {
+        obj = { ...obj, objects: this.formatObjects(obj.objects) };
+      }
+
+      // image 补全 crossOrigin，避免 Tainted canvas 导出报错
+      if (obj.type === 'image' && obj.src && !obj.crossOrigin) {
+        obj = { ...obj, crossOrigin: 'anonymous' };
+      }
+
+      // workarea 补全锁定属性
+      if (obj.id === 'workarea') {
+        return {
+          strokeWidth: 0,
+          name: 'workarea',
+          ...obj,
+          // 强制锁定，不允许外部数据改变
+          selectable: false,
+          hasControls: false,
+          hoverCursor: 'default',
+          evented: false,
+          lockMovementX: true,
+          lockMovementY: true,
+          lockRotation: true,
+          lockScalingX: true,
+          lockScalingY: true,
+        };
+      }
+
+      return obj;
+    });
   }
 }
 

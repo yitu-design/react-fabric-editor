@@ -2,7 +2,7 @@
 import type { StoreType } from '@/model/store';
 import type { ProjectType } from '@/project';
 import type { Color } from 'antd/es/color-picker';
-import type { ApiResponse, UploadImageResult } from '@/utils/use-axios';
+import type { ApiResponse } from '@/utils/use-axios';
 
 import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip, App, theme } from 'antd';
 import {
@@ -710,12 +710,12 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                         if (!file) return;
                         try {
                           message.loading('正在上传...', 0);
-                          const postUrl = uploadImage();
+                          const post = uploadImage();
                           const formData = new FormData();
                           formData.append('file', file);
-                          const res = (await axios.post(postUrl, formData, {
+                          const res = (await axios.post(post.url, formData, {
                             headers: { 'Content-Type': 'multipart/form-data' },
-                          })) as unknown as ApiResponse<UploadImageResult>;
+                          })) as unknown as ApiResponse<{ url: string; width: number; height: number }>;
                           console.log('res', res);
                           const { url, width, height } = res.result;
                           console.log('url', url, width, height);

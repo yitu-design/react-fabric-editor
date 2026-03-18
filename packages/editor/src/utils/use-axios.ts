@@ -10,24 +10,6 @@ export interface ApiResponse<T = any> {
   result: T;
 }
 
-// 上传图片返回的 result
-export interface UploadImageResult {
-  id: string;
-  userId: string;
-  organizationId: string;
-  url: string;
-  filename: string;
-  mimeType: string;
-  size: number;
-  width: number;
-  height: number;
-  description: string | null;
-  tags: string | null;
-  categoryId: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
 const instance = axios.create({
   timeout: 60000,
 });
@@ -38,6 +20,7 @@ instance.interceptors.request.use(
     const token = getToken();
     if (token.value) {
       config.headers.Authorization = `Bearer ${token.value}`;
+      // config.headers['yitu-workspace-id'] = `xxxx`;
     }
 
     return config;
