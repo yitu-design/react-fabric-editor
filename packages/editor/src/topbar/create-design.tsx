@@ -758,9 +758,6 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                                 </div>
                               ),
                               okText: '我知道啦',
-                              // onOk: () => {
-                              //   window.open(targetUrl, '_blank');
-                              // },
                             });
                           }
                         } catch (err: any) {
