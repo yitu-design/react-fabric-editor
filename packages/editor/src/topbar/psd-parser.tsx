@@ -4,7 +4,7 @@ import { Inbox } from 'lucide-react';
 import type { UploadProps } from 'antd';
 import { useRef, useState } from 'react';
 
-import { psdParse } from '@/utils/api';
+import { psdParse, createRecord } from '@/utils/api';
 import axios from '@/utils/use-axios';
 
 const { Dragger } = Upload;
@@ -84,6 +84,10 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
         // TODO: 这里可以处理解析结果，比如加载到编辑器中
         const result = info.file.response;
         console.log('PSD 解析结果:', result);
+
+        // 创建作图记录
+        const postData = createRecord(result);
+        console.log('postData', postData);
       } else if (status === 'error') {
         // 关闭 loading
         hideLoadingRef.current?.();

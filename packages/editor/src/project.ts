@@ -109,9 +109,9 @@ class Project {
       // 个人资产
       if (type === 'me') {
         const post = resourcesDetail(id);
-        const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<any>;
+        const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<{ content: any }>;
         const { content } = res.result;
-        console.log('content ---> ', content);
+        console.log('个人资产 ---> ', content);
         this.store.loadJSON(content);
         return;
       }
@@ -119,9 +119,10 @@ class Project {
       // 作图记录
       if (type === 'record') {
         const post = recordDetail(id);
-        const res = (await axios.get(post.url)) as unknown as ApiResponse<any>;
-        console.log('res', res);
-
+        const res = (await axios.get(post.url)) as unknown as ApiResponse<{ content: any }>;
+        const { content } = res.result;
+        console.log('作图记录 ---> ', content);
+        this.store.loadJSON(content);
         return;
       }
 
