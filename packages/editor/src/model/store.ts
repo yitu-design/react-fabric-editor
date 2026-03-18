@@ -51,6 +51,7 @@ export const Store = types
   .model('Store', {
     name: 'yitu-design',
     token: '',
+    workspaceId: '',
     width: 1080,
     height: 1080,
     scale: 1,
@@ -373,8 +374,7 @@ export const Store = types
      */
     async loadFont(fontFamily: string) {
       // 查找字体配置：优先从 store 中查找，其次从全局字体中查找
-      const fontConfig =
-        self.fonts.find(f => f.fontFamily === fontFamily) || fonts.globalFonts.find(f => f.fontFamily === fontFamily);
+      const fontConfig = self.fonts.find(f => f.fontFamily === fontFamily) || fonts.globalFonts.find(f => f.fontFamily === fontFamily);
 
       // 默认字体变体
       const defaultStyles = [
@@ -423,17 +423,19 @@ export type StoreType = Instance<typeof Store>;
 export interface StoreProps {
   key: string;
   token?: string;
+  workspaceId?: string;
 }
 
-let TOKEN = observable({ value: '' });
+let TOKEN = observable({ token: '', workspaceId: '' });
 
 export const getToken = () => toJS(TOKEN);
 
-export function createStore({ key, token }: StoreProps) {
-  TOKEN = { value: token ?? '' };
+export function createStore({ key, token, workspaceId }: StoreProps) {
+  TOKEN = { token: token ?? '', workspaceId: workspaceId ?? '' };
   return Store.create({
     _key: key,
     token: token ?? '',
+    workspaceId: workspaceId ?? '',
   });
 }
 

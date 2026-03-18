@@ -11,6 +11,7 @@ const token =
 const store = createStore({
   key: 'nFA5H9elEytDyPyvKL7T',
   token: token,
+  workspaceId: 'ca1897e3-41d1-494b-b659-6a461ffdbe4c',
 });
 const project = createProject({ store });
 

@@ -17,10 +17,10 @@ const instance = axios.create({
 // 请求拦截器
 instance.interceptors.request.use(
   config => {
-    const token = getToken();
-    if (token.value) {
-      config.headers.Authorization = `Bearer ${token.value}`;
-      // config.headers['yitu-workspace-id'] = `xxxx`;
+    const keys = getToken();
+    if (keys.token) {
+      config.headers.Authorization = `Bearer ${keys.token}`;
+      config.headers['yitu-workspace-id'] = keys.workspaceId;
     }
 
     return config;
