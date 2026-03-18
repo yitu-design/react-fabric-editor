@@ -41,18 +41,28 @@ export const URLS: Record<string, (...args: any[]) => UrlResult> = {
     };
   },
   // 创建作图记录
-  createRecord: () => {
+  createRecord: (data: any) => {
     return {
-      url: `${getAPI()}/records/create`,
+      method: 'POST',
+      url: `${getAPI()}/record`,
+      data,
     };
   },
-  // 获取个人资产的模板数据
-  resourcesDetail: (id: string, type: string) => {
+  // 获取作图记录详情
+  recordDetail: (id: string) => {
+    return {
+      method: 'GET',
+      url: `${getAPI()}/record/${id}`,
+    };
+  },
+
+  // 获取个人资产模板详情
+  resourcesDetail: (id: string) => {
     return {
       method: 'POST',
       url: `${getAPI()}/resources/detail`,
       data: {
-        type: type,
+        type: 'template',
         id: id,
       },
     };
@@ -64,7 +74,9 @@ export const templateList = () => URLS.templateList();
 export const templateDetail = (id: string) => URLS.templateDetail(id);
 export const uploadImage = () => URLS.uploadImage();
 export const psdParse = () => URLS.psdParse();
-export const resourcesDetail = (id: string, type: string) => URLS.resourcesDetail(id, type);
+export const resourcesDetail = (id: string) => URLS.resourcesDetail(id);
+export const recordDetail = (id: string) => URLS.recordDetail(id);
+export const createRecord = (data: any) => URLS.createRecord(data);
 
 export const setAPI = (o: string, t: (...args: any[]) => UrlResult) => {
   URLS[o] = t;

@@ -2,15 +2,15 @@
  * 默认的项目配置
  * 这属于业务管理的公共代码，每个业务都可以自定义这一块
  */
+import type { FONT } from '@/utils/fonts';
+import type { ApiResponse } from '@/utils/use-axios';
+
 import * as mobx from 'mobx';
 import { createContext, useContext } from 'react';
 import { StoreType } from './model/store';
 import { replaceGlobalFonts } from '@/utils/fonts';
-import type { FONT } from '@/utils/fonts';
-
-import { resourcesDetail } from '@/utils/api';
+import { resourcesDetail, recordDetail } from '@/utils/api';
 import axios from '@/utils/use-axios';
-import type { ApiResponse } from '@/utils/use-axios';
 
 const getFromStorage = (key: string) => {
   try {
@@ -97,17 +97,35 @@ class Project {
     }
   }
 
+  /**
+   * 加载远程数据
+   * @param id 模板id
+   * @param type 来源类型
+   * @returns
+   */
   async loadById(id?: string, type?: string) {
     if (id) {
       console.log('去远程获取数据');
       // 个人资产
       if (type === 'me') {
-        const post = resourcesDetail(id, 'template');
+        const post = resourcesDetail(id);
         const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<any>;
         const { content } = res.result;
         console.log('content ---> ', content);
         this.store.loadJSON(content);
+        return;
       }
+
+      // 作图记录
+      if (type === 'record') {
+        const post = recordDetail(id);
+        const res = (await axios.get(post.url)) as unknown as ApiResponse<any>;
+        console.log('res', res);
+
+        return;
+      }
+
+      console.log('没有匹配到的来源');
     } else {
       console.log('没有id无法获取远程数据');
     }
