@@ -1,9 +1,10 @@
 // 公共的创建设计组件
 import type { StoreType } from '@/model/store';
 import type { ProjectType } from '@/project';
-
-import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip, App } from 'antd';
 import type { Color } from 'antd/es/color-picker';
+import type { ApiResponse, UploadImageResult } from '@/utils/use-axios';
+
+import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip, App, theme } from 'antd';
 import {
   Grid2X2,
   Star,
@@ -23,7 +24,6 @@ import styled from 'styled-components';
 import { unitToPx, pxToUnitRounded } from '@/utils/unit';
 
 import axios from '@/utils/use-axios';
-import type { ApiResponse, UploadImageResult } from '@/utils/use-axios';
 import { uploadImage } from '@/utils/api';
 import { PSDParser } from './psd-parser';
 
@@ -519,13 +519,15 @@ interface CreateDesignProps {
 // 默认 DPI（fabric 底层统一 72）
 const DEFAULT_DPI = 72;
 // 尺寸限制（px）
-const MIN_SIZE_PX = 20;
+const MIN_SIZE_PX = 130;
 const MAX_SIZE_PX = 8000;
 
 export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDesignProps) => {
   const { message, modal } = App.useApp();
   const [activeCategory, setActiveCategory] = useState('all');
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const { token } = theme.useToken();
 
   // 自定义创建区域状态
   const [customWidth, setCustomWidth] = useState<number | null>(null);
@@ -664,16 +666,25 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
           },
         }}
       >
-        <div className="createrSideBar" style={{ width: 140 }}>
+        <div
+          className="createrSideBar"
+          style={
+            {
+              width: 140,
+              '--sidebar-active-bg': token.colorPrimaryBg,
+              '--sidebar-hover-bg': token.colorPrimaryBgHover,
+            } as React.CSSProperties
+          }
+        >
           {categories.map(item => (
             <div
               key={item.key}
               data-active={item.key === activeCategory}
               className={cn(
                 'createrSideBarItem',
-                'flex h-[40px] px-2 mb-2 cursor-pointer rounded-md items-center hover:bg-[#1677ff4d]',
+                `flex h-[40px] px-2 mb-2 cursor-pointer rounded-md items-center hover:bg-[var(--sidebar-hover-bg)]`,
                 {
-                  'bg-[#1677ff4d] hover:bg-[#1677ff4d]': item.key === activeCategory,
+                  'bg-[var(--sidebar-active-bg)] hover:bg-[var(--sidebar-active-bg)]': item.key === activeCategory,
                 }
               )}
               onClick={() => handleCategoryClick(item.key)}
@@ -684,10 +695,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
           ))}
         </div>
         <CreaterContent>
-          <div
-            className="scrollbars"
-            style={{ position: 'relative', overflow: 'hidden', width: '100%', height: '100%' }}
-          >
+          <div className="scrollbars" style={{ position: 'relative', overflow: 'hidden', width: '100%', height: '100%' }}>
             <div ref={scrollRef} style={{ position: 'absolute', inset: 0, overflow: 'scroll' }}>
               <div className="createrContentInner">
                 <div data-category-id="all"></div>
@@ -765,7 +773,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                       input.click();
                     }}
                   >
-                    <ImagePlus style={{ color: '#1677ff' }} />
+                    <ImagePlus style={{ color: token.colorPrimary }} />
                     <span>打开图片</span>
                   </OpenBtn>
                   <Tooltip title="仅支持psd格式文件">
@@ -776,7 +784,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                         console.log('点击');
                       }}
                     >
-                      <FolderPlus style={{ color: '#1677ff' }} />
+                      <FolderPlus style={{ color: token.colorPrimary }} />
                       <span>打开PSD</span>
                     </OpenBtn>
                   </Tooltip>
@@ -864,12 +872,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                             }}
                           />
                         </div>
-                        <Button
-                          type="primary"
-                          disabled={isInvalid}
-                          style={{ width: 98, marginLeft: 12 }}
-                          onClick={handleCreate}
-                        >
+                        <Button type="primary" disabled={isInvalid} style={{ width: 98, marginLeft: 12 }} onClick={handleCreate}>
                           创建
                         </Button>
                       </CustomCreateBox>

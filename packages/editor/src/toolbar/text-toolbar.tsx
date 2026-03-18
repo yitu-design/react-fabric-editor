@@ -131,12 +131,7 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
         <div>
           <FontSearch defaultValue={'搜索字体'} onChange={value => setKeyword(value ?? '')} />
           <div style={{ paddingTop: 5 }}>
-            <FixedSizeList
-              itemCount={filteredFonts.length}
-              itemSize={28}
-              width={210}
-              height={Math.min(400, 28 * filteredFonts.length) + 10}
-            >
+            <FixedSizeList itemCount={filteredFonts.length} itemSize={28} width={210} height={Math.min(400, 28 * filteredFonts.length) + 10}>
               {({ index, style }) => {
                 const fontFamily = filteredFonts[index];
                 return (
@@ -147,10 +142,7 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
                       modifiers={{ active: activeFont === fontFamily }}
                       handleClick={() => onFontSelect(fontFamily)}
                       store={store}
-                      isCustom={
-                        store.fonts.find(e => e.fontFamily === fontFamily) ||
-                        globalFonts.find(e => e.fontFamily === fontFamily)
-                      }
+                      isCustom={store.fonts.find(e => e.fontFamily === fontFamily) || globalFonts.find(e => e.fontFamily === fontFamily)}
                     />
                   </div>
                 );
@@ -330,7 +322,7 @@ const TextFontSize = observer(({ elements, store }: InputProps) => {
   };
   return (
     <InputNumber
-      min={5}
+      min={1}
       max={4 * store.height}
       value={Math.round(fontSize)}
       onChange={onChange}
@@ -559,26 +551,14 @@ const PROPS_MAP: { [key: string]: any } = {
 
 export const TextToolbar = observer(({ store, components }: PageProps) => {
   const selectedElements = store.selectedElements;
-  const keys = [
-    'TextFill',
-    'TextFontFamily',
-    'TextFontSize',
-    'TextFontVariant',
-    'TextSpacing',
-    'TextFilters',
-    'TextAiWrite',
-  ];
+  const keys = ['TextFill', 'TextFontFamily', 'TextFontSize', 'TextFontVariant', 'TextSpacing', 'TextFilters', 'TextAiWrite'];
   const currentTextToolbar = extendToolbar({ type: 'text', usedItems: keys, components: components });
   return (
     <ElementContainer
       items={currentTextToolbar}
       itemRender={(r: string) => {
         const RenderComponent = components[r] || PROPS_MAP[r];
-        return (
-          RenderComponent && (
-            <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />
-          )
-        );
+        return RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />;
       }}
     ></ElementContainer>
   );

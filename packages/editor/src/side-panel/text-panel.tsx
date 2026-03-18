@@ -1487,26 +1487,24 @@ const toBase64 = (data: any): Promise<string | ArrayBuffer | null> =>
     };
   });
 
-const FontItem = observer(
-  ({ font, onSelect, onRemove }: { font: FONT; onRemove: () => void; onSelect: () => void }) => {
-    console.log('font', font);
-    return (
-      <FontContainer style={{ fontFamily: font.fontFamily }} className="polotno-font-item" onClick={onSelect}>
-        {font.fontFamily + ' text'}
-        <Button
-          type="text"
-          style={{ position: 'absolute', right: 0, bottom: 0 }}
-          onClick={e => {
-            e.stopPropagation();
-            onRemove();
-          }}
-        >
-          <Trash size={16} style={{ color: 'white' }} />
-        </Button>
-      </FontContainer>
-    );
-  }
-);
+const FontItem = observer(({ font, onSelect, onRemove }: { font: FONT; onRemove: () => void; onSelect: () => void }) => {
+  console.log('font', font);
+  return (
+    <FontContainer style={{ fontFamily: font.fontFamily }} className="polotno-font-item" onClick={onSelect}>
+      {font.fontFamily + ' text'}
+      <Button
+        type="text"
+        style={{ position: 'absolute', right: 0, bottom: 0 }}
+        onClick={e => {
+          e.stopPropagation();
+          onRemove();
+        }}
+      >
+        <Trash size={16} style={{ color: 'white' }} />
+      </Button>
+    </FontContainer>
+  );
+});
 
 const TextButton = (props: any) => {
   const { onSelect, children, ...rest } = props;
@@ -1541,24 +1539,21 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
     setMode(key);
   };
 
-  const addText = (options: {
-    text: string;
-    fontSize: number;
-    fontFamily: string;
-    width?: number;
-    left?: number;
-    top?: number;
-  }) => {
-    const textWidth = options.width || store.width / 2;
-    const x = options.left || store.width / 2 - textWidth / 2;
-    const y = options.top || store.height / 2 - options.fontSize / 2;
+  const addText = (options: { text: string; fontSize: number; fontFamily: string; width?: number; left?: number; top?: number }) => {
     const size = (store.width + store.height) / 2160;
+    // 缩放后的字号不能超过画布短边的 1/3，确保小画布时文字合理
+    const minSide = Math.min(store.width, store.height);
+    const scaledFontSize = Math.min(options.fontSize * size, minSide / 3);
+    const textWidth = options.width || store.width / 2;
+    const x = options.left ?? store.width / 2 - textWidth / 2;
+    const y = options.top ?? store.height / 2 - scaledFontSize / 2;
+
     store.addElement(
       Object.assign(Object.assign({ type: 'textbox', fontFamily: 'Roboto' }, options), {
         left: x,
         top: y,
         width: textWidth,
-        fontSize: options.fontSize * size,
+        fontSize: scaledFontSize,
         splitByGrapheme: true,
       })
     );
@@ -1678,13 +1673,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Tabs
-        defaultActiveKey="text"
-        activeKey={mode}
-        items={items}
-        onChange={onChange}
-        styles={{ content: { height: '100%' } }}
-      />
+      <Tabs defaultActiveKey="text" activeKey={mode} items={items} onChange={onChange} styles={{ content: { height: '100%' } }} />
     </div>
   );
 });

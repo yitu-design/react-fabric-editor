@@ -107,10 +107,12 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       } else {
         // 默认添加一个文字
         const fontSize = 44;
-        const textWidth = Math.round(widthPx) / 2;
-        const x = widthPx / 2 - textWidth / 2;
-        const y = heightPx / 2 - fontSize / 2;
         const size = (widthPx + heightPx) / 2160;
+        const minSide = Math.min(widthPx, heightPx);
+        const scaledFontSize = Math.min(fontSize * size, minSide / 3);
+        const textWidth = widthPx / 2;
+        const x = widthPx / 2 - textWidth / 2;
+        const y = heightPx / 2 - scaledFontSize / 2;
         await store.addElement(
           {
             type: 'textbox',
