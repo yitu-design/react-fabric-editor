@@ -1,11 +1,12 @@
 import { App, Modal, Upload } from 'antd';
 import { Inbox } from 'lucide-react';
-
+import { ApiResponse } from '@/utils/use-axios';
 import type { UploadProps } from 'antd';
 import { useRef, useState } from 'react';
 
 import { psdParse, createRecord } from '@/utils/api';
 import axios from '@/utils/use-axios';
+import { useProject } from '@/project';
 
 const { Dragger } = Upload;
 
@@ -15,10 +16,11 @@ interface PSDParserProps {
 }
 
 export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const [uploading, setUploading] = useState(false);
   // 用 ref 持有 message.loading 返回的关闭函数，方便随时关闭
   const hideLoadingRef = useRef<(() => void) | null>(null);
+  const project = useProject();
 
   const props: UploadProps = {
     name: 'file-psd',
@@ -69,7 +71,7 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
     //   uploading → done / error
     // onDrop 只是拖拽放下时的原生事件回调，仅用于获取拖入的文件列表，
     // 实际上传流程仍然走 customRequest → onChange
-    onChange(info) {
+    async onChange(info) {
       const { status } = info.file;
       console.log('info', info);
 
@@ -82,12 +84,66 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
         message.success(`${info.file.name} 解析成功`);
 
         // TODO: 这里可以处理解析结果，比如加载到编辑器中
-        const result = info.file.response;
-        console.log('PSD 解析结果:', result);
-
+        const parserRes = info.file.response;
+        console.log('PSD 解析结果:', parserRes.result);
+        const { thumbnailUrl, content, name, width, height, filename, parseUrl } = parserRes.result;
+        const postRecord = {
+          sourceResourcesId: crypto.randomUUID(), //源素材id
+          content: content,
+          width: width,
+          height: height,
+          parseUrl: parseUrl,
+          thumbnailUrl: thumbnailUrl,
+          filename: filename,
+          name: name,
+          // categoryId: '9a349dc2-0882-4466-9c9d-85b3c0f32865',
+        };
+        console.log('postRecord ---> ', postRecord);
         // 创建作图记录
-        const postData = createRecord(result);
+        const postData = createRecord(postRecord);
         console.log('postData', postData);
+        try {
+          const res = (await axios.post(postData.url, postData.data)) as ApiResponse;
+          console.log('res ---> ', res.result);
+          const record = res.result;
+
+          // 新开编辑器url是做图记录
+          const editUrl = `${project.urls.editorUrl}?id=${record.id}&type=record`;
+          console.log('editUrl', editUrl);
+          const newWindow = window.open(editUrl, '_blank');
+          if (!newWindow || newWindow.closed) {
+            modal.info({
+              title: '允许显示弹出窗口',
+              width: 480,
+              content: (
+                <div style={{ padding: '16px 0' }}>
+                  <p style={{ marginBottom: 8, color: '#666' }}>你需要授权本站在浏览器打开多个窗口。</p>
+                  <div style={{ marginBottom: 12 }}>
+                    <p>
+                      <b>第1步</b>
+                    </p>
+                    <p>点击浏览器右侧顶部弹出的阻止程序图标。</p>
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <p>
+                      <b>第2步</b>
+                    </p>
+                    <p>点击始终允许显示弹出式窗口和进行重定向。</p>
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <p>
+                      <b>第3步</b>
+                    </p>
+                    <p>点击完成按钮，即可正常使用功能啦~</p>
+                  </div>
+                </div>
+              ),
+              okText: '我知道啦',
+            });
+          }
+        } catch (error) {
+          console.error(error);
+        }
       } else if (status === 'error') {
         // 关闭 loading
         hideLoadingRef.current?.();

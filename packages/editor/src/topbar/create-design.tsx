@@ -715,7 +715,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                           formData.append('file', file);
                           const res = (await axios.post(post.url, formData, {
                             headers: { 'Content-Type': 'multipart/form-data' },
-                          })) as unknown as ApiResponse<{ url: string; width: number; height: number }>;
+                          })) as ApiResponse<{ url: string; width: number; height: number }>;
                           console.log('res', res);
                           const { url, width, height } = res.result;
                           console.log('url', url, width, height);

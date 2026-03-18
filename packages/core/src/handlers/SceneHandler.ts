@@ -1,4 +1,4 @@
-import { Rect } from 'fabric';
+import { Rect, Point } from 'fabric';
 import Base from './Base';
 import { ITemplate } from '../interface';
 
@@ -14,15 +14,35 @@ class SceneHandler extends Base {
     const canvasWidth = canvasContainer.offsetWidth;
     const canvasHeight = canvasContainer.offsetHeight;
 
-    // 格式化 template 数据：id 转字符串 + workarea 补全锁定属性
+    // 记录 origin 为 center 的对象索引和原始坐标
+    const centerOriginMap = new Map<number, { left: number; top: number }>();
     if (template.objects && Array.isArray(template.objects)) {
+      (template.objects as any[]).forEach((obj: any, i: number) => {
+        if (obj.originX === 'center' && obj.originY === 'center') {
+          centerOriginMap.set(i, { left: obj.left ?? 0, top: obj.top ?? 0 });
+        }
+      });
+      // 格式化 template 数据：统一 origin 为 left/top + id 转字符串 + workarea 补全锁定属性
       template.objects = this.formatObjects(template.objects);
     }
 
     console.log('template.objects ---> ', template.objects);
 
-    // 这是一种最快的加载方式
+    // 这是一种最快的加载方式（所有对象都以 originX:left, originY:top 加载）
     await this.canvas.loadFromJSON(template);
+
+    // loadFromJSON 后，对原本 origin 为 center 的对象重新设置坐标
+    // 此时 Fabric.js 已渲染完成，textbox 等对象有了真实的宽高
+    if (centerOriginMap.size > 0) {
+      const canvasObjects = this.canvas.getObjects();
+      centerOriginMap.forEach(({ left, top }, index) => {
+        const obj = canvasObjects[index];
+        if (!obj) return;
+        // 告诉 Fabric.js：(left, top) 是 center/center 原点坐标，请转为 left/top 原点
+        obj.setPositionByOrigin(new Point(left, top), 'center', 'center');
+        obj.setCoords();
+      });
+    }
 
     // 恢复正确的画布尺寸（setWidth/setHeight 已弃用，使用 setDimensions）
     this.canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
@@ -45,9 +65,13 @@ class SceneHandler extends Base {
    * - id 强制转为字符串
    * - image 补全 crossOrigin，防止 canvas 被污染无法导出
    * - workarea 补全锁定属性
+   * - 如果遇到orginX、orginY为center，需要转换为left/top，对应的left跟top也要换算
    */
   private formatObjects(objects: any[]): any[] {
     return objects.map((obj: any) => {
+      // 统一 origin 为 left/top（center 对象的坐标在 loadFromJSON 后再转换）
+      obj = { ...obj, originX: 'left', originY: 'top' };
+
       // id 强制转字符串
       if (obj.id !== undefined) {
         obj = { ...obj, id: String(obj.id) };

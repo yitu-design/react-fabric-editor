@@ -4,3 +4,4 @@ export * from './editor';
 export * from './state';
 export * from './utils/parser';
 export type { HotkeyBinding } from './handlers/HotkeyHandler';
+export { nanoid } from 'nanoid';
