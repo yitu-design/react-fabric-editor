@@ -10,6 +10,7 @@ export default defineConfig([
       // 各子模块主入口
       'src/model/store.ts',
       'src/topbar/topbar.tsx',
+      'src/topbar/create-design.tsx',
       'src/toolbar/toolbar.tsx',
       'src/side-panel/side-panel.tsx',
       'src/canvas/workspace.tsx',
