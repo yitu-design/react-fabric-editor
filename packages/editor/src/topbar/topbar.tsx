@@ -70,6 +70,10 @@ const statusConfig: Record<string, { icon: React.ReactNode; textKey: string; col
     icon: <CloudUpload size={16} style={{ display: 'flex' }} />,
     textKey: 'topbar.statusLoading',
   },
+  save: {
+    icon: <CloudUpload size={16} style={{ display: 'flex' }} />,
+    textKey: 'topbar.statusLoading',
+  },
   saved: {
     icon: <Check size={16} style={{ display: 'flex', color: '#52c41a' }} />,
     textKey: 'topbar.statusSaved',

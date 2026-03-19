@@ -39,7 +39,7 @@ class Project {
   user = {};
   skipSaving = false;
   cloudEnabled = false;
-  status = 'loading'; // or 'has-changes' or 'saving' or 'saved'
+  status = 'loading'; // 'loading' or 'save' or 'has-changes' or 'saving' or 'saved'
   language = getFromStorage('ydesign-language') || navigator.language || 'en';
   designsLength = 0;
 
@@ -92,8 +92,8 @@ class Project {
       const params = new URLSearchParams(url.search);
       const type = params.get('type') || ''; // 先看来源是什么
       const id = params.get('id') || ''; // 模板id
-      console.log('来源 ---> ', type, id);
-      this.loadById(id, type);
+
+      await this.loadById(id, type);
     }
   }
 
@@ -105,14 +105,15 @@ class Project {
    */
   async loadById(id?: string, type?: string) {
     if (id) {
-      console.log('去远程获取数据');
       // 个人资产
       if (type === 'me') {
         const post = resourcesDetail(id);
         const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<{ content: any }>;
         const { content } = res.result;
-        console.log('个人资产 ---> ', content);
-        this.store.loadJSON(content);
+        // 模拟等待5秒
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        await this.store.loadJSON(content);
+        this.status = 'save';
         return;
       }
 
@@ -121,8 +122,10 @@ class Project {
         const post = recordDetail(id);
         const res = (await axios.get(post.url)) as unknown as ApiResponse<{ content: any }>;
         const { content } = res.result;
-        console.log('作图记录 ---> ', content);
-        this.store.loadJSON(content);
+        // 模拟等待5秒
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        await this.store.loadJSON(content);
+        this.status = 'save';
         return;
       }
 

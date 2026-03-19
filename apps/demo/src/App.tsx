@@ -7,7 +7,7 @@ import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { useProject } from '@ydesign/react-editor/project';
 import { Topbar } from '@ydesign/react-editor/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
-import { App as AntdApp, ConfigProvider, theme } from 'antd';
+import { App as AntdApp, ConfigProvider, theme, Spin } from 'antd';
 
 import type { ParamsType } from './main';
 
@@ -181,6 +181,31 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
               </WorkspaceWrap>
             </DesignEditorContainer>
           </div>
+          {project.status === 'loading' && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100vw',
+                height: '100vh',
+                backgroundColor: 'rgba(0,0,0,0.5)',
+                zIndex: 1000,
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  color: 'white',
+                }}
+              >
+                <Spin />
+              </div>
+            </div>
+          )}
         </div>
       </AntdApp>
     </ConfigProvider>

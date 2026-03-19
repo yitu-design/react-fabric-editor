@@ -48,6 +48,7 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
 
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('isTemporary', 'true');
 
       axios
         .post(psdParse().url, formData, {
@@ -98,18 +99,18 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
           name: name,
           // categoryId: '9a349dc2-0882-4466-9c9d-85b3c0f32865',
         };
-        console.log('postRecord ---> ', postRecord);
+
         // 创建作图记录
         const postData = createRecord(postRecord);
-        console.log('postData', postData);
+
         try {
           const res = (await axios.post(postData.url, postData.data)) as ApiResponse;
-          console.log('res ---> ', res.result);
+
           const record = res.result;
 
           // 新开编辑器url是做图记录
           const editUrl = `${project.urls.editorUrl}?id=${record.id}&type=record`;
-          console.log('editUrl', editUrl);
+
           const newWindow = window.open(editUrl, '_blank');
           if (!newWindow || newWindow.closed) {
             modal.info({
