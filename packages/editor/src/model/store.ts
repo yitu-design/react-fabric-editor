@@ -121,6 +121,10 @@ export const Store = types
     _syncBackgroundColor(color: any) {
       self.backgroundColor = color;
     },
+    _workareaSizeChanged(width: number, height: number) {
+      self.width = width || self.width;
+      self.height = height || self.height;
+    },
   }))
   // UI层的
   .actions(self => ({
@@ -193,6 +197,9 @@ export const Store = types
         if (data?.backgroundColor !== undefined) {
           self._syncBackgroundColor(data.backgroundColor);
         }
+      });
+      self.editor.on('workarea:changed', ({ target }: { target: FabricObject }) => {
+        self._workareaSizeChanged(target.width, target.height);
       });
     },
   }))

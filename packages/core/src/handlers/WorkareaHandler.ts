@@ -1,7 +1,7 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
 import { Rect, iMatrix, Point, Gradient, TFiller } from 'fabric';
-import { throttle } from 'lodash-es';
+import { throttle, debounce } from 'lodash-es';
 import { ILayer } from '../interface';
 
 /**
@@ -95,7 +95,7 @@ class WorkareaHandler extends Base {
     this.auto();
 
     // 触发修改事件
-    this.editor.emit('object:modified', { target: this.workarea, action: 'workarea:size' });
+    this.editor.emit('workarea:changed', { target: this.workarea, action: 'workarea:resize' });
   }
 
   /**
@@ -109,6 +109,9 @@ class WorkareaHandler extends Base {
   auto() {
     this.setZoomAuto(this.fitRatio * this.zoomRatio);
   }
+
+  // 防抖的auto
+  autoDebounce = debounce(this.auto, 600);
 
   setZoomAuto(scale: number) {
     const { canvasContainer } = this.editor;

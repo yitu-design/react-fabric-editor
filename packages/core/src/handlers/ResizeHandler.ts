@@ -6,6 +6,8 @@ import { throttle } from 'lodash-es';
 type IPosition = 'left' | 'right' | 'top' | 'bottom';
 
 class ResizeHandler extends Base {
+  // 最小画布尺寸
+  minSize = { width: 1, height: 1 };
   // 控制条
   barOpts = {
     bWidth: 30, // 宽
@@ -13,6 +15,17 @@ class ResizeHandler extends Base {
     bPadding: 10, // 离画布边缘的距离
   };
   hasCreatedBar = false;
+  isDragging = false;
+  dragEl: HTMLElement | null = null;
+  startPoints = { x: 0, y: 0 };
+  barOffset = { x: 0, y: 0 };
+  wsOffset: Record<'left' | 'top' | 'width' | 'height', number> = {
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+  };
+
   constructor(options: HandlersOptions) {
     super(options);
     this.init();
@@ -69,9 +82,82 @@ class ResizeHandler extends Base {
     resizeObserver.observe(this.canvas.wrapperEl);
   }
 
+  // 拖拽更新控制条及画布
+  onDragging(e: MouseEvent) {
+    if (this.isDragging && this.dragEl) {
+      const workspace = this.editor.workareaHandler?.workarea;
+      const viewportTransform = this.canvas.viewportTransform;
+      const [scaleX, , , scaleY] = viewportTransform || [];
+      const deltaX = e.clientX - this.startPoints.x;
+      const deltaY = e.clientY - this.startPoints.y;
+      const deltaViewX = deltaX / scaleX;
+      const deltaViewY = deltaY / scaleY;
+      const type = this.dragEl.id.split('-')[1];
+      let tempLength = 0;
+      switch (type) {
+        case 'left':
+          tempLength = Math.round(this.wsOffset.width - deltaViewX * 2);
+          if (tempLength >= this.minSize.width) {
+            this.dragEl.style.left = `${this.barOffset.x + deltaX}px`;
+            workspace.set('left', this.wsOffset.left + deltaViewX * 2);
+            workspace.set('width', tempLength);
+          } else {
+            workspace.set('left', this.wsOffset.left + this.wsOffset.width - this.minSize.width);
+            workspace.set('width', this.minSize.width);
+          }
+          break;
+        case 'right':
+          tempLength = Math.round(this.wsOffset.width + deltaViewX * 2);
+          if (tempLength >= this.minSize.width) {
+            this.dragEl.style.left = `${this.barOffset.x + deltaX}px`;
+            workspace.set('width', tempLength);
+          } else {
+            workspace.set('width', this.minSize.width);
+          }
+          break;
+        case 'top':
+          tempLength = Math.round(this.wsOffset.height - deltaViewY * 2);
+          if (tempLength >= this.minSize.height) {
+            this.dragEl.style.top = `${this.barOffset.y + deltaY}px`;
+            workspace.set('top', this.wsOffset.top + deltaViewY * 2);
+            workspace.set('height', tempLength);
+          } else {
+            workspace.set('top', this.wsOffset.top + this.wsOffset.height - this.minSize.height);
+            workspace.set('height', this.minSize.height);
+          }
+          break;
+        case 'bottom':
+          tempLength = Math.round(this.wsOffset.height + deltaViewY * 2);
+          if (tempLength >= this.minSize.height) {
+            this.dragEl.style.top = `${this.barOffset.y + deltaY}px`;
+            workspace.set('height', tempLength);
+          } else {
+            workspace.set('height', this.minSize.height);
+          }
+          break;
+        default:
+          break;
+      }
+
+      this.editor.workareaHandler.setCenterFromObject(workspace);
+      workspace.clone([]).then(cloned => {
+        this.canvas.clipPath = cloned;
+        this.canvas.requestRenderAll();
+        this.editor.workareaHandler.autoDebounce();
+      });
+      if (['left', 'right'].includes(type)) {
+        this.canvas.defaultCursor = 'ew-resize';
+      } else {
+        this.canvas.defaultCursor = 'ns-resize';
+      }
+      this.editor.emit('workarea:changed', { target: workspace, action: 'workarea:resize' });
+    }
+  }
+
   // 事件句柄缓存
   private eventHandler: Record<string, (...args: any) => void> = {
     render: throttle(this.renderBars.bind(this), 50),
+    onDragging: throttle(this.onDragging.bind(this), 30),
   };
 
   // 渲染控制条具体位置
@@ -124,8 +210,37 @@ class ResizeHandler extends Base {
     return bar;
   }
 
-  // 监听拖拽
-  _watchDrag() {}
+  // 监听拖拽相关事件
+  _watchDrag() {
+    const barList = Array.from(document.getElementsByClassName('resize-bar')) as HTMLElement[];
+    barList.forEach(bar => {
+      bar.addEventListener('mousedown', (e: MouseEvent) => {
+        this.isDragging = true;
+        this.dragEl = bar;
+        this.dragEl.classList.add('active');
+        this.startPoints = {
+          x: e.clientX,
+          y: e.clientY,
+        };
+        this.barOffset = {
+          x: bar.offsetLeft,
+          y: bar.offsetTop,
+        };
+        const workspace = this.editor.workareaHandler?.workarea;
+        const { width, height, left, top } = workspace;
+        this.wsOffset = { width, height, left, top };
+      });
+    });
+    document.addEventListener('mousemove', this.eventHandler.onDragging);
+    document.addEventListener('mouseup', () => {
+      if (this.isDragging && this.dragEl) {
+        this.isDragging = false;
+        this.dragEl.classList.remove('active');
+        this.dragEl = null;
+        this.canvas.defaultCursor = 'default';
+      }
+    });
+  }
 
   // 监听画布渲染
   private addListeners() {
