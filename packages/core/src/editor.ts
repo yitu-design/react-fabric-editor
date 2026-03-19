@@ -19,6 +19,7 @@ import ImageFiltersHandler from './handlers/ImageFiltersHandler';
 import ImageCropHandler from './handlers/ImageCropHandler';
 import HotkeyHandler from './handlers/HotkeyHandler';
 import GuidelinesHandler from './handlers/GuidelinesHandler';
+import ResizeHandler from './handlers/ResizeHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -43,6 +44,7 @@ export class Editor extends EventManager {
   public imageFiltersHandler: ImageFiltersHandler;
   public imageCropHandler: ImageCropHandler;
   public guidelinesHandler: GuidelinesHandler;
+  public resizeHandler: ResizeHandler;
 
   constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
     super();
@@ -91,6 +93,7 @@ export class Editor extends EventManager {
     this.imageFiltersHandler = new ImageFiltersHandler(options);
     this.imageCropHandler = new ImageCropHandler(options);
     this.guidelinesHandler = new GuidelinesHandler(options);
+    this.resizeHandler = new ResizeHandler(options);
   };
 
   public debug() {

@@ -183,6 +183,7 @@ class ObjectsHandler extends Base {
    * 更新对象属性
    * @param options 属性配置选项
    * @param id 对象ID，可选
+   * @param isDebounced 是否使用截流版的存储
    * - 他有副作用，回去触发截流版的存储
    */
   update = (options: Partial<ILayerOptions>, id?: string, isDebounced?: boolean) => {
