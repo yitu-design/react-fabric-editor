@@ -206,7 +206,8 @@
     "newDesign": "Create new design",
     "language": "Language",
     "editableTextPlaceholder": "Design name",
-    "statusLoading": "Save",
+    "statusLoading": "Loading...",
+    "statusSave": "Save",
     "statusSaved": "Saved",
     "statusHasChanges": "Unsaved changes",
     "statusSaving": "Saving..."

@@ -17,6 +17,7 @@ export default defineConfig([
       // 工具 & hooks（聚合导出）
       'src/utils/index.ts',
       'src/utils/unit.ts',
+      'src/utils/l10n.ts',
       // 需要单独导入的子模块
       'src/toolbar/zoom-buttons.tsx',
       'src/toolbar/download-button.tsx',

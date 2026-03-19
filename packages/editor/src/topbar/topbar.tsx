@@ -72,7 +72,7 @@ const statusConfig: Record<string, { icon: React.ReactNode; textKey: string; col
   },
   save: {
     icon: <CloudUpload size={16} style={{ display: 'flex' }} />,
-    textKey: 'topbar.statusLoading',
+    textKey: 'topbar.statusSave',
   },
   saved: {
     icon: <Check size={16} style={{ display: 'flex', color: '#52c41a' }} />,
@@ -99,7 +99,7 @@ const Status = observer(({ project }: { project: ProjectType }) => {
         style={{ marginLeft: 14, color: config.color }}
         icon={config.icon}
         onClick={() => {
-          if (project.status === 'loading' || project.status === 'saved') {
+          if (project.status === 'save' || project.status === 'saved') {
             project.save();
           }
         }}

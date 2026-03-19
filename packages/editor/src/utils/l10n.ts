@@ -225,7 +225,8 @@ const translations = observable({
     newDesign: 'Create new design',
     language: 'Language',
     editableTextPlaceholder: 'Design name',
-    statusLoading: 'Save',
+    statusLoading: 'Loading...',
+    statusSave: 'Save',
     statusSaved: 'Saved',
     statusHasChanges: 'Unsaved changes',
     statusSaving: 'Saving...',
@@ -265,11 +266,7 @@ function deepMerge<T extends Record<string, unknown>>(target: T, source: Partial
  * @param {object} defaultTranslations - 默认翻译
  * @param {string} path - 当前路径（用于日志）
  */
-function validateTranslations(
-  userTranslations: Record<string, unknown>,
-  defaultTranslations: Record<string, unknown>,
-  path: string = ''
-): void {
+function validateTranslations(userTranslations: Record<string, unknown>, defaultTranslations: Record<string, unknown>, path: string = ''): void {
   Object.keys(defaultTranslations).forEach(key => {
     const defaultValue = defaultTranslations[key];
     const fullPath = path ? `${path}.${key}` : key;

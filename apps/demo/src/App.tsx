@@ -14,11 +14,10 @@ import type { ParamsType } from './main';
 import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { unitToPx } from '@ydesign/react-editor/utils/unit';
+import { translate } from '@ydesign/react-editor/utils/l10n';
 
 // 需要引入样式文件
 import '@ydesign/react-editor/style.css';
-// 模板数据
-// import templateData from './mock.json';
 // 语言包
 import zhCh from './translations/zh-ch.json';
 import enUs from './translations/en.json';
@@ -202,7 +201,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
                   color: 'white',
                 }}
               >
-                <Spin />
+                <Spin description={translate('topbar.statusLoading')} />
               </div>
             </div>
           )}
