@@ -108,8 +108,9 @@ class Project {
       // 个人资产
       if (type === 'me') {
         const post = resourcesDetail(id);
-        const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<{ content: any }>;
-        const { content } = res.result;
+        const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<{ content: any; name: string }>;
+        const { content, name } = res.result;
+        this.name = name;
         // 模拟等待5秒
         await new Promise(resolve => setTimeout(resolve, 2000));
         await this.store.loadJSON(content);
@@ -120,8 +121,9 @@ class Project {
       // 作图记录
       if (type === 'record') {
         const post = recordDetail(id);
-        const res = (await axios.get(post.url)) as unknown as ApiResponse<{ content: any }>;
-        const { content } = res.result;
+        const res = (await axios.get(post.url)) as unknown as ApiResponse<{ content: any; name: string }>;
+        const { content, name } = res.result;
+        this.name = name;
         // 模拟等待5秒
         await new Promise(resolve => setTimeout(resolve, 2000));
         await this.store.loadJSON(content);
@@ -150,7 +152,8 @@ class Project {
   async save() {
     this.status = 'saving';
     const storeJSON = this.store.toJSON();
-    console.log('storeJSON', storeJSON);
+    console.log('保存的数据 ---> ', storeJSON);
+    console.log('保存的文件名 ---> ', this.name);
 
     try {
       // 模拟保存数据的异步操作

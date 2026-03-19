@@ -156,7 +156,11 @@ export const Topbar = observer(({ store, logo, logoUrl }: TopbarProps) => {
               maxWidth: 200,
             }}
           >
-            <Input placeholder={translate('topbar.editableTextPlaceholder')}></Input>
+            <Input
+              value={project.name}
+              placeholder={translate('topbar.editableTextPlaceholder')}
+              onChange={e => (project.name = e.target.value)}
+            ></Input>
           </div>
           <div style={{ paddingLeft: 16, fontSize: 14 }} className="text-gray-600">
             {pxToUnitRounded({ px: store.width, unit: store.unit as any, dpi: store.dpi, precious: 0 })} x{' '}
