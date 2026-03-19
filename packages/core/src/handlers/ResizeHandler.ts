@@ -12,6 +12,7 @@ class ResizeHandler extends Base {
     bHeight: 6, // 高
     bPadding: 10, // 离画布边缘的距离
   };
+  hasCreatedBar = false;
   constructor(options: HandlersOptions) {
     super(options);
     this.init();
@@ -101,10 +102,10 @@ class ResizeHandler extends Base {
     bottomBar.style.left = `${offsetX + wsLeft + wsWidth / 2 - bWidth / 2}px`;
     bottomBar.style.top = `${offsetY + wsTop + wsHeight + bPadding}px`;
     // 监听
-    // if (!this.hasCreatedBar) {
-    //   this.hasCreatedBar = true;
-    //   this._watchDrag();
-    // }
+    if (!this.hasCreatedBar) {
+      this.hasCreatedBar = true;
+      this._watchDrag();
+    }
   }
 
   // 获取或创建控制条
@@ -122,6 +123,9 @@ class ResizeHandler extends Base {
     this.canvas.wrapperEl.appendChild(bar);
     return bar;
   }
+
+  //
+  _watchDrag() {}
 
   // 监听画布渲染
   private addListeners() {
