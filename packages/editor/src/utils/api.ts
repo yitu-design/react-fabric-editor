@@ -51,7 +51,6 @@ export const URLS: Record<string, (...args: any[]) => UrlResult> = {
   // 获取作图记录详情
   recordDetail: (id: string) => {
     return {
-      method: 'GET',
       url: `${getAPI()}/record/${id}`,
     };
   },
