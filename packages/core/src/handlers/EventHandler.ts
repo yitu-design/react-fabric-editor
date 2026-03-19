@@ -8,10 +8,10 @@ import shourcutsManager from '../utils/shourcutsManager';
 class EventHandler extends Base {
   constructor(props: HandlersOptions) {
     super(props);
-    this.initialize();
+    this.init();
   }
 
-  private initialize() {
+  private init() {
     this.canvas.wrapperEl.tabIndex = 1;
     this.canvas.wrapperEl.style.outline = 'none';
 

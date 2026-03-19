@@ -103,7 +103,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           },
           false
         );
-        store.editor?.historyHandler.initialize();
+        store.editor?.historyHandler.init();
       } else {
         // 默认添加一个文字
         const fontSize = 44;
@@ -126,7 +126,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           },
           false
         );
-        store.editor?.historyHandler.initialize();
+        store.editor?.historyHandler.init();
       }
     } else {
       project.firstLoad();

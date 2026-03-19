@@ -49,10 +49,10 @@ class HistoryHandler extends Base {
 
   constructor(props: HandlersOptions) {
     super(props);
-    this.initialize();
+    this.init();
   }
 
-  initialize() {
+  init() {
     const canvasJSON = this.canvas.toJSON();
     this.current = canvasJSON.objects;
     this.currentBgColor = this.editor.workareaHandler?.workarea?.fill || '';

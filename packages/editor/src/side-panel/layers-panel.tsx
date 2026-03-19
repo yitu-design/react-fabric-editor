@@ -40,10 +40,7 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
     >
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <div style={{ lineHeight: '30px', display: 'flex' }}>
-          <div
-            className="drag-handle"
-            style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'move', height: 30 }}
-          >
+          <div className="drag-handle" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'move', height: 30 }}>
             <GripVertical size={16} />
           </div>
           <div style={{ padding: '0 7px', opacity: 0.5, width: 65 }}>{element.type}</div>
@@ -59,13 +56,15 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
                 setEdit(false);
               }}
               onChange={e => {
+                // 这里没有办法，如果截流的话，会导致输入框的值不更新
                 store.editor?.objectsHandler.update(
                   {
                     name: e.target.value,
                   },
-                  element.id
+                  element.id,
+                  true
                 );
-                store._triggerUpdate();
+                // store._triggerUpdate();
               }}
             />
           </div>
@@ -79,9 +78,10 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
                 {
                   visible: !element.visible,
                 },
-                element.id
+                element.id,
+                true
               );
-              store._triggerUpdate();
+              // store._triggerUpdate();
             }}
           >
             {element.visible ? <Eye size={16} /> : <EyeClosed size={16} />}

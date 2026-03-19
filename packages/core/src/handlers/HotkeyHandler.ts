@@ -22,10 +22,10 @@ class HotkeyHandler extends Base {
   constructor(props: HandlersOptions) {
     super(props);
     this.targetElement = this.canvas.wrapperEl;
-    this.initialize();
+    this.init();
   }
 
-  private initialize() {
+  private init() {
     // 确保 wrapperEl 可以接收键盘事件
     this.targetElement.tabIndex = 1;
     this.targetElement.style.outline = 'none';
@@ -39,11 +39,7 @@ class HotkeyHandler extends Base {
       // 焦点在 input / textarea / contentEditable 上时，
       // 只放行功能键（Delete, Backspace, Esc, 方向键）和带修饰符的组合键
       if (tagName === 'INPUT' || tagName === 'TEXTAREA' || target.isContentEditable) {
-        const isFunctionKey =
-          event.key === 'Delete' ||
-          event.key === 'Backspace' ||
-          event.key === 'Escape' ||
-          event.key.startsWith('Arrow');
+        const isFunctionKey = event.key === 'Delete' || event.key === 'Backspace' || event.key === 'Escape' || event.key.startsWith('Arrow');
         const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
         return isFunctionKey || hasModifier;
       }

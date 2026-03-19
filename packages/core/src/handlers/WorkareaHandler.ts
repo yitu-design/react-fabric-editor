@@ -14,10 +14,10 @@ class WorkareaHandler extends Base {
 
   constructor(props: HandlersOptions) {
     super(props);
-    this.initialize();
+    this.init();
   }
 
-  public initialize = () => {
+  init = () => {
     if (!this.editor.canvasContainer) {
       throw new Error('canvasContainer is missing, plz check!');
     }

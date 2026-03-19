@@ -1,21 +1,7 @@
 /**
  * 对象处理 主要对画布上的对象进行处理
  */
-import {
-  FabricObject,
-  ActiveSelection,
-  Group,
-  Point,
-  Textbox,
-  Gradient,
-  Path,
-  Rect,
-  Circle,
-  Ellipse,
-  Triangle,
-  FabricImage,
-  util,
-} from 'fabric';
+import { FabricObject, ActiveSelection, Group, Point, Textbox, Gradient, Path, Rect, Circle, Ellipse, Triangle, FabricImage, util } from 'fabric';
 import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
 
@@ -197,8 +183,9 @@ class ObjectsHandler extends Base {
    * 更新对象属性
    * @param options 属性配置选项
    * @param id 对象ID，可选
+   * - 他有副作用，回去触发截流版的存储
    */
-  update = (options: Partial<ILayerOptions>, id?: string) => {
+  update = (options: Partial<ILayerOptions>, id?: string, isDebounced?: boolean) => {
     let refObject = this.canvas.getActiveObject();
     if (id) {
       refObject = this.findOneById(id);
@@ -250,7 +237,11 @@ class ObjectsHandler extends Base {
       canvas.requestRenderAll();
       refObject.setCoords();
 
-      this.editor.historyHandler.saveDebounced('update');
+      if (!isDebounced) {
+        this.editor.historyHandler.saveDebounced('update');
+      } else {
+        this.editor.historyHandler.save('update');
+      }
     }
   };
 
