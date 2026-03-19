@@ -18,7 +18,7 @@ import { unitToPx } from '@ydesign/react-editor/utils/unit';
 // 需要引入样式文件
 import '@ydesign/react-editor/style.css';
 // 模板数据
-import templateData from './mock.json';
+// import templateData from './mock.json';
 // 语言包
 import zhCh from './translations/zh-ch.json';
 import enUs from './translations/en.json';
