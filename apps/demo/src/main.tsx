@@ -7,11 +7,11 @@ import App from './App.tsx';
 
 // 正式环境的token
 const token =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiI5OTZlZjBhNC1hODE5LTQyOTItOTVlOC03NDVhZjQ0MzgzZjAiLCJ1c2VybmFtZSI6IjRkOTM3NGZhLTBmNmUtNGY5NC04MzU1LWRlYTY2NDhkMzM0MyIsInN1YiI6IjQ2MDIwMDEyM0BxcS5jb20iLCJvcmdhbml6YXRpb25JZHMiOlsiY2ExODk3ZTMtNDFkMS00OTRiLWI2NTktNmE0NjFmZmRiZTRjIl0sImlzUGFzc3dvcmRMb2dpbiI6dHJ1ZSwiaWF0IjoxNzczNzUwNjA4LCJleHAiOjE3NzQzNTU0MDh9.o-mmvHgPKKbDhhDR6Ll8YINlZKc_GmVr-Eym2NAdSHk';
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiI4MWQ3ODU1ZC0zOWU5LTQ0YWMtOWRjNS0zYzkzNWIyNWZlY2EiLCJ1c2VybmFtZSI6Ijk3OTAwMzUzLTA0OGYtNDc5Mi05MWJkLWJkY2QyZDc1MWQzYiIsInN1YiI6IjQ2MDIwMDEyM0BxcS5jb20iLCJvcmdhbml6YXRpb25JZHMiOlsiOTBkOWUxMmEtZWRhYS00NDdiLTlhYzItNmZkZDdlYzYzOTdjIl0sImlzUGFzc3dvcmRMb2dpbiI6dHJ1ZSwiaWF0IjoxNzczOTIzMDk2LCJleHAiOjE3NzQ1Mjc4OTZ9.yqFMS-0lnuJjRqS9pl2KH8-Gc6bCcgDPyeZorQbRlSQ';
 const store = createStore({
   key: 'nFA5H9elEytDyPyvKL7T',
   token: token,
-  workspaceId: 'ca1897e3-41d1-494b-b659-6a461ffdbe4c',
+  workspaceId: '90d9e12a-edaa-447b-9ac2-6fdd7ec6397c',
 });
 const project = createProject({ store });
 

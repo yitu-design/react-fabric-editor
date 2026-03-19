@@ -124,7 +124,7 @@ class ResizeHandler extends Base {
     return bar;
   }
 
-  //
+  // 监听拖拽
   _watchDrag() {}
 
   // 监听画布渲染
