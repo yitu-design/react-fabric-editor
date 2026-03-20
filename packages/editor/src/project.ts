@@ -53,6 +53,7 @@ class Project {
     this.store = store;
 
     store.on('change', () => {
+      // 记住这里第一次的变化是不记录的（如果说加载数据异常，没有变化，那第一次添加文本也不会被记录，要第二次才可以）
       if (!this.isOne) {
         this.isOne = true;
 
@@ -150,7 +151,10 @@ class Project {
     window.history.replaceState({}, '', `/design/${this.id}`);
   }
 
-  // 保存数据
+  /**
+   * 保存数据
+   * - 保存到线上
+   */
   async save() {
     this.status = 'saving';
     const storeJSON = this.store.toJSON();

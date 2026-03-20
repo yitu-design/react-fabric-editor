@@ -172,9 +172,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         </div>
       </div>
       <div style={{ paddingBottom: '15px' }}>
-        <div
-          style={{ width: '50%', display: 'inline-block' }}
-        >{`${translate('sidePanel.height')} (${store.unit})`}</div>
+        <div style={{ width: '50%', display: 'inline-block' }}>{`${translate('sidePanel.height')} (${store.unit})`}</div>
         <div style={{ width: '50%', display: 'inline-block' }}>
           <NumericInputDelayed
             min={unit}
@@ -216,9 +214,11 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         <Button
           type="primary"
           onClick={() => {
-            const a = unitToPx({ unitVal: computedWidth, dpi: store.dpi, unit: store.unit });
-            const r = unitToPx({ unitVal: computedHeight, dpi: store.dpi, unit: store.unit });
-            store.setSize({ width: a, height: r, useMagic: isMagic });
+            const newWidth = unitToPx({ unitVal: computedWidth, dpi: store.dpi, unit: store.unit });
+            const newHeight = unitToPx({ unitVal: computedHeight, dpi: store.dpi, unit: store.unit });
+            if (newWidth === store.width && newHeight === store.height) return;
+            store.setSize({ width: newWidth, height: newHeight, useMagic: isMagic });
+            store.editor?.historyHandler.save('update');
           }}
           block
         >
@@ -265,10 +265,12 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
                       },
                     }}
                     onClick={() => {
-                      const c = unitToPx({ unitVal: width, dpi: store.dpi, unit: unit });
-                      const m = unitToPx({ unitVal: height, dpi: store.dpi, unit: unit });
+                      const newWidth = unitToPx({ unitVal: width, dpi: store.dpi, unit: unit });
+                      const newHeight = unitToPx({ unitVal: height, dpi: store.dpi, unit: unit });
+                      if (newHeight === store.height && newWidth === store.width) return;
                       store.setUnit({ unit: unit, dpi: store.dpi });
-                      store.setSize({ width: c, height: m, useMagic: isMagic });
+                      store.setSize({ width: newWidth, height: newHeight, useMagic: isMagic });
+                      store.editor?.historyHandler.save('update');
                     }}
                   >
                     <div style={{ fontSize: '22px', marginBottom: '4px' }}>{icon}</div>

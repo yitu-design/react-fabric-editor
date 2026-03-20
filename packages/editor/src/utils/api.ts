@@ -48,6 +48,16 @@ export const URLS: Record<string, (...args: any[]) => UrlResult> = {
       data,
     };
   },
+
+  // 修改作图记录
+  updateRecord: (id: string, data: any) => {
+    return {
+      method: 'PATCH',
+      url: `${getAPI()}/record/${id}`,
+      data,
+    };
+  },
+
   // 获取作图记录详情
   recordDetail: (id: string) => {
     return {
@@ -76,6 +86,7 @@ export const psdParse = () => URLS.psdParse();
 export const resourcesDetail = (id: string) => URLS.resourcesDetail(id);
 export const recordDetail = (id: string) => URLS.recordDetail(id);
 export const createRecord = (data: any) => URLS.createRecord(data);
+export const updateRecord = (id: string, data: any) => URLS.updateRecord(id, data);
 
 export const setAPI = (o: string, t: (...args: any[]) => UrlResult) => {
   URLS[o] = t;
