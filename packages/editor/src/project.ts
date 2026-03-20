@@ -9,7 +9,7 @@ import * as mobx from 'mobx';
 import { createContext, useContext } from 'react';
 import { StoreType } from './model/store';
 import { replaceGlobalFonts } from '@/utils/fonts';
-import { resourcesDetail, recordDetail, uploadImage, updateRecord } from '@/utils/api';
+import { resourcesDetail, recordDetail, uploadImage, updateRecord, createRecord } from '@/utils/api';
 import axios from '@/utils/use-axios';
 
 const getFromStorage = (key: string) => {
@@ -36,6 +36,7 @@ class Project {
   store: StoreType;
   id = '';
   type = '';
+  createEmptyPoster = false;
   name = '';
   user = {};
   skipSaving = false;
@@ -95,8 +96,13 @@ class Project {
       const params = new URLSearchParams(url.search);
       const type = params.get('type') || ''; // 先看来源是什么
       const id = params.get('id') || ''; // 模板id
+      const createEmptyPoster = params.get('createEmptyPoster') || ''; // 是否创建空的海报
+      this.createEmptyPoster = createEmptyPoster === 'true';
       this.type = type;
       this.id = id;
+      console.log('this.type', this.type);
+      console.log('this.id', this.id);
+      console.log('this.createEmptyPoster', this.createEmptyPoster);
 
       try {
         await this.loadById(id, type);
@@ -143,15 +149,15 @@ class Project {
     }
   }
 
-  updateUrlWithProjectId() {
-    if (!this.id || this.id === 'local') {
+  updateUrlWithProjectId(id?: string, type?: string) {
+    const projectId = id || this.id;
+    const projectType = type || this.type;
+    if (!projectId) {
       window.history.replaceState({}, '', `/`);
       return;
     }
-    let url = new URL(window.location.href);
-    let params = new URLSearchParams(url.search);
-    params.set('id', this.id);
-    window.history.replaceState({}, '', `/design/${this.id}`);
+    const params = new URLSearchParams({ id: projectId, type: projectType });
+    window.history.replaceState({}, '', `${this.urls.editorUrl}?${params.toString()}`);
   }
 
   /**
@@ -166,24 +172,51 @@ class Project {
 
     try {
       // 渲染封面图并上传到 COS
-      const blob = await this.store.toBlob();
+      const blob = await this.store.toBlob({ multiplier: 1, format: 'jpeg', quality: 0.8 });
       if (blob) {
+        console.log('blob', blob);
         const { url, width, height } = await this.uploadFileToCos(blob);
-        // 是否作图记录
-        if (this.type === 'record') {
+
+        const content = { ...storeJSON, ...{ width, height, thumb: url } };
+
+        if (this.createEmptyPoster) {
+          // 空白画布 → 创建作图记录
+          const post = createRecord({
+            thumbnailUrl: url,
+            width,
+            height,
+            content,
+            name: this.name,
+            filename: this.name,
+            sourceResourcesId: crypto.randomUUID(),
+          });
+          const recordRes = (await axios.post(post.url, post.data)) as ApiResponse<{ id: string }>;
+          console.log('recordRes', recordRes.result);
+          if (recordRes.result) {
+            const record = recordRes.result;
+            this.id = record.id;
+            this.type = 'record';
+            this.createEmptyPoster = false;
+            this.updateUrlWithProjectId(record.id, 'record');
+          }
+        } else if (this.type === 'record') {
+          // 已有作图记录 → 更新
           const post = updateRecord(this.id, {
             thumbnailUrl: url,
             width,
             height,
-            content: { ...storeJSON, ...{ width, height, thumb: url } },
+            content,
             name: this.name,
           });
           await axios.patch(post.url, post.data);
+        } else {
+          console.log('没有任何来源，无法远程存储');
         }
       }
     } catch (error) {
       console.error('save error', error);
-      alert('保存失败，请重试');
+      const message = error instanceof Error ? error.message : String(error);
+      alert(`保存失败：${message}`);
     }
     this.status = 'saved';
   }

@@ -70,7 +70,9 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
      *  :id 默认是模板模式
      */
     if (params.createEmptyPoster) {
+      console.log('params.createEmptyPoster', params.createEmptyPoster);
       // 创建空白模式
+      project.createEmptyPoster = params.createEmptyPoster;
       const rawWidth = Number(params.width) || 1000;
       const rawHeight = Number(params.height) || 1000;
       const unit = params.unit || 'px';

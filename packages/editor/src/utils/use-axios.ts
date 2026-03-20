@@ -11,7 +11,7 @@ export interface ApiResponse<T = any> {
 }
 
 const instance = axios.create({
-  timeout: 60000,
+  timeout: 160000,
 });
 
 // 请求拦截器
