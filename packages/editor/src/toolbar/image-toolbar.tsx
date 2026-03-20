@@ -155,16 +155,8 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
                   >
                     <div className={cn('shape-content', 'absolute inset-0 flex justify-center items-center')}>
                       <svg overflow="visible" width="50" height="50">
-                        <g
-                          transform={`scale(${50 / shape.viewBox[0]}, ${50 / shape.viewBox[1]}) translate(0,0) matrix(1,0,0,1,0,0)`}
-                        >
-                          <path
-                            className="shape-path"
-                            d={shape.path}
-                            fill={'#ccc'}
-                            strokeMiterlimit={8}
-                            strokeLinecap="butt"
-                          />
+                        <g transform={`scale(${50 / shape.viewBox[0]}, ${50 / shape.viewBox[1]}) translate(0,0) matrix(1,0,0,1,0,0)`}>
+                          <path className="shape-path" d={shape.path} fill={'#ccc'} strokeMiterlimit={8} strokeLinecap="butt" />
                         </g>
                       </svg>
                     </div>
@@ -195,15 +187,7 @@ const PROPS_MAP: { [key: string]: any } = {
 };
 export const ImageToolbar = observer(({ store, components }: Props) => {
   const selectedElements = store.selectedElements;
-  const keys = [
-    'ImageFlip',
-    'ImageFilters',
-    'ImageFitToBackground',
-    'ImageClip',
-    'ImageCrop',
-    'ImageRemoveBackground',
-    'ImageEraserPen',
-  ];
+  const keys = ['ImageFlip', 'ImageFilters', 'ImageFitToBackground', 'ImageClip', 'ImageCrop', 'ImageRemoveBackground', 'ImageEraserPen'];
   const currentTextToolbar = extendToolbar({ type: 'text', usedItems: keys, components: components });
 
   return (
@@ -211,11 +195,7 @@ export const ImageToolbar = observer(({ store, components }: Props) => {
       items={currentTextToolbar}
       itemRender={(r: string) => {
         const RenderComponent = components[r] || PROPS_MAP[r];
-        return (
-          RenderComponent && (
-            <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />
-          )
-        );
+        return RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />;
       }}
     ></ElementContainer>
   );
