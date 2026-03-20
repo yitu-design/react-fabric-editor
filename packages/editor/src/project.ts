@@ -156,6 +156,9 @@ class Project {
     const storeJSON = this.store.toJSON();
     console.log('保存的数据 ---> ', storeJSON);
     console.log('保存的文件名 ---> ', this.name);
+    // 渲染封面图
+    const blob = await this.store.toBlob();
+    console.log('blob', blob);
 
     try {
       // 模拟保存数据的异步操作
