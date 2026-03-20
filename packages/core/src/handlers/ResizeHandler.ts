@@ -28,7 +28,7 @@ class ResizeHandler extends Base {
 
   constructor(options: HandlersOptions) {
     super(options);
-    this.init();
+    // this.init();
     this.initResizeObserve();
     this.addListeners();
     this.initStyle();
@@ -70,7 +70,7 @@ class ResizeHandler extends Base {
   }
 
   // 初始化画布DOM
-  private init() {}
+  //   private init() {}
 
   // 初始化resize观察
   private initResizeObserve() {
@@ -143,7 +143,7 @@ class ResizeHandler extends Base {
       workspace.clone([]).then(cloned => {
         this.canvas.clipPath = cloned;
         this.canvas.requestRenderAll();
-        this.editor.workareaHandler.autoDebounce();
+        // this.editor.workareaHandler.autoDebounce();
       });
       if (['left', 'right'].includes(type)) {
         this.canvas.defaultCursor = 'ew-resize';
@@ -153,12 +153,6 @@ class ResizeHandler extends Base {
       this.editor.emit('workarea:changed', { target: workspace, action: 'workarea:resize' });
     }
   }
-
-  // 事件句柄缓存
-  private eventHandler: Record<string, (...args: any) => void> = {
-    render: throttle(this.renderBars.bind(this), 50),
-    onDragging: throttle(this.onDragging.bind(this), 30),
-  };
 
   // 渲染控制条具体位置
   renderBars() {
@@ -238,13 +232,24 @@ class ResizeHandler extends Base {
         this.dragEl.classList.remove('active');
         this.dragEl = null;
         this.canvas.defaultCursor = 'default';
+        this.editor.workareaHandler.auto();
       }
     });
   }
 
+  // 事件句柄缓存
+  private eventHandler: Record<string, (...args: any) => void> = {
+    render: throttle(this.renderBars.bind(this), 50),
+    onDragging: throttle(this.onDragging.bind(this), 30),
+  };
+
   // 监听画布渲染
   private addListeners() {
     this.canvas.on('after:render', this.eventHandler.render);
+  }
+
+  destroy() {
+    console.log('pluginDestroy');
   }
 }
 

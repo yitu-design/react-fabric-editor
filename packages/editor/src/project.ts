@@ -85,7 +85,8 @@ class Project {
    */
   async firstLoad(data?: any) {
     if (data) {
-      this.store.loadJSON(data);
+      await this.store.loadJSON(data);
+      this.status = 'save';
     } else {
       // 先获取当前url状态
       const url = new URL(window.location.href);
@@ -93,7 +94,13 @@ class Project {
       const type = params.get('type') || ''; // 先看来源是什么
       const id = params.get('id') || ''; // 模板id
 
-      await this.loadById(id, type);
+      try {
+        await this.loadById(id, type);
+      } catch (error) {
+        console.error('loadById error', error);
+      } finally {
+        this.status = 'save';
+      }
     }
   }
 
@@ -104,6 +111,7 @@ class Project {
    * @returns
    */
   async loadById(id?: string, type?: string) {
+    await new Promise(resolve => setTimeout(resolve, 2000));
     if (id) {
       // 个人资产
       if (type === 'me') {
@@ -111,10 +119,7 @@ class Project {
         const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<{ content: any; name: string }>;
         const { content, name } = res.result;
         this.name = name;
-        // 模拟等待5秒
-        await new Promise(resolve => setTimeout(resolve, 2000));
         await this.store.loadJSON(content);
-        this.status = 'save';
         return;
       }
 
@@ -124,10 +129,7 @@ class Project {
         const res = (await axios.get(post.url)) as unknown as ApiResponse<{ content: any; name: string }>;
         const { content, name } = res.result;
         this.name = name;
-        // 模拟等待5秒
-        await new Promise(resolve => setTimeout(resolve, 2000));
         await this.store.loadJSON(content);
-        this.status = 'save';
         return;
       }
 
