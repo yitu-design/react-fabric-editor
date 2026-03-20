@@ -9,7 +9,7 @@ import * as mobx from 'mobx';
 import { createContext, useContext } from 'react';
 import { StoreType } from './model/store';
 import { replaceGlobalFonts } from '@/utils/fonts';
-import { resourcesDetail, recordDetail, uploadImage } from '@/utils/api';
+import { resourcesDetail, recordDetail, uploadImage, updateRecord } from '@/utils/api';
 import axios from '@/utils/use-axios';
 
 const getFromStorage = (key: string) => {
@@ -35,6 +35,7 @@ class Project {
   private isOne: boolean = false; // 判断是否是第一次存储
   store: StoreType;
   id = '';
+  type = '';
   name = '';
   user = {};
   skipSaving = false;
@@ -94,6 +95,8 @@ class Project {
       const params = new URLSearchParams(url.search);
       const type = params.get('type') || ''; // 先看来源是什么
       const id = params.get('id') || ''; // 模板id
+      this.type = type;
+      this.id = id;
 
       try {
         await this.loadById(id, type);
@@ -112,7 +115,7 @@ class Project {
    * @returns
    */
   async loadById(id?: string, type?: string) {
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise(resolve => setTimeout(resolve, 2000)); // 模拟的
     if (id) {
       // 个人资产
       if (type === 'me') {
@@ -164,16 +167,23 @@ class Project {
     try {
       // 渲染封面图并上传到 COS
       const blob = await this.store.toBlob();
-      let coverUrl = '';
       if (blob) {
-        coverUrl = await this.uploadFileToCos(blob);
-        console.log('封面图上传成功 ---> ', coverUrl);
+        const { url, width, height } = await this.uploadFileToCos(blob);
+        // 是否作图记录
+        if (this.type === 'record') {
+          const post = updateRecord(this.id, {
+            thumbnailUrl: url,
+            width,
+            height,
+            content: { ...storeJSON, ...{ width, height, thumb: url } },
+            name: this.name,
+          });
+          await axios.patch(post.url, post.data);
+        }
       }
-
-      // TODO: 将 storeJSON 和 coverUrl 保存到后端
-      await new Promise(resolve => setTimeout(resolve, 2000));
     } catch (error) {
       console.error('save error', error);
+      alert('保存失败，请重试');
     }
     this.status = 'saved';
   }
@@ -188,16 +198,16 @@ class Project {
   }
 
   // 上传文件到cos，返回上传后的url
-  async uploadFileToCos(file: Blob): Promise<string> {
+  async uploadFileToCos(file: Blob): Promise<{ url: string; width: number; height: number }> {
     const uploadFile = file instanceof File ? file : new File([file], 'upload.png', { type: file.type || 'image/png' });
-    console.log('上传的文件 ---> ', uploadFile);
     const post = uploadImage();
     const formData = new FormData();
     formData.append('file', uploadFile);
+    formData.append('isTemporary', 'true');
     const res = (await axios.post(post.url, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })) as ApiResponse<{ url: string; width: number; height: number }>;
-    return res.result.url;
+    return res.result;
   }
 }
 

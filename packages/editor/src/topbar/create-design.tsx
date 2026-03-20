@@ -713,12 +713,12 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                           const post = uploadImage();
                           const formData = new FormData();
                           formData.append('file', file);
+                          formData.append('isTemporary', 'true');
                           const res = (await axios.post(post.url, formData, {
                             headers: { 'Content-Type': 'multipart/form-data' },
                           })) as ApiResponse<{ url: string; width: number; height: number }>;
-                          console.log('res', res);
+
                           const { url, width, height } = res.result;
-                          console.log('url', url, width, height);
                           const encodedUrl = encodeURIComponent(encodeURIComponent(url));
                           const params = new URLSearchParams({
                             createEmptyPoster: 'true',
