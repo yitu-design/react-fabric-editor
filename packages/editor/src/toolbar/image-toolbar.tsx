@@ -57,6 +57,11 @@ export const ImageFitToBackground = observer(({ element, store }: { element: Fab
         const targetWidth = store.width + 2 * store.bleed;
         const targetHeight = store.height + 2 * store.bleed;
 
+        // 获取 workarea 的实际位置（onDragging 调整后可能有偏移）
+        const workarea = editor?.workareaHandler?.getWorkarea();
+        const workareaLeft = workarea?.left || 0;
+        const workareaTop = workarea?.top || 0;
+
         // 获取原始图片尺寸
         const originalImage = element.getOriginalSize();
         const imageSize = {
@@ -76,9 +81,9 @@ export const ImageFitToBackground = observer(({ element, store }: { element: Fab
           // 缩放到目标尺寸
           scaleX: targetWidth / crop.width,
           scaleY: targetHeight / crop.height,
-          // 定位到 workarea 左上角（考虑 bleed）
-          left: -store.bleed,
-          top: -store.bleed,
+          // 定位到 workarea 实际位置（考虑 bleed）
+          left: workareaLeft - store.bleed,
+          top: workareaTop - store.bleed,
         });
 
         element.setCoords();

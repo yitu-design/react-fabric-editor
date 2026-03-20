@@ -15,88 +15,68 @@ export interface ExportOptions {
 
 // 渲染处理器
 class RendererHandler extends Base {
-  // public async render(template: any) {
-  //   return await this.toDataURL(template);
-  // }
+  /**
+   * 准备导出用的 JSON：将所有对象坐标归一化（以 workarea 左上角为原点）
+   * 解决 onDragging 调整画布后 workarea 有偏移导致导出错位的问题
+   */
+  private prepareExportJSON() {
+    const workarea = this.editor.workareaHandler.getWorkarea();
+    const json = this.canvas.toJSON();
+    const offsetX = workarea?.left || 0;
+    const offsetY = workarea?.top || 0;
+
+    // 将所有对象坐标减去 workarea 的偏移，归一化到 (0,0) 原点
+    if (json.objects && Array.isArray(json.objects)) {
+      json.objects = json.objects.map((obj: any) => {
+        if (obj.id === 'workarea') {
+          // workarea 自身归零
+          return { ...obj, left: 0, top: 0 };
+        }
+        // 其他对象减去偏移量
+        return {
+          ...obj,
+          left: (obj.left || 0) - offsetX,
+          top: (obj.top || 0) - offsetY,
+        };
+      });
+    }
+
+    // clipPath 也归零
+    if (json.clipPath) {
+      json.clipPath = { ...json.clipPath, left: 0, top: 0 };
+    }
+
+    return { json, width: workarea?.width || 0, height: workarea?.height || 0 };
+  }
 
   // 导出base64
-  public async toDataURL(options?: ExportOptions): Promise<string | null> {
-    return new Promise(async (resolve, reject) => {
-      const workarea = this.editor.workareaHandler.getWorkarea();
-      const staticCanvas = new StaticCanvas(undefined);
-      // this.setDimensions(staticCanvas, frame);
-      staticCanvas.setDimensions({
-        width: workarea?.width,
-        height: workarea?.height,
-      });
-      // await this.loadTemplate(staticCanvas, template, params);
-      const json = this.canvas.toJSON();
-      console.log('json ---> toDataURL', json);
-      await staticCanvas.loadFromJSON(json);
-      const data = staticCanvas.toDataURL(options);
-      // return data
-      resolve(data);
-      console.log('导出完毕，执行销毁 staticCanvas toDataURL');
-      staticCanvas.dispose();
-    });
+  async toDataURL(options?: ExportOptions): Promise<string | null> {
+    const { json, width, height } = this.prepareExportJSON();
+    const staticCanvas = new StaticCanvas(undefined);
+    staticCanvas.setDimensions({ width, height });
+    await staticCanvas.loadFromJSON(json);
+    const data = staticCanvas.toDataURL(options);
+    staticCanvas.dispose();
+    return data;
   }
 
   // 导出blob
-  public async toBlob(options?: ExportOptions): Promise<Blob | null> {
-    return new Promise(async (resolve, reject) => {
-      const workarea = this.editor.workareaHandler.getWorkarea();
-      const staticCanvas = new StaticCanvas(undefined);
-      // this.setDimensions(staticCanvas, frame);
-      staticCanvas.setDimensions({
-        width: workarea?.width,
-        height: workarea?.height,
-      });
-      // await this.loadTemplate(staticCanvas, template, params);
-      const json = this.canvas.toJSON();
-      console.log('json ---> toBlob', json);
-      await staticCanvas.loadFromJSON(json);
-      const data = staticCanvas.toBlob(options);
-      // return data
-      resolve(data);
-      console.log('导出完毕，执行销毁 staticCanvas toBlob');
-      staticCanvas.dispose();
-    });
+  async toBlob(options?: ExportOptions): Promise<Blob | null> {
+    const { json, width, height } = this.prepareExportJSON();
+    const staticCanvas = new StaticCanvas(undefined);
+    staticCanvas.setDimensions({ width, height });
+    await staticCanvas.loadFromJSON(json);
+    const data = await staticCanvas.toBlob(options);
+    staticCanvas.dispose();
+    return data;
   }
-
-  private async loadTemplate(staticCanvas: StaticCanvas, template: any, params: Record<string, any>) {
-    const { frame } = template;
-    // this.setDimensions(staticCanvas, frame);
-    // const objectImporter = new ObjectImporter();
-
-    // for (const layer of template.layers) {
-    //   const element = await objectImporter.import(layer, params);
-    //   if (element) {
-    //     staticCanvas.add(element);
-    //   } else {
-    //     console.log('UNABLE TO LOAD LAYER: ', layer);
-    //   }
-    // }
-  }
-
-  //   private setDimensions(staticCanvas: StaticCanvas, { width, height }: { width: number; height: number }) {
-  //     staticCanvas.setWidth(width).setHeight(height);
-  //   }
-
-  // 导出base64
-  //   public toDataURL = () => {
-  //     return this.canvas.toDataURL({
-  //       format: 'png',
-  //       quality: 1,
-  //       multiplier: 1,
-  //     });
-  //   };
 
   // 导出json
-  public toJSON = () => {
+  toJSON = () => {
     return this.canvas.toJSON();
   };
   // 导出对象（跟toJSON一样的没有区别）
-  public toObject = () => {
+  toObject = () => {
     return this.canvas.toObject();
   };
 }
