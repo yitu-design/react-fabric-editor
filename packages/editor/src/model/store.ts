@@ -6,6 +6,7 @@ import { downloadFile } from '@/utils/download';
 import * as fonts from '@/utils/fonts';
 import { observable, toJS } from 'mobx';
 import { isEqual } from 'es-toolkit/compat';
+import { message } from 'antd';
 
 export interface ExportOptions {
   multiplier: number;
@@ -197,6 +198,9 @@ export const Store = types
       });
       self.editor.on('workarea:changed', ({ target }: { target: { width: number; height: number } }) => {
         self._workareaSizeChanged(target.width, target.height);
+      });
+      self.editor.on('workarea:max-size', (target: { maxWidth: number; maxHeight: number }) => {
+        message.info(`最大宽度：${target.maxWidth}，最大高度：${target.maxHeight}`);
       });
     },
   }))

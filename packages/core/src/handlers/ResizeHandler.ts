@@ -8,6 +8,8 @@ type IPosition = 'left' | 'right' | 'top' | 'bottom';
 class ResizeHandler extends Base {
   // 最小画布尺寸
   minSize = { width: 1, height: 1 };
+  // 最大画布尺寸
+  maxSize = { width: 8000, height: 8000 };
   // 控制条
   barOpts = {
     bWidth: 30, // 宽
@@ -16,6 +18,7 @@ class ResizeHandler extends Base {
   };
   hasCreatedBar = false;
   isDragging = false;
+  hasShownMaxTip = false;
   dragEl: HTMLElement | null = null;
   startPoints = { x: 0, y: 0 };
   barOffset = { x: 0, y: 0 };
@@ -94,49 +97,60 @@ class ResizeHandler extends Base {
       const deltaViewY = deltaY / scaleY;
       const type = this.dragEl.id.split('-')[1];
       let tempLength = 0;
+      let isAtMax = false;
       switch (type) {
         case 'left':
           tempLength = Math.round(this.wsOffset.width - deltaViewX * 2);
-          if (tempLength >= this.minSize.width) {
+          isAtMax = tempLength >= this.maxSize.width;
+          tempLength = Math.max(this.minSize.width, Math.min(tempLength, this.maxSize.width));
+          if (!isAtMax) {
             this.dragEl.style.left = `${this.barOffset.x + deltaX}px`;
-            workspace.set('left', this.wsOffset.left + deltaViewX * 2);
-            workspace.set('width', tempLength);
-          } else {
-            workspace.set('left', this.wsOffset.left + this.wsOffset.width - this.minSize.width);
-            workspace.set('width', this.minSize.width);
           }
+          workspace.set('left', this.wsOffset.left + (this.wsOffset.width - tempLength) / 2);
+          workspace.set('width', tempLength);
           break;
         case 'right':
           tempLength = Math.round(this.wsOffset.width + deltaViewX * 2);
-          if (tempLength >= this.minSize.width) {
+          isAtMax = tempLength >= this.maxSize.width;
+          tempLength = Math.max(this.minSize.width, Math.min(tempLength, this.maxSize.width));
+          if (!isAtMax) {
             this.dragEl.style.left = `${this.barOffset.x + deltaX}px`;
-            workspace.set('width', tempLength);
-          } else {
-            workspace.set('width', this.minSize.width);
           }
+          workspace.set('width', tempLength);
           break;
         case 'top':
           tempLength = Math.round(this.wsOffset.height - deltaViewY * 2);
-          if (tempLength >= this.minSize.height) {
+          isAtMax = tempLength >= this.maxSize.height;
+          tempLength = Math.max(this.minSize.height, Math.min(tempLength, this.maxSize.height));
+          if (!isAtMax) {
             this.dragEl.style.top = `${this.barOffset.y + deltaY}px`;
-            workspace.set('top', this.wsOffset.top + deltaViewY * 2);
-            workspace.set('height', tempLength);
-          } else {
-            workspace.set('top', this.wsOffset.top + this.wsOffset.height - this.minSize.height);
-            workspace.set('height', this.minSize.height);
           }
+          workspace.set('top', this.wsOffset.top + (this.wsOffset.height - tempLength) / 2);
+          workspace.set('height', tempLength);
           break;
         case 'bottom':
           tempLength = Math.round(this.wsOffset.height + deltaViewY * 2);
-          if (tempLength >= this.minSize.height) {
+          isAtMax = tempLength >= this.maxSize.height;
+          tempLength = Math.max(this.minSize.height, Math.min(tempLength, this.maxSize.height));
+          if (!isAtMax) {
             this.dragEl.style.top = `${this.barOffset.y + deltaY}px`;
-            workspace.set('height', tempLength);
-          } else {
-            workspace.set('height', this.minSize.height);
           }
+          workspace.set('height', tempLength);
           break;
         default:
           break;
+      }
+
+      // 达到最大尺寸时提示（只提示一次，避免拖拽过程中反复弹出）
+      if (isAtMax && !this.hasShownMaxTip) {
+        this.hasShownMaxTip = true;
+        this.editor.emit('workarea:max-size', {
+          maxWidth: this.maxSize.width,
+          maxHeight: this.maxSize.height,
+        });
+        console.warn(`画布尺寸已达到最大限制 ${this.maxSize.width} × ${this.maxSize.height}`);
+      } else if (!isAtMax) {
+        this.hasShownMaxTip = false;
       }
       // 这里如果不设置局中的话，控制器位置会有问题，但是设置的话，画布放大后，再去控制尺寸控制器，会有一个跳动
       this.editor.workareaHandler.setCenterFromObject(workspace);
@@ -228,6 +242,7 @@ class ResizeHandler extends Base {
     document.addEventListener('mouseup', () => {
       if (this.isDragging && this.dragEl) {
         this.isDragging = false;
+        this.hasShownMaxTip = false;
         this.dragEl.classList.remove('active');
         this.dragEl = null;
         this.canvas.defaultCursor = 'default';

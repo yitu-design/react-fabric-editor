@@ -33,6 +33,8 @@ interface ProjectOptions {
 class Project {
   private saveTimeout: ReturnType<typeof setTimeout> | null = null;
   private isOne: boolean = false; // 判断是否是第一次存储
+  private saving = false; // 是否正在保存中（防止并发）
+  private pendingSave = false; // 保存期间是否有新的变更请求
   store: StoreType;
   id = '';
   type = '';
@@ -77,7 +79,11 @@ class Project {
     }
     this.saveTimeout = setTimeout(() => {
       this.saveTimeout = null;
-      // skip autosave if no project opened
+      // 如果正在保存中，标记需要再次保存，等本次 save 完成后自动重新触发
+      if (this.saving) {
+        this.pendingSave = true;
+        return;
+      }
       this.save();
     }, 5000);
   }
@@ -165,6 +171,11 @@ class Project {
    * - 保存到线上
    */
   async save() {
+    if (this.saving) {
+      this.pendingSave = true;
+      return;
+    }
+    this.saving = true;
     this.status = 'saving';
     const storeJSON = this.store.toJSON();
     console.log('保存的数据 ---> ', storeJSON);
@@ -219,6 +230,13 @@ class Project {
       alert(`保存失败：${message}`);
     }
     this.status = 'saved';
+    this.saving = false;
+
+    // 保存期间有新的变更请求，自动再次保存
+    if (this.pendingSave) {
+      this.pendingSave = false;
+      this.requestSave();
+    }
   }
 
   // 设置全局字体列表
