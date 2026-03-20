@@ -136,11 +136,30 @@ class HistoryHandler extends Base {
       this.current = objects;
       this.active = true;
       const enlivenObjects = await util.enlivenObjects<FabricObject>(objects);
+
+      // 从历史记录中找到 workarea 的数据，用于恢复 workarea 的尺寸
+      const workareaData = objects.find((obj: any) => obj.id === 'workarea');
+
       enlivenObjects.forEach(enlivenObject => {
         if (enlivenObject.id !== 'workarea') {
+          // workarea 不重新 add（画布上始终只保留初始化时创建的那个 workarea 实例）
+          // 原因：workarea 被 this.editor.workareaHandler.workarea 持有引用，
+          // 如果 add 一个新的，旧引用不会更新，会导致 clipPath、setCenterFromObject 等全部失效
           this.canvas.add(enlivenObject);
         }
       });
+
+      // 恢复 workarea 的尺寸属性（width/height 等），而非替换 workarea 实例
+      if (workareaData) {
+        const workarea = this.editor.workareaHandler.workarea;
+        workarea.set({
+          width: workareaData.width,
+          height: workareaData.height,
+          left: workareaData.left || 0,
+          top: workareaData.top || 0,
+        });
+        workarea.setCoords();
+      }
 
       // 恢复背景色
       if (transaction.backgroundColor !== undefined) {
@@ -151,8 +170,16 @@ class HistoryHandler extends Base {
         } else {
           this.editor.workareaHandler.workarea.set('fill', color);
         }
-        this.canvas.requestRenderAll();
       }
+
+      // 重新适配画布（会归一化 workarea 坐标 + 居中 + 更新 clipPath）
+      this.editor.workareaHandler.auto();
+
+      // 通知 UI 层 workarea 尺寸变化
+      this.editor.emit('workarea:changed', {
+        target: this.editor.workareaHandler.workarea,
+        action: 'workarea:resize',
+      });
 
       this.emitStatus();
       this.active = false;

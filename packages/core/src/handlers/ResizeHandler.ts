@@ -143,7 +143,6 @@ class ResizeHandler extends Base {
       workspace.clone([]).then(cloned => {
         this.canvas.clipPath = cloned;
         this.canvas.requestRenderAll();
-        // this.editor.workareaHandler.autoDebounce();
       });
       if (['left', 'right'].includes(type)) {
         this.canvas.defaultCursor = 'ew-resize';
@@ -232,7 +231,9 @@ class ResizeHandler extends Base {
         this.dragEl.classList.remove('active');
         this.dragEl = null;
         this.canvas.defaultCursor = 'default';
-        this.editor.workareaHandler.auto();
+
+        this.editor.workareaHandler.auto(); // 适配画布
+        this.editor.historyHandler.save('update'); // 保存一个记录
       }
     });
   }
