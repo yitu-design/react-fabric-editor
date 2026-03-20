@@ -138,7 +138,7 @@ class ResizeHandler extends Base {
         default:
           break;
       }
-
+      // 这里如果不设置局中的话，控制器位置会有问题，但是设置的话，画布放大后，再去控制尺寸控制器，会有一个跳动
       this.editor.workareaHandler.setCenterFromObject(workspace);
       workspace.clone([]).then(cloned => {
         this.canvas.clipPath = cloned;
