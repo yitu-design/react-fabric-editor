@@ -113,7 +113,39 @@ class WorkareaHandler extends Base {
   // 防抖的auto
   autoDebounce = debounce(this.auto, 600);
 
+  /**
+   * 将 workarea 的 left/top 归一化到 (0, 0)，同时补偿其他对象的坐标。
+   * onDragging 拖拽调整画布时会修改 workarea 的 left/top（如 top=-466），
+   * 导致 setCenterFromObject 计算出错。调用此方法归零后，所有坐标回到正常状态。
+   */
+  normalizeWorkarea() {
+    if (!this.workarea) return;
+    const offsetX = this.workarea.left || 0;
+    const offsetY = this.workarea.top || 0;
+
+    // 如果已经在原点，不需要处理
+    if (offsetX === 0 && offsetY === 0) return;
+
+    // 将其他对象的坐标减去 workarea 的偏移量（保持相对位置不变）
+    const objects = this.canvas.getObjects();
+    objects.forEach(obj => {
+      if (obj.id === 'workarea') return;
+      obj.set({
+        left: (obj.left || 0) - offsetX,
+        top: (obj.top || 0) - offsetY,
+      });
+      obj.setCoords();
+    });
+
+    // workarea 归零
+    this.workarea.set({ left: 0, top: 0 });
+    this.workarea.setCoords();
+  }
+
   setZoomAuto(scale: number) {
+    // 先归一化 workarea 坐标，确保 setCenterFromObject 计算正确
+    this.normalizeWorkarea();
+
     const { canvasContainer } = this.editor;
     const width = canvasContainer.offsetWidth;
     const height = canvasContainer.offsetHeight;
