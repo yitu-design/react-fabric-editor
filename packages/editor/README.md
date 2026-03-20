@@ -1,129 +1,30 @@
-# @ydesign/react-editor
+# Ydesign
 
-> 基于React框架的编辑器
+https://ydesign.com/
 
-## 基础功能
+JS framework for making your own canva-like design editors.
 
-- [ ] 历史记录（撤销、重做）
-- [ ] 快捷键
-- [ ] 右键菜单
-- [ ] 导入PSD
-- [ ] 导入AI文件
-- [ ] 导入PDF
-- [ ] 导入JSON数据
-- [ ] 导出文件（SVG、jpg、png、PDF）
-  - [ ] 整个画布导出
-  - [ ] 指定元素导出
-- [ ] 图层管理
-- [ ] mock数据加载设置
+## Install
 
-## 画布编辑
+```bash
+npm install @ydesign/react-editor
+```
 
-- [ ] 背景设置（纯色、渐变、图片）
-- [ ] 画布尺寸调整控件（画布外框的控件）
-- [ ] 标尺
-- [x] 画布缩放
-- [ ] 画布移动（注意面板变化时的改动）
-- [ ] 多画布编辑（待设计）
+## Demo app
 
-## 元素基础编辑
+```js
+import { createDemoApp } from '@ydesign/react-editor/ydesign-app';
 
-- [x] 元素删除
-- [x] 元素复制
-- [x] 元素锁定
-- [ ] 元素添加
-- [ ] 多元素批量编辑（多文字设置的时候）
-- [ ] 元素透明度
-- [ ] 元素吸附对齐（移动和缩放）
-- [ ] 元素层级顺序调整
-- [ ] 元素对齐
-- [ ] 元素位置
+const { store } = createDemoApp({
+  container: document.getElementById('root'),
+  key: 'YOUR_API_KEY', // you can create it here: https://ydesign.com/cabinet/
+});
+```
 
-## 文字编辑
+## License
 
-- [ ] 文本编辑（颜色、高亮、字体、字号、加粗、斜体、下划线、删除线、对齐方式）
-- [ ] 行高
-- [ ] 字间距
-- [ ] 段间距
-- [ ] 填充色
-- [ ] 阴影
-- [ ] 字体切换
-- [ ] 文本边框（内边框，外边框）
-- [ ] 边框样式（）
+1. You can use this package for free for non-commercial products and local development process.
+2. For commercial usage you have to buy a licence here: https://ydesign.com/
+3. Please respect the copyright.
 
-## 图片编辑
-
-- [ ] 滤镜
-- [ ] 着色（蒙版）
-- [ ] 翻转
-- [ ] 边框
-- [ ] 阴影
-- [ ] 裁切
-- [ ] 图片涂抹
-- [ ] 图片适配到背景
-
-## 形状编辑
-
-- [ ] 填充色
-- [ ] 边框
-- [ ] 阴影
-- [ ] 翻转
-- [ ] 编辑文字
-
-## 组编辑
-
-- [ ] 打组
-- [ ] 解组
-- [ ] 组内选择（待定）
-- [ ] 组内文本编辑
-
-## 其他工具
-
-- [ ] 二维码工具
-- [ ] 条形码工具
-- [ ] 头像工具
-- [ ] 表格工具
-- [ ] cmyk
-
-## 左侧面板（跟数据相关）
-
-- [ ] 模板列表
-- [ ] 素材列表
-- [ ] 背景列表
-- [ ] 图层管理
-- [ ] 文字列表
-- [ ] 图形列表
-- [ ] 我的上传
-
-## AI工具
-
-- [ ] 抠图
-- [ ] 美颜美白
-- [ ] 图片修复
-- [ ] 图像风格化
-- [ ] 生图
-- [ ] 改图
-
-## 移动端的支持
-
-- [ ] 双指缩放
-- [ ] 双指旋转
-- [ ] 文本编辑（移动端键盘会影响画布）
-
-## 脚手架支持 - @ydesign/cli
-
-- [ ] 图片编辑器
-- [ ] 全画布编辑器
-- [ ] 书籍编辑器
-- [ ] 图形编辑器
-- [ ] 签名打印编辑器
-- [ ] ...
-
-## 技术文档
-
-- [ ] 体验demo
-- [ ] 各组件功能示例
-- [ ] iframe 接入示例
-- [ ] 自定义布局示例
-- [ ] 自定义样式
-- [ ] 自定义logo
+For more information take a look into [LICENSE.md](/LICENSE.md).
