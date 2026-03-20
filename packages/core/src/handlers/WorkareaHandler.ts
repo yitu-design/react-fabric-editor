@@ -94,7 +94,7 @@ class WorkareaHandler extends Base {
     // 重新居中并适配
     this.auto();
 
-    // 触发修改事件
+    // 触发修改事件去修改UI层的值
     this.editor.emit('workarea:changed', { target: this.workarea, action: 'workarea:resize' });
   }
 

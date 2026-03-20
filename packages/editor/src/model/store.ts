@@ -177,9 +177,6 @@ export const Store = types
     },
     // 设置画布的尺寸
     setSize({ width, height }: { width: number; height: number; useMagic?: boolean }) {
-      // UI的尺寸设置
-      self.width = width;
-      self.height = height;
       // 画布的设置
       self.editor?.workareaHandler.setSize({ width, height });
     },
@@ -198,7 +195,7 @@ export const Store = types
           self._syncBackgroundColor(data.backgroundColor);
         }
       });
-      self.editor.on('workarea:changed', ({ target }: { target: FabricObject }) => {
+      self.editor.on('workarea:changed', ({ target }: { target: { width: number; height: number } }) => {
         self._workareaSizeChanged(target.width, target.height);
       });
     },
