@@ -9,7 +9,7 @@ import * as mobx from 'mobx';
 import { createContext, useContext } from 'react';
 import { StoreType } from './model/store';
 import { replaceGlobalFonts } from '@/utils/fonts';
-import { resourcesDetail, recordDetail } from '@/utils/api';
+import { resourcesDetail, recordDetail, uploadImage } from '@/utils/api';
 import axios from '@/utils/use-axios';
 
 const getFromStorage = (key: string) => {
@@ -160,12 +160,17 @@ class Project {
     const storeJSON = this.store.toJSON();
     console.log('保存的数据 ---> ', storeJSON);
     console.log('保存的文件名 ---> ', this.name);
-    // 渲染封面图
-    const blob = await this.store.toBlob();
-    console.log('blob', blob);
 
     try {
-      // 模拟保存数据的异步操作
+      // 渲染封面图并上传到 COS
+      const blob = await this.store.toBlob();
+      let coverUrl = '';
+      if (blob) {
+        coverUrl = await this.uploadFileToCos(blob);
+        console.log('封面图上传成功 ---> ', coverUrl);
+      }
+
+      // TODO: 将 storeJSON 和 coverUrl 保存到后端
       await new Promise(resolve => setTimeout(resolve, 2000));
     } catch (error) {
       console.error('save error', error);
@@ -180,6 +185,19 @@ class Project {
       return fonts;
     }
     return [];
+  }
+
+  // 上传文件到cos，返回上传后的url
+  async uploadFileToCos(file: Blob): Promise<string> {
+    const uploadFile = file instanceof File ? file : new File([file], 'upload.png', { type: file.type || 'image/png' });
+    console.log('上传的文件 ---> ', uploadFile);
+    const post = uploadImage();
+    const formData = new FormData();
+    formData.append('file', uploadFile);
+    const res = (await axios.post(post.url, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })) as ApiResponse<{ url: string; width: number; height: number }>;
+    return res.result.url;
   }
 }
 
