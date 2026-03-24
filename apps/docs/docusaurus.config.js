@@ -94,18 +94,19 @@ const config = {
         respectPrefersColorScheme: true,
       },
       navbar: {
-        title: 'Ydesign',
+        title: '',
         logo: {
           alt: 'Ydesign Logo',
-          src: 'img/logo.svg',
+          src: 'img/logo.png',
         },
         items: [
           {
             type: 'docSidebar',
             sidebarId: 'tutorialSidebar',
             position: 'left',
-            label: 'Tutorial',
+            label: 'Docs',
           },
+          { to: '/sdk', label: 'SDK', position: 'left' },
           { to: '/blog', label: 'Blog', position: 'left' },
           {
             type: 'localeDropdown',
