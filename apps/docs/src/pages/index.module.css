@@ -4,7 +4,7 @@
  */
 
 .heroBanner {
-  padding: 4rem 0;
+  padding: 6rem 0;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -16,9 +16,9 @@
   }
 }
 
-h2 {
-  text-align: center;
+.featuresTitle {
   padding: 40px;
+  text-align: center;
 }
 
 .buttons {

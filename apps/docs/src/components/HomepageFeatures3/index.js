@@ -40,7 +40,7 @@ function Feature({ Svg, title, description }) {
 
 export default function HomepageFeatures() {
   return (
-    <section className={styles.features}>
+    <section className={styles.features} style={{ paddingBottom: 150 }}>
       <div className="container">
         <div className="row">
           {FeatureList.map((props, idx) => (

@@ -18,11 +18,11 @@ function HomepageHeader() {
         <Heading as="h1" className="hero__title">
           {siteConfig.title}
         </Heading>
-        <h2 className="hero__subtitle" style={{ fontSize: '1.3em', fontWeight: 300 }}>
+        <div className="hero__subtitle" style={{ fontSize: '1.3em', fontWeight: 300, padding: '30px 30px 30px 30px' }}>
           <Translate id="page.home.meta.description" description="The CTA button text on the homepage hero banner">
             {siteConfig.tagline}
           </Translate>
-        </h2>
+        </div>
         <div className={styles.buttons}>
           <Link className="button button--secondary button--lg" to="/docs/overview">
             <Translate id="page.home.hero.cta" description="The CTA button text on the homepage hero banner">
@@ -48,15 +48,21 @@ export default function Home() {
     >
       <HomepageHeader />
       <main>
-        <h2>Where to use Ydesign?</h2>
+        <div className={styles.featuresTitle} style={{ fontSize: 24, fontWeight: 600 }}>
+          Where to use Ydesign?
+        </div>
         <HomepageFeatures1 />
       </main>
       <main>
-        <h2>Why use Ydesign?</h2>
+        <div className={styles.featuresTitle} style={{ fontSize: 24, fontWeight: 600 }}>
+          Why use Ydesign?
+        </div>
         <HomepageFeatures2 />
       </main>
       <main>
-        <h2>good for developers</h2>
+        <div className={styles.featuresTitle} style={{ fontSize: 24, fontWeight: 600 }}>
+          good for developers
+        </div>
         <HomepageFeatures3 />
       </main>
     </Layout>
