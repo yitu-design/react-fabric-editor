@@ -20,4 +20,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 15px;
+}
+
+.primaryButton {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.primaryButton:hover,
+.primaryButton:focus {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.primaryButton:active {
+  background: rgba(255, 255, 255, 0.3);
+  color: #fff;
 }

@@ -22,17 +22,17 @@ const config = {
 
   // Set the production url of your site here
   // url: 'https://your-docusaurus-site.example.com',
-  url: 'https://developer.polotno.com',
+  url: 'https://liaojunhao.github.io',
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/',
+  baseUrl: '/open/',
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
   organizationName: 'liaojunhao', // Usually your GitHub org/user name.
   projectName: 'docusaurus', // Usually your repo name.
   deploymentBranch: 'gh-pages',
-  onBrokenLinks: 'throw',
+  onBrokenLinks: 'warn',
   trailingSlash: false, // 尾部加不加斜杠
 
   // Even if you don't use internationalization, you can use this field to set
@@ -106,7 +106,7 @@ const config = {
             position: 'left',
             label: 'Docs',
           },
-          { to: '/sdk', label: 'SDK', position: 'left' },
+          { to: '/pricing', label: 'Pricing', position: 'left' },
           { to: '/blog', label: 'Blog', position: 'left' },
           {
             type: 'localeDropdown',

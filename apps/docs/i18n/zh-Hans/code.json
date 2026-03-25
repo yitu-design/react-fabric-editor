@@ -325,5 +325,29 @@
   "theme.tags.tagsPageTitle": {
     "message": "标签",
     "description": "The title of the tag list page"
+  },
+  "page.pricing.meta.title": {
+    "message": "价格方案 | Ydesign",
+    "description": "The meta title of the pricing page"
+  },
+  "page.pricing.meta.description": {
+    "message": "查看 Ydesign 的价格方案与套餐选项。",
+    "description": "The meta description of the pricing page"
+  },
+  "page.pricing.heading": {
+    "message": "价格方案",
+    "description": "The heading of the pricing page"
+  },
+  "page.home.hero.cta": {
+    "message": "马上体验",
+    "description": "The CTA button text on the homepage hero banner"
+  },
+  "page.home.meta.title": {
+    "message": "欢迎使用 Ydesign",
+    "description": "The meta title of the homepage"
+  },
+  "page.home.meta.description": {
+    "message": "Ydesign 是一个强大的在线设计编辑器。",
+    "description": "The meta description of the homepage"
   }
 }
