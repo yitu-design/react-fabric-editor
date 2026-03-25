@@ -347,7 +347,7 @@
     "description": "The meta title of the homepage"
   },
   "page.home.meta.description": {
-    "message": "Ydesign 是一个强大的在线设计编辑器。",
+    "message": "用于构建自定义画布编辑器的 SDK",
     "description": "The meta description of the homepage"
   }
 }

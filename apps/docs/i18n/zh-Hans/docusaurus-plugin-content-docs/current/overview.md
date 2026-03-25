@@ -1,6 +1,7 @@
 ---
 id: overview
 title: 概览
+sidebar_position: 1
 ---
 
 ## 为什么选择 `polotno`？

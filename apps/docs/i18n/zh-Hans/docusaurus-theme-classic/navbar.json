@@ -23,6 +23,10 @@
     "message": "订阅",
     "description": "Navbar item with label Pricing"
   },
+  "item.label.Changelog": {
+    "message": "更新日志",
+    "description": "Navbar item with label Changelog"
+  },
   "item.label.GitHub": {
     "message": "GitHub",
     "description": "Navbar item with label GitHub"

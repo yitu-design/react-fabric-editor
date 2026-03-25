@@ -4,23 +4,19 @@ import styles from './styles.module.css';
 
 const FeatureList = [
   {
-    title: 'Easy to Use',
-    Svg: require('@site/static/img/undraw_docusaurus_mountain.svg').default,
-    description: <>Docusaurus was designed from the ground up to be easily installed and used to get your website up and running quickly.</>,
+    title: 'Design apps',
+    Svg: require('@site/static/img/undraw_moments_0y20.svg').default,
+    description: <>Do you want to make an editor for social media images, presentations, business cards?</>,
   },
   {
-    title: 'Focus on What Matters',
-    Svg: require('@site/static/img/undraw_docusaurus_tree.svg').default,
-    description: (
-      <>
-        Docusaurus lets you focus on your docs, and we&apos;ll do the chores. Go ahead and move your docs into the <code>docs</code> directory.
-      </>
-    ),
+    title: 'Printing company',
+    Svg: require('@site/static/img/undraw_printing_invoices_5r4r.svg').default,
+    description: <>Do you have a printing business, so your users can quickly make a design to print?</>,
   },
   {
-    title: 'Powered by React',
-    Svg: require('@site/static/img/undraw_docusaurus_react.svg').default,
-    description: <>Extend or customize your website layout by reusing React. Docusaurus can be extended while reusing the same header and footer.</>,
+    title: 'E-commerce',
+    Svg: require('@site/static/img/undraw_web_shopping_dd4l.svg').default,
+    description: <>Do you have a shop and you want to allow your clients customize their purchases. Like making their own T-shirt design?</>,
   },
 ];
 

@@ -3,7 +3,9 @@ import Link from '@docusaurus/Link';
 import Translate, { translate } from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
-import HomepageFeatures from '@site/src/components/HomepageFeatures';
+import HomepageFeatures1 from '@site/src/components/HomepageFeatures1';
+import HomepageFeatures2 from '@site/src/components/HomepageFeatures2';
+import HomepageFeatures3 from '@site/src/components/HomepageFeatures3';
 
 import Heading from '@theme/Heading';
 import styles from './index.module.css';
@@ -16,11 +18,15 @@ function HomepageHeader() {
         <Heading as="h1" className="hero__title">
           {siteConfig.title}
         </Heading>
-        <p className="hero__subtitle">{siteConfig.tagline}</p>
+        <h2 className="hero__subtitle" style={{ fontSize: '1.3em', fontWeight: 300 }}>
+          <Translate id="page.home.meta.description" description="The CTA button text on the homepage hero banner">
+            {siteConfig.tagline}
+          </Translate>
+        </h2>
         <div className={styles.buttons}>
-          <Link className="button button--secondary button--lg" to="/docs/intro">
+          <Link className="button button--secondary button--lg" to="/docs/overview">
             <Translate id="page.home.hero.cta" description="The CTA button text on the homepage hero banner">
-              马上体验
+              Get Started
             </Translate>
           </Link>
         </div>
@@ -42,7 +48,16 @@ export default function Home() {
     >
       <HomepageHeader />
       <main>
-        <HomepageFeatures />
+        <h2>Where to use Ydesign?</h2>
+        <HomepageFeatures1 />
+      </main>
+      <main>
+        <h2>Why use Ydesign?</h2>
+        <HomepageFeatures2 />
+      </main>
+      <main>
+        <h2>good for developers</h2>
+        <HomepageFeatures3 />
       </main>
     </Layout>
   );
