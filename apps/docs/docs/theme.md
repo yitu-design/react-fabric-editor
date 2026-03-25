@@ -1,6 +1,6 @@
 ---
 title: Theming and UI styles
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 Styling Polotno Design Editor to match your design.
