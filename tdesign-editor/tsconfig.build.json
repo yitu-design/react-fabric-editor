@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig",
-  "include": ["./src", "./globals.d.ts", "./typings/**/*.ts", "./typings/**/*.d.ts"],
-  "exclude": ["node_modules", "dist", "lib", "esm", "cjs", "es"],
-  "compilerOptions": {
-    "paths": {}
-  }
-}
