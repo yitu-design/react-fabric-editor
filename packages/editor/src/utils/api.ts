@@ -2,10 +2,22 @@
  * 后台的接口汇总
  */
 
-export const URL = 'http://219.151.185.37:9003'; // 正式环境
-// export const URL = 'http://localhost:9003'; // 本地环境
-export const API = `${URL}/api`;
-export const getAPI = () => URL + '/api';
+let _baseURL = 'http://219.151.185.37:9003'; // 默认正式环境
+
+/**
+ * 设置基础 URL，供外部调用以切换后台地址
+ * @example setBaseURL('http://localhost:9003')
+ */
+export const setBaseURL = (url: string) => {
+  _baseURL = url.replace(/\/+$/, ''); // 去除末尾斜杠
+};
+
+/**
+ * 获取当前基础 URL
+ */
+export const getBaseURL = () => _baseURL;
+
+export const getAPI = () => _baseURL + '/api';
 
 type UrlResult = { method?: string; url: string; data?: Record<string, any> };
 
