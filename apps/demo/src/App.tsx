@@ -104,6 +104,8 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           },
           false
         );
+        // 这个很重要，为了出触发isOne的判断
+        store.editor?.objectsHandler.updateContextObjects();
         store.editor?.historyHandler.init();
         project.status = 'save';
       } else {
@@ -128,6 +130,8 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           },
           false
         );
+        // 这个很重要，为了出触发isOne的判断
+        store.editor?.objectsHandler.updateContextObjects();
         store.editor?.historyHandler.init();
         project.status = 'save';
       }
