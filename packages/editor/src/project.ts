@@ -206,7 +206,7 @@ class Project {
             sourceResourcesId: crypto.randomUUID(),
           });
           const recordRes = (await axios.post(post.url, post.data)) as ApiResponse<{ id: string }>;
-          console.log('recordRes', recordRes.result);
+          console.log('空白画布 ---> ', recordRes.result);
           if (recordRes.result) {
             const record = recordRes.result;
             this.id = record.id;
@@ -224,6 +224,26 @@ class Project {
             name: this.name,
           });
           await axios.patch(post.url, post.data);
+        } else if (this.type === 'me') {
+          // 是我的资源
+          const post = createRecord({
+            thumbnailUrl: url,
+            width,
+            height,
+            content,
+            name: this.name,
+            filename: this.name,
+            sourceResourcesId: crypto.randomUUID(),
+          });
+          const recordRes = (await axios.post(post.url, post.data)) as ApiResponse<{ id: string }>;
+          console.log('我的资源 ---> ', recordRes.result);
+          if (recordRes.result) {
+            const record = recordRes.result;
+            this.id = record.id;
+            this.type = 'record';
+            this.createEmptyPoster = false;
+            this.updateUrlWithProjectId(record.id, 'record');
+          }
         } else {
           console.log('没有任何来源，无法远程存储');
         }
