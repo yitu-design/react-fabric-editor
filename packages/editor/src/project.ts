@@ -95,7 +95,6 @@ class Project {
   async firstLoad(data?: any) {
     if (data) {
       await this.store.loadJSON(data);
-      this.status = 'save';
     } else {
       // 先获取当前url状态
       const url = new URL(window.location.href);
@@ -114,10 +113,9 @@ class Project {
         await this.loadById(id, type);
       } catch (error) {
         console.error('loadById error', error);
-      } finally {
-        this.status = 'save';
       }
     }
+    this.status = 'save';
   }
 
   /**
@@ -171,6 +169,12 @@ class Project {
    * - 保存到线上
    */
   async save() {
+    if (!this.store.token) {
+      console.warn('没有传入token无法远程存储数据');
+      this.status = 'saved';
+      return;
+    }
+
     if (this.saving) {
       this.pendingSave = true;
       return;
