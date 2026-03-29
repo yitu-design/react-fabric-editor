@@ -45,6 +45,7 @@ class ResizeHandler extends Base {
         border-radius: 3px;
         background-color: rgba(160, 160, 160, 0.6);
         position: absolute;
+        touch-action: none;
       }
       .resize-bar:hover {
         background-color: #328cff;
@@ -85,14 +86,23 @@ class ResizeHandler extends Base {
     resizeObserver.observe(this.canvas.wrapperEl);
   }
 
+  // 从 MouseEvent 或 TouchEvent 中提取 clientX/clientY
+  private _getPointerFromEvent(e: MouseEvent | TouchEvent): { clientX: number; clientY: number } {
+    if ('touches' in e && e.touches.length > 0) {
+      return { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY };
+    }
+    return { clientX: (e as MouseEvent).clientX, clientY: (e as MouseEvent).clientY };
+  }
+
   // 拖拽更新控制条及画布
-  onDragging(e: MouseEvent) {
+  onDragging(e: MouseEvent | TouchEvent) {
     if (this.isDragging && this.dragEl) {
       const workspace = this.editor.workareaHandler?.workarea;
       const viewportTransform = this.canvas.viewportTransform;
       const [scaleX, , , scaleY] = viewportTransform || [];
-      const deltaX = e.clientX - this.startPoints.x;
-      const deltaY = e.clientY - this.startPoints.y;
+      const { clientX, clientY } = this._getPointerFromEvent(e);
+      const deltaX = clientX - this.startPoints.x;
+      const deltaY = clientY - this.startPoints.y;
       const deltaViewX = deltaX / scaleX;
       const deltaViewY = deltaY / scaleY;
       const type = this.dragEl.id.split('-')[1];
@@ -220,26 +230,21 @@ class ResizeHandler extends Base {
   // 监听拖拽相关事件
   _watchDrag() {
     const barList = Array.from(document.getElementsByClassName('resize-bar')) as HTMLElement[];
-    barList.forEach(bar => {
-      bar.addEventListener('mousedown', (e: MouseEvent) => {
-        this.isDragging = true;
-        this.dragEl = bar;
-        this.dragEl.classList.add('active');
-        this.startPoints = {
-          x: e.clientX,
-          y: e.clientY,
-        };
-        this.barOffset = {
-          x: bar.offsetLeft,
-          y: bar.offsetTop,
-        };
-        const workspace = this.editor.workareaHandler?.workarea;
-        const { width, height, left, top } = workspace;
-        this.wsOffset = { width, height, left, top };
-      });
-    });
-    document.addEventListener('mousemove', this.eventHandler.onDragging);
-    document.addEventListener('mouseup', () => {
+
+    const handleDragStart = (bar: HTMLElement, e: MouseEvent | TouchEvent) => {
+      e.preventDefault(); // 阻止触屏滚动
+      this.isDragging = true;
+      this.dragEl = bar;
+      this.dragEl.classList.add('active');
+      const { clientX, clientY } = this._getPointerFromEvent(e);
+      this.startPoints = { x: clientX, y: clientY };
+      this.barOffset = { x: bar.offsetLeft, y: bar.offsetTop };
+      const workspace = this.editor.workareaHandler?.workarea;
+      const { width, height, left, top } = workspace;
+      this.wsOffset = { width, height, left, top };
+    };
+
+    const handleDragEnd = () => {
       if (this.isDragging && this.dragEl) {
         this.isDragging = false;
         this.hasShownMaxTip = false;
@@ -250,7 +255,21 @@ class ResizeHandler extends Base {
         this.editor.workareaHandler.auto(); // 适配画布
         this.editor.historyHandler.save('update'); // 保存一个记录
       }
+    };
+
+    barList.forEach(bar => {
+      bar.addEventListener('mousedown', (e: MouseEvent) => handleDragStart(bar, e));
+      bar.addEventListener('touchstart', (e: TouchEvent) => handleDragStart(bar, e), { passive: false });
     });
+
+    // mouse 事件
+    document.addEventListener('mousemove', this.eventHandler.onDragging);
+    document.addEventListener('mouseup', handleDragEnd);
+
+    // touch 事件
+    document.addEventListener('touchmove', this.eventHandler.onDragging, { passive: false });
+    document.addEventListener('touchend', handleDragEnd);
+    document.addEventListener('touchcancel', handleDragEnd);
   }
 
   // 事件句柄缓存
