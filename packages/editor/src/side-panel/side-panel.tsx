@@ -45,7 +45,11 @@ const SidePanelContainer = styled.div`
   height: 100% !important;
   padding: 0px !important;
   position: relative;
-  ${mobileStyle(`\n    height: auto !important;\n    width: 100%;\n    position: relative;\n  `)}
+  ${mobileStyle(`
+    height: auto !important;
+    width: 100%;
+    position: relative;
+  `)}
 `;
 
 const SideTabsContainer = styled.div`
@@ -54,13 +58,19 @@ const SideTabsContainer = styled.div`
     overflow-x: hidden;
     min-width: 72px;
   }
-  ${mobileStyle('\n    width: 100%;\n    overflow: auto;\n  ')}
+  ${mobileStyle(`
+    width: 100%;
+    overflow: auto;
+  `)}
 `;
 
 const SideTabsInner = styled.div`
   display: flex;
   flex-direction: column;
-  ${mobileStyle('\n    flex-direction: row;\n    min-width: min-content;\n  ')}
+  ${mobileStyle(`
+    flex-direction: row;
+    min-width: min-content;
+  `)}
 `;
 
 const PanelContainer = styled.div`
@@ -75,17 +85,31 @@ const PanelContainer = styled.div`
     width: 0px;
   }
 
-  ${mobileStyle(
-    '\n    &.bp5-navbar {\n      position: absolute;\n      bottom: 62px;\n      z-index: 100;\n      height: 50vh !important;\n      width: 100%;\n    }\n  '
-  )}
+  ${mobileStyle(`
+    &.bp5-navbar {
+      position: absolute;
+      bottom: 62px;
+      z-index: 100;
+      height: 50vh !important;
+      width: 100%;
+      padding-top: 20px !important;
+      border-radius: 15px 15px 0px 0px;
+    }
+  `)}
 `;
 
 // 移动端的遮罩层
 const MaskContainer = styled.div`
   display: none;
-  ${mobileStyle(
-    '\n    position: absolute;\n    bottom: 62px;\n    display: block;\n    width: 100vw;\n    height: 100vh;\n    background-color: rgba(0, 0, 0, 0.5);\n z-index: 1;\n '
-  )}
+  ${mobileStyle(`
+    position: absolute;
+    bottom: 62px;
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1;
+  `)}
 `;
 
 const HideButtonContainer = styled.div`
@@ -294,7 +318,7 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
       {Panel && (
         <PanelContainer
           className={clsx('bp5-navbar design-panel-container')}
-          style={{ borderRight: `1px solid ${token.colorBorder}`, backgroundColor: token.colorBgContainer }}
+          style={{ borderRight: `1px solid ${token.colorBorder}`, backgroundColor: token.colorBgContainer, overflow: 'hidden' }}
           onClick={e => {
             const closePanel = (e.target as HTMLElement).closest('.design-close-panel');
             const mobile = (e.target as HTMLElement).closest('.design-mobile');

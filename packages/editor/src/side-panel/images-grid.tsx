@@ -40,7 +40,7 @@ const Img = styled.img`
   display: block;
   max-height: 300px;
   min-height: 50px;
-  object-fit: contain;
+  object-fit: cover;
 `;
 
 const ExtraWrap = styled.div`
@@ -62,17 +62,7 @@ const NoResults = styled.p`
   padding: 30px;
 `;
 
-const ImageCol = ({
-  url,
-  onSelect,
-  shadowEnabled,
-  className,
-  itemHeight,
-  crossOrigin,
-  onLoad,
-  credit,
-  spacing,
-}: any) => {
+const ImageCol = ({ url, onSelect, shadowEnabled, className, itemHeight, crossOrigin, onLoad, credit, spacing }: any) => {
   return (
     <ImgWrapDiv className="ydesign-close-panel" onClick={onSelect}>
       <ImgContainerDiv $spacing={spacing} $dataShadowenabled={shadowEnabled} className="border-1 border-gray-200">
@@ -198,9 +188,7 @@ export const ImagesGrid = observer(
             </ImagesRow>
           );
         })}
-        {!isLoading && (!images || !images.length) && !error && !hideNoResults && (
-          <NoResults>{translate('sidePanel.noResults')}</NoResults>
-        )}
+        {!isLoading && (!images || !images.length) && !error && !hideNoResults && <NoResults>{translate('sidePanel.noResults')}</NoResults>}
         {error && <NoResults>{translate('sidePanel.error')}</NoResults>}
       </ImagesListContainer>
     );

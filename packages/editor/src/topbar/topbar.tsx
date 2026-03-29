@@ -38,30 +38,29 @@ const NavbarContainer = styled('div')`
   position: relative;
   width: 100%;
   z-index: 10;
-
-  @media screen and (max-width: 500px) {
-    overflow-x: auto;
-    overflow-y: hidden;
-    max-width: 100vw;
-  }
+  overflow-x: auto;
+  overflow-y: hidden;
 `;
 
 const NavInner = styled('div')`
-  @media screen and (max-width: 500px) {
-    display: flex;
-  }
+  display: flex;
+  align-items: center;
+  height: 55px;
+  min-width: max-content;
 `;
 const NavbarLeft = styled('div')`
-  float: left;
   display: flex;
   align-items: center;
   height: 55px;
+  flex-shrink: 0;
 `;
 const NavbarRight = styled('div')`
-  float: right;
   display: flex;
   align-items: center;
   height: 55px;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 8px;
 `;
 
 // 保存状态
@@ -115,8 +114,8 @@ export const Topbar = observer(({ store, logo, logoUrl }: TopbarProps) => {
   const { token } = theme.useToken();
 
   // 根据 logo prop 类型决定渲染内容
-  const logoElement =
-    logo === undefined ? <img src={DEFAULT_LOGO} className="h-[28px]" /> : typeof logo === 'string' ? <img src={logo} className="h-[28px]" /> : logo;
+  const logoImg = <img src={typeof logo === 'string' ? logo : DEFAULT_LOGO} style={{ height: 28, flexShrink: 0, width: 'auto' }} />;
+  const logoElement = logo === undefined || typeof logo === 'string' ? logoImg : logo;
 
   // 有 logoUrl 时用 <a> 包裹跳转，否则点击回退上一页
   const logoContent = logoUrl ? (
@@ -144,6 +143,7 @@ export const Topbar = observer(({ store, logo, logoUrl }: TopbarProps) => {
             style={{
               display: 'flex',
               alignItems: 'center',
+              flexShrink: 0,
             }}
           >
             {logoContent}
