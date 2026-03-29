@@ -45,10 +45,7 @@ const SidePanelContainer = styled.div`
   height: 100% !important;
   padding: 0px !important;
   position: relative;
-
-  &.bp5-navbar {
-    box-shadow: none;
-  }
+  ${mobileStyle(`\n    height: auto !important;\n    width: 100%;\n    position: relative;\n  `)}
 `;
 
 const SideTabsContainer = styled.div`
@@ -57,11 +54,13 @@ const SideTabsContainer = styled.div`
     overflow-x: hidden;
     min-width: 72px;
   }
+  ${mobileStyle('\n    width: 100%;\n    overflow: auto;\n  ')}
 `;
 
 const SideTabsInner = styled.div`
   display: flex;
   flex-direction: column;
+  ${mobileStyle('\n    flex-direction: row;\n    min-width: min-content;\n  ')}
 `;
 
 const PanelContainer = styled.div`
@@ -75,19 +74,18 @@ const PanelContainer = styled.div`
   &.bp5-navbar.collapsed {
     width: 0px;
   }
+
+  ${mobileStyle(
+    '\n    &.bp5-navbar {\n      position: absolute;\n      bottom: 54px;\n      z-index: 100;\n      height: 50vh !important;\n      width: 100%;\n    }\n  '
+  )}
 `;
 
 // 移动端的遮罩层
 const MaskContainer = styled.div`
   display: none;
-  ${mobileStyle(`
-    position: absolute;
-    bottom: 72px;
-    display: block;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.05);
-  `)}
+  ${mobileStyle(
+    '\n    position: absolute;\n    bottom: 72px;\n    display: block;\n    width: 100vw;\n    height: 100vh;\n    background-color: rgba(0, 0, 0, 0.05);\n  '
+  )}
 `;
 
 const HideButtonContainer = styled.div`
@@ -111,10 +109,7 @@ const HideButton = ({ onClick }: { onClick: () => void }) => (
     <div>
       <button className="grid relative justify-center arrow cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 96" width="13" height="96" fill="none">
-          <path
-            d="M0,0 h1 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32 H0 z"
-            className="fill-white dark:fill-[#0b0809]"
-          ></path>
+          <path d="M0,0 h1 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32 H0 z" className="fill-white dark:fill-[#0b0809]"></path>
           <path
             d="M0.5,0 c0,20,12,12,12,32 v32 c0,20,-12,12,-12,32"
             className="fill-white stroke-gray-200 dark:fill-[#0b0809] dark:stroke-[#0b0809]"
@@ -123,13 +118,7 @@ const HideButton = ({ onClick }: { onClick: () => void }) => (
         <div className="absolute self-center">
           <span className="w-3 h-3 text-block inline-flex items-center box-border dark:text-white">
             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
-              <path
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeWidth="1.25"
-                d="M7 3.17 4.88 5.3a1 1 0 0 0 0 1.42L7 8.83"
-              ></path>
+              <path fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.25" d="M7 3.17 4.88 5.3a1 1 0 0 0 0 1.42L7 8.83"></path>
             </svg>
           </span>
         </div>
@@ -283,11 +272,7 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
       className={`bp5-navbar design-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}
       style={{ backgroundColor: token.colorBgContainer, color: token.colorText }}
     >
-      <SideTabsContainer
-        className="design-side-tabs-container"
-        ref={tabsRef}
-        style={{ borderRight: `1px solid ${token.colorBorder}` }}
-      >
+      <SideTabsContainer className="design-side-tabs-container" ref={tabsRef} style={{ borderRight: `1px solid ${token.colorBorder}` }}>
         <SideTabsInner className="design-side-tabs-inner">
           {renderSections.map(({ name, Tab }) => {
             return (

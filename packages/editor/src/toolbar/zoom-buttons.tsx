@@ -1,9 +1,10 @@
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
-import type { MenuProps } from 'antd';
 import { ZoomOut, ZoomIn, Shrink, Expand } from 'lucide-react';
 import { Button, Space, Tooltip, Dropdown } from 'antd';
+import { mobileStyle } from '@/utils/screen';
 
+import type { MenuProps } from 'antd';
 import type { StoreType } from '../model/store';
 
 const Container = styled.div`
@@ -19,6 +20,7 @@ const ContainerInner = styled.div`
   transform: translateX(-50%);
   border-radius: 5px;
   overflow: hidden;
+  ${mobileStyle('display: none;')}
 `;
 
 const SCALE_VARIATIONS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3];

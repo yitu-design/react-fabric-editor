@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 import { theme } from 'antd';
+import { mobileStyle } from '@/utils/screen';
 
 const SidePanelTab = styled.div`
   width: 100%;
@@ -17,6 +18,7 @@ const SidePanelTab = styled.div`
   &.active {
     background-color: var(--side-panel-tab-active-bg);
   }
+  ${mobileStyle('\n    height: 62px;\n    padding-top: 9px;\n    min-width: 78px;\n    width: min-content;\n  ')}
 `;
 
 interface SectionTabProps {

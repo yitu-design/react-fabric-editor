@@ -1,4 +1,24 @@
+/**
+ *  应用入口模块
+ *
+ * 负责：
+ * 1. 定义应用级布局容器组件（DesignEditorContainer、SidePanelWrap、WorkspaceWrap）
+ * 2. 组装完整的编辑器 UI（侧边面板 + 工具栏 + 画布工作区 + 缩放按钮）
+ * 3. 提供 createDesignEditorApp 工厂函数，一键创建并挂载编辑器实例
+ */
+
+import React from 'react';
 import styled from 'styled-components';
+import ReactDOMClient from 'react-dom/client';
+import Workspace from './canvas/workspace.js';
+import Toolbar from './toolbar/toolbar.js';
+import SidePanel, { DEFAULT_SECTIONS } from './side-panel/side-panel.js';
+import type { Section } from './side-panel/side-panel.js';
+import ZoomButtons from './toolbar/zoom-buttons.js';
+import { DownloadButton } from './toolbar/download-button.js';
+import { mobileStyle } from '@/utils/screen';
+import { createStore } from './model/store.js';
+import type { StoreType } from './model/store.js';
 
 import './styles/globals.css';
 
@@ -7,12 +27,19 @@ export const DesignEditorContainer = styled.div`
   height: 100%;
   width: 100%;
   max-height: 100vh;
+  ${mobileStyle(`
+    flex-direction: column-reverse;
+  `)}
 `;
 
 export const SidePanelWrap = styled.div`
   height: 100%;
   width: auto;
   max-height: 100vh;
+  ${mobileStyle(`
+    height: auto;
+    width: 100vw;
+  `)}
 `;
 
 export const WorkspaceWrap = styled.div`
@@ -23,13 +50,77 @@ export const WorkspaceWrap = styled.div`
   flex-direction: column;
   position: relative;
 `;
+// ==================== 应用组件 ====================
 
-export const DesignEditorApp = () => {
-  return <DesignEditorContainer>1231232</DesignEditorContainer>;
+interface DesignEditorAppProps {
+  store: StoreType;
+  style?: React.CSSProperties;
+  sections?: string[];
+}
+
+/**
+ * 编辑器主组件
+ *
+ * - store: Polotno store 实例
+ * - style: 容器自定义样式
+ * - sections: 要显示的侧边栏面板名称数组（按名称从 DEFAULT_SECTIONS 中筛选）
+ */
+export const DesignEditorApp: React.FC<DesignEditorAppProps> = ({ store, style, sections }) => {
+  // 根据传入的 section 名称过滤出对应的面板配置
+  let activeSections: Section[] = DEFAULT_SECTIONS;
+
+  if (sections) {
+    activeSections = sections
+      .map(name => {
+        const section = DEFAULT_SECTIONS.find(s => s.name === name);
+        if (!section) {
+          console.error(`Section ${name} not found`);
+        }
+        return section;
+      })
+      .filter((s): s is Section => !!s);
+  }
+
+  return (
+    <DesignEditorContainer className="polotno-app-container" style={style}>
+      <SidePanelWrap>
+        <SidePanel store={store} sections={activeSections} />
+      </SidePanelWrap>
+      <WorkspaceWrap>
+        <Toolbar
+          store={store}
+          components={{
+            ActionControls: () => <DownloadButton store={store} />,
+          }}
+        />
+        <Workspace store={store} />
+        <ZoomButtons store={store} />
+      </WorkspaceWrap>
+    </DesignEditorContainer>
+  );
 };
 
-export const createDesignEditorApp = (): void => {
-  console.log('createDesignEditorApp');
-};
+interface CreateDesignEditorAppOptions {
+  container: HTMLElement;
+  key: string;
+  sections?: string[];
+}
 
+/**
+ * 创建并挂载编辑器实例
+ */
+export function createDesignEditorApp({ container, key, sections }: CreateDesignEditorAppOptions) {
+  const store = createStore({ key });
+  const root = ReactDOMClient.createRoot(container);
+
+  root.render(<DesignEditorApp store={store} sections={sections} />);
+
+  // 初始化一个空白页面并清除历史记录
+  // store.addPage();
+  // store.history.clear();
+
+  return { store, root };
+}
+
+/** createDesignEditorApp 的别名，用于演示场景 */
 export const createDemoApp = createDesignEditorApp;

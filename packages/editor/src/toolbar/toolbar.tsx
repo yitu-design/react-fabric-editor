@@ -20,6 +20,8 @@ import { FigureToolbar } from './figure-toolbar';
 import { Button, Divider, Space, theme } from 'antd';
 import { Check, X } from 'lucide-react';
 
+import { mobileStyle } from '@/utils/screen';
+
 const NavbarContainer = styled.div`
   white-space: nowrap;
 
@@ -28,11 +30,13 @@ const NavbarContainer = styled.div`
   position: relative;
   width: 100%;
   z-index: 10;
+  ${mobileStyle('\n    max-width: 100vw;\n    overflow-x: auto;\n    overflow-y: hidden;\n  ')}
 `;
 
 const NavInner = styled.div`
   width: 100%;
   height: 100%;
+  ${mobileStyle('\n    display: flex;\n  ')}
 `;
 
 export const NavBarGroup = styled.div`
@@ -95,9 +99,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const { token } = theme.useToken();
   let CurrentToolbar = oneElement && ComponentsTypes[currentElement?.type];
   // 这里的目的为了可以多个同类型的元素设置
-  oneType
-    ? (CurrentToolbar = ComponentsTypes[currentElement?.type])
-    : store.selectedElements.length > 1 && (CurrentToolbar = ComponentsTypes.many);
+  oneType ? (CurrentToolbar = ComponentsTypes[currentElement?.type]) : store.selectedElements.length > 1 && (CurrentToolbar = ComponentsTypes.many);
 
   const customComponents = useRef(components);
   (Object.keys(components).some(e => components[e] !== customComponents.current[e]) ||
@@ -105,8 +107,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
     (customComponents.current = Object.assign({}, components));
 
   const jsComponents = customComponents.current;
-  const ActionControls =
-    (null == jsComponents ? void 0 : jsComponents.ActionControls) || (downloadButtonEnabled ? DownloadButton : null);
+  const ActionControls = (null == jsComponents ? void 0 : jsComponents.ActionControls) || (downloadButtonEnabled ? DownloadButton : null);
   const Position = (null == jsComponents ? void 0 : jsComponents.Position) || PositionPicker;
   const Opacity = (null == jsComponents ? void 0 : jsComponents.Opacity) || OpacityPicker;
   const Lock = (null == jsComponents ? void 0 : jsComponents.Lock) || LockButton;
@@ -116,10 +117,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const Group = (null == jsComponents ? void 0 : jsComponents.Group) || GroupButton;
 
   return (
-    <NavbarContainer
-      className="bp5-navbar design-toolbar"
-      style={{ backgroundColor: token.colorBgContainer, color: token.colorText }}
-    >
+    <NavbarContainer className="bp5-navbar design-toolbar" style={{ backgroundColor: token.colorBgContainer, color: token.colorText }}>
       <NavInner>
         {/* 左侧公共 */}
         {!isCrop && <History store={store} />}

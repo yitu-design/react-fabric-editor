@@ -1,37 +1,52 @@
+/**
+ * 屏幕/设备检测工具模块
+ *
+ * 提供移动端断点判断、响应式 CSS 生成、触屏检测、以及响应式 React Hook
+ */
+
 import { useState, useEffect } from 'react';
 
+/** 移动端断点宽度（px） */
 export const MOBILE_BREAKPOINT = 768;
 
+/** 判断当前视口是否为移动端尺寸 */
 export const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
 
-export const mobileStyle = (e: string) => `
-@media (max-width: ${MOBILE_BREAKPOINT}px) {
-  ${e}
-  .ydesign-editor-mobile & {
-    ${e}
+/** 判断当前设备是否支持触屏 */
+export const isTouchDevice = () => 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+/**
+ * 生成同时兼容媒体查询和 CSS 类名的移动端样式
+ * - @media 响应视口宽度
+ * - .polotno-mobile 响应父容器类名（用于强制移动端模式）
+ */
+export const mobileStyle = (cssRules: string): string => `
+  @media (max-width: ${MOBILE_BREAKPOINT}px) {
+    ${cssRules}
   }
-}
+
+  .polotno-mobile & {
+    ${cssRules}
+  }
 `;
 
-export const useMobile = () => {
-  // 使用 useState 钩子来存储设备是否为移动设备的状态
-  const [isMobileState, setIsMobileState] = useState(isMobile());
+/**
+ * React Hook：监听窗口大小变化，返回当前是否为移动端
+ * 自动添加/移除 resize 事件监听
+ */
+export const useMobile = (): boolean => {
+  const [mobile, setMobile] = useState(isMobile());
 
   useEffect(() => {
-    // 定义一个处理 resize 事件的函数
     const handleResize = () => {
-      setIsMobileState(isMobile());
+      setMobile(isMobile());
     };
 
-    // 添加 resize 事件监听器
     window.addEventListener('resize', handleResize);
-
     return () => {
-      // 返回一个清理函数，在组件卸载时移除事件监听器
       window.removeEventListener('resize', handleResize);
     };
   }, []);
 
-  // 返回当前的 isMobileState
-  return isMobileState;
+  return mobile;
 };
