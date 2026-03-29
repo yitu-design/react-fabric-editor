@@ -76,7 +76,7 @@ const PanelContainer = styled.div`
   }
 
   ${mobileStyle(
-    '\n    &.bp5-navbar {\n      position: absolute;\n      bottom: 54px;\n      z-index: 100;\n      height: 50vh !important;\n      width: 100%;\n    }\n  '
+    '\n    &.bp5-navbar {\n      position: absolute;\n      bottom: 62px;\n      z-index: 100;\n      height: 50vh !important;\n      width: 100%;\n    }\n  '
   )}
 `;
 
@@ -294,7 +294,7 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
       {Panel && (
         <PanelContainer
           className={clsx('bp5-navbar design-panel-container')}
-          style={{ borderRight: `1px solid ${token.colorBorder}` }}
+          style={{ borderRight: `1px solid ${token.colorBorder}`, backgroundColor: token.colorBgContainer }}
           onClick={e => {
             const closePanel = (e.target as HTMLElement).closest('.design-close-panel');
             const mobile = (e.target as HTMLElement).closest('.design-mobile');
