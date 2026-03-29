@@ -84,7 +84,7 @@ const PanelContainer = styled.div`
 const MaskContainer = styled.div`
   display: none;
   ${mobileStyle(
-    '\n    position: absolute;\n    bottom: 72px;\n    display: block;\n    width: 100vw;\n    height: 100vh;\n    background-color: rgba(0, 0, 0, 0.05);\n  '
+    '\n    position: absolute;\n    bottom: 62px;\n    display: block;\n    width: 100vw;\n    height: 100vh;\n    background-color: rgba(0, 0, 0, 0.5);\n z-index: 1;\n '
   )}
 `;
 
@@ -304,7 +304,7 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
           <Panel store={store} />
         </PanelContainer>
       )}
-      {store.openedSidePanel && <MaskContainer onClick={() => store.openSidePanel('')} />}
+      {store.openedSidePanel && <MaskContainer onClick={() => store.openSidePanel('')} className="design-mask" />}
       {store.openedSidePanel && <HideButton onClick={() => store.openSidePanel('')} />}
     </SidePanelContainer>
   );
