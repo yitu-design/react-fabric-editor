@@ -27,17 +27,7 @@ type FilterProps = {
   max: number;
   step: number;
 };
-const ImageFilters = ({
-  label,
-  enabled,
-  visible = true,
-  onEnabledChange,
-  numberValue,
-  min,
-  max,
-  onNumberValueChange,
-  step,
-}: FilterProps) => {
+const ImageFilters = ({ label, enabled, visible = true, onEnabledChange, numberValue, min, max, onNumberValueChange, step }: FilterProps) => {
   return visible ? (
     <>
       <div style={{ display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: '6px' }}>
@@ -50,9 +40,7 @@ const ImageFilters = ({
         ></Switch>
       </div>
       {enabled ? (
-        <div
-          style={{ display: 'flex', width: '100%', justifyContent: 'space-between', marginTop: 10, marginBottom: 10 }}
-        >
+        <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', marginTop: 10, marginBottom: 10 }}>
           <div style={{ flex: 1 }}>
             <Slider
               value={numberValue}
@@ -119,6 +107,12 @@ export const FiltersPicker = observer(
     const [pixelateEnabled, setPixelateEnabled] = useState(!!pixelateFilter);
     const [pixelateValue, setPixelateValue] = useState(pixelateFilter?.blocksize || 30);
 
+    // 图片轮廓描边状态（从 __strokeOptions 读取）
+    const imgStrokeOpts = (currentElement as any)?.__strokeOptions;
+    const [imgStrokeEnabled, setImgStrokeEnabled] = useState(!!imgStrokeOpts?.enabled);
+    const [imgStrokeColor, setImgStrokeColor] = useState(imgStrokeOpts?.color || 'rgba(0, 0, 0, 1)');
+    const [imgStrokeWidth, setImgStrokeWidth] = useState(imgStrokeOpts?.width || 6);
+
     const [stroke, setStroke] = useState(currentElement?.stroke);
     const [strokeWidth, setStrokeWidth] = useState(currentElement?.strokeWidth);
     const [shadowOptions, setShadowOptions] = useState({
@@ -163,6 +157,12 @@ export const FiltersPicker = observer(
       setNoiseValue(noiseFilter?.noise || 30);
       setPixelateEnabled(!!pixelateFilter);
       setPixelateValue(pixelateFilter?.blocksize || 30);
+
+      // 重置图片描边状态
+      const newImgStrokeOpts = (currentElement as any)?.__strokeOptions;
+      setImgStrokeEnabled(!!newImgStrokeOpts?.enabled);
+      setImgStrokeColor(newImgStrokeOpts?.color || 'rgba(0, 0, 0, 1)');
+      setImgStrokeWidth(newImgStrokeOpts?.width || 6);
     }, [currentElement]);
 
     const set = (options: any) => {
@@ -390,6 +390,68 @@ export const FiltersPicker = observer(
               }}
             />
 
+            {/* 图片轮廓描边 */}
+            {isImage && (
+              <>
+                <div style={style1}>
+                  <span>{translate('toolbar.imageStroke')}</span>
+                  <Switch
+                    checked={imgStrokeEnabled}
+                    onChange={e => {
+                      const fabricImg = currentElement as FabricImage;
+                      if (e) {
+                        editor?.imageStrokeHandler.applyStroke({ color: imgStrokeColor, width: imgStrokeWidth }, fabricImg);
+                        setImgStrokeEnabled(true);
+                      } else {
+                        editor?.imageStrokeHandler.removeStroke(fabricImg);
+                        setImgStrokeEnabled(false);
+                      }
+                    }}
+                  />
+                </div>
+                {imgStrokeEnabled && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px' }}>
+                      <ColorPicker
+                        value={imgStrokeColor}
+                        onChange={color => {
+                          const colors = color.toHexString();
+                          const fabricImg = currentElement as FabricImage;
+                          editor?.imageStrokeHandler.updateStrokeColor(colors, fabricImg);
+                          setImgStrokeColor(colors);
+                        }}
+                      />
+                      <InputNumber
+                        value={imgStrokeWidth}
+                        onChange={e => {
+                          const val = p(e!, 1, 50);
+                          const fabricImg = currentElement as FabricImage;
+                          editor?.imageStrokeHandler.updateStrokeWidth(val, fabricImg);
+                          setImgStrokeWidth(val);
+                        }}
+                        style={{ width: 60 }}
+                        min={1}
+                        max={50}
+                      />
+                    </div>
+                    <div style={{ padding: '0 6px 6px' }}>
+                      <Slider
+                        value={imgStrokeWidth}
+                        onChange={e => {
+                          const fabricImg = currentElement as FabricImage;
+                          editor?.imageStrokeHandler.updateStrokeWidth(e, fabricImg);
+                          setImgStrokeWidth(e);
+                        }}
+                        min={1}
+                        max={50}
+                        step={1}
+                      />
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+
             {/* 文字描边 */}
             {isText && (
               <>
@@ -469,12 +531,7 @@ export const FiltersPicker = observer(
                     />
                   </div>
                 </div>
-                <Slider
-                  value={shadowOptions.offsetX}
-                  onChange={e => shadowHandleChange('offsetX', e)}
-                  min={-50}
-                  max={50}
-                />
+                <Slider value={shadowOptions.offsetX} onChange={e => shadowHandleChange('offsetX', e)} min={-50} max={50} />
                 <div style={style2}>
                   <div>{translate('toolbar.offsetY')}</div>
                   <div>
@@ -489,12 +546,7 @@ export const FiltersPicker = observer(
                     />
                   </div>
                 </div>
-                <Slider
-                  value={shadowOptions.offsetY}
-                  onChange={e => shadowHandleChange('offsetY', e)}
-                  min={-50}
-                  max={50}
-                />
+                <Slider value={shadowOptions.offsetY} onChange={e => shadowHandleChange('offsetY', e)} min={-50} max={50} />
                 <div style={style2}>
                   <div>{translate('toolbar.color')}</div>
                   <ColorPicker

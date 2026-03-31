@@ -28,6 +28,7 @@ const translations = observable({
     noise: 'Noise',
     pixelate: 'Pixelate',
     textStroke: 'Text Stroke',
+    imageStroke: 'Image Stroke',
     shadow: 'Shadow',
     border: 'Border',
     cornerRadius: 'Corner Radius',

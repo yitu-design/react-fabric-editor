@@ -22,6 +22,7 @@
     "noise": "噪点",
     "pixelate": "像素化",
     "textStroke": "文字描边",
+    "imageStroke": "图片描边",
     "shadow": "阴影",
     "border": "边框",
     "cornerRadius": "圆角半径",
