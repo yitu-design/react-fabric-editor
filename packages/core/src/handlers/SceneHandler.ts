@@ -57,6 +57,9 @@ class SceneHandler extends Base {
     this.editor.historyHandler.init(); // 初始化历史记录
     this.editor.objectsHandler.updateContextObjects(); // 更新objects数据
 
+    // 恢复图片轮廓描边（自动模式下会处理所有图片，否则只恢复有 __strokeOptions 的）
+    this.editor.imageStrokeHandler.restoreStrokesFromCanvas();
+
     return newWorkarea;
   }
 

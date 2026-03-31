@@ -12,6 +12,7 @@ export const PROPERTIES_TO_INCLUDE = [
   // 'lockScalingY',
   'editable', // 文本是否可编辑
   'locked',
+  '__strokeOptions', // 图片轮廓描边配置
 ];
 
 export const defaultEditorConfig: EditorConfig = {

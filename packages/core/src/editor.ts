@@ -20,6 +20,7 @@ import ImageCropHandler from './handlers/ImageCropHandler';
 import HotkeyHandler from './handlers/HotkeyHandler';
 import GuidelinesHandler from './handlers/GuidelinesHandler';
 import ResizeHandler from './handlers/ResizeHandler';
+import ImageStrokeHandler from './handlers/ImageStrokeHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -45,6 +46,7 @@ export class Editor extends EventManager {
   public imageCropHandler: ImageCropHandler;
   public guidelinesHandler: GuidelinesHandler;
   public resizeHandler: ResizeHandler;
+  public imageStrokeHandler: ImageStrokeHandler;
 
   constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
     super();
@@ -94,6 +96,11 @@ export class Editor extends EventManager {
     this.imageCropHandler = new ImageCropHandler(options);
     this.guidelinesHandler = new GuidelinesHandler(options);
     this.resizeHandler = new ResizeHandler(options);
+    this.imageStrokeHandler = new ImageStrokeHandler(options);
+
+    // 默认启用图片轮廓描边自动模式
+    // 所有添加到画布的图片，如果有 stroke 属性，会自动转为沿透明轮廓描边
+    this.imageStrokeHandler.enableAutoMode();
   };
 
   public debug() {

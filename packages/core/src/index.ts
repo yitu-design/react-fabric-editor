@@ -4,6 +4,7 @@ export * from './editor';
 export * from './state';
 export * from './utils/parser';
 export type { HotkeyBinding } from './handlers/HotkeyHandler';
+export type { ImageStrokeOptions } from './handlers/ImageStrokeHandler';
 export { nanoid } from 'nanoid';
 
 //TODO：测试代码，测试能导出最大尺寸是多少
