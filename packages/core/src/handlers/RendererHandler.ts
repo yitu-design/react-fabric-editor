@@ -1,5 +1,6 @@
-import { StaticCanvas } from 'fabric';
+import { FabricImage, StaticCanvas } from 'fabric';
 import Base from './Base';
+import { patchImageRender, ImageStrokeOptions } from './ImageStrokeHandler';
 
 export interface ExportOptions {
   multiplier: number;
@@ -49,12 +50,33 @@ class RendererHandler extends Base {
     return { json, width: workarea?.width || 0, height: workarea?.height || 0 };
   }
 
+  /**
+   * 在 StaticCanvas 上恢复自定义的图片轮廓描边
+   *
+   * loadFromJSON 只恢复 fabric 原生属性，不会执行我们的 patchImageRender，
+   * 所以需要遍历所有 image 对象，对带有 __strokeOptions 的图片重新打 patch。
+   */
+  private _restoreImageStrokes(staticCanvas: StaticCanvas): void {
+    staticCanvas.getObjects().forEach(obj => {
+      if (obj.type === 'image') {
+        const img = obj as FabricImage;
+        const opts = (img as any).__strokeOptions as ImageStrokeOptions | undefined;
+        if (opts && opts.enabled) {
+          patchImageRender(img, opts);
+        }
+      }
+    });
+    // 需要再渲染一次，让 patch 后的 _render 生效
+    staticCanvas.renderAll();
+  }
+
   // 导出base64
   async toDataURL(options?: ExportOptions): Promise<string | null> {
     const { json, width, height } = this.prepareExportJSON();
     const staticCanvas = new StaticCanvas(undefined);
     staticCanvas.setDimensions({ width, height });
     await staticCanvas.loadFromJSON(json);
+    this._restoreImageStrokes(staticCanvas);
     const data = staticCanvas.toDataURL(options);
     staticCanvas.dispose();
     return data;
@@ -66,6 +88,7 @@ class RendererHandler extends Base {
     const staticCanvas = new StaticCanvas(undefined);
     staticCanvas.setDimensions({ width, height });
     await staticCanvas.loadFromJSON(json);
+    this._restoreImageStrokes(staticCanvas);
     const data = await staticCanvas.toBlob(options);
     staticCanvas.dispose();
     return data;

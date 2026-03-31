@@ -270,16 +270,17 @@ function getCacheKey(options: ImageStrokeOptions): string {
 
 // 存储原始 _render 方法的引用
 const originalRenderMap = new WeakMap<FabricImage, Function>();
-// 存储原始 _renderPaintInOrder 方法的引用（用于禁止原生矩形描边）
-const originalPaintInOrderMap = new WeakMap<FabricImage, Function>();
 
 /**
  * 给 FabricImage 打补丁，实现轮廓描边渲染
  *
- * 注意：因为我们保留了 fabric 原生的 stroke / strokeWidth 属性（方便 UI 读取），
- * 但不希望 fabric 绘制原生矩形描边，所以同时 patch _renderPaintInOrder 来跳过原生 stroke。
+ * 注意：我们**不会**设置 fabric 原生的 stroke / strokeWidth 属性，
+ * 所以 fabric 不会绘制原生矩形描边，也不会影响 bounding box / 控制器位置。
+ * 描边配置仅存储在 __strokeOptions 中，UI 层直接从该属性读取。
+ *
+ * 此函数同时被 ImageStrokeHandler 和 RendererHandler（导出时恢复描边）使用。
  */
-function patchImageRender(image: FabricImage, options: ImageStrokeOptions): void {
+export function patchImageRender(image: FabricImage, options: ImageStrokeOptions): void {
   if (!options.enabled) {
     // 如果禁用描边，恢复原始 _render
     restoreImageRender(image);
@@ -338,19 +339,6 @@ function patchImageRender(image: FabricImage, options: ImageStrokeOptions): void
     originalRender.call(this, ctx);
   };
 
-  // patch _renderPaintInOrder：阻止 fabric 绘制原生矩形 stroke
-  // fabric 的渲染链路是 render -> drawObject -> _renderPaintInOrder -> (_renderFill + _renderStroke)
-  // 我们需要跳过 _renderStroke，只保留 _renderFill（图片绘制在 _render 中已处理）
-  if (!originalPaintInOrderMap.has(image)) {
-    originalPaintInOrderMap.set(image, (image as any)._renderPaintInOrder.bind(image));
-  }
-  (image as any)._renderPaintInOrder = function (ctx: CanvasRenderingContext2D) {
-    // 只执行 fill（即图片 _render），跳过 stroke
-    if (typeof this._renderFill === 'function') {
-      this._renderFill(ctx);
-    }
-  };
-
   // 设置 dirty 以触发重新渲染
   image.dirty = true;
 }
@@ -365,12 +353,6 @@ function restoreImageRender(image: FabricImage): void {
     originalRenderMap.delete(image);
     strokeCacheMap.delete(image);
     image.dirty = true;
-  }
-  // 恢复 _renderPaintInOrder
-  const originalPaintInOrder = originalPaintInOrderMap.get(image);
-  if (originalPaintInOrder) {
-    (image as any)._renderPaintInOrder = originalPaintInOrder;
-    originalPaintInOrderMap.delete(image);
   }
 }
 
@@ -491,8 +473,8 @@ class ImageStrokeHandler extends Base {
   /**
    * 给指定图片应用轮廓描边
    *
-   * 描边的颜色和宽度会**同步写回**到 fabric 对象的 `stroke` / `strokeWidth` 属性上，
-   * 这样 UI 层可以直接读取 `element.stroke` 和 `element.strokeWidth` 来展示当前状态。
+   * 描边配置仅存储在 `__strokeOptions` 中，不会设置 fabric 原生的 `stroke` / `strokeWidth`，
+   * 避免影响 bounding box 和控制器位置。UI 层应从 `__strokeOptions` 读取状态。
    *
    * @param options 描边配置
    * @param targetImage 目标图片，不传则使用当前选中的图片
@@ -525,7 +507,6 @@ class ImageStrokeHandler extends Base {
   removeStroke(targetImage?: FabricImage): void {
     const processImage = (img: FabricImage) => {
       delete (img as any).__strokeOptions;
-      // 同步清除 fabric 原生属性
       img.set({ stroke: undefined as any, strokeWidth: 0 });
       restoreImageRender(img);
     };
@@ -564,11 +545,8 @@ class ImageStrokeHandler extends Base {
     const processImage = (img: FabricImage) => {
       const opts = this.getStrokeOptions(img);
       if (opts && opts.enabled) {
-        // 浅拷贝一份，避免原对象被 freeze 导致赋值报错
         const newOpts = { ...opts, color };
         (img as any).__strokeOptions = newOpts;
-        // 同步到 fabric 属性
-        img.set({ stroke: color });
         // 清除缓存以触发重新生成
         strokeCacheMap.delete(img);
         patchImageRender(img, newOpts);
@@ -594,11 +572,8 @@ class ImageStrokeHandler extends Base {
     const processImage = (img: FabricImage) => {
       const opts = this.getStrokeOptions(img);
       if (opts && opts.enabled) {
-        // 浅拷贝一份，避免原对象被 freeze 导致赋值报错
         const newOpts = { ...opts, width };
         (img as any).__strokeOptions = newOpts;
-        // 同步到 fabric 属性
-        img.set({ strokeWidth: width });
         // 清除缓存以触发重新生成
         strokeCacheMap.delete(img);
         patchImageRender(img, newOpts);
@@ -727,17 +702,17 @@ class ImageStrokeHandler extends Base {
   /**
    * 给单张图片应用轮廓描边（内部方法，不触发 history 和 renderAll）
    *
-   * 会同步将颜色/宽度写回 fabric 原生的 stroke / strokeWidth 属性，
-   * 但 _render 已经被 patch 为轮廓描边，所以原生矩形描边不会渲染。
+   * 描边配置仅存储在 __strokeOptions 中，UI 层直接从该属性读取。
+   * 不会设置 fabric 原生的 stroke / strokeWidth，避免影响 bounding box 和控制器位置。
    */
   private _applyStrokeToImage(img: FabricImage, options: ImageStrokeOptions): void {
     // 将描边配置存储在图片对象上，方便序列化和恢复（浅拷贝，避免只读引用）
     (img as any).__strokeOptions = { ...options };
 
-    // 同步到 fabric 原生属性，让 UI 层可以直接读取 element.stroke / element.strokeWidth
+    // 清除 fabric 原生的矩形描边，避免影响 bounding box
     img.set({
-      stroke: options.color,
-      strokeWidth: options.width,
+      stroke: undefined as any,
+      strokeWidth: 0,
     });
 
     patchImageRender(img, options);
