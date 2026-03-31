@@ -502,11 +502,20 @@ class ImageStrokeHandler extends Base {
 
   /**
    * 移除指定图片的轮廓描边
+   *
+   * 注意：不会删除 `__strokeOptions`，而是将其 `enabled` 设为 `false`。
+   * 这样状态可以被正确序列化到 JSON，恢复时不会被 autoMode 重新覆盖。
+   *
    * @param targetImage 目标图片，不传则使用当前选中的图片
    */
   removeStroke(targetImage?: FabricImage): void {
     const processImage = (img: FabricImage) => {
-      delete (img as any).__strokeOptions;
+      const existing = (img as any).__strokeOptions as ImageStrokeOptions | undefined;
+      // 保留配置但标记为 disabled，这样序列化后恢复时可以正确识别用户已主动关闭
+      (img as any).__strokeOptions = {
+        ...(existing || DEFAULT_STROKE_OPTIONS),
+        enabled: false,
+      };
       img.set({ stroke: undefined as any, strokeWidth: 0 });
       restoreImageRender(img);
     };
@@ -523,12 +532,18 @@ class ImageStrokeHandler extends Base {
 
   /**
    * 移除画布上所有图片的轮廓描边
+   *
+   * 同 removeStroke，保留 `__strokeOptions` 但标记为 `enabled: false`。
    */
   removeAllStrokes(): void {
     this.canvas.getObjects().forEach(obj => {
       if (obj.type === 'image') {
         const img = obj as FabricImage;
-        delete (img as any).__strokeOptions;
+        const existing = (img as any).__strokeOptions as ImageStrokeOptions | undefined;
+        (img as any).__strokeOptions = {
+          ...(existing || DEFAULT_STROKE_OPTIONS),
+          enabled: false,
+        };
         img.set({ stroke: undefined as any, strokeWidth: 0 });
         restoreImageRender(img);
       }
@@ -659,11 +674,14 @@ class ImageStrokeHandler extends Base {
     // 确定描边配置
     let strokeOptions: ImageStrokeOptions;
 
-    if ((img as any).__strokeOptions) {
+    const savedOpts = (img as any).__strokeOptions as ImageStrokeOptions | undefined;
+
+    if (savedOpts) {
       // 来自 JSON 恢复的，已有保存的配置（浅拷贝，避免只读引用）
-      strokeOptions = { ...(img as any).__strokeOptions };
+      // 如果用户之前明确关闭了描边（enabled: false），尊重用户选择，不再强制覆盖
+      strokeOptions = { ...savedOpts };
     } else {
-      // 检查原始 fabric stroke 属性
+      // 全新的图片（没有 __strokeOptions），检查原始 fabric stroke 属性
       const hasOriginalStroke = img.stroke && img.strokeWidth && img.strokeWidth > 0;
 
       if (hasOriginalStroke) {
