@@ -63,6 +63,9 @@ class Project {
 
         return;
       }
+      if (this.skipSaving) {
+        return;
+      }
       this.requestSave();
     });
   }
