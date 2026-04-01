@@ -268,6 +268,10 @@ class Project {
     if (fonts?.length) {
       replaceGlobalFonts(fonts);
       return fonts;
+    } else {
+      console.log('没有传入，可以去获取远程字体');
+      // 获取公共字体
+      // 获取当前团队字体
     }
     return [];
   }

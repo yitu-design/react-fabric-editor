@@ -88,6 +88,13 @@ export const URLS: Record<string, (...args: any[]) => UrlResult> = {
       },
     };
   },
+
+  // 获取团队字体
+  teamFontList: () => {
+    return {
+      url: `${getAPI()}/api/fonts`,
+    };
+  },
 };
 
 export const getFontList = () => URLS.fontList();
@@ -99,6 +106,7 @@ export const resourcesDetail = (id: string) => URLS.resourcesDetail(id);
 export const recordDetail = (id: string) => URLS.recordDetail(id);
 export const createRecord = (data: any) => URLS.createRecord(data);
 export const updateRecord = (id: string, data: any) => URLS.updateRecord(id, data);
+export const teamFontList = () => URLS.teamFontList();
 
 export const setAPI = (o: string, t: (...args: any[]) => UrlResult) => {
   URLS[o] = t;
