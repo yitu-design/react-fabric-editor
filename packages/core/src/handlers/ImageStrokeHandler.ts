@@ -681,8 +681,9 @@ class ImageStrokeHandler extends Base {
       // 如果用户之前明确关闭了描边（enabled: false），尊重用户选择，不再强制覆盖
       strokeOptions = { ...savedOpts };
     } else {
-      // 全新的图片（没有 __strokeOptions），检查原始 fabric stroke 属性
-      const hasOriginalStroke = img.stroke && img.strokeWidth && img.strokeWidth > 0;
+      // 没有 __strokeOptions 的图片，检查原始 fabric stroke 属性
+      // 判断条件：stroke 必须有值（非 null/undefined/空字符串）且 strokeWidth > 0 才算有描边
+      const hasOriginalStroke = !!img.stroke && !!img.strokeWidth && img.strokeWidth > 0;
 
       if (hasOriginalStroke) {
         // 将 fabric 原生 stroke 转换为轮廓描边
@@ -693,8 +694,9 @@ class ImageStrokeHandler extends Base {
           alphaThreshold: this._autoOptions.alphaThreshold,
         };
       } else {
-        // 没有原生 stroke，使用自动模式的默认配置
-        strokeOptions = { ...this._autoOptions };
+        // 没有有效的原生 stroke（stroke: null 或 strokeWidth: 0 等），不初始化描边
+        // 这些图片保持原样，用户可以后续手动通过 UI 添加描边
+        return;
       }
     }
 
