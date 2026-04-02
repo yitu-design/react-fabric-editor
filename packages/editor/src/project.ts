@@ -9,7 +9,7 @@ import * as mobx from 'mobx';
 import { createContext, useContext } from 'react';
 import { StoreType } from './model/store';
 import { replaceGlobalFonts } from '@/utils/fonts';
-import { resourcesDetail, recordDetail, uploadImage, updateRecord, createRecord } from '@/utils/api';
+import { resourcesDetail, recordDetail, uploadImage, updateRecord, createRecord, teamFontList } from '@/utils/api';
 import axios from '@/utils/use-axios';
 
 const getFromStorage = (key: string) => {
@@ -275,6 +275,30 @@ class Project {
       console.log('没有传入，可以去获取远程字体');
       // 获取公共字体
       // 获取当前团队字体
+      const postTeam = teamFontList();
+      const teamFonts = (await axios.get(postTeam.url)) as ApiResponse<
+        {
+          previewUrl: string;
+          url: string;
+          fontFamily: {
+            en: string;
+            zh: string;
+          };
+          postscriptName: string;
+        }[]
+      >;
+      console.log(teamFonts.result);
+      // 格式化一下
+      const fonts = teamFonts.result.map(item => ({
+        name: item.fontFamily.zh,
+        url: item.url,
+        fontFamily: item.postscriptName,
+        img: item.previewUrl,
+      }));
+      console.log('fonts', fonts);
+      // 然后把两个字体拼在一起
+      replaceGlobalFonts(fonts);
+      return fonts;
     }
     return [];
   }

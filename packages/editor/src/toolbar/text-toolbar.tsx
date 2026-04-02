@@ -73,7 +73,7 @@ type FontItemProps = {
 
 const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontItemProps) => {
   const [l, s] = useState(!isCustom);
-  console.log('FontItem ---> ', s);
+  console.log('FontItem ---> ', l);
 
   // 加载字体（如果尚未加载）
   useEffect(() => {
@@ -125,13 +125,14 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
   const [keyword, setKeyword] = useState('');
   // 过滤字体列表
   const filteredFonts = fonts.filter(font => font.toLowerCase().includes(keyword.toLowerCase()));
+  console.log(store.fonts.toJSON());
   return (
     <Popover
       content={
         <div>
           <FontSearch defaultValue={'搜索字体'} onChange={value => setKeyword(value ?? '')} />
-          <div style={{ paddingTop: 5 }}>
-            <FixedSizeList itemCount={filteredFonts.length} itemSize={28} width={210} height={Math.min(400, 28 * filteredFonts.length) + 10}>
+          <div style={{ paddingTop: 15 }}>
+            <FixedSizeList itemCount={filteredFonts.length} itemSize={32} width={210} height={Math.min(400, 30 * filteredFonts.length) + 10}>
               {({ index, style }) => {
                 const fontFamily = filteredFonts[index];
                 return (
@@ -173,12 +174,14 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
 };
 export const ALIGN_OPTIONS = ['left', 'center', 'right', 'justify'];
 const TextFontFamily = observer(({ elements, store }: InputProps) => {
-  const i = store.fonts.concat(globalFonts).map(e => e.fontFamily);
+  const allFontList = store.fonts.concat(globalFonts).map(e => e.fontFamily);
+  console.log('allFontList', allFontList);
   let l = elements[0].fontFamily;
   l.length > 15 && (l = l.slice(0, 15) + '...');
   // 他在获取模板中的所有字体
   const fontsList = getJSONFontFamily(store.objects);
-  const renderFontList = [...new Set(fontsList.concat('_divider').concat(i))];
+  console.log('fontsList', fontsList);
+  const renderFontList = [...new Set(fontsList.concat('_divider').concat(allFontList))];
   return (
     <FontMenu
       fonts={renderFontList}
@@ -186,9 +189,12 @@ const TextFontFamily = observer(({ elements, store }: InputProps) => {
       activeFontLabel={l}
       store={store}
       onFontSelect={fontFamily => {
-        store.editor?.objectsHandler.setTextStyle({
-          fontFamily,
-        });
+        console.log('fontFamily', fontFamily);
+        // ui加载字体
+        // store.addFont(fontFamily);
+        // store.editor?.objectsHandler.setTextStyle({
+        //   fontFamily,
+        // });
       }}
     />
   );

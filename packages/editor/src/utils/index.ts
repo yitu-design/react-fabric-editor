@@ -45,12 +45,12 @@ export const getJSONFontFamily = (objects: any[]): string[] => {
   if (!objects) return [];
 
   for (const item of objects) {
-    if (item.type === 'group') {
+    if (item.type.toLowerCase() === 'group') {
       const fontAry = getJSONFontFamily(item.objects);
       fontsList.push(...fontAry);
     }
 
-    if (item.type === 'textbox') {
+    if (item.type.toLowerCase() === 'textbox') {
       if (!fontsList.some(fontFamily => fontFamily === item.fontFamily)) {
         fontsList.push(item.fontFamily);
       }

@@ -92,7 +92,7 @@ export const URLS: Record<string, (...args: any[]) => UrlResult> = {
   // 获取团队字体
   teamFontList: () => {
     return {
-      url: `${getAPI()}/api/fonts`,
+      url: `${getAPI()}/fonts`,
     };
   },
 };
