@@ -1,6 +1,6 @@
 import Base from './Base';
 import { HandlersOptions } from '../interface';
-import { ActiveSelection, Textbox, FabricObject } from 'fabric';
+import { ActiveSelection, Textbox, FabricObject, InteractiveFabricObject } from 'fabric';
 
 import { PROPERTIES_TO_INCLUDE } from '../constants';
 
@@ -23,33 +23,35 @@ class CustomHandler extends Base {
       _wordJoiners: /[\t\r]/, // 文字非空格不换行
     };
 
-    FabricObject.ownDefaults = {
-      ...FabricObject.ownDefaults,
+    // ⚠️ 控制器主题必须设置在 InteractiveFabricObject.ownDefaults 上
+    // 因为 fabric v6 构造函数中硬编码了:
+    //   Object.assign(this, ..., InteractiveFabricObject.ownDefaults)
+    // 如果只改 FabricObject.ownDefaults，会被 InteractiveFabricObject.ownDefaults 覆盖
+    InteractiveFabricObject.ownDefaults = {
+      ...InteractiveFabricObject.ownDefaults,
+      // 边框样式
+      borderColor: '#3782F7', // 选中时边框颜色
       // 控制点样式
-      cornerColor: '#ffffff', // 控制点填充颜色
+      cornerColor: '#ffffff', // 控制点填充颜色（白色）
       cornerStrokeColor: '#3782F7', // 控制点边框颜色
-      transparentCorners: false, // 控制点是否透明
+      cornerStyle: 'rect', // 控制点形状: 'rect' | 'circle'
+      transparentCorners: false, // 控制点不透明（显示填充色）
+      objectCaching: false,
+      borderScaleFactor: 2,
     };
 
-    // 方法 1: 使用 ownDefaults 设置 ActiveSelection 的默认样式（推荐）
+    // 多选（ActiveSelection）时也应用同样的主题风格，使用虚线边框区分于单选
     ActiveSelection.ownDefaults = {
       ...ActiveSelection.ownDefaults,
       // 边框样式
       borderColor: '#3782F7', // 边框颜色
       borderDashArray: [5, 5], // 虚线样式 [线段长度, 间隔长度]
-      borderScaleFactor: 1.5, // 边框粗细
-      // borderOpacityWhenMoving: 1, // 移动时边框透明度
-
+      // borderScaleFactor: 20, // 边框粗细
       // 控制点样式
-      cornerColor: '#ffffff', // 控制点填充颜色
+      cornerColor: '#ffffff', // 控制点填充颜色（白色）
       cornerStrokeColor: '#3782F7', // 控制点边框颜色
-      // cornerSize: 12, // 控制点大小
-      // cornerStyle: 'circle', // 控制点样式: 'rect' | 'circle'
-      transparentCorners: false, // 控制点是否透明
-
-      // 旋转和缩放行为
-      // centeredScaling: false, // 是否从中心缩放
-      // centeredRotation: true, // 是否从中心旋转
+      cornerStyle: 'rect', // 控制点形状: 'rect' | 'circle'
+      transparentCorners: false, // 控制点不透明（显示填充色）
     };
   }
 }
