@@ -11,6 +11,7 @@ import { StoreType } from './model/store';
 import { replaceGlobalFonts } from '@/utils/fonts';
 import { resourcesDetail, recordDetail, uploadImage, updateRecord, createRecord, teamFontList } from '@/utils/api';
 import axios from '@/utils/use-axios';
+import { v4 as uuidv4 } from 'uuid';
 
 const getFromStorage = (key: string) => {
   try {
@@ -206,7 +207,7 @@ class Project {
             content,
             name: this.name,
             filename: this.name,
-            sourceResourcesId: crypto.randomUUID(),
+            sourceResourcesId: uuidv4(),
           });
           const recordRes = (await axios.post(post.url, post.data)) as ApiResponse<{ id: string }>;
           console.log('空白画布 ---> ', recordRes.result);
@@ -236,7 +237,7 @@ class Project {
             content,
             name: this.name,
             filename: this.name,
-            sourceResourcesId: crypto.randomUUID(),
+            sourceResourcesId: uuidv4(),
           });
           const recordRes = (await axios.post(post.url, post.data)) as ApiResponse<{ id: string }>;
           console.log('我的资源 ---> ', recordRes.result);

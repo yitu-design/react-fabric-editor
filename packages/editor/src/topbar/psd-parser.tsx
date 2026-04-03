@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { psdParse, createRecord } from '@/utils/api';
 import axios from '@/utils/use-axios';
 import { useProject } from '@/project';
+import { v4 as uuidv4 } from 'uuid';
 
 const { Dragger } = Upload;
 
@@ -89,7 +90,7 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
         console.log('PSD 解析结果:', parserRes.result);
         const { thumbnailUrl, content, name, width, height, filename, parseUrl } = parserRes.result;
         const postRecord = {
-          sourceResourcesId: crypto.randomUUID(), //源素材id
+          sourceResourcesId: uuidv4(), //源素材id
           content: content,
           width: width,
           height: height,
