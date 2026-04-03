@@ -125,7 +125,7 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
   const [keyword, setKeyword] = useState('');
   // 过滤字体列表
   const filteredFonts = fonts.filter(font => font.toLowerCase().includes(keyword.toLowerCase()));
-  console.log(store.fonts.toJSON());
+
   return (
     <Popover
       content={
@@ -175,12 +175,12 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
 export const ALIGN_OPTIONS = ['left', 'center', 'right', 'justify'];
 const TextFontFamily = observer(({ elements, store }: InputProps) => {
   const allFontList = store.fonts.concat(globalFonts).map(e => e.fontFamily);
-  console.log('allFontList', allFontList);
+  // console.log('allFontList', allFontList);
   let l = elements[0].fontFamily;
   l.length > 15 && (l = l.slice(0, 15) + '...');
   // 他在获取模板中的所有字体
   const fontsList = getJSONFontFamily(store.objects);
-  console.log('fontsList', fontsList);
+  // console.log('fontsList', fontsList);
   const renderFontList = [...new Set(fontsList.concat('_divider').concat(allFontList))];
   return (
     <FontMenu

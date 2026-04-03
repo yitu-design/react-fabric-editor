@@ -22,6 +22,8 @@ class ResizeHandler extends Base {
   dragEl: HTMLElement | null = null;
   startPoints = { x: 0, y: 0 };
   barOffset = { x: 0, y: 0 };
+  // 缓存每个控制条当前的 translate 值，避免频繁读取 DOM
+  barTranslates: Record<string, { x: number; y: number }> = {};
   wsOffset: Record<'left' | 'top' | 'width' | 'height', number> = {
     left: 0,
     top: 0,
@@ -45,7 +47,10 @@ class ResizeHandler extends Base {
         border-radius: 3px;
         background-color: rgba(160, 160, 160, 0.6);
         position: absolute;
+        left: 0;
+        top: 0;
         touch-action: none;
+        will-change: transform;
       }
       .resize-bar:hover {
         background-color: #328cff;
@@ -114,7 +119,7 @@ class ResizeHandler extends Base {
           isAtMax = tempLength >= this.maxSize.width;
           tempLength = Math.max(this.minSize.width, Math.min(tempLength, this.maxSize.width));
           if (!isAtMax) {
-            this.dragEl.style.left = `${this.barOffset.x + deltaX}px`;
+            this._setBarTransform(this.dragEl, this.barOffset.x + deltaX, this.barOffset.y);
           }
           workspace.set('left', this.wsOffset.left + (this.wsOffset.width - tempLength) / 2);
           workspace.set('width', tempLength);
@@ -124,7 +129,7 @@ class ResizeHandler extends Base {
           isAtMax = tempLength >= this.maxSize.width;
           tempLength = Math.max(this.minSize.width, Math.min(tempLength, this.maxSize.width));
           if (!isAtMax) {
-            this.dragEl.style.left = `${this.barOffset.x + deltaX}px`;
+            this._setBarTransform(this.dragEl, this.barOffset.x + deltaX, this.barOffset.y);
           }
           workspace.set('width', tempLength);
           break;
@@ -133,7 +138,7 @@ class ResizeHandler extends Base {
           isAtMax = tempLength >= this.maxSize.height;
           tempLength = Math.max(this.minSize.height, Math.min(tempLength, this.maxSize.height));
           if (!isAtMax) {
-            this.dragEl.style.top = `${this.barOffset.y + deltaY}px`;
+            this._setBarTransform(this.dragEl, this.barOffset.x, this.barOffset.y + deltaY);
           }
           workspace.set('top', this.wsOffset.top + (this.wsOffset.height - tempLength) / 2);
           workspace.set('height', tempLength);
@@ -143,7 +148,7 @@ class ResizeHandler extends Base {
           isAtMax = tempLength >= this.maxSize.height;
           tempLength = Math.max(this.minSize.height, Math.min(tempLength, this.maxSize.height));
           if (!isAtMax) {
-            this.dragEl.style.top = `${this.barOffset.y + deltaY}px`;
+            this._setBarTransform(this.dragEl, this.barOffset.x, this.barOffset.y + deltaY);
           }
           workspace.set('height', tempLength);
           break;
@@ -177,6 +182,13 @@ class ResizeHandler extends Base {
     }
   }
 
+  // 设置控制条的 transform 位置（使用 translate3d 触发 GPU 加速）
+  private _setBarTransform(bar: HTMLElement, x: number, y: number) {
+    const id = bar.id;
+    this.barTranslates[id] = { x, y };
+    bar.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }
+
   // 渲染控制条具体位置
   renderBars() {
     const viewportTransform = this.canvas.viewportTransform;
@@ -190,20 +202,16 @@ class ResizeHandler extends Base {
     if (!viewportTransform) return;
     // 左控制条
     const leftBar = this._getBarFromType('left');
-    leftBar.style.left = `${offsetX + wsLeft - bHeight - bPadding}px`;
-    leftBar.style.top = `${offsetY + wsTop + wsHeight / 2 - bWidth / 2}px`;
+    this._setBarTransform(leftBar, offsetX + wsLeft - bHeight - bPadding, offsetY + wsTop + wsHeight / 2 - bWidth / 2);
     // 右控制条
     const rightBar = this._getBarFromType('right');
-    rightBar.style.left = `${offsetX + wsLeft + wsWidth + bPadding}px`;
-    rightBar.style.top = `${offsetY + wsTop + wsHeight / 2 - bWidth / 2}px`;
+    this._setBarTransform(rightBar, offsetX + wsLeft + wsWidth + bPadding, offsetY + wsTop + wsHeight / 2 - bWidth / 2);
     // 上控制条
     const topBar = this._getBarFromType('top');
-    topBar.style.left = `${offsetX + wsLeft + wsWidth / 2 - bWidth / 2}px`;
-    topBar.style.top = `${offsetY + wsTop - bHeight - bPadding}px`;
+    this._setBarTransform(topBar, offsetX + wsLeft + wsWidth / 2 - bWidth / 2, offsetY + wsTop - bHeight - bPadding);
     // 下控制条
     const bottomBar = this._getBarFromType('bottom');
-    bottomBar.style.left = `${offsetX + wsLeft + wsWidth / 2 - bWidth / 2}px`;
-    bottomBar.style.top = `${offsetY + wsTop + wsHeight + bPadding}px`;
+    this._setBarTransform(bottomBar, offsetX + wsLeft + wsWidth / 2 - bWidth / 2, offsetY + wsTop + wsHeight + bPadding);
     // 监听
     if (!this.hasCreatedBar) {
       this.hasCreatedBar = true;
@@ -238,7 +246,9 @@ class ResizeHandler extends Base {
       this.dragEl.classList.add('active');
       const { clientX, clientY } = this._getPointerFromEvent(e);
       this.startPoints = { x: clientX, y: clientY };
-      this.barOffset = { x: bar.offsetLeft, y: bar.offsetTop };
+      // 从缓存中读取当前 translate 值
+      const translate = this.barTranslates[bar.id] || { x: 0, y: 0 };
+      this.barOffset = { x: translate.x, y: translate.y };
       const workspace = this.editor.workareaHandler?.workarea;
       const { width, height, left, top } = workspace;
       this.wsOffset = { width, height, left, top };
