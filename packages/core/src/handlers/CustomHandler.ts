@@ -35,6 +35,7 @@ class CustomHandler extends Base {
       cornerColor: '#ffffff', // 控制点填充颜色（白色）
       cornerStrokeColor: '#3782F7', // 控制点边框颜色
       cornerStyle: 'rect', // 控制点形状: 'rect' | 'circle'
+      cornerSize: 10,
       transparentCorners: false, // 控制点不透明（显示填充色）
       objectCaching: false,
       borderScaleFactor: 2,
