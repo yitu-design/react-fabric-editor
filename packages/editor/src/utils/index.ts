@@ -1,4 +1,6 @@
 import { FabricObject } from '@ydesign/core';
+import type { FONT } from '@/utils/fonts';
+
 /**
  * 将 fill 值转换为 ColorPicker 可识别的格式
  */
@@ -40,8 +42,8 @@ export const getRandomColor = () => {
  * @param objects - fabric 对象数组
  * @returns 字体列表
  */
-export const getJSONFontFamily = (objects: any[]): string[] => {
-  const fontsList: string[] = [];
+export const getJSONFontFamily = (objects: any[]): FONT[] => {
+  const fontsList: FONT[] = [];
   if (!objects) return [];
 
   for (const item of objects) {
@@ -51,8 +53,10 @@ export const getJSONFontFamily = (objects: any[]): string[] => {
     }
 
     if (item.type.toLowerCase() === 'textbox') {
-      if (!fontsList.some(fontFamily => fontFamily === item.fontFamily)) {
-        fontsList.push(item.fontFamily);
+      if (!fontsList.some(font => font.fontFamily === item.fontFamily)) {
+        fontsList.push({
+          fontFamily: item.fontFamily,
+        });
       }
     }
   }
@@ -60,6 +64,7 @@ export const getJSONFontFamily = (objects: any[]): string[] => {
   return fontsList;
 };
 
+// 判断是不是矢量图形
 const VECTOR_SHAPE_TYPES = new Set(['ellipse', 'triangle', 'rect', 'line', 'circle', 'polygon', 'polyline', 'path']);
 
 export function isVectorShape(obj?: FabricObject) {

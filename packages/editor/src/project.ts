@@ -288,7 +288,7 @@ class Project {
           postscriptName: string;
         }[]
       >;
-      console.log(teamFonts.result);
+
       // 格式化一下
       const fonts = teamFonts.result.map(item => ({
         name: item.fontFamily.zh,

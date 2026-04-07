@@ -3,10 +3,8 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ColorPicker, Popover, Button, Input, InputNumber, Space, Slider, Tooltip } from 'antd';
-import type { ColorPickerProps, GetProp } from 'antd';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
-import type { FONT } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
 import {
   ChevronDown,
@@ -22,22 +20,23 @@ import {
   TextWrap,
 } from 'lucide-react';
 import { FixedSizeList } from 'react-window';
-// import styled from 'styled-components';
-import type { InputNumberProps } from 'antd';
+import styled from 'styled-components';
+
 import { FiltersPicker } from './filters-picker';
 import { TextAiWrite } from './text-ai-write';
 
 import { translate } from '@/utils/l10n';
 
+import type { ColorPickerProps, GetProp, InputNumberProps } from 'antd';
+import type { FONT } from '@/utils/fonts';
+
 type Color = GetProp<ColorPickerProps, 'value'>;
 
-// const FontImg = styled.img`
-//   height: 20px;
-
-//   .bp5-dark & {
-//     filter: invert(1);
-//   }
-// `;
+const FontImg = styled.img`
+  .bp5-dark & {
+    filter: invert(1);
+  }
+`;
 
 const { Search } = Input;
 
@@ -50,11 +49,11 @@ type InputProps = {
   store: StoreType;
 };
 type FontMenuProps = {
-  fonts: string[];
+  fonts: FONT[];
   activeFont: string;
   activeFontLabel: string;
   store: StoreType;
-  onFontSelect: (font: string) => void;
+  onFontSelect: (font: FONT) => void;
 };
 type SearchFontProps = {
   onChange: (font: string) => void;
@@ -69,34 +68,36 @@ type FontItemProps = {
   store: StoreType;
   handleClick: (font: string) => void;
   isCustom?: FONT;
+  item: FONT;
 };
 
-const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontItemProps) => {
-  const [l, s] = useState(!isCustom);
-  console.log('FontItem ---> ', l);
+const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom, item }: FontItemProps) => {
+  const [custom, setCustom] = useState(!isCustom);
 
   // 加载字体（如果尚未加载）
   useEffect(() => {
-    l || store.loadFont(fontFamily);
-  }, [fontFamily, l]);
+    custom || store.loadFont(fontFamily);
+  }, [fontFamily, custom]);
 
   // 分隔线处理
   if (fontFamily === '_divider') {
     return <div style={{ width: '100%', height: 1, background: '#e8e8e8' }} />;
   }
 
-  const m = l ? fontFamily : fontFamily;
+  // const m = custom ? fontFamily : fontFamily;
 
   return (
     <Button
-      type={modifiers.active ? 'primary' : 'text'}
       block
       style={{ justifyContent: 'start' }}
       onClick={() => handleClick(fontFamily)}
+      type="text"
+      // type={modifiers.active ? 'primary' : 'text'}
       disabled={modifiers.disabled}
       styles={{
         root: {
           fontFamily: '"' + fontFamily + '"',
+          background: modifiers.active ? '#e8e8e8' : '',
         },
         content: {
           textOverflow: 'ellipsis',
@@ -105,7 +106,16 @@ const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom }: FontI
         },
       }}
     >
-      {m}
+      <FontImg
+        // className="h-full"
+        // style={{ filter: `invert(${item.src?.indexOf('font_new/') > -1 ? '0.2' : '0.8'})` }}
+        alt={fontFamily}
+        src={item.img}
+        onError={() => {
+          console.log('加载失败');
+          setCustom(false);
+        }}
+      />
     </Button>
   );
 };
@@ -117,33 +127,36 @@ const FontSearch = ({ onChange, defaultValue }: SearchFontProps) => {
       onChange={e => {
         onChange(e.target.value);
       }}
-      style={{ width: 210 }}
     />
   );
 };
 const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: FontMenuProps) => {
   const [keyword, setKeyword] = useState('');
-  // 过滤字体列表
-  const filteredFonts = fonts.filter(font => font.toLowerCase().includes(keyword.toLowerCase()));
+  const filteredFonts = fonts.filter(font => {
+    const name = font.name || font.fontFamily;
+    return name.toLowerCase().includes(keyword.toLowerCase());
+  });
+  const activeFontItem = fonts.find(e => e.fontFamily === activeFont);
 
   return (
     <Popover
       content={
         <div>
           <FontSearch defaultValue={'搜索字体'} onChange={value => setKeyword(value ?? '')} />
-          <div style={{ paddingTop: 15 }}>
-            <FixedSizeList itemCount={filteredFonts.length} itemSize={32} width={210} height={Math.min(400, 30 * filteredFonts.length) + 10}>
+          <div style={{ paddingTop: 10 }}>
+            <FixedSizeList itemCount={filteredFonts.length} itemSize={32} width={255} height={Math.min(400, 30 * filteredFonts.length) + 10}>
               {({ index, style }) => {
-                const fontFamily = filteredFonts[index];
+                const item = filteredFonts[index];
                 return (
                   <div style={{ ...style, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <FontItem
-                      key={fontFamily}
-                      fontFamily={fontFamily}
-                      modifiers={{ active: activeFont === fontFamily }}
-                      handleClick={() => onFontSelect(fontFamily)}
+                      key={item.fontFamily}
+                      fontFamily={item.fontFamily}
+                      modifiers={{ active: activeFont === item.fontFamily }}
+                      handleClick={() => onFontSelect(item)}
                       store={store}
-                      isCustom={store.fonts.find(e => e.fontFamily === fontFamily) || globalFonts.find(e => e.fontFamily === fontFamily)}
+                      item={item}
+                      isCustom={store.fonts.find(e => e.fontFamily === item.fontFamily) || globalFonts.find(e => e.fontFamily === item.fontFamily)}
                     />
                   </div>
                 );
@@ -167,34 +180,47 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
         icon={<ChevronDown size={16} style={{ display: 'flex' }} />}
         iconPlacement={'end'}
       >
-        {activeFontLabel}
+        {activeFontItem?.name || activeFontLabel}
       </Button>
     </Popover>
   );
 };
 export const ALIGN_OPTIONS = ['left', 'center', 'right', 'justify'];
 const TextFontFamily = observer(({ elements, store }: InputProps) => {
-  const allFontList = store.fonts.concat(globalFonts).map(e => e.fontFamily);
+  // store.fonts 自定义上传的字体
+  // globalFonts 全局字体
+  const allFontList = store.fonts.concat(globalFonts).map(e => {
+    return {
+      fontFamily: e.fontFamily,
+      url: e.url,
+      name: e.name,
+      img: e.img,
+    };
+  });
   // console.log('allFontList', allFontList);
   let l = elements[0].fontFamily;
   l.length > 15 && (l = l.slice(0, 15) + '...');
-  // 他在获取模板中的所有字体
+  // fontsList：模板中用到的字体
   const fontsList = getJSONFontFamily(store.objects);
-  // console.log('fontsList', fontsList);
-  const renderFontList = [...new Set(fontsList.concat('_divider').concat(allFontList))];
+  console.log('fontsList', fontsList);
+  // 合并字体列表并按 fontFamily 去重（模板字体优先，保留靠前的那个）
+  const mergedFontList = fontsList.concat({ fontFamily: '_divider' }).concat(allFontList);
+  const renderFontList = [...new Map(mergedFontList.map(f => [f.fontFamily, f])).values()];
+  console.log('renderFontList ---> ', renderFontList);
   return (
     <FontMenu
       fonts={renderFontList}
       activeFont={elements[0].fontFamily}
       activeFontLabel={l}
       store={store}
-      onFontSelect={fontFamily => {
-        console.log('fontFamily', fontFamily);
+      onFontSelect={item => {
+        console.log('fontFamily', item);
         // ui加载字体
-        // store.addFont(fontFamily);
-        // store.editor?.objectsHandler.setTextStyle({
-        //   fontFamily,
-        // });
+        store.addFont(item);
+        // 画布设置字体
+        store.editor?.objectsHandler.setTextStyle({
+          fontFamily: item.fontFamily,
+        });
       }}
     />
   );
