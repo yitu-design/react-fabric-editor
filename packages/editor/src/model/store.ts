@@ -1,4 +1,5 @@
-import type { FabricObject } from '@ydesign/core';
+import type { FabricObject, ITemplate } from '@ydesign/core';
+
 import { Editor } from '@ydesign/core';
 
 import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
@@ -7,6 +8,7 @@ import * as fonts from '@/utils/fonts';
 import { observable, toJS } from 'mobx';
 import { isEqual } from 'es-toolkit/compat';
 import { message } from 'antd';
+import { getJSONFontFamily } from '@/utils';
 
 export interface ExportOptions {
   multiplier: number;
@@ -350,14 +352,27 @@ export const Store = types
     toObject() {
       return self.editor?.rendererHandler.toObject();
     },
-    loadJSON: flow(function* (data: any) {
+    loadJSON: flow(function* (data: ITemplate) {
       if (!self.editor) return;
+      /**
+       * 字体的处理
+       */
+      const globalFonts = fonts.globalFonts; // 获取全局的字体
+      const fontFamilies = getJSONFontFamily(data.objects); // 看看模板中有没有用到全局字体
+      const intersection = globalFonts.filter(bItem => fontFamilies.some(aItem => aItem.fontFamily === bItem.fontFamily));
+      console.log('intersection', intersection);
+
+      if (!intersection.length) {
+        console.warn('没有从全局字体库匹配到对应字体，看是否是已经录入到字体库中', intersection);
+      }
+
       const workarea = yield self.editor.sceneHandler.importFromJSON(data);
       // UI的宽高状态也要跟着变化
       if (workarea) {
         self.width = workarea.width;
         self.height = workarea.height;
         self.backgroundColor = workarea.fill;
+        self.fonts = cast(intersection.length ? intersection : fontFamilies);
       }
     }),
     clear() {},
