@@ -5,7 +5,7 @@ import { Editor } from '@ydesign/core';
 import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
 import { downloadFile } from '@/utils/download';
 import * as fonts from '@/utils/fonts';
-import { observable, toJS } from 'mobx';
+import { observable, toJS, reaction } from 'mobx';
 import { isEqual } from 'es-toolkit/compat';
 import { message } from 'antd';
 import { getJSONFontFamily } from '@/utils';
@@ -423,6 +423,18 @@ export const Store = types
 
       // 等待所有字体变体加载完成
       return Promise.all(stylesToLoad.map(style => fonts.loadFont(fontFamily, style.fontStyle, style.fontWeight)));
+    },
+  }))
+  // 监听 fonts 变化，新增字体时自动加载
+  .actions(self => ({
+    afterCreate() {
+      reaction(
+        () => self.fonts.map(f => f.fontFamily),
+        (current, previous) => {
+          const added = current.filter(f => !previous.includes(f));
+          added.forEach(fontFamily => self.loadFont(fontFamily));
+        }
+      );
     },
   }))
   // 监听数据变化
