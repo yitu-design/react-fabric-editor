@@ -27,7 +27,6 @@ export class CustomCanvas {
       fireRightClick: true,
       height: this.config.size.height,
       width: this.config.size.width,
-      perPixelTargetFind: true,
     });
 
     this.options.width = this.config.size.width;

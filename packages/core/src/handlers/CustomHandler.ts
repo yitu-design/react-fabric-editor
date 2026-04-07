@@ -21,6 +21,7 @@ class CustomHandler extends Base {
     Textbox.ownDefaults = {
       ...Textbox.ownDefaults,
       _wordJoiners: /[\t\r]/, // 文字非空格不换行
+      perPixelTargetFind: false, // 文字使用包围盒检测，不做像素穿透（更容易点击）
     };
 
     // ⚠️ 控制器主题必须设置在 InteractiveFabricObject.ownDefaults 上
@@ -39,6 +40,7 @@ class CustomHandler extends Base {
       transparentCorners: false, // 控制点不透明（显示填充色）
       objectCaching: false,
       borderScaleFactor: 2,
+      perPixelTargetFind: true, // 像素穿透检测（Textbox 单独关闭）
     };
 
     // 多选（ActiveSelection）时也应用同样的主题风格，使用虚线边框区分于单选
