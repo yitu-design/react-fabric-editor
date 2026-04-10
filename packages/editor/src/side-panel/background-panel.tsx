@@ -86,7 +86,7 @@ export const BackgroundPanel = observer(({ store }: { store: StoreType }) => {
       <div style={{ display: 'flex', justifyContent: 'space-around', paddingBottom: 10, alignItems: 'center' }}>
         <BackgroundPicker store={store} />
         {colors.map(color => (
-          <Colored key={color} color={color} onClick={() => {}}></Colored>
+          <Colored key={color} color={color} onClick={() => store.setBackgroundColor(color)}></Colored>
         ))}
       </div>
       <div style={{ padding: '0 4px', marginBottom: 10 }}>

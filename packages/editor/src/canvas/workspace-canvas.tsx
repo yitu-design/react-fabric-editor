@@ -1,14 +1,59 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Editor } from '@ydesign/core';
 import type { StoreType } from '../model/store';
 import { observer } from 'mobx-react-lite';
+
+/**
+ * 判断背景色是否包含透明度（alpha < 1）
+ */
+function isBackgroundTransparent(bg: string | Record<string, any>): boolean {
+  if (!bg) return false;
+  if (typeof bg !== 'string') return false;
+  if (bg === 'transparent') return true;
+  const rgbaMatch = bg.match(/rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*([\d.]+)\s*\)/);
+  if (rgbaMatch) {
+    return parseFloat(rgbaMatch[1]) < 1;
+  }
+  return false;
+}
+
+interface WorkareaRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 export type WorkspaceProps = {
   store: StoreType;
   components?: any;
 };
-export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
+export const WorkspaceCanvas = observer(({ store }: WorkspaceProps) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const [workareaRect, setWorkareaRect] = useState<WorkareaRect | null>(null);
+  const showCheckerboard = isBackgroundTransparent(store.backgroundColor);
+
+  // 计算 workarea 在屏幕上的位置
+  const updateWorkareaRect = useCallback(() => {
+    const editor = store.editor;
+    if (!editor) return;
+    const canvas = editor.customCanvas.canvas;
+    const workarea = editor.workareaHandler.getWorkarea();
+    if (!workarea) return;
+
+    const vpt = canvas.viewportTransform;
+    const zoom = vpt[0]; // scaleX = scaleY
+    const panX = vpt[4];
+    const panY = vpt[5];
+
+    // workarea 在画布坐标系中的位置转换为屏幕像素
+    const left = workarea.left * zoom + panX;
+    const top = workarea.top * zoom + panY;
+    const width = workarea.width * (workarea.scaleX || 1) * zoom;
+    const height = workarea.height * (workarea.scaleY || 1) * zoom;
+
+    setWorkareaRect({ left, top, width, height });
+  }, [store.editor]);
 
   useEffect(() => {
     const container = containerRef.current as HTMLDivElement;
@@ -17,19 +62,16 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
     const editor = new Editor({
       id: 'canvas',
       config: {
-        // 画布大小
         size: {
           width: clientWidth,
           height: clientHeight,
         },
-        // 工作区大小
         workareaConfig: {
           width: store.width,
           height: store.height,
           background: 'rgba(255,255,255,1)',
         },
       },
-      // 画布容器
       container: container,
       state: {
         editor: store.editor,
@@ -43,16 +85,25 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       },
     });
     store._setEditor(editor);
-    // 设置事件监听
     store.setupEditorListeners();
 
     //@ts-ignore
     window._c = editor;
 
+    // 监听画布渲染完成，实时更新棋盘格位置
+    const canvas = editor.customCanvas.canvas;
+    canvas.on('after:render', updateWorkareaRect);
+
     return () => {
+      canvas.off('after:render', updateWorkareaRect);
       editor.destroy();
     };
   }, []);
+
+  // editor 就绪后首次计算
+  useEffect(() => {
+    updateWorkareaRect();
+  }, [store.editor, updateWorkareaRect]);
 
   return (
     <div
@@ -61,14 +112,33 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       style={{ flex: 1, position: 'relative', overflow: 'hidden' }}
       className="bg-[#ecf0f1] dark:bg-[#92969d]"
     >
+      {/* 透明背景棋盘格 - 仅覆盖 workarea 区域，在 canvas 下层 */}
+      {showCheckerboard && workareaRect && (
+        <div
+          style={{
+            position: 'absolute',
+            zIndex: 0,
+            pointerEvents: 'none',
+            left: workareaRect.left,
+            top: workareaRect.top,
+            width: workareaRect.width,
+            height: workareaRect.height,
+            backgroundImage:
+              'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), ' +
+              'linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), ' +
+              'linear-gradient(45deg, transparent 75%, #e0e0e0 75%), ' +
+              'linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)',
+            backgroundSize: '20px 20px',
+            backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+          }}
+        />
+      )}
       {/* 内部阴影 */}
-      <div
-        className="inside-shadow w-full h-full shadow-inner"
-        style={{ position: 'absolute', zIndex: 2, pointerEvents: 'none' }}
-      ></div>
+      <div className="inside-shadow w-full h-full shadow-inner" style={{ position: 'absolute', zIndex: 3, pointerEvents: 'none' }}></div>
       <div
         style={{
           position: 'absolute',
+          zIndex: 1,
           height: '100%',
           width: '100%',
         }}
@@ -77,6 +147,6 @@ export const WorkspaceCanvas = ({ store }: WorkspaceProps) => {
       </div>
     </div>
   );
-};
+});
 
-export default observer(WorkspaceCanvas);
+export default WorkspaceCanvas;
