@@ -41,7 +41,7 @@ const colors = observable([
   'rgb(126, 217, 87)',
   'rgb(255, 222, 89)',
   'rgb(203, 108, 230)',
-  'rgba(0, 0, 0, 0)',
+  'rgba(255, 255, 255, 0)',
 ]);
 
 const ColoredContainer = styled.div`
