@@ -76,7 +76,9 @@ function createYdesignEditor(config) {
     iframe.style.height = window.innerHeight - 60 + 'px';
   });
 
-  let src = `https://embed.ydesign.com?KEY=${config.key}`;
+  const productionSrc = config.url || 'https://embed.ydesign.com';
+
+  let src = `${productionSrc}?KEY=${config.key}`;
 
   if (config.width) {
     src += `&width=${config.width}`;
@@ -107,13 +109,13 @@ function createYdesignEditor(config) {
     src += `&publishLabel=${config.publishLabel}`;
   }
 
-  if (config.animationsEnabled) {
-    src += `&animationsEnabled=${config.animationsEnabled}`;
-  }
+  // if (config.animationsEnabled) {
+  //   src += `&animationsEnabled=${config.animationsEnabled}`;
+  // }
 
-  if (config.initialTextOverflow) {
-    src += `&initialTextOverflow=${config.initialTextOverflow}`;
-  }
+  // if (config.initialTextOverflow) {
+  //   src += `&initialTextOverflow=${config.initialTextOverflow}`;
+  // }
 
   iframe.src = src;
 
