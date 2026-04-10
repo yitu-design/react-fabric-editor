@@ -6,6 +6,9 @@ import { extendToolbar, ElementContainer } from './element-container';
 import { ChangeEvent, useState, useRef, useMemo } from 'react';
 import { cssGradient2FabricGradient } from '@ydesign/core';
 import { localFileToURL } from '@/utils/file';
+import { uploadImage } from '@/utils/api';
+import axios from '@/utils/use-axios';
+import type { ApiResponse } from '@/utils/use-axios';
 import { convertFillToPickerValue, getRandomColor } from '@/utils';
 import { observer } from 'mobx-react-lite';
 
@@ -84,8 +87,21 @@ const AddImage = observer(({ store }: { store: StoreType }) => {
 
     message.loading('图片上传中...', 0);
     for (const file of target.files) {
-      // 本地模式
-      const url = await uploadFunc(file);
+      let url: any;
+      if (store.token) {
+        // 有 token，上传到 COS
+        const post = uploadImage();
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('isTemporary', 'true');
+        const res = (await axios.post(post.url, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        })) as ApiResponse<{ url: string; width: number; height: number }>;
+        url = res.result.url;
+      } else {
+        // 本地模式
+        url = await uploadFunc(file);
+      }
       const options = {
         type: 'image',
         src: url,
@@ -109,14 +125,7 @@ const AddImage = observer(({ store }: { store: StoreType }) => {
         >
           <CirclePlus size={16} /> {translate('toolbar.addImage')}
         </Button>
-        <input
-          type="file"
-          id="input-file"
-          style={{ display: 'none' }}
-          onChange={handleFileInput}
-          multiple
-          accept="image/*"
-        />
+        <input type="file" id="input-file" style={{ display: 'none' }} onChange={handleFileInput} multiple accept="image/*" />
       </label>
     </div>
   );
