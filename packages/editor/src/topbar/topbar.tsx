@@ -24,11 +24,11 @@ export interface TopbarProps {
    */
   logo?: ReactNode | string;
   /**
-   * Logo 点击跳转地址
-   * - 传入 URL 字符串时，点击 logo 会在新标签页打开该地址
+   * Logo 点击回调
+   * - 传入函数时，点击 logo 执行该函数
    * - 不传时点击 logo 默认回退上一页（history.back()）
    */
-  logoUrl?: string;
+  onLogoClick?: () => void;
 }
 
 const NavbarContainer = styled('div')`
@@ -109,7 +109,7 @@ const Status = observer(({ project }: { project: ProjectType }) => {
   );
 });
 
-export const Topbar = observer(({ store, logo, logoUrl }: TopbarProps) => {
+export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
   const project = useProject();
   const { token } = theme.useToken();
 
@@ -117,13 +117,8 @@ export const Topbar = observer(({ store, logo, logoUrl }: TopbarProps) => {
   const logoImg = <img src={typeof logo === 'string' ? logo : DEFAULT_LOGO} style={{ height: 28, flexShrink: 0, width: 'auto' }} />;
   const logoElement = logo === undefined || typeof logo === 'string' ? logoImg : logo;
 
-  // 有 logoUrl 时用 <a> 包裹跳转，否则点击回退上一页
-  const logoContent = logoUrl ? (
-    <a href={logoUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center' }}>
-      {logoElement}
-    </a>
-  ) : (
-    <div style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => window.history.back()}>
+  const logoContent = (
+    <div style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => (onLogoClick ? onLogoClick() : window.history.back())}>
       {logoElement}
     </div>
   );
