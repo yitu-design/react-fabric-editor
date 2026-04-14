@@ -6,6 +6,7 @@ import { createProject, ProjectContext } from '@ydesign/react-editor/project';
 import { setBaseURL } from '@ydesign/react-editor/config';
 
 import App from './App.tsx';
+import Photo from './photo.tsx';
 
 // 正式环境的
 // const token =
@@ -41,9 +42,11 @@ const getParams = () => {
 
 const params = getParams();
 export type ParamsType = ReturnType<typeof getParams>;
-
-createRoot(document.getElementById('root')!).render(
-  <ProjectContext.Provider value={project}>
-    <App store={store} params={params} />
-  </ProjectContext.Provider>
-);
+// 模板编辑器
+// createRoot(document.getElementById('root')!).render(
+//   <ProjectContext.Provider value={project}>
+//     <App store={store} params={params} />
+//   </ProjectContext.Provider>
+// );
+// 图片编辑器
+createRoot(document.getElementById('root')!).render(<Photo />);
