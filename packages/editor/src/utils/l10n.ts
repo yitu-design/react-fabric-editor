@@ -208,6 +208,7 @@ const translations = observable({
     createBody: 'Create body text',
 
     units: 'Units',
+    dpi: 'DPI',
   },
   // contextMenu: {
   //   duplicate: 'Duplicate',

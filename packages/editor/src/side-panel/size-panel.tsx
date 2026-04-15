@@ -196,7 +196,6 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
             value={store.unit}
             style={{ width: '100%' }}
             onChange={value => {
-              // const defaultDpi: Record<string, number> = { px: 72, cm: 110, mm: 300 };
               store.setUnit({
                 unit: value,
                 dpi: store.dpi,
@@ -207,6 +206,22 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
               { label: 'cm', value: 'cm' },
               { label: 'mm', value: 'mm' },
             ]}
+          />
+        </div>
+      </div>
+      <div style={{ paddingBottom: '15px' }}>
+        <div style={{ width: '50%', display: 'inline-block' }}>{translate('sidePanel.dpi')}</div>
+        <div style={{ width: '50%', display: 'inline-block' }}>
+          <NumericInputDelayed
+            min={1}
+            max={1200}
+            value={store.dpi}
+            style={{ width: '100%' }}
+            onChange={(value: number) => {
+              if (value) {
+                store.setUnit({ unit: store.unit, dpi: value });
+              }
+            }}
           />
         </div>
       </div>
