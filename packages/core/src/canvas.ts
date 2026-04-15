@@ -25,6 +25,7 @@ export class CustomCanvas {
     const canvas = new fabric.Canvas(this.canvasId, {
       preserveObjectStacking: true,
       fireRightClick: true,
+      controlsAboveOverlay: true,
       height: this.config.size.height,
       width: this.config.size.width,
     });

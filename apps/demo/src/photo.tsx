@@ -6,8 +6,6 @@ import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import createStore from '@ydesign/react-editor/model/store';
 const store = createStore({
   key: 'nFA5H9elEytDyPyvKL7T',
-  //   token: token_dev,
-  //   workspaceId: workspaceId_dev,
 });
 function Photo() {
   return (
