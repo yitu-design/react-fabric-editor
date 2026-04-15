@@ -4,7 +4,7 @@ import { useRef, useLayoutEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { SectionTab } from './tab-button';
 export { SectionTab } from './tab-button';
-import { LayoutTemplate, TypeOutline, Image, Shapes, Upload, Wallpaper, Layers, ImageUpscale } from 'lucide-react';
+import { LayoutTemplate, TypeOutline, Image, Shapes, Upload, Wallpaper, Layers, ImageUpscale, Contact } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useMobile, mobileStyle } from '../utils/screen';
 import { translate } from '../utils/l10n';
@@ -17,6 +17,7 @@ import { UploadPanel } from './upload-panel';
 import { BackgroundPanel } from './background-panel';
 import { LayersPanel } from './layers-panel';
 import { SizePanel } from './size-panel';
+import { IdphotoPanel } from './idphoto-panel';
 
 import { theme } from 'antd';
 
@@ -255,6 +256,19 @@ export const SizeSection: Section = {
     return <SizePanel store={store} />;
   },
 };
+export const IdphotoSection: Section = {
+  name: 'idphoto',
+  Tab: observer((props: SectionTabProps) => {
+    return (
+      <SectionTab {...{ name: translate('sidePanel.idphoto'), ...props }}>
+        <Contact style={{ display: 'inline-block' }} size={20} />
+      </SectionTab>
+    );
+  }),
+  Panel: ({ store }) => {
+    return <IdphotoPanel store={store} />;
+  },
+};
 
 export const DEFAULT_SECTIONS: Section[] = [
   TemplatesSection,
@@ -265,6 +279,7 @@ export const DEFAULT_SECTIONS: Section[] = [
   BackgroundSection,
   LayersSection,
   SizeSection,
+  IdphotoSection,
 ];
 
 export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, defaultSection = 'templates' }) => {

@@ -35,18 +35,20 @@ const getParams = () => {
     height: params.get('height'),
     createEmptyPoster: params.get('createEmptyPoster') === 'true',
     createInfo: params.get('createInfo'),
-    unit: params.get('unit'),
+    unit: params.get('unit'), // 单位
+    dpi: params.get('dpi'), // 分辨率
     open: params.get('open'),
+    defaultSection: params.get('defaultSection'),
   };
 };
 
 const params = getParams();
 export type ParamsType = ReturnType<typeof getParams>;
 // 模板编辑器
-// createRoot(document.getElementById('root')!).render(
-//   <ProjectContext.Provider value={project}>
-//     <App store={store} params={params} />
-//   </ProjectContext.Provider>
-// );
+createRoot(document.getElementById('root')!).render(
+  <ProjectContext.Provider value={project}>
+    <App store={store} params={params} />
+  </ProjectContext.Provider>
+);
 // 图片编辑器
-createRoot(document.getElementById('root')!).render(<Photo />);
+// createRoot(document.getElementById('root')!).render(<Photo />);

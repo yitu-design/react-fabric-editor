@@ -42,6 +42,8 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const dark = usePrefersDark();
 
   const loadData = async () => {
+    // 暂时跳过存储
+    project.skipSaving = true;
     /**
      * 加载模板数据
      *  如果是 createEmptyPoster 模式表示创建空白页面，不要去加载数据了
@@ -55,7 +57,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       const rawWidth = Number(params.width) || 1000;
       const rawHeight = Number(params.height) || 1000;
       const unit = params.unit || 'px';
-      const dpi = store.dpi || 72;
+      const dpi = Number(params.dpi || store.dpi || 72);
       // 传入的宽高是对应单位的值，需要转换为 px 存储
       const widthPx = unitToPx({ unitVal: rawWidth, dpi, unit });
       const heightPx = unitToPx({ unitVal: rawHeight, dpi, unit });
@@ -65,7 +67,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         bgColor = info?.bg?.backgroundColor || '#ffffff';
       } catch {}
       store.setSize({ width: Math.round(widthPx), height: Math.round(heightPx) });
-      store.setUnit({ unit });
+      store.setUnit({ unit, dpi });
       store.setBackgroundColor(bgColor, false); // 会有个延迟保存的操作
 
       // 判断是否为图片打开模式（open 参数双重编码）
@@ -158,7 +160,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           <div style={{ height: 'calc(100% - 55px)', width: '100vw' }}>
             <DesignEditorContainer className="design-app-container">
               <SidePanelWrap>
-                <SidePanel store={store} />
+                <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} />
               </SidePanelWrap>
               <WorkspaceWrap>
                 <Toolbar store={store} />
