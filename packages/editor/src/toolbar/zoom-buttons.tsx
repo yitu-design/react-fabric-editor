@@ -10,6 +10,7 @@ import type { StoreType } from '../model/store';
 const Container = styled.div`
   position: relative;
   height: 0px;
+  pointer-events: none;
 `;
 
 const ContainerInner = styled.div`
@@ -19,7 +20,8 @@ const ContainerInner = styled.div`
   left: 50%;
   transform: translateX(-50%);
   border-radius: 5px;
-  overflow: hidden;
+  z-index: 10;
+  pointer-events: auto;
   ${mobileStyle('display: none;')}
 `;
 
