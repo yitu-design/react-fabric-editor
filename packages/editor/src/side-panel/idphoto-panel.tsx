@@ -15,6 +15,7 @@ import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { reaction } from 'mobx';
 import { Button, Typography, Space, message } from 'antd';
+import { Loader2 } from 'lucide-react';
 import { Rect, FabricObject, Group, nanoid } from '@ydesign/core';
 import type { StoreType } from '../model/store';
 import { unitToPx } from '@/utils/unit';
@@ -226,10 +227,10 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
   }, []);
 
   const handleLayout = async (index: number) => {
+    setActivePaper(index);
     setLoading(true);
     try {
       await layoutIdPhoto(store, PAPER_SIZES[index]);
-      setActivePaper(index);
     } finally {
       setLoading(false);
     }
@@ -237,6 +238,7 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
 
   return (
     <div style={{ padding: '12px 8px' }}>
+      <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
       <Title level={5} style={{ marginTop: 0, marginBottom: 16 }}>
         {translate('sidePanel.idphotoTitle')}
       </Title>
@@ -248,18 +250,30 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
             type={activePaper === index ? 'primary' : 'default'}
             block
             size="large"
-            loading={loading && activePaper === index}
+            disabled={loading}
             onClick={() => handleLayout(index)}
             style={{
-              height: 56,
+              height: 70,
               display: 'flex',
-              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
+              position: 'relative',
             }}
           >
-            <span style={{ fontWeight: 600 }}>{paper.label}</span>
-            <span style={{ fontSize: 12, opacity: 0.7 }}>({paper.sub})</span>
+            {loading && activePaper === index && (
+              <Loader2
+                size={16}
+                style={{
+                  position: 'absolute',
+                  left: 12,
+                  animation: 'spin 1s linear infinite',
+                }}
+              />
+            )}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <span style={{ fontWeight: 600 }}>{paper.label}</span>
+              <span style={{ fontSize: 12, opacity: 0.7 }}>({paper.sub})</span>
+            </div>
           </Button>
         ))}
       </Space>
