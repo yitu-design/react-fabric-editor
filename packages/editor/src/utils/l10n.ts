@@ -209,6 +209,9 @@ const translations = observable({
 
     units: 'Units',
     dpi: 'DPI',
+    idphoto: 'ID Photo',
+    idphotoTitle: 'ID Photo Layout',
+    idphotoTip: 'Please use {size} photo paper for printing',
   },
   // contextMenu: {
   //   duplicate: 'Duplicate',

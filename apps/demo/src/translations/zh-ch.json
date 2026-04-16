@@ -201,7 +201,11 @@
     "icons": "图标",
     "clipImage": "图片蒙版",
 
-    "units": "单位"
+    "units": "单位",
+    "dpi": "DPI",
+    "idphoto": "证件照",
+    "idphotoTitle": "证件照排版",
+    "idphotoTip": "请用{size}打印"
   },
   "topbar": {
     "newDesign": "新建设计",
