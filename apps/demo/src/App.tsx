@@ -42,8 +42,6 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const dark = usePrefersDark();
 
   const loadData = async () => {
-    // 暂时跳过存储
-    project.skipSaving = true;
     /**
      * 加载模板数据
      *  如果是 createEmptyPoster 模式表示创建空白页面，不要去加载数据了
@@ -160,7 +158,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           <div style={{ height: 'calc(100% - 55px)', width: '100vw' }}>
             <DesignEditorContainer className="design-app-container">
               <SidePanelWrap>
-                <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} />
+                <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={params.sections?.split(',')} />
               </SidePanelWrap>
               <WorkspaceWrap>
                 <Toolbar store={store} />

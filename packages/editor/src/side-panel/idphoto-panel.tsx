@@ -13,6 +13,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
+import { reaction } from 'mobx';
 import { Button, Typography, Space, message } from 'antd';
 import { Rect, FabricObject, Group, nanoid } from '@ydesign/core';
 import type { StoreType } from '../model/store';
@@ -202,6 +203,26 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
       project.skipSaving = prev;
       clearIdPhotoCache();
     };
+  }, []);
+
+  // 默认渲染5寸相纸：等 project.status 变为 'save' 后执行
+  useEffect(() => {
+    // 已就绪则直接执行
+    if (project.status === 'save' || project.status === 'saved') {
+      handleLayout(0);
+      return;
+    }
+    // 否则等待状态变化
+    const dispose = reaction(
+      () => project.status,
+      status => {
+        if (status === 'save' || status === 'saved') {
+          dispose();
+          handleLayout(0);
+        }
+      }
+    );
+    return () => dispose();
   }, []);
 
   const handleLayout = async (index: number) => {

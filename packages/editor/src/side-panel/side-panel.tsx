@@ -37,7 +37,7 @@ export type Section = {
 
 interface SidePanelProps {
   store: StoreType;
-  sections?: Section[];
+  sections?: Section[] | string[];
   defaultSection?: string;
 }
 
@@ -258,6 +258,7 @@ export const SizeSection: Section = {
 };
 export const IdphotoSection: Section = {
   name: 'idphoto',
+  visibleInList: false,
   Tab: observer((props: SectionTabProps) => {
     return (
       <SectionTab {...{ name: translate('sidePanel.idphoto'), ...props }}>
@@ -279,6 +280,7 @@ export const DEFAULT_SECTIONS: Section[] = [
   BackgroundSection,
   LayersSection,
   SizeSection,
+  // 特殊的section
   IdphotoSection,
 ];
 
@@ -297,12 +299,20 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
     }
   }, [isMobile]);
 
-  const defaultSections = [...(sections || DEFAULT_SECTIONS)];
+  const defaultSections = (() => {
+    if (!sections) return [...DEFAULT_SECTIONS];
+    // 支持传入 string[] (name 列表)，从 DEFAULT_SECTIONS 中筛选
+    if (typeof sections[0] === 'string') {
+      const names = sections as string[];
+      return DEFAULT_SECTIONS.filter(s => names.includes(s.name));
+    }
+    return [...(sections as Section[])];
+  })();
 
   const renderSections = defaultSections.filter(item => {
-    return item.visibleInList !== false;
+    return item.visibleInList !== false || item.name === defaultSection;
   });
-  const Panel = renderSections.find(item => {
+  const Panel = defaultSections.find(item => {
     return item.name === store.openedSidePanel;
   })?.Panel;
   const tabsRef = useRef<HTMLDivElement>(null);

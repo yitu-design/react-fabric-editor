@@ -38,7 +38,8 @@ const getParams = () => {
     unit: params.get('unit'), // 单位
     dpi: params.get('dpi'), // 分辨率
     open: params.get('open'),
-    defaultSection: params.get('defaultSection'),
+    defaultSection: params.get('defaultSection'), // 默认打开的section
+    sections: params.get('sections'), // 打开的section列表，多个用逗号分隔
   };
 };
 

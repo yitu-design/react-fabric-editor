@@ -174,6 +174,10 @@ class Project {
    * - 保存到线上
    */
   async save() {
+    if (this.skipSaving) {
+      console.warn('skipSaving is true, skip save');
+      return;
+    }
     if (!this.store.token) {
       console.warn('没有传入token无法远程存储数据');
       this.status = 'saved';
