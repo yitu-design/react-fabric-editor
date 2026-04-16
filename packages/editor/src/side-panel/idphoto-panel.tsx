@@ -11,13 +11,14 @@
  *  4. 根据证件照尺寸计算行列数，均匀排列
  *  5. 每个单元格：先放一个带原始背景色的 Rect，再克隆一份证件照盖在上面，Rect 带灰色边框
  */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { Button, Typography, Space, message } from 'antd';
 import { Rect, FabricObject, Group, nanoid } from '@ydesign/core';
 import type { StoreType } from '../model/store';
 import { unitToPx } from '@/utils/unit';
 import { translate } from '@/utils/l10n';
+import { useProject } from '@/project';
 
 const { Text, Title } = Typography;
 
@@ -191,6 +192,17 @@ async function layoutIdPhoto(store: StoreType, paper: (typeof PAPER_SIZES)[numbe
 export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store }) => {
   const [activePaper, setActivePaper] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const project = useProject();
+
+  // 打开面板时暂停自动存储，关闭（卸载）时恢复
+  useEffect(() => {
+    const prev = project.skipSaving;
+    project.skipSaving = true;
+    return () => {
+      project.skipSaving = prev;
+      clearIdPhotoCache();
+    };
+  }, []);
 
   const handleLayout = async (index: number) => {
     setLoading(true);
