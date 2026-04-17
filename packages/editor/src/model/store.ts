@@ -172,11 +172,12 @@ export const Store = types
      * 添加jsons元素
      * @param options 元素json数据
      * @param isHistory 是否记录历史
+     * @param autoSelect 添加后是否选中，默认 true
      * @returns
      */
-    addElement(options: any, isHistory?: boolean) {
+    addElement(options: any, isHistory?: boolean, autoSelect?: boolean) {
       console.log('添加json数据', options);
-      return self.editor?.objectsHandler.addJson(options, isHistory);
+      return self.editor?.objectsHandler.addJson(options, isHistory, autoSelect);
     },
     // 设置画布的尺寸
     setSize({ width, height }: { width: number; height: number; useMagic?: boolean }) {
