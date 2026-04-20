@@ -205,7 +205,8 @@
     "dpi": "DPI",
     "idphoto": "证件照",
     "idphotoTitle": "证件照排版",
-    "idphotoTip": "请用{size}打印"
+    "idphotoTip": "请用{size}打印",
+    "inpaint": "消除笔"
   },
   "topbar": {
     "newDesign": "新建设计",

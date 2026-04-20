@@ -201,7 +201,12 @@
     "icons": "Icons",
     "clipImage": "Mask image",
 
-    "units": "Units"
+    "units": "Units",
+    "dpi": "DPI",
+    "idphoto": "ID Photo",
+    "idphotoTitle": "ID Photo Layout",
+    "idphotoTip": "Please use {size} for printing",
+    "inpaint": "Inpaint"
   },
   "topbar": {
     "newDesign": "Create new design",

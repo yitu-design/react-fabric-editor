@@ -64,6 +64,7 @@ class Project {
 
         return;
       }
+      console.log('this.skipSaving', this.skipSaving);
       if (this.skipSaving) {
         console.warn('skipSaving is true, skip save');
         return;
