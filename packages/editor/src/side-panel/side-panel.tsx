@@ -332,6 +332,9 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
     return item.name === store.openedSidePanel;
   })?.Panel;
   const tabsRef = useRef<HTMLDivElement>(null);
+  // 这些 panel 打开时不允许通过点击关闭（消除笔、证件照排版）
+  const NON_CLOSABLE_PANELS = ['inpaint', 'idphoto'];
+  const isNonClosable = NON_CLOSABLE_PANELS.includes(store.openedSidePanel);
   return (
     <SidePanelContainer
       className={`bp5-navbar design-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}
@@ -345,8 +348,8 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
                 key={name}
                 active={store.openedSidePanel === name}
                 onClick={() => {
-                  // 消除笔模式下不允许关闭 panel
-                  if (store.openedSidePanel === 'inpaint') return;
+                  // 特殊模式下不允许关闭 panel
+                  if (isNonClosable) return;
                   if (name === store.openedSidePanel) {
                     store.openSidePanel('');
                   } else {
@@ -363,8 +366,8 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
           className={clsx('bp5-navbar design-panel-container')}
           style={{ borderRight: `1px solid ${token.colorBorder}`, backgroundColor: token.colorBgContainer, overflow: 'hidden' }}
           onClick={e => {
-            // 消除笔模式下不允许关闭 panel
-            if (store.openedSidePanel === 'inpaint') return;
+            // 特殊模式下不允许关闭 panel
+            if (isNonClosable) return;
             const closePanel = (e.target as HTMLElement).closest('.design-close-panel');
             const mobile = (e.target as HTMLElement).closest('.design-mobile');
             closePanel && (isMobile || mobile) && store.openSidePanel('');
@@ -373,10 +376,8 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
           <Panel store={store} />
         </PanelContainer>
       )}
-      {store.openedSidePanel && store.openedSidePanel !== 'inpaint' && (
-        <MaskContainer onClick={() => store.openSidePanel('')} className="design-mask" />
-      )}
-      {store.openedSidePanel && store.openedSidePanel !== 'inpaint' && <HideButton onClick={() => store.openSidePanel('')} />}
+      {store.openedSidePanel && !isNonClosable && <MaskContainer onClick={() => store.openSidePanel('')} className="design-mask" />}
+      {store.openedSidePanel && !isNonClosable && <HideButton onClick={() => store.openSidePanel('')} />}
     </SidePanelContainer>
   );
 });
