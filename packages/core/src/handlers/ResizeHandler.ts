@@ -19,6 +19,8 @@ class ResizeHandler extends Base {
   hasCreatedBar = false;
   isDragging = false;
   hasShownMaxTip = false;
+  // 消除笔模式下隐藏控制条
+  isInpainting = false;
   dragEl: HTMLElement | null = null;
   startPoints = { x: 0, y: 0 };
   barOffset = { x: 0, y: 0 };
@@ -191,6 +193,8 @@ class ResizeHandler extends Base {
 
   // 渲染控制条具体位置
   renderBars() {
+    // 消除笔模式下不渲染（避免 after:render 回调再把已隐藏的控制条位置变化）
+    if (this.isInpainting) return;
     const viewportTransform = this.canvas.viewportTransform;
     const [scaleX, , , scaleY, offsetX, offsetY] = viewportTransform || [];
     const workspace = this.editor.workareaHandler?.workarea;
@@ -291,9 +295,34 @@ class ResizeHandler extends Base {
   // 监听画布渲染
   private addListeners() {
     this.canvas.on('after:render', this.eventHandler.render);
+    // 消除笔模式开关时，隐藏 / 显示控制条
+    this.editor.on('inpaint:activate', this._onInpaintActivate);
+    this.editor.on('inpaint:deactivate', this._onInpaintDeactivate);
+  }
+
+  private _onInpaintActivate = () => {
+    this.isInpainting = true;
+    this._setBarsVisible(false);
+  };
+
+  private _onInpaintDeactivate = () => {
+    this.isInpainting = false;
+    this._setBarsVisible(true);
+    // 恢复后立即按最新画布尺寸重新摆位
+    this.renderBars();
+  };
+
+  // 统一控制 4 个控制条的显示 / 隐藏
+  private _setBarsVisible(visible: boolean) {
+    (['left', 'right', 'top', 'bottom'] as IPosition[]).forEach(type => {
+      const bar = document.querySelector(`#resize-${type}-bar`) as HTMLElement | null;
+      if (bar) bar.style.display = visible ? '' : 'none';
+    });
   }
 
   destroy() {
+    this.editor.off('inpaint:activate', this._onInpaintActivate);
+    this.editor.off('inpaint:deactivate', this._onInpaintDeactivate);
     console.log('pluginDestroy');
   }
 }

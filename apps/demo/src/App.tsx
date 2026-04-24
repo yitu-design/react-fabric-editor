@@ -81,7 +81,8 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
             width: Math.round(widthPx),
             height: Math.round(heightPx),
           },
-          false
+          false, // 是否添加历史记录
+          false // 是否默认选中
         );
         // 这个很重要，为了出触发isOne的判断
         store.editor?.objectsHandler.updateContextObjects();

@@ -95,6 +95,29 @@ export const URLS: Record<string, (...args: any[]) => UrlResult> = {
       url: `${getAPI()}/fonts`,
     };
   },
+  // 消除笔处理（remove-object）
+  // 后端要求 multipart/form-data：image_file / mask_file / sync / rectangles
+  inpaint: (params: {
+    imageFile: File | Blob;
+    maskFile?: File | Blob;
+    sync?: boolean;
+    rectangles?: Array<{ x: number; y: number; width: number; height: number }>;
+  }) => {
+    const formData = new FormData();
+    formData.append('image_file', params.imageFile);
+    formData.append('sync', params.sync ? 'true' : 'false');
+    if (params.maskFile) {
+      formData.append('mask_file', params.maskFile);
+    }
+    if (params.rectangles?.length) {
+      formData.append('rectangles', JSON.stringify(params.rectangles));
+    }
+    return {
+      method: 'POST',
+      url: `${_baseURL}/api/ai-tools/remove-object/file`,
+      data: formData,
+    };
+  },
 };
 
 export const getFontList = () => URLS.fontList();
@@ -107,6 +130,12 @@ export const recordDetail = (id: string) => URLS.recordDetail(id);
 export const createRecord = (data: any) => URLS.createRecord(data);
 export const updateRecord = (id: string, data: any) => URLS.updateRecord(id, data);
 export const teamFontList = () => URLS.teamFontList();
+export const inpaint = (params: {
+  imageFile: File | Blob;
+  maskFile?: File | Blob;
+  sync?: boolean;
+  rectangles?: Array<{ x: number; y: number; width: number; height: number }>;
+}) => URLS.inpaint(params);
 
 export const setAPI = (o: string, t: (...args: any[]) => UrlResult) => {
   URLS[o] = t;

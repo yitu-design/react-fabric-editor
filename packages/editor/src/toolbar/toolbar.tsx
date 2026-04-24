@@ -91,6 +91,12 @@ type ToolbarProps = {
   components?: any;
 };
 export const Toolbar = observer(({ store, downloadButtonEnabled, components = {} }: ToolbarProps) => {
+  // 消除笔模式下隐藏整个顶部工具栏（只保留侧边 InpaintPanel 的操作）
+  const isInpaintMode = store.openedSidePanel === 'inpaint';
+  // if (store.openedSidePanel === 'inpaint') {
+  //   return null;
+  // }
+
   const oneType = 1 === new Set(store.selectedElements.map(e => e?.type)).size; // 去重后是否只有一个类型（这里的目的为了可以多个设置）
   const oneElement = 1 === store.selectedElements.length; // 是否只有一个元素
   const currentElement = store.selectedElements[0]; // 当前选中的元素
@@ -122,7 +128,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
         {/* 左侧公共 */}
         {!isCrop && <History store={store} />}
         {/* 默认的工具栏 */}
-        {!currentElement && <DefaultToolbar store={store} components={jsComponents} />}
+        {!currentElement && !isInpaintMode && <DefaultToolbar store={store} components={jsComponents} />}
         {/* 当前选中的元素的工具栏 */}
         {CurrentToolbar && !isLocked && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
         {/* 右侧公共 */}

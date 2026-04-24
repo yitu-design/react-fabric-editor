@@ -21,6 +21,7 @@ import HotkeyHandler from './handlers/HotkeyHandler';
 import GuidelinesHandler from './handlers/GuidelinesHandler';
 import ResizeHandler from './handlers/ResizeHandler';
 import ImageStrokeHandler from './handlers/ImageStrokeHandler';
+import InpaintHandler from './handlers/InpaintHandler';
 
 export class Editor extends EventManager {
   public canvasId: string; // 我们采用id的方式初始化
@@ -47,6 +48,7 @@ export class Editor extends EventManager {
   public guidelinesHandler: GuidelinesHandler;
   public resizeHandler: ResizeHandler;
   public imageStrokeHandler: ImageStrokeHandler;
+  public inpaintHandler: InpaintHandler;
 
   constructor({ id, state, config, container }: { id: string; container: HTMLElement; config: Partial<EditorConfig>; state?: EditorState }) {
     super();
@@ -97,6 +99,7 @@ export class Editor extends EventManager {
     this.guidelinesHandler = new GuidelinesHandler(options);
     this.resizeHandler = new ResizeHandler(options);
     this.imageStrokeHandler = new ImageStrokeHandler(options);
+    this.inpaintHandler = new InpaintHandler(options);
 
     // 默认启用图片轮廓描边自动模式
     // 所有添加到画布的图片，如果有 stroke 属性，会自动转为沿透明轮廓描边
