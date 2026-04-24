@@ -6,7 +6,7 @@ import { createProject, ProjectContext } from '@ydesign/react-editor/project';
 import { setBaseURL } from '@ydesign/react-editor/config';
 
 import App from './App.tsx';
-import Photo from './photo.tsx';
+
 
 // 正式环境的
 // const token =
