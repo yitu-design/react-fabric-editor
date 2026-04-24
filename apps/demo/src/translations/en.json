@@ -206,7 +206,21 @@
     "idphoto": "ID Photo",
     "idphotoTitle": "ID Photo Layout",
     "idphotoTip": "Please use {size} for printing",
-    "inpaint": "Inpaint"
+    "inpaint": "Inpaint",
+    "inpaintTitle": "Manual Erase",
+    "inpaintDesc": "Manually select area to erase",
+    "inpaintModeBrush": "Brush",
+    "inpaintModeRect": "Rect",
+    "inpaintModeLasso": "Lasso",
+    "inpaintModeEraser": "Eraser",
+    "inpaintUndo": "Undo",
+    "inpaintRedo": "Redo",
+    "inpaintClear": "Clear",
+    "inpaintConfirm": "Confirm Erase",
+    "inpaintInitializing": "Initializing eraser...",
+    "inpaintProcessing": "AI processing, please wait...",
+    "inpaintSuccess": "Erase successful",
+    "inpaintExportFailed": "Export failed"
   },
   "topbar": {
     "newDesign": "Create new design",

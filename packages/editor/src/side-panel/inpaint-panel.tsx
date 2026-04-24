@@ -15,20 +15,21 @@ import { Button, Slider, Typography, message, Spin, Tooltip } from 'antd';
 import { Plus, Minus, Trash2, Pointer, SquareDashed, CircleDashed, Eraser, Undo2, Redo2 } from 'lucide-react';
 import type { StoreType } from '../model/store';
 import type { InpaintMode } from '@ydesign/core';
-// import { translate } from '@/utils/l10n';
+import { translate } from '@/utils/l10n';
 import { useProject } from '@/project';
 import axios from '@/utils/use-axios';
 import { inpaint } from '@/utils/api';
 
 const { Title, Text } = Typography;
 
-const MODES: { key: InpaintMode; label: string; icon: React.ReactNode }[] = [
-  { key: 'brush', label: '涂抖', icon: <Pointer size={20} /> },
-  { key: 'rect', label: '框选', icon: <SquareDashed size={20} /> },
-  { key: 'lasso', label: '圈选', icon: <CircleDashed size={20} /> },
-  { key: 'eraser', label: '橡皮擦', icon: <Eraser size={20} /> },
-];
+
 export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store }) => {
+  const MODES: { key: InpaintMode; label: string; icon: React.ReactNode }[] = [
+    { key: 'brush', label: translate('sidePanel.inpaintModeBrush'), icon: <Pointer size={20} /> },
+    { key: 'rect', label: translate('sidePanel.inpaintModeRect'), icon: <SquareDashed size={20} /> },
+    { key: 'lasso', label: translate('sidePanel.inpaintModeLasso'), icon: <CircleDashed size={20} /> },
+    { key: 'eraser', label: translate('sidePanel.inpaintModeEraser'), icon: <Eraser size={20} /> },
+  ];
   const project = useProject();
   const [mode, setMode] = useState<InpaintMode>('brush');
   const [brushSize, setBrushSize] = useState(20);
@@ -125,6 +126,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
   const handleExport = useCallback(async () => {
     if (!handler) return;
     setLoading(true);
+    handler.setBusy(true, translate('sidePanel.inpaintProcessing'));
     try {
       // 导出 File 版本（原图 + mask）
       const files = await handler.exportMaskAndImageAsFile({
@@ -132,7 +134,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
         maskName: 'mask.png',
       });
       if (!files) {
-        message.error('导出失败');
+        message.error(translate('sidePanel.inpaintExportFailed'));
         return;
       }
 
@@ -208,7 +210,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
       // 正常成功：替换画布原图（内部会同时清空 mask 并重置 undo/redo 栈）
       try {
         await handler.replaceTargetImageSrc(resultImage);
-        message.success('消除成功');
+        message.success(translate('sidePanel.inpaintSuccess'));
       } catch (e: any) {
         console.error('[inpaint] 替换图片失败', e);
         message.error(e?.message || '结果图加载失败');
@@ -220,6 +222,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
       // 网络异常/请求失败也重置画笔
       handler?.clearAllMasks();
     } finally {
+      handler.setBusy(false);
       setLoading(false);
     }
   }, [handler]);
@@ -227,9 +230,9 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
   if (!isActivated) {
     return (
       <div style={{ padding: '12px 8px', textAlign: 'center' }}>
-        <Spin />
+      <Spin />
         <Text type="secondary" style={{ display: 'block', marginTop: 8 }}>
-          正在初始化消除笔...
+          {translate('sidePanel.inpaintInitializing')}
         </Text>
       </div>
     );
@@ -240,10 +243,10 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
   return (
     <div style={{ padding: '12px 8px' }}>
       <Title level={5} style={{ marginTop: 0, marginBottom: 4 }}>
-        手动消除
+        {translate('sidePanel.inpaintTitle')}
       </Title>
       <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 16 }}>
-        手动选择区域消除
+        {translate('sidePanel.inpaintDesc')}
       </Text>
 
       {/* 四种模式切换 */}
@@ -252,6 +255,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
           <Button
             key={m.key}
             type={mode === m.key ? 'primary' : 'default'}
+            disabled={loading}
             onClick={() => handleModeChange(m.key)}
             style={{
               height: 64,
@@ -275,6 +279,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
             <Button
               size="small"
               icon={<Minus size={14} />}
+              disabled={loading}
               onClick={() => handleBrushSizeChange(Math.max(brushRange.min, brushSize - brushRange.step))}
             />
             <Slider
@@ -282,12 +287,14 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
               max={brushRange.max}
               step={brushRange.step}
               value={brushSize}
+              disabled={loading}
               onChange={handleBrushSizeChange}
               style={{ flex: 1, margin: '0 4px' }}
             />
             <Button
               size="small"
               icon={<Plus size={14} />}
+              disabled={loading}
               onClick={() => handleBrushSizeChange(Math.min(brushRange.max, brushSize + brushRange.step))}
             />
             <Text style={{ fontSize: 12, minWidth: 42, textAlign: 'right' }}>{brushSize}px</Text>
@@ -298,23 +305,23 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
       {/* 撤销 / 重做 / 清空 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
         <Tooltip title="撤销">
-          <Button icon={<Undo2 size={14} />} disabled={!canUndo} onClick={handleUndo}>
-            撤销
+          <Button icon={<Undo2 size={14} />} disabled={!canUndo || loading} onClick={handleUndo}>
+            {translate('sidePanel.inpaintUndo')}
           </Button>
         </Tooltip>
         <Tooltip title="重做">
-          <Button icon={<Redo2 size={14} />} disabled={!canRedo} onClick={handleRedo}>
-            重做
+          <Button icon={<Redo2 size={14} />} disabled={!canRedo || loading} onClick={handleRedo}>
+            {translate('sidePanel.inpaintRedo')}
           </Button>
         </Tooltip>
-        <Button icon={<Trash2 size={14} />} danger onClick={handleClearAll} style={{ marginLeft: 'auto' }}>
-          清空
+        <Button icon={<Trash2 size={14} />} danger disabled={loading} onClick={handleClearAll}>
+          {translate('sidePanel.inpaintClear')}
         </Button>
       </div>
 
       {/* 导出按钮 */}
       <Button type="primary" block loading={loading} onClick={handleExport}>
-        确认消除
+        {translate('sidePanel.inpaintConfirm')}
       </Button>
     </div>
   );

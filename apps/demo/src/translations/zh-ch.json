@@ -206,7 +206,21 @@
     "idphoto": "证件照",
     "idphotoTitle": "证件照排版",
     "idphotoTip": "请用{size}打印",
-    "inpaint": "消除笔"
+    "inpaint": "消除笔",
+    "inpaintTitle": "手动消除",
+    "inpaintDesc": "手动选择区域消除",
+    "inpaintModeBrush": "涂抹",
+    "inpaintModeRect": "框选",
+    "inpaintModeLasso": "圈选",
+    "inpaintModeEraser": "橡皮擦",
+    "inpaintUndo": "撤销",
+    "inpaintRedo": "重做",
+    "inpaintClear": "清空",
+    "inpaintConfirm": "确认消除",
+    "inpaintInitializing": "正在初始化消除笔...",
+    "inpaintProcessing": "AI 处理中，请稍候...",
+    "inpaintSuccess": "消除成功",
+    "inpaintExportFailed": "导出失败"
   },
   "topbar": {
     "newDesign": "新建设计",

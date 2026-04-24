@@ -121,6 +121,10 @@ class InpaintHandler extends Base {
   private cursorEl: HTMLDivElement | null = null;
   private cursorVisible = false;
 
+  // API 请求期间的 busy 遮罩
+  private busyOverlayEl: HTMLDivElement | null = null;
+  private isBusy = false;
+
   constructor(props: HandlersOptions) {
     super(props);
   }
@@ -350,6 +354,75 @@ class InpaintHandler extends Base {
     const step = Math.max(1, Math.round(max / 40));
 
     return { min, max, step };
+  }
+
+  /**
+   * 设置 busy 状态：请求 API 期间禁止画布交互，并显示全覆盖 loading 遮罩
+   * @param busy  true=进入 loading，false=退出 loading
+   * @param tip   遮罩上显示的提示文字（默认"AI 处理中..."）
+   */
+  setBusy(busy: boolean, tip = 'AI 处理中...') {
+    if (this.isBusy === busy) return;
+    this.isBusy = busy;
+
+    if (busy) {
+      // 1. 解绑画布事件，禁止涂抹
+      this.unbindEvents();
+      // 2. 隐藏圆形光标
+      if (this.cursorEl) this.cursorEl.style.display = 'none';
+
+      // 3. 创建全覆盖遮罩
+      const host = this.getUpperCanvasEl();
+      const container = host?.parentElement;
+      if (container) {
+        const overlay = document.createElement('div');
+        overlay.style.cssText = [
+          'position:absolute',
+          'inset:0',
+          'z-index:9999',
+          'display:flex',
+          'flex-direction:column',
+          'align-items:center',
+          'justify-content:center',
+          'gap:10px',
+          'background:rgba(0,0,0,0.35)',
+          'cursor:not-allowed',
+          'border-radius:inherit',
+        ].join(';');
+
+        // spinner SVG（纯 CSS 动画，不依赖 antd）
+        overlay.innerHTML = `
+          <style>
+            @keyframes __inpaint_spin { to { transform: rotate(360deg); } }
+          </style>
+          <svg width="36" height="36" viewBox="0 0 36 36"
+               style="animation:__inpaint_spin 0.8s linear infinite;flex-shrink:0">
+            <circle cx="18" cy="18" r="14"
+              fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="3"/>
+            <path d="M18 4 A14 14 0 0 1 32 18"
+              fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span style="color:#fff;font-size:13px;font-weight:500;
+                       text-shadow:0 1px 3px rgba(0,0,0,0.6);white-space:nowrap">
+            ${tip}
+          </span>
+        `;
+        container.appendChild(overlay);
+        this.busyOverlayEl = overlay;
+      }
+    } else {
+      // 1. 移除遮罩
+      if (this.busyOverlayEl) {
+        this.busyOverlayEl.parentElement?.removeChild(this.busyOverlayEl);
+        this.busyOverlayEl = null;
+      }
+      // 2. 恢复圆形光标
+      if (this.cursorEl && this.isBrushLikeMode()) {
+        this.cursorEl.style.display = '';
+      }
+      // 3. 重新绑定画布事件
+      this.bindEvents();
+    }
   }
 
   /**
