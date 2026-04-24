@@ -1,0 +1,139 @@
+{
+  "page.home.hero.tagline": {
+    "message": "Customizable SDK for building your own canvas editor.",
+    "description": "The tagline shown on the homepage hero banner"
+  },
+  "page.home.hero.cta": {
+    "message": "Get Started",
+    "description": "The CTA button text on the homepage hero banner"
+  },
+  "page.home.meta.title": {
+    "message": "Welcome to Ydesign",
+    "description": "The meta title of the homepage"
+  },
+  "page.home.meta.description": {
+    "message": "SDK for building a customizable canvas editor.",
+    "description": "The meta description of the homepage"
+  },
+  "page.home.section1.title": {
+    "message": "Where to use Ydesign?",
+    "description": "Homepage section title: where to use"
+  },
+  "page.home.section2.title": {
+    "message": "Why use Ydesign?",
+    "description": "Homepage section title: why use"
+  },
+  "page.home.section3.title": {
+    "message": "Great for developers",
+    "description": "Homepage section title: good for developers"
+  },
+
+  "home.features1.design.title": { "message": "Design apps" },
+  "home.features1.design.desc": { "message": "Want to build an editor for social media images, presentations, or business cards?" },
+  "home.features1.printing.title": { "message": "Printing company" },
+  "home.features1.printing.desc": { "message": "Running a printing business and want your users to quickly make print-ready designs?" },
+  "home.features1.ecommerce.title": { "message": "E-commerce" },
+  "home.features1.ecommerce.desc": {
+    "message": "Have an online shop and want to let customers personalize products, like designing their own T-shirts?"
+  },
+
+  "home.features2.lowCost.title": { "message": "Low cost" },
+  "home.features2.lowCost.desc": {
+    "message": "Building a full canvas editor from scratch is expensive. Use a proven, production-ready solution and save a huge amount of time and money."
+  },
+  "home.features2.fast.title": { "message": "Fast development" },
+  "home.features2.fast.desc": {
+    "message": "Ydesign is designed to help you ship a canvas editor quickly. Don't waste time — launch your new feature today."
+  },
+  "home.features2.quality.title": { "message": "High quality" },
+  "home.features2.quality.desc": { "message": "Ydesign is built on the experience of dozens of similar applications." },
+
+  "home.features3.modular.title": { "message": "Modular components" },
+  "home.features3.modular.desc": {
+    "message": "Ydesign ships a rich set of JS modules and React components, so you can have a working version in a day."
+  },
+  "home.features3.full.title": { "message": "Full-featured canvas editor" },
+  "home.features3.full.desc": {
+    "message": "Ydesign includes everything you need to build powerful design tools: selection, text styles, image filters, undo/redo, smart cropping, and more."
+  },
+  "home.features3.api.title": { "message": "Simple API" },
+  "home.features3.api.desc": { "message": "Ydesign hides complexity behind the scenes so you can work with a clean yet powerful API." },
+
+  "page.pricing.meta.title": {
+    "message": "Pricing | Ydesign",
+    "description": "The meta title of the pricing page"
+  },
+  "page.pricing.meta.description": {
+    "message": "Check Ydesign pricing and plan options.",
+    "description": "The meta description of the pricing page"
+  },
+  "page.pricing.heading": {
+    "message": "Pricing",
+    "description": "The heading of the pricing page"
+  },
+
+  "pricing.common.getStarted": { "message": "Get started" },
+  "pricing.common.buy": { "message": "Buy" },
+  "pricing.common.contact": { "message": "Contact" },
+  "pricing.common.cloudRenderLink": { "message": "Cloud Render API" },
+  "pricing.common.cloudRenderingLink": { "message": "Cloud Rendering API" },
+
+  "pricing.plan.noncommercial.name": { "message": "Non-commercial" },
+  "pricing.plan.noncommercial.f1": { "message": "For non-commercial or development usage only" },
+  "pricing.plan.noncommercial.f2": { "message": "Have a small backlink to polotno website" },
+  "pricing.plan.noncommercial.f3": { "message": "All core polotno features included" },
+  "pricing.plan.noncommercial.f4": { "message": "Basic community support" },
+  "pricing.plan.noncommercial.f5": { "message": "No \"Remove Image Background\" support" },
+  "pricing.plan.noncommercial.f6": { "message": "No {cloudRenderLink} support" },
+  "pricing.plan.noncommercial.price": { "message": "Free" },
+
+  "pricing.plan.small.name": { "message": "Small team" },
+  "pricing.plan.small.f1": { "message": "Commercial and non-commercial" },
+  "pricing.plan.small.f2": { "message": "One domain, up to 300 daily users" },
+  "pricing.plan.small.f3": { "message": "No watermarks and backlinks" },
+  "pricing.plan.small.f4": { "message": "Email support" },
+  "pricing.plan.small.f5": { "message": "No \"Remove Image Background\" support" },
+  "pricing.plan.small.f6": { "message": "No {cloudRenderLink} support" },
+  "pricing.plan.small.price": { "message": "187 USD / month" },
+
+  "pricing.plan.enterprise.name": { "message": "Enterprise" },
+  "pricing.plan.enterprise.f1": { "message": "Commercial and non-commercial usage" },
+  "pricing.plan.enterprise.f2": { "message": "Unlimited domains and daily users" },
+  "pricing.plan.enterprise.f3": { "message": "No watermarks and backlinks" },
+  "pricing.plan.enterprise.f4": { "message": "High priority features request and support" },
+  "pricing.plan.enterprise.f5": { "message": "1000 Remove Background API calls per month" },
+  "pricing.plan.enterprise.f6": { "message": "15000 {cloudRenderLink} calls per month" },
+  "pricing.plan.enterprise.price": { "message": "385 USD / month" },
+
+  "pricing.plan.ultimate.name": { "message": "Ultimate source" },
+  "pricing.plan.ultimate.f1": { "message": "Full access to source code of Polotno editor" },
+  "pricing.plan.ultimate.f2": { "message": "Enterprise license included" },
+  "pricing.plan.ultimate.f3": { "message": "Consulting about all Polotno internals" },
+  "pricing.plan.ultimate.f4": { "message": "High-priority requests for any bugs fixes" },
+  "pricing.plan.ultimate.f5": { "message": "High-priority requests for code refactoring" },
+  "pricing.plan.ultimate.f6": { "message": "Long term access to updates and new versions with yearly subscription" },
+  "pricing.plan.ultimate.price": { "message": "25,000 USD first purchase\n5,000 USD / year" },
+
+  "pricing.cta.notFit": { "message": "These plans don't fit your needs? {link}" },
+  "pricing.cta.notFit.link": { "message": "Tell us more" },
+  "pricing.cta.customDev": { "message": "Need help with custom development? {link}" },
+  "pricing.cta.customDev.link": { "message": "Contact us" },
+
+  "pricing.faq.title": { "message": "Frequently Asked Questions" },
+  "pricing.faq.q1": { "message": "When do I need to use \"Custom Development\"?" },
+  "pricing.faq.a1": {
+    "message": "Polotno framework is a tool for developers. In order to set it up and make any customization, you need to have your own development resources. \"Custom Solution\" is available if your resources are very limited or you want to boost development time. The exact price varies and is discussed individually."
+  },
+  "pricing.faq.q2": { "message": "Will I have access to the full source code on the paid plan?" },
+  "pricing.faq.a2": {
+    "message": "Polotno is provided as a minified JavaScript npm package. Full source code is available only for \"Ultimate source\" plan users."
+  },
+  "pricing.faq.q3": { "message": "What kind of data is transmitted to your servers?" },
+  "pricing.faq.a3": {
+    "message": "Only the bare minimum required for core Polotno functions. No personal information, cookies, or your site data is sent to Polotno API servers. Read more in the {privacyLink}."
+  },
+  "pricing.faq.privacyLink": { "message": "Privacy Policy" },
+  "pricing.faq.q4": { "message": "Will my subscription renew automatically?" },
+  "pricing.faq.a4": { "message": "Yes. You'll be billed every month/year. You can always cancel your subscription in the {cabinetLink}." },
+  "pricing.faq.cabinetLink": { "message": "cabinet" }
+}

@@ -42,7 +42,7 @@ document.getElementById('image').src = url;
 
 ## Demo?
 
-import CloudRenderDemo from '../cloud-render-demo';
+import CloudRenderDemo from '@site/cloud-render-demo';
 
 <CloudRenderDemo />
 

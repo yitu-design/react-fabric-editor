@@ -5,190 +5,230 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 export default function Pricing() {
   const { siteConfig } = useDocusaurusContext();
-  console.log(useBaseUrl('docs/overview'));
 
   return (
     <Layout
       title={translate({
         id: 'page.pricing.meta.title',
-        message: `Pricing | ${siteConfig.title}`,
+        message: `价格方案 | ${siteConfig.title}`,
         description: 'The meta title of the pricing page',
       })}
       description={translate({
         id: 'page.pricing.meta.description',
-        message: 'Check Ydesign pricing and plan options.',
+        message: '查看 Ydesign 的价格方案与套餐选项。',
         description: 'The meta description of the pricing page',
       })}
     >
       <main>
         <h2 id="price" style={{ textAlign: 'center', padding: 40 }}>
-          Price
+          <Translate id="page.pricing.heading" description="The heading of the pricing page">
+            价格方案
+          </Translate>
         </h2>
-        {/* TODO: move styles from global to scope */}
         <div>
           <div className="container" style={{ maxWidth: '100%' }}>
             <div className="panel pricing-table">
+              {/* ===== 非商用 ===== */}
               <div className="pricing-plan">
-                <h2 className="pricing-header">Non-commercial</h2>
+                <h2 className="pricing-header">
+                  <Translate id="pricing.plan.noncommercial.name">非商用版</Translate>
+                </h2>
                 <ul className="pricing-features">
-                  <li className="pricing-features-item">For non-commercial or development usage only</li>
-                  <li className="pricing-features-item">Have a small backlink to polotno website</li>
-                  <li className="pricing-features-item">All core polotno features included</li>
                   <li className="pricing-features-item">
-                    Basic community
-                    <br /> support
+                    <Translate id="pricing.plan.noncommercial.f1">仅限非商业用途或开发测试</Translate>
                   </li>
-                  <li className="pricing-features-item">No "Remove Image Background" support</li>
                   <li className="pricing-features-item">
-                    No{' '}
-                    <a href="/docs/cloud-render" target="_blank">
-                      Cloud Render API
-                    </a>{' '}
-                    support
+                    <Translate id="pricing.plan.noncommercial.f2">页面上需保留指向 polotno 的小型回链</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.noncommercial.f3">包含全部 polotno 核心功能</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.noncommercial.f4">基础社区支持</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.noncommercial.f5">不支持“移除图片背景”</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate
+                      id="pricing.plan.noncommercial.f6"
+                      values={{
+                        cloudRenderLink: (
+                          <a href="/docs/cloud-render" target="_blank">
+                            <Translate id="pricing.common.cloudRenderLink">云端渲染 API</Translate>
+                          </a>
+                        ),
+                      }}
+                    >
+                      {'不支持 {cloudRenderLink}'}
+                    </Translate>
                   </li>
                 </ul>
-                <p className="pricing-price">Free</p>
+                <p className="pricing-price">
+                  <Translate id="pricing.plan.noncommercial.price">免费</Translate>
+                </p>
                 <a
                   href={useBaseUrl('docs/overview')}
                   className="pricing-button"
                   onClick={() => {
-                    window.plausible('get-started-from-plan');
+                    window.plausible?.('get-started-from-plan');
                   }}
                 >
-                  Get started
+                  <Translate id="pricing.common.getStarted">开始使用</Translate>
                 </a>
               </div>
 
+              {/* ===== 小型团队 ===== */}
               <div className="pricing-plan">
-                <h2 className="pricing-header">Small team</h2>
+                <h2 className="pricing-header">
+                  <Translate id="pricing.plan.small.name">小型团队</Translate>
+                </h2>
                 <ul className="pricing-features">
-                  <li className="pricing-features-item">Commercial and non-commercial</li>
-                  <li className="pricing-features-item">One domain, up to 300 daily users</li>
-                  <li className="pricing-features-item">No watermarks and backlinks</li>
                   <li className="pricing-features-item">
-                    Email
-                    <br /> support
+                    <Translate id="pricing.plan.small.f1">可用于商业与非商业用途</Translate>
                   </li>
-                  <li className="pricing-features-item">No "Remove Image Background" support</li>
                   <li className="pricing-features-item">
-                    No{' '}
-                    <a href="/docs/cloud-render" target="_blank">
-                      Cloud Render API
-                    </a>{' '}
-                    support
+                    <Translate id="pricing.plan.small.f2">单域名，每日活跃用户上限 300</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.small.f3">无水印、无强制回链</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.small.f4">邮件技术支持</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.small.f5">不支持“移除图片背景”</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate
+                      id="pricing.plan.small.f6"
+                      values={{
+                        cloudRenderLink: (
+                          <a href="/docs/cloud-render" target="_blank">
+                            <Translate id="pricing.common.cloudRenderLink">云端渲染 API</Translate>
+                          </a>
+                        ),
+                      }}
+                    >
+                      {'不支持 {cloudRenderLink}'}
+                    </Translate>
                   </li>
                 </ul>
-                <p className="pricing-price">187 USD / month</p>
+                <p className="pricing-price">
+                  <Translate id="pricing.plan.small.price">187 美元 / 月</Translate>
+                </p>
                 <a
                   href="https://buy.paddle.com/product/652979"
                   className="pricing-button"
                   target="_blank"
                   onClick={() => {
-                    window.plausible('small-plan-buy');
+                    window.plausible?.('small-plan-buy');
                   }}
                 >
-                  Buy
+                  <Translate id="pricing.common.buy">购买</Translate>
                 </a>
               </div>
 
+              {/* ===== 企业版 ===== */}
               <div className="pricing-plan">
-                <h2 className="pricing-header">Enterprise</h2>
+                <h2 className="pricing-header">
+                  <Translate id="pricing.plan.enterprise.name">企业版</Translate>
+                </h2>
                 <ul className="pricing-features">
-                  <li className="pricing-features-item">Commercial and non-commercial usage</li>
-                  <li className="pricing-features-item">Unlimited domains and daily users</li>
-                  <li className="pricing-features-item">No watermarks and backlinks</li>
-                  <li className="pricing-features-item">High priority features request and support</li>
-                  <li className="pricing-features-item">1000 Remove Background API calls per month</li>
                   <li className="pricing-features-item">
-                    15000{' '}
-                    <a href="/docs/cloud-render" target="_blank">
-                      Cloud Rendering API
-                    </a>{' '}
-                    calls per month
+                    <Translate id="pricing.plan.enterprise.f1">可用于商业与非商业用途</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.enterprise.f2">不限域名、不限日活用户</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.enterprise.f3">无水印、无强制回链</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.enterprise.f4">高优先级功能请求与技术支持</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.enterprise.f5">每月 1000 次“移除背景”API 调用</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate
+                      id="pricing.plan.enterprise.f6"
+                      values={{
+                        cloudRenderLink: (
+                          <a href="/docs/cloud-render" target="_blank">
+                            <Translate id="pricing.common.cloudRenderingLink">云端渲染 API</Translate>
+                          </a>
+                        ),
+                      }}
+                    >
+                      {'每月 15000 次 {cloudRenderLink} 调用'}
+                    </Translate>
                   </li>
                 </ul>
-                <p className="pricing-price">385 USD / month</p>
+                <p className="pricing-price">
+                  <Translate id="pricing.plan.enterprise.price">385 美元 / 月</Translate>
+                </p>
                 <a
                   href="https://buy.paddle.com/product/652978"
                   className="pricing-button is-featured"
                   target="_blank"
                   onClick={() => {
-                    window.plausible('large-plan-buy');
+                    window.plausible?.('large-plan-buy');
                   }}
                 >
-                  Buy
+                  <Translate id="pricing.common.buy">购买</Translate>
                 </a>
               </div>
 
-              {/* <div className="pricing-plan">
-                <h2 className="pricing-header">Custom solution</h2>
-                <ul className="pricing-features">
-                  <li className="pricing-features-item">
-                    Additional features on top of public API
-                  </li>
-                  <li className="pricing-features-item">
-                    Full access to the <strong>customization</strong> source
-                    code
-                  </li>
-                  <li className="pricing-features-item">
-                    Contracting work with Polotno developers
-                  </li>
-                  <li className="pricing-features-item">
-                    Help with integration
-                  </li>
-                  <li className="pricing-features-item">
-                    1 year bug-free <br />
-                    guarantee
-                  </li>
-                  <li className="pricing-features-item">
-                    License plan not included
-                  </li>
-                </ul>
-                <p className="pricing-price">(one time) From $10 000</p>
-                <a
-                  href="mailto:anton@polotno.com?subject=We%20are%20interested%20in%20Polotno%20%22Custom%20solution%22%20plan.&body=We%20are%20%5Bsomething%20about%20you%5D.%0D%0A%0D%0AAnd%20we%20are%20interested%20in%20the%20Polotno%20project."
-                  className="pricing-button"
-                  target="_blank"
-                  onClick={() => {
-                    window.plausible('custom-solution-request');
-                  }}
-                >
-                  Contact
-                </a>
-              </div> */}
-
+              {/* ===== 源码授权 ===== */}
               <div className="pricing-plan">
-                <h2 className="pricing-header">Ultimate source</h2>
+                <h2 className="pricing-header">
+                  <Translate id="pricing.plan.ultimate.name">源码授权版</Translate>
+                </h2>
                 <ul className="pricing-features">
                   <li className="pricing-features-item">
-                    <strong>Full access to source code of Polotno editor</strong>
+                    <strong>
+                      <Translate id="pricing.plan.ultimate.f1">完整的 Polotno 编辑器源代码访问权限</Translate>
+                    </strong>
                   </li>
                   <li className="pricing-features-item">
-                    <strong>Enterprise license included</strong>
+                    <strong>
+                      <Translate id="pricing.plan.ultimate.f2">包含企业版授权</Translate>
+                    </strong>
                   </li>
-                  <li className="pricing-features-item">Consulting about all Polotno internals</li>
-                  <li className="pricing-features-item">High-priority requests for any bugs fixes</li>
-                  <li className="pricing-features-item">High-priority requests for code refactoring</li>
-                  <li className="pricing-features-item">Long term access to updates and new versions with yearly subscription</li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.ultimate.f3">Polotno 内部实现的咨询支持</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.ultimate.f4">Bug 修复的高优先级处理</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.ultimate.f5">代码重构的高优先级支持</Translate>
+                  </li>
+                  <li className="pricing-features-item">
+                    <Translate id="pricing.plan.ultimate.f6">续订订阅可长期获得升级与新版本</Translate>
+                  </li>
                 </ul>
                 <p className="pricing-price">
-                  25 000 USD first purchase
-                  <br /> 5 000 USD / year
+                  <Translate id="pricing.plan.ultimate.price">
+                    {'首次购买 25000 美元\n之后每年 5000 美元'}
+                  </Translate>
                 </p>
                 <a
                   href="mailto:anton@polotno.com?subject=We%20are%20interested%20in%20Polotno%20%22Ultimate%20source%20solution%22%20plan.&body=Please%20describe%20your%20situation%20and%20requirements."
                   className="pricing-button"
                   target="_blank"
                   onClick={() => {
-                    window.plausible('custom-solution-request');
+                    window.plausible?.('custom-solution-request');
                   }}
                 >
-                  Contact
+                  <Translate id="pricing.common.contact">联系我们</Translate>
                 </a>
               </div>
             </div>
           </div>
         </div>
+
         <section
           className="container"
           style={{
@@ -198,10 +238,18 @@ export default function Pricing() {
             fontSize: '1.5rem',
           }}
         >
-          These plans don't fit your needs?{' '}
-          <a href="mailto:anton@polotno.com?subject=We%20need%20a%20different%20Polotno%20plan.&body=Describe%20your%20needs." target="_blank">
-            Tell us more
-          </a>
+          <Translate
+            id="pricing.cta.notFit"
+            values={{
+              link: (
+                <a href="mailto:anton@polotno.com?subject=We%20need%20a%20different%20Polotno%20plan.&body=Describe%20your%20needs." target="_blank">
+                  <Translate id="pricing.cta.notFit.link">告诉我们你的需求</Translate>
+                </a>
+              ),
+            }}
+          >
+            {'这些方案不适合你？{link}'}
+          </Translate>
         </section>
         <section
           className="container"
@@ -212,36 +260,79 @@ export default function Pricing() {
             fontSize: '2.5rem',
           }}
         >
-          Need help with custom development?{' '}
-          <a href="mailto:anton@polotno.com?subject=We%20need%20custom%20development.&body=Describe%20your%20needs." target="_blank">
-            Contact us
-          </a>
+          <Translate
+            id="pricing.cta.customDev"
+            values={{
+              link: (
+                <a href="mailto:anton@polotno.com?subject=We%20need%20custom%20development.&body=Describe%20your%20needs." target="_blank">
+                  <Translate id="pricing.cta.customDev.link">联系我们</Translate>
+                </a>
+              ),
+            }}
+          >
+            {'需要定制开发服务？{link}'}
+          </Translate>
         </section>
       </main>
 
       <main>
         <section>
           <div className="container">
-            <h2>Frequently Asked Questions</h2>
+            <h2>
+              <Translate id="pricing.faq.title">常见问题</Translate>
+            </h2>
 
-            <h3>When do I need to use "Custom Development"?</h3>
+            <h3>
+              <Translate id="pricing.faq.q1">什么时候需要选择“定制开发”？</Translate>
+            </h3>
             <p>
-              Polotno framework is a tool for developers. In order to setup it and make any customization, you need to have your own development
-              resources. There is a "Custom Solution" for the case if your resources are very limited or you want to boost the development time. The
-              exact price may be very different and discussed individually.
+              <Translate id="pricing.faq.a1">
+                Polotno 面向开发者提供框架能力，接入与定制需要你自己的研发资源。如果你的研发资源非常有限，或希望缩短开发周期，可以考虑“定制开发”方案，具体价格会根据需求单独沟通确认。
+              </Translate>
             </p>
-            <h3>Will I have access to the full source code on the paid plan?</h3>
-            <p>Polotno is provided as minified JavaScript npm package. Full source code is available only for "Ultimate source" plan users.</p>
-
-            <h3>What kind of data is transmitted to your servers?</h3>
+            <h3>
+              <Translate id="pricing.faq.q2">付费方案是否能获得完整源码？</Translate>
+            </h3>
             <p>
-              Only the bare minimum that is required for core Polotno functions. No personal information, cookies or your site data is send to Polotno
-              API servers. You can read more in <a href="/privacy">Privacy Policy</a>.
+              <Translate id="pricing.faq.a2">
+                Polotno 默认以压缩后的 JavaScript npm 包形式发布。只有“源码授权版”用户才能获得完整源码访问权限。
+              </Translate>
             </p>
 
-            <h3>Will my subscription renew automatically?</h3>
+            <h3>
+              <Translate id="pricing.faq.q3">服务端会接收到哪些数据？</Translate>
+            </h3>
             <p>
-              Yes. You will be billed every month/year. You can always cancel your subscription in the <a href="/cabinet">cabinet</a>.
+              <Translate
+                id="pricing.faq.a3"
+                values={{
+                  privacyLink: (
+                    <a href="/privacy">
+                      <Translate id="pricing.faq.privacyLink">隐私政策</Translate>
+                    </a>
+                  ),
+                }}
+              >
+                {'仅传输 Polotno 核心功能运行所必需的最少信息。不会上传任何个人信息、Cookie 或你的站点数据。更多细节请阅读{privacyLink}。'}
+              </Translate>
+            </p>
+
+            <h3>
+              <Translate id="pricing.faq.q4">订阅是否会自动续费？</Translate>
+            </h3>
+            <p>
+              <Translate
+                id="pricing.faq.a4"
+                values={{
+                  cabinetLink: (
+                    <a href="/cabinet">
+                      <Translate id="pricing.faq.cabinetLink">用户后台</Translate>
+                    </a>
+                  ),
+                }}
+              >
+                {'是的，订阅会按月或按年自动续费。你可以随时在{cabinetLink}中取消订阅。'}
+              </Translate>
             </p>
           </div>
         </section>

@@ -39,16 +39,16 @@ const config = {
   // useful metadata like html lang. For example, if your site is Chinese, you
   // may want to replace "en" with "zh-Hans".
   i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'zh-Hans'],
+    defaultLocale: 'zh-Hans',
+    locales: ['zh-Hans', 'en'],
     localeConfigs: {
-      en: {
-        htmlLang: 'en-US',
-        label: 'English',
-      },
       'zh-Hans': {
         htmlLang: 'zh-CN',
         label: '简体中文',
+      },
+      en: {
+        htmlLang: 'en-US',
+        label: 'English',
       },
     },
   },
@@ -105,11 +105,11 @@ const config = {
             type: 'docSidebar',
             sidebarId: 'tutorialSidebar',
             position: 'left',
-            label: 'Docs',
+            label: '文档',
           },
-          { to: '/pricing', label: 'Pricing', position: 'left' },
-          { to: '/blog', label: 'Blog', position: 'left' },
-          { to: '/changelog', label: 'Changelog', position: 'left' },
+          { to: '/pricing', label: '订阅', position: 'left' },
+          { to: '/blog', label: '博客', position: 'left' },
+          { to: '/changelog', label: '更新日志', position: 'left' },
           {
             type: 'localeDropdown',
             position: 'right',
@@ -125,27 +125,27 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: 'Resources',
+            title: '资源',
             items: [
               {
-                label: 'Getting Started',
-                to: '/docs/intro',
+                label: '快速开始',
+                to: '/docs/overview',
               },
               {
-                label: 'Roadmap and bugs reports',
+                label: '路线图与问题反馈',
                 href: 'https://github.com/polotno-project/polotno-board/projects/1',
               },
               {
-                label: 'Blog',
+                label: '博客',
                 to: '/blog',
               },
             ],
           },
           {
-            title: 'Company',
+            title: '公司',
             items: [
               {
-                label: 'Status',
+                label: '状态',
                 href: 'https://status.polotno.com',
               },
               {
@@ -159,7 +159,7 @@ const config = {
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} Ydesign. Built with Docusaurus.`,
+        copyright: `Copyright © ${new Date().getFullYear()} Ydesign. 基于 Docusaurus 构建。`,
       },
       prism: {
         theme: prismThemes.github,

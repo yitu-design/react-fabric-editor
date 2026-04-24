@@ -19,14 +19,14 @@ function HomepageHeader() {
           {siteConfig.title}
         </Heading>
         <div className="hero__subtitle" style={{ fontSize: '1.3em', fontWeight: 300, padding: '30px 30px 30px 30px' }}>
-          <Translate id="page.home.meta.description" description="The CTA button text on the homepage hero banner">
-            {siteConfig.tagline}
+          <Translate id="page.home.hero.tagline" description="The tagline shown on the homepage hero banner">
+            可定制的画布编辑器 SDK，帮助你快速搭建属于自己的设计工具。
           </Translate>
         </div>
         <div className={styles.buttons}>
           <Link className="button button--secondary button--lg" to="/docs/overview">
             <Translate id="page.home.hero.cta" description="The CTA button text on the homepage hero banner">
-              Get Started
+              马上体验
             </Translate>
           </Link>
         </div>
@@ -39,29 +39,39 @@ export default function Home() {
   const { siteConfig } = useDocusaurusContext();
   return (
     <Layout
-      title={translate({ id: 'page.home.meta.title', message: `Hello from ${siteConfig.title}`, description: 'The meta title of the homepage' })}
+      title={translate({
+        id: 'page.home.meta.title',
+        message: `欢迎使用 ${siteConfig.title}`,
+        description: 'The meta title of the homepage',
+      })}
       description={translate({
         id: 'page.home.meta.description',
-        message: 'Description will go into a meta tag in <head />',
+        message: '用于构建自定义画布编辑器的 SDK',
         description: 'The meta description of the homepage',
       })}
     >
       <HomepageHeader />
       <main>
         <div className={styles.featuresTitle} style={{ fontSize: 24, fontWeight: 600 }}>
-          Where to use Ydesign?
+          <Translate id="page.home.section1.title" description="Homepage section title: where to use">
+            Ydesign 可以用在哪些场景？
+          </Translate>
         </div>
         <HomepageFeatures1 />
       </main>
       <main>
         <div className={styles.featuresTitle} style={{ fontSize: 24, fontWeight: 600 }}>
-          Why use Ydesign?
+          <Translate id="page.home.section2.title" description="Homepage section title: why use">
+            为什么选择 Ydesign？
+          </Translate>
         </div>
         <HomepageFeatures2 />
       </main>
       <main>
         <div className={styles.featuresTitle} style={{ fontSize: 24, fontWeight: 600 }}>
-          good for developers
+          <Translate id="page.home.section3.title" description="Homepage section title: good for developers">
+            为开发者而生
+          </Translate>
         </div>
         <HomepageFeatures3 />
       </main>

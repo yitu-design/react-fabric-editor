@@ -5,7 +5,7 @@ sidebar_position: 3
 
 `Polotno Button` is a dedicated script that enables easy and efficient embedding of the Polotno Editor to any website. With just a simple button, you can give your app a new dimension of customization of any design. Like this:
 
-import Button from '../../button';
+import Button from '@site/button';
 
 <Button />
 
