@@ -192,6 +192,12 @@ class InpaintHandler extends Base {
     // 初始快照（空 mask）
     this.pushSnapshot();
 
+    // 监听全局历史变化：激活期间若发生 undo/redo（例如用户撤销掉本次消除替换），
+    // 画布上的目标图片实例会被替换成反序列化出来的新实例，InpaintHandler 持有的
+    // targetImage 引用会失效、锁定状态也会丢失（新对象 selectable 默认为 true），
+    // 表现为"撤销后画布元素又被选中"。这里在历史变化后重新同步一次。
+    this.editor.on?.('history:changed', this.onGlobalHistoryChanged);
+
     this.canvas.requestRenderAll();
     // 通知其他模块消除笔已激活（例如隐藏画布尺寸控制条）
     this.editor.emit('inpaint:activate');
@@ -207,6 +213,7 @@ class InpaintHandler extends Base {
     this.unbindEvents();
     this.clearPreviewObject();
     this.destroyBrushCursor();
+    this.editor.off?.('history:changed', this.onGlobalHistoryChanged);
 
     // 从画布移除 mask 显示对象
     if (this.maskImage) {
@@ -516,6 +523,10 @@ class InpaintHandler extends Base {
     this.pushSnapshot();
 
     this.canvas.requestRenderAll();
+
+    // 8. 把"图片替换"作为一次修改写入编辑器的全局历史栈，
+    //    这样用户退出消除笔后仍能通过顶部的 undo 按钮撤销本次消除
+    this.editor.historyHandler?.save('modified');
   }
 
   /**
@@ -1258,6 +1269,82 @@ class InpaintHandler extends Base {
     const { canUndo, canRedo } = this.getHistoryStatus();
     this.editor.emit?.('inpaint:status', { canUndo, canRedo, active: this.isActive });
   }
+
+  /**
+   * 全局 undo/redo 发生后的同步钩子（仅在消除笔激活时注册）
+   *
+   * 背景：HistoryHandler.restore 会先 clear() 再 enlivenObjects + add()，
+   * 画布上原来的 fabric.Image 实例被"换成"了一个反序列化出来的新实例；
+   * 但 InpaintHandler 持有的 targetImage / lockedObjectsState 都还是旧引用。
+   * 导致：
+   *  - 新实例默认 selectable=true，用户一点就选中（Bug 现象）
+   *  - mask 图层（excludeFromExport=true，不存进 history）也不在画布上了
+   *
+   * 同步策略：重新查找目标图片 → 重建锁定状态 → 重建 mask 图层。
+   * 已有的笔画 undoStack 在图片被替换后已失去意义，这里顺带清空。
+   */
+  private onGlobalHistoryChanged = () => {
+    if (!this.isActive) return;
+
+    // 1. 重新定位目标图片（取画布上的第一张非 workarea / 非 mask 的图片）
+    const newTarget = this.findTargetImage();
+    if (!newTarget) return;
+
+    // 若目标没变（例如 undo 的是其他无关操作），也要检查一下交互状态是否还锁着，
+    // 保险起见统一重新 apply 一次。
+    this.targetImage = newTarget;
+
+    // 2. 重新记录"原始状态"（用于 deactivate 时恢复）
+    this.imageOriginalState = {
+      selectable: true,
+      hasControls: true,
+      evented: true,
+      hoverCursor: this.imageOriginalState?.hoverCursor ?? 'default',
+    };
+
+    // 3. 对新的目标图片重新上锁
+    newTarget.set({
+      selectable: false,
+      hasControls: false,
+      evented: false,
+      hoverCursor: 'crosshair',
+    });
+    newTarget.setCoords();
+
+    // 4. 重新锁定其他对象（restore 出来的其他对象也会是新实例）
+    this.lockedObjectsState = [];
+    this.canvas.getObjects().forEach(obj => {
+      if (obj === this.targetImage) return;
+      if ((obj as any).id === 'workarea') return;
+      if ((obj as any).id === '__inpaint_mask__') return;
+      this.lockedObjectsState.push({
+        obj,
+        selectable: obj.selectable ?? true,
+        evented: obj.evented ?? true,
+      });
+      obj.set({ selectable: false, evented: false });
+    });
+
+    // 5. 若画布上已经没有取消选中，显式 discard 一次
+    this.canvas.discardActiveObject();
+
+    // 6. 旧的 mask 图层已被 HistoryHandler.clear() 扫掉，重建
+    if (this.maskImage) {
+      // 防御：如果 mask 还在画布上（通常不会），先移除
+      this.canvas.remove(this.maskImage);
+      this.maskImage = null;
+    }
+    this.maskCanvas = null;
+    this.maskCtx = null;
+    this.initMaskCanvas();
+
+    // 7. 笔画级 undo/redo 栈基于旧 mask 像素数据，对新图已无意义
+    this.undoStack = [];
+    this.redoStack = [];
+    this.pushSnapshot();
+
+    this.canvas.requestRenderAll();
+  };
 
   // ==================== 自定义圆形光标 ====================
 
