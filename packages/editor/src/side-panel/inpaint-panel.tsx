@@ -166,23 +166,59 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
         data,
       });
 
-      // 响应拦截器已处理业务码，走到这里即成功
-      const resultImage = response?.result?.image || response?.data?.image || response?.result?.url;
       console.log('消除结果：', response);
-      if (resultImage) {
-        // 1) 替换画布原图（内部会同时清空 mask 并重置 undo/redo 栈）
-        try {
-          await handler.replaceTargetImageSrc(resultImage);
-          message.success('消除成功');
-        } catch (e: any) {
-          console.error('[inpaint] 替换图片失败', e);
-          message.error(e?.message || '结果图加载失败');
-        }
-      } else {
-        message.success('处理完成');
+
+      // 后端 state 状态码（参考接口文档）
+      //  >= 1  ：成功（1=完成）
+      //  0/2~6 ：中间态（排队/准备/等待/处理中 等）
+      //  < 0   ：失败，每个码有不同含义
+      const STATE_ERROR_MAP: Record<number, string> = {
+        [-1]: '修复失败',
+        [-2]: '修复完成，上传 OSS 失败',
+        [-3]: '服务器下载图片文件失败',
+        [-5]: '图片超出大小限制（30MB）',
+        [-7]: '无效图片文件（图片损坏或格式不对）',
+        [-8]: '处理超时（超过 180 秒）',
+        [-9]: '处理失败，内部程序循环处理失败',
+        [-10]: '处理失败，内部检测非法',
+      };
+
+      const result = response?.result || response?.data || {};
+      const state: number | undefined = typeof result.state === 'number' ? result.state : undefined;
+      const errMessage: string = result.err_message || result.errMessage || '';
+      const resultImage: string = result.image || result.url || '';
+
+      // 显式失败：state 为负
+      if (typeof state === 'number' && state < 0) {
+        const mapped = STATE_ERROR_MAP[state] || `处理失败（state=${state}）`;
+        message.error(errMessage ? `${mapped}：${errMessage}` : mapped);
+        // 失败后重置画布的画笔涂抹，方便用户重新涂抹
+        handler.clearAllMasks();
+        return;
+      }
+
+      // 成功但没拿到图片链接（理论上不会发生，防御一下）
+      if (!resultImage) {
+        message.warning(state !== undefined && state >= 0 && state !== 1
+          ? '处理中，请稍后重试'
+          : '处理完成，但未返回结果图片');
+        return;
+      }
+
+      // 正常成功：替换画布原图（内部会同时清空 mask 并重置 undo/redo 栈）
+      try {
+        await handler.replaceTargetImageSrc(resultImage);
+        message.success('消除成功');
+      } catch (e: any) {
+        console.error('[inpaint] 替换图片失败', e);
+        message.error(e?.message || '结果图加载失败');
+        // 替换失败也重置画笔
+        handler.clearAllMasks();
       }
     } catch (err: any) {
       message.error(err?.message || '请求失败');
+      // 网络异常/请求失败也重置画笔
+      handler?.clearAllMasks();
     } finally {
       setLoading(false);
     }
