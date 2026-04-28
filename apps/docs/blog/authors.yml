@@ -1,25 +1,17 @@
-yangshun:
-  name: Yangshun Tay
-  title: Ex-Meta Staff Engineer, Co-founder GreatFrontEnd
-  url: https://linkedin.com/in/yangshun
-  image_url: https://github.com/yangshun.png
+klchan:
+  name: 阿龙
+  title: 前腾讯资深工程师 · 灵犀光年创始人
+  url: https://github.com/Klchan-me
+  image_url: https://github.com/Klchan-me.png
   page: true
   socials:
-    x: yangshunz
-    linkedin: yangshun
-    github: yangshun
-    newsletter: https://www.greatfrontend.com
+    github: Klchan-me
 
-slorber:
-  name: Sébastien Lorber
-  title: Docusaurus maintainer
-  url: https://sebastienlorber.com
-  image_url: https://github.com/slorber.png
-  page:
-    # customize the url of the author page at /blog/authors/<permalink>
-    permalink: '/all-sebastien-lorber-articles'
+binghe:
+  name: 冰河末日
+  title: Ydesign 编辑器作者
+  url: https://github.com/liaojunhao
+  image_url: https://github.com/liaojunhao.png
+  page: true
   socials:
-    x: sebastienlorber
-    linkedin: sebastienlorber
-    github: slorber
-    newsletter: https://thisweekinreact.com
+    github: liaojunhao

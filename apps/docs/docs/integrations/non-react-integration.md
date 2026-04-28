@@ -1,10 +1,10 @@
 ---
 id: non-react-integration
-title: 非 React 项目集成
+title: 非 React 集成
 sidebar_position: 2
 ---
 
-# 非 React 项目集成
+# 非 React 集成
 
 `@ydesign/react` 是一套 React 组件库，默认需要 React 运行环境。但这**并不意味着**你的主工程必须是 React —— 即使你的主站是 **Vue / Angular / Svelte / Solid / 原生 JS**，只要按下面的思路操作，依然可以无缝嵌入 Ydesign 编辑器。
 
@@ -83,13 +83,7 @@ npm install -D parcel
 ```jsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import {
-  DesignEditorContainer,
-  SidePanelWrap,
-  WorkspaceWrap,
-  createStore,
-  SidePanel,
-} from '@ydesign/react';
+import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap, createStore, SidePanel } from '@ydesign/react';
 import Workspace from '@ydesign/react/canvas/workspace';
 import Toolbar from '@ydesign/react/toolbar';
 import ZoomButtons from '@ydesign/react/toolbar/zoom-buttons';
@@ -214,7 +208,14 @@ import { createEditor } from '../../../editor/dist';
 @Component({
   selector: 'app-editor',
   template: '<div #host class="host"></div>',
-  styles: [`.host { width: 100%; height: 100vh; }`],
+  styles: [
+    `
+      .host {
+        width: 100%;
+        height: 100vh;
+      }
+    `,
+  ],
 })
 export class EditorComponent implements AfterViewInit, OnDestroy {
   @ViewChild('host') host!: ElementRef<HTMLElement>;
@@ -256,7 +257,7 @@ reaction(
   json => {
     console.log('设计稿变化', json);
     // 自动保存 / 实时推送 / 触发脏标记……
-  },
+  }
 );
 
 // 导出图片

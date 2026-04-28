@@ -1,129 +1,124 @@
 ---
 title: Changelog
-description: Release history of Ydesign
+description: Release history of Ydesign packages
 ---
 
 # Changelog
 
-### 0.9.0 - 2021-01-23
+Ydesign is composed of several independently published packages, each with its own release cadence. This page aggregates their version history.
 
-- **Possible breaking**: `image` elements has no `clipDirection` any more.
-- **Possible breaking**: property `svgSource` for `svg` elements is renamed to `src`
-- Cropping abilities by double click on image
-- `cropX` and `cropY` properties for `image` elements. crop value should be from `0` to `1` and means % of original size
-- SVG images will keep ratio on resize
-- Various style fixes
-- `hideOpacity` option for `<Toolbar />`
+> 📦 Versions follow [SemVer](https://semver.org/). Starting from **v1.0**, every breaking change to public APIs is reflected in the major version number.
 
-### 0.8.0 - 2021-01-21
+| Package | On npm | Current | Status |
+| --- | --- | --- | --- |
+| `@ydesign/core` | `@ydesign/core` | **0.1.9** | Public preview |
+| `@ydesign/react` | `@ydesign/react-editor` | **0.2.7** | Public preview |
+| `@ydesign/vue` | —— | —— | Planned |
 
-- Text element resizing fixes
-- `letterSpacing` and `lineHeight` attributes for text elements
+All packages are still in the **0.x range**; some APIs may evolve based on feedback. **v1.0 will ship alongside the [Ydesign SDK v1.0 announcement blog](/blog/ydesign-sdk-v1).**
 
-### 0.7.3
+---
 
-- Some internal bugs fixes and stability improvements
-- Some fixes for module exports names
+## `@ydesign/core`
 
-### 0.7.0
+Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
-- Many UI fixes for the toolbar
+### 0.1.9 _(current)_
 
-### 0.6.5
+- `InpaintHandler`: AI eraser now supports **brush / rect / lasso** modes, exports a black-and-white mask + base image for backend AI processing
+- `ImageStrokeHandler`: image outline supports dashed strokes and inner/outer variants
+- `HotkeyHandler`: key bindings auto-adapt `Ctrl` / `Command`
+- Performance: batched redraws during canvas resize, much smoother
 
-- Much better undo/redo implementation
-- New `element.clone()` and `page.clone()` methods
-- New `element.toJSON()` and `page.toJSON()` methods
-- Added more hotkeys to `<Workspace>` component
+### 0.1.x milestones
 
-### 0.6.2
+- Handlers introduced: `WorkareaHandler` / `ZoomHandler` / `ObjectsHandler` / `EventHandler` / `HotkeyHandler` / `LockHandler` / `LayerHandler` / `AlignmentHandler` / `RendererHandler` / `HistoryHandler` / `SceneHandler` / `ImageFiltersHandler` / `ImageCropHandler` / `GuidelinesHandler` / `ResizeHandler` / `ImageStrokeHandler` / `InpaintHandler`
+- `Editor` unifies internal communication via `EventManager`
+- `CustomCanvas` wraps Fabric `Canvas` lifecycle (init / dispose / resize)
+- Utility exports: `parser`, `nanoid`
 
-- New filter - Sepia
-- New filter - Grayscale
-- Fixed ability to apply filters to images
-- Added ability to set custom attributes to elements with `element.set({ custom: { metaInformation: 'my-data' }})`
+---
 
-### 0.5.3
+## `@ydesign/react`
 
-- General bugs fixes and stability improvements
+Official React UI layer, built on React 18 + Ant Design v6 + MobX + mobx-state-tree. The npm package is currently `@ydesign/react-editor` and will be renamed to `@ydesign/react` on v1.0.
 
-### 0.5.0
+### 0.2.7 _(current)_
 
-- New API for manipulating side panel components
-- New API to change default Google Fonts list
-- New API to change default upload behavior
-- Performance and UI fixes for many side panel components
+- Fix: `objects` snapshot was not synced after manual image reposition
+- Polish: mobile side panel layout and open/close logic
 
-### 0.4.4
+### 0.2.6
 
-- Fix flip quality of SVG images
-- Slightly change toolbar icons
-- `store.deletePages(ids)` API
-- pdf export fixes
-- New button "fit image to background" in the toolbar
-- `downloadButtonEnabled` prop for toolbar component
+- Pushing to history stack when loading a template from JSON, so "undo after load" works
 
-### 0.4.3
+### 0.2.5
 
-- Reduced bundle size
-- Fixed "More" button on small screens when a text element is selected
-- New loading indicators are added
+- `createStore` now accepts a `debug` option that prints detailed event logs
 
-### 0.4.1
+### 0.2.4
 
-- "Elements" from side panel are real SVG files now
-- Fix "my fonts" add button to filter only font files
-- Animate adding new elements on the canvas
+- Fix: `store.objects` update fired twice in certain scenarios
 
-### 0.4.0
+### 0.2.3
 
-- Ability to add custom font file from side panel
-- new `store.addFont({ name, url })`, `store.removeFont(name)` and `await store.loadFond(name)` API.
-- Brand new "Elements" panel on sidebar with https://iconscout.com/ search
-
-### 0.3.1
-
-- **Major upgrade for all internal dependencies.**. `polotno` should be used with `react@^17`. It may not work with `react@^16`.
-- Sidebar UI - added ability to set custom sizes
-- New Filter - Simple shadows
-- Sidebar UI - fix scroll issues
-- Sidebar UI - background color fixes, ability to set any background
-
-### 0.3.0
-
-- New property for all elements `opacity`. Add opacity button to the toolbar
-- Added duplicate button to the toolbar
-- `flipX` and `flipY` options for `image` and `svg` elements
-- Added flip button to the toolbar
-- Added more align and layering options
-- General style fixes and improvements
-- Better font loading
+- Shadow effect application fixes
 
 ### 0.2.2
 
-- Bug fix - better text editing from the canvas
-- New sidebar panel - Upload!
-- Collapsible toolbar for text (better support for smaller screens)
+- Canvas background can be updated dynamically (`store.backgroundColor` accepts solid or gradient)
+
+### 0.2.1
+
+- "Frame" elements are now selectable
 
 ### 0.2.0
 
-- New feature - locking. `element.set({ locked: true })`. Locked elements can't be changed from the canvas by an end user.
-- New feature - `stroke` and `strokeWidth` for `Text` element.
-- Better support for exports of multi-page projects.
-- Bug fix - removing elements from the canvas by keyboard will work only on correct focus.
-- Fix the bug with incorrect page focusing.
-- Performance optimizations.
-- Better dark theme support.
-- Better text rendering and fonts load.
+- **Rename**: `design` → `scene` (internal model)
+- `SceneHandler` provides a unified entry for template import / export
 
-### 0.1.3
+---
 
-- Fixes for visual display of vector images
+### 0.1.x milestones
 
-### 0.1.2
+- **Side panels**: templates, text, photos, shapes, upload, background, layers, size, ID photo, AI eraser — 10 built-in panels
+- **Toolbar**: switches dynamically based on selection type (`textbox` / `image` / `path` / multi-select / crop mode, etc.)
+- **Top bar**: create file, canvas size controls, theme switch
+- **`<Workspace />`**: hosts the Fabric canvas with zoom, hotkeys, and context menu
+- **MST Store**: unified state (`width` / `height` / `scale` / `selectedElementsIds` / `fonts` / `editor`, etc.)
+- **i18n**: `setTranslations` / `getTranslations` / `translate` / `t`
+- **Backend wiring**: `setBaseURL` / `setAPI` to override built-in endpoints
+- **Custom upload**: `setUploadFunc`
+- **Font management**: `addGlobalFont` / `removeGlobalFont` / `replaceGlobalFonts` / `setGoogleFontsVariants`
 
-- Ready to use list of most popular canvas size
-- Infinite scroll for images component
-- Added more default fonts
-- Images from the side bar are inserted with the correct size
-- Add unsplash photos library
+---
+
+## `@ydesign/vue`
+
+Official Vue 3 UI layer, built on Vue 3 + Pinia.
+
+### Unreleased (planned)
+
+- API parity with `@ydesign/react`
+- Shares `@ydesign/core`; JSON schema fully interoperable between React and Vue
+- Roadmap: see [Vue integration](/docs/integrations/vue)
+
+---
+
+## v1.0 release plan
+
+v1.0 will ship the following packages together:
+
+- `@ydesign/core@1.0.0`
+- `@ydesign/react@1.0.0` (renamed from `@ydesign/react-editor`)
+- `@ydesign/vue@1.0.0-beta.1`
+
+Starting with v1.0:
+
+- ✅ Public APIs are stabilized; breaking changes will bump the major version
+- ✅ JSON schema of `@ydesign/core` and `@ydesign/react` is locked; future versions stay backward-compatible
+- ✅ Announcements and upgrade guides will be posted on the [blog](/blog)
+
+---
+
+> Feedback or ideas? Open an issue on [GitHub](https://github.com/liaojunhao/react-fabric-editor/issues) — we'd love to hear from you.

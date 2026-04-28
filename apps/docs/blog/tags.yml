@@ -1,19 +1,54 @@
-facebook:
-  label: Facebook
-  permalink: /facebook
-  description: Facebook tag description
+ydesign:
+  label: Ydesign
+  permalink: /ydesign
+  description: '关于 Ydesign 产品本身的动态、版本发布与路线图。'
 
-hello:
-  label: Hello
-  permalink: /hello
-  description: Hello tag description
+release:
+  label: 发布公告
+  permalink: /release
+  description: 'SDK、组件库、核心包的版本发布说明。'
 
-docusaurus:
-  label: Docusaurus
-  permalink: /docusaurus
-  description: Docusaurus tag description
+roadmap:
+  label: 路线图
+  permalink: /roadmap
+  description: '未来计划、里程碑与功能征集。'
 
-hola:
-  label: Hola
-  permalink: /hola
-  description: Hola tag description
+canvas:
+  label: 画布引擎
+  permalink: /canvas
+  description: '围绕 @ydesign/core、fabric.js 与画布渲染能力的分享。'
+
+fabric:
+  label: Fabric.js
+  permalink: /fabric
+  description: 'Fabric.js v6 的使用、升级与源码分析。'
+
+react:
+  label: React
+  permalink: /react
+  description: '@ydesign/react UI 层、MobX、mobx-state-tree 相关技术文章。'
+
+vue:
+  label: Vue
+  permalink: /vue
+  description: '@ydesign/vue 适配进度与 Vue 3 生态实践。'
+
+architecture:
+  label: 架构设计
+  permalink: /architecture
+  description: 'Handler 化分层、Monorepo、包拆分与工程实践。'
+
+design-editor:
+  label: 设计编辑器
+  permalink: /design-editor
+  description: '在线设计工具的行业观察、产品思考与实现经验。'
+
+ai:
+  label: AI 能力
+  permalink: /ai
+  description: '消除笔、证件照、背景移除等 AI 辅助能力。'
+
+tutorial:
+  label: 教程
+  permalink: /tutorial
+  description: '面向开发者的上手教程与实战示例。'

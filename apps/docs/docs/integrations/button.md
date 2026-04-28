@@ -1,6 +1,6 @@
 ---
 id: button
-title: Ydesign Button（iframe 嵌入）
+title: Ydesign Button
 sidebar_position: 4
 ---
 
@@ -226,13 +226,13 @@ function openEditor() {
 
 ## 和其他集成方式的区别
 
-| 集成方式 | 学习成本 | 定制深度 | 主站框架限制 | 打包体积 |
-| --- | --- | --- | --- | --- |
-| [Ydesign Button](./button)（本文）| ⭐ | 中（通过参数配置）| 无 | 0（按需加载）|
-| [无框架集成](./frameworkless) | ⭐⭐ | 中高 | 无 | ~700KB gzipped |
-| [非 React 项目集成](./non-react-integration) | ⭐⭐⭐ | 高 | 需要 React 知识 | 自己控制 |
-| [`@ydesign/react`](../overview#快速上手) | ⭐⭐ | 最高 | React | 可 tree-shaking |
-| [`@ydesign/vue`](./vue) | ⭐⭐ | 最高 | Vue 3 | 可 tree-shaking |
+| 集成方式                                     | 学习成本 | 定制深度           | 主站框架限制    | 打包体积        |
+| -------------------------------------------- | -------- | ------------------ | --------------- | --------------- |
+| [Ydesign Button](./button)（本文）           | ⭐       | 中（通过参数配置） | 无              | 0（按需加载）   |
+| [无框架集成](./frameworkless)                | ⭐⭐     | 中高               | 无              | ~700KB gzipped  |
+| [非 React 项目集成](./non-react-integration) | ⭐⭐⭐   | 高                 | 需要 React 知识 | 自己控制        |
+| [`@ydesign/react`](../overview#快速上手)     | ⭐⭐     | 最高               | React           | 可 tree-shaking |
+| [`@ydesign/vue`](./vue)                      | ⭐⭐     | 最高               | Vue 3           | 可 tree-shaking |
 
 ## 常见问题
 

@@ -1,11 +1,11 @@
 ---
 id: frameworkless
-title: 无框架集成（Frameworkless）
+title: 无框架集成
 sidebar_position: 1
 hide_table_of_contents: true
 ---
 
-# 无框架集成（Frameworkless）
+# 无框架集成
 
 `ydesign` 的官方 UI 版本是 `@ydesign/react`，但如果你的页面**没有使用 React**、也不想单独搭构建工具，完全可以通过一段 `<script>` 标签把编辑器直接嵌入到任意 HTML 页面里。
 

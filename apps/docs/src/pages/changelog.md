@@ -1,129 +1,124 @@
 ---
 title: 更新日志
-description: Ydesign 版本更新记录
+description: Ydesign 各个包的版本更新记录
 ---
 
 # 更新日志
 
-### 0.9.0 - 2021-01-23
+Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代。本页汇总它们各自的版本历史。
 
-- **可能的破坏性变更**：`image` 元素不再支持 `clipDirection` 属性
-- **可能的破坏性变更**：`svg` 元素的 `svgSource` 属性已重命名为 `src`
-- 支持双击图片进入裁剪模式
-- `image` 元素新增 `cropX` 和 `cropY` 属性，取值范围为 `0` ~ `1`，表示原始尺寸的百分比
-- SVG 图片在缩放时保持宽高比
-- 一系列样式修复
-- `<Toolbar />` 新增 `hideOpacity` 选项
+> 📦 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)（SemVer）。从 **v1.0** 开始，我们保证公共 API 的破坏性变更都会通过主版本号体现。
 
-### 0.8.0 - 2021-01-21
+| 包 | npm | 当前版本 | 状态 |
+| --- | --- | --- | --- |
+| `@ydesign/core` | `@ydesign/core` | **0.1.9** | 公开预览 |
+| `@ydesign/react` | `@ydesign/react-editor` | **0.2.7** | 公开预览 |
+| `@ydesign/vue` | —— | —— | 规划中 |
 
-- 文本元素缩放相关问题修复
-- 文本元素新增 `letterSpacing` 与 `lineHeight` 属性
+目前所有公开包仍处于 **0.x 阶段**，部分接口可能随反馈调整。**v1.0 稳定版将与博客 [《Ydesign SDK v1.0 正式发布》](/blog/ydesign-sdk-v1) 一起发布。**
 
-### 0.7.3
+---
 
-- 若干内部 Bug 修复与稳定性改进
-- 模块导出名称相关问题修复
+## `@ydesign/core`
 
-### 0.7.0
+画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。
 
-- 工具栏 UI 大量修复
+### 0.1.9 _（当前）_
 
-### 0.6.5
+- `InpaintHandler`：AI 消除笔支持 **涂抹 / 框选 / 圈选** 三种模式，可导出黑白 mask + 底图用于后端 AI 处理
+- `ImageStrokeHandler`：图片描边支持虚线、外描边、内描边
+- `HotkeyHandler`：快捷键绑定支持 `Ctrl` / `Command` 自动适配
+- 性能：画布 resize 时的重绘批处理，大幅减少抖动
 
-- 全面优化撤销/重做能力
-- 新增 `element.clone()` 和 `page.clone()` 方法
-- 新增 `element.toJSON()` 和 `page.toJSON()` 方法
-- `<Workspace>` 组件支持更多快捷键
+### 0.1.x 系列累计
 
-### 0.6.2
+- 新增 Handler：`WorkareaHandler` / `ZoomHandler` / `ObjectsHandler` / `EventHandler` / `HotkeyHandler` / `LockHandler` / `LayerHandler` / `AlignmentHandler` / `RendererHandler` / `HistoryHandler` / `SceneHandler` / `ImageFiltersHandler` / `ImageCropHandler` / `GuidelinesHandler` / `ResizeHandler` / `ImageStrokeHandler` / `InpaintHandler`
+- `Editor` 统一通过 `EventManager` 作为事件总线
+- `CustomCanvas` 封装 Fabric `Canvas` 的初始化、销毁、尺寸同步
+- 基础工具函数：`parser`、`nanoid` 导出
 
-- 新增滤镜：Sepia（棕褐色）
-- 新增滤镜：Grayscale（灰度）
-- 修复图片无法应用滤镜的问题
-- 支持为元素设置自定义属性：`element.set({ custom: { metaInformation: 'my-data' }})`
+---
 
-### 0.5.3
+## `@ydesign/react`
 
-- 通用 Bug 修复与稳定性改进
+官方 React UI 层，基于 React 18 + Ant Design v6 + MobX + mobx-state-tree。npm 包名目前为 `@ydesign/react-editor`，v1.0 发布时会更名为 `@ydesign/react`。
 
-### 0.5.0
+### 0.2.7 _（当前）_
 
-- 提供操作侧边面板组件的新 API
-- 提供修改默认 Google Fonts 列表的新 API
-- 提供自定义默认上传行为的新 API
-- 多个侧边面板组件的性能和 UI 修复
+- 修复：图片手动调整位置后 `objects` 快照未同步的问题
+- 优化：侧边面板在移动端的布局与展开逻辑
 
-### 0.4.4
+### 0.2.6
 
-- 修复 SVG 图像翻转清晰度问题
-- 轻微调整工具栏图标
-- 新增 `store.deletePages(ids)` API
-- PDF 导出相关问题修复
-- 工具栏新增“将图片设为背景”按钮
-- 工具栏组件新增 `downloadButtonEnabled` 属性
+- 模板加载到画布时推入历史栈，支持"加载后撤销"
 
-### 0.4.3
+### 0.2.5
 
-- 减小产物体积
-- 修复小屏幕下选中文本元素时的“More”按钮问题
-- 新增加载指示器
+- `createStore` 新增 `debug` 选项，打开可以看到详细的事件日志
 
-### 0.4.1
+### 0.2.4
 
-- 侧边栏中的“Elements”现在是真实的 SVG 文件
-- 修复“我的字体”上传时的文件类型过滤
-- 画布新增元素时增加动画
+- 修复：某些场景下 `store.objects` 被触发两次更新
 
-### 0.4.0
+### 0.2.3
 
-- 支持从侧边面板上传自定义字体文件
-- 新增 `store.addFont({ name, url })`、`store.removeFont(name)` 和 `await store.loadFond(name)` API
-- 全新的侧边面板“Elements”，支持通过 https://iconscout.com/ 搜索
-
-### 0.3.1
-
-- **内部依赖大版本升级**。`polotno` 应与 `react@^17` 搭配使用，可能无法兼容 `react@^16`
-- 侧边栏 UI 支持设置自定义尺寸
-- 新增滤镜：简单阴影
-- 侧边栏 UI 滚动问题修复
-- 侧边栏背景色修复，支持任意背景色
-
-### 0.3.0
-
-- 所有元素新增 `opacity` 属性，工具栏新增透明度按钮
-- 工具栏新增复制按钮
-- `image` 和 `svg` 元素支持 `flipX` 与 `flipY` 属性
-- 工具栏新增翻转按钮
-- 新增多种对齐和层级调整选项
-- 通用样式修复与改进
-- 更稳定的字体加载
+- 阴影效果应用逻辑修正
 
 ### 0.2.2
 
-- Bug 修复：画布内文本编辑体验优化
-- 新增侧边面板：上传！
-- 文本工具栏支持折叠（对小屏更友好）
+- 画布背景支持动态切换（`store.backgroundColor` 可设为纯色或渐变对象）
+
+### 0.2.1
+
+- "框架"元素现在可选中
 
 ### 0.2.0
 
-- 新功能：锁定。`element.set({ locked: true })`，被锁定元素不可被终端用户通过画布修改
-- 新功能：`Text` 元素支持 `stroke` 与 `strokeWidth` 属性
-- 多页项目导出体验优化
-- Bug 修复：键盘删除元素仅在正确焦点下才生效
-- 修复页面聚焦异常问题
-- 性能优化
-- 优化暗色主题适配
-- 优化文本渲染与字体加载
+- **重命名**：`design` → `scene`（内部模型层）
+- `SceneHandler` 提供模板导入 / 导出的统一入口
 
-### 0.1.3
+---
 
-- 修复矢量图片视觉显示问题
+### 0.1.x 系列累计
 
-### 0.1.2
+- **侧边面板**：模板、文字、图片、形状、上传、背景、图层、尺寸、证件照、AI 消除笔 共 10 类面板
+- **工具栏**：根据选中元素类型动态切换（`textbox` / `image` / `path` / 多选 / 裁剪态 等）
+- **顶部栏**：文件创建、画布尺寸调节、主题切换
+- **`<Workspace />`** 组件：承载 Fabric canvas，提供缩放控件、快捷键、右键菜单
+- **MST Store**：统一管理 `width` / `height` / `scale` / `selectedElementsIds` / `fonts` / `editor` 等状态
+- **多语言**：`setTranslations` / `getTranslations` / `translate` / `t`
+- **后端对接**：`setBaseURL` / `setAPI` 可替换内置接口实现
+- **自定义上传**：`setUploadFunc`
+- **字体管理**：`addGlobalFont` / `removeGlobalFont` / `replaceGlobalFonts` / `setGoogleFontsVariants`
 
-- 内置常用画布尺寸列表
-- 图片组件支持无限滚动
-- 补充更多默认字体
-- 从侧边栏插入的图片使用正确的尺寸
-- 接入 Unsplash 图片库
+---
+
+## `@ydesign/vue`
+
+基于 Vue 3 + Pinia 的官方 UI 层。
+
+### 未发布（规划中）
+
+- 与 `@ydesign/react` API 对齐
+- 共享 `@ydesign/core`，JSON 数据格式完全互通
+- 详细路线图见 [Vue 集成](/docs/integrations/vue)
+
+---
+
+## v1.0 发布计划
+
+v1.0 会同时发布以下包：
+
+- `@ydesign/core@1.0.0`
+- `@ydesign/react@1.0.0`（从当前 `@ydesign/react-editor` 更名）
+- `@ydesign/vue@1.0.0-beta.1`
+
+进入 v1.0 后：
+
+- ✅ 公共 API 进入稳定期，破坏性变更会走主版本号
+- ✅ `@ydesign/core` 与 `@ydesign/react` 的 JSON schema 进入锁定，未来所有版本向后兼容
+- ✅ 发布公告、升级指南会同步发布在 [博客](/blog) 中
+
+---
+
+> 有反馈或想法？欢迎到 [GitHub Issues](https://github.com/liaojunhao/react-fabric-editor/issues) 一起讨论。

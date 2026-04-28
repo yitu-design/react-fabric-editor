@@ -64,76 +64,60 @@
     "description": "The meta title of the pricing page"
   },
   "page.pricing.meta.description": {
-    "message": "Check Ydesign pricing and plan options.",
+    "message": "Explore Ydesign pricing plans and licensing options.",
     "description": "The meta description of the pricing page"
   },
   "page.pricing.heading": {
     "message": "Pricing",
     "description": "The heading of the pricing page"
   },
-
-  "pricing.common.getStarted": { "message": "Get started" },
-  "pricing.common.buy": { "message": "Buy" },
-  "pricing.common.contact": { "message": "Contact" },
-  "pricing.common.cloudRenderLink": { "message": "Cloud Render API" },
-  "pricing.common.cloudRenderingLink": { "message": "Cloud Rendering API" },
-
-  "pricing.plan.noncommercial.name": { "message": "Non-commercial" },
-  "pricing.plan.noncommercial.f1": { "message": "For non-commercial or development usage only" },
-  "pricing.plan.noncommercial.f2": { "message": "Have a small backlink to polotno website" },
-  "pricing.plan.noncommercial.f3": { "message": "All core polotno features included" },
-  "pricing.plan.noncommercial.f4": { "message": "Basic community support" },
-  "pricing.plan.noncommercial.f5": { "message": "No \"Remove Image Background\" support" },
-  "pricing.plan.noncommercial.f6": { "message": "No {cloudRenderLink} support" },
-  "pricing.plan.noncommercial.price": { "message": "Free" },
-
-  "pricing.plan.small.name": { "message": "Small team" },
-  "pricing.plan.small.f1": { "message": "Commercial and non-commercial" },
-  "pricing.plan.small.f2": { "message": "One domain, up to 300 daily users" },
-  "pricing.plan.small.f3": { "message": "No watermarks and backlinks" },
-  "pricing.plan.small.f4": { "message": "Email support" },
-  "pricing.plan.small.f5": { "message": "No \"Remove Image Background\" support" },
-  "pricing.plan.small.f6": { "message": "No {cloudRenderLink} support" },
-  "pricing.plan.small.price": { "message": "187 USD / month" },
-
-  "pricing.plan.enterprise.name": { "message": "Enterprise" },
-  "pricing.plan.enterprise.f1": { "message": "Commercial and non-commercial usage" },
-  "pricing.plan.enterprise.f2": { "message": "Unlimited domains and daily users" },
-  "pricing.plan.enterprise.f3": { "message": "No watermarks and backlinks" },
-  "pricing.plan.enterprise.f4": { "message": "High priority features request and support" },
-  "pricing.plan.enterprise.f5": { "message": "1000 Remove Background API calls per month" },
-  "pricing.plan.enterprise.f6": { "message": "15000 {cloudRenderLink} calls per month" },
-  "pricing.plan.enterprise.price": { "message": "385 USD / month" },
-
-  "pricing.plan.ultimate.name": { "message": "Ultimate source" },
-  "pricing.plan.ultimate.f1": { "message": "Full access to source code of Polotno editor" },
-  "pricing.plan.ultimate.f2": { "message": "Enterprise license included" },
-  "pricing.plan.ultimate.f3": { "message": "Consulting about all Polotno internals" },
-  "pricing.plan.ultimate.f4": { "message": "High-priority requests for any bugs fixes" },
-  "pricing.plan.ultimate.f5": { "message": "High-priority requests for code refactoring" },
-  "pricing.plan.ultimate.f6": { "message": "Long term access to updates and new versions with yearly subscription" },
-  "pricing.plan.ultimate.price": { "message": "25,000 USD first purchase\n5,000 USD / year" },
-
-  "pricing.cta.notFit": { "message": "These plans don't fit your needs? {link}" },
-  "pricing.cta.notFit.link": { "message": "Tell us more" },
-  "pricing.cta.customDev": { "message": "Need help with custom development? {link}" },
-  "pricing.cta.customDev.link": { "message": "Contact us" },
-
-  "pricing.faq.title": { "message": "Frequently Asked Questions" },
-  "pricing.faq.q1": { "message": "When do I need to use \"Custom Development\"?" },
-  "pricing.faq.a1": {
-    "message": "Polotno framework is a tool for developers. In order to set it up and make any customization, you need to have your own development resources. \"Custom Solution\" is available if your resources are very limited or you want to boost development time. The exact price varies and is discussed individually."
+  "page.pricing.subtitle": {
+    "message": "Pricing varies depending on services, features and deployment model."
   },
-  "pricing.faq.q2": { "message": "Will I have access to the full source code on the paid plan?" },
-  "pricing.faq.a2": {
-    "message": "Polotno is provided as a minified JavaScript npm package. Full source code is available only for \"Ultimate source\" plan users."
-  },
-  "pricing.faq.q3": { "message": "What kind of data is transmitted to your servers?" },
-  "pricing.faq.a3": {
-    "message": "Only the bare minimum required for core Polotno functions. No personal information, cookies, or your site data is sent to Polotno API servers. Read more in the {privacyLink}."
-  },
-  "pricing.faq.privacyLink": { "message": "Privacy Policy" },
-  "pricing.faq.q4": { "message": "Will my subscription renew automatically?" },
-  "pricing.faq.a4": { "message": "Yes. You'll be billed every month/year. You can always cancel your subscription in the {cabinetLink}." },
-  "pricing.faq.cabinetLink": { "message": "cabinet" }
+  "page.pricing.feedback": { "message": "Feedback" },
+
+  "pricing.badge.recommend": { "message": "POPULAR" },
+  "pricing.common.buyNow": { "message": "Buy Now" },
+
+  "pricing.basic.name": { "message": "PRO Basic" },
+  "pricing.basic.meta": { "message": "(100% source code included)" },
+  "pricing.basic.desc": { "message": "Baseline online design modules, ready for secondary development." },
+  "pricing.basic.strike": { "message": "¥ 26800" },
+  "pricing.basic.now": { "message": "¥ 16800" },
+  "pricing.basic.f1": { "message": "Perpetual license" },
+  "pricing.basic.f2": { "message": "Desktop editor" },
+  "pricing.basic.f3": { "message": "Mobile editor" },
+  "pricing.basic.f4": { "message": "Admin dashboard" },
+  "pricing.basic.f5": { "message": "Server-side code" },
+  "pricing.basic.f6": { "message": "Full source code delivery" },
+
+  "pricing.pro.name": { "message": "PRO Complete" },
+  "pricing.pro.meta": { "message": "(Exclusive license)" },
+  "pricing.pro.desc": { "message": "Professional online design solution — rapid deployment and continuous updates." },
+  "pricing.pro.strike": { "message": "¥ 56800" },
+  "pricing.pro.now": { "message": "¥ 36800" },
+  "pricing.pro.f1": { "message": "Perpetual license" },
+  "pricing.pro.f2": { "message": "Desktop editor" },
+  "pricing.pro.f3": { "message": "Mobile editor" },
+  "pricing.pro.f4": { "message": "Admin dashboard" },
+  "pricing.pro.f5": { "message": "Server-side code" },
+  "pricing.pro.f6": { "message": "Full source code delivery" },
+  "pricing.pro.f7": { "message": "File parsing (PSD, PDF, AI, PPTX)" },
+  "pricing.pro.f8": { "message": "File export (PSD, PDF, GIF, SVG, MP4)" },
+  "pricing.pro.f9": { "message": "Technical support" },
+  "pricing.pro.f10": { "message": "Upgrade service" },
+
+  "pricing.enterprise.name": { "message": "PRO Enterprise Custom" },
+  "pricing.enterprise.meta": { "message": "(Industry veterans)" },
+  "pricing.enterprise.desc": { "message": "Online design solution tailored to enterprise needs with custom development services." },
+  "pricing.enterprise.custom": { "message": "Custom plan" },
+  "pricing.enterprise.button": { "message": "Request a Quote" },
+  "pricing.enterprise.f1": { "message": "One-stop design platform for enterprises of any size" },
+  "pricing.enterprise.f2": { "message": "Meet more personalized enterprise needs" },
+  "pricing.enterprise.f3": { "message": "10+ years of team expertise and technical support" },
+  "pricing.enterprise.f4": { "message": "Project delivery & implementation plan" },
+
+  "page.pricing.cta.title": { "message": "Didn't find a plan that fits?" },
+  "page.pricing.cta.text": { "message": "Tell us about your use case and we'll tailor the best solution for you." },
+  "page.pricing.cta.button": { "message": "Contact us" }
 }

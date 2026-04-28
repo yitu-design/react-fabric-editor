@@ -1,0 +1,275 @@
+/**
+ * Pricing page styles (CSS Module).
+ * 色调与 --ifm-color-primary(#2253eb) 保持一致。
+ */
+
+/* ===== 容器 ===== */
+.pricingRoot {
+  padding: 60px 20px 100px;
+  background: var(--ifm-background-surface-color);
+}
+
+[data-theme='dark'] .pricingRoot {
+  background: var(--ifm-background-color);
+}
+
+/* ===== 顶部标题区 ===== */
+.header {
+  text-align: center;
+  margin: 0 auto 60px;
+  max-width: 720px;
+}
+
+.kicker {
+  color: var(--ifm-color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--ifm-heading-color);
+}
+
+.subtitle {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.feedbackPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  background: rgba(34, 83, 235, 0.08);
+  color: var(--ifm-color-primary);
+  border-radius: 999px;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.feedbackPill:hover {
+  background: rgba(34, 83, 235, 0.15);
+  color: var(--ifm-color-primary-darker);
+  text-decoration: none;
+}
+
+.feedbackPill svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ===== 卡片栅格 ===== */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+  }
+}
+
+/* ===== 卡片 ===== */
+.card {
+  background: var(--ifm-card-background-color, #fff);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 16px;
+  padding: 40px 30px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px -10px rgba(34, 83, 235, 0.18);
+}
+
+[data-theme='dark'] .card {
+  background: var(--ifm-background-surface-color);
+  border-color: var(--ifm-color-emphasis-300);
+}
+
+/* 推荐卡 */
+.cardFeatured {
+  border: 2px solid var(--ifm-color-primary);
+  box-shadow: 0 16px 40px -14px rgba(34, 83, 235, 0.3);
+}
+
+@media (min-width: 900px) {
+  .cardFeatured {
+    transform: translateY(-8px);
+  }
+  .cardFeatured:hover {
+    transform: translateY(-12px);
+  }
+}
+
+.featuredBadge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-size: 12px;
+  padding: 4px 16px;
+  border-radius: 999px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+/* ===== 卡片头部 ===== */
+.planName {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ifm-heading-color);
+  margin: 0 0 6px;
+}
+
+.planMeta {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ifm-color-emphasis-600);
+  margin-bottom: 20px;
+}
+
+.planDesc {
+  text-align: center;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 32px;
+  min-height: 44px;
+}
+
+/* ===== 价格 ===== */
+.priceRow {
+  text-align: center;
+  margin-bottom: 28px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.priceStrike {
+  color: var(--ifm-color-emphasis-500);
+  font-size: 18px;
+  text-decoration: line-through;
+}
+
+.priceNow {
+  color: var(--ifm-color-primary);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.priceCustom {
+  color: var(--ifm-color-primary);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* ===== 按钮 ===== */
+.buyButton {
+  display: block;
+  width: 100%;
+  padding: 12px 20px;
+  background: var(--ifm-color-primary);
+  color: #fff;
+  text-align: center;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+  border: none;
+  cursor: pointer;
+}
+
+.buyButton:hover,
+.buyButton:focus {
+  background: var(--ifm-color-primary-dark);
+  color: #fff;
+  text-decoration: none;
+}
+
+.buyButtonOutline {
+  background: transparent;
+  color: var(--ifm-color-primary);
+  border: 1.5px solid var(--ifm-color-primary);
+}
+
+.buyButtonOutline:hover,
+.buyButtonOutline:focus {
+  background: var(--ifm-color-primary);
+  color: #fff;
+}
+
+/* ===== 特性列表 ===== */
+.features {
+  list-style: none;
+  padding: 28px 0 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.featureItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.featureItem svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #22c55e;
+}
+
+/* ===== 底部 CTA ===== */
+.bottomCta {
+  text-align: center;
+  margin: 80px auto 0;
+  max-width: 720px;
+  padding: 40px 30px;
+  background: linear-gradient(135deg, rgba(34, 83, 235, 0.06), rgba(34, 83, 235, 0.02));
+  border-radius: 16px;
+}
+
+.bottomCtaTitle {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--ifm-heading-color);
+}
+
+.bottomCtaText {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
