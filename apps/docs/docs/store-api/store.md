@@ -1,608 +1,305 @@
 ---
-id: store-overview
-title: Store
+id: store
+title: Store 总览
 sidebar_position: 1
 ---
 
-`Store` is a basic data model object they you are going to work with. It has about %90 API functions provided by `Polotno`.
+# Store 总览
 
-## Working with pages
+`store` 是 Ydesign 编辑器的**响应式数据中心**。所有 UI 状态（画布尺寸、缩放、选中、字体、背景等）和画布引用（`editor`）都收敛在一个 **MobX-State-Tree**（简称 MST）实例上。
 
-```js
-import { createStore } from 'polotno/model/store';
+你可以理解为：
+
+```
+React / Vue 组件 ──读──►  store  ◄──写──  用户交互
+                         │
+                         └──► store.editor.xxxHandler ──► Fabric 画布
+```
+
+组件只读 / 写 `store`，所有画布操作都通过 `store.editor` 下面的 Handler 下发；反过来，画布事件会自动同步回 `store`，视图自动更新。
+
+> 💡 与 Polotno 的 `Store` 不同，Ydesign 的数据模型里**没有 `Page`、没有 `Element` 类**。对象即 Fabric.js 的原生 `FabricObject`。多页能力后续通过 [`SceneHandler`](./scenes) 扩展，详见该页。
+
+---
+
+## 创建 Store
+
+```ts
+import { createStore } from '@ydesign/react';
+
 const store = createStore({
-  key: 'YOUR_API_KEY', // you can create it here: https://polotno.com/cabinet/
-  // you can hide back-link on a paid license
-  // but it will be good if you can keep it for Polotno project support
-  showCredit: true,
+  key: 'YOUR_API_KEY',     // 调用后端能力（字体、模板、AI）的凭据
+  token: 'user-token',      // 可选：业务登录态
+  workspaceId: 'ws-001',    // 可选：多租户隔离
 });
 ```
 
-### `store.addPage()`
+返回的是 MST 实例。所有状态字段和动作方法都挂在它上面。
 
-Store is a set of pages. Each pages have elements on it.
+### 与 `<DesignEditorApp />` 的关系
 
-```js
-const page = store.addPage();
-```
+一次性启动完整编辑器时，`createDesignEditorApp` 会**自动创建并返回** `store`：
 
-### `store.pages`
+```tsx
+import { createDesignEditorApp } from '@ydesign/react';
 
-The getter. Returns all pages of the store.
-
-### `store.activePage`
-
-The getter. Returns current active page or the last created.
-
-### `store.selectPage(id)`
-
-Mark a page as active. It will automatically scroll `<Workspace />` to that page.
-
-```js
-// select second page
-store.selectPage(store.pages[1].id);
-```
-
-### `store.deletePages(ids)`
-
-Remove pages from the store
-
-```js
-// remove current page
-store.deletePages([store.activePage.id]);
-```
-
-### `store.clear()`
-
-Remove all pages from the store
-
-```js
-store.clear(); // it will remove all data and reset undo history
-
-store.clear({ keepHistory: true }); // it will remove all data but keep undo history
-```
-
-## UI
-
-### `store.width` and `store.height`
-
-Returns size of every page.
-
-```js
-console.log('Width is', store.width);
-```
-
-### `store.setSize(width, height, shouldUseMagicResize?)`
-
-Set new size of every page in the store.
-
-```js
-// just change the pages size
-store.setSize(1000, 500);
-
-// resize all pages and apply "magic resize"
-// magic resize will automatically change sizes of all elements and adjust their position for a new size
-store.setSize(1000, 500, true);
-```
-
-### `store.scale`
-
-Getter for current zoom level of the active page.
-
-```js
-console.log('zoom is', store.scale);
-```
-
-### `store.setScale(size)`
-
-Change zooming of active page.
-
-```js
-store.setScale(2);
-```
-
-### `store.openedSidePanel`
-
-Getter for current opened side panel
-
-### `store.openSidePanel(panelName)`
-
-Change open side panel manually.
-
-```js
-store.openSidePanel('templates');
-```
-
-### `store.setUnit({ unit, dpi })`
-
-Set unit metrics to use in UI.
-
-```js
-store.setUnit({
-  unit: 'mm', // mm, cm, in, pt, px
-  dpi: 300,
-});
-```
-
-** Important! Setting new unit will NOT change values in store and elements attributes, such as `width`, `height`, `x`, `y`, `fontSize`!** They will still be saved in pixels. Unit metrics will be used only for default UI from Polotno.
-
-### `store.unit`
-
-Returns unit used in UI to display measures. By default it is `px`. You can change it to `pt`, `mm`, `cm`, `in`.
-
-### `store.dpi`
-
-Returns dpi used to convert pixels to other units.
-
-### `store.toggleBleed()`
-
-Show or hide bleed area on the workspace
-
-```js
-store.activePage.set({ bleed: 20 }); // set bleed in pixels
-
-store.toggleBleed();
-store.toggleBleed(false);
-```
-
-### `store.bleedVisible`
-
-Getter for current state of bleed visibility
-
-### `store.toggleRulers()`
-
-Show or hide rulers on workspace
-
-```js
-store.toggleRulers();
-store.toggleRulers(false);
-```
-
-### `store.rulesVisible`
-
-Getter for current state of rulers visibility
-
-### `store.setRole(role)`
-
-Set role of the current user. Possible values are: `user` and `admin`. For more information see [Roles Documentation](/docs/user-roles).
-
-```js
-store.setRole('admin');
-```
-
-## Working with elements
-
-### `store.selectedElements`
-
-Returns array of currently selected elements on the current page
-
-```js
-const firstSelected = store.selectedElements[0];
-```
-
-### `store.selectElements(ids)`
-
-Selects elements on the canvas by their ids.
-
-```js
-store.selectElements([element1.id, element2.id]);
-```
-
-### `store.deleteElements(ids)`
-
-Remove elements from the store.
-
-```js
-store.deleteElements([element1.id, element2.id]);
-```
-
-### `store.getElementById(id)`
-
-Finds elements on the store by passed id:
-
-```js
-const element = store.getElementById('some-id');
-element.set({ x: 0 });
-```
-
-### `store.groupElements([element1.id, element2.id])`
-
-Group elements. It will create a new element with type `group` and will move all passed elements inside it.
-
-```js
-const ids = store.selectedElements.map(el => el.id);
-store.groupElements(ids);
-```
-
-### `store.ungroupElements([element1.id, element2.id])`
-
-Ungroup elements. It will move all elements inside group to the page and remove the group.
-
-```js
-const id = store.selectedElements[0].id;
-store.ungroupElements([id]);
-```
-
-## History
-
-### `store.history.canUndo`
-
-Can we undo state?
-
-### `store.history.undo()`
-
-Undo last changes
-
-```js
-store.activeElements[0].set({ x: 10 });
-store.history.undo();
-```
-
-### `store.history.canRedo`
-
-Can we redo state?
-
-### `store.history.redo()`
-
-Redo changes.
-
-```js
-// cancel changes
-store.history.undo();
-
-// apply changes again
-store.history.redo();
-```
-
-### `store.history.transaction(async () => {})`
-
-Batch several actions into one history entry.
-
-```js
-store.history.transaction(async () => {
-  const element = store.activePage.addElement({
-    type: 'text',
-    text: 'loading',
-  });
-  const text = await serverRequest();
-  element.set({ text });
-});
-```
-
-### `store.history.ignore(async () => {})`
-
-Run transaction that should be ignored in history
-
-```js
-store.history.ignore(() => {
-  // that change will be NOT create new history point
-  element.set({ x: 0, y: 0 });
-});
-```
-
-### `store.history.startTransaction()`
-
-Create a new history transaction. After that command all changes will be recorded as one history point.
-
-### `store.history.endTransaction()`
-
-Finish created transaction and record all changes as one history point.
-
-### `store.history.clear()`
-
-Clear history.
-
-## Serializations
-
-### `store.toJSON()`
-
-Save store into plain object.
-
-```js
-const json = store.toJSON();
-
-// your own function to save JSON somewhere
-saveIntoBackend(JSON.stringify(json));
-```
-
-### `store.loadJSON(json, keepHistory?)`
-
-Load passed json into the store. It will update all properties, pages and elements. By default loading JSON into the store will reset undo/redo history (so a user can't undo it). You can use `keepHistory` argument, if you want to preserve the history.
-
-```js
-import { createStore } from 'polotno/model/store';
-const store = createStore({
-  key: YOUR_API_KEY, // you can create it here: https://polotno.com/cabinet/
-  // you can hide back-link on a paid license
-  // but it will be good if you can keep it for Polotno project support
-  showCredit: true,
+const { store } = createDesignEditorApp({
+  container: document.getElementById('root'),
+  key: 'YOUR_API_KEY',
 });
 
-// save to JSON at some point of time
-const json = store.toJSON();
-
-// load from JSON
-// remember that "json" should be a javascript object
-// if you have a json string, you may need to parse it - JSON.parse(string);
-store.loadJSON(json);
-
-// load JSON by save previous undo history
-// a user can undo this action
-store.loadJSON(json, true);
+// store 就是同一个实例，后续所有读写都基于它
+store.setSize({ width: 1200, height: 800 });
 ```
 
-## Events
+---
 
-### `store.on('change', () => {})`
+## 基本状态字段
 
-Listen to any changes in the store. The event may trigger frequently on some operations like resize or dragging. `store.on()` will return back unsubscribe function.
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `width` | `number` | 画布宽度（单位：像素）|
+| `height` | `number` | 画布高度（单位：像素）|
+| `scale` | `number` | 当前缩放比，`1` 表示 100% |
+| `scaleToFit` | `number` | "适配屏幕"下的基础缩放值 |
+| `unit` | `'px' \| 'mm' \| 'cm' \| 'in'` | 画布单位 |
+| `dpi` | `number` | 打印分辨率，默认 72 |
+| `bleed` | `number` | 出血位（印刷场景）|
+| `bleedVisible` | `boolean` | 是否显示出血线 |
+| `rulesVisible` | `boolean` | 是否显示标尺 |
+| `backgroundColor` | `string \| object` | 背景色，支持纯色或渐变对象 |
+| `selectedElementsIds` | `string[]` | 当前选中的元素 ID 列表 |
+| `fonts` | `Font[]` | 当前设计用到的字体 |
+| `openedSidePanel` | `string` | 当前打开的侧边面板名（`templates` / `text` / ...）|
+| `editor` | `Editor \| null` | `@ydesign/core` 的 `Editor` 实例，持有所有 Handler |
+| `objects` | `Array<any>` | 画布上所有元素的快照（只读镜像）|
 
-```js
-// unsubscribe function
-const off = store.on('change', () => {
-  console.log('something changed');
-});
-// that line will unsubscribe from the event
-off();
+> `editor` 字段是"**面向画布的遥控器**"：所有画布操作（添加元素、缩放、裁剪、历史等）都通过 `store.editor.xxxHandler.xxx()` 下发。详见 [元素操作](./elements) 与 [场景操作](./scenes)。
 
-// write a function for throttle saving
-let timeout = null;
-const requestSave = () => {
-  // if save is already requested - do nothing
-  if (timeout) {
-    return;
-  }
-  // schedule saving to the backend
-  timeout = setTimeout(() => {
-    // reset timeout
-    timeout = null;
-    // export the design
-    const json = store.toJSON();
-    // save it to the backend
-    fetch('https://example.com/designs', {
-      method: 'POST',
-      body: JSON.stringify(json),
-    });
-  }, 1000);
-};
+---
 
-// request saving operation on any changes
-store.on('change', () => {
-  requestSave();
-});
+## 常用派生视图
+
+MST 的 `views` 让你可以拿到"从源状态计算出"的派生值：
+
+```ts
+// 当前选中的元素（Fabric 实例）
+store.selectedElements;
+// => FabricObject[]
+
+// 递归展开选中（组里的子元素一并返回）
+store.selectedShapes;
+// => FabricObject[]（不含 group 自身）
+
+// 按 ID 拿到元素
+store.getElementById('abc123');
+
+// 按回调条件查找第一个元素（递归搜索 group）
+store.find(e => e.type === 'textbox');
 ```
 
-## Export
+---
 
-### `store.waitLoading()`
+## 常用 Actions（UI 层）
 
-Wait until all resources (images, fonts, etc) are loaded and displayed on the canvas.
+这些 actions 是用户交互时常用的入口：
 
-```js
-// import data
-store.loadJSON(json);
-// wait for loading
-await store.waitLoading();
-// do export
-const url = await store.toDataURL();
-```
+### 画布尺寸 / 单位 / 背景
 
-### `await store.toDataURL()`
+```ts
+// 画布尺寸（会同步到画布）
+store.setSize({ width: 1200, height: 800 });
 
-Export store into image in base64 URL format
+// 单位 / DPI
+store.setUnit({ unit: 'mm', dpi: 300 });
 
-```js
-// default export
-await store.toDataURL();
-
-// make exported image 2x bigger (higher quality)
-await store.toDataURL({ pixelRatio: 2 });
-
-// ignore page background on export
-await store.toDataURL({ ignoreBackground: true });
-
-// export as jpg
-await store.toDataURL({ mimeType: 'image/jpg' });
-
-// export only required page
-await store.toDataURL({ pageId: store.pages[1].id });
-
-// export with page bleed
-await store.toDataURL({ includeBleed: true });
-```
-
-### `await store.saveAsImage()`
-
-`saveAsImage` will export drawing into image and save it as local file. By default it exports just the first page. If you need to export another pages, pass `pageId` property.
-
-```js
-// default export
-store.saveAsImage({ fileName: 'polotno.png' });
-
-// export as jpg
-store.saveAsImage({ mimeType: 'image/jpg' });
-
-// make exported image 2x bigger (higher quality)
-store.saveAsImage({ pixelRatio: 2 });
-
-// ignore page background on export
-store.saveAsImage({ ignoreBackground: true });
-
-// export second page
-store.saveAsImage({ pageId: store.pages[1].id });
-
-// export with page bleed
-store.saveAsImage({ includeBleed: true });
-```
-
-### `async store.toPDFDataURL()`
-
-Export store into PDF file in base64 URL format. You can use it to save to the backend.
-
-```js
-// default export
-await store.toPDFDataURL();
-
-// double exported quality
-await store.toPDFDataURL({ pixelRatio: 2 });
-
-// ignore page background on export
-await store.toPDFDataURL({ ignoreBackground: true });
-
-// export only sub set of pages
-await store.toPDFDataURL({ pageIds: [store.pages[0].id, store.pages[2].id] });
-
-// export with page bleed and crop marks
-await store.toPDFDataURL({ includeBleed: true, cropMarkSize: 20 });
-```
-
-### `await store.saveAsPDF()`
-
-`saveAsPDF` will export drawing into PDF and save it as local file. By default it exports just the first page. If you need to export another pages, pass `pageId` property.
-
-```js
-// default export
-await store.saveAsPDF({ fileName: 'polotno.pdf' });
-
-// change default dpi
-// changing DPI will not effect quality of the export. But it may change page size of exported PDF
-await store.saveAsPDF({ dpi: 300 }); // default is store.dpi, it equals 72
-
-// ignore page background on export
-await store.saveAsPDF({ ignoreBackground: true });
-
-// change export quality
-await store.saveAsPDF({ pixelRatio: 2 });
-
-// export with page bleed
-await store.saveAsPDF({ includeBleed: true });
-
-// export with page bleed and crop marks
-await store.saveAsPDF({ includeBleed: true, cropMarkSize: 20 });
-
-// export only sub set of pages
-await store.saveAsPDF({ pageIds: [store.pages[0].id, store.pages[2].id] });
-```
-
-### `await store.toBlob()`
-
-Export store into blob object, it may work faster than `toDataURL` method.
-
-```js
-// default export
-await store.toBlob();
-
-// make exported image 2x bigger (higher quality)
-await store.toBlob({ pixelRatio: 2 });
-
-// ignore page background on export
-await store.toBlob({ ignoreBackground: true });
-
-// export as jpg
-await store.toBlob({ mimeType: 'image/jpg' });
-
-// export only required page
-await store.toBlob({ pageId: store.pages[1].id });
-
-// export with page bleed
-await store.toBlob({ includeBleed: true });
-```
-
-### `await store.toHTML()`
-
-**Warning: this function is beta and may produce inconsistent result**.
-
-Export store into HTML string.
-
-```js
-const html = await store.toHTML();
-
-const html = await store.toHTML({
-  elementHook: ({ dom, element }) => {
-    // post process dom representation of the element
-    dom.className = 'my-element';
-    return dom;
-  },
-});
-```
-
-### `await store.saveAsHTML()`
-
-**Warning: this function is beta and may produce inconsistent result**.
-
-Export store into HTML string and save it as local `.html` file.
-
-### `await store.toGIFDataURL()`
-
-Export store into GIF image in base64 URL format.
-
-### `await store.saveAsGIF()`
-
-`saveAsGIF` will export drawing into GIF and save it as local file.
-
-### `store.setElementsPixelRatio(ratio)`
-
-In most of scenarios `polotno` is rasterizing (converting into bitmap) vector elements such as texts and svg images.
-When you do hight quality exports, you may want to temporary increase resolution of rendered elements.
-
-```js
-// make sure all elements are rendered with increased quality
-store.setElementsPixelRatio(2);
-// do the export
-await store.toDataURL({ pixelRatio: 2 });
-```
-
-## Working with fonts
-
-### `store.addFont({ fontFamily, url })`
-
-The function to add a new custom font to the user project. Added fonts will be saved into exported JSON. If you want to add fonts available globally (ignored in JSON export), take a look into [Fonts Tutorial](/docs/config#how-to-change-available-fonts).
-
-```js
-store.addFont({
-  fontFamily: 'MyCustomFont',
-  url: serverUrlOrBase64,
-});
-```
-
-Also you can use a richer API for more control:
-
-```js
-store.addFont({
-  fontFamily: 'MyCustomFont',
-  styles: [
-    {
-      src: 'url(pathToNormalFile.ttf)',
-      fontStyle: 'normal',
-      fontWeight: 'normal',
-    },
-    {
-      src: 'url(pathToBoldFile.ttf)',
-      fontStyle: 'normal',
-      fontWeight: 'bold',
-    },
+// 背景色（支持纯色 / 渐变）
+store.setBackgroundColor('#f0f0f0');
+store.setBackgroundColor({
+  type: 'linear',
+  coords: { x1: 0, y1: 0, x2: 1, y2: 1 },
+  colorStops: [
+    { offset: 0, color: '#ff6a00' },
+    { offset: 1, color: '#2253eb' },
   ],
 });
+
+// 缩放（仅改 UI 字段；缩放画布请用 store.editor.zoomHandler）
+store.setScale(1);
 ```
 
-Or you can just register font in the store and then **manually** add required CSS into the page:
+### 选中 / 批量操作
 
-```js
+```ts
+// 选中一批元素
+store.selectElements(['id-1', 'id-2']);
+
+// 添加新元素（来自 JSON）
+store.addElement({
+  type: 'textbox',
+  text: 'Hello Ydesign',
+  left: 100,
+  top: 100,
+  fontSize: 48,
+  fill: '#111',
+});
+
+// 批量修改属性（作用在当前选中，或指定 element）
+store.set({ opacity: 0.8 });
+store.set({ fill: '#ff6a00' }, someElement);
+
+// 批量删除
+store.deleteElements(['id-1', 'id-2']);
+
+// 克隆当前选中
+store.clone();
+```
+
+### 图层
+
+```ts
+store.moveElementsUp(['id-1']);       // 向上一层
+store.moveElementsDown(['id-1']);     // 向下一层
+store.moveElementsTop(['id-1']);      // 置顶
+store.moveElementsBottom(['id-1']);   // 置底
+
+// 按钮态判断
+store.canMoveElementsUp(['id-1']);    // => boolean
+store.canMoveElementsTop(['id-1']);
+```
+
+详见 [元素操作 · 图层](./elements#图层操作)。
+
+### 字体
+
+```ts
 store.addFont({
-  fontFamily: 'MyCustomFont',
+  fontFamily: 'Noto Sans SC',
+  url: 'https://cdn.example.com/noto-sans-sc.woff2',
+});
+
+store.removeFont('Noto Sans SC');
+
+// 按需预加载某个字体（返回 Promise，等待字体可用）
+await store.loadFont('Noto Sans SC');
+```
+
+> 字体有 **用户字体**（存在 `store.fonts`，随设计一起导出）与 **全局字体**（进程级注册，不进入 JSON）两种。详见 [编辑器配置 · 字体管理](../config#字体管理)。
+
+### 撤销 / 重做
+
+历史栈由 `HistoryHandler` 管理，暴露在 `editor.historyHandler`：
+
+```ts
+store.editor?.historyHandler.undo();
+store.editor?.historyHandler.redo();
+
+// 查询是否可以继续撤销 / 重做
+const { hasUndo, hasRedo } = store.editor!.historyHandler.getStatus();
+```
+
+### 导入 / 导出
+
+```ts
+// 导出 JSON（完整设计稿）
+const json = store.toJSON();
+
+// 从 JSON 加载设计稿
+await store.loadJSON(json);
+
+// 导出图片（base64 / Blob / 下载到本地）
+const dataUrl = await store.toDataURL({ multiplier: 2, format: 'png' });
+const blob = await store.toBlob({ multiplier: 2, format: 'jpeg', quality: 0.9 });
+await store.saveAsImage({ multiplier: 2, format: 'png', fileName: 'my-design.png' });
+```
+
+完整导出选项见 [场景操作 · 导入 / 导出](./scenes#导入--导出)。
+
+---
+
+## 响应式：订阅状态变化
+
+### 方式 A：React `observer`
+
+`@ydesign/react` 已经把 observer 用在所有内置组件上。你自己的组件也可以：
+
+```tsx
+import { observer } from 'mobx-react-lite';
+
+const MyStatusBar = observer(({ store }) => {
+  return (
+    <div>
+      画布：{store.width} × {store.height} px｜选中 {store.selectedElementsIds.length} 个元素
+    </div>
+  );
 });
 ```
 
-### `store.removeFont(name)`
+### 方式 B：MobX `reaction` / `autorun`
 
-Remove custom font from the store by its name
+适合和 React 无关的业务逻辑（自动保存、脏标记、统计等）：
 
-```js
-store.removeFont('MyCustomFont');
+```ts
+import { reaction } from 'mobx';
+
+reaction(
+  () => store.toJSON(),
+  json => {
+    localStorage.setItem('design-draft', JSON.stringify(json));
+  },
+  { delay: 1000 },  // 1s 节流
+);
 ```
 
-### `store.loadFont(name)`
+### 方式 C：`store.on('change', cb)`
 
-Prepare the font to use on the webpage. Text elements inside `<Workarea>` will use this function automatically.
-But it can be useful if you want to show a list of fonts somewhere in the UI.
-`store.loadFont(name)` function will add font to the webpage, so the browser can render correct font.
+当 `store.objects`（画布对象快照）发生变化时触发，专门用于"设计稿改动检测"：
+
+```ts
+const dispose = store.on('change', objects => {
+  console.log('画布对象变动：', objects.length, '个元素');
+});
+
+// 取消订阅
+dispose();
+```
+
+---
+
+## 序列化
+
+直接用 MST 的 `getSnapshot`：
+
+```ts
+import { getSnapshot } from 'mobx-state-tree';
+
+const snapshot = getSnapshot(store);
+// => 纯 JSON：{ width, height, scale, backgroundColor, fonts, ... }
+```
+
+如果你只关心画布内容（元素 + 工作区），用 `store.toJSON()` 更直接，它只包含 Fabric 可再序列化的对象数据。
+
+---
+
+## 完整字段 / 方法参考
+
+- 👉 [元素操作（Elements）](./elements)
+- 👉 [场景 & 导入导出（Scenes）](./scenes)
+- 👉 [编辑器配置（上传 / 字体 / i18n / 主题）](../config)
+- 👉 [@ydesign/core · Handler 列表](../overview#ydesigncore--画布渲染核心)
+
+---
+
+## FAQ
+
+**Q：为什么没有 `Page` / `Element` 类？**
+A：Ydesign 底层直接用 Fabric.js 的 `FabricObject`，"元素"就是 Fabric 对象。好处是无额外抽象层、生态兼容性好、上手成本低。Polotno 的 `Element` 类更像一个适配层，Ydesign 认为多此一举。
+
+**Q：我的设计有多页，怎么办？**
+A：当前版本只支持单页。多页能力将通过 [`SceneHandler`](./scenes#多页场景规划中) 扩展，每一页对应一份独立的画布 JSON，切换时通过 `importFromJSON` 热加载。详见场景文档。
+
+**Q：能直接 mutate `store.width = 1000` 吗？**
+A：不能。MST 的顶层字段只接受 action 写入，请用 `store.setSize({ width: 1000, height: ... })`。
+
+**Q：`store.editor` 为什么可能是 `null`？**
+A：`Editor` 是在挂载 `<Workspace />` 时异步创建的。使用前记得判空（或者用 `?.` 调用）：`store.editor?.zoomHandler.zoomToFit()`。
