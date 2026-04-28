@@ -1,44 +1,86 @@
 ---
-title: Editor configuration
-sidebar_position: 2
+id: config
+title: Editor Configuration
+sidebar_position: 4
 ---
 
-### How to change image upload behavior?
+# Editor Configuration
 
-The default [SidePanel Component](/docs/side-panel) has `Upload` tab to import local images into the project. By default `polotno` just converting local file into base64 string. Resulted URL strings are using for `image` elements. Using base64 string may produce projects with a large size, since images will be fully encoded inside JSON.
+`@ydesign/react` exposes a small set of **global configuration** APIs to tune the editor's runtime behavior: upload strategy, backend host, i18n, fonts, color presets, timeouts, and so on. They are different from the [Customizations](./customizations) chapter — customizations are about *replacing* or *trimming* UI, while the APIs in this page are "**set once, applied globally**" switches.
 
-**It is very recommended to upload images into your server!** It will make JSON much smaller and easier to read. Also it will improve the performance of the editor a lot!
+> 💡 Every API on this page comes from the real source code. They should be called **before** `createDesignEditorApp(...)` so the editor picks up the right configuration on initialization.
 
-If you want to upload local images to your server you can do this:
+---
 
-```js
-import { setUploadFunc } from 'polotno/config';
+## How to change image upload behavior?
 
-// define our upload function
-// you have to write your own logic, that fits your API
-async function upload(localFile) {
+The default [SidePanel component](./side-panel/side-panel-overview) ships an `Upload` tab that imports local images into the project. Out of the box, it converts the local file into a **base64 string** and embeds it directly into the `image` element.
+
+base64 works, but it makes your design JSON balloon quickly — a 2MB image alone can push a JSON past 3MB. We strongly recommend wiring up your own object storage (S3 / OSS / COS / your own image server). Upload to the server first, then store only the short URL in the JSON: smaller payloads, faster loading, and CDN-friendly.
+
+```ts
+import { setUploadFunc } from '@ydesign/react/side-panel/upload-panel';
+
+// Signature: (file: File) => Promise<string>
+async function upload(localFile: File) {
   const formData = new FormData();
   formData.append('files[]', localFile);
-  const res = await fetch(yourServerURL, {
+
+  const res = await fetch('https://your-api.com/upload', {
     method: 'POST',
     body: formData,
   });
-  const json = await res.json();
-  const { url } = json;
-  // return simple and short url
+  const { url } = await res.json();
+
+  // Must return a usable URL string
   return url;
 }
 
-// set new function
 setUploadFunc(upload);
 ```
 
-### How to translate UI?
+After this is registered, every image picked from the Upload panel goes through your function, and the editor uses the returned URL directly.
 
-If you want to translate UI into a different language or change some labels you can use this:
+---
 
-```js
-import { setTranslations } from 'polotno/config';
+## Switch the backend host / replace an endpoint
+
+`@ydesign/react` ships a few built-in endpoints (font list, template list, image upload, AI eraser, etc.). If your backend lives at a different host, one line is enough:
+
+```ts
+import { setBaseURL } from '@ydesign/react';
+
+setBaseURL('https://api.your-company.com');
+```
+
+If a specific endpoint has a different path or shape, override it individually:
+
+```ts
+import { setAPI } from '@ydesign/react';
+
+// Point template list to your own backend
+setAPI('templateList', () => ({
+  url: 'https://your-api.com/v2/design-templates',
+}));
+
+// Override the upload endpoint (method / url / data are all supported)
+setAPI('uploadImage', () => ({
+  method: 'POST',
+  url: 'https://your-api.com/assets/upload',
+}));
+```
+
+Overridable endpoint keys: `fontList`, `templateList`, `templateDetail`, `uploadImage`, `psdParse`, `createRecord`, `updateRecord`, `recordDetail`, `resourcesDetail`, `teamFontList`, `inpaint`.
+
+---
+
+## How to translate the UI?
+
+To translate the UI into another language or just tweak some labels:
+
+```ts
+import { setTranslations } from '@ydesign/react';
+
 setTranslations({
   sidePanel: {
     text: 'Текст',
@@ -47,133 +89,227 @@ setTranslations({
 });
 ```
 
-If you need to know full scheme of translation object you can use:
+If you need the full key schema (helpful when translating to a new language):
 
-```js
-import { getTranslations } from 'polotno/config';
+```ts
+import { getTranslations } from '@ydesign/react';
 
-// log full translations object
 console.log(getTranslations());
 ```
 
-**If you are working on a translation for any language or just changing default labels, please share your results with anton@polotno.com or on [discord](https://discord.gg/W2VeKgsr9J). It will help to make better defaults for UI and to make ready-to-use translations. Thanks.**
+> 📮 **If you finish a complete translation for a language, please share it back via a GitHub Issue or PR.** It helps `@ydesign` ship better default translations and saves time for everyone else.
 
-Also you can use the same translation API to translate your custom components.
+The same translation API can also localize your own custom components:
 
-```js
+```tsx
 import { observer } from 'mobx-react-lite';
-import { t } from 'polotno/utils/l10n';
+import { t } from '@ydesign/react/utils/l10n';
 
-// in your component
 const App = observer(() => {
-  return <div>{t('sidePanel.yourLabel')}</div>; // sidePanel.yourLabel is a key in translations object
+  return <div>{t('sidePanel.yourLabel')}</div>;
+  // sidePanel.yourLabel is a key in the translation dictionary
 });
 ```
 
-### How to change available fonts?
+`t` is an alias of `translate` — fully equivalent.
 
-There are three types of fonts in `Polotno`:
+---
 
-1. Google fonts
-2. User fonts defined in `store.fonts`
-3. Global fonts
+## How to manage fonts?
 
-#### (1) Google fonts usage
+In `@ydesign` there are three font sources:
 
-In the default text toolbar, `Polotno` is using a very large list of google fonts. If you don't want to enable the full list or if you want to disable it you can use this:
+1. **Google Fonts**
+2. **User fonts** — added via `store.fonts`, serialized with the design
+3. **Global fonts** — added via global APIs, available to every user, but **not** included in the design JSON
 
-```js
-import { setGoogleFonts } from 'polotno/config';
-// pass an array with google fonts names
-setGoogleFonts(['Roboto']);
-// pass empty array if you don't want to see google fonts in available fonts
-setGoogleFonts([]);
+### (1) Google Fonts
 
-// restore default loading of google fonts using Polotno API
-setGoogleFonts('default');
-```
+By default, `@ydesign` will load fonts from Google Fonts. Each font ships with 4 default variants: regular / italic / bold / bold-italic. If you only need a subset (to save bandwidth):
 
-By default Polotno will load regular, italic, bold and bold italic styles from the font. If you want to customize this and change default styles you can use this:
+```ts
+import { setGoogleFontsVariants } from '@ydesign/react';
 
-```js
-import { setGoogleFontsVariants } from 'polotno/config';
-
-// default is
+// Default value
 setGoogleFontsVariants('400,400italic,700,700italic');
 
-// load only regular and thin styles
+// Load only regular and thin
 setGoogleFontsVariants('400,100');
 ```
 
-#### (2) User fonts
+Read the current variants:
 
-If you want to add/remove fonts specific for the user you can use [Store Fonts API](/docs/store-overview#working-with-fonts).
+```ts
+import { getGoogleFontsVariants } from '@ydesign/react';
 
-Fonts added into `store` directly will be included into JSON export via `store.toJSON()`.
+console.log(getGoogleFontsVariants()); // '400,400italic,700,700italic'
+```
 
-A user can add/remove fonts from the default "Text" side-panel inside "fonts" tab.
+If you need the raw Google Fonts CSS URL (for previewing in your custom UI for example):
 
-#### (3) Global fonts
+```ts
+import { getGoogleFontsUrl, injectGoogleFont } from '@ydesign/react';
 
-If you want to add fonts that you want to enable for all users you can use global API. Fonts added via global API will be NOT added into JSON export.
+const url = getGoogleFontsUrl('Roboto');
+// → https://fonts.googleapis.com/css?family=Roboto:400,400italic,700,700italic
 
-```js
-import { addGlobalFont } from 'polotno/config';
+// Or inject the font into the page directly
+injectGoogleFont('Roboto');
+```
 
-// add font by its URL
+### (2) User fonts
+
+To add or remove fonts for the current user, use the [Store Fonts API](./store-api/store#fonts).
+
+Fonts added through `store.fonts` are exported via `store.toJSON()`. That means when another user opens the same design, the same fonts are loaded automatically. End users can also manage them from the default "Text" side panel under the "Fonts" tab.
+
+### (3) Global fonts
+
+If you have fonts that should be **available to all users** (e.g. your brand typeface), use the global API:
+
+```ts
+import { addGlobalFont } from '@ydesign/react';
+
+// Add by URL
 addGlobalFont({
   fontFamily: 'MyCustomFont',
-  url: url,
+  url: 'https://your-cdn.com/fonts/MyCustomFont.woff2',
 });
 
-// more control over fonts
+// Or with fine-grained control over weights / styles
 addGlobalFont({
   fontFamily: 'MyCustomFont',
   styles: [
     {
-      src: 'url(pathToNormalFile.ttf)',
+      src: 'url(https://your-cdn.com/fonts/MyCustomFont-Regular.ttf)',
       fontStyle: 'normal',
       fontWeight: 'normal',
     },
     {
-      src: 'url(pathToBoldFile.ttf)',
+      src: 'url(https://your-cdn.com/fonts/MyCustomFont-Bold.ttf)',
       fontStyle: 'normal',
       fontWeight: 'bold',
     },
   ],
 });
 
-// if a font is already added into the page by some CSS
-// you can register it inside polotno
-// so it can be listed in available fonts in the toolbar
-
+// If a font is already loaded externally via CSS, just register it.
+// It will then appear in the toolbar font dropdown.
 addGlobalFont({
   fontFamily: 'MyCustomFont',
 });
 ```
 
-### Hot to get API endpoints to get a list of available google fonts?
+Removal and replacement:
 
-```js
-import { getGoogleFontsListAPI, getGoogleFontImage } from 'polotno/config';
+```ts
+import { removeGlobalFont, replaceGlobalFonts } from '@ydesign/react';
 
-// returns an URL to api.polotno.com
-const url = getGoogleFontsListAPI();
-// when you fetch the list you can show preview of every font in the list
-// to get image path you can use this:
-<img src={getGoogleFontImage('Roboto')} />;
+// Remove a single font
+removeGlobalFont('MyCustomFont');
+
+// Replace the whole global font list at once
+replaceGlobalFonts([
+  { fontFamily: 'Inter', url: 'https://your-cdn.com/Inter.woff2' },
+  { fontFamily: 'Roboto Mono', url: 'https://your-cdn.com/RobotoMono.woff2' },
+]);
 ```
 
-## Change default preset colors in color picker
+> ⚠️ **Global fonts are NOT included in `store.toJSON()`.** When the design is reopened in an environment that hasn't called `addGlobalFont`, the font reference will be lost. If a font must follow the design, register it via `store.fonts` instead.
 
-By default color picker generates preset colors from (1) used colors in the design and (2) default colors. You can change your logic with your own presets
+### Font load timeout callback
 
-```js
-import { setColorsPresetFunc } from 'polotno/config';
+Fonts come from the network and occasionally fail to load. Showing a toast is a sensible default:
 
-// define your own function
-setColorsPresetFunc(store => {
-  // return array of colors
-  return ['#000', '#fff'];
+```ts
+import { setFontLoadTimeoutCallback, setFontLoadTimeout } from '@ydesign/react';
+import { message } from 'antd';
+
+// Load timeout in milliseconds
+setFontLoadTimeout(15_000);
+
+// Callback when a font fails to load in time. `msg` includes the font name.
+setFontLoadTimeoutCallback(msg => {
+  message.warning(msg);
 });
 ```
+
+---
+
+## Asset load timeout
+
+Beyond fonts, the editor also loads images / SVGs / template JSON over the network. They share a global timeout:
+
+```ts
+import { setAssetLoadTimeout, getAssetLoadTimeout } from '@ydesign/react';
+
+setAssetLoadTimeout(30_000); // 30s
+console.log(getAssetLoadTimeout()); // 30000
+```
+
+---
+
+## Change default preset colors in the background panel
+
+The "Background" panel ships with a default palette. If your product has a brand or theme, swap it in one call:
+
+```ts
+import { setBackgroundColorsPreset } from '@ydesign/react/side-panel/background-panel';
+
+setBackgroundColorsPreset([
+  '#ffffff',
+  '#000000',
+  '#f5f5f5',
+  '#ff4d4f',
+  '#1677ff',
+  '#52c41a',
+]);
+```
+
+---
+
+## Register a custom toolbar component
+
+The toolbar renders different controls depending on the selected element type (`textbox`, `image`, `path`, …). If you've added a new element type or want to replace the toolbar of an existing one:
+
+```ts
+import { registerToolbarComponent } from '@ydesign/react/toolbar';
+import { MyQRCodeToolbar } from './my-qrcode-toolbar';
+
+// Show MyQRCodeToolbar when a 'qrcode' element is selected
+registerToolbarComponent('qrcode', MyQRCodeToolbar);
+```
+
+Toolbar components receive `{ store }` as props, so you can act on `store.selectedElements` from there.
+
+---
+
+## When should I call these APIs?
+
+All of them are **process-level singletons**. Call them once at your app entry, **before** `createDesignEditorApp(...)`:
+
+```tsx
+// app.tsx
+import { setBaseURL, setTranslations, addGlobalFont, setUploadFunc, createDesignEditorApp } from '@ydesign/react';
+import zhCN from './i18n/zh-CN.json';
+
+// 1) Configure globals
+setBaseURL(import.meta.env.VITE_API_BASE);
+setTranslations(zhCN);
+addGlobalFont({ fontFamily: 'Brand-Sans', url: '/fonts/brand.woff2' });
+setUploadFunc(myUpload);
+
+// 2) Boot the editor
+createDesignEditorApp({
+  container: document.getElementById('root')!,
+  key: 'YOUR_API_KEY',
+});
+```
+
+---
+
+## Further reading
+
+- [Customizations](./customizations) — how to replace / extend UI
+- [Overview](./overview) — Core / UI two-layer architecture
+- [Store API](./store-api/store) — read & write canvas state
