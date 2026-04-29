@@ -1,211 +1,99 @@
 import React from 'react';
 
+/**
+ * 最小可运行的 fabric.js JSON 示例
+ * - 一个 workarea（画布底板）
+ * - 一张网络图片
+ * - 一段带字体的文字
+ */
 const DEFAULT_JSON = {
+  version: '6.9.1',
   width: 1080,
   height: 1080,
-  fonts: [],
-  pages: [
+  objects: [
     {
-      id: 'w76qNOu-sr',
-      children: [
-        {
-          id: 'voQ9zYqhvt',
-          type: 'image',
-          x: 0,
-          y: 0,
-          rotation: 0,
-          opacity: 1,
-          visible: true,
-          locked: false,
-          blurEnabled: false,
-          blurRadius: 10,
-          brightnessEnabled: false,
-          brightness: 0,
-          sepiaEnabled: false,
-          grayscaleEnabled: false,
-          shadowEnabled: false,
-          shadowBlur: 5,
-          shadowOffsetX: 0,
-          shadowOffsetY: 0,
-          shadowColor: 'black',
-          selectable: true,
-          alwaysOnTop: false,
-          showInExport: true,
-          width: 1080,
-          height: 1080,
-          src: 'https://images.unsplash.com/photo-1525268771113-32d9e9021a97?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTY5OTZ8MHwxfHNlYXJjaHwyfHxwYXN0ZWwlMjBiYWxsb29ufGVufDB8fHx8MTYzMDk5ODE4OQ&ixlib=rb-1.2.1&q=80&w=1080',
-          cropX: 0,
-          cropY: 0,
-          cropWidth: 1,
-          cropHeight: 1,
-          cornerRadius: 0,
-          flipX: false,
-          flipY: false,
-          clipSrc: '',
-          borderColor: 'black',
-          borderSize: 0,
-        },
-        {
-          id: '_UpqKWLYBM',
-          type: 'text',
-          x: 189.1818723754583,
-          y: 129.75903614457823,
-          rotation: 0,
-          opacity: 1,
-          visible: true,
-          locked: false,
-          blurEnabled: false,
-          blurRadius: 10,
-          brightnessEnabled: false,
-          brightness: 0,
-          sepiaEnabled: false,
-          grayscaleEnabled: false,
-          shadowEnabled: false,
-          shadowBlur: 5,
-          shadowOffsetX: 0,
-          shadowOffsetY: 0,
-          shadowColor: 'black',
-          selectable: true,
-          alwaysOnTop: false,
-          showInExport: true,
-          text: 'Birthday',
-          placeholder: '',
-          fontSize: 250,
-          fontFamily: 'Cookie',
-          fontStyle: 'normal',
-          fontWeight: 'normal',
-          textDecoration: '',
-          fill: 'black',
-          align: 'center',
-          width: 736.0987892604895,
-          height: 300,
-          strokeWidth: 0,
-          stroke: 'black',
-          lineHeight: 1.2,
-          letterSpacing: 0,
-        },
-        {
-          id: 'nAzzW9iZFy',
-          type: 'text',
-          x: 269.9999999899999,
-          y: 46.899390591100996,
-          rotation: 0,
-          opacity: 1,
-          visible: true,
-          locked: false,
-          blurEnabled: false,
-          blurRadius: 10,
-          brightnessEnabled: false,
-          brightness: 0,
-          sepiaEnabled: false,
-          grayscaleEnabled: false,
-          shadowEnabled: false,
-          shadowBlur: 5,
-          shadowOffsetX: 0,
-          shadowOffsetY: 0,
-          shadowColor: 'black',
-          selectable: true,
-          alwaysOnTop: false,
-          showInExport: true,
-          text: 'HAPPY',
-          placeholder: '',
-          fontSize: 80,
-          fontFamily: 'Roboto',
-          fontStyle: 'normal',
-          fontWeight: 'normal',
-          textDecoration: '',
-          fill: 'black',
-          align: 'center',
-          width: 540,
-          height: 96,
-          strokeWidth: 0,
-          stroke: 'black',
-          lineHeight: 1.2,
-          letterSpacing: 0,
-        },
-        {
-          id: 'v-QGa2tA1V',
-          type: 'text',
-          x: 287.2312670057029,
-          y: 429.7590361445782,
-          rotation: 0,
-          opacity: 1,
-          visible: true,
-          locked: false,
-          blurEnabled: false,
-          blurRadius: 10,
-          brightnessEnabled: false,
-          brightness: 0,
-          sepiaEnabled: false,
-          grayscaleEnabled: false,
-          shadowEnabled: false,
-          shadowBlur: 5,
-          shadowOffsetX: 0,
-          shadowOffsetY: 0,
-          shadowColor: 'black',
-          selectable: true,
-          alwaysOnTop: false,
-          showInExport: true,
-          text: 'TO YOU',
-          placeholder: '',
-          fontSize: 80,
-          fontFamily: 'Roboto',
-          fontStyle: 'normal',
-          fontWeight: 'normal',
-          textDecoration: '',
-          fill: 'black',
-          align: 'center',
-          width: 540,
-          height: 96,
-          strokeWidth: 0,
-          stroke: 'black',
-          lineHeight: 1.2,
-          letterSpacing: 0,
-        },
-        {
-          id: 'Z40u2lixXW',
-          type: 'text',
-          x: 125.99999999999994,
-          y: 690.3979211431999,
-          rotation: 0,
-          opacity: 1,
-          visible: true,
-          locked: false,
-          blurEnabled: false,
-          blurRadius: 10,
-          brightnessEnabled: false,
-          brightness: 0,
-          sepiaEnabled: false,
-          grayscaleEnabled: false,
-          shadowEnabled: false,
-          shadowBlur: 5,
-          shadowOffsetX: 0,
-          shadowOffsetY: 0,
-          shadowColor: 'black',
-          selectable: true,
-          alwaysOnTop: false,
-          showInExport: true,
-          text: 'Anton',
-          placeholder: '',
-          fontSize: 184,
-          fontFamily: 'Alata',
-          fontStyle: 'normal',
-          fontWeight: 'normal',
-          textDecoration: '',
-          fill: 'black',
-          align: 'center',
-          width: 828,
-          height: 220.79999999999998,
-          strokeWidth: 0,
-          stroke: 'black',
-          lineHeight: 1.2,
-          letterSpacing: 0,
-        },
-      ],
-      background: 'white',
+      id: 'workarea',
+      type: 'Rect',
+      name: 'workarea',
+      left: 0,
+      top: 0,
+      width: 1080,
+      height: 1080,
+      fill: '#ffffff',
+      selectable: false,
+      hasControls: false,
+      lockMovementX: true,
+      lockMovementY: true,
+      originX: 'left',
+      originY: 'top',
+      strokeWidth: 0,
+    },
+    {
+      id: 'bg-image',
+      type: 'Image',
+      src: 'https://images.unsplash.com/photo-1525268771113-32d9e9021a97?w=1080&q=80',
+      left: 0,
+      top: 0,
+      width: 1080,
+      height: 1080,
+      scaleX: 1,
+      scaleY: 1,
+      originX: 'left',
+      originY: 'top',
+      crossOrigin: 'anonymous',
+      selectable: true,
+      strokeWidth: 0,
+    },
+    {
+      id: 'title-text',
+      type: 'Textbox',
+      text: 'Hello Ydesign',
+      left: 120,
+      top: 420,
+      width: 840,
+      height: 240,
+      fontSize: 140,
+      fontFamily: 'Roboto',
+      fontWeight: 'normal',
+      fontStyle: 'normal',
+      fill: 'rgba(255, 255, 255, 1)',
+      textAlign: 'center',
+      lineHeight: 1.2,
+      charSpacing: 0,
+      stroke: 'rgba(0, 0, 0, 1)',
+      strokeWidth: 8,
+      paintFirst: 'stroke',
+      originX: 'left',
+      originY: 'top',
     },
   ],
+  clipPath: {
+    id: 'workarea',
+    type: 'Rect',
+    name: 'workarea',
+    left: 0,
+    top: 0,
+    width: 1080,
+    height: 1080,
+    fill: '#ffffff',
+    originX: 'left',
+    originY: 'top',
+  },
 };
+
+/** 默认字体：Google Fonts 的 Roboto，公开可访问 */
+const DEFAULT_FONTS = [
+  {
+    fontFamily: 'Roboto',
+    url: 'https://fonts.gstatic.com/s/roboto/v30/KFOmCnqEu92Fr1Me5Q.ttf',
+  },
+];
+
+// ⚠️ Demo 专用 key，请勿用于生产环境
+// 正式申请 API Key：https://ydesign.com/cabinet
+const DEMO_KEY = 'YOUR_API_KEY';
+
+const RENDER_ENDPOINT = 'https://api.ydesign.com/api/render/image';
 
 const downloadFile = async (url, filename) => {
   const response = await fetch(url);
@@ -215,105 +103,132 @@ const downloadFile = async (url, filename) => {
   a.href = blobUrl;
   a.download = filename;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 0);
 };
 
-// this is a demo key just for that project
-// (!) please don't use it in your projects
-// to create your own API key please go here: https://polotno.com/cabinet
-const KEY = 'nFA5H9elEytDyPyvKL7T';
-
 const CloudRenderDemo = () => {
-  const [pixelRatio, setPixelRatio] = React.useState(1);
-  const [type, setType] = React.useState('png');
-  const [dpi, setDPI] = React.useState(72);
+  const [format, setFormat] = React.useState('jpeg');
+  const [quality, setQuality] = React.useState(1);
+  const [multiplier, setMultiplier] = React.useState(1);
   const [loading, setLoading] = React.useState(false);
   const [image, setImage] = React.useState(null);
+  const [error, setError] = React.useState(null);
 
-  const handleDownload = async () => {
+  const handleRender = async () => {
     setLoading(true);
     setImage(null);
+    setError(null);
     try {
-      const json = JSON.parse(document.getElementById('input').value);
-      const req = await fetch('https://api.polotno.com/api/render?KEY=' + KEY, {
+      const json = JSON.parse(document.getElementById('design-input').value);
+      const fonts = JSON.parse(document.getElementById('fonts-input').value);
+
+      const req = await fetch(RENDER_ENDPOINT, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${DEMO_KEY}`,
         },
         body: JSON.stringify({
-          design: json,
-          exportOptions: {
-            // use pixelRatio < 1 to have much smaller image at the result
-            pixelRatio,
-            dpi,
-          },
-          format: type,
-          outputFormat: 'dataURL',
+          json,
+          format,
+          quality,
+          multiplier,
+          fonts,
         }),
       });
-      const { url } = await req.json();
-      if (type === 'pdf') {
-        downloadFile(url, 'export.' + type);
-      } else {
-        setImage(url);
+
+      const data = await req.json();
+
+      if (!req.ok || data.success === false) {
+        throw new Error(data.message || `Render failed: ${req.status}`);
       }
+
+      setImage(data.url);
     } catch (e) {
       console.error(e);
-      alert('Somethings wen wrong...');
+      setError(e.message || 'Something went wrong...');
     }
     setLoading(false);
   };
 
+  const labelStyle = { width: '120px', fontWeight: 500 };
+  const rowStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    padding: '6px 0',
+  };
+
   return (
     <div>
-      <h4>Template JSON (result of store.toJSON() export):</h4>
-      <textarea rows="10" id="input" style={{ width: '100%' }} defaultValue={JSON.stringify(DEFAULT_JSON, null, 2)}></textarea>
-      <h4>Output options:</h4>
-      <div style={{ display: 'flex', gap: '20px', padding: '10px' }}>
-        <div style={{ width: '100px' }}>File type:</div>
-        <select id="type" value={type} onChange={e => setType(e.target.value)}>
-          <option value="png">PNG</option>
+      <h4>设计稿 JSON（store.toJSON() 的结果）：</h4>
+      <textarea id="design-input" rows="10" style={{ width: '100%', fontFamily: 'monospace', fontSize: 12 }} defaultValue={JSON.stringify(DEFAULT_JSON, null, 2)} />
+
+      <h4 style={{ marginTop: 20 }}>字体列表（非系统字体必填）：</h4>
+      <textarea id="fonts-input" rows="5" style={{ width: '100%', fontFamily: 'monospace', fontSize: 12 }} defaultValue={JSON.stringify(DEFAULT_FONTS, null, 2)} />
+
+      <h4 style={{ marginTop: 20 }}>渲染选项：</h4>
+
+      <div style={rowStyle}>
+        <div style={labelStyle}>Format:</div>
+        <select value={format} onChange={e => setFormat(e.target.value)}>
           <option value="jpeg">JPEG</option>
-          <option value="pdf">PDF</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
         </select>
       </div>
-      <div style={{ display: 'flex', gap: '20px', padding: '10px' }}>
-        <div style={{ width: '100px' }}>Pixel ratio:</div>
-        <input
-          type="range"
-          id="quality"
-          min="0.1"
-          max="2"
-          step="0.1"
-          value={pixelRatio}
-          onChange={e => {
-            setPixelRatio(parseFloat(e.target.value));
-          }}
-        />{' '}
-        {pixelRatio}
-      </div>
-      {type === 'pdf' && (
-        <div style={{ display: 'flex', gap: '20px', padding: '10px' }}>
-          <div style={{ width: '100px' }}>DPI:</div>
-          <input
-            type="range"
-            id="quality"
-            min="72"
-            max="300"
-            step="1"
-            value={dpi}
-            onChange={e => {
-              setDPI(parseFloat(e.target.value));
-            }}
-          />{' '}
-          {dpi}
+
+      {(format === 'jpeg' || format === 'webp') && (
+        <div style={rowStyle}>
+          <div style={labelStyle}>Quality:</div>
+          <input type="range" min="0.1" max="1" step="0.05" value={quality} onChange={e => setQuality(parseFloat(e.target.value))} />
+          <span>{quality}</span>
         </div>
       )}
-      <p>
-        <button id="generate-button" className="button button--primary" onClick={handleDownload} disabled={loading}>
-          {loading ? 'Rendering...' : type === 'pdf' ? 'Render and Download' : 'Render'}
+
+      <div style={rowStyle}>
+        <div style={labelStyle}>Multiplier:</div>
+        <input type="range" min="1" max="4" step="1" value={multiplier} onChange={e => setMultiplier(parseInt(e.target.value, 10))} />
+        <span>
+          {multiplier}× （输出 {1080 * multiplier}×{1080 * multiplier}）
+        </span>
+      </div>
+
+      <p style={{ marginTop: 16 }}>
+        <button id="generate-button" className="button button--primary" onClick={handleRender} disabled={loading}>
+          {loading ? '云端渲染中…' : '开始渲染'}
         </button>
+        {image && (
+          <button
+            className="button button--secondary"
+            style={{ marginLeft: 12 }}
+            onClick={() => downloadFile(image, `ydesign-render.${format}`)}
+          >
+            下载
+          </button>
+        )}
       </p>
-      {image && <img style={{ maxWidth: '100%' }} src={image}></img>}
+
+      {error && (
+        <div
+          style={{
+            padding: 12,
+            marginTop: 12,
+            background: 'rgba(255, 77, 79, 0.08)',
+            border: '1px solid rgba(255, 77, 79, 0.3)',
+            borderRadius: 6,
+            color: '#ff4d4f',
+          }}
+        >
+          ❌ {error}
+        </div>
+      )}
+
+      {image && (
+        <div style={{ marginTop: 16 }}>
+          <img style={{ maxWidth: '100%', borderRadius: 6 }} src={image} alt="Rendered result" />
+        </div>
+      )}
     </div>
   );
 };

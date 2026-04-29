@@ -64,7 +64,7 @@ Details: [Editor configuration · Fonts](../config#how-to-manage-fonts).
 **Source**: `side-panel/photos-panel.tsx`
 **Exports**: `PhotosSection` / `PhotosPanel`
 
-Shows an image list from your backend with search and pagination (powered by [`<ImagesGrid />`](./images-grid)).
+Shows an image list from your backend with search and pagination (powered by [`<ImagesGrid />`](./utils-api)).
 
 To integrate **Unsplash / Pexels / your own image service**, the cleanest approach is to **replace the whole section**:
 
@@ -235,6 +235,6 @@ Wire `setAPI('inpaint', …)` to your own inference endpoint.
 ## Next
 
 - 👉 [Custom Section](./custom-section)
-- 👉 [`<ImagesGrid />`](./images-grid)
+- 👉 [`<ImagesGrid />`](./utils-api)
 - 👉 [Upload panel](./upload)
 - 👉 [Size panel](./size)

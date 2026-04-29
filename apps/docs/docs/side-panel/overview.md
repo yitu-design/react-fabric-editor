@@ -1,10 +1,11 @@
 ---
 id: overview
-title: 总览
+title: 侧面板概览
+
 sidebar_position: 1
 ---
 
-# 侧边面板总览
+# 侧面板概览
 
 `<SidePanel />` 是 Ydesign 编辑器左侧那条竖向的业务面板区。它由一列**侧边 Tab 按钮**和**展开的内容区**组成，负责承载"向画布添加内容"以及"整体属性调节"类的功能 —— 模板、文字、图片、形状、上传、背景、图层、尺寸、证件照、AI 消除笔…
 
@@ -58,40 +59,31 @@ type SidePanelProps = {
 
 所有 Section 都从 `@ydesign/react/side-panel` 单独导出，也都打包在 `DEFAULT_SECTIONS` 中：
 
-| Section | `name` | 默认组件 | 大致用途 |
-| --- | --- | --- | --- |
-| `TemplatesSection` | `templates` | `TemplatesPanel` | 模板中心：从后端拉模板列表加载到画布 |
-| `TextSection` | `text` | `TextPanel` | 文字：字体库、样式预设、文字效果 |
-| `PhotosSection` | `photos` | `PhotosPanel` | 图片素材库（可对接 Unsplash / 自家图库） |
-| `ShapesSection` | `shapes` | `ShapesPanel` | 形状与线段 |
-| `UploadSection` | `upload` | `UploadPanel` | 本地上传（默认 base64，推荐改为上传到你自己的 OSS）|
-| `BackgroundSection` | `background` | `BackgroundPanel` | 画布背景色 / 背景图 |
-| `LayersSection` | `layers` | `LayersPanel` | 图层管理 |
-| `SizeSection` | `size` | `SizePanel` | 画布尺寸（预设 + 自定义）|
-| `IdphotoSection` | `idphoto` | `IdphotoPanel` | 证件照业务场景 |
-| `InpaintSection` | `inpaint` | `InpaintPanel` | AI 消除笔（涂抹 / 框选 / 圈选）|
+| Section             | `name`       | 默认组件          | 大致用途                                            |
+| ------------------- | ------------ | ----------------- | --------------------------------------------------- |
+| `TemplatesSection`  | `templates`  | `TemplatesPanel`  | 模板中心：从后端拉模板列表加载到画布                |
+| `TextSection`       | `text`       | `TextPanel`       | 文字：字体库、样式预设、文字效果                    |
+| `PhotosSection`     | `photos`     | `PhotosPanel`     | 图片素材库（可对接 Unsplash / 自家图库）            |
+| `ShapesSection`     | `shapes`     | `ShapesPanel`     | 形状与线段                                          |
+| `UploadSection`     | `upload`     | `UploadPanel`     | 本地上传（默认 base64，推荐改为上传到你自己的 OSS） |
+| `BackgroundSection` | `background` | `BackgroundPanel` | 画布背景色 / 背景图                                 |
+| `LayersSection`     | `layers`     | `LayersPanel`     | 图层管理                                            |
+| `SizeSection`       | `size`       | `SizePanel`       | 画布尺寸（预设 + 自定义）                           |
+| `IdphotoSection`    | `idphoto`    | `IdphotoPanel`    | 证件照业务场景                                      |
+| `InpaintSection`    | `inpaint`    | `InpaintPanel`    | AI 消除笔（涂抹 / 框选 / 圈选）                     |
 
 ### 裁剪要显示的面板
 
 #### 方式 1：传 name 数组（最省事）
 
 ```tsx
-<SidePanel
-  store={store}
-  sections={['templates', 'text', 'photos', 'shapes', 'background', 'layers']}
-/>
+<SidePanel store={store} sections={['templates', 'text', 'photos', 'shapes', 'background', 'layers']} />
 ```
 
 #### 方式 2：传完整 Section 数组（更灵活，能插入自定义 Section）
 
 ```tsx
-import {
-  SidePanel,
-  DEFAULT_SECTIONS,
-  TextSection,
-  PhotosSection,
-  BackgroundSection,
-} from '@ydesign/react/side-panel';
+import { SidePanel, DEFAULT_SECTIONS, TextSection, PhotosSection, BackgroundSection } from '@ydesign/react/side-panel';
 
 const sections = [TextSection, PhotosSection, BackgroundSection];
 
@@ -125,7 +117,7 @@ store.openSidePanel('idphoto');
 
 ```ts
 // 当前打开的面板名
-store.openedSidePanel;          // => 'templates' | 'text' | ...
+store.openedSidePanel; // => 'templates' | 'text' | ...
 
 // 切换打开的面板（传 '' 关闭）
 store.openSidePanel('photos');
@@ -138,7 +130,7 @@ store.openSidePanel('');
 
 - 👉 [自定义 Section](./custom-section) —— 增 / 删 / 替换 Section
 - 👉 [内置 10 个 Section 详解](./builtin-sections) —— 每个面板的用途与定制切入点
-- 👉 [ImagesGrid 组件](./images-grid) —— 一个自带懒加载网格，供素材面板复用
+- 👉 [ImagesGrid 组件](./utils-api) —— 一个自带懒加载网格，供素材面板复用
 - 👉 [Upload Panel](./upload) —— 接自己的图床
 - 👉 [Size Panel](./size) —— 自定义画布尺寸清单
 - 👉 [定制化 · SidePanel](../customizations#1-侧边面板sidepanel的完全控制)

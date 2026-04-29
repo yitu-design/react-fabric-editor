@@ -1,10 +1,5 @@
 {
   "label": "界面",
   "position": 7,
-  "collapsed": false,
-  "link": {
-    "type": "generated-index",
-    "title": "界面组件集合",
-    "description": "本节汇总了 @ydesign/react 暴露给使用者的界面层 React 组件（Workspace 画布、Toolbar 顶部工具栏、以及未来的浮动 Tooltip），介绍它们的职责、用法与定制方式。"
-  }
+  "collapsed": false
 }

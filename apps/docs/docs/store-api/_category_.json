@@ -1,9 +1,5 @@
 {
-  "label": "Store API",
+  "label": "API 参考",
   "position": 6,
-  "collapsed": false,
-  "link": {
-    "type": "doc",
-    "id": "store-api/store"
-  }
+  "collapsed": false
 }

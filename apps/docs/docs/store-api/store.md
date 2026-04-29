@@ -1,10 +1,10 @@
 ---
 id: store
-title: Store 总览
+title: Store
 sidebar_position: 1
 ---
 
-# Store 总览
+# Store
 
 `store` 是 Ydesign 编辑器的**响应式数据中心**。所有 UI 状态（画布尺寸、缩放、选中、字体、背景等）和画布引用（`editor`）都收敛在一个 **MobX-State-Tree**（简称 MST）实例上。
 
@@ -28,9 +28,9 @@ React / Vue 组件 ──读──►  store  ◄──写──  用户交互
 import { createStore } from '@ydesign/react';
 
 const store = createStore({
-  key: 'YOUR_API_KEY',     // 调用后端能力（字体、模板、AI）的凭据
-  token: 'user-token',      // 可选：业务登录态
-  workspaceId: 'ws-001',    // 可选：多租户隔离
+  key: 'YOUR_API_KEY', // 调用后端能力（字体、模板、AI）的凭据
+  token: 'user-token', // 可选：业务登录态
+  workspaceId: 'ws-001', // 可选：多租户隔离
 });
 ```
 
@@ -56,23 +56,23 @@ store.setSize({ width: 1200, height: 800 });
 
 ## 基本状态字段
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `width` | `number` | 画布宽度（单位：像素）|
-| `height` | `number` | 画布高度（单位：像素）|
-| `scale` | `number` | 当前缩放比，`1` 表示 100% |
-| `scaleToFit` | `number` | "适配屏幕"下的基础缩放值 |
-| `unit` | `'px' \| 'mm' \| 'cm' \| 'in'` | 画布单位 |
-| `dpi` | `number` | 打印分辨率，默认 72 |
-| `bleed` | `number` | 出血位（印刷场景）|
-| `bleedVisible` | `boolean` | 是否显示出血线 |
-| `rulesVisible` | `boolean` | 是否显示标尺 |
-| `backgroundColor` | `string \| object` | 背景色，支持纯色或渐变对象 |
-| `selectedElementsIds` | `string[]` | 当前选中的元素 ID 列表 |
-| `fonts` | `Font[]` | 当前设计用到的字体 |
-| `openedSidePanel` | `string` | 当前打开的侧边面板名（`templates` / `text` / ...）|
-| `editor` | `Editor \| null` | `@ydesign/core` 的 `Editor` 实例，持有所有 Handler |
-| `objects` | `Array<any>` | 画布上所有元素的快照（只读镜像）|
+| 字段                  | 类型                           | 说明                                               |
+| --------------------- | ------------------------------ | -------------------------------------------------- |
+| `width`               | `number`                       | 画布宽度（单位：像素）                             |
+| `height`              | `number`                       | 画布高度（单位：像素）                             |
+| `scale`               | `number`                       | 当前缩放比，`1` 表示 100%                          |
+| `scaleToFit`          | `number`                       | "适配屏幕"下的基础缩放值                           |
+| `unit`                | `'px' \| 'mm' \| 'cm' \| 'in'` | 画布单位                                           |
+| `dpi`                 | `number`                       | 打印分辨率，默认 72                                |
+| `bleed`               | `number`                       | 出血位（印刷场景）                                 |
+| `bleedVisible`        | `boolean`                      | 是否显示出血线                                     |
+| `rulesVisible`        | `boolean`                      | 是否显示标尺                                       |
+| `backgroundColor`     | `string \| object`             | 背景色，支持纯色或渐变对象                         |
+| `selectedElementsIds` | `string[]`                     | 当前选中的元素 ID 列表                             |
+| `fonts`               | `Font[]`                       | 当前设计用到的字体                                 |
+| `openedSidePanel`     | `string`                       | 当前打开的侧边面板名（`templates` / `text` / ...） |
+| `editor`              | `Editor \| null`               | `@ydesign/core` 的 `Editor` 实例，持有所有 Handler |
+| `objects`             | `Array<any>`                   | 画布上所有元素的快照（只读镜像）                   |
 
 > `editor` 字段是"**面向画布的遥控器**"：所有画布操作（添加元素、缩放、裁剪、历史等）都通过 `store.editor.xxxHandler.xxx()` 下发。详见 [元素操作](./elements) 与 [场景操作](./scenes)。
 
@@ -158,13 +158,13 @@ store.clone();
 ### 图层
 
 ```ts
-store.moveElementsUp(['id-1']);       // 向上一层
-store.moveElementsDown(['id-1']);     // 向下一层
-store.moveElementsTop(['id-1']);      // 置顶
-store.moveElementsBottom(['id-1']);   // 置底
+store.moveElementsUp(['id-1']); // 向上一层
+store.moveElementsDown(['id-1']); // 向下一层
+store.moveElementsTop(['id-1']); // 置顶
+store.moveElementsBottom(['id-1']); // 置底
 
 // 按钮态判断
-store.canMoveElementsUp(['id-1']);    // => boolean
+store.canMoveElementsUp(['id-1']); // => boolean
 store.canMoveElementsTop(['id-1']);
 ```
 
@@ -247,7 +247,7 @@ reaction(
   json => {
     localStorage.setItem('design-draft', JSON.stringify(json));
   },
-  { delay: 1000 },  // 1s 节流
+  { delay: 1000 } // 1s 节流
 );
 ```
 

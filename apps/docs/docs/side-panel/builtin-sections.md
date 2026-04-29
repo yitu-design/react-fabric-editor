@@ -64,7 +64,7 @@ setAPI('templateDetail', (id: string) => ({
 **源码**：`side-panel/photos-panel.tsx`
 **导出**：`PhotosSection` / `PhotosPanel`
 
-默认展示你后端 API 返回的图片列表，支持搜索、分页（使用 [`<ImagesGrid />`](./images-grid)）。
+默认展示你后端 API 返回的图片列表，支持搜索、分页（使用 [`<ImagesGrid />`](./utils-api)）。
 
 想对接 **Unsplash / Pexels / 自家图床**，最干净的做法是**整段替换**这个 Section：
 
@@ -237,6 +237,6 @@ const { maskBlob, imageBlob } = await h!.exportMaskAndImage();
 ## 下一步
 
 - 👉 [自定义 Section](./custom-section)
-- 👉 [ImagesGrid 组件](./images-grid)
+- 👉 [ImagesGrid 组件](./utils-api)
 - 👉 [Upload Panel](./upload)
 - 👉 [Size Panel](./size)

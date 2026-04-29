@@ -163,7 +163,7 @@ const sections = DEFAULT_SECTIONS.map(s =>
 <SidePanel store={store} sections={sections} />;
 ```
 
-> 💡 Want to keep most of the built-in panel and tweak only the grid styling? Reuse [`<ImagesGrid />`](./images-grid) — it'll save you most of the layout code.
+> 💡 Want to keep most of the built-in panel and tweak only the grid styling? Reuse [`<ImagesGrid />`](./utils-api) — it'll save you most of the layout code.
 
 ---
 
@@ -272,5 +272,5 @@ For a fully custom tab button, render your own `<div onClick={props.onClick}>` �
 ## Next
 
 - 👉 [Built-in sections in detail](./builtin-sections)
-- 👉 [`<ImagesGrid />` component](./images-grid)
+- 👉 [`<ImagesGrid />` component](./utils-api)
 - 👉 [Customizations · SidePanel](../customizations#1-full-control-of-the-side-panel)

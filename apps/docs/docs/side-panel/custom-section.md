@@ -169,7 +169,7 @@ const sections = DEFAULT_SECTIONS.map(s =>
 <SidePanel store={store} sections={sections} />;
 ```
 
-> 💡 想保留内置面板的大部分能力、只改 UI 里一两处？推荐**直接复用 [`<ImagesGrid />`](./images-grid) 组件**，大部分素材面板的布局代码都能省掉。
+> 💡 想保留内置面板的大部分能力、只改 UI 里一两处？推荐**直接复用 [`<ImagesGrid />`](./utils-api) 组件**，大部分素材面板的布局代码都能省掉。
 
 ---
 
@@ -284,5 +284,5 @@ store.openedSidePanel;
 ## 下一步
 
 - 👉 [内置 10 个 Section 详解](./builtin-sections)
-- 👉 [ImagesGrid 组件](./images-grid) —— 素材网格快捷组件
+- 👉 [ImagesGrid 组件](./utils-api) —— 素材网格快捷组件
 - 👉 [定制化 · SidePanel](../customizations#1-侧边面板sidepanel的完全控制)

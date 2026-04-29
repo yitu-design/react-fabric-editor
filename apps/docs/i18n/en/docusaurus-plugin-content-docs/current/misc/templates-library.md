@@ -93,7 +93,7 @@ This step is out of polotno scope. You can use any backend stack you like. Most 
 ### (7 and 8) Displaying templates on side panel
 
 As soon as you have backend API to get list of templates, you can use [Side Panel Customization](/docs/side-panel) to display that list on the page.
-In the demo we will use `<ImagesGrid />` component ([docs](/docs/side-panel/images-grid)). You don't have to use it in your app. You can make your own implementation. But this module may save you a lot of time, because it's designed for such use cases. Ydesign uses it internally for the default side panels.
+In the demo we will use `<ImagesGrid />` component ([docs](/docs/side-panel/utils-api)). You don't have to use it in your app. You can make your own implementation. But this module may save you a lot of time, because it's designed for such use cases. Ydesign uses it internally for the default side panels.
 
 The side panel may look like this:
 

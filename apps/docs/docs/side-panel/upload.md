@@ -166,7 +166,7 @@ const sections = DEFAULT_SECTIONS.map(s =>
 
 要点：
 
-- 复用 [`<ImagesGrid />`](./images-grid) 展示历史上传
+- 复用 [`<ImagesGrid />`](./utils-api) 展示历史上传
 - 用 Antd `Upload` 的 `beforeUpload` 拦截文件、走自己的上传接口
 - 用 `getCredit` 在每张图底部渲染删除按钮（记得 `stopPropagation`）
 
@@ -214,5 +214,5 @@ setAPI('uploadImage', () => ({
 ## 下一步
 
 - 👉 [编辑器配置 · 后端对接](../config#切换后端域名--替换接口实现)
-- 👉 [ImagesGrid 组件](./images-grid)
+- 👉 [ImagesGrid 组件](./utils-api)
 - 👉 [自定义 Section](./custom-section)

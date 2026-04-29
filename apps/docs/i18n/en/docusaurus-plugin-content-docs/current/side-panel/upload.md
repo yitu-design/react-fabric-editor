@@ -162,7 +162,7 @@ const sections = DEFAULT_SECTIONS.map(s =>
 
 Highlights:
 
-- Reuse [`<ImagesGrid />`](./images-grid) to render history
+- Reuse [`<ImagesGrid />`](./utils-api) to render history
 - Antd `Upload` with `beforeUpload` intercepts the file and sends it to your own endpoint
 - `getCredit` renders the delete button at the bottom of each image (remember `stopPropagation`)
 
@@ -210,5 +210,5 @@ This way **every other "upload image" path** (auto-converting base64 on export, 
 ## Next
 
 - 👉 [Editor Configuration · Backend](../config#switch-the-backend-host--replace-an-endpoint)
-- 👉 [`<ImagesGrid />`](./images-grid)
+- 👉 [`<ImagesGrid />`](./utils-api)
 - 👉 [Custom Section](./custom-section)

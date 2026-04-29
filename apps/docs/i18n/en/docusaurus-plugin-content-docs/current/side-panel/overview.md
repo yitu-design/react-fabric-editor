@@ -138,7 +138,7 @@ store.openSidePanel('');
 
 - 👉 [Custom Section](./custom-section) — add / remove / replace sections
 - 👉 [Built-in sections in detail](./builtin-sections)
-- 👉 [`<ImagesGrid />` component](./images-grid) — reusable lazy-loading grid
+- 👉 [`<ImagesGrid />` component](./utils-api) — reusable lazy-loading grid
 - 👉 [Upload panel](./upload) — wire to your own storage
 - 👉 [Size panel](./size) — customize size presets
 - 👉 [Customizations · SidePanel](../customizations#1-full-control-of-the-side-panel)
