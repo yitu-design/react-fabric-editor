@@ -1,29 +1,115 @@
 ---
-title: Bar codes
+id: demo-bar-codes
+title: 条形码
 hide_table_of_contents: true
 ---
 
-## How do display and change Bar codes?
+# 条形码
 
-There are several tools that will help you to display and change Bar codes in Polotno Editor.
+和[二维码](./demo-qr-codes)思路完全一致，只是生成库换成 [JsBarcode](https://github.com/lindell/JsBarcode)。适用于商品标签、票券、库存管理等场景。
 
-1. Using [JsBarcode](https://github.com/lindell/JsBarcode) (or other similar library) we can generate SVG image of bar code.
-2. With `svg` element you can show generated SVG image on the canvas.
-3. We can use `custom` attribute of `svg` shape to save any additional data. We can use it to store bar code data string for future reference.
+## 添加一个条形码
 
-_Instructions: try to change content of selected bar code. Try to deselect element to create new bar codes._
+```ts
+import JsBarcode from 'jsbarcode';
+import { svgToURL } from '@ydesign/react/utils/svg';
+import { nanoid } from '@ydesign/core';
 
-<p><a className="button button--primary" href="https://codesandbox.io/s/github/polotno-project/polotno-site/tree/source/examples/polotno-bar-codes" target="_blank">Open Demo</a></p>
+function generateBarcodeSvg(text: string, options?: JsBarcode.BaseOptions) {
+  // 创建一个离屏 SVG 节点
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  JsBarcode(svg, text, {
+    format: 'CODE128',
+    displayValue: true,
+    fontSize: 14,
+    margin: 10,
+    ...options,
+  });
+  return svg.outerHTML;
+}
 
-<iframe
-    src="https://codesandbox.io/embed/github/polotno-project/polotno-site/tree/source/examples/polotno-bar-codes?fontsize=11&hidenavigation=1&theme=dark&view=preview"
-    style={{
-      width: '100%',
-      height: '700px',
-      border: 0,
-      overflow: 'hidden',
-    }}
-    title="Polotno demo"
-    allow="geolocation; microphone; camera; midi; vr; accelerometer; gyroscope; payment; ambient-light-sensor; encrypted-media; usb"
-    sandbox="allow-modals allow-forms allow-popups allow-scripts allow-same-origin allow-downloads"
-  ></iframe>
+async function addBarcode(store: any, text: string) {
+  const svgStr = generateBarcodeSvg(text);
+  store.addElement({
+    id: nanoid(),
+    type: 'Image',
+    src: svgToURL(svgStr),
+    left: 100,
+    top: 100,
+    width: 400,
+    height: 120,
+    custom: {
+      barcodeText: text,
+      barcodeFormat: 'CODE128',
+    },
+  });
+}
+
+// 用法
+addBarcode(store, '6901234567890');
+```
+
+## 选中后修改
+
+```tsx
+import { observer } from 'mobx-react-lite';
+import { Input, Select } from 'antd';
+
+const BarcodeEditor = observer(({ store }) => {
+  const el = store.selectedElements[0];
+  if (!el?.custom?.barcodeText) return null;
+
+  const regenerate = (text: string, format: string) => {
+    const svgStr = generateBarcodeSvg(text, { format: format as any });
+    store.set(
+      {
+        src: svgToURL(svgStr),
+        custom: { barcodeText: text, barcodeFormat: format },
+      },
+      el,
+    );
+  };
+
+  return (
+    <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <Input
+        value={el.custom.barcodeText}
+        onChange={e => regenerate(e.target.value, el.custom.barcodeFormat)}
+      />
+      <Select
+        value={el.custom.barcodeFormat}
+        onChange={fmt => regenerate(el.custom.barcodeText, fmt)}
+        options={[
+          { value: 'CODE128', label: 'CODE128（最常用）' },
+          { value: 'EAN13', label: 'EAN-13（商品零售）' },
+          { value: 'UPC', label: 'UPC（北美零售）' },
+          { value: 'CODE39', label: 'CODE39（工业）' },
+        ]}
+      />
+    </div>
+  );
+});
+```
+
+## 常用格式速查
+
+| 格式 | 数据范围 | 典型用途 |
+| --- | --- | --- |
+| `CODE128` | ASCII 全集 | 快递单、物流 |
+| `EAN13` | 13 位数字 | 中国 / 欧洲零售商品 |
+| `UPC` | 12 位数字 | 北美零售商品 |
+| `CODE39` | 字母数字 + 少量符号 | 工业标签、汽车零件 |
+
+选错格式会报错或生成无效码，接入前要和业务方确认。
+
+## 关键点
+
+- **错误输入容错**：`JsBarcode` 在输入不符合格式时会抛错，建议用 `try/catch` 包起来给用户提示
+- **扫码验证**：生产环境务必用真实扫码枪 / 手机扫码测过一遍，别只肉眼看
+- **高清导出**：SVG 本身无损，走 [云渲染 API](../cloud-render) 的 `multiplier: 4` 打印足够清晰
+
+## 相关文档
+
+- 👉 [二维码示例](./demo-qr-codes) —— 一样的套路，生成逻辑不同
+- 👉 [自定义 Section](../side-panel/custom-section) —— 做成侧边面板
+- 👉 [场景 & 导入导出](../store-api/scenes) —— 导出时保留清晰度

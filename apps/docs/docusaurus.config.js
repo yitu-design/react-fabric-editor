@@ -133,7 +133,7 @@ const config = {
               },
               {
                 label: '路线图与问题反馈',
-                href: 'https://github.com/polotno-project/polotno-board/projects/1',
+                href: 'xxx',
               },
               {
                 label: '博客',
@@ -146,7 +146,7 @@ const config = {
             items: [
               {
                 label: '状态',
-                href: 'https://status.polotno.com',
+                href: 'xxx',
               },
               {
                 label: 'GitHub',
@@ -154,12 +154,12 @@ const config = {
               },
               {
                 label: 'Twitter',
-                href: 'https://twitter.com/lavrton',
+                href: 'xxx',
               },
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} Ydesign. 基于 Docusaurus 构建。`,
+        copyright: `Copyright © ${new Date().getFullYear()} Ydesign.`,
       },
       prism: {
         theme: prismThemes.github,

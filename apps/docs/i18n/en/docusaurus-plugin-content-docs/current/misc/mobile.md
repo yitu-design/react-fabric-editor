@@ -1,18 +1,40 @@
 ---
+id: mobile
 title: Mobile support
 ---
 
-### Does Polotno support mobile and touch devices?
+# Mobile support
 
-Yes, You can use it on mobile and touch devices to create beautiful designs there. On smaller screens polotno will automatically change layout for better experience.
+## Does Ydesign support mobile and touch devices?
 
-![Mobile Device example](/img/mobile.png)
+✅ Yes. On mobile browsers, Ydesign's editor automatically flips into a compact layout: the top toolbar collapses, side panels become a bottom drawer, and gestures take priority. Users can design on phones and tablets directly.
 
-> Note: Polotno SDK is designed to work for web environment. Polotno is not designed for native mobile apps. But you can use it in your mobile app if you have a webview there.
+![Mobile example](/img/mobile.png)
 
-### How to toggle mobile mode on large screens?
+> 📱 **Scope**: Ydesign targets **browser environments**. For native mobile apps, wrap it in a WebView rather than bundling as a native app.
 
-In some cases you may want to force compact/mobile view on large screen. For example if you want to display the editor on the side. I that case you should add `polotno-mobile` class for any parent container of Polotno editor. E.g. you can add it into `body` tag.
+---
+
+## Automatic detection: a 768px breakpoint
+
+Ydesign uses **768px** as the mobile / desktop boundary by default:
+
+```ts
+// packages/editor/src/utils/screen.ts
+export const MOBILE_BREAKPOINT = 768;
+
+export const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
+export const isTouchDevice = () =>
+  'ontouchstart' in window || navigator.maxTouchPoints > 0;
+```
+
+All built-in components (`<SidePanel />`, `<Toolbar />`, `<ZoomButtons />`, etc.) listen for window resizes and **automatically** switch between desktop and mobile modes. Most of the time you don't have to do anything.
+
+---
+
+## Force mobile mode on a large screen
+
+Sometimes you want the compact layout even on desktop — for example, when embedding the editor in a narrow sidebar. **Add `polotno-mobile` to any ancestor element** and every built-in component flips to mobile mode:
 
 ```html
 <body class="polotno-mobile">
@@ -20,17 +42,99 @@ In some cases you may want to force compact/mobile view on large screen. For exa
 </body>
 ```
 
-<p><a className="button button--primary" href="https://codesandbox.io/s/github/polotno-project/polotno-site/tree/source/examples/polotno-mobile" target="_blank">Open Demo</a></p>
+Or toggle it conditionally:
 
-<iframe
-    src="https://codesandbox.io/embed/github/polotno-project/polotno-site/tree/source/examples/polotno-mobile?fontsize=14&hidenavigation=1&theme=dark&view=preview"
-    style={{
-      width: '100%',
-      height: '700px',
-      border: 0,
-      overflow: 'hidden',
-    }}
-    title="Polotno demo"
-    allow="geolocation; microphone; camera; midi; vr; accelerometer; gyroscope; payment; ambient-light-sensor; encrypted-media; usb"
-    sandbox="allow-modals allow-forms allow-popups allow-scripts allow-same-origin allow-downloads"
-  ></iframe>
+```tsx
+<div className={compact ? 'polotno-mobile' : ''}>
+  <DesignEditorApp store={store} />
+</div>
+```
+
+The class will be renamed to `ydesign-mobile` over time, with aliases maintained for backward compatibility.
+
+---
+
+## Sync mobile / desktop state in your own components
+
+When you write custom Sections or toolbars and want them to follow the built-in mobile switch, Ydesign exposes two helpers:
+
+### `useMobile()` hook (recommended)
+
+Reactively reports the current mobile state; the component re-renders on resize:
+
+```tsx
+import { useMobile } from '@ydesign/react/utils/screen';
+
+function MySection() {
+  const mobile = useMobile();
+  return (
+    <div style={{ padding: mobile ? 8 : 24, fontSize: mobile ? 13 : 15 }}>
+      {mobile ? 'Compact layout' : 'Desktop layout'}
+    </div>
+  );
+}
+```
+
+### `mobileStyle(...)` (styled-components template helper)
+
+Produces a "media query + `.polotno-mobile`" double-trigger style block:
+
+```ts
+import styled from 'styled-components';
+import { mobileStyle } from '@ydesign/react/utils/screen';
+
+const Panel = styled.div`
+  padding: 24px;
+  font-size: 15px;
+
+  ${mobileStyle(`
+    padding: 8px;
+    font-size: 13px;
+  `)}
+`;
+```
+
+This way, when a parent is tagged `polotno-mobile` your component also switches to the compact look — consistency guaranteed.
+
+---
+
+## Touch gestures
+
+On mobile, Ydesign enables canvas-specific touch gestures:
+
+| Gesture | Behavior |
+| --- | --- |
+| One-finger drag | Move the selected element |
+| Two-finger pinch | Zoom the canvas |
+| Two-finger pan | Pan the viewport |
+| Double-tap on image | Enter crop mode (same as desktop) |
+| Long-press on element | Trigger the (planned) context menu |
+
+To add your own gestures, attach `onTouchStart` / `onTouchMove` listeners to `<Workspace />`'s parent container — Ydesign doesn't stop bubbling.
+
+---
+
+## FAQ
+
+**Q: I want the desktop browser to always show the compact layout.**
+A: Either limit the editor container width to 768px, or add `polotno-mobile` on a parent.
+
+**Q: Some toolbar buttons collapse on mobile — can I force them all visible?**
+A: The built-in Toolbar auto-collapses. For full control, rewrite with [Toolbar](../interface/toolbar)'s composition pattern.
+
+**Q: Two-finger zoom in mobile browsers triggers page zoom, not canvas zoom.**
+A: Add a stricter viewport meta:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+```
+
+Pinch gestures now only affect the canvas.
+
+---
+
+## See also
+
+- 👉 [Theming & UI styles](../theme) — dark / light and brand color overrides
+- 👉 [Workspace](../interface/workspace) — canvas-level configuration
+- 👉 [Utility Functions · screen](../store-api/utils#screen--device-detection-ydesignreactutilsscreen) — `useMobile` / `mobileStyle` full API

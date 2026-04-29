@@ -162,10 +162,20 @@ const CloudRenderDemo = () => {
   return (
     <div>
       <h4>设计稿 JSON（store.toJSON() 的结果）：</h4>
-      <textarea id="design-input" rows="10" style={{ width: '100%', fontFamily: 'monospace', fontSize: 12 }} defaultValue={JSON.stringify(DEFAULT_JSON, null, 2)} />
+      <textarea
+        id="design-input"
+        rows="10"
+        style={{ width: '100%', fontFamily: 'monospace', fontSize: 12 }}
+        defaultValue={JSON.stringify(DEFAULT_JSON, null, 2)}
+      />
 
       <h4 style={{ marginTop: 20 }}>字体列表（非系统字体必填）：</h4>
-      <textarea id="fonts-input" rows="5" style={{ width: '100%', fontFamily: 'monospace', fontSize: 12 }} defaultValue={JSON.stringify(DEFAULT_FONTS, null, 2)} />
+      <textarea
+        id="fonts-input"
+        rows="5"
+        style={{ width: '100%', fontFamily: 'monospace', fontSize: 12 }}
+        defaultValue={JSON.stringify(DEFAULT_FONTS, null, 2)}
+      />
 
       <h4 style={{ marginTop: 20 }}>渲染选项：</h4>
 
@@ -199,11 +209,7 @@ const CloudRenderDemo = () => {
           {loading ? '云端渲染中…' : '开始渲染'}
         </button>
         {image && (
-          <button
-            className="button button--secondary"
-            style={{ marginLeft: 12 }}
-            onClick={() => downloadFile(image, `ydesign-render.${format}`)}
-          >
+          <button className="button button--secondary" style={{ marginLeft: 12 }} onClick={() => downloadFile(image, `ydesign-render.${format}`)}>
             下载
           </button>
         )}
