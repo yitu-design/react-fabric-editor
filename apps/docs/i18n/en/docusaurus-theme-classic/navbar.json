@@ -19,6 +19,14 @@
     "message": "Blog",
     "description": "Navbar item with label 博客"
   },
+  "item.label.案例展示": {
+    "message": "Showcase",
+    "description": "Navbar item with label 案例展示"
+  },
+  "item.label.路线图": {
+    "message": "Roadmap",
+    "description": "Navbar item with label 路线图"
+  },
   "item.label.更新日志": {
     "message": "Changelog",
     "description": "Navbar item with label 更新日志"

@@ -108,7 +108,9 @@ const config = {
             label: '文档',
           },
           { to: '/pricing', label: '订阅', position: 'left' },
-          { to: '/blog', label: '博客', position: 'left' },
+
+          { to: '/showcase', label: '案例展示', position: 'left' },
+          { to: '/roadmap', label: '路线图', position: 'left' },
           { to: '/changelog', label: '更新日志', position: 'left' },
           {
             type: 'localeDropdown',
@@ -119,6 +121,7 @@ const config = {
             label: 'GitHub',
             position: 'right',
           },
+          { to: '/blog', label: '博客', position: 'right' },
         ],
       },
       footer: {
@@ -132,8 +135,12 @@ const config = {
                 to: '/docs/overview',
               },
               {
-                label: '路线图与问题反馈',
-                href: 'xxx',
+                label: '路线图',
+                to: '/roadmap',
+              },
+              {
+                label: '案例展示',
+                to: '/showcase',
               },
               {
                 label: '博客',
@@ -142,19 +149,28 @@ const config = {
             ],
           },
           {
-            title: '公司',
+            title: '社区',
             items: [
               {
-                label: '状态',
-                href: 'xxx',
+                label: 'GitHub Issues',
+                href: 'https://github.com/liaojunhao/react-fabric-editor/issues',
               },
+              {
+                label: 'Discussions',
+                href: 'https://github.com/liaojunhao/react-fabric-editor/discussions',
+              },
+            ],
+          },
+          {
+            title: '团队',
+            items: [
               {
                 label: 'GitHub',
-                href: 'https://github.com/facebook/docusaurus',
+                href: 'https://github.com/liaojunhao/react-fabric-editor',
               },
               {
-                label: 'Twitter',
-                href: 'xxx',
+                label: '更新日志',
+                to: '/changelog',
               },
             ],
           },

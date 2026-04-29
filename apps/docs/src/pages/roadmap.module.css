@@ -1,0 +1,370 @@
+/**
+ * Roadmap page styles (CSS Module).
+ * 色调与 --ifm-color-primary(#2253eb) 保持一致。
+ */
+
+/* ===== 根容器 ===== */
+.root {
+  padding: 48px 24px 96px;
+  background: var(--ifm-background-surface-color);
+  min-height: calc(100vh - 60px);
+}
+
+[data-theme='dark'] .root {
+  background: var(--ifm-background-color);
+}
+
+/* ===== 顶部标题区 ===== */
+.header {
+  text-align: center;
+  margin: 0 auto 48px;
+  max-width: 780px;
+}
+
+.kicker {
+  color: var(--ifm-color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--ifm-heading-color);
+}
+
+.subtitle {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 15px;
+  line-height: 1.75;
+  margin-bottom: 28px;
+}
+
+.headerActions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.ctaPrimary,
+.ctaSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.ctaPrimary {
+  background: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.ctaPrimary:hover,
+.ctaPrimary:focus {
+  background: var(--ifm-color-primary-dark);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.ctaSecondary {
+  background: transparent;
+  color: var(--ifm-color-primary);
+  border: 1.5px solid var(--ifm-color-primary);
+}
+
+.ctaSecondary:hover,
+.ctaSecondary:focus {
+  background: rgba(34, 83, 235, 0.08);
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+/* ===== 图例 ===== */
+.legend {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 13px;
+  padding-top: 16px;
+}
+
+.legendEmoji {
+  font-size: 15px;
+}
+
+/* ===== 四列看板 ===== */
+.board {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .board {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .board {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ===== 列 ===== */
+.column {
+  background: var(--ifm-card-background-color, #fff);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 240px;
+}
+
+[data-theme='dark'] .column {
+  background: var(--ifm-background-surface-color);
+  border-color: var(--ifm-color-emphasis-300);
+}
+
+.columnHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 16px;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  margin-bottom: 16px;
+}
+
+.columnEmoji {
+  font-size: 18px;
+}
+
+.columnTitle {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--ifm-heading-color);
+}
+
+.columnCount {
+  margin-left: auto;
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-emphasis-700);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.columnBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.columnEmpty {
+  text-align: center;
+  color: var(--ifm-color-emphasis-500);
+  font-size: 13px;
+  padding: 24px 0;
+}
+
+/* ===== 卡片 ===== */
+.card {
+  background: var(--ifm-background-surface-color, #fff);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 8px;
+  padding: 12px;
+  transition: all 0.2s;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary-light);
+  box-shadow: 0 4px 12px -4px rgba(34, 83, 235, 0.15);
+}
+
+[data-theme='dark'] .card {
+  background: var(--ifm-background-color);
+}
+
+.cardHeader {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--ifm-heading-color);
+  line-height: 1.4;
+}
+
+.cardDesc {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.tagList {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.commentCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ifm-color-emphasis-500);
+  font-size: 11px;
+}
+
+/* ===== 投票按钮 ===== */
+.voteBtn {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 38px;
+  min-height: 44px;
+  padding: 4px 0;
+  background: var(--ifm-color-emphasis-100);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 6px;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.voteBtn:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  background: rgba(34, 83, 235, 0.05);
+}
+
+.voteBtnActive {
+  background: var(--ifm-color-primary);
+  border-color: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.voteBtnActive:hover {
+  background: var(--ifm-color-primary-dark);
+  border-color: var(--ifm-color-primary-dark);
+  color: #fff;
+}
+
+/* ===== 标签 ===== */
+.tag {
+  display: inline-block;
+  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+  line-height: 1.5;
+}
+
+.tagCore {
+  background: rgba(34, 83, 235, 0.1);
+  color: #2253eb;
+}
+.tagReact {
+  background: rgba(97, 218, 251, 0.18);
+  color: #0891b2;
+}
+.tagVue {
+  background: rgba(66, 184, 131, 0.15);
+  color: #15803d;
+}
+.tagAi {
+  background: rgba(168, 85, 247, 0.12);
+  color: #7e22ce;
+}
+.tagCloud {
+  background: rgba(14, 165, 233, 0.12);
+  color: #0369a1;
+}
+.tagDocs {
+  background: rgba(234, 179, 8, 0.18);
+  color: #a16207;
+}
+.tagPerf {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+.tagMobile {
+  background: rgba(20, 184, 166, 0.15);
+  color: #0f766e;
+}
+
+/* ===== 底部说明 ===== */
+.footnote {
+  max-width: 900px;
+  margin: 64px auto 0;
+  padding: 24px 28px;
+  background: linear-gradient(135deg, rgba(34, 83, 235, 0.05), rgba(34, 83, 235, 0.01));
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.footnote p {
+  margin: 0;
+}
+
+.footnote p + p {
+  margin-top: 8px;
+}
+
+.footnote a {
+  color: var(--ifm-color-primary);
+  font-weight: 500;
+}

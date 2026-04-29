@@ -3,33 +3,45 @@
     "message": "Resources",
     "description": "The title of the footer links column with title=资源 in the footer"
   },
-  "link.title.公司": {
-    "message": "Company",
-    "description": "The title of the footer links column with title=公司 in the footer"
+  "link.title.社区": {
+    "message": "Community",
+    "description": "The title of the footer links column with title=社区 in the footer"
+  },
+  "link.title.团队": {
+    "message": "Team",
+    "description": "The title of the footer links column with title=团队 in the footer"
   },
   "link.item.label.快速开始": {
     "message": "Getting Started",
     "description": "The label of footer link with label=快速开始 linking to /docs/overview"
   },
-  "link.item.label.路线图与问题反馈": {
-    "message": "Roadmap and bugs reports",
-    "description": "The label of footer link with label=路线图与问题反馈 linking to https://github.com/polotno-project/polotno-board/projects/1"
+  "link.item.label.路线图": {
+    "message": "Roadmap",
+    "description": "The label of footer link with label=路线图 linking to /roadmap"
+  },
+  "link.item.label.案例展示": {
+    "message": "Showcase",
+    "description": "The label of footer link with label=案例展示 linking to /showcase"
   },
   "link.item.label.博客": {
     "message": "Blog",
     "description": "The label of footer link with label=博客 linking to /blog"
   },
-  "link.item.label.状态": {
-    "message": "Status",
-    "description": "The label of footer link with label=状态 linking to https://status.polotno.com"
+  "link.item.label.GitHub Issues": {
+    "message": "GitHub Issues",
+    "description": "The label of footer link with label=GitHub Issues"
+  },
+  "link.item.label.Discussions": {
+    "message": "Discussions",
+    "description": "The label of footer link with label=Discussions"
   },
   "link.item.label.GitHub": {
     "message": "GitHub",
-    "description": "The label of footer link with label=GitHub linking to https://github.com/facebook/docusaurus"
+    "description": "The label of footer link with label=GitHub"
   },
-  "link.item.label.Twitter": {
-    "message": "Twitter",
-    "description": "The label of footer link with label=Twitter linking to https://twitter.com/lavrton"
+  "link.item.label.更新日志": {
+    "message": "Changelog",
+    "description": "The label of footer link with label=更新日志 linking to /changelog"
   },
   "copyright": {
     "message": "Copyright © 2026 Ydesign. Built with Docusaurus.",

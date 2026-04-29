@@ -119,5 +119,47 @@
 
   "page.pricing.cta.title": { "message": "Didn't find a plan that fits?" },
   "page.pricing.cta.text": { "message": "Tell us about your use case and we'll tailor the best solution for you." },
-  "page.pricing.cta.button": { "message": "Contact us" }
+  "page.pricing.cta.button": { "message": "Contact us" },
+
+  "page.roadmap.meta.title": { "message": "Roadmap | Ydesign" },
+  "page.roadmap.meta.description": { "message": "Features Ydesign is planning and shipping — vote and suggest yours." },
+  "page.roadmap.heading": { "message": "Roadmap" },
+  "page.roadmap.subtitle": {
+    "message": "What's coming next for Ydesign. Votes on this page directly influence how we prioritize."
+  },
+  "page.roadmap.cta.submit": { "message": "Suggest an idea" },
+  "page.roadmap.cta.discuss": { "message": "Visit community" },
+  "page.roadmap.footnote.1": {
+    "message": "📌 This roadmap is directional and not a delivery commitment. Breaking changes are always announced in"
+  },
+  "page.roadmap.footnote.changelog": { "message": "the changelog" },
+  "page.roadmap.footnote.2": { "message": "and on the blog." },
+  "page.roadmap.footnote.3": {
+    "message": "🙏 The vote counts here are illustrative. Final voting will be wired to GitHub Discussions reactions."
+  },
+
+  "roadmap.col.ideas":      { "message": "Ideas" },
+  "roadmap.col.planned":    { "message": "Planned" },
+  "roadmap.col.inProgress": { "message": "In progress" },
+  "roadmap.col.shipped":    { "message": "Shipped" },
+  "roadmap.column.empty":   { "message": "Nothing here yet" },
+  "roadmap.vote.aria":      { "message": "Vote up" },
+
+  "page.showcase.meta.title": { "message": "Showcase | Ydesign" },
+  "page.showcase.meta.description": { "message": "See what design tools developers can build with Ydesign." },
+  "page.showcase.heading": { "message": "What can you build with Ydesign?" },
+  "page.showcase.subtitle": {
+    "message": "Ydesign is an SDK, not a SaaS — it helps you build your own design editor. Below are common scenarios where Ydesign solves real problems for you."
+  },
+  "page.showcase.notice.title": { "message": "Real stories are on the way" },
+  "page.showcase.notice.text": {
+    "message": "Ydesign is in public preview. If you've built something with Ydesign, submit it — we'll feature it here with a link back to your product."
+  },
+  "page.showcase.notice.cta": { "message": "Submit your project" },
+  "page.showcase.bottom.title": { "message": "Got an idea? Just start building." },
+  "page.showcase.bottom.text": {
+    "message": "Every scenario above can ship its first interactive version in a day. Start from the overview, or jump straight to the demos."
+  },
+  "page.showcase.bottom.start": { "message": "Read the overview" },
+  "page.showcase.bottom.demos": { "message": "Browse demos" }
 }
