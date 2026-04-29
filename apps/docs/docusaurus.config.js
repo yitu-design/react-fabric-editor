@@ -28,9 +28,9 @@ const config = {
   baseUrl: '/open/',
 
   // GitHub pages deployment config.
-  // If you aren't using GitHub pages, you don't need these.
-  organizationName: 'liaojunhao', // Usually your GitHub org/user name.
-  projectName: 'docusaurus', // Usually your repo name.
+  // 源码在 yitu-design/react-fabric-editor，但构建产物发布到 liaojunhao/open（gh-pages 分支）
+  organizationName: 'liaojunhao', // 部署仓库所属的 GitHub 用户名
+  projectName: 'open', // 部署仓库名
   deploymentBranch: 'gh-pages',
   onBrokenLinks: 'warn',
   trailingSlash: false, // 尾部加不加斜杠
