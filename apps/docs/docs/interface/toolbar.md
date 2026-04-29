@@ -17,8 +17,8 @@ sidebar_position: 2
 ## 基本用法
 
 ```tsx
-import Toolbar from '@ydesign/react/toolbar';
-import Workspace from '@ydesign/react/canvas/workspace';
+import Toolbar from '@ydesign/react-editor/toolbar';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 
 const App = ({ store }) => {
   return (
@@ -89,8 +89,8 @@ Toolbar 被分成三个区域：
 `components` 对象里每个 key 都对应右侧一个按钮，传了就会覆盖默认实现：
 
 ```tsx
-import { Toolbar } from '@ydesign/react/toolbar';
-import { DownloadButton } from '@ydesign/react/toolbar/download-button';
+import { Toolbar } from '@ydesign/react-editor/toolbar';
+import { DownloadButton } from '@ydesign/react-editor/toolbar/download-button';
 import { Button } from 'antd';
 
 const ActionControls = ({ store }) => (
@@ -135,14 +135,14 @@ const Empty = () => null;
 
 ### 用内置按钮组合自己的区域
 
-所有按钮都从 `@ydesign/react/toolbar/*` 单独导出，可以完全自由地拼装：
+所有按钮都从 `@ydesign/react-editor/toolbar/*` 单独导出，可以完全自由地拼装：
 
 ```tsx
-import { HistoryButtons } from '@ydesign/react/toolbar/history-buttons';
-import { DuplicateButton } from '@ydesign/react/toolbar/duplicate-button';
-import { RemoveButton } from '@ydesign/react/toolbar/remove-button';
-import { LockButton } from '@ydesign/react/toolbar/lock-button';
-import { DownloadButton } from '@ydesign/react/toolbar/download-button';
+import { HistoryButtons } from '@ydesign/react-editor/toolbar/history-buttons';
+import { DuplicateButton } from '@ydesign/react-editor/toolbar/duplicate-button';
+import { RemoveButton } from '@ydesign/react-editor/toolbar/remove-button';
+import { LockButton } from '@ydesign/react-editor/toolbar/lock-button';
+import { DownloadButton } from '@ydesign/react-editor/toolbar/download-button';
 
 const MyToolbar = ({ store }) => (
   <div className="my-toolbar">
@@ -162,7 +162,7 @@ const MyToolbar = ({ store }) => (
 当你接入了新的元素类型（例如二维码、条形码、图表），可以调用 `registerToolbarComponent` 告诉 Toolbar："当选中这个 type 的元素时，渲染我这个组件"：
 
 ```tsx
-import { registerToolbarComponent } from '@ydesign/react/toolbar';
+import { registerToolbarComponent } from '@ydesign/react-editor/toolbar';
 import { observer } from 'mobx-react-lite';
 
 const QRCodeToolbar = observer(({ store }) => {
@@ -189,7 +189,7 @@ registerToolbarComponent('qrcode', QRCodeToolbar);
 `registerToolbarComponent` 也可以用同名 type 直接覆盖内置实现。例如想用一套自己的文字工具栏：
 
 ```tsx
-import { registerToolbarComponent } from '@ydesign/react/toolbar';
+import { registerToolbarComponent } from '@ydesign/react-editor/toolbar';
 import { observer } from 'mobx-react-lite';
 
 const MyTextToolbar = observer(({ store }) => {
@@ -210,9 +210,9 @@ registerToolbarComponent('textbox', MyTextToolbar);
 ## 完整组合示例
 
 ```tsx
-import { Toolbar, registerToolbarComponent } from '@ydesign/react/toolbar';
-import { DownloadButton } from '@ydesign/react/toolbar/download-button';
-import Workspace from '@ydesign/react/canvas/workspace';
+import { Toolbar, registerToolbarComponent } from '@ydesign/react-editor/toolbar';
+import { DownloadButton } from '@ydesign/react-editor/toolbar/download-button';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 import { Button } from 'antd';
 import { observer } from 'mobx-react-lite';
 
@@ -270,7 +270,7 @@ const App = ({ store }) => (
 
 1. **Fork `TextToolbar.tsx`** 作为 `MyTextToolbar`，只改你关心的那块；
 2. `registerToolbarComponent('textbox', MyTextToolbar)` 注册回来；
-3. 把不想改的子组件（如字号输入框）直接从 `@ydesign/react/toolbar/*` 导入使用。
+3. 把不想改的子组件（如字号输入框）直接从 `@ydesign/react-editor/toolbar/*` 导入使用。
 
 这种"复制一份再局部改"的方式，虽然比 Polotno 的子字段替换稍显笨重，但在维护复杂度上更可控。
 

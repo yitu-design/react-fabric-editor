@@ -24,7 +24,7 @@ When building a custom asset panel, the most common need is "a grid of thumbnail
 Start with a minimal panel: pass the image collection, a preview getter, and an `onSelect` callback. The handler receives the original item plus optional drop coordinates and the element that was targeted on the canvas.
 
 ```tsx
-import { ImagesGrid } from '@ydesign/react/side-panel/images-grid';
+import { ImagesGrid } from '@ydesign/react-editor/side-panel/images-grid';
 
 const images = [
   { id: '1', url: 'https://picsum.photos/seed/1/600/800' },
@@ -64,7 +64,7 @@ The current Ydesign build of `<ImagesGrid />` **does not yet ship a built-in `lo
 ```tsx
 import { useState } from 'react';
 import { Button } from 'antd';
-import { ImagesGrid } from '@ydesign/react/side-panel/images-grid';
+import { ImagesGrid } from '@ydesign/react-editor/side-panel/images-grid';
 
 const [page, setPage] = useState(1);
 const [images, setImages] = useState<any[]>([]);
@@ -227,7 +227,7 @@ A full SWR + `<ImagesGrid />` example:
 
 ```tsx
 import useSWRInfinite from 'swr/infinite';
-import { ImagesGrid } from '@ydesign/react/side-panel/images-grid';
+import { ImagesGrid } from '@ydesign/react-editor/side-panel/images-grid';
 
 export const PhotosPanel = ({ store }) => {
   const [query, setQuery] = React.useState('');

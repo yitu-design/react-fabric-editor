@@ -46,7 +46,7 @@ import {
   pxToUnitRounded,
   pxToUnitString,
   unitToPx,
-} from '@ydesign/react/utils/unit';
+} from '@ydesign/react-editor/utils/unit';
 ```
 
 ### `pxToUnit` — 像素 → 数值
@@ -96,7 +96,7 @@ store.setSize({
 ```tsx
 import { observer } from 'mobx-react-lite';
 import { InputNumber, Select } from 'antd';
-import { pxToUnitRounded, unitToPx } from '@ydesign/react/utils/unit';
+import { pxToUnitRounded, unitToPx } from '@ydesign/react-editor/utils/unit';
 
 export const SizeInput = observer(({ store }) => {
   const widthInCurrentUnit = pxToUnitRounded({
@@ -196,7 +196,7 @@ await store.saveAsImage({
 
 ## 延伸阅读
 
-- 👉 [工具函数 · 单位换算](../store-api/utils#单位换算-ydesignreactutilsunit) —— 完整 API 与签名
+- 👉 [工具函数 · 单位换算](../store-api/utils#单位换算-ydesignreact-editorutilsunit) —— 完整 API 与签名
 - 👉 [Size 面板](../side-panel/size) —— 自定义尺寸预设 / 单位切换 UI
 - 👉 [云渲染 API](../cloud-render) —— 服务端高清渲染
 - 👉 [场景 & 导入导出](../store-api/scenes#导入--导出) —— 客户端导出选项

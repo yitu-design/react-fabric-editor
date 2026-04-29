@@ -12,8 +12,8 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 | 包 | npm | 当前版本 | 状态 |
 | --- | --- | --- | --- |
 | `@ydesign/core` | `@ydesign/core` | **0.1.9** | 公开预览 |
-| `@ydesign/react` | `@ydesign/react-editor` | **0.2.7** | 公开预览 |
-| `@ydesign/vue` | —— | —— | 规划中 |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.7** | 公开预览 |
+| `@ydesign/vue-editor` | —— | —— | 规划中 |
 
 目前所有公开包仍处于 **0.x 阶段**，部分接口可能随反馈调整。**v1.0 稳定版将与博客 [《Ydesign SDK v1.0 正式发布》](/blog/ydesign-sdk-v1) 一起发布。**
 
@@ -39,9 +39,9 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 ---
 
-## `@ydesign/react`
+## `@ydesign/react-editor`
 
-官方 React UI 层，基于 React 18 + Ant Design v6 + MobX + mobx-state-tree。npm 包名目前为 `@ydesign/react-editor`，v1.0 发布时会更名为 `@ydesign/react`。
+官方 React UI 层，基于 React 18 + Ant Design v6 + MobX + mobx-state-tree。npm 包名目前为 `@ydesign/react-editor`，v1.0 发布时会更名为 `@ydesign/react-editor`。
 
 ### 0.2.7 _（当前）_
 
@@ -93,13 +93,13 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 ---
 
-## `@ydesign/vue`
+## `@ydesign/vue-editor`
 
 基于 Vue 3 + Pinia 的官方 UI 层。
 
 ### 未发布（规划中）
 
-- 与 `@ydesign/react` API 对齐
+- 与 `@ydesign/react-editor` API 对齐
 - 共享 `@ydesign/core`，JSON 数据格式完全互通
 - 详细路线图见 [Vue 集成](/docs/integrations/vue)
 
@@ -110,13 +110,13 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 v1.0 会同时发布以下包：
 
 - `@ydesign/core@1.0.0`
-- `@ydesign/react@1.0.0`（从当前 `@ydesign/react-editor` 更名）
-- `@ydesign/vue@1.0.0-beta.1`
+- `@ydesign/react-editor@1.0.0`（从当前 `@ydesign/react-editor` 更名）
+- `@ydesign/vue-editor@1.0.0-beta.1`
 
 进入 v1.0 后：
 
 - ✅ 公共 API 进入稳定期，破坏性变更会走主版本号
-- ✅ `@ydesign/core` 与 `@ydesign/react` 的 JSON schema 进入锁定，未来所有版本向后兼容
+- ✅ `@ydesign/core` 与 `@ydesign/react-editor` 的 JSON schema 进入锁定，未来所有版本向后兼容
 - ✅ 发布公告、升级指南会同步发布在 [博客](/blog) 中
 
 ---

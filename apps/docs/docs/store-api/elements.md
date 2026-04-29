@@ -91,7 +91,7 @@ store.editor?.objectsHandler.createPathElement(
 ```ts
 store.editor?.objectsHandler.createShapeElement('roundRect', 50, 50);
 store.editor?.objectsHandler.createShapeElement('triangle', 200, 200);
-// ...详见 @ydesign/react 里 `config.ts` 的 ShapePathFormulasKeys
+// ...详见 @ydesign/react-editor 里 `config.ts` 的 ShapePathFormulasKeys
 ```
 
 ---

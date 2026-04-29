@@ -23,7 +23,7 @@ Components only read and write `store`; every canvas operation flows through han
 ## Creating a store
 
 ```ts
-import { createStore } from '@ydesign/react';
+import { createStore } from '@ydesign/react-editor';
 
 const store = createStore({
   key: 'YOUR_API_KEY',     // credential for backend features (fonts, templates, AI)
@@ -39,7 +39,7 @@ The return value is a live MST instance. All state fields and actions live on it
 When you use the one-shot factory, it creates and returns the `store` for you:
 
 ```tsx
-import { createDesignEditorApp } from '@ydesign/react';
+import { createDesignEditorApp } from '@ydesign/react-editor';
 
 const { store } = createDesignEditorApp({
   container: document.getElementById('root'),
@@ -200,7 +200,7 @@ Full options in [Scenes · Import & Export](./scenes#import--export).
 
 ### A. React `observer`
 
-`@ydesign/react` already wraps observer around its built-in components. Your own components can do the same:
+`@ydesign/react-editor` already wraps observer around its built-in components. Your own components can do the same:
 
 ```tsx
 import { observer } from 'mobx-react-lite';

@@ -6,11 +6,11 @@ sidebar_position: 4
 
 # 主题与 UI 样式
 
-让 `@ydesign/react` 的外观和你自己的产品品牌融合，是日常接入中最常见的需求之一。本页梳理 `@ydesign` 的样式技术栈，以及调整主题色、开启暗色模式、覆盖局部样式的三种方式。
+让 `@ydesign/react-editor` 的外观和你自己的产品品牌融合，是日常接入中最常见的需求之一。本页梳理 `@ydesign` 的样式技术栈，以及调整主题色、开启暗色模式、覆盖局部样式的三种方式。
 
 ## 样式栈一览
 
-`@ydesign/react` 并没有绑死某一套 UI 框架，而是把几种成熟方案按"各司其职"的方式组合起来：
+`@ydesign/react-editor` 并没有绑死某一套 UI 框架，而是把几种成熟方案按"各司其职"的方式组合起来：
 
 | 层级       | 技术选型                                    | 用途                                                                     |
 | ---------- | ------------------------------------------- | ------------------------------------------------------------------------ |
@@ -28,7 +28,7 @@ sidebar_position: 4
 
 ```tsx
 import { ConfigProvider, theme } from 'antd';
-import { DesignEditorApp } from '@ydesign/react';
+import { DesignEditorApp } from '@ydesign/react-editor';
 
 export default function App() {
   return (
@@ -61,7 +61,7 @@ const { token } = theme.useToken();
 
 ## 2. 开启暗色模式
 
-`@ydesign/react` 的暗色模式由**两个开关**共同组成：Antd 的暗色算法 + Tailwind 的 dark 变体。
+`@ydesign/react-editor` 的暗色模式由**两个开关**共同组成：Antd 的暗色算法 + Tailwind 的 dark 变体。
 
 ### 2.1 Antd 暗色算法
 
@@ -107,7 +107,7 @@ document.documentElement.removeAttribute('data-theme');
 ```tsx
 import { useState } from 'react';
 import { ConfigProvider, theme, Button } from 'antd';
-import { DesignEditorApp } from '@ydesign/react';
+import { DesignEditorApp } from '@ydesign/react-editor';
 
 export default function App({ store }) {
   const [isDark, setIsDark] = useState(false);
@@ -177,7 +177,7 @@ Antd token 覆盖不了的细节（例如侧边面板 Tab 的选中态颜色、�
 
 ### 3.3 定位类名的技巧
 
-如果你想调整某个具体细节却找不到 class 名，最简单的方式是**在浏览器里打开开发者工具 → 选中元素 → 查看 DOM**。`@ydesign/react` 大量使用 styled-components，生成的类名虽然带哈希，但父级的稳定类名（上表里那些）足够你写出具体选择器。
+如果你想调整某个具体细节却找不到 class 名，最简单的方式是**在浏览器里打开开发者工具 → 选中元素 → 查看 DOM**。`@ydesign/react-editor` 大量使用 styled-components，生成的类名虽然带哈希，但父级的稳定类名（上表里那些）足够你写出具体选择器。
 
 ## 4. 字体主题
 
@@ -238,10 +238,10 @@ const isDark = useSystemTheme();
 ## 6. 注意事项
 
 1. **不要覆盖 Antd 内部的 `.ant-*` class**，一旦 Antd 升级小版本很可能直接失效。改主题请走 `ConfigProvider`。
-2. **Tailwind 的工具类需要在使用方项目里启用 Tailwind**。如果你的项目没用 Tailwind，也不影响 `@ydesign/react`，编辑器内部样式已经打包好。
+2. **Tailwind 的工具类需要在使用方项目里启用 Tailwind**。如果你的项目没用 Tailwind，也不影响 `@ydesign/react-editor`，编辑器内部样式已经打包好。
 3. **样式文件必须引入**：
    ```ts
-   import '@ydesign/react/style.css';
+   import '@ydesign/react-editor/style.css';
    ```
    否则组件会没有样式。
 4. **SSR 场景**：Tailwind 的 `data-theme` 属性要在服务端设置好，避免首屏"亮→暗"闪烁。

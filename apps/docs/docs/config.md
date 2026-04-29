@@ -6,7 +6,7 @@ sidebar_position: 4
 
 # 编辑器配置
 
-`@ydesign/react` 提供了一组**全局配置**类的 API，用来调整编辑器的运行时行为：上传策略、后端域名、多语言、字体、颜色预设、超时等。它们和[定制化](./customizations)章节的关注点不同 —— 定制化偏 UI 替换/裁剪，而本页这些 API 是「**一次设置、全局生效**」的开关。
+`@ydesign/react-editor` 提供了一组**全局配置**类的 API，用来调整编辑器的运行时行为：上传策略、后端域名、多语言、字体、颜色预设、超时等。它们和[定制化](./customizations)章节的关注点不同 —— 定制化偏 UI 替换/裁剪，而本页这些 API 是「**一次设置、全局生效**」的开关。
 
 > 💡 本页所有 API 都来自真实仓库实现。所有方法都应该在 `createDesignEditorApp(...)` 之前调用，确保编辑器初始化时就读到正确配置。
 
@@ -19,7 +19,7 @@ sidebar_position: 4
 base64 写法虽然能即时使用，但会让你的设计稿 JSON 体积膨胀得非常快 —— 一张 2MB 的图就足以让 JSON 超过 3MB。因此，**强烈建议你接入自己的对象存储**（OSS / S3 / COS / 自建图床都可以）：上传到服务器后只把短链塞回 JSON，体积小、加载快、还能复用 CDN。
 
 ```ts
-import { setUploadFunc } from '@ydesign/react/side-panel/upload-panel';
+import { setUploadFunc } from '@ydesign/react-editor/side-panel/upload-panel';
 
 // 自定义上传逻辑，签名是 (file: File) => Promise<string>
 async function upload(localFile: File) {
@@ -45,10 +45,10 @@ setUploadFunc(upload);
 
 ## 切换后端域名 / 替换接口实现
 
-`@ydesign/react` 内置了若干后端接口（字体列表、模板列表、图片上传、消除笔等）。如果你的后端域名不同，只需要一行：
+`@ydesign/react-editor` 内置了若干后端接口（字体列表、模板列表、图片上传、消除笔等）。如果你的后端域名不同，只需要一行：
 
 ```ts
-import { setBaseURL } from '@ydesign/react';
+import { setBaseURL } from '@ydesign/react-editor';
 
 setBaseURL('https://api.your-company.com');
 ```
@@ -56,7 +56,7 @@ setBaseURL('https://api.your-company.com');
 如果某个接口的路径或参数和默认实现不一致，可以**单独覆盖**：
 
 ```ts
-import { setAPI } from '@ydesign/react';
+import { setAPI } from '@ydesign/react-editor';
 
 // 把模板列表接口指向自家系统
 setAPI('templateList', () => ({
@@ -79,7 +79,7 @@ setAPI('uploadImage', () => ({
 如果想把 UI 翻译成另一种语言，或者只是改某些标签的文案：
 
 ```ts
-import { setTranslations } from '@ydesign/react';
+import { setTranslations } from '@ydesign/react-editor';
 
 setTranslations({
   sidePanel: {
@@ -92,7 +92,7 @@ setTranslations({
 如果你需要查看完整的 key 结构（用于翻译为其他语言）：
 
 ```ts
-import { getTranslations } from '@ydesign/react';
+import { getTranslations } from '@ydesign/react-editor';
 
 console.log(getTranslations());
 ```
@@ -103,7 +103,7 @@ console.log(getTranslations());
 
 ```tsx
 import { observer } from 'mobx-react-lite';
-import { t } from '@ydesign/react/utils/l10n';
+import { t } from '@ydesign/react-editor/utils/l10n';
 
 const App = observer(() => {
   return <div>{t('sidePanel.yourLabel')}</div>;
@@ -128,7 +128,7 @@ const App = observer(() => {
 默认情况下 `@ydesign` 会从 Google Fonts 加载字体。每个字体默认会加载 4 种变体：常规 / 斜体 / 粗体 / 粗斜体。如果你只需要部分变体（节省请求量）：
 
 ```ts
-import { setGoogleFontsVariants } from '@ydesign/react';
+import { setGoogleFontsVariants } from '@ydesign/react-editor';
 
 // 默认值就是这个
 setGoogleFontsVariants('400,400italic,700,700italic');
@@ -140,7 +140,7 @@ setGoogleFontsVariants('400,100');
 获取当前的变体配置：
 
 ```ts
-import { getGoogleFontsVariants } from '@ydesign/react';
+import { getGoogleFontsVariants } from '@ydesign/react-editor';
 
 console.log(getGoogleFontsVariants()); // '400,400italic,700,700italic'
 ```
@@ -148,7 +148,7 @@ console.log(getGoogleFontsVariants()); // '400,400italic,700,700italic'
 如果需要直接拼出某个 Google Fonts 的 CSS 链接（例如在自定义 UI 中预览）：
 
 ```ts
-import { getGoogleFontsUrl, injectGoogleFont } from '@ydesign/react';
+import { getGoogleFontsUrl, injectGoogleFont } from '@ydesign/react-editor';
 
 const url = getGoogleFontsUrl('Roboto');
 // → https://fonts.googleapis.com/css?family=Roboto:400,400italic,700,700italic
@@ -168,7 +168,7 @@ injectGoogleFont('Roboto');
 如果有一批字体你**希望对所有用户都开启**（例如公司品牌字体），用全局 API：
 
 ```ts
-import { addGlobalFont } from '@ydesign/react';
+import { addGlobalFont } from '@ydesign/react-editor';
 
 // 通过 URL 添加
 addGlobalFont({
@@ -203,7 +203,7 @@ addGlobalFont({
 对应的删除与替换：
 
 ```ts
-import { removeGlobalFont, replaceGlobalFonts } from '@ydesign/react';
+import { removeGlobalFont, replaceGlobalFonts } from '@ydesign/react-editor';
 
 // 删除单个
 removeGlobalFont('MyCustomFont');
@@ -222,7 +222,7 @@ replaceGlobalFonts([
 字体来自外网，偶尔会有加载失败的情况。给一个 toast 提示是合理的做法：
 
 ```ts
-import { setFontLoadTimeoutCallback, setFontLoadTimeout } from '@ydesign/react';
+import { setFontLoadTimeoutCallback, setFontLoadTimeout } from '@ydesign/react-editor';
 import { message } from 'antd';
 
 // 加载超时阈值（毫秒）
@@ -241,7 +241,7 @@ setFontLoadTimeoutCallback(msg => {
 字体之外还有图片 / SVG / 模板 JSON 等其他远程资源。它们共用一个全局超时设置：
 
 ```ts
-import { setAssetLoadTimeout, getAssetLoadTimeout } from '@ydesign/react';
+import { setAssetLoadTimeout, getAssetLoadTimeout } from '@ydesign/react-editor';
 
 setAssetLoadTimeout(30_000); // 30 秒
 console.log(getAssetLoadTimeout()); // 30000
@@ -254,7 +254,7 @@ console.log(getAssetLoadTimeout()); // 30000
 「背景」面板默认会展示一组预设颜色。如果你的产品有品牌色 / 主题规范，可以一次性替换：
 
 ```ts
-import { setBackgroundColorsPreset } from '@ydesign/react/side-panel/background-panel';
+import { setBackgroundColorsPreset } from '@ydesign/react-editor/side-panel/background-panel';
 
 setBackgroundColorsPreset(['#ffffff', '#000000', '#f5f5f5', '#ff4d4f', '#1677ff', '#52c41a']);
 ```
@@ -266,7 +266,7 @@ setBackgroundColorsPreset(['#ffffff', '#000000', '#f5f5f5', '#ff4d4f', '#1677ff'
 工具栏会根据当前选中元素的类型（`textbox`、`image`、`path` 等）自动渲染。如果你新加了一种自定义元素，或者想替换某种元素的工具栏：
 
 ```ts
-import { registerToolbarComponent } from '@ydesign/react/toolbar';
+import { registerToolbarComponent } from '@ydesign/react-editor/toolbar';
 import { MyQRCodeToolbar } from './my-qrcode-toolbar';
 
 // 选中 type 为 'qrcode' 的元素时显示 MyQRCodeToolbar
@@ -283,7 +283,7 @@ registerToolbarComponent('qrcode', MyQRCodeToolbar);
 
 ```tsx
 // app.tsx
-import { setBaseURL, setTranslations, addGlobalFont, setUploadFunc, createDesignEditorApp } from '@ydesign/react';
+import { setBaseURL, setTranslations, addGlobalFont, setUploadFunc, createDesignEditorApp } from '@ydesign/react-editor';
 import zhCN from './i18n/zh-CN.json';
 
 // 1) 配置全局

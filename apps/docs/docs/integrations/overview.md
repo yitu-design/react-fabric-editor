@@ -15,13 +15,13 @@ sidebar_position: 0
       │
       ├─────────────────────────┬─────────────────────────┐
       ▼                         ▼                         ▼
-@ydesign/react           @ydesign/vue              （你自己的 UI）
+@ydesign/react-editor           @ydesign/vue-editor              （你自己的 UI）
 React 版 UI 层          Vue 版 UI 层（规划中）
 ```
 
 - **`@ydesign/core`** —— 画布渲染核心，封装 fabric.js v6，所有业务能力以 Handler 形式暴露。零 UI 框架依赖，任何技术栈都能直接用。详见 [概览](../overview#画布渲染核心)。
-- **`@ydesign/react`** —— 基于 React 18 + Ant Design v6 + MobX + mobx-state-tree 的官方 UI 层。即你当前看到的 `@ydesign/react-editor`。
-- **`@ydesign/vue`** —— 基于 Vue 3 的官方 UI 层。**规划中**，将在 core 与 React 版稳定后发布。
+- **`@ydesign/react-editor`** —— 基于 React 18 + Ant Design v6 + MobX + mobx-state-tree 的官方 UI 层。即你当前看到的 `@ydesign/react-editor`。
+- **`@ydesign/vue-editor`** —— 基于 Vue 3 的官方 UI 层。**规划中**，将在 core 与 React 版稳定后发布。
 - **自己的 UI** —— 如果你不使用 React / Vue，也完全可以直接基于 `@ydesign/core` 做自己的界面。
 
 > 💡 你不需要把整套生态都装上。按项目需要挑几个即可。
@@ -30,8 +30,8 @@ React 版 UI 层          Vue 版 UI 层（规划中）
 
 | 你的场景 | 推荐方式 | 文档 |
 | --- | --- | --- |
-| React 项目，想要完整的编辑器 UI | 直接安装 `@ydesign/react` | [概览](../overview#快速上手) |
-| Vue 项目，想要完整的编辑器 UI | `@ydesign/vue`（即将发布）| [Vue 集成](./vue) |
+| React 项目，想要完整的编辑器 UI | 直接安装 `@ydesign/react-editor` | [概览](../overview#快速上手) |
+| Vue 项目，想要完整的编辑器 UI | `@ydesign/vue-editor`（即将发布）| [Vue 集成](./vue) |
 | 纯 HTML 页面，不想配置构建工具 | 通过 `<script>` 引入 UMD 包 | [无框架集成](./frameworkless) |
 | Angular / Svelte / Solid / 原生 JS 项目 | 把编辑器单独打包，以全局方法方式调用 | [非 React 项目集成](./non-react-integration) |
 | 只想在网站上放一个"打开编辑器"的按钮 | 用 `Ydesign Button` 嵌入式弹窗 | [Ydesign Button](./button) |
@@ -47,7 +47,7 @@ React 版 UI 层          Vue 版 UI 层（规划中）
 │  ② 轻量集成 —— Frameworkless（CDN <script>，全局 API）          │
 │     适合：没有构建工具、想嵌入到现有页面                          │
 │                                                                │
-│  ③ 原生集成 —— @ydesign/react / @ydesign/vue                   │
+│  ③ 原生集成 —— @ydesign/react-editor / @ydesign/vue-editor                   │
 │     适合：全站就是一个编辑器应用                                 │
 │                                                                │
 │  ④ 跨框架集成 —— Non-React Integration                         │

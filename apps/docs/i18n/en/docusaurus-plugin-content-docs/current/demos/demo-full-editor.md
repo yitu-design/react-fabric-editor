@@ -15,8 +15,8 @@ If you just want to drop the editor into your app quickly, start here.
 One call to `createDesignEditorApp` gets you everything:
 
 ```tsx
-import { createDesignEditorApp } from '@ydesign/react';
-import '@ydesign/react/style.css';
+import { createDesignEditorApp } from '@ydesign/react-editor';
+import '@ydesign/react-editor/style.css';
 
 createDesignEditorApp({
   container: document.getElementById('root')!,
@@ -45,11 +45,11 @@ Full list: see [Side Panel Overview](../side-panel/overview).
 Want to lay out the toolbar / panels / workspace yourself? Use `createStore` + low-level components:
 
 ```tsx
-import { createStore, DesignEditorContainer, SidePanelWrap, WorkspaceWrap, SidePanel } from '@ydesign/react';
-import Workspace from '@ydesign/react/canvas/workspace';
-import Toolbar from '@ydesign/react/toolbar';
-import ZoomButtons from '@ydesign/react/toolbar/zoom-buttons';
-import '@ydesign/react/style.css';
+import { createStore, DesignEditorContainer, SidePanelWrap, WorkspaceWrap, SidePanel } from '@ydesign/react-editor';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
+import Toolbar from '@ydesign/react-editor/toolbar';
+import ZoomButtons from '@ydesign/react-editor/toolbar/zoom-buttons';
+import '@ydesign/react-editor/style.css';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 

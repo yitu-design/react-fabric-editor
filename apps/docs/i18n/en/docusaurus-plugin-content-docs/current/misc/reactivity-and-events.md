@@ -17,7 +17,7 @@ This page covers the recommended patterns and the real APIs for each.
 
 ## React Hooks + MobX reactivity
 
-`store` is a **MobX-State-Tree** instance; `@ydesign/react` uses [`mobx-react-lite`](https://www.npmjs.com/package/mobx-react-lite)'s `observer` HOC internally so components subscribe automatically.
+`store` is a **MobX-State-Tree** instance; `@ydesign/react-editor` uses [`mobx-react-lite`](https://www.npmjs.com/package/mobx-react-lite)'s `observer` HOC internally so components subscribe automatically.
 
 ### Read `store` like it's local state
 

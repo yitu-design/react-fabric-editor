@@ -23,9 +23,9 @@ This demo shows how to keep **only the canvas** and drop everything else.
 ```tsx
 import { observer } from 'mobx-react-lite';
 import { Button } from 'antd';
-import { createStore } from '@ydesign/react';
-import Workspace from '@ydesign/react/canvas/workspace';
-import '@ydesign/react/style.css';
+import { createStore } from '@ydesign/react-editor';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
+import '@ydesign/react-editor/style.css';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 

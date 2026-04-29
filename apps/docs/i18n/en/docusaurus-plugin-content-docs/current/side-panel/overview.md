@@ -15,7 +15,7 @@ How it relates to [Toolbar](../interface/toolbar): the toolbar tunes **the selec
 ## Basic usage
 
 ```tsx
-import { SidePanel, createStore } from '@ydesign/react';
+import { SidePanel, createStore } from '@ydesign/react-editor';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 
@@ -56,7 +56,7 @@ type SidePanelProps = {
 
 ## 10 built-in sections
 
-Every section is exported individually from `@ydesign/react/side-panel` and bundled in `DEFAULT_SECTIONS`:
+Every section is exported individually from `@ydesign/react-editor/side-panel` and bundled in `DEFAULT_SECTIONS`:
 
 | Section | `name` | Default component | Purpose |
 | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ import {
   TextSection,
   PhotosSection,
   BackgroundSection,
-} from '@ydesign/react/side-panel';
+} from '@ydesign/react-editor/side-panel';
 
 const sections = [TextSection, PhotosSection, BackgroundSection];
 

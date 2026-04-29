@@ -4,156 +4,261 @@ title: Overview
 sidebar_position: 1
 ---
 
-## Why `polotno`?
+# Ydesign
 
-`Polotno` is a opinionated JavaScript library and React components to build canvas editor for several business use cases.
+**Ydesign** is a **JavaScript SDK** for building Canva-style online design editors. It's not a finished product — it's a collection of ready-to-use JS modules, component libraries, and a canvas rendering engine that lets developers ship a feature-complete, deeply customizable design editor in a matter of days.
 
-There are many powerful JavaScript frameworks and tools that can help you make a canvas editor. But almost all of them are "low-level". Like https://konvajs.org/ is a 2d canvas framework. It is good, it is powerful. But you may need to write **a lot of code** to make a full canvas editor app.
+> 🎯 Typical use cases: e-commerce product customization, social-media design tools, print production, ID-photo editors, poster / banner generators, enterprise VI templates... See [showcase](/showcase) for real scenarios.
 
-So the idea is to make a simple tool to solve only very limited set of business needs. It doesn't have many options and configurations. And the API should be as small as possible.
+---
 
-So you can just add it into the page and you have a full featured solution.
+## Why build another editor?
+
+There are already excellent canvas libraries ([fabric.js](http://fabricjs.com/), [Konva](https://konvajs.org/)) and closed-source SaaS options (like Polotno). But rolling your own editor still hurts:
+
+- **Low-level libraries only solve "rendering"**: selection, snapping, rulers, guidelines, undo/redo, layers, grouping, filters, crop, AI eraser — you have to write all of them.
+- **SaaS is not flexible enough**: customizing UI, swapping components, or plugging in private asset / AI services hits walls fast.
+- **React / Vue integration needs glue**: Fabric is imperative, React / Vue are declarative. Keeping canvas state in sync with UI and building reactive layers is a rite of passage every team repeats.
+
+**Ydesign's goals**:
+
+- ✅ Ship **mature canvas business layers** (20+ Handlers: filters, crop, guidelines, rulers, history, lock, groups, hotkeys, AI eraser...) — ready to use
+- ✅ Keep the **architecture clean and layered** so every UI piece stays replaceable
+- ✅ Use **MobX + MST** on the data layer so React / Vue feels declarative while wrapping imperative Fabric
+- ✅ Publish as a **monorepo with separate packages** — pick React, Vue, or headless as you need
+
+---
+
+## Three packages form one ecosystem
+
+Ydesign is a **pnpm + turborepo monorepo** split into three independently published npm packages by responsibility:
+
+```
+                    ┌─────────────────────────────┐
+                    │   @ydesign/core             │
+                    │   Canvas rendering core     │
+                    │   (pure TS + fabric.js v6)  │
+                    └──────────────┬──────────────┘
+                                   │
+                 ┌─────────────────┴─────────────────┐
+                 │                                   │
+     ┌───────────▼───────────┐           ┌───────────▼───────────┐
+     │ @ydesign/react-editor │           │  @ydesign/vue-editor   │
+     │ React UI layer        │           │  Vue UI (planned)      │
+     │ React 18 + Antd v6    │           │  Vue 3 + Ant Design V  │
+     └───────────────────────┘           └───────────────────────┘
+```
+
+Each layer is usable on its own; they communicate via the shared `@ydesign/core`.
+
+### `@ydesign/core` — canvas rendering core
+
+A pure-TypeScript **canvas business engine** with **zero UI dependencies and not a single line of CSS**. It wraps a Fabric canvas and exposes 20+ independent Handlers (one per responsibility), orchestrated by a top-level `Editor` class.
+
+| Domain | Representative handlers |
+| --- | --- |
+| Canvas basics | `WorkareaHandler` / `ZoomHandler` / `RendererHandler` / `RulerHandler` / `ResizeHandler` |
+| Objects & layers | `ObjectsHandler` / `LayerHandler` / `AlignmentHandler` / `LockHandler` / `GuidelinesHandler` |
+| Interaction | `EventHandler` / `HotkeyHandler` / `CustomHandler` |
+| History | `HistoryHandler` / `SceneHandler` |
+| Images & AI | `ImageCropHandler` / `ImageFiltersHandler` / `ImageStrokeHandler` / `InpaintHandler` |
+
+Good for **canvas-only scenarios** (you build your own UI) or for extending with new element types (QR codes, barcodes, custom shapes...).
+
+### `@ydesign/react-editor` — React UI layer (shipped)
+
+Built on **React 18 + Ant Design v6 + MobX + mobx-state-tree**. This is Ydesign's **most mature and recommended UI layer today**. Internally it follows the "**single-source MST store + observer reactive rendering**" pattern, so writing components feels declarative even though Fabric underneath is imperative.
+
+Includes:
+
+- `<Workspace />` canvas area
+- `<Toolbar />` top toolbar (switches by selection type)
+- `<SidePanel />` business panels (10 built-in: templates / text / photos / shapes / upload / background / layers / size / ID photo / AI eraser)
+- `<ZoomButtons />` zoom controls
+- `createStore` / `createDesignEditorApp` factory entries
+
+### `@ydesign/vue-editor` — Vue UI layer (planned)
+
+Will be built on **Vue 3 + Composition API + Pinia**, with **feature parity, matching API naming, and identical JSON schema** to the React version. Currently in design phase; prioritized after the `v1.0` stable release.
+
+Both UI layers **share the same `@ydesign/core`**, which means:
+
+- Designs exported from the React version open directly in the Vue version (and vice versa)
+- Only one canvas engine to maintain; both UIs evolve in parallel
+- Teams pick based on their stack, no lock-in
+
+See the [Vue integration](./integrations/vue) page for the roadmap.
+
+---
+
+## Layering principle
+
+One-liner: **Canvas business in core, UI on top; UI only reads store, state flows one-way**.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│        React / Vue components (your application)             │
+└──────────────────────────┬───────────────────────────────────┘
+                           │  observer reads / actions write
+                           ▼
+┌──────────────────────────────────────────────────────────────┐
+│        MST store (single source of truth)                    │
+│        width / height / fonts / selectedElementsIds…         │
+└──────────────────────────┬───────────────────────────────────┘
+                           │  store.editor.xxxHandler.xxx()
+                           ▼
+┌──────────────────────────────────────────────────────────────┐
+│        @ydesign/core · Editor + 20+ Handlers                 │
+└──────────────────────────┬───────────────────────────────────┘
+                           │
+                           ▼
+                    fabric.Canvas (fabric.js v6)
+```
+
+What this means in practice:
+
+- 🎨 Want to swap UI for Solid / native Web Components? Rewrite the UI layer — core is 100% reusable
+- 🧩 Want to embed your own UI system (Chakra / MUI)? Replace individual panels in `react-editor`
+- 🎯 Need a headless canvas only? Use `@ydesign/core` directly, bring your own UI
+
+---
 
 ## Quick start
 
-Install `polotno` package:
+### Install
 
 ```bash
-npm install polotno
+# React project: install the full UI package (recommended)
+npm install @ydesign/react-editor
+
+# Canvas only (headless / Vue / Angular projects)
+npm install @ydesign/core
+
+# Vue project (planned — stay tuned)
+# npm install @ydesign/vue-editor
 ```
 
-Init demo application (without any frameworks):
+### One-line full editor
 
-```js
-import { createDemoApp } from 'polotno/polotno-app';
+```tsx
+import { createDesignEditorApp } from '@ydesign/react-editor';
+import '@ydesign/react-editor/style.css';
 
-// import css styles from blueprint framework (used by polotno)
-// if you bundler doesn't support such import you can use css from CDN (see bellow)
-import '@blueprintjs/core/lib/css/blueprint.css';
-
-const { store } = createDemoApp({
-  container: document.getElementById('root'),
-  key: 'YOUR_API_KEY', // you can create it here: https://polotno.com/cabinet/
-  // you can hide back-link on a paid license
-  // but it will be good if you can keep it for Polotno project support
-  showCredit: true,
+const { store, root } = createDesignEditorApp({
+  container: document.getElementById('root')!,
+  key: 'YOUR_API_KEY',
+  // Trim to the panels you need
+  sections: ['templates', 'text', 'photos', 'shapes', 'background', 'layers'],
 });
+
+// store is an MST instance
+store.setSize({ width: 1200, height: 800 });
 ```
 
-Optionally you can import css styles from CDN:
+### Composition (maximum freedom)
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+When you want custom layout:
 
-<Tabs
-defaultValue="unpkg"
-values={[
-{label: 'unpkg', value: 'unpkg'},
-{label: 'jsdelivr', value: 'jsdelivr'}
-]}>
-<TabItem value="unpkg">
+```tsx
+import {
+  DesignEditorContainer,
+  SidePanelWrap,
+  WorkspaceWrap,
+  createStore,
+  SidePanel,
+} from '@ydesign/react-editor';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
+import Toolbar from '@ydesign/react-editor/toolbar';
+import ZoomButtons from '@ydesign/react-editor/toolbar/zoom-buttons';
+import '@ydesign/react-editor/style.css';
 
-```html
-<link href="https://unpkg.com/@blueprintjs/core@5/lib/css/blueprint.css" rel="stylesheet" />
-```
+export const App = () => {
+  const store = createStore({ key: 'YOUR_API_KEY' });
 
-</TabItem>
-<TabItem value="jsdelivr">
-
-```html
-<link href="https://cdn.jsdelivr.net/npm/@blueprintjs/core@5/lib/css/blueprint.css" rel="stylesheet" />
-```
-
-</TabItem>
-
-</Tabs>
-
-## Core concept
-
-### Store
-
-Store is the main object to control data and elements of canvas. It provide API for adding/updating/removing canvas objects, undo/redo, selection changes, zooming.
-
-```js
-import { createStore } from 'polotno/model/store';
-
-const store = createStore();
-const page = store.addPage();
-
-page.addElement({
-  x: 50,
-  y: 50,
-  type: 'text',
-  fill: 'black',
-  text: 'hello',
-});
-```
-
-### Workarea React canvas component
-
-React component for drawing canvas app on the page. It has all basic functionality for common edits: selection, resize, actual drawing of objects, snapping, etc.
-
-```js
-import Workspace from 'polotno/canvas/workspace';
-
-const App = () => {
-  return <Workspace store={store} />;
-};
-```
-
-### UI components
-
-Set of React components for general canvas editor app.
-
-- a toolbar for basic objects manipulations actions (such as align, remove, change objects styles, etc).
-- side panels for adding new objects
-- zooming buttons
-- etc
-
-```js
-import { PolotnoContainer, SidePanelWrap, WorkspaceWrap } from 'polotno';
-import { Toolbar } from 'polotno/toolbar/toolbar';
-import { PagesTimeline } from 'polotno/pages-timeline';
-import { ZoomButtons } from 'polotno/toolbar/zoom-buttons';
-import { SidePanel } from 'polotno/side-panel';
-import { Workspace } from 'polotno/canvas/workspace';
-
-export const App = ({ store }) => {
   return (
-    <PolotnoContainer style={{ width: '100vw', height: '100vh' }}>
+    <DesignEditorContainer>
       <SidePanelWrap>
         <SidePanel store={store} />
       </SidePanelWrap>
       <WorkspaceWrap>
-        <Toolbar store={store} downloadButtonEnabled />
+        <Toolbar store={store} />
         <Workspace store={store} />
         <ZoomButtons store={store} />
-        <PagesTimeline store={store} />
       </WorkspaceWrap>
-    </PolotnoContainer>
+    </DesignEditorContainer>
   );
 };
 ```
 
-### Styles
+### Headless (core only)
 
-Most of `Polotno` UI is made with [Blueprint](https://blueprintjs.com/) framework. If your are making your own custom UI interface or additional components I recommend to use `blueprint` when possible. But you can always use your own custom solutions or other style frameworks.
+```ts
+import { Editor } from '@ydesign/core';
 
-Polotno is using [Blueprint Icons](https://blueprintjs.com/docs/#icons) and [Meronex Icons](https://icons.meronex.com/). So I recommend to use them for your UI.
+const editor = new Editor({
+  id: 'my-canvas',
+  container: document.getElementById('stage')!,
+  config: {
+    size: { width: 1920, height: 1080 },
+  },
+});
 
-### Reactivity
+// Add a text element
+editor.objectsHandler.add({
+  type: 'text',
+  text: 'Hello Ydesign',
+  left: 100,
+  top: 100,
+  fill: '#111',
+});
 
-Polotno internals are made with [mobx](https://mobx.js.org/) library. You can use `mobx` API to add reactivity to your own application. [mobx-state-tree](https://mobx-state-tree.js.org/intro/welcome) library. In React framework you will need `observer()` function:
-
-```js
-import { observer } from 'mobx-react-lite';
-
-const App = observer(({ store }) => {
-  return (
-    <div>
-      <p>Here we will define our own custom tab.</p>
-      <p>Elements on the current page: {store.activePage?.children.length}</p>
-    </div>
-  );
+// Bind hotkeys
+editor.hotkeyHandler.bind({
+  'ctrl+z,command+z': () => editor.historyHandler.undo(),
+  'ctrl+shift+z,command+shift+z': () => editor.historyHandler.redo(),
 });
 ```
+
+---
+
+## Tech stack
+
+|      | `@ydesign/core` | `@ydesign/react-editor` | `@ydesign/vue-editor` |
+| --- | --- | --- | --- |
+| Canvas | fabric.js v6 | (shares core) | (shares core) |
+| Framework | Pure TS, zero deps | React 18 | Vue 3 |
+| UI kit | — | Ant Design v6 | Ant Design Vue (planned) |
+| State | Internal `State` | MobX + mobx-state-tree | Pinia (planned) |
+| Styling | — | styled-components + Tailwind v4 | planned |
+| Icons | — | lucide-react + Antd Icons | planned |
+| Language | TypeScript 5 | TypeScript 5 | TypeScript 5 |
+| Status | **Public preview (0.1.x)** | **Public preview (0.2.x)** | 🚧 **Planned** |
+
+Toolchain: **pnpm workspace + turborepo + tsup + tsc**.
+
+---
+
+## Versus similar options
+
+| Dimension | Ydesign | Pure fabric.js | Konva | Polotno |
+| --- | --- | --- | --- | --- |
+| Renderer | fabric.js v6 | ✓ | custom | custom (closed) |
+| Business layer | ✅ 20+ Handlers | ✗ | ✗ | ✅ |
+| Ready-to-use UI | ✅ Antd | ✗ | ✗ | ✅ Blueprint |
+| Supported frameworks | **React ✅ + Vue 🚧 + headless ✅** | Plain JS | JS + `react-konva` / `vue-konva` | React only |
+| Reactive data flow | ✅ MobX + MST | ✗ | ✗ | ✅ MST |
+| Core / UI split | ✅ 3 packages | — | — | ❌ (single bundle) |
+| Open source | ✅ | ✅ | ✅ | ❌ (licensed) |
+| TypeScript | ✅ end-to-end | ⚠️ partial types | ✅ | ✅ |
+
+---
+
+## Next steps
+
+- 👉 [Customizations](./customizations)
+- 👉 [Integrations overview](./integrations/overview) — compare React / Vue / frameworkless / iframe
+- 👉 [Side panel overview](./side-panel/overview)
+- 👉 [Cloud Render API](./cloud-render)
+- 👉 [Showcase](/showcase)
+
+Hit an issue or have a feature idea? File on [GitHub Issues](https://github.com/liaojunhao/react-fabric-editor/issues). Want to vote on the roadmap? See [Roadmap](/roadmap).

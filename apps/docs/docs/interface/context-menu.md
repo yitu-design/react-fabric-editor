@@ -7,7 +7,7 @@ sidebar_position: 4
 # ContextMenu
 
 :::info 规划中
-原生 `<ContextMenu />` 组件**即将推出**。目前 `@ydesign/react` 还没有内置的右键菜单。
+原生 `<ContextMenu />` 组件**即将推出**。目前 `@ydesign/react-editor` 还没有内置的右键菜单。
 
 这个页面同时介绍：**① 即将发布的 `<ContextMenu />` 预期 API**，以及 **② 当前可用的 DIY 替代方案**。
 :::
@@ -44,8 +44,8 @@ sidebar_position: 4
 ## 基本用法（预期）
 
 ```tsx
-import { ContextMenu } from '@ydesign/react/canvas/context-menu';
-import Workspace from '@ydesign/react/canvas/workspace';
+import { ContextMenu } from '@ydesign/react-editor/canvas/context-menu';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 
 const App = ({ store }) => (
   <div style={{ position: 'relative', flex: 1 }}>
@@ -119,7 +119,7 @@ interface MenuItem {
 ### 方式 A：整体替换（通过 `items` prop）
 
 ```tsx
-import { ContextMenu } from '@ydesign/react/canvas/context-menu';
+import { ContextMenu } from '@ydesign/react-editor/canvas/context-menu';
 import { Copy, Trash, Sparkles } from 'lucide-react';
 
 const items = [
@@ -154,7 +154,7 @@ const items = [
 ### 方式 B：按元素类型注册（和 Toolbar 保持同风格）
 
 ```tsx
-import { registerContextMenu } from '@ydesign/react/canvas/context-menu';
+import { registerContextMenu } from '@ydesign/react-editor/canvas/context-menu';
 
 // 选中图片时，使用这套菜单
 registerContextMenu('image', [
@@ -228,8 +228,8 @@ registerContextMenu('default', [
 ## 完整示例
 
 ```tsx
-import { Workspace } from '@ydesign/react/canvas/workspace';
-import { ContextMenu } from '@ydesign/react/canvas/context-menu';
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+import { ContextMenu } from '@ydesign/react-editor/canvas/context-menu';
 import { Copy, Trash, Sparkles, Download } from 'lucide-react';
 
 const items = [

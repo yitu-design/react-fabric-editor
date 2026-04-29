@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # 内置面板详解
 
-本页逐个介绍 `@ydesign/react` 自带的 10 个 Section。内容基于 `packages/editor/src/side-panel/` 的真实实现，每项都会给出：
+本页逐个介绍 `@ydesign/react-editor` 自带的 10 个 Section。内容基于 `packages/editor/src/side-panel/` 的真实实现，每项都会给出：
 
 - 对应源码
 - 常见定制切入点
@@ -24,7 +24,7 @@ sidebar_position: 3
 **接入自己的模板库**：
 
 ```ts
-import { setAPI } from '@ydesign/react';
+import { setAPI } from '@ydesign/react-editor';
 
 setAPI('templateList', () => ({
   url: 'https://your-api.com/templates',
@@ -91,7 +91,7 @@ const sections = DEFAULT_SECTIONS.map(s =>
 **源码**：`side-panel/shapes-panel.tsx`
 **导出**：`ShapesSection` / `ShapesPanel`
 
-形状清单来自 `@ydesign/react` 的 `config.ts` 里 `PathShapeLibs`（矩形 / 基础形状 / 常规 / 常用 / 异形多边形等几个分类），以及 `PathLineLibs`（直线、折线、曲线、带箭头）。
+形状清单来自 `@ydesign/react-editor` 的 `config.ts` 里 `PathShapeLibs`（矩形 / 基础形状 / 常规 / 常用 / 异形多边形等几个分类），以及 `PathLineLibs`（直线、折线、曲线、带箭头）。
 
 扩展内置形状：直接 push `PathShapeLibs` 即可，但**推荐**改为写一个自定义 Section 来放你的品牌形状，不要改框架源码。
 
@@ -122,7 +122,7 @@ const sections = DEFAULT_SECTIONS.map(s =>
 **修改预设色板**：
 
 ```ts
-import { setBackgroundColorsPreset } from '@ydesign/react/side-panel/background-panel';
+import { setBackgroundColorsPreset } from '@ydesign/react-editor/side-panel/background-panel';
 
 setBackgroundColorsPreset([
   '#ffffff', '#000000', '#f5f5f5',

@@ -15,9 +15,9 @@ A book cover is a classic "**edit a flat design + show it on a 3D book mockup in
 ## Canvas
 
 ```tsx
-import { createStore } from '@ydesign/react';
-import Workspace from '@ydesign/react/canvas/workspace';
-import '@ydesign/react/style.css';
+import { createStore } from '@ydesign/react-editor';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
+import '@ydesign/react-editor/style.css';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 
@@ -53,7 +53,7 @@ Use MobX `reaction` to regenerate a dataURL with 500ms throttle:
 ```tsx
 import { useEffect, useState } from 'react';
 import { reaction } from 'mobx';
-import Workspace from '@ydesign/react/canvas/workspace';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 
 export default function BookCoverApp({ store }) {
   const [preview, setPreview] = useState<string | null>(null);

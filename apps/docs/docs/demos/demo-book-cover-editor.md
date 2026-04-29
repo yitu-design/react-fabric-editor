@@ -15,9 +15,9 @@ hide_table_of_contents: true
 ## 画布部分
 
 ```tsx
-import { createStore } from '@ydesign/react';
-import Workspace from '@ydesign/react/canvas/workspace';
-import '@ydesign/react/style.css';
+import { createStore } from '@ydesign/react-editor';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
+import '@ydesign/react-editor/style.css';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 
@@ -53,7 +53,7 @@ store.addElement({
 ```tsx
 import { useEffect, useState } from 'react';
 import { reaction } from 'mobx';
-import Workspace from '@ydesign/react/canvas/workspace';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 
 export default function BookCoverApp({ store }) {
   const [preview, setPreview] = useState<string | null>(null);

@@ -16,7 +16,7 @@ sidebar_position: 1
 ## 基本用法
 
 ```tsx
-import { SidePanel, createStore } from '@ydesign/react';
+import { SidePanel, createStore } from '@ydesign/react-editor';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 
@@ -57,7 +57,7 @@ type SidePanelProps = {
 
 ## 内置 10 个 Section
 
-所有 Section 都从 `@ydesign/react/side-panel` 单独导出，也都打包在 `DEFAULT_SECTIONS` 中：
+所有 Section 都从 `@ydesign/react-editor/side-panel` 单独导出，也都打包在 `DEFAULT_SECTIONS` 中：
 
 | Section             | `name`       | 默认组件          | 大致用途                                            |
 | ------------------- | ------------ | ----------------- | --------------------------------------------------- |
@@ -83,7 +83,7 @@ type SidePanelProps = {
 #### 方式 2：传完整 Section 数组（更灵活，能插入自定义 Section）
 
 ```tsx
-import { SidePanel, DEFAULT_SECTIONS, TextSection, PhotosSection, BackgroundSection } from '@ydesign/react/side-panel';
+import { SidePanel, DEFAULT_SECTIONS, TextSection, PhotosSection, BackgroundSection } from '@ydesign/react-editor/side-panel';
 
 const sections = [TextSection, PhotosSection, BackgroundSection];
 

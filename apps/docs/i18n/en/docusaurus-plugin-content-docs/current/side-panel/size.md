@@ -27,8 +27,8 @@ import {
   SectionTab,
   DEFAULT_SECTIONS,
   SidePanel,
-} from '@ydesign/react/side-panel';
-import type { Section } from '@ydesign/react/side-panel';
+} from '@ydesign/react-editor/side-panel';
+import type { Section } from '@ydesign/react-editor/side-panel';
 
 // Your preset sizes (in pixels)
 const AVAILABLE_SIZES = [

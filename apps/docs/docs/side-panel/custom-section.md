@@ -52,8 +52,8 @@ import {
   SidePanel,
   SectionTab,
   DEFAULT_SECTIONS,
-} from '@ydesign/react/side-panel';
-import type { Section } from '@ydesign/react/side-panel';
+} from '@ydesign/react-editor/side-panel';
+import type { Section } from '@ydesign/react-editor/side-panel';
 
 const AISection: Section = {
   name: 'ai',
@@ -118,8 +118,8 @@ import {
   SidePanel,
   SectionTab,
   DEFAULT_SECTIONS,
-} from '@ydesign/react/side-panel';
-import type { Section } from '@ydesign/react/side-panel';
+} from '@ydesign/react-editor/side-panel';
+import type { Section } from '@ydesign/react-editor/side-panel';
 import { observer } from 'mobx-react-lite';
 import { Image } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -188,7 +188,7 @@ const sections = DEFAULT_SECTIONS.map(s =>
 或者基于 `DEFAULT_SECTIONS` 过滤：
 
 ```tsx
-import { DEFAULT_SECTIONS } from '@ydesign/react/side-panel';
+import { DEFAULT_SECTIONS } from '@ydesign/react-editor/side-panel';
 
 const sections = DEFAULT_SECTIONS.filter(s => s.name !== 'upload');
 <SidePanel store={store} sections={sections} />;

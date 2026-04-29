@@ -39,7 +39,7 @@ Ydesign 的 [`addGlobalFont`](../config#字体管理) API 原生支持这件事�
 ### ✅ 推荐：多文件合并到一个 `fontFamily`
 
 ```ts
-import { addGlobalFont } from '@ydesign/react';
+import { addGlobalFont } from '@ydesign/react-editor';
 
 addGlobalFont({
   fontFamily: 'FiraSans',
@@ -229,7 +229,7 @@ async function validateFontFile(file: File) {
 import {
   setFontLoadTimeout,
   setFontLoadTimeoutCallback,
-} from '@ydesign/react';
+} from '@ydesign/react-editor';
 import { message } from 'antd';
 
 setFontLoadTimeout(15_000);        // 15s 超时
@@ -285,7 +285,7 @@ fonts: store.fonts.flatMap(f =>
 当用户反馈"字体显示怪"时，按这个顺序排查，能定位 90% 的问题：
 
 1. **打开浏览器 DevTools → Network → Font**，看字体文件是否 **200 正常加载** + **没有 CORS 错误**
-2. 用 `isFontLoaded('MyFont')` 确认字体真的加载成功了（[`@ydesign/react/utils/fonts`](../store-api/utils#字体管理)）
+2. 用 `isFontLoaded('MyFont')` 确认字体真的加载成功了（[`@ydesign/react-editor/utils/fonts`](../store-api/utils#字体管理)）
 3. 把字体文件拖到 [Wakamai Fondue](https://wakamaifondue.com/) 检查 `usWeightClass` 与你声明的是否一致
 4. 对比同族不同字重的 `ascender` / `descender` 是否一致（用 `ttx` 或 FontForge）
 5. 如果是云渲染问题，检查请求体 `fonts` 数组是否包含了设计稿用到的**所有**字重

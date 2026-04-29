@@ -15,8 +15,8 @@ hide_table_of_contents: true
 一行 `createDesignEditorApp` 就能搞定：
 
 ```tsx
-import { createDesignEditorApp } from '@ydesign/react';
-import '@ydesign/react/style.css';
+import { createDesignEditorApp } from '@ydesign/react-editor';
+import '@ydesign/react-editor/style.css';
 
 createDesignEditorApp({
   container: document.getElementById('root')!,
@@ -31,7 +31,7 @@ createDesignEditorApp({
 并不是每个业务都需要全部 10 个内置面板。用 `sections` 参数挑你需要的：
 
 ```tsx
-import { createDesignEditorApp } from '@ydesign/react';
+import { createDesignEditorApp } from '@ydesign/react-editor';
 
 createDesignEditorApp({
   container: document.getElementById('root')!,
@@ -47,11 +47,11 @@ createDesignEditorApp({
 想把工具栏 / 侧边栏 / 画布按自己的方式排？用 `createStore` + 基础组件自由拼装：
 
 ```tsx
-import { createStore, DesignEditorContainer, SidePanelWrap, WorkspaceWrap, SidePanel } from '@ydesign/react';
-import Workspace from '@ydesign/react/canvas/workspace';
-import Toolbar from '@ydesign/react/toolbar';
-import ZoomButtons from '@ydesign/react/toolbar/zoom-buttons';
-import '@ydesign/react/style.css';
+import { createStore, DesignEditorContainer, SidePanelWrap, WorkspaceWrap, SidePanel } from '@ydesign/react-editor';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
+import Toolbar from '@ydesign/react-editor/toolbar';
+import ZoomButtons from '@ydesign/react-editor/toolbar/zoom-buttons';
+import '@ydesign/react-editor/style.css';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 

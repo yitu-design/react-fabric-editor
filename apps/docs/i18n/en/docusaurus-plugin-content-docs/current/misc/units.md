@@ -46,7 +46,7 @@ import {
   pxToUnitRounded,
   pxToUnitString,
   unitToPx,
-} from '@ydesign/react/utils/unit';
+} from '@ydesign/react-editor/utils/unit';
 ```
 
 ### `pxToUnit` — pixels → number
@@ -96,7 +96,7 @@ store.setSize({
 ```tsx
 import { observer } from 'mobx-react-lite';
 import { InputNumber, Select } from 'antd';
-import { pxToUnitRounded, unitToPx } from '@ydesign/react/utils/unit';
+import { pxToUnitRounded, unitToPx } from '@ydesign/react-editor/utils/unit';
 
 export const SizeInput = observer(({ store }) => {
   const widthInCurrentUnit = pxToUnitRounded({
@@ -196,7 +196,7 @@ Pick whichever fits your product.
 
 ## See also
 
-- 👉 [Utility Functions · unit conversion](../store-api/utils#unit-conversion-ydesignreactutilsunit) — full API & signatures
+- 👉 [Utility Functions · unit conversion](../store-api/utils#unit-conversion-ydesignreact-editorutilsunit) — full API & signatures
 - 👉 [Size panel](../side-panel/size) — customize size presets & unit picker UI
 - 👉 [Cloud Render API](../cloud-render) — server-side high-res rendering
 - 👉 [Scenes & import/export](../store-api/scenes#import--export) — client-side export options

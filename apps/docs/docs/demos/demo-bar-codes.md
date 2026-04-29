@@ -12,7 +12,7 @@ hide_table_of_contents: true
 
 ```ts
 import JsBarcode from 'jsbarcode';
-import { svgToURL } from '@ydesign/react/utils/svg';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
 import { nanoid } from '@ydesign/core';
 
 function generateBarcodeSvg(text: string, options?: JsBarcode.BaseOptions) {

@@ -32,7 +32,7 @@ function generateGridSvg(width: number, height: number, gridSize = 40) {
 把 SVG 转成 dataURL 后作为图片元素插入：
 
 ```ts
-import { svgToURL } from '@ydesign/react/utils/svg';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
 
 const gridSvg = generateGridSvg(store.width, store.height, 40);
 
@@ -83,6 +83,6 @@ await store.toDataURL({
 
 ## 相关文档
 
-- 👉 [工具函数 · svgToURL](../store-api/utils#downloadfileblob-blob-filename-string--ydesignreactutilsdownload) —— 把 SVG 字符串转 dataURL
+- 👉 [工具函数 · svgToURL](../store-api/utils#downloadfileblob-blob-filename-string--ydesignreact-editorutilsdownload) —— 把 SVG 字符串转 dataURL
 - 👉 [元素操作](../store-api/elements) —— `addElement` / `getElementById` / `removeById`
 - 👉 [Workspace · 智能参考线](../interface/workspace#智能参考线--吸附) —— 对齐相关的内置能力

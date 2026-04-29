@@ -25,7 +25,7 @@ React / Vue 组件 ──读──►  store  ◄──写──  用户交互
 ## 创建 Store
 
 ```ts
-import { createStore } from '@ydesign/react';
+import { createStore } from '@ydesign/react-editor';
 
 const store = createStore({
   key: 'YOUR_API_KEY', // 调用后端能力（字体、模板、AI）的凭据
@@ -41,7 +41,7 @@ const store = createStore({
 一次性启动完整编辑器时，`createDesignEditorApp` 会**自动创建并返回** `store`：
 
 ```tsx
-import { createDesignEditorApp } from '@ydesign/react';
+import { createDesignEditorApp } from '@ydesign/react-editor';
 
 const { store } = createDesignEditorApp({
   container: document.getElementById('root'),
@@ -221,7 +221,7 @@ await store.saveAsImage({ multiplier: 2, format: 'png', fileName: 'my-design.png
 
 ### 方式 A：React `observer`
 
-`@ydesign/react` 已经把 observer 用在所有内置组件上。你自己的组件也可以：
+`@ydesign/react-editor` 已经把 observer 用在所有内置组件上。你自己的组件也可以：
 
 ```tsx
 import { observer } from 'mobx-react-lite';

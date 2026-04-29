@@ -16,7 +16,7 @@ Adding an editable QR code to the canvas is a high-frequency need for coupons, i
 
 ```ts
 import QRCode from 'qrcode';
-import { svgToURL } from '@ydesign/react/utils/svg';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
 import { nanoid } from '@ydesign/core';
 
 async function addQRCode(store: any, text: string) {
@@ -50,7 +50,7 @@ addQRCode(store, 'https://ydesign.com');
 import { observer } from 'mobx-react-lite';
 import { Input } from 'antd';
 import QRCode from 'qrcode';
-import { svgToURL } from '@ydesign/react/utils/svg';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
 
 const QRCodeEditor = observer(({ store }) => {
   const el = store.selectedElements[0];
@@ -88,7 +88,7 @@ const QRCodeEditor = observer(({ store }) => {
 Combine `addQRCode` + `QRCodeEditor` into a side panel section (see [Custom Section](../side-panel/custom-section)):
 
 ```tsx
-import type { Section } from '@ydesign/react/side-panel';
+import type { Section } from '@ydesign/react-editor/side-panel';
 import { QrCode } from 'lucide-react';
 
 const QRCodeSection: Section = {

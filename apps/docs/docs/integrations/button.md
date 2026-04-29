@@ -231,8 +231,8 @@ function openEditor() {
 | [Ydesign Button](./button)（本文）           | ⭐       | 中（通过参数配置） | 无              | 0（按需加载）   |
 | [无框架集成](./frameworkless)                | ⭐⭐     | 中高               | 无              | ~700KB gzipped  |
 | [非 React 项目集成](./non-react-integration) | ⭐⭐⭐   | 高                 | 需要 React 知识 | 自己控制        |
-| [`@ydesign/react`](../overview#快速上手)     | ⭐⭐     | 最高               | React           | 可 tree-shaking |
-| [`@ydesign/vue`](./vue)                      | ⭐⭐     | 最高               | Vue 3           | 可 tree-shaking |
+| [`@ydesign/react-editor`](../overview#快速上手)     | ⭐⭐     | 最高               | React           | 可 tree-shaking |
+| [`@ydesign/vue-editor`](./vue)                      | ⭐⭐     | 最高               | Vue 3           | 可 tree-shaking |
 
 ## 常见问题
 
@@ -240,7 +240,7 @@ function openEditor() {
 A：不会。编辑器运行在 iframe 里，所有编辑过程都在用户浏览器本地完成。只有当用户点击"完成"时，结果才通过 `onPublish` 回调到你的主站，由你决定是存本地还是传服务器。
 
 **Q：可以同时在一个页面开多个编辑器实例吗？**
-A：不推荐。Button 方案的设计初衷就是"弹窗式"一次只开一个。同一页面多个编辑器，请使用 [`@ydesign/react`](../overview#快速上手) 直接集成。
+A：不推荐。Button 方案的设计初衷就是"弹窗式"一次只开一个。同一页面多个编辑器，请使用 [`@ydesign/react-editor`](../overview#快速上手) 直接集成。
 
 **Q：`key` 必须要有吗？**
 A：开发 Demo 阶段可以省略（会自动用社区版配置）。正式上线需要申请一个 API key，用于访问字体库 / 模板 / AI 能力等后端服务。

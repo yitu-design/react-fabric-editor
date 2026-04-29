@@ -52,8 +52,8 @@ import {
   SidePanel,
   SectionTab,
   DEFAULT_SECTIONS,
-} from '@ydesign/react/side-panel';
-import type { Section } from '@ydesign/react/side-panel';
+} from '@ydesign/react-editor/side-panel';
+import type { Section } from '@ydesign/react-editor/side-panel';
 
 const AISection: Section = {
   name: 'ai',
@@ -113,8 +113,8 @@ import {
   SidePanel,
   SectionTab,
   DEFAULT_SECTIONS,
-} from '@ydesign/react/side-panel';
-import type { Section } from '@ydesign/react/side-panel';
+} from '@ydesign/react-editor/side-panel';
+import type { Section } from '@ydesign/react-editor/side-panel';
 import { observer } from 'mobx-react-lite';
 import { Image } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -182,7 +182,7 @@ Pass a name array and **omit the ones you don't want**:
 Or filter from `DEFAULT_SECTIONS`:
 
 ```tsx
-import { DEFAULT_SECTIONS } from '@ydesign/react/side-panel';
+import { DEFAULT_SECTIONS } from '@ydesign/react-editor/side-panel';
 
 const sections = DEFAULT_SECTIONS.filter(s => s.name !== 'upload');
 <SidePanel store={store} sections={sections} />;

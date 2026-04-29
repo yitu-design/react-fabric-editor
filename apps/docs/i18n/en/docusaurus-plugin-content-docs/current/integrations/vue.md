@@ -4,10 +4,10 @@ title: Vue Integration
 sidebar_position: 3
 ---
 
-# Vue Integration (`@ydesign/vue`)
+# Vue Integration (`@ydesign/vue-editor`)
 
 :::info Planned
-`@ydesign/vue` is the second official UI implementation in the Ydesign ecosystem, built on **Vue 3 + Composition API + Pinia**. It is **in active design/development** and will be released after `@ydesign/core` and `@ydesign/react` stabilize.
+`@ydesign/vue-editor` is the second official UI implementation in the Ydesign ecosystem, built on **Vue 3 + Composition API + Pinia**. It is **in active design/development** and will be released after `@ydesign/core` and `@ydesign/react-editor` stabilize.
 
 This page previews the design and expected API so Vue users can plan ahead.
 
@@ -22,7 +22,7 @@ We could ship a React-only UI and ask Vue users to adopt it via iframe or a wrap
 - ❌ Splits the developer experience: React components suddenly appear inside a Vue codebase
 - ❌ Styling and theming stay inconsistent across apps
 
-So we're committing to a native Vue version with **parity** to the React one. For consumers, `@ydesign/react` and `@ydesign/vue` will have **near 1:1 APIs**, differing only in component syntax. The core is shared:
+So we're committing to a native Vue version with **parity** to the React one. For consumers, `@ydesign/react-editor` and `@ydesign/vue-editor` will have **near 1:1 APIs**, differing only in component syntax. The core is shared:
 
 - Canvas capabilities (Handlers) are identical
 - JSON / data schemas are identical — designs made in React can be opened in Vue and vice versa
@@ -36,7 +36,7 @@ So we're committing to a native Vue version with **parity** to the React one. Fo
                               ▲
                    ┌──────────┴──────────┐
                    │                     │
-            @ydesign/react         @ydesign/vue
+            @ydesign/react-editor         @ydesign/vue-editor
        (React 18 + Antd v6)    (Vue 3 + Ant Design Vue)
 ```
 
@@ -45,7 +45,7 @@ So we're committing to a native Vue version with **parity** to the React one. Fo
 ### Factory
 
 ```ts
-import { createDesignEditorApp } from '@ydesign/vue';
+import { createDesignEditorApp } from '@ydesign/vue-editor';
 
 const { store, app } = createDesignEditorApp({
   container: document.getElementById('root'),
@@ -71,7 +71,7 @@ const { store, app } = createDesignEditorApp({
 </template>
 
 <script setup lang="ts">
-import { createStore, DesignEditorContainer, SidePanelWrap, WorkspaceWrap, SidePanel, Toolbar, Workspace, ZoomButtons } from '@ydesign/vue';
+import { createStore, DesignEditorContainer, SidePanelWrap, WorkspaceWrap, SidePanel, Toolbar, Workspace, ZoomButtons } from '@ydesign/vue-editor';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 </script>
@@ -98,7 +98,7 @@ Same `{ name, Tab, Panel }` shape as React; `Tab` / `Panel` are Vue components:
 
 ```ts
 import { defineComponent } from 'vue';
-import type { Section } from '@ydesign/vue';
+import type { Section } from '@ydesign/vue-editor';
 
 const MyPanelSection: Section = {
   name: 'my-panel',
@@ -109,7 +109,7 @@ const MyPanelSection: Section = {
 
 ## Feature parity
 
-| Capability | `@ydesign/react` | `@ydesign/vue` (planned) |
+| Capability | `@ydesign/react-editor` | `@ydesign/vue-editor` (planned) |
 | --- | --- | --- |
 | Canvas core | Shared `@ydesign/core` | Shared `@ydesign/core` |
 | JSON compatibility | ✅ | ✅ (fully interoperable) |
@@ -124,7 +124,7 @@ const MyPanelSection: Section = {
 ## Roadmap
 
 - [ ] **M1** — extract canvas core so `@ydesign/core` has zero UI deps ✅
-- [ ] **M2** — `@ydesign/vue` MVP (Workspace / Toolbar / SidePanel skeleton)
+- [ ] **M2** — `@ydesign/vue-editor` MVP (Workspace / Toolbar / SidePanel skeleton)
 - [ ] **M3** — side panels parity (templates, text, photos, shapes, upload, background, layers, size)
 - [ ] **M4** — toolbar parity (text / image / figure / multi-select)
 - [ ] **M5** — AI features parity (eraser, ID photo, etc.)
@@ -132,7 +132,7 @@ const MyPanelSection: Section = {
 
 ## Bridging the gap today
 
-Until `@ydesign/vue` ships, Vue projects have two options:
+Until `@ydesign/vue-editor` ships, Vue projects have two options:
 
 1. **[Non-React integration](./non-react-integration)** — bundle the React version as a standalone subproject and expose a `createEditor({ container })` function. Production-ready, slight DX compromise.
 2. **[Ydesign Button](./button)** — embed via iframe popup. No React knowledge needed, perfect for marketing pages and e-commerce details.

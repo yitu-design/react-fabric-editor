@@ -9,7 +9,7 @@ sidebar_position: 3
 ![Tooltip preview](/img/tooltip.png)
 
 :::info Planned
-A floating tooltip (a compact action bar that follows the selected element) is **not yet shipped in `@ydesign/react`**.
+A floating tooltip (a compact action bar that follows the selected element) is **not yet shipped in `@ydesign/react-editor`**.
 
 Today, all element actions live in the top [`<Toolbar />`](./toolbar). If you want a Figma/Canva-style "pop a little toolbar next to the text I just selected" interaction, this page documents the workarounds you can use now and what we plan to ship.
 :::
@@ -152,8 +152,8 @@ We plan to ship an official `<Tooltip />` component that plugs into `<Workspace 
 ### Expected API (draft)
 
 ```tsx
-import { Tooltip } from '@ydesign/react/canvas/tooltip';
-import Workspace from '@ydesign/react/canvas/workspace';
+import { Tooltip } from '@ydesign/react-editor/canvas/tooltip';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 
 <div style={{ position: 'relative', flex: 1 }}>
   <Workspace store={store} />

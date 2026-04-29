@@ -7,7 +7,7 @@ sidebar_position: 4
 # ContextMenu (Right-click Menu)
 
 :::info Planned
-A native `<ContextMenu />` is **coming soon**. `@ydesign/react` does not ship a built-in context menu today.
+A native `<ContextMenu />` is **coming soon**. `@ydesign/react-editor` does not ship a built-in context menu today.
 
 This page covers both ① the **expected API of the upcoming component**, and ② a **practical DIY workaround** you can use right now.
 :::
@@ -44,8 +44,8 @@ You can (see [Workarounds](#workarounds-use-this-before-the-native-one-ships)) �
 ## Basic usage (expected)
 
 ```tsx
-import { ContextMenu } from '@ydesign/react/canvas/context-menu';
-import Workspace from '@ydesign/react/canvas/workspace';
+import { ContextMenu } from '@ydesign/react-editor/canvas/context-menu';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 
 const App = ({ store }) => (
   <div style={{ position: 'relative', flex: 1 }}>
@@ -119,7 +119,7 @@ These map directly to the matching `store.editor.xxxHandler.xxx()` calls.
 ### A) Replace the whole menu via `items`
 
 ```tsx
-import { ContextMenu } from '@ydesign/react/canvas/context-menu';
+import { ContextMenu } from '@ydesign/react-editor/canvas/context-menu';
 import { Copy, Trash, Sparkles } from 'lucide-react';
 
 const items = [
@@ -154,7 +154,7 @@ const items = [
 ### B) Register by element type (symmetric to Toolbar)
 
 ```tsx
-import { registerContextMenu } from '@ydesign/react/canvas/context-menu';
+import { registerContextMenu } from '@ydesign/react-editor/canvas/context-menu';
 
 // When an image is selected, use this menu
 registerContextMenu('image', [
@@ -224,8 +224,8 @@ To also suppress the browser menu, add `onContextMenu={e => e.preventDefault()}`
 ## Full example
 
 ```tsx
-import { Workspace } from '@ydesign/react/canvas/workspace';
-import { ContextMenu } from '@ydesign/react/canvas/context-menu';
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+import { ContextMenu } from '@ydesign/react-editor/canvas/context-menu';
 import { Copy, Trash, Sparkles, Download } from 'lucide-react';
 
 const items = [

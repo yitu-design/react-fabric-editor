@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Built-in Sections
 
-This page walks through each of the 10 sections shipped by `@ydesign/react`. Everything below is backed by the real code under `packages/editor/src/side-panel/`. For each section you get:
+This page walks through each of the 10 sections shipped by `@ydesign/react-editor`. Everything below is backed by the real code under `packages/editor/src/side-panel/`. For each section you get:
 
 - Source file
 - Common customization hooks
@@ -24,7 +24,7 @@ The built-in templates panel fetches a template list from whatever `setBaseURL +
 **Wire up your own template library**:
 
 ```ts
-import { setAPI } from '@ydesign/react';
+import { setAPI } from '@ydesign/react-editor';
 
 setAPI('templateList', () => ({
   url: 'https://your-api.com/templates',
@@ -91,7 +91,7 @@ See [Custom Section · Scenario 2](./custom-section#scenario-2-replace-a-built-i
 **Source**: `side-panel/shapes-panel.tsx`
 **Exports**: `ShapesSection` / `ShapesPanel`
 
-The shape catalog comes from `PathShapeLibs` in `@ydesign/react`'s `config.ts` (basic, rectangles, common figures, polygons, …) plus `PathLineLibs` (straight, bent, curved, with arrows).
+The shape catalog comes from `PathShapeLibs` in `@ydesign/react-editor`'s `config.ts` (basic, rectangles, common figures, polygons, …) plus `PathLineLibs` (straight, bent, curved, with arrows).
 
 To extend: you *could* push into `PathShapeLibs`, but the **recommended** approach is to write a custom Section for your brand's custom shapes — don't patch the framework source.
 
@@ -122,7 +122,7 @@ Provides:
 **Override the preset palette**:
 
 ```ts
-import { setBackgroundColorsPreset } from '@ydesign/react/side-panel/background-panel';
+import { setBackgroundColorsPreset } from '@ydesign/react-editor/side-panel/background-panel';
 
 setBackgroundColorsPreset([
   '#ffffff', '#000000', '#f5f5f5',

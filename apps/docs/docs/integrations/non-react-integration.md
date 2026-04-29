@@ -6,10 +6,10 @@ sidebar_position: 2
 
 # 非 React 集成
 
-`@ydesign/react` 是一套 React 组件库，默认需要 React 运行环境。但这**并不意味着**你的主工程必须是 React —— 即使你的主站是 **Vue / Angular / Svelte / Solid / 原生 JS**，只要按下面的思路操作，依然可以无缝嵌入 Ydesign 编辑器。
+`@ydesign/react-editor` 是一套 React 组件库，默认需要 React 运行环境。但这**并不意味着**你的主工程必须是 React —— 即使你的主站是 **Vue / Angular / Svelte / Solid / 原生 JS**，只要按下面的思路操作，依然可以无缝嵌入 Ydesign 编辑器。
 
-> 💡 如果你用的是 Vue 3，建议直接关注 [`@ydesign/vue`](./vue)（规划中），原生 Vue 版本体验更好，不需要引入 React 运行时。
-> 本文适用于：**@ydesign/vue 未发布前的 Vue 项目，或者 Angular / Svelte / 其他框架。**
+> 💡 如果你用的是 Vue 3，建议直接关注 [`@ydesign/vue-editor`](./vue)（规划中），原生 Vue 版本体验更好，不需要引入 React 运行时。
+> 本文适用于：**@ydesign/vue-editor 未发布前的 Vue 项目，或者 Angular / Svelte / 其他框架。**
 
 ## 整体思路
 
@@ -21,13 +21,13 @@ sidebar_position: 2
 ┌──────────────────────────────────────────┐
 │  editor.js（独立打包产物）                  │
 │                                          │
-│  React + @ydesign/react + 你对编辑器的定制  │
+│  React + @ydesign/react-editor + 你对编辑器的定制  │
 └──────────────────────────────────────────┘
 ```
 
 核心是 **把编辑器单独作为一个 React 子项目开发 + 打包**，对外只暴露一个建议命名为 `createEditor` 的函数，主工程按"普通 JS 库"的方式去消费它。主工程完全不感知 React 的存在。
 
-⚠️ **前置条件**：虽然主工程不用 React，但定制编辑器本身仍然需要 React 的知识（自定义面板、按钮等都是 React 组件）。如果团队完全不会 React，建议等 `@ydesign/vue` 发布，或者使用 [Ydesign Button](./button) 的 iframe 方案。
+⚠️ **前置条件**：虽然主工程不用 React，但定制编辑器本身仍然需要 React 的知识（自定义面板、按钮等都是 React 组件）。如果团队完全不会 React，建议等 `@ydesign/vue-editor` 发布，或者使用 [Ydesign Button](./button) 的 iframe 方案。
 
 本文以 [parcel](https://parceljs.org/) 为例，其他打包器（Vite / Rspack / Webpack）思路一致。
 
@@ -39,7 +39,7 @@ sidebar_position: 2
 mkdir editor
 cd editor
 npm init -y
-npm install react react-dom @ydesign/react
+npm install react react-dom @ydesign/react-editor
 npm install -D parcel
 ```
 
@@ -53,7 +53,7 @@ npm install -D parcel
   <head>
     <meta charset="utf-8" />
     <title>Ydesign Editor - Dev</title>
-    <link rel="stylesheet" href="https://unpkg.com/@ydesign/react/dist/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@ydesign/react-editor/dist/style.css" />
     <style>
       body {
         margin: 0;
@@ -83,10 +83,10 @@ npm install -D parcel
 ```jsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap, createStore, SidePanel } from '@ydesign/react';
-import Workspace from '@ydesign/react/canvas/workspace';
-import Toolbar from '@ydesign/react/toolbar';
-import ZoomButtons from '@ydesign/react/toolbar/zoom-buttons';
+import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap, createStore, SidePanel } from '@ydesign/react-editor';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
+import Toolbar from '@ydesign/react-editor/toolbar';
+import ZoomButtons from '@ydesign/react-editor/toolbar/zoom-buttons';
 
 // 👇 可以在这里做任意定制：替换面板、添加按钮、改主题等等
 const Editor = ({ store }) => (
@@ -154,7 +154,7 @@ npx parcel ./editor/index.html
 npm run build
 ```
 
-会在 `editor/dist/` 下得到 `index.js`（包含 React、@ydesign/react 等所有依赖）。
+会在 `editor/dist/` 下得到 `index.js`（包含 React、@ydesign/react-editor 等所有依赖）。
 
 ## 6. 在主工程里消费
 
@@ -170,7 +170,7 @@ npm run build
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { createEditor } from '../editor/dist/index.js';
-import '@ydesign/react/dist/style.css';
+import '@ydesign/react-editor/dist/style.css';
 
 const containerRef = ref(null);
 let editorInstance = null;
@@ -267,7 +267,7 @@ const url = await store.toDataURL({ multiplier: 2 });
 ## 8. 踩坑提示
 
 - **依赖冲突**：把编辑器放在 `editor/` 子目录里并维护独立的 `package.json`，可以避免与主工程的 React 版本、Babel 配置相互干扰。
-- **样式覆盖**：务必同步引入 `@ydesign/react/dist/style.css`，否则组件样式全部丢失。
+- **样式覆盖**：务必同步引入 `@ydesign/react-editor/dist/style.css`，否则组件样式全部丢失。
 - **SSR**：编辑器**必须在客户端渲染**，如果主工程是 Nuxt / Next / SvelteKit 这类 SSR 框架，记得用"仅客户端"包裹（Nuxt 的 `<ClientOnly>`、Next 的 `ssr: false` 动态 import 等）。
 - **多实例**：一个页面同时初始化多个编辑器是允许的，它们互相隔离。
 

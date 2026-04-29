@@ -6,7 +6,7 @@ sidebar_position: 4
 
 # Editor Configuration
 
-`@ydesign/react` exposes a small set of **global configuration** APIs to tune the editor's runtime behavior: upload strategy, backend host, i18n, fonts, color presets, timeouts, and so on. They are different from the [Customizations](./customizations) chapter — customizations are about *replacing* or *trimming* UI, while the APIs in this page are "**set once, applied globally**" switches.
+`@ydesign/react-editor` exposes a small set of **global configuration** APIs to tune the editor's runtime behavior: upload strategy, backend host, i18n, fonts, color presets, timeouts, and so on. They are different from the [Customizations](./customizations) chapter — customizations are about *replacing* or *trimming* UI, while the APIs in this page are "**set once, applied globally**" switches.
 
 > 💡 Every API on this page comes from the real source code. They should be called **before** `createDesignEditorApp(...)` so the editor picks up the right configuration on initialization.
 
@@ -19,7 +19,7 @@ The default [SidePanel component](./side-panel/overview) ships an `Upload` tab t
 base64 works, but it makes your design JSON balloon quickly — a 2MB image alone can push a JSON past 3MB. We strongly recommend wiring up your own object storage (S3 / OSS / COS / your own image server). Upload to the server first, then store only the short URL in the JSON: smaller payloads, faster loading, and CDN-friendly.
 
 ```ts
-import { setUploadFunc } from '@ydesign/react/side-panel/upload-panel';
+import { setUploadFunc } from '@ydesign/react-editor/side-panel/upload-panel';
 
 // Signature: (file: File) => Promise<string>
 async function upload(localFile: File) {
@@ -45,10 +45,10 @@ After this is registered, every image picked from the Upload panel goes through 
 
 ## Switch the backend host / replace an endpoint
 
-`@ydesign/react` ships a few built-in endpoints (font list, template list, image upload, AI eraser, etc.). If your backend lives at a different host, one line is enough:
+`@ydesign/react-editor` ships a few built-in endpoints (font list, template list, image upload, AI eraser, etc.). If your backend lives at a different host, one line is enough:
 
 ```ts
-import { setBaseURL } from '@ydesign/react';
+import { setBaseURL } from '@ydesign/react-editor';
 
 setBaseURL('https://api.your-company.com');
 ```
@@ -56,7 +56,7 @@ setBaseURL('https://api.your-company.com');
 If a specific endpoint has a different path or shape, override it individually:
 
 ```ts
-import { setAPI } from '@ydesign/react';
+import { setAPI } from '@ydesign/react-editor';
 
 // Point template list to your own backend
 setAPI('templateList', () => ({
@@ -79,7 +79,7 @@ Overridable endpoint keys: `fontList`, `templateList`, `templateDetail`, `upload
 To translate the UI into another language or just tweak some labels:
 
 ```ts
-import { setTranslations } from '@ydesign/react';
+import { setTranslations } from '@ydesign/react-editor';
 
 setTranslations({
   sidePanel: {
@@ -92,7 +92,7 @@ setTranslations({
 If you need the full key schema (helpful when translating to a new language):
 
 ```ts
-import { getTranslations } from '@ydesign/react';
+import { getTranslations } from '@ydesign/react-editor';
 
 console.log(getTranslations());
 ```
@@ -103,7 +103,7 @@ The same translation API can also localize your own custom components:
 
 ```tsx
 import { observer } from 'mobx-react-lite';
-import { t } from '@ydesign/react/utils/l10n';
+import { t } from '@ydesign/react-editor/utils/l10n';
 
 const App = observer(() => {
   return <div>{t('sidePanel.yourLabel')}</div>;
@@ -128,7 +128,7 @@ In `@ydesign` there are three font sources:
 By default, `@ydesign` will load fonts from Google Fonts. Each font ships with 4 default variants: regular / italic / bold / bold-italic. If you only need a subset (to save bandwidth):
 
 ```ts
-import { setGoogleFontsVariants } from '@ydesign/react';
+import { setGoogleFontsVariants } from '@ydesign/react-editor';
 
 // Default value
 setGoogleFontsVariants('400,400italic,700,700italic');
@@ -140,7 +140,7 @@ setGoogleFontsVariants('400,100');
 Read the current variants:
 
 ```ts
-import { getGoogleFontsVariants } from '@ydesign/react';
+import { getGoogleFontsVariants } from '@ydesign/react-editor';
 
 console.log(getGoogleFontsVariants()); // '400,400italic,700,700italic'
 ```
@@ -148,7 +148,7 @@ console.log(getGoogleFontsVariants()); // '400,400italic,700,700italic'
 If you need the raw Google Fonts CSS URL (for previewing in your custom UI for example):
 
 ```ts
-import { getGoogleFontsUrl, injectGoogleFont } from '@ydesign/react';
+import { getGoogleFontsUrl, injectGoogleFont } from '@ydesign/react-editor';
 
 const url = getGoogleFontsUrl('Roboto');
 // → https://fonts.googleapis.com/css?family=Roboto:400,400italic,700,700italic
@@ -168,7 +168,7 @@ Fonts added through `store.fonts` are exported via `store.toJSON()`. That means 
 If you have fonts that should be **available to all users** (e.g. your brand typeface), use the global API:
 
 ```ts
-import { addGlobalFont } from '@ydesign/react';
+import { addGlobalFont } from '@ydesign/react-editor';
 
 // Add by URL
 addGlobalFont({
@@ -203,7 +203,7 @@ addGlobalFont({
 Removal and replacement:
 
 ```ts
-import { removeGlobalFont, replaceGlobalFonts } from '@ydesign/react';
+import { removeGlobalFont, replaceGlobalFonts } from '@ydesign/react-editor';
 
 // Remove a single font
 removeGlobalFont('MyCustomFont');
@@ -222,7 +222,7 @@ replaceGlobalFonts([
 Fonts come from the network and occasionally fail to load. Showing a toast is a sensible default:
 
 ```ts
-import { setFontLoadTimeoutCallback, setFontLoadTimeout } from '@ydesign/react';
+import { setFontLoadTimeoutCallback, setFontLoadTimeout } from '@ydesign/react-editor';
 import { message } from 'antd';
 
 // Load timeout in milliseconds
@@ -241,7 +241,7 @@ setFontLoadTimeoutCallback(msg => {
 Beyond fonts, the editor also loads images / SVGs / template JSON over the network. They share a global timeout:
 
 ```ts
-import { setAssetLoadTimeout, getAssetLoadTimeout } from '@ydesign/react';
+import { setAssetLoadTimeout, getAssetLoadTimeout } from '@ydesign/react-editor';
 
 setAssetLoadTimeout(30_000); // 30s
 console.log(getAssetLoadTimeout()); // 30000
@@ -254,7 +254,7 @@ console.log(getAssetLoadTimeout()); // 30000
 The "Background" panel ships with a default palette. If your product has a brand or theme, swap it in one call:
 
 ```ts
-import { setBackgroundColorsPreset } from '@ydesign/react/side-panel/background-panel';
+import { setBackgroundColorsPreset } from '@ydesign/react-editor/side-panel/background-panel';
 
 setBackgroundColorsPreset([
   '#ffffff',
@@ -273,7 +273,7 @@ setBackgroundColorsPreset([
 The toolbar renders different controls depending on the selected element type (`textbox`, `image`, `path`, …). If you've added a new element type or want to replace the toolbar of an existing one:
 
 ```ts
-import { registerToolbarComponent } from '@ydesign/react/toolbar';
+import { registerToolbarComponent } from '@ydesign/react-editor/toolbar';
 import { MyQRCodeToolbar } from './my-qrcode-toolbar';
 
 // Show MyQRCodeToolbar when a 'qrcode' element is selected
@@ -290,7 +290,7 @@ All of them are **process-level singletons**. Call them once at your app entry, 
 
 ```tsx
 // app.tsx
-import { setBaseURL, setTranslations, addGlobalFont, setUploadFunc, createDesignEditorApp } from '@ydesign/react';
+import { setBaseURL, setTranslations, addGlobalFont, setUploadFunc, createDesignEditorApp } from '@ydesign/react-editor';
 import zhCN from './i18n/zh-CN.json';
 
 // 1) Configure globals

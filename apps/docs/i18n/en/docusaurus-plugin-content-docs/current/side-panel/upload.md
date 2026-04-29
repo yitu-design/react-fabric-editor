@@ -22,7 +22,7 @@ The built-in `UploadPanel` works, but its **default behavior is deliberately min
 Simplest change: **keep the built-in UI, only swap the upload logic**. Canvas JSON ends up with short URLs instead of base64 blobs.
 
 ```ts
-import { setUploadFunc } from '@ydesign/react/side-panel/upload-panel';
+import { setUploadFunc } from '@ydesign/react-editor/side-panel/upload-panel';
 
 setUploadFunc(async (file: File) => {
   const formData = new FormData();
@@ -61,9 +61,9 @@ import {
   SectionTab,
   DEFAULT_SECTIONS,
   SidePanel,
-} from '@ydesign/react/side-panel';
-import { ImagesGrid } from '@ydesign/react/side-panel/images-grid';
-import type { Section } from '@ydesign/react/side-panel';
+} from '@ydesign/react-editor/side-panel';
+import { ImagesGrid } from '@ydesign/react-editor/side-panel/images-grid';
+import type { Section } from '@ydesign/react-editor/side-panel';
 
 type Asset = {
   id: string;
@@ -170,10 +170,10 @@ Highlights:
 
 ## Approach C: override the default upload API (pair with A or B)
 
-`@ydesign/react` exposes an `uploadImage` API key that any internal code path uses for "upload an image". Override it via [`setAPI`](../config#switch-the-backend-host--replace-an-endpoint):
+`@ydesign/react-editor` exposes an `uploadImage` API key that any internal code path uses for "upload an image". Override it via [`setAPI`](../config#switch-the-backend-host--replace-an-endpoint):
 
 ```ts
-import { setAPI, setBaseURL } from '@ydesign/react';
+import { setAPI, setBaseURL } from '@ydesign/react-editor';
 
 setBaseURL('https://api.your-company.com');
 

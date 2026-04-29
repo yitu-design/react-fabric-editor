@@ -63,7 +63,7 @@ When you write custom Sections or toolbars and want them to follow the built-in 
 Reactively reports the current mobile state; the component re-renders on resize:
 
 ```tsx
-import { useMobile } from '@ydesign/react/utils/screen';
+import { useMobile } from '@ydesign/react-editor/utils/screen';
 
 function MySection() {
   const mobile = useMobile();
@@ -81,7 +81,7 @@ Produces a "media query + `.polotno-mobile`" double-trigger style block:
 
 ```ts
 import styled from 'styled-components';
-import { mobileStyle } from '@ydesign/react/utils/screen';
+import { mobileStyle } from '@ydesign/react-editor/utils/screen';
 
 const Panel = styled.div`
   padding: 24px;
@@ -137,4 +137,4 @@ Pinch gestures now only affect the canvas.
 
 - 👉 [Theming & UI styles](../theme) — dark / light and brand color overrides
 - 👉 [Workspace](../interface/workspace) — canvas-level configuration
-- 👉 [Utility Functions · screen](../store-api/utils#screen--device-detection-ydesignreactutilsscreen) — `useMobile` / `mobileStyle` full API
+- 👉 [Utility Functions · screen](../store-api/utils#screen--device-detection-ydesignreact-editorutilsscreen) — `useMobile` / `mobileStyle` full API

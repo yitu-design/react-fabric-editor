@@ -6,7 +6,7 @@ sidebar_position: 4
 
 # 工具函数
 
-`@ydesign/react` 在构建过程中积累了一批**高复用的工具函数**，它们都从子路径 `@ydesign/react/utils/*` 单独导出，按需引入即可。
+`@ydesign/react-editor` 在构建过程中积累了一批**高复用的工具函数**，它们都从子路径 `@ydesign/react-editor/utils/*` 单独导出，按需引入即可。
 
 这些函数**不是"为了凑数"而暴露的**——编辑器内部的多个面板、工具栏组件都依赖它们。如果你在做自定义 Section / 自定义工具栏时遇到类似需求（比如单位换算、测量图片尺寸、转 Blob），**优先用这里提供的版本**：能保证与内置行为一致，未来升级也不会出差异。
 
@@ -16,7 +16,7 @@ sidebar_position: 4
 
 ---
 
-## 单位换算（`@ydesign/react/utils/unit`）
+## 单位换算（`@ydesign/react-editor/utils/unit`）
 
 画布内部使用像素，业务侧经常需要按 mm / cm / in / pt 显示和输入。这组函数做两侧的互转。
 
@@ -25,7 +25,7 @@ sidebar_position: 4
 把像素值转换为目标单位的数值。
 
 ```ts
-import { pxToUnit } from '@ydesign/react/utils/unit';
+import { pxToUnit } from '@ydesign/react-editor/utils/unit';
 
 pxToUnit({ px: 300, unit: 'mm', dpi: 72 }); // => 105.833...
 pxToUnit({ px: 300, unit: 'in', dpi: 300 }); // => 1
@@ -47,7 +47,7 @@ pxToUnitRounded({ px: 300, unit: 'mm', dpi: 72, precious: 0 }); // => 106
 把像素值转换为**带单位后缀的字符串**，用于直接展示到 UI 上：
 
 ```ts
-import { pxToUnitString } from '@ydesign/react/utils/unit';
+import { pxToUnitString } from '@ydesign/react-editor/utils/unit';
 
 pxToUnitString({ px: 300, unit: 'mm', dpi: 72 }); // => '105.8mm'
 pxToUnitString({ px: 300, unit: 'in', dpi: 300 }); // => '1in'
@@ -59,7 +59,7 @@ pxToUnitString({ px: 300, unit: 'px', dpi: 72 }); // => '300px'
 从目标单位数值**反向**转回像素，常用于接收用户输入时：
 
 ```ts
-import { unitToPx } from '@ydesign/react/utils/unit';
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
 
 // 用户填了 "210mm"，打算做 A4 海报
 const widthPx = unitToPx({ unitVal: 210, unit: 'mm', dpi: 300 });
@@ -73,14 +73,14 @@ store.setSize({
 
 ---
 
-## 图片处理（`@ydesign/react/utils/image`）
+## 图片处理（`@ydesign/react-editor/utils/image`）
 
 ### `getImageSize(url): Promise<{ width, height }>`
 
 异步获取远程 / 本地图片的原始尺寸。内部创建 `Image` 对象，**自动加了 `crossOrigin='anonymous'`**（确保可用于 canvas 导出）。
 
 ```ts
-import { getImageSize } from '@ydesign/react/utils/image';
+import { getImageSize } from '@ydesign/react-editor/utils/image';
 
 const src = 'https://cdn.example.com/photo.jpg';
 const { width, height } = await getImageSize(src);
@@ -102,7 +102,7 @@ store.addElement({
 按 **Cover 模式 + 居中** 的方式算出裁剪参数，让原图铺满目标区域而不留白。常用于"生成封面 / 缩略图"。
 
 ```ts
-import { getCrop } from '@ydesign/react/utils/image';
+import { getCrop } from '@ydesign/react-editor/utils/image';
 
 const targetSize = { width: 1080, height: 1080 }; // 正方形
 const imageSize = { width: 3000, height: 2000 }; // 横图
@@ -122,12 +122,12 @@ imageElement.set({
 
 ## 文件 / Blob 转换
 
-### `localFileToURL(file: File): Promise<string>` · `@ydesign/react/utils/file`
+### `localFileToURL(file: File): Promise<string>` · `@ydesign/react-editor/utils/file`
 
 读取一个本地 `File`，返回一个 **base64 data URL**。等价于"读本地图片后塞到 `<img src>`"。
 
 ```ts
-import { localFileToURL } from '@ydesign/react/utils/file';
+import { localFileToURL } from '@ydesign/react-editor/utils/file';
 
 const [file] = event.target.files;
 const dataUrl = await localFileToURL(file);
@@ -136,10 +136,10 @@ store.addElement({ type: 'image', src: dataUrl });
 
 ⚠️ 内置的 [Upload 面板](../side-panel/upload) 默认就是用这个函数，会让 JSON 体积膨胀。生产环境请用 [`setUploadFunc`](../config#自定义图片上传) 把上传行为改造成"传到你自己的对象存储，只存短 URL"。
 
-### `@ydesign/react/utils/blob`
+### `@ydesign/react-editor/utils/blob`
 
 ```ts
-import { dataURLtoBlob, blobToDataURL, blobToDataURLAsync } from '@ydesign/react/utils/blob';
+import { dataURLtoBlob, blobToDataURL, blobToDataURLAsync } from '@ydesign/react-editor/utils/blob';
 
 // base64 DataURL → Blob（用于上传 / 下载）
 const blob = dataURLtoBlob('data:image/png;base64,iVBOR...');
@@ -151,12 +151,12 @@ blobToDataURL(blob, dataUrl => console.log(dataUrl));
 const dataUrl = await blobToDataURLAsync(blob);
 ```
 
-### `downloadFile(blob: Blob, fileName: string)` · `@ydesign/react/utils/download`
+### `downloadFile(blob: Blob, fileName: string)` · `@ydesign/react-editor/utils/download`
 
 触发浏览器下载。内部会创建 `<a>` 标签并在下一个 tick 清理：
 
 ```ts
-import { downloadFile } from '@ydesign/react/utils/download';
+import { downloadFile } from '@ydesign/react-editor/utils/download';
 
 const blob = await store.toBlob({ multiplier: 2, format: 'png' });
 await downloadFile(blob, 'my-design.png');
@@ -164,12 +164,12 @@ await downloadFile(blob, 'my-design.png');
 
 > 💡 `store.saveAsImage({ fileName: 'xxx.png' })` 内部也是调这个函数。如果你不需要额外定制，直接用 `saveAsImage` 即可。
 
-### `svgToURL(svg: string): string` · `@ydesign/react/utils/svg`
+### `svgToURL(svg: string): string` · `@ydesign/react-editor/utils/svg`
 
 把一段 SVG 字符串转成 `data:image/svg+xml;base64,…` URL，可直接扔进 `<img src>` 或 Fabric 的 `image` 元素。
 
 ```ts
-import { svgToURL } from '@ydesign/react/utils/svg';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <circle cx="50" cy="50" r="40" fill="#2253eb"/>
@@ -182,14 +182,14 @@ store.addElement({ type: 'image', src: svgToURL(svg), left: 50, top: 50 });
 
 ---
 
-## 响应式 / 设备检测（`@ydesign/react/utils/screen`）
+## 响应式 / 设备检测（`@ydesign/react-editor/utils/screen`）
 
 内置移动端断点是 **768px**。`<SidePanel />` / `<Toolbar />` 等组件都基于它切换布局。
 
 ### `MOBILE_BREAKPOINT`
 
 ```ts
-import { MOBILE_BREAKPOINT } from '@ydesign/react/utils/screen';
+import { MOBILE_BREAKPOINT } from '@ydesign/react-editor/utils/screen';
 // => 768
 ```
 
@@ -198,7 +198,7 @@ import { MOBILE_BREAKPOINT } from '@ydesign/react/utils/screen';
 单次判断（不会订阅 resize）：
 
 ```ts
-import { isMobile, isTouchDevice } from '@ydesign/react/utils/screen';
+import { isMobile, isTouchDevice } from '@ydesign/react-editor/utils/screen';
 
 if (isMobile() || isTouchDevice()) {
   // 简化手势提示…
@@ -210,7 +210,7 @@ if (isMobile() || isTouchDevice()) {
 响应式版本，组件会随 resize 自动重新渲染：
 
 ```tsx
-import { useMobile } from '@ydesign/react/utils/screen';
+import { useMobile } from '@ydesign/react-editor/utils/screen';
 
 function MyPanel() {
   const mobile = useMobile();
@@ -224,7 +224,7 @@ function MyPanel() {
 
 ```ts
 import styled from 'styled-components';
-import { mobileStyle } from '@ydesign/react/utils/screen';
+import { mobileStyle } from '@ydesign/react-editor/utils/screen';
 
 const Panel = styled.div`
   padding: 24px;
@@ -237,7 +237,7 @@ const Panel = styled.div`
 
 ---
 
-## 内容辅助（`@ydesign/react/utils`）
+## 内容辅助（`@ydesign/react-editor/utils`）
 
 一组从 `src/utils/index.ts` 导出的小工具，内部面板会用到。
 
@@ -246,7 +246,7 @@ const Panel = styled.div`
 把 Fabric 的 `fill` 属性（可能是字符串、也可能是渐变对象）**转换为 Antd ColorPicker 能识别的格式**。
 
 ```ts
-import { convertFillToPickerValue } from '@ydesign/react/utils';
+import { convertFillToPickerValue } from '@ydesign/react-editor/utils';
 
 convertFillToPickerValue('#ff6a00');
 // => '#ff6a00'
@@ -269,7 +269,7 @@ convertFillToPickerValue({
 生成随机十六进制颜色，用于"新增元素时给个默认不同的颜色"：
 
 ```ts
-import { getRandomColor } from '@ydesign/react/utils';
+import { getRandomColor } from '@ydesign/react-editor/utils';
 
 store.addElement({
   type: 'rect',
@@ -284,7 +284,7 @@ store.addElement({
 递归扫描 Fabric 对象数组（包含 `group`），**提取所有用到的 `fontFamily`**，返回去重后的列表。
 
 ```ts
-import { getJSONFontFamily } from '@ydesign/react/utils';
+import { getJSONFontFamily } from '@ydesign/react-editor/utils';
 
 const fontsUsed = getJSONFontFamily(json.objects);
 // => [{ fontFamily: 'Inter' }, { fontFamily: 'Noto Sans SC' }]
@@ -297,7 +297,7 @@ const fontsUsed = getJSONFontFamily(json.objects);
 判断一个 Fabric 对象是不是矢量图形（`ellipse` / `triangle` / `rect` / `line` / `circle` / `polygon` / `polyline` / `path` 其中之一）。
 
 ```ts
-import { isVectorShape } from '@ydesign/react/utils';
+import { isVectorShape } from '@ydesign/react-editor/utils';
 
 if (isVectorShape(el)) {
   store.set({ stroke: '#000', strokeWidth: 2 }, el);
@@ -324,12 +324,12 @@ if (isVectorShape(el)) {
 ```tsx
 import { observer } from 'mobx-react-lite';
 import { Button } from 'antd';
-import { unitToPx } from '@ydesign/react/utils/unit';
-import { getImageSize, getCrop } from '@ydesign/react/utils/image';
-import { localFileToURL } from '@ydesign/react/utils/file';
-import { svgToURL } from '@ydesign/react/utils/svg';
-import { downloadFile } from '@ydesign/react/utils/download';
-import { useMobile } from '@ydesign/react/utils/screen';
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
+import { getImageSize, getCrop } from '@ydesign/react-editor/utils/image';
+import { localFileToURL } from '@ydesign/react-editor/utils/file';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
+import { downloadFile } from '@ydesign/react-editor/utils/download';
+import { useMobile } from '@ydesign/react-editor/utils/screen';
 
 const DemoToolbar = observer(({ store }) => {
   const mobile = useMobile();

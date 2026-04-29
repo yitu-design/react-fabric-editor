@@ -22,7 +22,7 @@ sidebar_position: 5
 最简单的改造：**保留内置 UI，只替换上传逻辑**。这样本地文件上传到你服务器后，画布只存短 URL。
 
 ```ts
-import { setUploadFunc } from '@ydesign/react/side-panel/upload-panel';
+import { setUploadFunc } from '@ydesign/react-editor/side-panel/upload-panel';
 
 setUploadFunc(async (file: File) => {
   const formData = new FormData();
@@ -61,9 +61,9 @@ import {
   SectionTab,
   DEFAULT_SECTIONS,
   SidePanel,
-} from '@ydesign/react/side-panel';
-import { ImagesGrid } from '@ydesign/react/side-panel/images-grid';
-import type { Section } from '@ydesign/react/side-panel';
+} from '@ydesign/react-editor/side-panel';
+import { ImagesGrid } from '@ydesign/react-editor/side-panel/images-grid';
+import type { Section } from '@ydesign/react-editor/side-panel';
 
 type Asset = {
   id: string;
@@ -174,10 +174,10 @@ const sections = DEFAULT_SECTIONS.map(s =>
 
 ## 方案 C：同时替换默认上传接口（推荐配合 A 或 B）
 
-`@ydesign/react` 内部有一个叫 `uploadImage` 的 API key，可以直接通过 [`setAPI`](../config#切换后端域名--替换接口实现) 覆盖：
+`@ydesign/react-editor` 内部有一个叫 `uploadImage` 的 API key，可以直接通过 [`setAPI`](../config#切换后端域名--替换接口实现) 覆盖：
 
 ```ts
-import { setAPI, setBaseURL } from '@ydesign/react';
+import { setAPI, setBaseURL } from '@ydesign/react-editor';
 
 setBaseURL('https://api.your-company.com');
 

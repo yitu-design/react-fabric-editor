@@ -6,11 +6,11 @@ sidebar_position: 5
 
 # Theming & UI Styles
 
-Matching `@ydesign/react` to your own brand is one of the most common integration needs. This page covers the styling stack, how to tweak theme colors, how to switch on dark mode, and how to override individual component styles.
+Matching `@ydesign/react-editor` to your own brand is one of the most common integration needs. This page covers the styling stack, how to tweak theme colors, how to switch on dark mode, and how to override individual component styles.
 
 ## Styling stack at a glance
 
-`@ydesign/react` doesn't lock you into a single UI framework — it combines several proven tools and lets each do what it's best at:
+`@ydesign/react-editor` doesn't lock you into a single UI framework — it combines several proven tools and lets each do what it's best at:
 
 | Layer | Technology | Purpose |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ This is the **recommended starting point**. Wrap the editor in Antd's `<ConfigPr
 
 ```tsx
 import { ConfigProvider, theme } from 'antd';
-import { DesignEditorApp } from '@ydesign/react';
+import { DesignEditorApp } from '@ydesign/react-editor';
 
 export default function App() {
   return (
@@ -61,7 +61,7 @@ So whenever you adjust tokens via `ConfigProvider`, the side panels, toolbar, an
 
 ## 2. Enabling dark mode
 
-Dark mode in `@ydesign/react` is driven by **two coordinated switches**: Antd's dark algorithm and Tailwind's dark variant.
+Dark mode in `@ydesign/react-editor` is driven by **two coordinated switches**: Antd's dark algorithm and Tailwind's dark variant.
 
 ### 2.1 Antd dark algorithm
 
@@ -107,7 +107,7 @@ A full theme toggle you can copy:
 ```tsx
 import { useState } from 'react';
 import { ConfigProvider, theme, Button } from 'antd';
-import { DesignEditorApp } from '@ydesign/react';
+import { DesignEditorApp } from '@ydesign/react-editor';
 
 export default function App({ store }) {
   const [isDark, setIsDark] = useState(false);
@@ -177,7 +177,7 @@ For details that Antd tokens can't reach (the side panel tab's active background
 
 ### 3.3 Finding class names
 
-When you need to tweak something specific but can't locate the class, just open DevTools → inspect the element. `@ydesign/react` uses styled-components heavily, so generated class names include hashes — but the stable parent classes listed above are enough to build a precise selector.
+When you need to tweak something specific but can't locate the class, just open DevTools → inspect the element. `@ydesign/react-editor` uses styled-components heavily, so generated class names include hashes — but the stable parent classes listed above are enough to build a precise selector.
 
 ## 4. Font theming
 
@@ -238,10 +238,10 @@ const isDark = useSystemTheme();
 ## 6. Things to keep in mind
 
 1. **Don't override `.ant-*` internals directly.** Those class names are implementation details and can change between Antd versions. Stick to `ConfigProvider` for theming.
-2. **Tailwind utilities require Tailwind in the host project.** If your project doesn't use Tailwind, `@ydesign/react` still works — the editor's own styles are pre-bundled.
+2. **Tailwind utilities require Tailwind in the host project.** If your project doesn't use Tailwind, `@ydesign/react-editor` still works — the editor's own styles are pre-bundled.
 3. **You must import the style sheet** once at your app entry:
    ```ts
-   import '@ydesign/react/style.css';
+   import '@ydesign/react-editor/style.css';
    ```
    Otherwise components will render unstyled.
 4. **SSR**: set `data-theme` on the server before hydration to avoid a light→dark flash on first paint.

@@ -17,7 +17,7 @@ title: Store 观察与反应（速查）
 
 ```tsx
 import { observer } from 'mobx-react-lite';
-import { createStore } from '@ydesign/react';
+import { createStore } from '@ydesign/react-editor';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 

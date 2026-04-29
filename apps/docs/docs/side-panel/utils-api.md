@@ -24,7 +24,7 @@ sidebar_position: 7
 先从一个最小的面板开始：给它一个图片集合、一个预览图 URL 提取函数、一个 `onSelect` 回调。回调里可以拿到原始数据项、可选的拖放坐标，以及被拖到的画布元素。
 
 ```tsx
-import { ImagesGrid } from '@ydesign/react/side-panel/images-grid';
+import { ImagesGrid } from '@ydesign/react-editor/side-panel/images-grid';
 
 const images = [
   { id: '1', url: 'https://picsum.photos/seed/1/600/800' },
@@ -64,7 +64,7 @@ export const TemplatesPanel = ({ store }) => (
 ```tsx
 import { useState } from 'react';
 import { Button } from 'antd';
-import { ImagesGrid } from '@ydesign/react/side-panel/images-grid';
+import { ImagesGrid } from '@ydesign/react-editor/side-panel/images-grid';
 
 const [page, setPage] = useState(1);
 const [images, setImages] = useState<any[]>([]);
@@ -227,7 +227,7 @@ Polotno 提供了一个 `useInfiniteAPI` hook 做分页请求，底层是 [SWR](
 
 ```tsx
 import useSWRInfinite from 'swr/infinite';
-import { ImagesGrid } from '@ydesign/react/side-panel/images-grid';
+import { ImagesGrid } from '@ydesign/react-editor/side-panel/images-grid';
 
 export const PhotosPanel = ({ store }) => {
   const [query, setQuery] = React.useState('');

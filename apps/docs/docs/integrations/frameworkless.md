@@ -7,7 +7,7 @@ hide_table_of_contents: true
 
 # 无框架集成
 
-`ydesign` 的官方 UI 版本是 `@ydesign/react`，但如果你的页面**没有使用 React**、也不想单独搭构建工具，完全可以通过一段 `<script>` 标签把编辑器直接嵌入到任意 HTML 页面里。
+`ydesign` 的官方 UI 版本是 `@ydesign/react-editor`，但如果你的页面**没有使用 React**、也不想单独搭构建工具，完全可以通过一段 `<script>` 标签把编辑器直接嵌入到任意 HTML 页面里。
 
 我们为此提供了打包好的 **UMD / IIFE 产物**，通过 CDN 引入后会在 `window` 上挂出一个全局方法 `createYdesignApp`，一行调用即可得到完整编辑器。
 
@@ -21,7 +21,7 @@ hide_table_of_contents: true
     <title>Ydesign Demo</title>
 
     <!-- 1. 引入编辑器样式 -->
-    <link rel="stylesheet" href="https://unpkg.com/@ydesign/react/dist/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@ydesign/react-editor/dist/style.css" />
 
     <!-- 2. 引入编辑器 bundle（注意：放在 <body> 末尾，不要放 <head>） -->
     <style>
@@ -40,7 +40,7 @@ hide_table_of_contents: true
     <div id="container"></div>
 
     <!-- 4. 引入 bundle，它会在 window 上挂出 createYdesignApp -->
-    <script src="https://unpkg.com/@ydesign/react/dist/ydesign.bundle.js"></script>
+    <script src="https://unpkg.com/@ydesign/react-editor/dist/ydesign.bundle.js"></script>
 
     <!-- 5. 初始化 -->
     <script>
@@ -107,7 +107,7 @@ window.Ydesign.setUploadFunc(async file => {
 <html>
   <head>
     <meta charset="utf-8" />
-    <link rel="stylesheet" href="https://unpkg.com/@ydesign/react/dist/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@ydesign/react-editor/dist/style.css" />
     <style>
       body,
       html {
@@ -121,7 +121,7 @@ window.Ydesign.setUploadFunc(async file => {
   </head>
   <body>
     <div id="app"></div>
-    <script src="https://unpkg.com/@ydesign/react/dist/ydesign.bundle.js"></script>
+    <script src="https://unpkg.com/@ydesign/react-editor/dist/ydesign.bundle.js"></script>
     <script>
       window.createYdesignApp({
         container: document.getElementById('app'),

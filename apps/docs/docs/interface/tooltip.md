@@ -9,7 +9,7 @@ sidebar_position: 3
 ![Tooltip 预览](/img/tooltip.png)
 
 :::info 规划中
-浮动 Tooltip（跟随选中元素的悬浮操作条）**目前尚未在 `@ydesign/react` 中提供**。
+浮动 Tooltip（跟随选中元素的悬浮操作条）**目前尚未在 `@ydesign/react-editor` 中提供**。
 
 当前版本所有元素操作都集中在顶部的 [`<Toolbar />`](./toolbar)。如果你想要"选中文字之后，在文字旁边弹出一个小工具条"这类 Figma/Canva 式的交互，本页说明当前可用的替代方案以及我们未来的计划。
 :::
@@ -135,8 +135,8 @@ const ElementPopover = observer(({ store, anchorRef, children }) => {
 ### 预期 API（草案）
 
 ```tsx
-import { Tooltip } from '@ydesign/react/canvas/tooltip';
-import Workspace from '@ydesign/react/canvas/workspace';
+import { Tooltip } from '@ydesign/react-editor/canvas/tooltip';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 
 <div style={{ position: 'relative', flex: 1 }}>
   <Workspace store={store} />

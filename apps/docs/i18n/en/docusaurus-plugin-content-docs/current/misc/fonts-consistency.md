@@ -39,7 +39,7 @@ Ydesign's [`addGlobalFont`](../config#how-to-manage-fonts) supports this nativel
 ### ✅ Recommended: merge multiple files under one `fontFamily`
 
 ```ts
-import { addGlobalFont } from '@ydesign/react';
+import { addGlobalFont } from '@ydesign/react-editor';
 
 addGlobalFont({
   fontFamily: 'FiraSans',
@@ -229,7 +229,7 @@ Even with validation, production will occasionally hit "font load timeout". Use 
 import {
   setFontLoadTimeout,
   setFontLoadTimeoutCallback,
-} from '@ydesign/react';
+} from '@ydesign/react-editor';
 import { message } from 'antd';
 
 setFontLoadTimeout(15_000);        // 15s timeout
@@ -285,7 +285,7 @@ fonts: store.fonts.flatMap(f =>
 When a user reports "the text looks weird", walk this list — it catches ~90% of issues:
 
 1. Open DevTools → Network → Font. Does the file **load 200** with **no CORS error**?
-2. Call `isFontLoaded('MyFont')` to confirm it actually loaded ([`@ydesign/react/utils/fonts`](../store-api/utils#font-management))
+2. Call `isFontLoaded('MyFont')` to confirm it actually loaded ([`@ydesign/react-editor/utils/fonts`](../store-api/utils#font-management))
 3. Drop the file into [Wakamai Fondue](https://wakamaifondue.com/) and confirm `usWeightClass` matches your declaration
 4. Compare `ascender` / `descender` across weights in the same family (via `ttx` or FontForge)
 5. For cloud render issues, check the request body's `fonts` array — does it include **every** weight the design uses?

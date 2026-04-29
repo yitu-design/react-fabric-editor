@@ -17,8 +17,8 @@ The toolbar **automatically switches based on the selected element's type**: sel
 ## Basic usage
 
 ```tsx
-import Toolbar from '@ydesign/react/toolbar';
-import Workspace from '@ydesign/react/canvas/workspace';
+import Toolbar from '@ydesign/react-editor/toolbar';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 
 const App = ({ store }) => {
   return (
@@ -89,8 +89,8 @@ Always visible:
 Every key in the `components` object matches a button on the right. Provide one and it replaces the default:
 
 ```tsx
-import { Toolbar } from '@ydesign/react/toolbar';
-import { DownloadButton } from '@ydesign/react/toolbar/download-button';
+import { Toolbar } from '@ydesign/react-editor/toolbar';
+import { DownloadButton } from '@ydesign/react-editor/toolbar/download-button';
 import { Button } from 'antd';
 
 const ActionControls = ({ store }) => (
@@ -133,14 +133,14 @@ const Empty = () => null;
 
 ### Compose a toolbar from built-in buttons
 
-Every button is exported individually from `@ydesign/react/toolbar/*`, so you can build your own bar:
+Every button is exported individually from `@ydesign/react-editor/toolbar/*`, so you can build your own bar:
 
 ```tsx
-import { HistoryButtons } from '@ydesign/react/toolbar/history-buttons';
-import { DuplicateButton } from '@ydesign/react/toolbar/duplicate-button';
-import { RemoveButton } from '@ydesign/react/toolbar/remove-button';
-import { LockButton } from '@ydesign/react/toolbar/lock-button';
-import { DownloadButton } from '@ydesign/react/toolbar/download-button';
+import { HistoryButtons } from '@ydesign/react-editor/toolbar/history-buttons';
+import { DuplicateButton } from '@ydesign/react-editor/toolbar/duplicate-button';
+import { RemoveButton } from '@ydesign/react-editor/toolbar/remove-button';
+import { LockButton } from '@ydesign/react-editor/toolbar/lock-button';
+import { DownloadButton } from '@ydesign/react-editor/toolbar/download-button';
 
 const MyToolbar = ({ store }) => (
   <div className="my-toolbar">
@@ -160,7 +160,7 @@ const MyToolbar = ({ store }) => (
 When you introduce a new element type (QR code, barcode, chart, …), tell the toolbar how to render for it:
 
 ```tsx
-import { registerToolbarComponent } from '@ydesign/react/toolbar';
+import { registerToolbarComponent } from '@ydesign/react-editor/toolbar';
 import { observer } from 'mobx-react-lite';
 
 const QRCodeToolbar = observer(({ store }) => {
@@ -191,7 +191,7 @@ Toolbar components always receive `{ store }`. Read elements from `store.selecte
 `registerToolbarComponent` can also override built-in types. Example: a fully custom text toolbar:
 
 ```tsx
-import { registerToolbarComponent } from '@ydesign/react/toolbar';
+import { registerToolbarComponent } from '@ydesign/react-editor/toolbar';
 import { observer } from 'mobx-react-lite';
 
 const MyTextToolbar = observer(({ store }) => {
@@ -216,9 +216,9 @@ Overridable types: `textbox` / `image` / `path` / `rect` / `circle` / `ellipse` 
 ## Full example
 
 ```tsx
-import { Toolbar, registerToolbarComponent } from '@ydesign/react/toolbar';
-import { DownloadButton } from '@ydesign/react/toolbar/download-button';
-import Workspace from '@ydesign/react/canvas/workspace';
+import { Toolbar, registerToolbarComponent } from '@ydesign/react-editor/toolbar';
+import { DownloadButton } from '@ydesign/react-editor/toolbar/download-button';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 import { Button } from 'antd';
 import { observer } from 'mobx-react-lite';
 
@@ -276,7 +276,7 @@ For Polotno-style "just replace the color picker inside the text toolbar":
 
 1. **Fork `TextToolbar.tsx`** into a `MyTextToolbar`, changing only what you need;
 2. `registerToolbarComponent('textbox', MyTextToolbar)` to register it;
-3. Import the sub-components you want to keep (font size input, etc.) from `@ydesign/react/toolbar/*`.
+3. Import the sub-components you want to keep (font size input, etc.) from `@ydesign/react-editor/toolbar/*`.
 
 Slightly more boilerplate than Polotno's sub-field overrides, but easier to reason about long-term.
 

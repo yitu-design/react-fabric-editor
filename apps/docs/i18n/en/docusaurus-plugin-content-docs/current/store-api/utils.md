@@ -6,7 +6,7 @@ sidebar_position: 4
 
 # Utility Functions
 
-`@ydesign/react` accumulates a set of **reusable utility functions** over time. They're all exported from subpaths like `@ydesign/react/utils/*` — import the ones you need.
+`@ydesign/react-editor` accumulates a set of **reusable utility functions** over time. They're all exported from subpaths like `@ydesign/react-editor/utils/*` — import the ones you need.
 
 These aren't here just to pad the surface area — every one of them is used internally by the built-in panels and toolbar components. When you build custom sections / toolbars, **prefer these over hand-rolling the same thing**: they match the editor's built-in behavior and stay in sync across future versions.
 
@@ -16,7 +16,7 @@ This page is organized by domain. Every signature comes from the real source at 
 
 ---
 
-## Unit conversion (`@ydesign/react/utils/unit`)
+## Unit conversion (`@ydesign/react-editor/utils/unit`)
 
 The canvas stores everything in pixels. Business UI often needs to display or accept mm / cm / in / pt. This group converts between them.
 
@@ -25,7 +25,7 @@ The canvas stores everything in pixels. Business UI often needs to display or ac
 Convert a pixel value to a target unit.
 
 ```ts
-import { pxToUnit } from '@ydesign/react/utils/unit';
+import { pxToUnit } from '@ydesign/react-editor/utils/unit';
 
 pxToUnit({ px: 300, unit: 'mm', dpi: 72 });   // => 105.833...
 pxToUnit({ px: 300, unit: 'in', dpi: 300 });  // => 1
@@ -47,7 +47,7 @@ pxToUnitRounded({ px: 300, unit: 'mm', dpi: 72, precious: 0 }); // => 106
 Convert to a **display string with unit suffix** — drop straight into UI:
 
 ```ts
-import { pxToUnitString } from '@ydesign/react/utils/unit';
+import { pxToUnitString } from '@ydesign/react-editor/utils/unit';
 
 pxToUnitString({ px: 300, unit: 'mm', dpi: 72 });  // => '105.8mm'
 pxToUnitString({ px: 300, unit: 'in', dpi: 300 }); // => '1in'
@@ -59,7 +59,7 @@ pxToUnitString({ px: 300, unit: 'px', dpi: 72 });  // => '300px'
 Reverse — convert a value in a target unit back to pixels. Typical use: accepting user input.
 
 ```ts
-import { unitToPx } from '@ydesign/react/utils/unit';
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
 
 // The user typed "210mm" for an A4 poster
 const widthPx = unitToPx({ unitVal: 210, unit: 'mm', dpi: 300 });
@@ -73,14 +73,14 @@ store.setSize({
 
 ---
 
-## Image (`@ydesign/react/utils/image`)
+## Image (`@ydesign/react-editor/utils/image`)
 
 ### `getImageSize(url): Promise<{ width, height }>`
 
 Async probe the natural dimensions of a remote / local image. Creates an `Image` with **`crossOrigin='anonymous'` built in** (so the result is safe for canvas export).
 
 ```ts
-import { getImageSize } from '@ydesign/react/utils/image';
+import { getImageSize } from '@ydesign/react-editor/utils/image';
 
 const src = 'https://cdn.example.com/photo.jpg';
 const { width, height } = await getImageSize(src);
@@ -102,7 +102,7 @@ Rejects on CORS / 404 / corrupted image.
 Compute **Cover-mode, center-cropped** parameters so the image fills the target area with no letterboxing. Typical use: "generate cover / thumbnail".
 
 ```ts
-import { getCrop } from '@ydesign/react/utils/image';
+import { getCrop } from '@ydesign/react-editor/utils/image';
 
 const targetSize = { width: 1080, height: 1080 };   // square
 const imageSize  = { width: 3000, height: 2000 };   // wide original
@@ -121,12 +121,12 @@ imageElement.set({
 
 ## File / Blob conversion
 
-### `localFileToURL(file: File): Promise<string>` · `@ydesign/react/utils/file`
+### `localFileToURL(file: File): Promise<string>` · `@ydesign/react-editor/utils/file`
 
 Read a local `File` and resolve to a **base64 data URL**. Equivalent to "read this local image, stuff it into `<img src>`".
 
 ```ts
-import { localFileToURL } from '@ydesign/react/utils/file';
+import { localFileToURL } from '@ydesign/react-editor/utils/file';
 
 const [file] = event.target.files;
 const dataUrl = await localFileToURL(file);
@@ -135,10 +135,10 @@ store.addElement({ type: 'image', src: dataUrl });
 
 ⚠️ The built-in [Upload panel](../side-panel/upload) uses this by default, which bloats the JSON. In production, override with [`setUploadFunc`](../config#how-to-change-image-upload-behavior) to upload to your own storage and store short URLs instead.
 
-### `@ydesign/react/utils/blob`
+### `@ydesign/react-editor/utils/blob`
 
 ```ts
-import { dataURLtoBlob, blobToDataURL, blobToDataURLAsync } from '@ydesign/react/utils/blob';
+import { dataURLtoBlob, blobToDataURL, blobToDataURLAsync } from '@ydesign/react-editor/utils/blob';
 
 // base64 DataURL → Blob (for upload / download)
 const blob = dataURLtoBlob('data:image/png;base64,iVBOR...');
@@ -150,12 +150,12 @@ blobToDataURL(blob, dataUrl => console.log(dataUrl));
 const dataUrl = await blobToDataURLAsync(blob);
 ```
 
-### `downloadFile(blob: Blob, fileName: string)` · `@ydesign/react/utils/download`
+### `downloadFile(blob: Blob, fileName: string)` · `@ydesign/react-editor/utils/download`
 
 Trigger a browser download. Internally creates an `<a>` and cleans up on the next tick:
 
 ```ts
-import { downloadFile } from '@ydesign/react/utils/download';
+import { downloadFile } from '@ydesign/react-editor/utils/download';
 
 const blob = await store.toBlob({ multiplier: 2, format: 'png' });
 await downloadFile(blob, 'my-design.png');
@@ -163,12 +163,12 @@ await downloadFile(blob, 'my-design.png');
 
 > 💡 `store.saveAsImage({ fileName: 'xxx.png' })` calls this under the hood. If you don't need extra customization, prefer `saveAsImage`.
 
-### `svgToURL(svg: string): string` · `@ydesign/react/utils/svg`
+### `svgToURL(svg: string): string` · `@ydesign/react-editor/utils/svg`
 
 Turn an SVG string into `data:image/svg+xml;base64,…`, usable directly in `<img src>` or as a Fabric `image` src.
 
 ```ts
-import { svgToURL } from '@ydesign/react/utils/svg';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <circle cx="50" cy="50" r="40" fill="#2253eb"/>
@@ -181,14 +181,14 @@ Great for "generate SVG server-side or client-side, then drop onto canvas" use c
 
 ---
 
-## Screen / device detection (`@ydesign/react/utils/screen`)
+## Screen / device detection (`@ydesign/react-editor/utils/screen`)
 
 The built-in mobile breakpoint is **768px**. `<SidePanel />` / `<Toolbar />` all use this to flip layouts.
 
 ### `MOBILE_BREAKPOINT`
 
 ```ts
-import { MOBILE_BREAKPOINT } from '@ydesign/react/utils/screen';
+import { MOBILE_BREAKPOINT } from '@ydesign/react-editor/utils/screen';
 // => 768
 ```
 
@@ -197,7 +197,7 @@ import { MOBILE_BREAKPOINT } from '@ydesign/react/utils/screen';
 One-off checks (don't subscribe to `resize`):
 
 ```ts
-import { isMobile, isTouchDevice } from '@ydesign/react/utils/screen';
+import { isMobile, isTouchDevice } from '@ydesign/react-editor/utils/screen';
 
 if (isMobile() || isTouchDevice()) {
   // show compact gesture hints…
@@ -209,7 +209,7 @@ if (isMobile() || isTouchDevice()) {
 Reactive version — the component re-renders when the window resizes:
 
 ```tsx
-import { useMobile } from '@ydesign/react/utils/screen';
+import { useMobile } from '@ydesign/react-editor/utils/screen';
 
 function MyPanel() {
   const mobile = useMobile();
@@ -223,7 +223,7 @@ Inside a styled-components template literal, emit a "media query + `.polotno-mob
 
 ```ts
 import styled from 'styled-components';
-import { mobileStyle } from '@ydesign/react/utils/screen';
+import { mobileStyle } from '@ydesign/react-editor/utils/screen';
 
 const Panel = styled.div`
   padding: 24px;
@@ -236,7 +236,7 @@ const Panel = styled.div`
 
 ---
 
-## Content helpers (`@ydesign/react/utils`)
+## Content helpers (`@ydesign/react-editor/utils`)
 
 A handful of small utilities exported from `src/utils/index.ts`. Used internally across panels.
 
@@ -245,7 +245,7 @@ A handful of small utilities exported from `src/utils/index.ts`. Used internally
 Convert a Fabric `fill` property (string or gradient object) into a shape **Antd ColorPicker can understand**.
 
 ```ts
-import { convertFillToPickerValue } from '@ydesign/react/utils';
+import { convertFillToPickerValue } from '@ydesign/react-editor/utils';
 
 convertFillToPickerValue('#ff6a00');
 // => '#ff6a00'
@@ -268,7 +268,7 @@ Perfect glue when wiring a custom color picker panel.
 Generate a random hex color — handy when "new elements should have a different default color each time":
 
 ```ts
-import { getRandomColor } from '@ydesign/react/utils';
+import { getRandomColor } from '@ydesign/react-editor/utils';
 
 store.addElement({
   type: 'rect',
@@ -283,7 +283,7 @@ store.addElement({
 Recursively walk a Fabric object array (including `group` descendants) and **collect every `fontFamily` referenced**. Dedup'd.
 
 ```ts
-import { getJSONFontFamily } from '@ydesign/react/utils';
+import { getJSONFontFamily } from '@ydesign/react-editor/utils';
 
 const fontsUsed = getJSONFontFamily(json.objects);
 // => [{ fontFamily: 'Inter' }, { fontFamily: 'Noto Sans SC' }]
@@ -296,7 +296,7 @@ const fontsUsed = getJSONFontFamily(json.objects);
 Is a Fabric object a vector primitive (`ellipse` / `triangle` / `rect` / `line` / `circle` / `polygon` / `polyline` / `path`)?
 
 ```ts
-import { isVectorShape } from '@ydesign/react/utils';
+import { isVectorShape } from '@ydesign/react-editor/utils';
 
 if (isVectorShape(el)) {
   store.set({ stroke: '#000', strokeWidth: 2 }, el);
@@ -323,12 +323,12 @@ The snippet below stitches most of these together, simulating "paste SVG / uploa
 ```tsx
 import { observer } from 'mobx-react-lite';
 import { Button } from 'antd';
-import { unitToPx } from '@ydesign/react/utils/unit';
-import { getImageSize, getCrop } from '@ydesign/react/utils/image';
-import { localFileToURL } from '@ydesign/react/utils/file';
-import { svgToURL } from '@ydesign/react/utils/svg';
-import { downloadFile } from '@ydesign/react/utils/download';
-import { useMobile } from '@ydesign/react/utils/screen';
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
+import { getImageSize, getCrop } from '@ydesign/react-editor/utils/image';
+import { localFileToURL } from '@ydesign/react-editor/utils/file';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
+import { downloadFile } from '@ydesign/react-editor/utils/download';
+import { useMobile } from '@ydesign/react-editor/utils/screen';
 
 const DemoToolbar = observer(({ store }) => {
   const mobile = useMobile();

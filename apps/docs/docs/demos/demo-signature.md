@@ -28,8 +28,8 @@ import {
   SectionTab,
   DEFAULT_SECTIONS,
   SidePanel,
-} from '@ydesign/react/side-panel';
-import type { Section } from '@ydesign/react/side-panel';
+} from '@ydesign/react-editor/side-panel';
+import type { Section } from '@ydesign/react-editor/side-panel';
 
 const SignatureSection: Section = {
   name: 'signature',
@@ -104,7 +104,7 @@ const pad = new SignaturePad(canvasEl);
 // ...用户手写...
 const svg = pad.toSVG();   // 👈 SVG 字符串
 
-import { svgToURL } from '@ydesign/react/utils/svg';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
 store.addElement({
   type: 'Image',
   src: svgToURL(svg),

@@ -17,7 +17,7 @@ title: 响应式与事件
 
 ## React Hooks + MobX 响应式
 
-`store` 是一个 **MobX-State-Tree** 实例；`@ydesign/react` 内部用 [`mobx-react-lite`](https://www.npmjs.com/package/mobx-react-lite) 的 `observer` HOC 让组件自动订阅。
+`store` 是一个 **MobX-State-Tree** 实例；`@ydesign/react-editor` 内部用 [`mobx-react-lite`](https://www.npmjs.com/package/mobx-react-lite) 的 `observer` HOC 让组件自动订阅。
 
 ### 在自定义组件里"用 store 像用 state 一样"
 

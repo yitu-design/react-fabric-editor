@@ -20,8 +20,8 @@ sidebar_position: 1
 ## Basic usage
 
 ```tsx
-import { createStore } from '@ydesign/react';
-import Workspace from '@ydesign/react/canvas/workspace';
+import { createStore } from '@ydesign/react-editor';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
 
 const store = createStore({
   key: 'YOUR_API_KEY',

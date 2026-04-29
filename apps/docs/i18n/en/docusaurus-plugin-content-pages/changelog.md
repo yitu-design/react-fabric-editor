@@ -12,8 +12,8 @@ Ydesign is composed of several independently published packages, each with its o
 | Package | On npm | Current | Status |
 | --- | --- | --- | --- |
 | `@ydesign/core` | `@ydesign/core` | **0.1.9** | Public preview |
-| `@ydesign/react` | `@ydesign/react-editor` | **0.2.7** | Public preview |
-| `@ydesign/vue` | —— | —— | Planned |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.7** | Public preview |
+| `@ydesign/vue-editor` | —— | —— | Planned |
 
 All packages are still in the **0.x range**; some APIs may evolve based on feedback. **v1.0 will ship alongside the [Ydesign SDK v1.0 announcement blog](/blog/ydesign-sdk-v1).**
 
@@ -39,9 +39,9 @@ Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
 ---
 
-## `@ydesign/react`
+## `@ydesign/react-editor`
 
-Official React UI layer, built on React 18 + Ant Design v6 + MobX + mobx-state-tree. The npm package is currently `@ydesign/react-editor` and will be renamed to `@ydesign/react` on v1.0.
+Official React UI layer, built on React 18 + Ant Design v6 + MobX + mobx-state-tree. The npm package is currently `@ydesign/react-editor` and will be renamed to `@ydesign/react-editor` on v1.0.
 
 ### 0.2.7 _(current)_
 
@@ -93,13 +93,13 @@ Official React UI layer, built on React 18 + Ant Design v6 + MobX + mobx-state-t
 
 ---
 
-## `@ydesign/vue`
+## `@ydesign/vue-editor`
 
 Official Vue 3 UI layer, built on Vue 3 + Pinia.
 
 ### Unreleased (planned)
 
-- API parity with `@ydesign/react`
+- API parity with `@ydesign/react-editor`
 - Shares `@ydesign/core`; JSON schema fully interoperable between React and Vue
 - Roadmap: see [Vue integration](/docs/integrations/vue)
 
@@ -110,13 +110,13 @@ Official Vue 3 UI layer, built on Vue 3 + Pinia.
 v1.0 will ship the following packages together:
 
 - `@ydesign/core@1.0.0`
-- `@ydesign/react@1.0.0` (renamed from `@ydesign/react-editor`)
-- `@ydesign/vue@1.0.0-beta.1`
+- `@ydesign/react-editor@1.0.0` (renamed from `@ydesign/react-editor`)
+- `@ydesign/vue-editor@1.0.0-beta.1`
 
 Starting with v1.0:
 
 - ✅ Public APIs are stabilized; breaking changes will bump the major version
-- ✅ JSON schema of `@ydesign/core` and `@ydesign/react` is locked; future versions stay backward-compatible
+- ✅ JSON schema of `@ydesign/core` and `@ydesign/react-editor` is locked; future versions stay backward-compatible
 - ✅ Announcements and upgrade guides will be posted on the [blog](/blog)
 
 ---

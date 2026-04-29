@@ -17,7 +17,7 @@ A **5-minute cheat sheet**: two small templates that let you make your own compo
 
 ```tsx
 import { observer } from 'mobx-react-lite';
-import { createStore } from '@ydesign/react';
+import { createStore } from '@ydesign/react-editor';
 
 const store = createStore({ key: 'YOUR_API_KEY' });
 

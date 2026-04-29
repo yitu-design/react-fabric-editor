@@ -32,7 +32,7 @@ function generateGridSvg(width: number, height: number, gridSize = 40) {
 Convert to dataURL and insert as an Image:
 
 ```ts
-import { svgToURL } from '@ydesign/react/utils/svg';
+import { svgToURL } from '@ydesign/react-editor/utils/svg';
 
 const gridSvg = generateGridSvg(store.width, store.height, 40);
 
