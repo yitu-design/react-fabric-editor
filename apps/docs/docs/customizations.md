@@ -493,8 +493,8 @@ export class QRCodeHandler extends Base {
 
 - [概览](./overview) —— 了解 Core / UI 两层架构
 - [编辑器配置](./config) —— `EditorConfig` 字段详解
-- [侧边面板总览](./side-panel/side-panel-overview)
-- [工具栏](./toolbar)
+- [侧边面板总览](./side-panel/overview)
+- [工具栏](./interface/toolbar)
 - [主题](./theme)
 - [Store API](./store-api/store)
 

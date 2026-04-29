@@ -14,7 +14,7 @@ sidebar_position: 4
 
 ## 自定义图片上传
 
-默认的 [SidePanel 组件](./side-panel/side-panel-overview)里有一个 `Upload` 标签，让用户把本地图片导入到画布。开箱即用的实现会把本地文件**转成 base64 字符串**塞进 `image` 元素里。
+默认的 [SidePanel 组件](./side-panel/overview)里有一个 `Upload` 标签，让用户把本地图片导入到画布。开箱即用的实现会把本地文件**转成 base64 字符串**塞进 `image` 元素里。
 
 base64 写法虽然能即时使用，但会让你的设计稿 JSON 体积膨胀得非常快 —— 一张 2MB 的图就足以让 JSON 超过 3MB。因此，**强烈建议你接入自己的对象存储**（OSS / S3 / COS / 自建图床都可以）：上传到服务器后只把短链塞回 JSON，体积小、加载快、还能复用 CDN。
 

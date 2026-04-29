@@ -14,7 +14,7 @@ sidebar_position: 4
 
 ## How to change image upload behavior?
 
-The default [SidePanel component](./side-panel/side-panel-overview) ships an `Upload` tab that imports local images into the project. Out of the box, it converts the local file into a **base64 string** and embeds it directly into the `image` element.
+The default [SidePanel component](./side-panel/overview) ships an `Upload` tab that imports local images into the project. Out of the box, it converts the local file into a **base64 string** and embeds it directly into the `image` element.
 
 base64 works, but it makes your design JSON balloon quickly — a 2MB image alone can push a JSON past 3MB. We strongly recommend wiring up your own object storage (S3 / OSS / COS / your own image server). Upload to the server first, then store only the short URL in the JSON: smaller payloads, faster loading, and CDN-friendly.
 

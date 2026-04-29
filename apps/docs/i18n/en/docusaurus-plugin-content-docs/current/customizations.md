@@ -493,8 +493,8 @@ export class QRCodeHandler extends Base {
 
 - [Overview](./overview) — learn about the Core / UI two-layer architecture
 - [Editor configuration](./config) — all fields of `EditorConfig` explained
-- [Side Panel overview](./side-panel/side-panel-overview)
-- [Toolbar](./toolbar)
+- [Side Panel overview](./side-panel/overview)
+- [Toolbar](./interface/toolbar)
 - [Theme](./theme)
 - [Store API](./store-api/store)
 

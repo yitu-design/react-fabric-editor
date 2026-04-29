@@ -1,5 +1,9 @@
 {
-  "label": "Side Panel UI",
-  "position": 9,
-  "collapsed": false
+  "label": "Side Panel",
+  "position": 8,
+  "collapsed": false,
+  "link": {
+    "type": "doc",
+    "id": "side-panel/overview"
+  }
 }
