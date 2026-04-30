@@ -10,7 +10,7 @@ sidebar_position: 4
 
 这些函数**不是"为了凑数"而暴露的**——编辑器内部的多个面板、工具栏组件都依赖它们。如果你在做自定义 Section / 自定义工具栏时遇到类似需求（比如单位换算、测量图片尺寸、转 Blob），**优先用这里提供的版本**：能保证与内置行为一致，未来升级也不会出差异。
 
-本页按功能域组织。所有函数签名都来自真实源码 `packages/editor/src/utils/`。
+本页按功能域组织。所有函数签名都来自真实源码 `packages/react-editor/src/utils/`。
 
 > 💡 `setTranslations` / `addGlobalFont` / `setUploadFunc` / `setAPI` 这类"全局配置"API 已集中在 [编辑器配置](../config) 页。本页专注于**无副作用的纯工具函数**。
 

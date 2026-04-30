@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Built-in Sections
 
-This page walks through each of the 10 sections shipped by `@ydesign/react-editor`. Everything below is backed by the real code under `packages/editor/src/side-panel/`. For each section you get:
+This page walks through each of the 10 sections shipped by `@ydesign/react-editor`. Everything below is backed by the real code under `packages/react-editor/src/side-panel/`. For each section you get:
 
 - Source file
 - Common customization hooks
@@ -35,7 +35,7 @@ setAPI('templateDetail', (id: string) => ({
 }));
 ```
 
-Payload shape follows `URLS.templateList` / `URLS.templateDetail` in `packages/editor/src/utils/api.ts`.
+Payload shape follows `URLS.templateList` / `URLS.templateDetail` in `packages/react-editor/src/utils/api.ts`.
 
 ---
 

@@ -10,7 +10,7 @@ sidebar_position: 4
 
 These aren't here just to pad the surface area — every one of them is used internally by the built-in panels and toolbar components. When you build custom sections / toolbars, **prefer these over hand-rolling the same thing**: they match the editor's built-in behavior and stay in sync across future versions.
 
-This page is organized by domain. Every signature comes from the real source at `packages/editor/src/utils/`.
+This page is organized by domain. Every signature comes from the real source at `packages/react-editor/src/utils/`.
 
 > 💡 Global-config APIs like `setTranslations` / `addGlobalFont` / `setUploadFunc` / `setAPI` live in [Editor Configuration](../config). This page focuses on **pure, side-effect-free utilities**.
 

@@ -20,7 +20,7 @@ title: 移动端支持
 Ydesign 内部默认以 **768px** 作为移动端 / 桌面端的分界：
 
 ```ts
-// packages/editor/src/utils/screen.ts
+// packages/react-editor/src/utils/screen.ts
 export const MOBILE_BREAKPOINT = 768;
 
 export const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;

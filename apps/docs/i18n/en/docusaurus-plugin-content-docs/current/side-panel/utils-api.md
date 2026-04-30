@@ -11,7 +11,7 @@ sidebar_position: 4
 
 When writing a custom Section you rarely have to build from scratch — Ydesign ships a small set of reusable utilities. This page covers the core ones: the **`<ImagesGrid />`** component plus recipes for remote pagination and drag-and-drop.
 
-> 📌 The API here takes cues from [Polotno's Utils API](https://polotno.com/docs/utils-api) — you'll see a similar section structure — but every prop, default, and implementation detail is strictly aligned with Ydesign's real code (`packages/editor/src/side-panel/images-grid.tsx`).
+> 📌 The API here takes cues from [Polotno's Utils API](https://polotno.com/docs/utils-api) — you'll see a similar section structure — but every prop, default, and implementation detail is strictly aligned with Ydesign's real code (`packages/react-editor/src/side-panel/images-grid.tsx`).
 
 ---
 

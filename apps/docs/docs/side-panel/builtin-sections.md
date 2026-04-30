@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # 内置面板详解
 
-本页逐个介绍 `@ydesign/react-editor` 自带的 10 个 Section。内容基于 `packages/editor/src/side-panel/` 的真实实现，每项都会给出：
+本页逐个介绍 `@ydesign/react-editor` 自带的 10 个 Section。内容基于 `packages/react-editor/src/side-panel/` 的真实实现，每项都会给出：
 
 - 对应源码
 - 常见定制切入点
@@ -35,7 +35,7 @@ setAPI('templateDetail', (id: string) => ({
 }));
 ```
 
-接口返回格式参考 `packages/editor/src/utils/api.ts` 中 `URLS.templateList` / `URLS.templateDetail` 的默认实现。
+接口返回格式参考 `packages/react-editor/src/utils/api.ts` 中 `URLS.templateList` / `URLS.templateDetail` 的默认实现。
 
 ---
 

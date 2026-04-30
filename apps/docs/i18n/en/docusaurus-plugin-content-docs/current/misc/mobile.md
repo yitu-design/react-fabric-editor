@@ -20,7 +20,7 @@ title: Mobile support
 Ydesign uses **768px** as the mobile / desktop boundary by default:
 
 ```ts
-// packages/editor/src/utils/screen.ts
+// packages/react-editor/src/utils/screen.ts
 export const MOBILE_BREAKPOINT = 768;
 
 export const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;

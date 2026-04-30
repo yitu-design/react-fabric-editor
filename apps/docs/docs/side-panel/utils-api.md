@@ -11,7 +11,7 @@ sidebar_position: 7
 
 写自定义 Section 时你并不需要什么都从零造，Ydesign 在内部沉淀了一组通用工具。本页列出最核心的几个：**`<ImagesGrid />`** 组件，以及对应的远程分页 / 拖放辅助方案。
 
-> 📌 本页 API 的设计参考了 [Polotno 的 Utils API](https://polotno.com/docs/utils-api) —— 你会看到相似的章节结构；但所有 prop、默认值、实现细节都严格以 Ydesign 的真实代码为准（`packages/editor/src/side-panel/images-grid.tsx`）。
+> 📌 本页 API 的设计参考了 [Polotno 的 Utils API](https://polotno.com/docs/utils-api) —— 你会看到相似的章节结构；但所有 prop、默认值、实现细节都严格以 Ydesign 的真实代码为准（`packages/react-editor/src/side-panel/images-grid.tsx`）。
 
 ---
 
