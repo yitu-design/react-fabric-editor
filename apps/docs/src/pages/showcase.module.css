@@ -113,19 +113,20 @@
   background: var(--ifm-background-surface-color);
 }
 
-.pill:hover {
+.pill:not(.pillActive):hover {
   border-color: var(--ifm-color-primary);
   color: var(--ifm-color-primary);
 }
 
-.pillActive {
+.pill.pillActive {
   background: var(--ifm-color-primary);
   border-color: var(--ifm-color-primary);
   color: #fff;
 }
 
-.pillActive:hover {
+.pill.pillActive:hover {
   background: var(--ifm-color-primary-dark);
+  border-color: var(--ifm-color-primary-dark);
   color: #fff;
 }
 
