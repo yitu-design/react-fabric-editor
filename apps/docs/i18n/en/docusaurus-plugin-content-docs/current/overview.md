@@ -51,21 +51,25 @@ Ydesign is a **pnpm + turborepo monorepo** split into three independently publis
 
 Each layer is usable on its own; they communicate via the shared `@ydesign/core`.
 
-### `@ydesign/core` — canvas rendering core
+### `@ydesign/core`
+
+> **canvas rendering core**
 
 A pure-TypeScript **canvas business engine** with **zero UI dependencies and not a single line of CSS**. It wraps a Fabric canvas and exposes 20+ independent Handlers (one per responsibility), orchestrated by a top-level `Editor` class.
 
-| Domain | Representative handlers |
-| --- | --- |
-| Canvas basics | `WorkareaHandler` / `ZoomHandler` / `RendererHandler` / `RulerHandler` / `ResizeHandler` |
+| Domain           | Representative handlers                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| Canvas basics    | `WorkareaHandler` / `ZoomHandler` / `RendererHandler` / `RulerHandler` / `ResizeHandler`     |
 | Objects & layers | `ObjectsHandler` / `LayerHandler` / `AlignmentHandler` / `LockHandler` / `GuidelinesHandler` |
-| Interaction | `EventHandler` / `HotkeyHandler` / `CustomHandler` |
-| History | `HistoryHandler` / `SceneHandler` |
-| Images & AI | `ImageCropHandler` / `ImageFiltersHandler` / `ImageStrokeHandler` / `InpaintHandler` |
+| Interaction      | `EventHandler` / `HotkeyHandler` / `CustomHandler`                                           |
+| History          | `HistoryHandler` / `SceneHandler`                                                            |
+| Images & AI      | `ImageCropHandler` / `ImageFiltersHandler` / `ImageStrokeHandler` / `InpaintHandler`         |
 
 Good for **canvas-only scenarios** (you build your own UI) or for extending with new element types (QR codes, barcodes, custom shapes...).
 
-### `@ydesign/react-editor` — React UI layer (shipped)
+### `@ydesign/react-editor`
+
+> **React UI layer (shipped)**
 
 Built on **React 18 + Ant Design v6 + MobX + mobx-state-tree**. This is Ydesign's **most mature and recommended UI layer today**. Internally it follows the "**single-source MST store + observer reactive rendering**" pattern, so writing components feels declarative even though Fabric underneath is imperative.
 
@@ -77,7 +81,9 @@ Includes:
 - `<ZoomButtons />` zoom controls
 - `createStore` / `createDesignEditorApp` factory entries
 
-### `@ydesign/vue-editor` — Vue UI layer (planned)
+### `@ydesign/vue-editor`
+
+> **Vue UI layer (planned)**
 
 Will be built on **Vue 3 + Composition API + Pinia**, with **feature parity, matching API naming, and identical JSON schema** to the React version. Currently in design phase; prioritized after the `v1.0` stable release.
 
@@ -160,13 +166,7 @@ store.setSize({ width: 1200, height: 800 });
 When you want custom layout:
 
 ```tsx
-import {
-  DesignEditorContainer,
-  SidePanelWrap,
-  WorkspaceWrap,
-  createStore,
-  SidePanel,
-} from '@ydesign/react-editor';
+import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap, createStore, SidePanel } from '@ydesign/react-editor';
 import Workspace from '@ydesign/react-editor/canvas/workspace';
 import Toolbar from '@ydesign/react-editor/toolbar';
 import ZoomButtons from '@ydesign/react-editor/toolbar/zoom-buttons';
@@ -223,16 +223,16 @@ editor.hotkeyHandler.bind({
 
 ## Tech stack
 
-|      | `@ydesign/core` | `@ydesign/react-editor` | `@ydesign/vue-editor` |
-| --- | --- | --- | --- |
-| Canvas | fabric.js v6 | (shares core) | (shares core) |
-| Framework | Pure TS, zero deps | React 18 | Vue 3 |
-| UI kit | — | Ant Design v6 | Ant Design Vue (planned) |
-| State | Internal `State` | MobX + mobx-state-tree | Pinia (planned) |
-| Styling | — | styled-components + Tailwind v4 | planned |
-| Icons | — | lucide-react + Antd Icons | planned |
-| Language | TypeScript 5 | TypeScript 5 | TypeScript 5 |
-| Status | **Public preview (0.1.x)** | **Public preview (0.2.x)** | 🚧 **Planned** |
+|           | `@ydesign/core`            | `@ydesign/react-editor`         | `@ydesign/vue-editor`    |
+| --------- | -------------------------- | ------------------------------- | ------------------------ |
+| Canvas    | fabric.js v6               | (shares core)                   | (shares core)            |
+| Framework | Pure TS, zero deps         | React 18                        | Vue 3                    |
+| UI kit    | —                          | Ant Design v6                   | Ant Design Vue (planned) |
+| State     | Internal `State`           | MobX + mobx-state-tree          | Pinia (planned)          |
+| Styling   | —                          | styled-components + Tailwind v4 | planned                  |
+| Icons     | —                          | lucide-react + Antd Icons       | planned                  |
+| Language  | TypeScript 5               | TypeScript 5                    | TypeScript 5             |
+| Status    | **Public preview (0.1.x)** | **Public preview (0.2.x)**      | 🚧 **Planned**           |
 
 Toolchain: **pnpm workspace + turborepo + tsup + tsc**.
 
@@ -240,16 +240,16 @@ Toolchain: **pnpm workspace + turborepo + tsup + tsc**.
 
 ## Versus similar options
 
-| Dimension | Ydesign | Pure fabric.js | Konva | Polotno |
-| --- | --- | --- | --- | --- |
-| Renderer | fabric.js v6 | ✓ | custom | custom (closed) |
-| Business layer | ✅ 20+ Handlers | ✗ | ✗ | ✅ |
-| Ready-to-use UI | ✅ Antd | ✗ | ✗ | ✅ Blueprint |
-| Supported frameworks | **React ✅ + Vue 🚧 + headless ✅** | Plain JS | JS + `react-konva` / `vue-konva` | React only |
-| Reactive data flow | ✅ MobX + MST | ✗ | ✗ | ✅ MST |
-| Core / UI split | ✅ 3 packages | — | — | ❌ (single bundle) |
-| Open source | ✅ | ✅ | ✅ | ❌ (licensed) |
-| TypeScript | ✅ end-to-end | ⚠️ partial types | ✅ | ✅ |
+| Dimension            | Ydesign                             | Pure fabric.js   | Konva                            | Polotno            |
+| -------------------- | ----------------------------------- | ---------------- | -------------------------------- | ------------------ |
+| Renderer             | fabric.js v6                        | ✓                | custom                           | custom (closed)    |
+| Business layer       | ✅ 20+ Handlers                     | ✗                | ✗                                | ✅                 |
+| Ready-to-use UI      | ✅ Antd                             | ✗                | ✗                                | ✅ Blueprint       |
+| Supported frameworks | **React ✅ + Vue 🚧 + headless ✅** | Plain JS         | JS + `react-konva` / `vue-konva` | React only         |
+| Reactive data flow   | ✅ MobX + MST                       | ✗                | ✗                                | ✅ MST             |
+| Core / UI split      | ✅ 3 packages                       | —                | —                                | ❌ (single bundle) |
+| Open source          | ✅                                  | ✅               | ✅                               | ❌ (licensed)      |
+| TypeScript           | ✅ end-to-end                       | ⚠️ partial types | ✅                               | ✅                 |
 
 ---
 

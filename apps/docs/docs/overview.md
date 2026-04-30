@@ -51,21 +51,25 @@ Ydesign 仓库是一个 **pnpm + turborepo 的 Monorepo**，按职责拆为三�
 
 每一层都可以独立使用，互相之间通过公共的 `@ydesign/core` 桥接。
 
-### `@ydesign/core` —— 画布渲染核心
+### `@ydesign/core`
+
+> **画布渲染核心**
 
 纯 TypeScript 实现的**画布业务引擎**，**零 UI 依赖、不写一行 CSS**。它接受一份 Fabric canvas，在其之上抽象出 20+ 个独立 Handler（每个 Handler 负责一块业务），由顶层 `Editor` 类统一管理。
 
-| 能力域 | 代表性 Handler |
-| --- | --- |
-| 画布基础 | `WorkareaHandler` / `ZoomHandler` / `RendererHandler` / `RulerHandler` / `ResizeHandler` |
+| 能力域     | 代表性 Handler                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| 画布基础   | `WorkareaHandler` / `ZoomHandler` / `RendererHandler` / `RulerHandler` / `ResizeHandler`     |
 | 对象与图层 | `ObjectsHandler` / `LayerHandler` / `AlignmentHandler` / `LockHandler` / `GuidelinesHandler` |
-| 交互 | `EventHandler` / `HotkeyHandler` / `CustomHandler` |
-| 历史 | `HistoryHandler` / `SceneHandler` |
-| 图片与 AI | `ImageCropHandler` / `ImageFiltersHandler` / `ImageStrokeHandler` / `InpaintHandler` |
+| 交互       | `EventHandler` / `HotkeyHandler` / `CustomHandler`                                           |
+| 历史       | `HistoryHandler` / `SceneHandler`                                                            |
+| 图片与 AI  | `ImageCropHandler` / `ImageFiltersHandler` / `ImageStrokeHandler` / `InpaintHandler`         |
 
 适合**只要画布不要 UI** 的场景（你自己做 UI）、或者想扩展新元素类型（比如二维码、条形码）。
 
-### `@ydesign/react-editor` —— React 版 UI 层（已发布）
+### `@ydesign/react-editor`
+
+> **React 版 UI 层（已发布）**
 
 基于 **React 18 + Ant Design v6 + MobX + mobx-state-tree** 构建，是 Ydesign **目前最成熟、推荐首选**的 UI 层。内部遵循「**MST store 单一数据源 + observer 响应式渲染**」模式，让开发者写组件几乎不用关心 fabric 的命令式事件流。
 
@@ -77,7 +81,9 @@ Ydesign 仓库是一个 **pnpm + turborepo 的 Monorepo**，按职责拆为三�
 - `<ZoomButtons />` 缩放控件
 - `createStore` / `createDesignEditorApp` 等入口工厂
 
-### `@ydesign/vue-editor` —— Vue 版 UI 层（规划中）
+### `@ydesign/vue-editor`
+
+> **Vue 版 UI 层（规划中）**
 
 基于 **Vue 3 + Composition API + Pinia**，与 React 版在**能力、API 命名、JSON schema 上完全对齐**。当前仍在设计阶段，优先级在 `v1.0` 稳定发布后。
 
@@ -160,13 +166,7 @@ store.setSize({ width: 1200, height: 800 });
 当你想把工具栏、侧边栏、画布自由布局：
 
 ```tsx
-import {
-  DesignEditorContainer,
-  SidePanelWrap,
-  WorkspaceWrap,
-  createStore,
-  SidePanel,
-} from '@ydesign/react-editor';
+import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap, createStore, SidePanel } from '@ydesign/react-editor';
 import Workspace from '@ydesign/react-editor/canvas/workspace';
 import Toolbar from '@ydesign/react-editor/toolbar';
 import ZoomButtons from '@ydesign/react-editor/toolbar/zoom-buttons';
@@ -225,16 +225,16 @@ editor.hotkeyHandler.bind({
 
 ## 技术栈
 
-|      | `@ydesign/core` | `@ydesign/react-editor` | `@ydesign/vue-editor` |
-| --- | --- | --- | --- |
-| 画布底层 | fabric.js v6 | 共用 core | 共用 core |
-| 框架 | 纯 TS，零依赖 | React 18 | Vue 3 |
-| 组件库 | — | Ant Design v6 | Ant Design Vue（规划）|
-| 状态管理 | 内部 `State` | MobX + mobx-state-tree | Pinia（规划）|
-| 样式 | — | styled-components + Tailwind v4 | 规划中 |
-| 图标 | — | lucide-react + Antd Icons | 规划中 |
-| 语言 | TypeScript 5 | TypeScript 5 | TypeScript 5 |
-| 状态 | **公开预览（0.1.x）** | **公开预览（0.2.x）** | 🚧 **规划中** |
+|          | `@ydesign/core`       | `@ydesign/react-editor`         | `@ydesign/vue-editor`  |
+| -------- | --------------------- | ------------------------------- | ---------------------- |
+| 画布底层 | fabric.js v6          | 共用 core                       | 共用 core              |
+| 框架     | 纯 TS，零依赖         | React 18                        | Vue 3                  |
+| 组件库   | —                     | Ant Design v6                   | Ant Design Vue（规划） |
+| 状态管理 | 内部 `State`          | MobX + mobx-state-tree          | Pinia（规划）          |
+| 样式     | —                     | styled-components + Tailwind v4 | 规划中                 |
+| 图标     | —                     | lucide-react + Antd Icons       | 规划中                 |
+| 语言     | TypeScript 5          | TypeScript 5                    | TypeScript 5           |
+| 状态     | **公开预览（0.1.x）** | **公开预览（0.2.x）**           | 🚧 **规划中**          |
 
 工具链：**pnpm workspace + turborepo + tsup + tsc**。
 
@@ -242,16 +242,16 @@ editor.hotkeyHandler.bind({
 
 ## 与同类方案对比
 
-| 维度 | Ydesign | 纯 fabric.js | Konva | Polotno |
-| --- | --- | --- | --- | --- |
-| 渲染层 | fabric.js v6 | ✓ | 自研 | 自研（闭源）|
-| 上层业务封装 | ✅ 20+ Handler | ✗ | ✗ | ✅ |
-| 开箱即用 UI | ✅ Antd 组件 | ✗ | ✗ | ✅ Blueprint |
-| 支持框架 | **React ✅ + Vue 🚧 + Headless ✅** | 纯 JS | 纯 JS + `react-konva` / `vue-konva` | 仅 React |
-| 响应式数据流 | ✅ MobX + MST | ✗ | ✗ | ✅ MST |
-| Core / UI 分包 | ✅ 3 包分发 | — | — | ❌（单包）|
-| 开源可定制 | ✅ | ✅ | ✅ | ❌（商业授权）|
-| TypeScript | ✅ 全链路 | ⚠️ 类型不全 | ✅ | ✅ |
+| 维度           | Ydesign                             | 纯 fabric.js | Konva                               | Polotno        |
+| -------------- | ----------------------------------- | ------------ | ----------------------------------- | -------------- |
+| 渲染层         | fabric.js v6                        | ✓            | 自研                                | 自研（闭源）   |
+| 上层业务封装   | ✅ 20+ Handler                      | ✗            | ✗                                   | ✅             |
+| 开箱即用 UI    | ✅ Antd 组件                        | ✗            | ✗                                   | ✅ Blueprint   |
+| 支持框架       | **React ✅ + Vue 🚧 + Headless ✅** | 纯 JS        | 纯 JS + `react-konva` / `vue-konva` | 仅 React       |
+| 响应式数据流   | ✅ MobX + MST                       | ✗            | ✗                                   | ✅ MST         |
+| Core / UI 分包 | ✅ 3 包分发                         | —            | —                                   | ❌（单包）     |
+| 开源可定制     | ✅                                  | ✅           | ✅                                  | ❌（商业授权） |
+| TypeScript     | ✅ 全链路                           | ⚠️ 类型不全  | ✅                                  | ✅             |
 
 ---
 
