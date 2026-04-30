@@ -203,6 +203,27 @@ const SHOWCASE = [
     ],
     links: [{ label: '手写签名示例', to: '/docs/demos/demo-signature' }],
   },
+  {
+    id: 'pptx-editor',
+    category: 'business',
+    emoji: '📊',
+    title: '在线演示稿（PPTX）编辑',
+    scenario: '企业内训 / 教育平台 / 销售工具的"网页版 PowerPoint"：浏览器里导入 .pptx → 按页编辑 → 导出回 .pptx 或直接放映，不依赖 Office。',
+    pain: [
+      '原生 PPT 客户端重、装机成本高、跨平台不一致',
+      '多人协作时，PPTX 文件在企业微盘里互相覆盖',
+      '出差 / 移动端要改一页 PPT 时找不到电脑',
+    ],
+    howYdesignHelps: [
+      '📚 多页场景（SceneHandler）天然适配幻灯片模型',
+      '🔌 PPTX 解析 / 导出通过扩展 Handler 接入',
+      '📱 内置移动端断点，手机也能改 PPT',
+    ],
+    links: [
+      { label: '多页场景规划', to: '/docs/store-api/scenes' },
+      { label: '路线图中的 PPTX 条目', to: '/roadmap' },
+    ],
+  },
 ];
 
 /* ================= sub components ================= */

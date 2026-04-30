@@ -35,7 +35,7 @@ Ydesign SDK 适合的业务场景：
 
 Ydesign SDK 就是这样诞生的。
 
-感谢这一路上的合作伙伴 **[阿龙](https://github.com/Klchan-me)**（前腾讯资深工程师，灵犀光年联合创始人）—— 从架构设计、性能优化到工程规范，一路同行。
+感谢这一路上的合作伙伴 **[Klchan-me](https://github.com/Klchan-me)**（前腾讯资深工程师，灵犀光年联合创始人）—— 从架构设计、性能优化到工程规范，一路同行。
 
 ## 快速上手
 
@@ -46,7 +46,7 @@ Ydesign SDK 面向开发者，所以请准备好你（或团队里）有一位�
 ### 安装
 
 ```bash
-npm install @ydesign/react
+npm install @ydesign/react-editor
 ```
 
 ### 在 React 里引导一个编辑器
@@ -56,13 +56,13 @@ npm install @ydesign/react
 ```tsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap, SidePanel, createStore } from '@ydesign/react';
-import Toolbar from '@ydesign/react/toolbar';
-import Workspace from '@ydesign/react/canvas/workspace';
-import ZoomButtons from '@ydesign/react/toolbar/zoom-buttons';
+import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap, SidePanel, createStore } from '@ydesign/react-editor';
+import Toolbar from '@ydesign/react-editor/toolbar';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
+import ZoomButtons from '@ydesign/react-editor/toolbar/zoom-buttons';
 
 // 记得引入编辑器样式
-import '@ydesign/react/style.css';
+import '@ydesign/react-editor/style.css';
 
 const store = createStore({
   // 从控制台申请：https://ydesign.com/cabinet/
@@ -96,8 +96,8 @@ root.render(<App store={store} />);
 如果你连这几行模板代码都不想写，可以用更极简的入口：
 
 ```tsx
-import { createDesignEditorApp } from '@ydesign/react';
-import '@ydesign/react/style.css';
+import { createDesignEditorApp } from '@ydesign/react-editor';
+import '@ydesign/react-editor/style.css';
 
 const { store } = createDesignEditorApp({
   container: document.getElementById('root'),
@@ -119,14 +119,15 @@ const { store } = createDesignEditorApp({
 
 我们判断这个方向的市场需求还会继续放大，也已经看到新的竞争对手陆续进场。当前 backlog 里还有不少值得做的事情，主要方向有几个：
 
-1. **`@ydesign/vue` 正式发布** —— 让 Vue 3 生态也能享受到和 React 版完全对齐的能力，且两边 JSON 完全互通。
+1. **`@ydesign/vue-editor` 正式发布** —— 让 Vue 3 生态也能享受到和 React 版完全对齐的能力，且两边 JSON 完全互通。
 2. **动画 / 视频导出** —— 目前支持静态图片、PDF、SVG 导出，动画和视频导出正在规划中。
 3. **更多导出格式** —— 印刷级 PDF、HTML、高分辨率 SVG 等。
 4. **[云端渲染 API](/docs/cloud-render) 扩展** —— 解决大文件、高分辨率、批量渲染的性能与一致性问题。
 5. **AI 能力持续扩展** —— 智能抠图、一键排版、AI 生图、一键变体等。
 6. **协同编辑** —— 基于 CRDT 的多人实时协作。
+7. **PPTX 演示稿编辑** —— 支持导入 `.pptx` 文件、按页编辑、再导出回 `.pptx`，把 Ydesign 扩展为"浏览器里的 PowerPoint"。基于多页场景（`SceneHandler`）能力落地。
 
-完整的 Roadmap 请关注 GitHub Discussions。
+完整的路线图请看 [Roadmap 页面](/roadmap)，也欢迎去 GitHub Discussions 投票与讨论。
 
 在开发 Ydesign SDK 的同时，我们也在内部维护了一款名为 **Ydesign Studio** 的演示应用，用来展示 SDK 究竟能做到什么程度，同时也作为我们自己 dogfooding 的场地。它最初被定位成"永久免费、无需登录、无付费墙"的工具。但随着我们计划接入一些昂贵的能力（比如"图片背景移除"），可能也会在 Studio 里加入一定程度的付费门槛 —— 我们仍然在思考，怎么在保留"最小摩擦"体验的同时让它可持续。
 

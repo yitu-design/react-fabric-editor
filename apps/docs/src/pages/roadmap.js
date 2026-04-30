@@ -136,6 +136,15 @@ const ITEMS = [
     votes: 21,
     comments: 4,
   },
+  {
+    id: 'pptx-editor',
+    status: 'ideas',
+    title: 'PPTX 演示稿编辑',
+    desc: '导入 .pptx 文件,按页编辑,再导出回 .pptx —— 把 Ydesign 变成浏览器里的 PowerPoint。',
+    tags: ['core', 'react'],
+    votes: 58,
+    comments: 12,
+  },
 
   /* ===== 计划中 ===== */
   {
