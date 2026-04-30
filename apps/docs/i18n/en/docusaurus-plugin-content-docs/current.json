@@ -1,0 +1,30 @@
+{
+  "version.label": {
+    "message": "Next",
+    "description": "The label for version current"
+  },
+  "sidebar.tutorialSidebar.category.集成方式": {
+    "message": "Integrations",
+    "description": "The label for category '集成方式' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.API 参考": {
+    "message": "API Reference",
+    "description": "The label for category 'API 参考' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.界面": {
+    "message": "Interface",
+    "description": "The label for category '界面' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.侧面板": {
+    "message": "Side Panel",
+    "description": "The label for category '侧面板' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.其他": {
+    "message": "Miscellaneous",
+    "description": "The label for category '其他' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.示例": {
+    "message": "Demos",
+    "description": "The label for category '示例' in sidebar 'tutorialSidebar'"
+  }
+}

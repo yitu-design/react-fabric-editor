@@ -29,15 +29,15 @@
   },
   "link.item.label.GitHub Issues": {
     "message": "GitHub Issues",
-    "description": "The label of footer link with label=GitHub Issues"
+    "description": "The label of footer link with label=GitHub Issues linking to https://github.com/liaojunhao/react-fabric-editor/issues"
   },
   "link.item.label.Discussions": {
     "message": "Discussions",
-    "description": "The label of footer link with label=Discussions"
+    "description": "The label of footer link with label=Discussions linking to https://github.com/liaojunhao/react-fabric-editor/discussions"
   },
   "link.item.label.GitHub": {
     "message": "GitHub",
-    "description": "The label of footer link with label=GitHub"
+    "description": "The label of footer link with label=GitHub linking to https://github.com/liaojunhao/react-fabric-editor"
   },
   "link.item.label.更新日志": {
     "message": "Changelog",
