@@ -11,8 +11,8 @@ Ydesign is composed of several independently published packages, each with its o
 
 | Package | On npm | Current | Status |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.1.9** | Public preview |
-| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.7** | Public preview |
+| `@ydesign/core` | `@ydesign/core` | **0.2.0** | Public preview |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.8** | Public preview |
 | `@ydesign/vue-editor` | —— | —— | Planned |
 
 All packages are still in the **0.x range**; some APIs may evolve based on feedback. **v1.0 will ship alongside the [Ydesign SDK v1.0 announcement blog](/blog/ydesign-sdk-v1).**
@@ -23,7 +23,15 @@ All packages are still in the **0.x range**; some APIs may evolve based on feedb
 
 Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
-### 0.1.9 _(current)_
+### 0.2.0 _(current)_
+
+- `InpaintHandler`: new **eraser** mode — wipe parts of an already painted mask straight on the canvas
+- `InpaintHandler`: built-in **undo / redo** stack, one snapshot per stroke (pointerdown → pointerup)
+- `InpaintHandler`: new `inpaint:status` event so external UI can subscribe and drive undo/redo button states
+- `InpaintHandler`: new `replaceTargetImageSrc(url)` — drop in the AI result, auto-clear the mask and reset the history stack
+- Fix: `InpaintHandler` lasso mode no longer fills a blue overlay while dragging. The dashed path is now drawn in real time and only closes + fills the mask on `mouseup` — matching the lasso UX in Photoshop / Figma.
+
+### 0.1.9
 
 - `InpaintHandler`: AI eraser now supports **brush / rect / lasso** modes, exports a black-and-white mask + base image for backend AI processing
 - `ImageStrokeHandler`: image outline supports dashed strokes and inner/outer variants
@@ -43,14 +51,23 @@ Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
 Official React UI layer, built on React 18 + Ant Design v6 + MobX + mobx-state-tree. The npm package is currently `@ydesign/react-editor` and will be renamed to `@ydesign/react-editor` on v1.0.
 
-### 0.2.7 _(current)_
+### 0.2.8 _(current)_
 
+- New: Inpaint side panel adds an **eraser** mode to wipe out already-painted mask regions
+- New: **Undo / redo** buttons in the Inpaint panel, auto-disabled based on stack state
+- Polish: lasso mode now shows only a dashed trail while dragging and closes + fills on mouse-up — matches Photoshop / Figma
+- Polish: project auto-save is paused on entering Inpaint mode (so the temporary mask never gets persisted) and resumed on exit
+- Integrates `@ydesign/core@0.2.0` Inpaint extensions (eraser + undo/redo events)
 - Fix: `objects` snapshot was not synced after manual image reposition
 - Polish: mobile side panel layout and open/close logic
 
-### 0.2.6
+### 0.2.7
 
 - Pushing to history stack when loading a template from JSON, so "undo after load" works
+
+### 0.2.6
+
+- Internal stability fixes and minor polish
 
 ### 0.2.5
 

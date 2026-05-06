@@ -11,8 +11,8 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 | 包 | npm | 当前版本 | 状态 |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.1.9** | 公开预览 |
-| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.7** | 公开预览 |
+| `@ydesign/core` | `@ydesign/core` | **0.2.0** | 公开预览 |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.8** | 公开预览 |
 | `@ydesign/vue-editor` | —— | —— | 规划中 |
 
 目前所有公开包仍处于 **0.x 阶段**，部分接口可能随反馈调整。**v1.0 稳定版将与博客 [《Ydesign SDK v1.0 正式发布》](/blog/ydesign-sdk-v1) 一起发布。**
@@ -23,7 +23,15 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。
 
-### 0.1.9 _（当前）_
+### 0.2.0 _（当前）_
+
+- `InpaintHandler`：消除笔新增 **橡皮擦**（eraser）模式，可在画布上"擦掉"已经涂抹的 mask 区域
+- `InpaintHandler`：新增 **撤销 / 重做** 栈，每一笔（pointerdown → pointerup）作为一次快照
+- `InpaintHandler`：新增 `inpaint:status` 事件，外部 UI 可订阅并驱动 undo/redo 按钮可用态
+- `InpaintHandler`：新增 `replaceTargetImageSrc(url)`，AI 处理结果可直接替换目标图片，并自动清空 mask、重置历史栈
+- 修复：`InpaintHandler` 圈选模式（lasso）拖动过程中不再实时填充蓝色覆盖层，改为只显示虚线轨迹，鼠标松开后才闭合并填充 mask —— 与 Photoshop / Figma 的套索一致
+
+### 0.1.9
 
 - `InpaintHandler`：AI 消除笔支持 **涂抹 / 框选 / 圈选** 三种模式，可导出黑白 mask + 底图用于后端 AI 处理
 - `ImageStrokeHandler`：图片描边支持虚线、外描边、内描边
@@ -43,14 +51,23 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 官方 React UI 层，基于 React 18 + Ant Design v6 + MobX + mobx-state-tree。npm 包名目前为 `@ydesign/react-editor`，v1.0 发布时会更名为 `@ydesign/react-editor`。
 
-### 0.2.7 _（当前）_
+### 0.2.8 _（当前）_
 
+- 新增：消除笔（Inpaint）面板支持 **橡皮擦** 模式，可在画布上擦除已涂抹的 mask 区域
+- 新增：消除笔面板新增 **撤销 / 重做** 按钮，按状态自动启用/禁用
+- 优化：圈选模式下拖动时只显示虚线轨迹，松开鼠标后才自动闭合填充，体验对齐 Photoshop / Figma
+- 优化：进入消除笔模式时自动暂停项目自动保存（避免 mask 被误存）；退出时恢复
+- 集成 `@ydesign/core@0.2.0` 的消除笔扩展能力（橡皮擦、撤销/重做事件）
 - 修复：图片手动调整位置后 `objects` 快照未同步的问题
 - 优化：侧边面板在移动端的布局与展开逻辑
 
-### 0.2.6
+### 0.2.7
 
 - 模板加载到画布时推入历史栈，支持"加载后撤销"
+
+### 0.2.6
+
+- 内部稳定性修复与小幅优化
 
 ### 0.2.5
 
