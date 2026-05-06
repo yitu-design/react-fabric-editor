@@ -22,7 +22,6 @@ import { inpaint } from '@/utils/api';
 
 const { Title, Text } = Typography;
 
-
 export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store }) => {
   const MODES: { key: InpaintMode; label: string; icon: React.ReactNode }[] = [
     { key: 'brush', label: translate('sidePanel.inpaintModeBrush'), icon: <Pointer size={20} /> },
@@ -201,9 +200,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
 
       // 成功但没拿到图片链接（理论上不会发生，防御一下）
       if (!resultImage) {
-        message.warning(state !== undefined && state >= 0 && state !== 1
-          ? '处理中，请稍后重试'
-          : '处理完成，但未返回结果图片');
+        message.warning(state !== undefined && state >= 0 && state !== 1 ? '处理中，请稍后重试' : '处理完成，但未返回结果图片');
         return;
       }
 
@@ -230,7 +227,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
   if (!isActivated) {
     return (
       <div style={{ padding: '12px 8px', textAlign: 'center' }}>
-      <Spin />
+        <Spin />
         <Text type="secondary" style={{ display: 'block', marginTop: 8 }}>
           {translate('sidePanel.inpaintInitializing')}
         </Text>
@@ -267,7 +264,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
             }}
           >
             {m.icon}
-            <span style={{ fontSize: 12, marginTop: 4 }}>{m.label}</span>
+            <span style={{ fontSize: 12 }}>{m.label}</span>
           </Button>
         ))}
       </div>
@@ -305,16 +302,16 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
       {/* 撤销 / 重做 / 清空 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
         <Tooltip title="撤销">
-          <Button icon={<Undo2 size={14} />} disabled={!canUndo || loading} onClick={handleUndo}>
+          <Button icon={<Undo2 size={14} />} disabled={!canUndo || loading} onClick={handleUndo} style={{ flex: 1 }}>
             {translate('sidePanel.inpaintUndo')}
           </Button>
         </Tooltip>
         <Tooltip title="重做">
-          <Button icon={<Redo2 size={14} />} disabled={!canRedo || loading} onClick={handleRedo}>
+          <Button icon={<Redo2 size={14} />} disabled={!canRedo || loading} onClick={handleRedo} style={{ flex: 1 }}>
             {translate('sidePanel.inpaintRedo')}
           </Button>
         </Tooltip>
-        <Button icon={<Trash2 size={14} />} danger disabled={loading} onClick={handleClearAll}>
+        <Button icon={<Trash2 size={14} />} danger disabled={loading} onClick={handleClearAll} style={{ flex: 1 }}>
           {translate('sidePanel.inpaintClear')}
         </Button>
       </div>

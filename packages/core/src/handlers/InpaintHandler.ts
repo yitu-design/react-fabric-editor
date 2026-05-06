@@ -22,7 +22,7 @@ export type InpaintMode = 'brush' | 'rect' | 'lasso' | 'eraser';
 
 // mask 显示颜色（蓝色半透明）
 const MASK_COLOR = 'rgba(59, 130, 246, 0.5)';
-const MASK_STROKE = 'rgba(59, 130, 246, 0.9)';
+const MASK_STROKE = 'rgba(255, 255, 255, 0.9)';
 
 /**
  * 将 base64 dataURL 转换成 File 对象（用于 FormData 上传）
@@ -45,7 +45,7 @@ function dataUrlToFile(dataUrl: string, filename: string): File {
  * 用于让 mask 的像素尺寸严格对齐原图（后端一般要求 image 和 mask 等尺寸）
  */
 function resizeDataUrlToBlob(dataUrl: string, targetW: number, targetH: number): Promise<Blob | null> {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const imgEl = new Image();
     imgEl.onload = () => {
       const cvs = document.createElement('canvas');
@@ -59,7 +59,7 @@ function resizeDataUrlToBlob(dataUrl: string, targetW: number, targetH: number):
       // mask 是黑白图，最近邻缩放可以避免边缘灰度过渡（避免变成"灰色 mask"）
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(imgEl, 0, 0, targetW, targetH);
-      cvs.toBlob((b) => resolve(b), 'image/png');
+      cvs.toBlob(b => resolve(b), 'image/png');
     };
     imgEl.onerror = () => resolve(null);
     imgEl.src = dataUrl;
@@ -672,7 +672,7 @@ class InpaintHandler extends Base {
         cvs.height = el.naturalHeight;
         const ctx = cvs.getContext('2d')!;
         ctx.drawImage(el, 0, 0);
-        const blob: Blob | null = await new Promise((res) => cvs.toBlob(res, 'image/png'));
+        const blob: Blob | null = await new Promise(res => cvs.toBlob(res, 'image/png'));
         if (blob) return { blob, mime: 'image/png' };
       }
     } catch (e) {
@@ -723,10 +723,7 @@ class InpaintHandler extends Base {
    * 而原图文件的像素尺寸可能 = img.width（未缩放的自然尺寸）。
    * 如果后端要求 mask 与原图像素对齐，这里会把 mask 缩放到原图自然尺寸再输出。
    */
-  async exportMaskAndImageAsFile(options?: {
-    imageName?: string;
-    maskName?: string;
-  }): Promise<{ imageFile: File; maskFile: File } | null> {
+  async exportMaskAndImageAsFile(options?: { imageName?: string; maskName?: string }): Promise<{ imageFile: File; maskFile: File } | null> {
     const img = this.targetImage;
     if (!img) return null;
 
@@ -748,9 +745,7 @@ class InpaintHandler extends Base {
     if (!alignedMaskBlob) return null;
 
     // 4. 根据 mime 选文件后缀
-    const imageExt = imageRes.mime.includes('jpeg') || imageRes.mime.includes('jpg') ? 'jpg'
-      : imageRes.mime.includes('webp') ? 'webp'
-      : 'png';
+    const imageExt = imageRes.mime.includes('jpeg') || imageRes.mime.includes('jpg') ? 'jpg' : imageRes.mime.includes('webp') ? 'webp' : 'png';
     const defaultImageName = options?.imageName || `image.${imageExt}`;
     const imageFile = new File([imageRes.blob], defaultImageName, { type: imageRes.mime });
     const maskFile = new File([alignedMaskBlob], options?.maskName || 'mask.png', { type: 'image/png' });
@@ -792,17 +787,20 @@ class InpaintHandler extends Base {
     this.maskCtx.lineJoin = 'round';
 
     // mask image 对齐到目标图片位置（与图片同左上角，不考虑 angle）
-    this.maskImage = new FabricImage(this.maskCanvas as any, {
-      left: img.left || 0,
-      top: img.top || 0,
-      originX: 'left',
-      originY: 'top',
-      selectable: false,
-      evented: false,
-      hoverCursor: 'crosshair',
-      objectCaching: false,
-      excludeFromExport: true,
-    } as any);
+    this.maskImage = new FabricImage(
+      this.maskCanvas as any,
+      {
+        left: img.left || 0,
+        top: img.top || 0,
+        originX: 'left',
+        originY: 'top',
+        selectable: false,
+        evented: false,
+        hoverCursor: 'crosshair',
+        objectCaching: false,
+        excludeFromExport: true,
+      } as any
+    );
     (this.maskImage as any).id = '__inpaint_mask__';
     this.canvas.add(this.maskImage);
     this.canvas.bringObjectToFront(this.maskImage);
@@ -1010,7 +1008,7 @@ class InpaintHandler extends Base {
     const point = this.toMaskLocal(canvasPoint.x, canvasPoint.y);
 
     // 合并同帧内的中间点（getCoalescedEvents），进一步提高采样精度
-    const coalesced = (e as any).getCoalescedEvents ? (e as any).getCoalescedEvents() as PointerEvent[] : null;
+    const coalesced = (e as any).getCoalescedEvents ? ((e as any).getCoalescedEvents() as PointerEvent[]) : null;
     if (coalesced && coalesced.length > 0) {
       for (const ce of coalesced) {
         const cp = this.domToCanvasPoint(ce);
