@@ -1228,11 +1228,15 @@ class InpaintHandler extends Base {
       this.canvas.remove(this.previewObject);
       this.previewObject = null;
     }
+    // 圈选预览：只画线，不填充（fill: '' 走 fabric 的"无填充"分支，避免默认黑色填充）
+    // 用户松开鼠标后，再由 fillLassoToMask 一次性 closePath + fill
     const poly = new Polyline(points, {
-      fill: 'rgba(59, 130, 246, 0.25)',
+      fill: '',
       stroke: MASK_STROKE,
-      strokeWidth: 1,
+      strokeWidth: 2,
       strokeDashArray: [4, 4],
+      strokeLineCap: 'round',
+      strokeLineJoin: 'round',
       selectable: false,
       evented: false,
       objectCaching: false,
