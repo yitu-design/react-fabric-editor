@@ -99,6 +99,10 @@
     "ungroupElements": "取消组合",
     "groupElements": "组合",
 
+    "ruler": "标尺与参考线",
+    "rulerShow": "显示标尺和参考线",
+    "rulerClear": "清除参考线",
+
     "lineSize": "线宽",
     "fade": "渐隐",
     "move": "移动",

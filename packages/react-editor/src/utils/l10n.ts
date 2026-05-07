@@ -100,6 +100,10 @@ const translations = observable({
     ungroupElements: 'Ungroup',
     groupElements: 'Group',
 
+    ruler: 'Ruler & guides',
+    rulerShow: 'Show ruler and guides',
+    rulerClear: 'Clear guides',
+
     lineSize: 'Line size',
     fade: 'Fade',
     move: 'Move',
