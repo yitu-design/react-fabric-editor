@@ -123,9 +123,7 @@ class RulerHandler extends Base {
     if (this._enabled) return;
     this._enabled = true;
 
-    this.ctx = (this.canvas as any).getContext
-      ? (this.canvas as any).getContext()
-      : (this.canvas as any).contextContainer;
+    this.ctx = (this.canvas as any).getContext ? (this.canvas as any).getContext() : (this.canvas as any).contextContainer;
 
     this.canvas.on('after:render', this.onAfterRender);
     this.canvas.on('mouse:down', this.onMouseDown);
@@ -214,9 +212,7 @@ class RulerHandler extends Base {
     // horizontal 线 = 水平线（y 固定）；vertical 线 = 垂直线（x 固定）
     const isHorizontal = axis === 'horizontal';
     // 给一个很长的线段，实际显示由 canvas 裁剪
-    const points: [number, number, number, number] = isHorizontal
-      ? [-100000, pos, 100000, pos]
-      : [pos, -100000, pos, 100000];
+    const points: [number, number, number, number] = isHorizontal ? [-100000, pos, 100000, pos] : [pos, -100000, pos, 100000];
 
     const line = new Line(points, {
       stroke: this.options.guidelineColor,
@@ -241,7 +237,7 @@ class RulerHandler extends Base {
     // 参考线拖回标尺区 → 自动删除
     (line as any).on('mouseup', (opt: any) => {
       if (!this._enabled) return;
-      const pointer = opt?.pointer ?? opt?.e ? this.canvas.getViewportPoint(opt.e) : null;
+      const pointer = (opt?.pointer ?? opt?.e) ? this.canvas.getViewportPoint(opt.e) : null;
       if (pointer && this.isPointOnRuler(pointer)) {
         this.canvas.remove(line);
         this.canvas.requestRenderAll();
@@ -392,10 +388,7 @@ class RulerHandler extends Base {
     this.drawCorner(ctx);
   }
 
-  private drawAxis(
-    ctx: CanvasRenderingContext2D,
-    opt: { isHorizontal: boolean; length: number; startValue: number; zoom: number }
-  ) {
+  private drawAxis(ctx: CanvasRenderingContext2D, opt: { isHorizontal: boolean; length: number; startValue: number; zoom: number }) {
     const { isHorizontal, length, startValue, zoom } = opt;
     const { ruleSize, fontSize, backgroundColor, borderColor, textColor, highlightColor } = this.options;
     const gap = getGap(zoom);

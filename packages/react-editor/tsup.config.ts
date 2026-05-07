@@ -21,6 +21,7 @@ export default defineConfig([
       // 需要单独导入的子模块
       'src/toolbar/zoom-buttons.tsx',
       'src/toolbar/download-button.tsx',
+      'src/toolbar/ruler-button.tsx',
       'src/side-panel/index.ts',
     ],
     dts: true,
