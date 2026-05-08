@@ -83,6 +83,33 @@ function mergeLines(rects: HighlightRect[], isHorizontal: boolean) {
   return result;
 }
 
+/**
+ * 画一个两端渐变淡出的遮罩条，用于盖掉高亮区段两侧的背景刻度数字。
+ * 两端 alpha=0 → 中间实色 → 两端 alpha=0，形成柔和过渡。
+ */
+function drawMask(
+  ctx: CanvasRenderingContext2D,
+  opt: { isHorizontal: boolean; left: number; top: number; width: number; height: number; color: string }
+) {
+  const { isHorizontal, left, top, width, height, color } = opt;
+  if (width <= 0 || height <= 0) return;
+  // 和 color 同色但 alpha=0，作为渐变两端
+  const transparent = (() => {
+    const c = new Color(color);
+    c.setAlpha(0);
+    return c.toRgba();
+  })();
+  const grad = isHorizontal ? ctx.createLinearGradient(left, 0, left + width, 0) : ctx.createLinearGradient(0, top, 0, top + height);
+  grad.addColorStop(0, transparent);
+  grad.addColorStop(0.33, color);
+  grad.addColorStop(0.67, color);
+  grad.addColorStop(1, transparent);
+  ctx.save();
+  ctx.fillStyle = grad;
+  ctx.fillRect(left, top, width, height);
+  ctx.restore();
+}
+
 class RulerHandler extends Base {
   public readonly options: Required<RulerHandlerOptions>;
   private _enabled = false;
@@ -566,13 +593,15 @@ class RulerHandler extends Base {
         const screenStart = sceneStart * zoom + offset;
         const screenLen = sceneLen * zoom;
 
-        // 遮罩背景，盖住原来的数字
-        ctx.fillStyle = backgroundColor;
-        if (isHorizontal) {
-          ctx.fillRect(screenStart - 40, 0, screenLen + 80, ruleSize - 6);
-        } else {
-          ctx.fillRect(0, screenStart - 40, ruleSize - 6, screenLen + 80);
-        }
+        // 遮罩背景（两端渐变淡出），盖住原来的刻度数字
+        drawMask(ctx, {
+          isHorizontal,
+          left: isHorizontal ? screenStart - 40 : 0,
+          top: isHorizontal ? 0 : screenStart - 40,
+          width: isHorizontal ? screenLen + 80 : ruleSize - 6,
+          height: isHorizontal ? ruleSize - 6 : screenLen + 80,
+          color: backgroundColor,
+        });
 
         // 蓝色高亮条
         ctx.fillStyle = highlightFill;
