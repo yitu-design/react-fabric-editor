@@ -112,6 +112,7 @@ const config = {
           { to: '/showcase', label: '案例展示', position: 'left' },
           { to: '/roadmap', label: '路线图', position: 'left' },
           { to: '/changelog', label: '更新日志', position: 'left' },
+          { to: '/blog', label: '博客', position: 'left' },
           {
             type: 'localeDropdown',
             position: 'right',
@@ -121,7 +122,6 @@ const config = {
             label: 'GitHub',
             position: 'right',
           },
-          { to: '/blog', label: '博客', position: 'right' },
         ],
       },
       footer: {

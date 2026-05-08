@@ -110,6 +110,12 @@ function drawMask(
   ctx.restore();
 }
 
+/**
+ * 拖动参考线进入标尺区域时使用的"删除"光标
+ * —— 浏览器原生的"禁止"圈，提示用户松手即删除参考线。
+ */
+const DELETE_CURSOR = 'not-allowed';
+
 class RulerHandler extends Base {
   public readonly options: Required<RulerHandlerOptions>;
   private _enabled = false;
@@ -314,14 +320,44 @@ class RulerHandler extends Base {
       }
     };
 
+    // 拖动中：当指针落入标尺区域时，切换为"删除光标"提示用户松手即删
+    (line as any).on('moving', (opt: any) => {
+      if (!this._enabled) return;
+      const e = opt?.e as MouseEvent | undefined;
+      if (!e) return;
+      const pointer = this.canvas.getViewportPoint(e);
+      const onRuler = this.isPointOnRuler(pointer);
+      if (onRuler) {
+        // 切到"删除"光标 + 把 line 自己的 moveCursor 也同步覆盖
+        // （fabric 在拖动时会优先使用 target.moveCursor）
+        if (this.canvas.defaultCursor !== DELETE_CURSOR) {
+          if (this.lastCursor === undefined) this.lastCursor = this.canvas.defaultCursor as string;
+          this.canvas.defaultCursor = DELETE_CURSOR;
+        }
+        line.set({ moveCursor: DELETE_CURSOR });
+      } else {
+        // 离开了标尺区域 → 恢复对应方向的 resize 光标
+        const restoreCursor = isHorizontal ? 'ns-resize' : 'ew-resize';
+        if (this.canvas.defaultCursor === DELETE_CURSOR) {
+          this.canvas.defaultCursor = restoreCursor;
+        }
+        line.set({ moveCursor: restoreCursor });
+      }
+    });
+
     // 拖回标尺区 → 删除
     (line as any).on('mouseup', (opt: any) => {
       if (!this._enabled) return;
       const pointer = (opt?.pointer ?? opt?.e) ? this.canvas.getViewportPoint(opt.e) : null;
       if (pointer && this.isPointOnRuler(pointer)) {
         this.canvas.remove(line);
-        this.canvas.requestRenderAll();
       }
+      // 不论是否删除，都要把 cursor 还原到默认
+      if (this.lastCursor !== undefined) {
+        this.canvas.defaultCursor = this.lastCursor;
+        this.lastCursor = undefined;
+      }
+      this.canvas.requestRenderAll();
     });
 
     return line;
