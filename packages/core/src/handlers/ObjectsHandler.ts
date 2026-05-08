@@ -781,7 +781,8 @@ class ObjectsHandler extends Base {
 
   // 更新上下文
   updateContextObjects = () => {
-    const objects = this.canvas.getObjects();
+    // 排除参考线（isGuideline = true），避免它们进入持久化与变更检测
+    const objects = this.canvas.getObjects().filter(obj => !(obj as any).isGuideline);
     this.state.setObjects(objects.map(obj => obj.toJSON()));
   };
 }

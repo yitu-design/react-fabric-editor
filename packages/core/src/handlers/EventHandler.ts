@@ -77,6 +77,10 @@ class EventHandler extends Base {
       this.editor.imageCropHandler.cropDone(target.toJSON());
       return;
     }
+    // 参考线（标尺拖出的辅助线）的任何变更都不进历史栈、不触发自动保存
+    if ((target as any)?.isGuideline) {
+      return;
+    }
     // 不是裁剪模式都监听
     if (!this.editor.imageCropHandler.isCroping()) {
       if (target instanceof Textbox) {

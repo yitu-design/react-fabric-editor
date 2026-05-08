@@ -7,7 +7,6 @@ import { setBaseURL } from '@ydesign/react-editor/config';
 
 import App from './App.tsx';
 
-
 // 正式环境的
 // const token =
 //   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiI4MWQ3ODU1ZC0zOWU5LTQ0YWMtOWRjNS0zYzkzNWIyNWZlY2EiLCJ1c2VybmFtZSI6Ijk3OTAwMzUzLTA0OGYtNDc5Mi05MWJkLWJkY2QyZDc1MWQzYiIsInN1YiI6IjQ2MDIwMDEyM0BxcS5jb20iLCJvcmdhbml6YXRpb25JZHMiOlsiOTBkOWUxMmEtZWRhYS00NDdiLTlhYzItNmZkZDdlYzYzOTdjIl0sImlzUGFzc3dvcmRMb2dpbiI6dHJ1ZSwiaWF0IjoxNzczOTIzMDk2LCJleHAiOjE3NzQ1Mjc4OTZ9.yqFMS-0lnuJjRqS9pl2KH8-Gc6bCcgDPyeZorQbRlSQ';
@@ -21,8 +20,8 @@ setBaseURL('http://localhost:9003');
 
 const store = createStore({
   key: 'nFA5H9elEytDyPyvKL7T',
-  token: token_dev,
-  workspaceId: workspaceId_dev,
+  // token: token_dev,
+  // workspaceId: workspaceId_dev,
 });
 const project = createProject({ store });
 

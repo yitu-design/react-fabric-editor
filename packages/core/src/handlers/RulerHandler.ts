@@ -207,34 +207,64 @@ class RulerHandler extends Base {
     return false;
   }
 
-  /** 创建一条参考线对象（画布坐标系坐标） */
+  /**
+   * 创建一条参考线对象（fabric.Line）
+   *
+   * 关键点：
+   * - points 跨度足够大，让线"看起来无穷长"
+   * - padding 扩大命中区
+   * - 重写 containsPoint，绕过 fabric.Line 长跨度时的命中精度问题，
+   *   只要鼠标距离线本身 ≤ HIT_TOLERANCE 屏幕像素就视为命中
+   * - 由我们在 after:render 阶段手画，绕过 canvas.clipPath 的裁剪
+   *   （所以这里 stroke 设成透明，线本身在 fabric 主渲染管线里不画）
+   */
   private createGuideline(axis: RulerAxis, pos: number): GuidelineLine {
-    // horizontal 线 = 水平线（y 固定）；vertical 线 = 垂直线（x 固定）
     const isHorizontal = axis === 'horizontal';
-    // 给一个很长的线段，实际显示由 canvas 裁剪
-    const points: [number, number, number, number] = isHorizontal ? [-100000, pos, 100000, pos] : [pos, -100000, pos, 100000];
+    const HIT_TOLERANCE = 6; // 命中容差，单位：屏幕像素
+
+    // 跨度大但不至于超精度：用 vpt 反算"画布上能看到的范围"，外加几倍冗余
+    const zoom = this.canvas.getZoom() || 1;
+    const span = (Math.max(this.canvas.width || 1000, this.canvas.height || 1000) / zoom) * 4;
+    const points: [number, number, number, number] = isHorizontal ? [-span, pos, span, pos] : [pos, -span, pos, span];
 
     const line = new Line(points, {
-      stroke: this.options.guidelineColor,
+      stroke: 'rgba(0,0,0,0)', // fabric 主渲染管线不画；可视渲染由 renderGuidelines 接管
       strokeWidth: 1,
+      padding: HIT_TOLERANCE,
       selectable: true,
       hasControls: false,
       hasBorders: false,
-      padding: 4,
-      // v6 里默认 origin 是 'center'，这里显式指定
       originX: 'center',
       originY: 'center',
-      lockMovementX: isHorizontal, // 水平参考线 → 只允许 y 方向拖动
+      lockMovementX: isHorizontal,
       lockMovementY: !isHorizontal,
       hoverCursor: isHorizontal ? 'ns-resize' : 'ew-resize',
       moveCursor: isHorizontal ? 'ns-resize' : 'ew-resize',
+      evented: true,
+      objectCaching: false,
       excludeFromExport: true,
-      // 标记位，用于识别 & 序列化
+      perPixelTargetFind: false,
       isGuideline: true,
       axis,
-    } as any);
+    } as any) as GuidelineLine;
 
-    // 参考线拖回标尺区 → 自动删除
+    // 重写 containsPoint：用"鼠标到参考线的垂直距离 ≤ HIT_TOLERANCE 屏幕像素"判定
+    // fabric v6 在 _searchPossibleTargets 里会用 absolutePointer (屏幕坐标) 调 containsPoint
+    const handler = this;
+    (line as any).containsPoint = function (this: GuidelineLine, point: Point) {
+      const z = handler.canvas.getZoom();
+      const vpt = handler.canvas.viewportTransform;
+      if (!vpt) return false;
+      if (this.axis === 'horizontal') {
+        const screenY = (this.top || 0) * z + vpt[5];
+        return Math.abs(point.y - screenY) <= HIT_TOLERANCE;
+      } else {
+        const screenX = (this.left || 0) * z + vpt[4];
+        return Math.abs(point.x - screenX) <= HIT_TOLERANCE;
+      }
+    };
+
+    // 拖回标尺区 → 删除
     (line as any).on('mouseup', (opt: any) => {
       if (!this._enabled) return;
       const pointer = (opt?.pointer ?? opt?.e) ? this.canvas.getViewportPoint(opt.e) : null;
@@ -252,7 +282,9 @@ class RulerHandler extends Base {
   private onAfterRender = (e: any) => {
     // 避免内部 ctx 为空 / 多次渲染
     if (!this._enabled || !this.ctx || !e?.ctx) return;
-    // 在主 context 上画标尺（选择框也在主 context 上）
+    // 先画参考线（不受 canvas.clipPath 限制，因为此时 ctx 已 restore）
+    this.renderGuidelines();
+    // 再画标尺（盖在最上层，确保数字、刻度永远可见）
     this.calcObjectRect();
     this.renderRuler();
   };
@@ -331,26 +363,43 @@ class RulerHandler extends Base {
 
   // ==================== 内部：绘制 ====================
 
-  /** 计算所有 active object 在标尺上的高亮区段 */
+  /**
+   * 计算所有 active object 在标尺上的高亮区段
+   *
+   * 单位：画布坐标系（scene），不乘 vpt。
+   * 通过 obj.getBoundingRect() 拿到屏幕坐标，再反算回画布坐标。
+   */
   private calcObjectRect() {
     const active = this.canvas.getActiveObjects();
     if (active.length === 0) {
       this.objectRect = null;
       return;
     }
+    const zoom = this.canvas.getZoom();
+    const vpt = this.canvas.viewportTransform;
+    if (!vpt) return;
+
     const rects: HighlightRect[] = [];
     for (const obj of active) {
-      // getBoundingRect 返回的是屏幕（viewport）坐标
-      const br = obj.getBoundingRect();
-      const rect: HighlightRect = {
-        left: br.left,
-        top: br.top,
-        width: br.width,
-        height: br.height,
-      };
-      // 参考线本身不参与它自己那个轴向上的高亮
+      let rect: HighlightRect;
       if ((obj as any).isGuideline) {
-        rect.skip = (obj as any).axis === 'horizontal' ? 'x' : 'y';
+        const axis = (obj as any).axis as RulerAxis;
+        if (axis === 'horizontal') {
+          const sceneY = obj.top || 0;
+          rect = { left: 0, top: sceneY, width: 0, height: 0, skip: 'x' };
+        } else {
+          const sceneX = obj.left || 0;
+          rect = { left: sceneX, top: 0, width: 0, height: 0, skip: 'y' };
+        }
+      } else {
+        // 普通对象：v6 的 getBoundingRect() 返回的是 viewport（屏幕）坐标
+        // 反算回画布坐标：scene = (screen - vpt) / zoom
+        const br = obj.getBoundingRect();
+        const left = (br.left - vpt[4]) / zoom;
+        const top = (br.top - vpt[5]) / zoom;
+        const width = br.width / zoom;
+        const height = br.height / zoom;
+        rect = { left, top, width, height };
       }
       rects.push(rect);
     }
@@ -358,6 +407,49 @@ class RulerHandler extends Base {
       x: mergeLines(rects, true),
       y: mergeLines(rects, false),
     };
+  }
+
+  /**
+   * 手动绘制所有参考线（在 after:render 阶段，不受 canvas.clipPath 限制）
+   * 因此参考线可以延伸到 workarea 之外的灰色区域。
+   */
+  private renderGuidelines() {
+    if (!this.ctx) return;
+    const guides = this.getGuidelines();
+    if (guides.length === 0) return;
+
+    const ctx = this.ctx;
+    const zoom = this.canvas.getZoom();
+    const vpt = this.canvas.viewportTransform;
+    if (!vpt) return;
+
+    const w = this.canvas.width || 0;
+    const h = this.canvas.height || 0;
+    const activeIds = new Set(this.canvas.getActiveObjects().map(o => o));
+
+    ctx.save();
+
+    for (const g of guides) {
+      if (g.visible === false) continue;
+      const isActive = activeIds.has(g);
+      // 选中时用主色（蓝），未选中绿色；都是 1px
+      ctx.strokeStyle = isActive ? this.options.highlightColor : this.options.guidelineColor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (g.axis === 'horizontal') {
+        // 画布 y 坐标 → 屏幕 y
+        const screenY = (g.top || 0) * zoom + vpt[5] + 0.5;
+        ctx.moveTo(0, screenY);
+        ctx.lineTo(w, screenY);
+      } else {
+        const screenX = (g.left || 0) * zoom + vpt[4] + 0.5;
+        ctx.moveTo(screenX, 0);
+        ctx.lineTo(screenX, h);
+      }
+      ctx.stroke();
+    }
+
+    ctx.restore();
   }
 
   private renderRuler() {
@@ -370,16 +462,18 @@ class RulerHandler extends Base {
     const w = this.canvas.width || 0;
     const h = this.canvas.height || 0;
 
-    // 起始点对齐到 workspace 左上角（看 this.canvas 的主体对象）
-    const firstObj = this.canvas.getObjects().find(o => !(o as any).isGuideline);
-    let startX = -(vpt[4] / vpt[0]);
-    let startY = -(vpt[5] / vpt[3]);
-    if (firstObj) {
-      const rect = firstObj.getBoundingRect();
-      // rect 已经是 viewport 坐标：转换成画布坐标系需要除以 zoom 再减去 vpt
-      startX = -rect.left / zoom;
-      startY = -rect.top / zoom;
-    }
+    // 标尺坐标系 = 画布坐标系（scene coord），原点 (0,0) 就是 workarea 左上角
+    // （WorkareaHandler.normalizeWorkarea() 已保证 workarea.left/top 永远归零）。
+    //
+    // 屏幕像素 x → 画布坐标：sceneX = (screenX - vpt[4]) / zoom
+    // 标尺左边缘 (screenX = 0) 对应的画布坐标就是 -vpt[4] / zoom。
+    // 减去 workarea 的偏移量，让"workarea 左上角"显示为 0。
+    const wa = this.editor.workareaHandler?.workarea;
+    const waLeft = wa?.left || 0;
+    const waTop = wa?.top || 0;
+
+    const startX = -vpt[4] / zoom - waLeft;
+    const startY = -vpt[5] / zoom - waTop;
 
     this.drawAxis(ctx, { isHorizontal: true, length: w, startValue: startX, zoom });
     this.drawAxis(ctx, { isHorizontal: false, length: h, startValue: startY, zoom });
@@ -455,6 +549,8 @@ class RulerHandler extends Base {
 
     // 选中对象高亮
     if (this.objectRect) {
+      const vpt = this.canvas.viewportTransform!;
+      const offset = isHorizontal ? vpt[4] : vpt[5];
       const axis = isHorizontal ? 'x' : 'y';
       const highlight = new Color(highlightColor);
       highlight.setAlpha(0.45);
@@ -463,28 +559,32 @@ class RulerHandler extends Base {
       ctx.save();
       for (const rect of this.objectRect[axis]) {
         if (rect.skip === axis) continue;
-        const rectStart = isHorizontal ? rect.left : rect.top;
-        const rectLength = isHorizontal ? rect.width : rect.height;
+        // 画布坐标
+        const sceneStart = isHorizontal ? rect.left : rect.top;
+        const sceneLen = isHorizontal ? rect.width : rect.height;
+        // 屏幕坐标（用于绘制）
+        const screenStart = sceneStart * zoom + offset;
+        const screenLen = sceneLen * zoom;
 
         // 遮罩背景，盖住原来的数字
         ctx.fillStyle = backgroundColor;
         if (isHorizontal) {
-          ctx.fillRect(rectStart - 40, 0, rectLength + 80, ruleSize - 6);
+          ctx.fillRect(screenStart - 40, 0, screenLen + 80, ruleSize - 6);
         } else {
-          ctx.fillRect(0, rectStart - 40, ruleSize - 6, rectLength + 80);
+          ctx.fillRect(0, screenStart - 40, ruleSize - 6, screenLen + 80);
         }
 
         // 蓝色高亮条
         ctx.fillStyle = highlightFill;
         if (isHorizontal) {
-          ctx.fillRect(rectStart, ruleSize - 6, rectLength, 6);
+          ctx.fillRect(screenStart, ruleSize - 6, screenLen, 6);
         } else {
-          ctx.fillRect(ruleSize - 6, rectStart, 6, rectLength);
+          ctx.fillRect(ruleSize - 6, screenStart, 6, screenLen);
         }
 
-        // 两端数字
-        const startText = Math.round(rectStart / zoom + (isHorizontal ? this.getStartValue().x : this.getStartValue().y)).toString();
-        const endText = Math.round((rectStart + rectLength) / zoom + (isHorizontal ? this.getStartValue().x : this.getStartValue().y)).toString();
+        // 两端数字（直接显示画布坐标）
+        const startText = Math.round(sceneStart).toString();
+        const endText = Math.round(sceneStart + sceneLen).toString();
         const sameText = startText === endText;
 
         ctx.fillStyle = highlightColor;
@@ -493,26 +593,26 @@ class RulerHandler extends Base {
 
         if (isHorizontal) {
           ctx.textAlign = sameText ? 'center' : 'right';
-          ctx.fillText(startText, sameText ? rectStart + rectLength / 2 : rectStart - 2, 4);
+          ctx.fillText(startText, sameText ? screenStart + screenLen / 2 : screenStart - 2, 4);
           if (!sameText) {
             ctx.textAlign = 'left';
-            ctx.fillText(endText, rectStart + rectLength + 2, 4);
+            ctx.fillText(endText, screenStart + screenLen + 2, 4);
           }
         } else {
           ctx.save();
           if (sameText) {
-            ctx.translate(4, rectStart + rectLength / 2);
+            ctx.translate(4, screenStart + screenLen / 2);
             ctx.rotate(-Math.PI / 2);
             ctx.textAlign = 'center';
             ctx.fillText(startText, 0, 0);
           } else {
-            ctx.translate(4, rectStart - 2);
+            ctx.translate(4, screenStart - 2);
             ctx.rotate(-Math.PI / 2);
             ctx.textAlign = 'right';
             ctx.fillText(startText, 0, 0);
             ctx.restore();
             ctx.save();
-            ctx.translate(4, rectStart + rectLength + 2);
+            ctx.translate(4, screenStart + screenLen + 2);
             ctx.rotate(-Math.PI / 2);
             ctx.textAlign = 'left';
             ctx.fillText(endText, 0, 0);
@@ -522,19 +622,6 @@ class RulerHandler extends Base {
       }
       ctx.restore();
     }
-  }
-
-  /** 获取当前标尺的 startValue（画布左上角在画布坐标系中的值） */
-  private getStartValue() {
-    const zoom = this.canvas.getZoom();
-    const vpt = this.canvas.viewportTransform;
-    if (!vpt) return { x: 0, y: 0 };
-    const firstObj = this.canvas.getObjects().find(o => !(o as any).isGuideline);
-    if (firstObj) {
-      const rect = firstObj.getBoundingRect();
-      return { x: -rect.left / zoom, y: -rect.top / zoom };
-    }
-    return { x: -(vpt[4] / vpt[0]), y: -(vpt[5] / vpt[3]) };
   }
 
   /** 画左上角正方形，盖住两条标尺在该点的交叉刻度 */

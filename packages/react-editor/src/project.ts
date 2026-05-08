@@ -275,6 +275,11 @@ class Project {
 
   // 设置全局字体列表
   async getGlobalFont(fonts?: FONT[]) {
+    if (!this.store.token) {
+      console.warn('没有传入token无法远程存储数据 getGlobalFont');
+      return;
+    }
+
     if (fonts?.length) {
       replaceGlobalFonts(fonts);
       return fonts;
