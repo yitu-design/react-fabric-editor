@@ -11,8 +11,8 @@ Ydesign is composed of several independently published packages, each with its o
 
 | Package | On npm | Current | Status |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.2.0** | Public preview |
-| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.8** | Public preview |
+| `@ydesign/core` | `@ydesign/core` | **0.2.1** | Public preview |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.9** | Public preview |
 | `@ydesign/vue-editor` | —— | —— | Planned |
 
 All packages are still in the **0.x range**; some APIs may evolve based on feedback. **v1.0 will ship alongside the [Ydesign SDK v1.0 announcement blog](/blog/ydesign-sdk-v1).**
@@ -23,7 +23,20 @@ All packages are still in the **0.x range**; some APIs may evolve based on feedb
 
 Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
-### 0.2.0 _(current)_
+### 0.2.1 _(current)_
+
+- **New `RulerHandler`**: registered as `editor.rulerHandler`, ships **ruler + guides** (see [Ruler & Guidelines](/docs/interface/ruler))
+  - Tick density adapts to zoom; origin aligned to the workarea's top-left
+  - Selecting an object now shows a blue highlight band on the ruler with precise start / end coordinates
+  - Drag-out / drag / drag-back-to-remove guide interaction
+  - Guides extend beyond the workarea (bypass `canvas.clipPath`)
+  - Hit testing overrides `containsPoint` — anything within 6 screen pixels counts as a hit (more reliable than fabric's default)
+  - Auto-bring-to-front: guides remain selectable after images / text are added on top
+  - Transparent to persistence: not in `store.objects`, not in history, `excludeFromExport`
+- **`ObjectsHandler`**: `updateContextObjects` filters `isGuideline` objects so guides never trigger autosave
+- **`EventHandler`**: skips guides in `object:modified`; guide moves don't enter the history stack
+
+### 0.2.0
 
 - `InpaintHandler`: new **eraser** mode — wipe parts of an already painted mask straight on the canvas
 - `InpaintHandler`: built-in **undo / redo** stack, one snapshot per stroke (pointerdown → pointerup)
@@ -51,7 +64,13 @@ Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
 Official React UI layer, built on React 18 + Ant Design v6 + MobX + mobx-state-tree. The npm package is currently `@ydesign/react-editor` and will be renamed to `@ydesign/react-editor` on v1.0.
 
-### 0.2.8 _(current)_
+### 0.2.9 _(current)_
+
+- **New `<RulerButton />`** ([docs](/docs/interface/ruler)): a ruler & guides toggle at the bottom-right of the canvas, with an antd dropdown menu ("Show ruler / Clear guides"). On/off state persists in `localStorage`
+- New translation keys: `toolbar.ruler` / `toolbar.rulerShow` / `toolbar.rulerClear`
+- The demo app integrates `<RulerButton />` out of the box
+
+### 0.2.8
 
 - New: Inpaint side panel adds an **eraser** mode to wipe out already-painted mask regions
 - New: **Undo / redo** buttons in the Inpaint panel, auto-disabled based on stack state

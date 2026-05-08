@@ -1,6 +1,6 @@
 {
   "name": "@ydesign/core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "编辑器画布渲染库，汇集操作画布的所有方法",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

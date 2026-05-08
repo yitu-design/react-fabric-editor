@@ -11,8 +11,8 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 | 包 | npm | 当前版本 | 状态 |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.2.0** | 公开预览 |
-| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.8** | 公开预览 |
+| `@ydesign/core` | `@ydesign/core` | **0.2.1** | 公开预览 |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.9** | 公开预览 |
 | `@ydesign/vue-editor` | —— | —— | 规划中 |
 
 目前所有公开包仍处于 **0.x 阶段**，部分接口可能随反馈调整。**v1.0 稳定版将与博客 [《Ydesign SDK v1.0 正式发布》](/blog/ydesign-sdk-v1) 一起发布。**
@@ -23,7 +23,20 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。
 
-### 0.2.0 _（当前）_
+### 0.2.1 _（当前）_
+
+- **新增 `RulerHandler`**：注册为 `editor.rulerHandler`，提供 **标尺 + 参考线** 能力（详见 [标尺与参考线](/docs/interface/ruler)）
+  - 标尺刻度自适应缩放，原点对齐 workarea 左上角
+  - 选中对象时标尺顶部 / 左侧出现蓝色高亮区段，两端显示精确坐标
+  - 拖出 / 拖动 / 拖回标尺即删除的完整参考线交互
+  - 参考线可延伸到 workarea 之外（绕过 `canvas.clipPath` 裁剪）
+  - 命中检测覆写 `containsPoint`，按"鼠标到线 6px 内"判定，比 fabric 默认更稳
+  - 自动置顶：图片 / 文字加入画布后参考线仍可被选中
+  - 对持久化系统透明：不进 `store.objects`、不进历史栈、`excludeFromExport`
+- **`ObjectsHandler`**：`updateContextObjects` 自动过滤 `isGuideline` 对象，避免参考线触发自动保存
+- **`EventHandler`**：`object:modified` 事件中跳过参考线，不写入 history
+
+### 0.2.0
 
 - `InpaintHandler`：消除笔新增 **橡皮擦**（eraser）模式，可在画布上"擦掉"已经涂抹的 mask 区域
 - `InpaintHandler`：新增 **撤销 / 重做** 栈，每一笔（pointerdown → pointerup）作为一次快照
@@ -51,7 +64,13 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 官方 React UI 层，基于 React 18 + Ant Design v6 + MobX + mobx-state-tree。npm 包名目前为 `@ydesign/react-editor`，v1.0 发布时会更名为 `@ydesign/react-editor`。
 
-### 0.2.8 _（当前）_
+### 0.2.9 _（当前）_
+
+- **新增 `<RulerButton />`**（[文档](/docs/interface/ruler)）：画布右下角的标尺与参考线开关；包含 antd Dropdown 菜单（"显示标尺 / 清除参考线"），开关状态记忆在 `localStorage`
+- 翻译键：新增 `toolbar.ruler` / `toolbar.rulerShow` / `toolbar.rulerClear`
+- demo 应用同步集成 `<RulerButton />`
+
+### 0.2.8
 
 - 新增：消除笔（Inpaint）面板支持 **橡皮擦** 模式，可在画布上擦除已涂抹的 mask 区域
 - 新增：消除笔面板新增 **撤销 / 重做** 按钮，按状态自动启用/禁用
