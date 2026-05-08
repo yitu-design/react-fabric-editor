@@ -11,7 +11,7 @@ Ydesign is composed of several independently published packages, each with its o
 
 | Package | On npm | Current | Status |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.2.1** | Public preview |
+| `@ydesign/core` | `@ydesign/core` | **0.2.2** | Public preview |
 | `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.9** | Public preview |
 | `@ydesign/vue-editor` | —— | —— | Planned |
 
@@ -23,7 +23,11 @@ All packages are still in the **0.x range**; some APIs may evolve based on feedb
 
 Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
-### 0.2.1 _(current)_
+### 0.2.2 _(current)_
+
+- Polish: `RulerHandler` now switches the cursor to `not-allowed` while a guide is dragged over the ruler area — a clear "release to delete" affordance. The cursor restores to its previous value on release.
+
+### 0.2.1
 
 - **New `RulerHandler`**: registered as `editor.rulerHandler`, ships **ruler + guides** (see [Ruler & Guidelines](/docs/interface/ruler))
   - Tick density adapts to zoom; origin aligned to the workarea's top-left

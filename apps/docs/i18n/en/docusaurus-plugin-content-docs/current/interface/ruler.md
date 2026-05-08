@@ -53,7 +53,8 @@ Once the ruler is enabled:
 | Press inside the ruler and drag onto the canvas | Drag out a new guide |
 | Click a guide to select it | The guide turns **blue**; the ruler shows a blue highlight at the matching position |
 | Drag a selected guide | Follows the mouse; the ruler numbers update live |
-| Drag a guide back into the ruler area and release | The guide is removed automatically |
+| Drag a guide into the ruler area | Cursor changes to **🚫 not-allowed**, hinting "release to delete" |
+| Drag a guide back into the ruler area and release | The guide is removed automatically (cursor restores) |
 | Zoom the canvas | Tick spacing adapts (denser at higher zoom levels) |
 | Select any object | The ruler shows a **blue highlight band** with start / end coordinates of the object |
 

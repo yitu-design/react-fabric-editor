@@ -11,7 +11,7 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 | 包 | npm | 当前版本 | 状态 |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.2.1** | 公开预览 |
+| `@ydesign/core` | `@ydesign/core` | **0.2.2** | 公开预览 |
 | `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.9** | 公开预览 |
 | `@ydesign/vue-editor` | —— | —— | 规划中 |
 
@@ -23,7 +23,11 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。
 
-### 0.2.1 _（当前）_
+### 0.2.2 _（当前）_
+
+- 优化：`RulerHandler` 拖动参考线进入标尺区域时，鼠标光标自动切换为 `not-allowed` 禁止图标，清晰提示"松手即删除"；松手后自动恢复原光标
+
+### 0.2.1
 
 - **新增 `RulerHandler`**：注册为 `editor.rulerHandler`，提供 **标尺 + 参考线** 能力（详见 [标尺与参考线](/docs/interface/ruler)）
   - 标尺刻度自适应缩放，原点对齐 workarea 左上角
