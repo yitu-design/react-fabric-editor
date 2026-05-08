@@ -157,8 +157,11 @@ class RulerHandler extends Base {
     this.canvas.on('mouse:move', this.onMouseMove);
     this.canvas.on('mouse:up', this.onMouseUp);
     this.canvas.on('selection:cleared', this.onSelectionCleared);
+    // 任何新对象加入画布时，确保参考线保持在最顶层（命中检测优先）
+    this.canvas.on('object:added', this.onObjectAdded);
 
     this.showGuidelines();
+    this.bringGuidelinesToFront();
     this.canvas.requestRenderAll();
   }
 
@@ -171,6 +174,7 @@ class RulerHandler extends Base {
     this.canvas.off('mouse:move', this.onMouseMove);
     this.canvas.off('mouse:up', this.onMouseUp);
     this.canvas.off('selection:cleared', this.onSelectionCleared);
+    this.canvas.off('object:added', this.onObjectAdded);
 
     // 还原 cursor / selection（免得退出时鼠标样式残留）
     if (this.lastCursor !== undefined) {
@@ -217,6 +221,25 @@ class RulerHandler extends Base {
   private getGuidelines(): GuidelineLine[] {
     return this.canvas.getObjects().filter((o: any) => o.isGuideline === true) as GuidelineLine[];
   }
+
+  /**
+   * 把所有参考线置于画布最顶层，保证命中检测时优先被捕获
+   * （否则鼠标落在图片上会先命中图片，永远选不到下方的参考线）。
+   */
+  private bringGuidelinesToFront() {
+    const guides = this.getGuidelines();
+    for (const g of guides) {
+      this.canvas.bringObjectToFront(g);
+    }
+  }
+
+  /** 有新对象加入画布（可能是图片、文字等）时，立即把参考线拉回最顶层 */
+  private onObjectAdded = (opt: any) => {
+    const target = opt?.target;
+    // 如果本次加入的就是参考线，不需要额外处理（它已经在最顶层）
+    if ((target as any)?.isGuideline) return;
+    this.bringGuidelinesToFront();
+  };
 
   /** 判断画布坐标（以 canvas 左上角为原点、未乘 viewport 的屏幕坐标）是否落在标尺区域 */
   public isPointOnRuler(point: Point): RulerAxis | false {
