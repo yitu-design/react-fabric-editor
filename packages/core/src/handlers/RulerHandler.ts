@@ -394,7 +394,8 @@ class RulerHandler extends Base {
    * 计算所有 active object 在标尺上的高亮区段
    *
    * 单位：画布坐标系（scene），不乘 vpt。
-   * 通过 obj.getBoundingRect() 拿到屏幕坐标，再反算回画布坐标。
+   * 普通对象：用 getCoords() 取 4 个角（画布坐标系），求 AABB
+   * 参考线：直接 obj.left / obj.top
    */
   private calcObjectRect() {
     const active = this.canvas.getActiveObjects();
@@ -402,9 +403,6 @@ class RulerHandler extends Base {
       this.objectRect = null;
       return;
     }
-    const zoom = this.canvas.getZoom();
-    const vpt = this.canvas.viewportTransform;
-    if (!vpt) return;
 
     const rects: HighlightRect[] = [];
     for (const obj of active) {
@@ -419,14 +417,31 @@ class RulerHandler extends Base {
           rect = { left: sceneX, top: 0, width: 0, height: 0, skip: 'y' };
         }
       } else {
-        // 普通对象：v6 的 getBoundingRect() 返回的是 viewport（屏幕）坐标
-        // 反算回画布坐标：scene = (screen - vpt) / zoom
-        const br = obj.getBoundingRect();
-        const left = (br.left - vpt[4]) / zoom;
-        const top = (br.top - vpt[5]) / zoom;
-        const width = br.width / zoom;
-        const height = br.height / zoom;
-        rect = { left, top, width, height };
+        // 普通对象：v6 里 getCoords() 返回 4 个角的"画布坐标"（已应用 scale + rotate，
+        // 但没有应用 viewportTransform）。用 AABB 包住它们。
+        // 参考：https://github.com/fabricjs/fabric.js/blob/master/src/shapes/Object/Object.ts
+        let coords: Point[] | undefined;
+        try {
+          coords = (obj as any).getCoords?.();
+        } catch {
+          coords = undefined;
+        }
+        if (coords && coords.length >= 4) {
+          const xs = coords.map(p => p.x);
+          const ys = coords.map(p => p.y);
+          const left = Math.min(...xs);
+          const right = Math.max(...xs);
+          const top = Math.min(...ys);
+          const bottom = Math.max(...ys);
+          rect = { left, top, width: right - left, height: bottom - top };
+        } else {
+          // fallback：用 left/top + scaled w/h
+          const left = obj.left || 0;
+          const top = obj.top || 0;
+          const w = typeof (obj as any).getScaledWidth === 'function' ? (obj as any).getScaledWidth() : obj.width || 0;
+          const h = typeof (obj as any).getScaledHeight === 'function' ? (obj as any).getScaledHeight() : obj.height || 0;
+          rect = { left, top, width: w, height: h };
+        }
       }
       rects.push(rect);
     }
