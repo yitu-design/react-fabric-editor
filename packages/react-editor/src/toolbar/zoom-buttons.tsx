@@ -68,7 +68,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
             <Shrink size={16} />
           </Button>
         </Tooltip>
-        <Tooltip title="填满屏幕">
+        <Tooltip title="实际尺寸（100%）">
           <Button onClick={() => store.editor?.workareaHandler.one()}>
             <Expand size={16} />
           </Button>
