@@ -42,13 +42,18 @@ const HelpIcon = () => (
 
 /** 单个套餐卡片 */
 function PlanCard({ plan, onBuy }) {
-  const { featured, name, meta, desc, priceStrike, priceNow, priceCustom, buttonLabel, buttonOutline, features } = plan;
+  const { featured, earlyBird, name, meta, desc, priceStrike, priceNow, priceCustom, buttonLabel, buttonOutline, features } = plan;
 
   return (
     <div className={clsx(styles.card, featured && styles.cardFeatured)}>
       {featured && (
         <span className={styles.featuredBadge}>
           <Translate id="pricing.badge.recommend">推荐</Translate>
+        </span>
+      )}
+      {earlyBird && (
+        <span className={styles.earlyBirdBadge}>
+          <Translate id="pricing.badge.earlyBird">早鸟优惠</Translate>
         </span>
       )}
 
@@ -89,11 +94,12 @@ export default function Pricing() {
   const plans = [
     {
       featured: false,
+      earlyBird: true,
       name: <Translate id="pricing.basic.name">PRO 基础版</Translate>,
-      meta: <Translate id="pricing.basic.meta">（100% 源码交付）</Translate>,
-      desc: <Translate id="pricing.basic.desc">基础级在线设计器模块，适合二次开发需求</Translate>,
-      priceStrike: <Translate id="pricing.basic.strike">¥ 26800</Translate>,
-      priceNow: <Translate id="pricing.basic.now">¥ 16800</Translate>,
+      meta: <Translate id="pricing.basic.meta">（独立开发者首选）</Translate>,
+      desc: <Translate id="pricing.basic.desc">基础级在线设计器模块，适合独立开发者和小型项目</Translate>,
+      priceStrike: <Translate id="pricing.basic.strike">¥ 1980</Translate>,
+      priceNow: <Translate id="pricing.basic.now">¥ 299</Translate>,
       buttonLabel: <Translate id="pricing.common.buyNow">立即购买</Translate>,
       features: [
         <Translate id="pricing.basic.f1">永久授权</Translate>,
@@ -106,11 +112,12 @@ export default function Pricing() {
     },
     {
       featured: true,
+      earlyBird: true,
       name: <Translate id="pricing.pro.name">PRO 完整版</Translate>,
-      meta: <Translate id="pricing.pro.meta">（独家专利授权）</Translate>,
-      desc: <Translate id="pricing.pro.desc">专业级在线设计解决方案，快速部署，不断更新</Translate>,
-      priceStrike: <Translate id="pricing.pro.strike">¥ 56800</Translate>,
-      priceNow: <Translate id="pricing.pro.now">¥ 36800</Translate>,
+      meta: <Translate id="pricing.pro.meta">（团队 / 工作室推荐）</Translate>,
+      desc: <Translate id="pricing.pro.desc">专业级在线设计解决方案，快速部署，持续更新</Translate>,
+      priceStrike: <Translate id="pricing.pro.strike">¥ 4980</Translate>,
+      priceNow: <Translate id="pricing.pro.now">¥ 999</Translate>,
       buttonLabel: <Translate id="pricing.common.buyNow">立即购买</Translate>,
       features: [
         <Translate id="pricing.pro.f1">永久授权</Translate>,

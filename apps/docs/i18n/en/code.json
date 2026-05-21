@@ -102,6 +102,9 @@
   "pricing.badge.recommend": {
     "message": "POPULAR"
   },
+  "pricing.badge.earlyBird": {
+    "message": "EARLY BIRD"
+  },
   "pricing.common.buyNow": {
     "message": "Buy Now"
   },
@@ -109,16 +112,16 @@
     "message": "PRO Basic"
   },
   "pricing.basic.meta": {
-    "message": "(100% source code included)"
+    "message": "(For indie developers)"
   },
   "pricing.basic.desc": {
-    "message": "Baseline online design modules, ready for secondary development."
+    "message": "Baseline online design modules — perfect for indie developers and small projects."
   },
   "pricing.basic.strike": {
-    "message": "¥ 26800"
+    "message": "¥ 1980"
   },
   "pricing.basic.now": {
-    "message": "¥ 16800"
+    "message": "¥ 299"
   },
   "pricing.basic.f1": {
     "message": "Perpetual license"
@@ -142,16 +145,16 @@
     "message": "PRO Complete"
   },
   "pricing.pro.meta": {
-    "message": "(Exclusive license)"
+    "message": "(Recommended for teams & studios)"
   },
   "pricing.pro.desc": {
-    "message": "Professional online design solution — rapid deployment and continuous updates."
+    "message": "Professional online design solution — rapid deployment, continuous updates."
   },
   "pricing.pro.strike": {
-    "message": "¥ 56800"
+    "message": "¥ 4980"
   },
   "pricing.pro.now": {
-    "message": "¥ 36800"
+    "message": "¥ 999"
   },
   "pricing.pro.f1": {
     "message": "Perpetual license"
