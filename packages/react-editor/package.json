@@ -8,19 +8,12 @@
     "access": "public"
   },
   "files": [
-    "esm",
-    "es",
-    "lib",
-    "cjs",
-    "dist",
-    "LICENSE",
-    "README.md",
-    "CHANGELOG.md"
+    "dist"
   ],
   "scripts": {
     "dev": "tsup --watch",
     "build": "tsup",
-    "prepublish": "pnpm build"
+    "prepublishOnly": "pnpm build"
   },
   "keywords": [
     "ydesign",
@@ -87,6 +80,7 @@
     }
   },
   "author": "junhaoliao",
+  "license": "MIT",
   "packageManager": "pnpm@10.13.1",
   "peerDependencies": {
     "antd": "^6.3.1",
@@ -115,7 +109,6 @@
     "tsup": "^8.5.0",
     "typescript": "^5.9.3"
   },
-  "license": "SEE LICENSE IN LICENSE.md",
   "dependencies": {
     "@types/uuid": "^11.0.0",
     "@ydesign/core": "workspace:^",

@@ -1,6 +1,7 @@
 {
   "name": "@ydesign/core",
   "version": "0.2.2",
+  "type": "module",
   "description": "编辑器画布渲染库，汇集操作画布的所有方法",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -8,19 +9,16 @@
     "access": "public"
   },
   "files": [
-    "dist",
-    "LICENSE",
-    "README.md",
-    "CHANGELOG.md"
+    "dist"
   ],
   "scripts": {
     "dev": "tsc --watch",
     "build": "npm run clean && tsc",
     "clean": "rimraf dist",
-    "prepublish": "pnpm build"
+    "prepublishOnly": "pnpm build"
   },
   "author": "junhaoliao",
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "@types/gradient-parser": "^1.1.0",
     "@types/lodash-es": "^4.17.12",
