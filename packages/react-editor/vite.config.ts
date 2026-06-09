@@ -71,6 +71,9 @@ export default defineConfig({
     lib: {
       entry: getEntries(),
       formats: ['es'],
+      // 明确指定 CSS 产物名为 style.css（cssCodeSplit:false 时只有一份），
+      // 这样 package.json 里的 `./style.css → ./dist/style.css` 映射就稳定了
+      cssFileName: 'style',
     },
     rollupOptions: {
       // peer deps 不打包：保持小体积、避免重复 React 实例
