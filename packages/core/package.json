@@ -11,6 +11,18 @@
   "files": [
     "dist"
   ],
+  "engines": {
+    "node": ">=20"
+  },
+  "browserslist": [
+    "chrome >= 88",
+    "safari >= 13",
+    "firefox >= 85",
+    "edge >= 88",
+    "opera >= 73",
+    "not dead",
+    "not op_mini all"
+  ],
   "scripts": {
     "dev": "tsc --watch",
     "build": "npm run clean && tsc",

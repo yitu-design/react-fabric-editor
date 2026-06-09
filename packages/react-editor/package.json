@@ -122,10 +122,16 @@
     "tailwindcss": "^4.1.17",
     "uuid": "^13.0.0"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "browserslist": [
-    "> 0.5%",
-    "last 5 versions",
-    "iOS >= 9",
-    "not dead"
+    "chrome >= 88",
+    "safari >= 13",
+    "firefox >= 85",
+    "edge >= 88",
+    "opera >= 73",
+    "not dead",
+    "not op_mini all"
   ]
 }
