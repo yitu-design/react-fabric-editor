@@ -2,8 +2,10 @@
   "name": "@ydesign/react-editor",
   "version": "0.2.9",
   "description": "设计编辑器UI组件库，基于react版本",
-  "main": "dist/app.js",
-  "module": "dist/app.js",
+  "type": "module",
+  "main": "./dist/app.js",
+  "module": "./dist/app.js",
+  "types": "./dist/app.d.ts",
   "publishConfig": {
     "access": "public"
   },
@@ -11,8 +13,9 @@
     "dist"
   ],
   "scripts": {
-    "dev": "tsup --watch",
-    "build": "tsup",
+    "dev": "vite build --watch",
+    "build": "vite build",
+    "preview": "vite preview",
     "prepublishOnly": "pnpm build"
   },
   "keywords": [
@@ -21,63 +24,65 @@
     "photo editor",
     "design editor"
   ],
-  "type": "module",
   "exports": {
-    "./style.css": {
-      "import": "./dist/app.css"
-    },
     ".": {
       "import": "./dist/app.js",
       "types": "./dist/app.d.ts"
     },
-    "./*": {
-      "import": "./dist/*.js",
-      "types": "./dist/*.d.ts"
-    },
-    "./side-panel/*": {
-      "import": "./dist/side-panel/*.js",
-      "types": "./dist/side-panel/*.d.ts"
-    },
-    "./side-panel": {
-      "import": "./dist/side-panel/side-panel.js",
-      "types": "./dist/side-panel/side-panel.d.ts"
-    },
-    "./canvas/*": {
-      "import": "./dist/canvas/*.js",
-      "types": "./dist/canvas/*.d.ts"
-    },
-    "./hooks/*": {
-      "import": "./dist/hooks/*.js",
-      "types": "./dist/hooks/*.d.ts"
-    },
-    "./model/*": {
-      "import": "./dist/model/*.js",
-      "types": "./dist/model/*.d.ts"
-    },
-    "./utils/*": {
-      "import": "./dist/utils/*.js",
-      "types": "./dist/utils/*.d.ts"
-    },
-    "./toolbar/*": {
-      "import": "./dist/toolbar/*.js",
-      "types": "./dist/toolbar/*.d.ts"
-    },
-    "./toolbar": {
-      "import": "./dist/toolbar/toolbar.js",
-      "types": "./dist/toolbar/toolbar.d.ts"
+    "./style.css": "./dist/style.css",
+    "./config": {
+      "import": "./dist/config.js",
+      "types": "./dist/config.d.ts"
     },
     "./project": {
       "import": "./dist/project.js",
       "types": "./dist/project.d.ts"
     },
-    "./topbar/*": {
-      "import": "./dist/topbar/*.js",
-      "types": "./dist/topbar/*.d.ts"
+    "./canvas/*": {
+      "import": "./dist/canvas/*.js",
+      "types": "./dist/canvas/*.d.ts"
+    },
+    "./model/*": {
+      "import": "./dist/model/*.js",
+      "types": "./dist/model/*.d.ts"
+    },
+    "./hooks/*": {
+      "import": "./dist/hooks/*.js",
+      "types": "./dist/hooks/*.d.ts"
+    },
+    "./utils": {
+      "import": "./dist/utils/index.js",
+      "types": "./dist/utils/index.d.ts"
+    },
+    "./utils/*": {
+      "import": "./dist/utils/*.js",
+      "types": "./dist/utils/*.d.ts"
+    },
+    "./toolbar": {
+      "import": "./dist/toolbar/toolbar.js",
+      "types": "./dist/toolbar/toolbar.d.ts"
+    },
+    "./toolbar/*": {
+      "import": "./dist/toolbar/*.js",
+      "types": "./dist/toolbar/*.d.ts"
+    },
+    "./side-panel": {
+      "import": "./dist/side-panel/index.js",
+      "types": "./dist/side-panel/index.d.ts"
+    },
+    "./side-panel/*": {
+      "import": "./dist/side-panel/*.js",
+      "types": "./dist/side-panel/*.d.ts"
     },
     "./topbar": {
       "import": "./dist/topbar/topbar.js",
       "types": "./dist/topbar/topbar.d.ts"
-    }
+    },
+    "./topbar/*": {
+      "import": "./dist/topbar/*.js",
+      "types": "./dist/topbar/*.d.ts"
+    },
+    "./package.json": "./package.json"
   },
   "author": "junhaoliao",
   "license": "MIT",
@@ -92,23 +97,6 @@
     "react-sortablejs": "^6.1.4",
     "styled-components": "^6.1.19"
   },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.17",
-    "@types/react": "^19.2.2",
-    "@types/react-dom": "^19.2.2",
-    "@types/react-window": "^1.8.8",
-    "antd": "^6.3.1",
-    "autoprefixer": "^10.4.23",
-    "mobx": "^6.15.0",
-    "mobx-react-lite": "^4.1.1",
-    "mobx-state-tree": "^6.0.1",
-    "postcss": "^8.5.6",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "react-sortablejs": "^6.1.4",
-    "tsup": "^8.5.0",
-    "typescript": "^5.9.3"
-  },
   "dependencies": {
     "@types/uuid": "^11.0.0",
     "@ydesign/core": "workspace:^",
@@ -119,8 +107,26 @@
     "react-overflow-list": "^0.5.0",
     "react-window": "^1.8.11",
     "tailwind-merge": "^3.3.1",
-    "tailwindcss": "^4.1.17",
     "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@types/react-window": "^1.8.8",
+    "@vitejs/plugin-react": "^5.0.4",
+    "antd": "^6.3.1",
+    "glob": "^13.0.6",
+    "mobx": "^6.15.0",
+    "mobx-react-lite": "^4.1.1",
+    "mobx-state-tree": "^6.0.1",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "react-sortablejs": "^6.1.4",
+    "tailwindcss": "^4.1.17",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9",
+    "vite-plugin-dts": "^5.0.2"
   },
   "engines": {
     "node": ">=20"

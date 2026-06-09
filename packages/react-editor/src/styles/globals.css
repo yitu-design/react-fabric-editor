@@ -1,2 +1,6 @@
 @import 'tailwindcss';
-/* @import 'tw-animate-css'; */
+
+/* 让 Tailwind v4 扫描 src 下所有 .tsx/.ts 找 className，
+   生成对应的 utility class 到最终 style.css 中。
+   这样产物就是"自包含"的，用户无需自己装 Tailwind。 */
+@source "../**/*.{ts,tsx}";

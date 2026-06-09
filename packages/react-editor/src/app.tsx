@@ -21,6 +21,7 @@ import { createStore } from './model/store.js';
 import type { StoreType } from './model/store.js';
 
 import './styles/globals.css';
+console.log('测试热更新');
 
 export const DesignEditorContainer = styled.div`
   display: flex;
