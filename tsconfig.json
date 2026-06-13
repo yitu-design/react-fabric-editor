@@ -23,5 +23,9 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
-  }
+  },
+  "exclude": [
+    // 脚手架模板目录仅为模板文件，不在此真实安装依赖，排除以避免类型检查报错
+    "packages/create-ydesign/template-*"
+  ]
 }

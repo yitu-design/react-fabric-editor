@@ -9,5 +9,9 @@
     // whatever paths you intend to lint
     "packages/**/*",
     "apps/**/*"
+  ],
+  "exclude": [
+    // 脚手架模板目录只是模板文件，不在此真实安装依赖，跳过类型检查/lint
+    "packages/create-ydesign/template-*/**"
   ]
 }
