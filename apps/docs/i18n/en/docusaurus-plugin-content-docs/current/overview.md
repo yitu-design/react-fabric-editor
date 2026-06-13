@@ -131,6 +131,8 @@ What this means in practice:
 
 ## Quick start
 
+> 🚀 Want to generate a runnable project with a single command? See [Getting Started · Scaffolding](./getting-started). The section below covers adding Ydesign to an **existing project**.
+
 ### Install
 
 ```bash
@@ -255,6 +257,7 @@ Toolchain: **pnpm workspace + turborepo + tsup + tsc**.
 
 ## Next steps
 
+- 👉 [Getting Started](./getting-started) — scaffold a project with `create-ydesign`
 - 👉 [Customizations](./customizations)
 - 👉 [Integrations overview](./integrations/overview) — compare React / Vue / frameworkless / iframe
 - 👉 [Side panel overview](./side-panel/overview)

@@ -1,10 +1,10 @@
 ---
 id: customizations
 title: 定制化
-sidebar_position: 2
+sidebar_position: 3
 ---
 
-# 定制化（Customizations）
+# 定制化
 
 `@ydesign/react-editor` 从第一天起就是为"二次开发"而设计的：你可以把它当作一个完整的、开箱即用的设计编辑器直接接入业务，也可以逐层下钻，替换、删除、新增任意一块 UI 或画布能力，最终得到一个完全属于你自己产品的编辑器。
 

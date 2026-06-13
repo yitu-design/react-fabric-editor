@@ -131,6 +131,8 @@ Ydesign 仓库是一个 **pnpm + turborepo 的 Monorepo**，按职责拆为三�
 
 ## 快速上手
 
+> 🚀 想用一条命令直接生成可运行的项目？请看 [快速开始 · 使用脚手架](./getting-started)。下面介绍的是把 Ydesign 接入**已有项目**的方式。
+
 ### 安装
 
 ```bash
@@ -257,6 +259,7 @@ editor.hotkeyHandler.bind({
 
 ## 下一步
 
+- 👉 [快速开始](./getting-started) —— 用脚手架 `create-ydesign` 一键创建项目
 - 👉 [定制化](./customizations) —— 如何替换 / 扩展 UI
 - 👉 [集成方式总览](./integrations/overview) —— React / Vue / 无框架 / Iframe 四种方式对比
 - 👉 [侧边面板总览](./side-panel/overview) —— 10 个内置面板的用法

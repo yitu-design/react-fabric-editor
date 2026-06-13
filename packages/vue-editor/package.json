@@ -1,0 +1,12 @@
+{
+  "name": "@ydesign/vue-editor",
+  "version": "0.0.0",
+  "description": "设计编辑器UI库，基于vue版",
+  "license": "MIT",
+  "author": "junhaoliao",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
