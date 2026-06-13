@@ -76,9 +76,9 @@ Valid values for `--template` (short: `-t`) are: `react-editor`, `minimal`, `pho
 
 | Template | Description | Best for |
 | --- | --- | --- |
-| **`react-editor`** | Full design editor: topbar + side panel + toolbar + canvas + i18n + theme switching | A feature-complete "Canva-style" editor |
-| **`minimal`** | Minimal runnable editor: toolbar + canvas + zoom buttons only | Starting from a bare skeleton and building UI yourself |
-| **`photo-editor`** | Photo editor mode: upload / photos / masks / filters | Image processing, ID photos, poster backgrounds, etc. |
+| <code style={{whiteSpace:'nowrap',fontWeight:600}}>react-editor</code> | Full design editor: topbar + side panel + toolbar + canvas + i18n + theme switching | A feature-complete "Canva-style" editor |
+| <code style={{whiteSpace:'nowrap',fontWeight:600}}>minimal</code> | Minimal runnable editor: toolbar + canvas + zoom buttons only | Starting from a bare skeleton and building UI yourself |
+| <code style={{whiteSpace:'nowrap',fontWeight:600}}>photo-editor</code> | Photo editor mode: upload / photos / masks / filters | Image processing, ID photos, poster backgrounds, etc. |
 
 Every template is a standard **Vite + React 18 + TypeScript** project that includes:
 
