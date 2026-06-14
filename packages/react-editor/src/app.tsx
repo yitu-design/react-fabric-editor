@@ -21,7 +21,6 @@ import { createStore } from './model/store.js';
 import type { StoreType } from './model/store.js';
 
 import './styles/globals.css';
-console.log('测试热更新');
 
 export const DesignEditorContainer = styled.div`
   display: flex;
@@ -62,7 +61,7 @@ interface DesignEditorAppProps {
 /**
  * 编辑器主组件
  *
- * - store: Polotno store 实例
+ * - store: 编辑器 store 实例（由 createStore 创建）
  * - style: 容器自定义样式
  * - sections: 要显示的侧边栏面板名称数组（按名称从 DEFAULT_SECTIONS 中筛选）
  */
@@ -83,7 +82,7 @@ export const DesignEditorApp: React.FC<DesignEditorAppProps> = ({ store, style, 
   }
 
   return (
-    <DesignEditorContainer className="polotno-app-container" style={style}>
+    <DesignEditorContainer className="design-app-container" style={style}>
       <SidePanelWrap>
         <SidePanel store={store} sections={activeSections} />
       </SidePanelWrap>
