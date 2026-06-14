@@ -1,0 +1,51 @@
+# YDesign 图片编辑器模板
+
+基于 [`@ydesign/react-editor`](https://www.npmjs.com/package/@ydesign/react-editor) 的图片编辑器模式，侧边栏聚焦图片处理能力：**上传 / 图片素材 / 背景**。选中图片后，工具栏会自动出现裁剪、蒙版、滤镜等操作。
+
+## 快速开始
+
+```bash
+npm install
+npm run dev
+```
+
+打开浏览器访问终端提示的地址（默认 `http://localhost:5173`）。
+
+## 配置 License Key
+
+编辑 `src/App.tsx`，将 `createStore` 的 `key` 替换为你的 License Key：
+
+```ts
+const store = createStore({
+  key: 'YOUR_LICENSE_KEY',
+});
+```
+
+## 自定义侧边栏
+
+侧边栏通过 `sections` 控制展示哪些面板，传入面板名称数组即可：
+
+```tsx
+<SidePanel store={store} sections={['upload', 'photos', 'background']} defaultSection="upload" />
+```
+
+可选面板：`templates` `text` `photos` `shapes` `upload` `background` `layers` `size`。
+
+## 目录结构
+
+```
+.
+├── index.html
+├── src
+│   ├── App.tsx       # 编辑器组装（侧边栏 / 工具栏 / 画布）
+│   └── main.tsx      # 应用入口
+└── vite.config.ts
+```
+
+## 进阶
+
+需要完整设计编辑器（顶栏、模板、文字、多语言、主题切换等）？请使用 `react-editor` 模板：
+
+```bash
+npm create ydesign@latest my-editor -- --template react-editor
+```

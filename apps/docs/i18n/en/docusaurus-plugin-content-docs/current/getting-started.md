@@ -9,7 +9,11 @@ import TabItem from '@theme/TabItem';
 
 # Getting Started
 
-Use the **`create-ydesign`** scaffolding tool to spin up a ready-to-run [`@ydesign/react-editor`](./overview#ydesignreact-editor) editor project with a single command. It ships a preconfigured Vite + React + TypeScript setup, so you skip wiring up dependencies, styles, and entry files — and you're running in seconds.
+`create-ydesign` is a **canvas-editor project scaffold**, built specifically for spinning up [`@ydesign/react-editor`](./overview#ydesignreact-editor)-based editor projects fast.
+
+It ships several **vertical-scenario templates** (full design editor / minimal editor / photo editor). Each scenario is planned to be available in both **React** and **Vue**, in either **JavaScript** or **TypeScript**.
+
+> 🚧 Only the **React** flow is wired up for now. The **Vue** version is still under development — picking it will print a notice and exit. Stay tuned.
 
 ---
 
@@ -51,18 +55,35 @@ yarn create ydesign
 The CLI then launches an interactive wizard that asks, in order:
 
 1. **Project name** — defaults to `ydesign-project`, used as the directory name
-2. **Overwrite?** (only when the target directory is non-empty) — choose "Remove existing files and continue / Ignore files and continue / Cancel"
+2. **Overwrite?** (only when the target directory is non-empty) — "Remove existing files and continue / Ignore files and continue / Cancel"
 3. **Package name** — asked only when the project name isn't a valid npm package name; auto-converted by default
-4. **Select a template** — see [Available templates](#available-templates)
+4. **Select a framework** — `React` / `Vue` (under development)
+5. **Select a variant** — `TypeScript` / `JavaScript`
+6. **Select a template** — see [Available templates](#available-templates) below
+7. **Install with `<pm>` and start now?** — pick `Yes` to automatically run `install` + `dev`; pick `No` to just generate the project and print the next commands
 
-When the wizard finishes, the scaffold generates the project and prints the next commands:
+Here's the full flow (React + TypeScript + editor as an example):
 
 ```bash
-✔ Project created! Next steps:
+✔ Project name:        my-editor
+✔ Select a framework:  React
+✔ Select a variant:    TypeScript
+✔ Select a template:   editor
+✔ Install with npm and start now?  Yes
 
-  cd ydesign-project
-  npm install
-  npm run dev
+Scaffolding project in /Users/you/my-editor...
+Installing dependencies with npm...
+Starting dev server...
+
+  VITE  ready in 284 ms
+  ➜  Local:   http://localhost:5173/
+```
+
+If you pick **Vue** at the framework step, the CLI prints a notice and exits:
+
+```bash
+🚧 The Vue version is still under development. Stay tuned!
+   Currently available: React (JavaScript / TypeScript)
 ```
 
 ---
@@ -76,21 +97,21 @@ If you already know the project name and template, you can **skip the prompts** 
 
 ```bash
 # note: npm needs an extra -- to forward args to the scaffold
-npm create ydesign@latest my-editor -- --template react-editor
+npm create ydesign@latest my-editor -- --template react-editor-ts
 ```
 
   </TabItem>
   <TabItem value="pnpm" label="pnpm">
 
 ```bash
-pnpm create ydesign my-editor --template minimal
+pnpm create ydesign my-editor --template react-minimal
 ```
 
   </TabItem>
   <TabItem value="yarn" label="Yarn">
 
 ```bash
-yarn create ydesign my-editor --template photo-editor
+yarn create ydesign my-editor --template react-photo-ts
 ```
 
   </TabItem>
@@ -98,39 +119,53 @@ yarn create ydesign my-editor --template photo-editor
 
 > ⚠️ **About that `--` with `npm`:** `npm create` consumes its own arguments first; everything after `--` is passed through to `create-ydesign`. So with npm you must put `--` before `--template`, while **pnpm / yarn don't need it**.
 
-Valid values for `--template` (short: `-t`) are: `react-editor`, `minimal`, `photo-editor`.
+`--template` (short: `-t`) follows the **`<framework>-<scenario>[-ts]`** naming. **JavaScript versions have no suffix; TypeScript versions end with `-ts`** (matching `create-vite`'s convention):
+
+- `react-editor-ts` / `react-editor`
+- `react-minimal-ts` / `react-minimal`
+- `react-photo-ts` / `react-photo`
 
 ---
 
 ## Available templates
 
-| Template | Description | Best for |
-| --- | --- | --- |
-| <code style={{whiteSpace:'nowrap',fontWeight:600}}>react-editor</code> | Full design editor: topbar + side panel + toolbar + canvas + i18n + theme switching | A feature-complete "Canva-style" editor |
-| <code style={{whiteSpace:'nowrap',fontWeight:600}}>minimal</code> | Minimal runnable editor: toolbar + canvas + zoom buttons only | Starting from a bare skeleton and building UI yourself |
-| <code style={{whiteSpace:'nowrap',fontWeight:600}}>photo-editor</code> | Photo editor mode: upload / photos / masks / filters | Image processing, ID photos, poster backgrounds, etc. |
+Each scenario template ships in both **TypeScript** and **JavaScript**:
 
-Every template is a standard **Vite + React 18 + TypeScript** project that includes:
+| Scenario                                                          | Description                                                                            | TypeScript                                                  | JavaScript                                               |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------- |
+| <code style={{whiteSpace:'nowrap',fontWeight:600}}>editor</code>  | Full design editor: topbar + side panel + toolbar + canvas + i18n + theme switching    | <code style={{whiteSpace:'nowrap'}}>react-editor-ts</code>  | <code style={{whiteSpace:'nowrap'}}>react-editor</code>  |
+| <code style={{whiteSpace:'nowrap',fontWeight:600}}>minimal</code> | Minimal runnable editor: toolbar + canvas + zoom buttons only                          | <code style={{whiteSpace:'nowrap'}}>react-minimal-ts</code> | <code style={{whiteSpace:'nowrap'}}>react-minimal</code> |
+| <code style={{whiteSpace:'nowrap',fontWeight:600}}>photo</code>   | Photo editor mode: upload / photos / masks / filters                                   | <code style={{whiteSpace:'nowrap'}}>react-photo-ts</code>   | <code style={{whiteSpace:'nowrap'}}>react-photo</code>   |
+
+Every template is a standard **Vite + React 18** project that includes:
 
 - `@ydesign/react-editor` and the required peer dependencies (antd, mobx, styled-components, etc.) preconfigured
 - The editor stylesheet import: `import '@ydesign/react-editor/style.css'`
-- A ready-to-run `src/App.tsx` example
+- A ready-to-run `src/App.tsx` (or `src/App.jsx`) example
+
+> 🚧 **Vue templates** (`vue-editor-ts` / `vue-editor`, etc.) are under development and will ship alongside `@ydesign/vue-editor`.
 
 ---
 
 ## CLI options
 
-| Option | Description |
-| --- | --- |
-| `-t, --template <name>` | Pick a template, skipping the interactive prompt |
-| `--overwrite` | Clear the target directory and continue if it's non-empty |
-| `-h, --help` | Show help |
+| Option                  | Description                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| `-t, --template <name>` | Pick a template (skips the framework/variant/template prompts), e.g. `react-editor-ts` |
+| `--overwrite`           | Clear the target directory and continue if it's non-empty                    |
+| `--install`             | Automatically install dependencies and start the dev server after scaffolding |
+| `--no-install`          | Skip auto-install; just scaffold the project and print the next commands    |
+| `-h, --help`            | Show help                                                                    |
+
+> ℹ️ Auto-install **uses your current package manager**: `npm create ydesign` runs `npm install` + `npm run dev`; `yarn create ydesign` runs `yarn` + `yarn dev`; `pnpm create ydesign` runs `pnpm install` + `pnpm dev`.
 
 ---
 
 ## Running the project
 
-Enter the generated directory, install dependencies, and start the dev server:
+If you answered **Yes** to "Install and start now?", the scaffold installs dependencies and starts the dev server for you — nothing else to do.
+
+If you picked **No**, follow the printed commands:
 
 ```bash
 cd my-editor
@@ -138,7 +173,7 @@ npm install
 npm run dev
 ```
 
-Open the browser to see the editor. The generated project structure looks roughly like this (using `minimal` as an example):
+Open the browser to see the editor. The generated project structure looks roughly like this (using `react-minimal-ts` as an example):
 
 ```
 my-editor/
@@ -152,7 +187,19 @@ my-editor/
     └── vite-env.d.ts
 ```
 
-`src/App.tsx` creates the editor's data source via `createStore`:
+The JavaScript variant (`react-minimal`) ships without `tsconfig.*` or `vite-env.d.ts`, with `.jsx` source files:
+
+```
+my-editor/
+├── index.html
+├── package.json
+├── vite.config.js
+└── src/
+    ├── main.jsx
+    └── App.jsx
+```
+
+`src/App.tsx` (or `App.jsx`) creates the editor's data source via `createStore`:
 
 ```tsx
 import createStore from '@ydesign/react-editor/model/store';

@@ -20,9 +20,12 @@
   "files": [
     "index.js",
     "dist",
+    "template-react-editor-ts",
     "template-react-editor",
-    "template-minimal",
-    "template-photo-editor"
+    "template-react-minimal-ts",
+    "template-react-minimal",
+    "template-react-photo-ts",
+    "template-react-photo"
   ],
   "engines": {
     "node": ">=20.19.0"
