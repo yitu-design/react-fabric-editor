@@ -4,6 +4,9 @@ title: 快速开始
 sidebar_position: 2
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
 # 快速开始
 
 用脚手架 **`create-ydesign`** 一条命令即可创建一个开箱即用的 [`@ydesign/react-editor`](./overview#ydesignreact-editor) 编辑器项目——内置 Vite + React + TypeScript 工程，省去手动配置依赖、样式、入口的步骤，几秒钟就能跑起来。
@@ -19,18 +22,31 @@ sidebar_position: 2
 
 ## 搭建你的第一个 Ydesign 项目
 
-在终端执行下面任意一条命令，按提示操作即可：
+在终端执行下面的命令，按提示操作即可：
+
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
 
 ```bash
-# npm
 npm create ydesign@latest
+```
 
-# pnpm
+  </TabItem>
+  <TabItem value="pnpm" label="pnpm">
+
+```bash
 pnpm create ydesign
+```
 
-# yarn
+  </TabItem>
+  <TabItem value="yarn" label="Yarn">
+
+```bash
 yarn create ydesign
 ```
+
+  </TabItem>
+</Tabs>
 
 随后脚手架会进入交互式向导，依次询问：
 
@@ -55,16 +71,30 @@ yarn create ydesign
 
 如果你已经想好了项目名和模板，可以用命令行参数**跳过交互**：
 
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
+
 ```bash
-# npm —— 注意：npm 需要额外的 -- 把参数透传给脚手架
+# 注意：npm 需要额外的 -- 把参数透传给脚手架
 npm create ydesign@latest my-editor -- --template react-editor
+```
 
-# pnpm
+  </TabItem>
+  <TabItem value="pnpm" label="pnpm">
+
+```bash
 pnpm create ydesign my-editor --template minimal
+```
 
-# yarn
+  </TabItem>
+  <TabItem value="yarn" label="Yarn">
+
+```bash
 yarn create ydesign my-editor --template photo-editor
 ```
+
+  </TabItem>
+</Tabs>
 
 > ⚠️ **关于 `npm` 那个 `--`**：`npm create` 会先消费它自己的参数，`--` 之后的内容才会原样传给 `create-ydesign`。所以用 npm 时 `--template` 前面必须有 `--`；而 **pnpm / yarn 不需要**。
 

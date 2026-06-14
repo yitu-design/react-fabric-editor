@@ -4,6 +4,9 @@ title: Getting Started
 sidebar_position: 2
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
 # Getting Started
 
 Use the **`create-ydesign`** scaffolding tool to spin up a ready-to-run [`@ydesign/react-editor`](./overview#ydesignreact-editor) editor project with a single command. It ships a preconfigured Vite + React + TypeScript setup, so you skip wiring up dependencies, styles, and entry files — and you're running in seconds.
@@ -19,18 +22,31 @@ Use the **`create-ydesign`** scaffolding tool to spin up a ready-to-run [`@ydesi
 
 ## Scaffolding your first Ydesign project
 
-Run any of the commands below and follow the prompts:
+Run the command below and follow the prompts:
+
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
 
 ```bash
-# npm
 npm create ydesign@latest
+```
 
-# pnpm
+  </TabItem>
+  <TabItem value="pnpm" label="pnpm">
+
+```bash
 pnpm create ydesign
+```
 
-# yarn
+  </TabItem>
+  <TabItem value="yarn" label="Yarn">
+
+```bash
 yarn create ydesign
 ```
+
+  </TabItem>
+</Tabs>
 
 The CLI then launches an interactive wizard that asks, in order:
 
@@ -55,16 +71,30 @@ When the wizard finishes, the scaffold generates the project and prints the next
 
 If you already know the project name and template, you can **skip the prompts** with command-line arguments:
 
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
+
 ```bash
-# npm — note: npm needs an extra -- to forward args to the scaffold
+# note: npm needs an extra -- to forward args to the scaffold
 npm create ydesign@latest my-editor -- --template react-editor
+```
 
-# pnpm
+  </TabItem>
+  <TabItem value="pnpm" label="pnpm">
+
+```bash
 pnpm create ydesign my-editor --template minimal
+```
 
-# yarn
+  </TabItem>
+  <TabItem value="yarn" label="Yarn">
+
+```bash
 yarn create ydesign my-editor --template photo-editor
 ```
+
+  </TabItem>
+</Tabs>
 
 > ⚠️ **About that `--` with `npm`:** `npm create` consumes its own arguments first; everything after `--` is passed through to `create-ydesign`. So with npm you must put `--` before `--template`, while **pnpm / yarn don't need it**.
 
