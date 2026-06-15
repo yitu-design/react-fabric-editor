@@ -37,7 +37,7 @@ const external = [
   /^mobx-react-lite($|\/)/,
   /^mobx-state-tree($|\/)/,
   /^styled-components($|\/)/,
-  /^@ydesign\/core($|\/)/,
+  // @ydesign/core 不打进 dist（由 @ydesign/react-editor 的 dependencies 自动安装）
 ];
 
 export default defineConfig({
