@@ -75,7 +75,7 @@ export default defineConfig({
         //
         // 使用函数形式的 entryFileNames 来保持目录结构
         // 例如：src/toolbar/zoom-buttons.tsx → dist/toolbar/zoom-buttons.js
-        entryFileNames: (chunkInfo) => {
+        entryFileNames: chunkInfo => {
           // 对于我们的源码模块，保持相对 src/ 的目录结构
           if (chunkInfo.facadeModuleId) {
             const id = chunkInfo.facadeModuleId;
@@ -91,12 +91,20 @@ export default defineConfig({
           return '[name].js';
         },
         // 共享依赖提取为独立 chunks（避免重复打包）
-        chunkFileNames: (chunkInfo) => {
-          const id = chunkInfo.moduleIds?.[0] || '';
-          const m = id.match(/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?((?:@[^/]+\/)?[^/]+)/);
-          if (m) {
-            const pkg = m[1].replace('/', '__');
-            return `vendor/${pkg}.js`;
+        chunkFileNames: chunkInfo => {
+          // 检查所有 moduleIds，找到第一个来自 node_modules 的模块
+          const nodeModulesId = chunkInfo.moduleIds?.find(id => /node_modules\//.test(id));
+          if (nodeModulesId) {
+            const m = nodeModulesId.match(/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?((?:@[^/]+\/)?[^/]+)/);
+            if (m) {
+              const pkg = m[1].replace('/', '__');
+              return `vendor/${pkg}.js`;
+            }
+          }
+          // workspace 包（如 @ydesign/core）也提取到 vendor/ 目录
+          const workspaceId = chunkInfo.moduleIds?.find(id => /\/packages\/core\//.test(id));
+          if (workspaceId) {
+            return 'vendor/ydesign__core.js';
           }
           return '[name]-[hash].js';
         },
