@@ -32,6 +32,12 @@ const store = createStore({
 └── vite.config.ts
 ```
 
+## 依赖说明
+
+`react`、`antd`、`mobx` 等列在 `package.json` 中，是因为它们是 `@ydesign/react-editor` 的 **peer 依赖**，需由你的项目显式安装。`@ydesign/core`（画布核心）会随 UI 库作为传递依赖**自动安装**，模板中无需单独声明——除非你直接在业务代码里 `import from '@ydesign/core'`。
+
+详见 [create-ydesign · 依赖说明](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/create-ydesign/README.md#依赖说明)。
+
 ## 进阶
 
 需要顶栏、侧边栏、多语言、主题切换等完整能力？请使用 `react-editor` 模板：

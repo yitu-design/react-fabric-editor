@@ -65,6 +65,52 @@ pnpm create ydesign my-editor --template react-photo-ts
 
 > 🚧 Vue 模板（`vue-editor-ts` / `vue-editor` 等）正在开发中，预计随 `@ydesign/vue-editor` 一起发布。
 
+## 依赖说明
+
+所有 React 模板（`editor` / `minimal` / `photo`）的 `package.json` 采用同一套依赖策略，与 [`@ydesign/react-editor`](https://www.npmjs.com/package/@ydesign/react-editor) 的包设计一致。
+
+### 模板里写了什么、没写什么
+
+| 包 | 在 `@ydesign/react-editor` 中 | 模板 `package.json` | 原因 |
+| --- | --- | --- | --- |
+| `react` / `react-dom` | peer | ✅ 显式声明 | peer 依赖需由宿主项目提供 |
+| `antd` / `mobx` / `mobx-react-lite` / `mobx-state-tree` / `styled-components` | peer | ✅ 显式声明 | 同上 |
+| `@ydesign/react-editor` | — | ✅ 显式声明 | UI 库本体 |
+| `@ydesign/core` | dependencies（传递依赖） | ❌ 不声明 | 安装 UI 库时自动带入 |
+
+### 为什么 `@ydesign/core` 不在模板里？
+
+`@ydesign/core` 是画布渲染核心（基于 fabric.js）。模板业务代码**只从 `@ydesign/react-editor` 导入**，不直接 `import from '@ydesign/core'`。
+
+它在 `@ydesign/react-editor` 的 **`dependencies`** 中声明，执行 `npm install` 时会作为**传递依赖自动安装**——这在所有 npm 版本上都成立，与 peer 依赖不同。
+
+而 `react`、`antd`、`mobx` 等属于 **peer 依赖**，存在以下差异：
+
+| 包管理器 | `dependencies`（如 `@ydesign/core`） | `peerDependencies`（如 `react`） |
+| --- | --- | --- |
+| npm 6 及以下 | ✅ 自动安装 | ❌ 不自动安装 |
+| npm 7+ | ✅ 自动安装 | ✅ 默认自动安装 |
+| pnpm | ✅ 自动安装 | ⚠️ 通常需在宿主 `package.json` 中显式声明 |
+
+因此模板**显式列出 peer 依赖**，但**不必写入 `@ydesign/core`**——标准集成场景下，安装 UI 库即可使用，无需关心底层渲染库。
+
+### 何时需要手动安装 `@ydesign/core`？
+
+当你的业务代码需要直接引用画布核心 API 时，例如：
+
+```ts
+import { nanoid, Base, type ITemplate } from '@ydesign/core';
+```
+
+请自行添加依赖（pnpm 严格模式下，传递依赖不能在你的源码中直接 import）：
+
+```bash
+pnpm add @ydesign/core
+# 或 npm install @ydesign/core
+```
+
+更多细节见 [@ydesign/react-editor · Dependencies](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/react-editor/README.md#dependencies)。
+
 ## 命令行选项
 
 | 选项                    | 说明                                                          |
