@@ -53,3 +53,7 @@ cy-report
 yitu-template.json
 
 .turbo
+
+# AI agent skills (installed locally via npx skills add)
+.agents/
+skills-lock.json
