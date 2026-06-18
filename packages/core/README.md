@@ -1,92 +1,163 @@
 # @ydesign/core
 
-编辑器操作画布的核心代码
+> 画布渲染核心 —— 基于 [Fabric.js v6](https://fabricjs.com/) 封装，**零 UI 框架依赖**，给上层 React / Vue 编辑器提供统一的画布与对象操作能力。
 
-> 不会涉及到任何的css样式，只负责核心逻辑。
+[![npm version](https://img.shields.io/npm/v/@ydesign/core.svg)](https://www.npmjs.com/package/@ydesign/core)
+[![license](https://img.shields.io/npm/l/@ydesign/core.svg)](./LICENSE)
 
-## CustomCanvas
+## 特性
 
-自定义的Canvas类，初始化fabric的canvas，跟其他附加操作
+- 🎨 **统一的 Editor 实例**：通过事件总线驱动 20+ 内置 Handler，覆盖元素操作、图层、缩放、历史、裁剪、参考线、标尺、AI 消除笔等设计编辑器的常见能力
+- 🪶 **零样式依赖**：不引入任何 CSS / 组件库，UI 由上层自行实现（如 [`@ydesign/react-editor`](https://www.npmjs.com/package/@ydesign/react-editor)）
+- 📐 **类型完备**：全 TypeScript，导出 `EditorConfig` / `ITemplate` / `ILayer` 等核心类型
+- 🔌 **可扩展**：Handler 全部继承自 `Base`，业务可继承扩展或注册自定义 Handler
 
-## Editor
+## 安装
 
-主要控制画布的编辑类
+```bash
+npm install @ydesign/core
+# or
+pnpm add @ydesign/core
+```
 
-### Base - 基础类，被各种控制器类继承，方便属性通信
+> 需要 Node.js ≥ 20，浏览器要求见 `package.json#browserslist`。
 
-- state - 编辑器状态
-- editor - 编辑器
-- config - 配置
-- canvas - fabric 的画布实例
+## 快速开始
 
-### CustomHandler - 个性化设置
+```ts
+import { Editor, defaultEditorConfig } from '@ydesign/core';
 
-### EventHandler - 事件操作
+const container = document.getElementById('editor')!;
 
-### ObjectsHandler - 元素操作
+const editor = new Editor({
+  ...defaultEditorConfig,
+  id: 'my-editor',
+  size: { width: 1200, height: 900 },
+  workareaConfig: { width: 750, height: 1250, background: '#ffffff' },
+}, container);
 
-### WorkareaHandler - 工作区操作（背景）
+await editor.objectsHandler.add({
+  type: 'textbox',
+  text: '双击编辑',
+  fontSize: 48,
+  left: 100,
+  top: 100,
+});
 
-### ZoomHandler - 缩放
+editor.historyHandler.init();
+```
 
-### LayerHandler - 图层
+更多示例见 [Ydesign 文档](https://ydesign.com/docs)。
 
-### RendererHandler - 渲染
+## 内置 Handlers
 
-### HistoryHandler - 历史记录
+挂载在 `editor` 实例上，按职责划分：
 
-### GuidelineHandler - 参考线
+### 画布与视图
 
-### LockHandler - 锁
+| Handler | 访问路径 | 能力 |
+| --- | --- | --- |
+| `WorkareaHandler` | `editor.workareaHandler` | 工作区（设计画板）的尺寸、背景与适配 |
+| `ZoomHandler` | `editor.zoomHandler` | 缩放、平移、`scaleToFit` |
+| `ResizeHandler` | `editor.resizeHandler` | 容器尺寸变化时的画布同步 |
+| `RulerHandler` | `editor.rulerHandler` | 标尺刻度 + 拖拽参考线交互 |
+| `GuidelinesHandler` | `editor.guidelinesHandler` | 智能对齐参考线（两阶段：显示 → 吸附） |
 
-### RulerHandler - 标尺
+### 元素操作
 
-### GroupHandler - 组
+| Handler | 访问路径 | 能力 |
+| --- | --- | --- |
+| `ObjectsHandler` | `editor.objectsHandler` | 增删改、克隆、查找、选中、坐标快照 |
+| `LayerHandler` | `editor.layerHandler` | 上下移、置顶 / 置底 |
+| `AlignmentHandler` | `editor.alignmentHandler` | 对齐与等距分布 |
+| `LockHandler` | `editor.lockHandler` | 锁定 / 解锁 |
+| `CustomHandler` | `editor.customHandler` | 提供个性化序列化属性扩展 |
 
-### AlignHandler - 对齐
+### 媒资能力
 
-### ImageHandler - 图片滤镜
+| Handler | 访问路径 | 能力 |
+| --- | --- | --- |
+| `ImageCropHandler` | `editor.imageCropHandler` | 图片裁剪（自定义控件） |
+| `ImageStrokeHandler` | `editor.imageStrokeHandler` | 图片描边（外 / 内 / 虚线） |
+| `ImageFiltersHandler` | `editor.imageFiltersHandler` | 滤镜（亮度、对比度、模糊等） |
+| `InpaintHandler` | `editor.inpaintHandler` | AI 消除笔（涂抹 / 框选 / 圈选 + 撤销重做） |
 
-### CropHandler - 图片裁剪
+### 输入与渲染
 
-### ExportHandler - 导出
+| Handler | 访问路径 | 能力 |
+| --- | --- | --- |
+| `EventHandler` | `editor.eventHandler` | 鼠标 / 键盘事件桥接 |
+| `HotkeyHandler` | `editor.hotkeyHandler` | 快捷键（自动适配 ⌘ / Ctrl） |
+| `HistoryHandler` | `editor.historyHandler` | 撤销 / 重做栈 |
+| `RendererHandler` | `editor.rendererHandler` | `toDataURL` / `toBlob` 导出 |
+| `SceneHandler` | `editor.sceneHandler` | 模板 JSON 导入导出 |
 
----
+> 所有 Handler 继承自 `Base`，可通过 `props.{canvas, config, editor, state}` 访问共享上下文。
 
-### FigureHandler - 形状
+## 主要导出
 
-### FilterHandler - 滤镜
+```ts
+// 核心类
+export { Editor } from '@ydesign/core';
 
-### EffectHandler - 效果
+// 类型
+export type {
+  EditorConfig,
+  EditorState,
+  HandlersOptions,
+  FabricCanvas,
+  ILayer,
+  ILayerOptions,
+  ITemplate,
+  ShadowOptions,
+  Dimension,
+} from '@ydesign/core';
 
-### ResizeHandler - 画布resize拖拽程序
+// 常量与工具
+export {
+  defaultEditorConfig,
+  PROPERTIES_TO_INCLUDE,
+  generateObjectId,
+  parser,
+} from '@ydesign/core';
 
-### ImageClipPathHandler - 图片蒙版
+// Handler 选项类型
+export type {
+  HotkeyBinding,
+  ImageStrokeOptions,
+  InpaintMode,
+  RulerHandlerOptions,
+} from '@ydesign/core';
 
-### DrawingHandler - 绘图处理程序
+// Fabric 重导出（避免业务层重复安装 fabric）
+export {
+  Canvas, FabricObject, Group, ActiveSelection,
+  FabricImage, Textbox, FabricText, Rect, IText, BlurFilter, XY,
+} from '@ydesign/core';
+```
 
-### GridHandler - 网格
+## 与 `@ydesign/react-editor` 的关系
 
----
+```
+┌─────────────────────────────────────┐
+│      @ydesign/react-editor          │ ← UI 层（侧栏 / 工具栏 / 顶栏 / Workspace）
+├─────────────────────────────────────┤
+│      @ydesign/core (本包)            │ ← 画布逻辑层（Editor + Handlers）
+├─────────────────────────────────────┤
+│         fabric.js                   │ ← 渲染层
+└─────────────────────────────────────┘
+```
 
-### ImageStroke - 图片描边
+- 标准集成场景下**只需安装** `@ydesign/react-editor`，本包会作为传递依赖自动安装
+- 业务代码直接 `import from '@ydesign/core'` 时（如自定义 Handler、`ITemplate` 类型），需在 pnpm 严格模式下手动添加：`pnpm add @ydesign/core`
 
-### GroupTextEditorPlugin
+## 文档与示例
 
-### GroupPlugin
+- 📖 [Ydesign 完整文档](https://ydesign.com/docs)
+- 🧩 [API 参考](https://ydesign.com/docs/api)
+- 📰 [更新日志](./CHANGELOG.md) · [汇总日志](https://ydesign.com/changelog)
+- 💡 [问题反馈](https://github.com/liaojunhao/react-fabric-editor/issues)
 
-### GroupAlignPlugin
+## License
 
-### DrawLinePlugin - 绘图线
-
-### DrawPolygonPlugin - 绘图多边形
-
-### FreeDrawPlugin - 自由绘图
-
-### MaskPlugin - 蒙版？
-
-### SimpleClipImagePlugin - 图片蒙版
-
-### WaterMarkPlugin - 水印
-
-### PathTextPlugin - 路径文字插件
+[MIT](./LICENSE) © junhaoliao

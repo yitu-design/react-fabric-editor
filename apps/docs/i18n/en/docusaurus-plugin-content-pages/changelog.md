@@ -11,7 +11,7 @@ Ydesign is composed of several independently published packages, each with its o
 
 | Package | On npm | Current | Status |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.2.2** | Public preview |
+| `@ydesign/core` | `@ydesign/core` | **0.2.3** | Public preview |
 | `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.9** | Public preview |
 | `@ydesign/vue-editor` | —— | —— | Planned |
 
@@ -23,7 +23,15 @@ All packages are still in the **0.x range**; some APIs may evolve based on feedb
 
 Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
-### 0.2.2 _(current)_
+### 0.2.3 _(current)_
+
+- **`GuidelinesHandler`** smart guides reworked into a **two-stage** flow: lines appear as a visual hint when you get close, snapping only kicks in when you get *closer*. A new `setConfig({ showThreshold, snapThreshold })` lets you tune both thresholds.
+- **`GuidelinesHandler`**: each axis snaps to its *nearest* candidate only — fixes the jitter caused by multiple snap targets overriding each other.
+- Dependency: `fabric` `^6.7.1` → `^6.9.1`. Pulls in upstream fixes for `toDataURL` writing on `contextTop`, `undefined + char` text width bug, `loadFromJSON` accidentally adding an `objects` property, and the `Text.ts` ReDoS (CWE-1333) security patch.
+- Refactor: `src/common/` is now the single source of truth — `src/interface/` and `src/constants/` removed.
+- **Breaking**: `nanoid` is no longer re-exported. Use `generateObjectId()` instead.
+
+### 0.2.2
 
 - Polish: `RulerHandler` now switches the cursor to `not-allowed` while a guide is dragged over the ruler area — a clear "release to delete" affordance. The cursor restores to its previous value on release.
 

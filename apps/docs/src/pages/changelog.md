@@ -11,7 +11,7 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 | 包 | npm | 当前版本 | 状态 |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.2.2** | 公开预览 |
+| `@ydesign/core` | `@ydesign/core` | **0.2.3** | 公开预览 |
 | `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.9** | 公开预览 |
 | `@ydesign/vue-editor` | —— | —— | 规划中 |
 
@@ -23,7 +23,15 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。
 
-### 0.2.2 _（当前）_
+### 0.2.3 _（当前）_
+
+- **`GuidelinesHandler`** 智能参考线重构为**两阶段触发**：靠近时先显示参考线（视觉提示），继续靠近才吸附目标。新增 `setConfig({ showThreshold, snapThreshold })` 自定义阈值
+- **`GuidelinesHandler`**：每个轴向只吸附"最近"的候选，修复多目标场景下吸附位置被互相覆盖造成的抖动
+- 依赖：`fabric` 升级 `^6.7.1` → `^6.9.1`，吸收上游 `toDataURL` 写错 `contextTop`、文本宽度 `undefined + char`、`loadFromJSON` 多出 `objects` 属性等修复，并接收 `Text.ts` ReDoS（CWE-1333）安全补丁
+- 重构：`src/common/` 统一导出，移除已废弃的 `src/interface/` 与 `src/constants/`
+- **Breaking**：移除 `nanoid` 重导出，请改用 `generateObjectId()`
+
+### 0.2.2
 
 - 优化：`RulerHandler` 拖动参考线进入标尺区域时，鼠标光标自动切换为 `not-allowed` 禁止图标，清晰提示"松手即删除"；松手后自动恢复原光标
 
