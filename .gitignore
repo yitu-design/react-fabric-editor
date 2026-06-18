@@ -54,6 +54,7 @@ yitu-template.json
 
 .turbo
 
-# AI agent skills (installed locally via npx skills add)
-.agents/
+# Agent skills — ignore CLI-installed, keep project-owned
+.agents/skills/*
+!.agents/skills/react-editor/
 skills-lock.json
