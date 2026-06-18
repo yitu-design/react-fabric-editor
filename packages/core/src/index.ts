@@ -6,12 +6,10 @@ export * from './editor';
 
 // 工具
 export * from './utils/parser';
+export { generateObjectId } from './utils/id';
 
 // Handler 相关类型
 export type { HotkeyBinding } from './handlers/HotkeyHandler';
 export type { ImageStrokeOptions } from './handlers/ImageStrokeHandler';
 export type { InpaintMode } from './handlers/InpaintHandler';
 export type { RulerHandlerOptions } from './handlers/RulerHandler';
-
-// 第三方
-export { nanoid } from 'nanoid';

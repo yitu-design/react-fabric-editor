@@ -457,7 +457,7 @@ Notify the business side when a long job finishes:
 ```ts
 app.post('/render-async', async (req, reply) => {
   const { json, webhookUrl } = req.body as any;
-  const jobId = nanoid();
+  const jobId = crypto.randomUUID();
 
   // Return 202 immediately, render in background
   reply.code(202).send({ jobId });

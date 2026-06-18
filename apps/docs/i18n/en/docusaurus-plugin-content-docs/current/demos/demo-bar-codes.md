@@ -13,7 +13,7 @@ Same recipe as [QR codes](./demo-qr-codes), just swap the library for [JsBarcode
 ```ts
 import JsBarcode from 'jsbarcode';
 import { svgToURL } from '@ydesign/react-editor/utils/svg';
-import { nanoid } from '@ydesign/core';
+import { generateObjectId } from '@ydesign/core';
 
 function generateBarcodeSvg(text: string, options?: JsBarcode.BaseOptions) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -30,7 +30,7 @@ function generateBarcodeSvg(text: string, options?: JsBarcode.BaseOptions) {
 async function addBarcode(store: any, text: string) {
   const svgStr = generateBarcodeSvg(text);
   store.addElement({
-    id: nanoid(),
+    id: generateObjectId(),
     type: 'Image',
     src: svgToURL(svgStr),
     left: 100,

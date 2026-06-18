@@ -2,7 +2,7 @@
  * 对象处理 主要对画布上的对象进行处理
  */
 import { FabricObject, ActiveSelection, Group, Point, Textbox, Gradient, Path, Rect, Circle, Ellipse, Triangle, FabricImage, util } from 'fabric';
-import { nanoid } from 'nanoid';
+import { generateObjectId } from '../utils/id';
 import { isArray } from 'lodash-es';
 
 import Base from './Base';
@@ -32,7 +32,7 @@ class ObjectsHandler extends Base {
         const clone = await obj.clone(['keyValues', 'src']);
 
         clone.clipPath = undefined;
-        clone.id = nanoid(6);
+        clone.id = generateObjectId();
         clone.set({
           left: point.x + 10,
           top: point.y + 10,
@@ -48,7 +48,7 @@ class ObjectsHandler extends Base {
     } else if (object instanceof Group) {
       console.log('复制的是组');
       const clone = await object.clone(['keyValues', 'src']);
-      clone.id = nanoid(6);
+      clone.id = generateObjectId();
       clone.set({
         left: clone.left! + 10,
         top: clone.top! + 10,
@@ -59,7 +59,7 @@ class ObjectsHandler extends Base {
       console.log('复制单个元素');
       const clone = await object.clone(['keyValues', 'src']);
       clone.clipPath = undefined;
-      clone.id = nanoid(6);
+      clone.id = generateObjectId();
       clone.set({
         left: clone.left! + 10,
         top: clone.top! + 10,
@@ -115,7 +115,7 @@ class ObjectsHandler extends Base {
     const objects = (await util.enlivenObjects([jsonObj])) as FabricObject[];
 
     for (const element of objects) {
-      element.id = nanoid(6);
+      element.id = generateObjectId();
       element.name = `addJson_${element.id}`;
       this.canvas.add(element);
       if (autoSelect) {
@@ -498,7 +498,7 @@ class ObjectsHandler extends Base {
     const activeObjects = this.canvas.getActiveObjects();
     if (!activeObjects) return;
     this.canvas.discardActiveObject();
-    const id = nanoid(6);
+    const id = generateObjectId();
     const group = new Group(activeObjects, {
       interactive: false,
       subTargetCheck: true,
@@ -541,7 +541,7 @@ class ObjectsHandler extends Base {
    * @param top
    */
   createPathElement(path: string, left?: number, top?: number) {
-    const id = nanoid(6);
+    const id = generateObjectId();
     const pathElement = new Path(path, {
       id: id,
       left: left ? left : 0,
@@ -578,7 +578,7 @@ class ObjectsHandler extends Base {
    * @param top
    */
   createShapeElement(type: string, left?: number, top?: number) {
-    const id = nanoid(6);
+    const id = generateObjectId();
     let shapeElement: any;
     switch (type) {
       case 'rect':

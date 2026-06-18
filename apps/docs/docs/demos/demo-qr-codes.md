@@ -17,7 +17,7 @@ hide_table_of_contents: true
 ```ts
 import QRCode from 'qrcode';
 import { svgToURL } from '@ydesign/react-editor/utils/svg';
-import { nanoid } from '@ydesign/core';
+import { generateObjectId } from '@ydesign/core';
 
 async function addQRCode(store: any, text: string) {
   // 1) 生成 SVG 字符串
@@ -33,7 +33,7 @@ async function addQRCode(store: any, text: string) {
 
   // 3) 作为 Image 元素加入画布
   store.addElement({
-    id: nanoid(),
+    id: generateObjectId(),
     type: 'Image',
     src,
     left: 100,

@@ -16,7 +16,7 @@ import { observer } from 'mobx-react-lite';
 import { reaction } from 'mobx';
 import { Button, Typography, Space, message } from 'antd';
 import { Loader2 } from 'lucide-react';
-import { Rect, FabricObject, Group, nanoid } from '@ydesign/core';
+import { Rect, FabricObject, Group, generateObjectId } from '@ydesign/core';
 import type { StoreType } from '../model/store';
 import { unitToPx } from '@/utils/unit';
 import { translate } from '@/utils/l10n';
@@ -166,7 +166,7 @@ async function layoutIdPhoto(store: StoreType, paper: (typeof PAPER_SIZES)[numbe
       });
 
       // 创建 Group = Rect + Image
-      const cellId = nanoid(6);
+      const cellId = generateObjectId();
       const group = new Group([bgRect, clonedPhoto], {
         left: cellLeft,
         top: cellTop,

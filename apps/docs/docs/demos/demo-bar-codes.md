@@ -13,7 +13,7 @@ hide_table_of_contents: true
 ```ts
 import JsBarcode from 'jsbarcode';
 import { svgToURL } from '@ydesign/react-editor/utils/svg';
-import { nanoid } from '@ydesign/core';
+import { generateObjectId } from '@ydesign/core';
 
 function generateBarcodeSvg(text: string, options?: JsBarcode.BaseOptions) {
   // 创建一个离屏 SVG 节点
@@ -31,7 +31,7 @@ function generateBarcodeSvg(text: string, options?: JsBarcode.BaseOptions) {
 async function addBarcode(store: any, text: string) {
   const svgStr = generateBarcodeSvg(text);
   store.addElement({
-    id: nanoid(),
+    id: generateObjectId(),
     type: 'Image',
     src: svgToURL(svgStr),
     left: 100,

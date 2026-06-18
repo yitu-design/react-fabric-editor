@@ -456,7 +456,7 @@ new Worker(
 ```ts
 app.post('/render-async', async (req, reply) => {
   const { json, webhookUrl } = req.body as any;
-  const jobId = nanoid();
+  const jobId = crypto.randomUUID();
 
   // 先返回 202，渲染在后台跑
   reply.code(202).send({ jobId });

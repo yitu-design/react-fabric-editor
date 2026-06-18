@@ -99,7 +99,7 @@ pnpm create ydesign my-editor --template react-photo-ts
 当你的业务代码需要直接引用画布核心 API 时，例如：
 
 ```ts
-import { nanoid, Base, type ITemplate } from '@ydesign/core';
+import { generateObjectId, Base, type ITemplate } from '@ydesign/core';
 ```
 
 请自行添加依赖（pnpm 严格模式下，传递依赖不能在你的源码中直接 import）：

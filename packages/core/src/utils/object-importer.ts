@@ -1,5 +1,5 @@
 import { FabricImage, Textbox, FabricObject, Shadow } from 'fabric';
-import { nanoid } from 'nanoid';
+import { generateObjectId } from './id';
 
 import { Editor } from '../editor';
 import { ILayer } from '../common';
@@ -126,8 +126,8 @@ class ObjectImporter {
       fill,
     } = item as Required<ILayer>;
     let baseOptions = {
-      id: id ? id : nanoid(6),
-      name: name ? name : `${type}_${nanoid(6)}`,
+      id: id ? id : generateObjectId(),
+      name: name ? name : `${type}_${generateObjectId()}`,
       angle: angle ? angle : 0,
       top: inGroup ? top : options.top + top,
       left: inGroup ? left : options.left + left,

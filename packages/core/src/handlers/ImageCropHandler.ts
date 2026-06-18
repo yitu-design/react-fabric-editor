@@ -5,7 +5,7 @@ import { FabricImage } from 'fabric';
 
 import Base from './Base';
 import CropImage from './cropping/CropImage';
-import { nanoid } from 'nanoid';
+import { generateObjectId } from '../utils/id';
 
 class ImageCropHandler extends Base {
   private originIndex: number = 0; // 原图层的索引
@@ -39,7 +39,7 @@ class ImageCropHandler extends Base {
         delete options.strokeWidth;
         delete options.stroke;
 
-        options.id = nanoid(6); // 更新一下id
+        options.id = generateObjectId(); // 更新一下id
 
         this.cropImg = new CropImage(img._originalElement, options);
         this.canvas.add(this.cropImg);

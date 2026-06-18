@@ -60,7 +60,7 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 - 新增 Handler：`WorkareaHandler` / `ZoomHandler` / `ObjectsHandler` / `EventHandler` / `HotkeyHandler` / `LockHandler` / `LayerHandler` / `AlignmentHandler` / `RendererHandler` / `HistoryHandler` / `SceneHandler` / `ImageFiltersHandler` / `ImageCropHandler` / `GuidelinesHandler` / `ResizeHandler` / `ImageStrokeHandler` / `InpaintHandler`
 - `Editor` 统一通过 `EventManager` 作为事件总线
 - `CustomCanvas` 封装 Fabric `Canvas` 的初始化、销毁、尺寸同步
-- 基础工具函数：`parser`、`nanoid` 导出
+- 基础工具函数：`parser`、`generateObjectId` 导出
 
 ---
 

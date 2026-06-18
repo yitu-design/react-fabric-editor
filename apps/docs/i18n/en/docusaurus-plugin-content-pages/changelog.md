@@ -60,7 +60,7 @@ Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 - Handlers introduced: `WorkareaHandler` / `ZoomHandler` / `ObjectsHandler` / `EventHandler` / `HotkeyHandler` / `LockHandler` / `LayerHandler` / `AlignmentHandler` / `RendererHandler` / `HistoryHandler` / `SceneHandler` / `ImageFiltersHandler` / `ImageCropHandler` / `GuidelinesHandler` / `ResizeHandler` / `ImageStrokeHandler` / `InpaintHandler`
 - `Editor` unifies internal communication via `EventManager`
 - `CustomCanvas` wraps Fabric `Canvas` lifecycle (init / dispose / resize)
-- Utility exports: `parser`, `nanoid`
+- Utility exports: `parser`, `generateObjectId`
 
 ---
 
