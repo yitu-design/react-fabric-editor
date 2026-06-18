@@ -1,259 +1,238 @@
 /**
- * 参考线处理类
+ * 智能参考线
+ *
+ * 两阶段触发：
+ *  1) 距离 ≤ showThreshold  → 仅显示参考线（视觉提示，不修改位置）
+ *  2) 距离 ≤ snapThreshold  → 吸附到目标位置（必须 < showThreshold）
+ *
+ * 每个轴向（X / Y）只吸附到"最近"的候选，避免多个候选互相覆盖造成抖动。
  */
-import Base from './Base';
-import type { FabricCanvas, HandlersOptions } from '../common';
 import { Point } from 'fabric';
 
+import Base from './Base';
+import type { HandlersOptions } from '../common';
+
+type XKey = 'left' | 'center' | 'right';
+type YKey = 'top' | 'center' | 'bottom';
+
+interface GuidelineConfig {
+  /** 显示参考线的距离阈值（画布坐标，像素） */
+  showThreshold: number;
+  /** 吸附距离阈值，必须 < showThreshold */
+  snapThreshold: number;
+  /** 参考线两端外延 */
+  lineOffset: number;
+  /** 参考线宽度 */
+  lineWidth: number;
+  /** 参考线颜色 */
+  lineColor: string;
+}
+
+interface VLine {
+  x: number;
+  y1: number;
+  y2: number;
+}
+
+interface HLine {
+  y: number;
+  x1: number;
+  x2: number;
+}
+
+interface SnapCandidateX {
+  targetValue: number;
+  activeAxis: XKey;
+  distance: number;
+}
+
+interface SnapCandidateY {
+  targetValue: number;
+  activeAxis: YKey;
+  distance: number;
+}
+
+const DEFAULT_CONFIG: GuidelineConfig = {
+  showThreshold: 12,
+  snapThreshold: 10,
+  lineOffset: 0,
+  lineWidth: 1.2,
+  lineColor: '#e056fd',
+};
+
+const X_KEYS: XKey[] = ['center', 'left', 'right'];
+const Y_KEYS: YKey[] = ['center', 'top', 'bottom'];
+
 class GuidelinesHandler extends Base {
-  public viewportTransform: number[] = [];
-  public aligningLineOffset: any;
-  public aligningLineMargin: any;
-  public aligningLineWidth: any;
-  public aligningLineColor: any;
-  public ctx: CanvasRenderingContext2D;
-  private _enabled: boolean = true;
+  private _enabled = true;
+  private _config: GuidelineConfig = { ...DEFAULT_CONFIG };
+
+  private verticalLines: VLine[] = [];
+  private horizontalLines: HLine[] = [];
 
   constructor(props: HandlersOptions) {
     super(props);
-    this.initAligningGuidelines(this.canvas);
+    this.bindCanvasEvents();
   }
 
-  /** 禁用参考线（裁剪模式时调用） */
   disable() {
     this._enabled = false;
   }
 
-  /** 启用参考线（裁剪完成/取消时调用） */
   enable() {
     this._enabled = true;
   }
 
-  initAligningGuidelines(canvas: FabricCanvas) {
-    const ctx = canvas.getSelectionContext();
-    const aligningLineOffset = 0;
-    const aligningLineMargin = 4;
-    const aligningLineWidth = 1.2;
-    const aligningLineColor = '#e056fd';
+  /** 动态调整参考线参数（阈值 / 颜色等） */
+  setConfig(partial: Partial<GuidelineConfig>) {
+    this._config = { ...this._config, ...partial };
+  }
 
-    /**
-     * 获取对象在画布坐标系下的实际宽高
-     * 使用 getScaledWidth/getScaledHeight 获取考虑 scaleX/scaleY 后的尺寸
-     */
-    function getObjectDimensions(obj: any): { width: number; height: number } {
-      return {
-        width: obj.getScaledWidth(),
-        height: obj.getScaledHeight(),
-      };
-    }
-
-    function drawVerticalLine(coords: { x: number; y1: number; y2: number }) {
-      drawLine(coords.x + 0.5, coords.y1 > coords.y2 ? coords.y2 : coords.y1, coords.x + 0.5, coords.y2 > coords.y1 ? coords.y2 : coords.y1);
-    }
-
-    function drawHorizontalLine(coords: { x1: number; x2: number; y: number }) {
-      drawLine(coords.x1 > coords.x2 ? coords.x2 : coords.x1, coords.y + 0.5, coords.x2 > coords.x1 ? coords.x2 : coords.x1, coords.y + 0.5);
-    }
-
-    /**
-     * 绘制参考线
-     * 坐标都是画布坐标系，需要通过 viewportTransform 转换为屏幕坐标
-     */
-    function drawLine(x1: number, y1: number, x2: number, y2: number) {
-      const vt = canvas.viewportTransform;
-      const zoom = canvas.getZoom();
-      ctx.save();
-      ctx.lineWidth = aligningLineWidth;
-      ctx.strokeStyle = aligningLineColor;
-      ctx.beginPath();
-      ctx.moveTo(x1 * zoom + vt[4], y1 * zoom + vt[5]);
-      ctx.lineTo(x2 * zoom + vt[4], y2 * zoom + vt[5]);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function isInRange(value1: number, value2: number): boolean {
-      return Math.abs(Math.round(value1) - Math.round(value2)) <= aligningLineMargin;
-    }
-
-    const verticalLines: Array<{ x: number; y1: number; y2: number }> = [];
-    const horizontalLines: Array<{ x1: number; x2: number; y: number }> = [];
-
-    const self = this;
-    canvas.on('object:moving', function (e) {
-      if (!self._enabled) return;
-      const activeObject = e.target;
-      if (!activeObject) return;
-
-      const canvasObjects = canvas.getObjects();
-      const activeObjectCenter = activeObject.getCenterPoint();
-      const activeObjectLeft = activeObjectCenter.x;
-      const activeObjectTop = activeObjectCenter.y;
-      const activeObjectDimensions = getObjectDimensions(activeObject);
-      const activeObjectWidth = activeObjectDimensions.width;
-      const activeObjectHeight = activeObjectDimensions.height;
-
-      let horizontalInTheRange = false;
-      let verticalInTheRange = false;
-
-      for (let i = canvasObjects.length; i--; ) {
-        // 跳过自身（但不跳过 workarea，允许对齐到工作区边缘）
-        if (canvasObjects[i] === activeObject) continue;
-
-        const objectCenter = canvasObjects[i].getCenterPoint();
-        const objectLeft = objectCenter.x;
-        const objectTop = objectCenter.y;
-        const objectDimensions = getObjectDimensions(canvasObjects[i]);
-        const objectWidth = objectDimensions.width;
-        const objectHeight = objectDimensions.height;
-
-        const isWorkarea = canvasObjects[i].id === 'workarea';
-
-        // snap by the vertical center line (垂直中心线)
-        if (isInRange(objectLeft, activeObjectLeft)) {
-          verticalInTheRange = true;
-          if (isWorkarea) {
-            verticalLines.push({ x: objectLeft, y1: -5000, y2: 5000 });
-          } else {
-            verticalLines.push({
-              x: objectLeft,
-              y1: objectTop < activeObjectTop ? objectTop - objectHeight / 2 - aligningLineOffset : objectTop + objectHeight / 2 + aligningLineOffset,
-              y2:
-                activeObjectTop > objectTop
-                  ? activeObjectTop + activeObjectHeight / 2 + aligningLineOffset
-                  : activeObjectTop - activeObjectHeight / 2 - aligningLineOffset,
-            });
-          }
-          activeObject.setPositionByOrigin(new Point(objectLeft, activeObjectTop), 'center', 'center');
-        }
-
-        // snap by the left edge (左边缘)
-        if (isInRange(objectLeft - objectWidth / 2, activeObjectLeft - activeObjectWidth / 2)) {
-          verticalInTheRange = true;
-          const snapX = objectLeft - objectWidth / 2;
-          if (isWorkarea) {
-            verticalLines.push({ x: snapX, y1: -5000, y2: 5000 });
-          } else {
-            verticalLines.push({
-              x: snapX,
-              y1: objectTop < activeObjectTop ? objectTop - objectHeight / 2 - aligningLineOffset : objectTop + objectHeight / 2 + aligningLineOffset,
-              y2:
-                activeObjectTop > objectTop
-                  ? activeObjectTop + activeObjectHeight / 2 + aligningLineOffset
-                  : activeObjectTop - activeObjectHeight / 2 - aligningLineOffset,
-            });
-          }
-          activeObject.setPositionByOrigin(new Point(snapX + activeObjectWidth / 2, activeObjectTop), 'center', 'center');
-        }
-
-        // snap by the right edge (右边缘)
-        if (isInRange(objectLeft + objectWidth / 2, activeObjectLeft + activeObjectWidth / 2)) {
-          verticalInTheRange = true;
-          const snapX = objectLeft + objectWidth / 2;
-          if (isWorkarea) {
-            verticalLines.push({ x: snapX, y1: -5000, y2: 5000 });
-          } else {
-            verticalLines.push({
-              x: snapX,
-              y1: objectTop < activeObjectTop ? objectTop - objectHeight / 2 - aligningLineOffset : objectTop + objectHeight / 2 + aligningLineOffset,
-              y2:
-                activeObjectTop > objectTop
-                  ? activeObjectTop + activeObjectHeight / 2 + aligningLineOffset
-                  : activeObjectTop - activeObjectHeight / 2 - aligningLineOffset,
-            });
-          }
-          activeObject.setPositionByOrigin(new Point(snapX - activeObjectWidth / 2, activeObjectTop), 'center', 'center');
-        }
-
-        // snap by the horizontal center line (水平中心线)
-        if (isInRange(objectTop, activeObjectTop)) {
-          horizontalInTheRange = true;
-          if (isWorkarea) {
-            horizontalLines.push({ y: objectTop, x1: -5000, x2: 5000 });
-          } else {
-            horizontalLines.push({
-              y: objectTop,
-              x1:
-                objectLeft < activeObjectLeft ? objectLeft - objectWidth / 2 - aligningLineOffset : objectLeft + objectWidth / 2 + aligningLineOffset,
-              x2:
-                activeObjectLeft > objectLeft
-                  ? activeObjectLeft + activeObjectWidth / 2 + aligningLineOffset
-                  : activeObjectLeft - activeObjectWidth / 2 - aligningLineOffset,
-            });
-          }
-          activeObject.setPositionByOrigin(new Point(activeObjectLeft, objectTop), 'center', 'center');
-        }
-
-        // snap by the top edge (上边缘)
-        if (isInRange(objectTop - objectHeight / 2, activeObjectTop - activeObjectHeight / 2)) {
-          horizontalInTheRange = true;
-          const snapY = objectTop - objectHeight / 2;
-          if (isWorkarea) {
-            horizontalLines.push({ y: snapY, x1: -5000, x2: 5000 });
-          } else {
-            horizontalLines.push({
-              y: snapY,
-              x1:
-                objectLeft < activeObjectLeft ? objectLeft - objectWidth / 2 - aligningLineOffset : objectLeft + objectWidth / 2 + aligningLineOffset,
-              x2:
-                activeObjectLeft > objectLeft
-                  ? activeObjectLeft + activeObjectWidth / 2 + aligningLineOffset
-                  : activeObjectLeft - activeObjectWidth / 2 - aligningLineOffset,
-            });
-          }
-          activeObject.setPositionByOrigin(new Point(activeObjectLeft, snapY + activeObjectHeight / 2), 'center', 'center');
-        }
-
-        // snap by the bottom edge (下边缘)
-        if (isInRange(objectTop + objectHeight / 2, activeObjectTop + activeObjectHeight / 2)) {
-          horizontalInTheRange = true;
-          const snapY = objectTop + objectHeight / 2;
-          if (isWorkarea) {
-            horizontalLines.push({ y: snapY, x1: -5000, x2: 5000 });
-          } else {
-            horizontalLines.push({
-              y: snapY,
-              x1:
-                objectLeft < activeObjectLeft ? objectLeft - objectWidth / 2 - aligningLineOffset : objectLeft + objectWidth / 2 + aligningLineOffset,
-              x2:
-                activeObjectLeft > objectLeft
-                  ? activeObjectLeft + activeObjectWidth / 2 + aligningLineOffset
-                  : activeObjectLeft - activeObjectWidth / 2 - aligningLineOffset,
-            });
-          }
-          activeObject.setPositionByOrigin(new Point(activeObjectLeft, snapY - activeObjectHeight / 2), 'center', 'center');
-        }
-      }
-
-      if (!horizontalInTheRange) {
-        horizontalLines.length = 0;
-      }
-
-      if (!verticalInTheRange) {
-        verticalLines.length = 0;
-      }
-    });
-
-    canvas.on('before:render', function () {
-      canvas.clearContext(canvas.contextTop);
-    });
-
-    canvas.on('after:render', function () {
-      for (let i = verticalLines.length; i--; ) {
-        drawVerticalLine(verticalLines[i]);
-      }
-      for (let i = horizontalLines.length; i--; ) {
-        drawHorizontalLine(horizontalLines[i]);
-      }
-
-      verticalLines.length = horizontalLines.length = 0;
-    });
-
-    canvas.on('mouse:up', function () {
-      verticalLines.length = horizontalLines.length = 0;
+  private bindCanvasEvents() {
+    const canvas = this.canvas;
+    canvas.on('object:moving', (e: any) => this.handleMoving(e));
+    canvas.on('before:render', () => canvas.clearContext(canvas.contextTop));
+    canvas.on('after:render', () => this.drawLines());
+    canvas.on('mouse:up', () => {
+      this.verticalLines.length = 0;
+      this.horizontalLines.length = 0;
       canvas.renderAll();
     });
   }
+
+  private handleMoving(e: { target?: any }) {
+    if (!this._enabled) return;
+    const active = e.target;
+    if (!active) return;
+
+    this.verticalLines.length = 0;
+    this.horizontalLines.length = 0;
+
+    const { showThreshold, snapThreshold, lineOffset } = this._config;
+    const canvasObjects = this.canvas.getObjects();
+
+    const { x: ax, y: ay } = active.getCenterPoint();
+    const aw = active.getScaledWidth();
+    const ah = active.getScaledHeight();
+
+    const aXs: Record<XKey, number> = {
+      left: ax - aw / 2,
+      center: ax,
+      right: ax + aw / 2,
+    };
+    const aYs: Record<YKey, number> = {
+      top: ay - ah / 2,
+      center: ay,
+      bottom: ay + ah / 2,
+    };
+
+    let bestX: SnapCandidateX | null = null;
+    let bestY: SnapCandidateY | null = null;
+
+    for (let i = canvasObjects.length; i--; ) {
+      const obj = canvasObjects[i];
+      if (obj === active) continue;
+
+      const { x: ox, y: oy } = obj.getCenterPoint();
+      const ow = obj.getScaledWidth();
+      const oh = obj.getScaledHeight();
+      const isWorkarea = (obj as any).id === 'workarea';
+
+      const oXs: Record<XKey, number> = {
+        left: ox - ow / 2,
+        center: ox,
+        right: ox + ow / 2,
+      };
+      const oYs: Record<YKey, number> = {
+        top: oy - oh / 2,
+        center: oy,
+        bottom: oy + oh / 2,
+      };
+
+      // 垂直方向（同名对齐：center↔center / left↔left / right↔right）
+      for (const key of X_KEYS) {
+        const dist = Math.abs(Math.round(aXs[key]) - Math.round(oXs[key]));
+        if (dist > showThreshold) continue;
+
+        this.verticalLines.push(buildVLine(oXs[key], oy, oh, ay, ah, isWorkarea, lineOffset));
+
+        if (dist <= snapThreshold && (!bestX || dist < bestX.distance)) {
+          bestX = { targetValue: oXs[key], activeAxis: key, distance: dist };
+        }
+      }
+
+      // 水平方向
+      for (const key of Y_KEYS) {
+        const dist = Math.abs(Math.round(aYs[key]) - Math.round(oYs[key]));
+        if (dist > showThreshold) continue;
+
+        this.horizontalLines.push(buildHLine(oYs[key], ox, ow, ax, aw, isWorkarea, lineOffset));
+
+        if (dist <= snapThreshold && (!bestY || dist < bestY.distance)) {
+          bestY = { targetValue: oYs[key], activeAxis: key, distance: dist };
+        }
+      }
+    }
+
+    if (!bestX && !bestY) return;
+
+    let nx = ax;
+    let ny = ay;
+    if (bestX) {
+      const offset = bestX.activeAxis === 'left' ? aw / 2 : bestX.activeAxis === 'right' ? -aw / 2 : 0;
+      nx = bestX.targetValue + offset;
+    }
+    if (bestY) {
+      const offset = bestY.activeAxis === 'top' ? ah / 2 : bestY.activeAxis === 'bottom' ? -ah / 2 : 0;
+      ny = bestY.targetValue + offset;
+    }
+    active.setPositionByOrigin(new Point(nx, ny), 'center', 'center');
+  }
+
+  private drawLines() {
+    for (const v of this.verticalLines) {
+      this.drawLine(v.x + 0.5, Math.min(v.y1, v.y2), v.x + 0.5, Math.max(v.y1, v.y2));
+    }
+    for (const h of this.horizontalLines) {
+      this.drawLine(Math.min(h.x1, h.x2), h.y + 0.5, Math.max(h.x1, h.x2), h.y + 0.5);
+    }
+    this.verticalLines.length = 0;
+    this.horizontalLines.length = 0;
+  }
+
+  private drawLine(x1: number, y1: number, x2: number, y2: number) {
+    const canvas = this.canvas;
+    const ctx = canvas.getSelectionContext();
+    const vt = canvas.viewportTransform;
+    const zoom = canvas.getZoom();
+    const { lineWidth, lineColor } = this._config;
+    ctx.save();
+    ctx.lineWidth = lineWidth;
+    ctx.strokeStyle = lineColor;
+    ctx.beginPath();
+    ctx.moveTo(x1 * zoom + vt[4], y1 * zoom + vt[5]);
+    ctx.lineTo(x2 * zoom + vt[4], y2 * zoom + vt[5]);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function buildVLine(x: number, oy: number, oh: number, ay: number, ah: number, isWorkarea: boolean, offset: number): VLine {
+  if (isWorkarea) return { x, y1: -5000, y2: 5000 };
+  return {
+    x,
+    y1: oy < ay ? oy - oh / 2 - offset : oy + oh / 2 + offset,
+    y2: ay > oy ? ay + ah / 2 + offset : ay - ah / 2 - offset,
+  };
+}
+
+function buildHLine(y: number, ox: number, ow: number, ax: number, aw: number, isWorkarea: boolean, offset: number): HLine {
+  if (isWorkarea) return { y, x1: -5000, x2: 5000 };
+  return {
+    y,
+    x1: ox < ax ? ox - ow / 2 - offset : ox + ow / 2 + offset,
+    x2: ax > ox ? ax + aw / 2 + offset : ax - aw / 2 - offset,
+  };
 }
 
 export default GuidelinesHandler;
