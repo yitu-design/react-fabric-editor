@@ -1,6 +1,6 @@
 import { FabricObject, ActiveSelection, Group, Textbox } from 'fabric';
 import Base from './Base';
-import { HandlersOptions } from '../interface';
+import { HandlersOptions } from '../common';
 
 const lockProps = {
   hasControls: false,

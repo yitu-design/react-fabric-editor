@@ -1,4 +1,4 @@
-import { EditorState } from './interface';
+import { EditorState } from './common';
 
 export class State implements EditorState {
   public activeObject: Array<string> = [];

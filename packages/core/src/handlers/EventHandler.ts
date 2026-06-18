@@ -1,7 +1,7 @@
 import { TEvent, TPointerEvent, ModifiedEvent, Point, Textbox, TPointerEventInfo } from 'fabric';
 
 import Base from './Base';
-import { HandlersOptions } from '../interface';
+import { HandlersOptions } from '../common';
 import shourcutsManager from '../utils/shourcutsManager';
 // import { PROPERTIES_TO_INCLUDE } from '../constants';
 

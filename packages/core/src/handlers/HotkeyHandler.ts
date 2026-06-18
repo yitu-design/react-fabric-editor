@@ -1,7 +1,7 @@
 import hotkeys, { KeyHandler } from 'hotkeys-js';
 
 import Base from './Base';
-import { HandlersOptions } from '../interface';
+import { HandlersOptions } from '../common';
 
 export interface HotkeyBinding {
   /** 快捷键组合，格式参考 hotkeys-js，如 'ctrl+a', 'delete, backspace' */

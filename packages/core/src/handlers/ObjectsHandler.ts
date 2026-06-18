@@ -6,7 +6,7 @@ import { nanoid } from 'nanoid';
 import { isArray } from 'lodash-es';
 
 import Base from './Base';
-import { ILayerOptions, ILayer, ShadowOptions } from '../interface';
+import { ILayer, ILayerOptions, ShadowOptions } from '../common';
 import ObjectImporter from '../utils/object-importer';
 import { setObjectShadow } from '../utils/fabric';
 

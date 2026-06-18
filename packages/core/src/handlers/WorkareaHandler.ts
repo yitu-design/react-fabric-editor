@@ -1,8 +1,7 @@
 import Base from './Base';
-import { HandlersOptions } from '../interface';
+import { HandlersOptions, ILayer } from '../common';
 import { Rect, iMatrix, Point, Gradient, TFiller } from 'fabric';
 import { throttle, debounce } from 'lodash-es';
-import { ILayer } from '../interface';
 
 /**
  * 工作区处理

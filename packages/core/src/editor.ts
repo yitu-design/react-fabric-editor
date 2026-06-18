@@ -1,7 +1,6 @@
 import { CustomCanvas } from './canvas';
 import EventManager from './event-manager';
-import { EditorConfig, EditorState } from './interface';
-import { defaultEditorConfig, PROPERTIES_TO_INCLUDE } from './constants';
+import { EditorConfig, EditorState, defaultEditorConfig, PROPERTIES_TO_INCLUDE } from './common';
 import { State } from './state';
 
 import WorkareaHandler from './handlers/WorkareaHandler';

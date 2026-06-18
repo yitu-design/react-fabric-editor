@@ -2,7 +2,7 @@ import { FabricImage, Textbox, FabricObject, Shadow } from 'fabric';
 import { nanoid } from 'nanoid';
 
 import { Editor } from '../editor';
-import { ILayer } from '../interface';
+import { ILayer } from '../common';
 import { loadImageFromURL } from '../utils/image-loader';
 import { updateObjectShadow, updateObjectBounds } from './fabric';
 

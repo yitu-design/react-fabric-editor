@@ -1,6 +1,6 @@
 import { FabricObject } from 'fabric';
 import Base from './Base';
-import type { HandlersOptions } from '../interface';
+import type { HandlersOptions } from '../common';
 
 declare module 'fabric' {
   interface FabricObject {

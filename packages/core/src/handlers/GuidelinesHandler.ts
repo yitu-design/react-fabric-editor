@@ -2,7 +2,7 @@
  * 参考线处理类
  */
 import Base from './Base';
-import type { HandlersOptions, FabricCanvas } from '../interface';
+import type { FabricCanvas, HandlersOptions } from '../common';
 import { Point } from 'fabric';
 
 class GuidelinesHandler extends Base {

@@ -1,6 +1,6 @@
 import * as fabric from 'fabric'; // v6
 import { Editor } from './editor';
-import { EditorConfig } from './interface';
+import { EditorConfig } from './common';
 
 export class CustomCanvas {
   private editor: Editor;

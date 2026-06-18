@@ -1,5 +1,5 @@
 import { FabricObject, Shadow } from 'fabric';
-import { ILayer, ShadowOptions } from '../interface';
+import { ILayer, ShadowOptions } from '../common';
 
 export const updateObjectShadow = (object: FabricObject | any, options: any) => {
   if (options) {

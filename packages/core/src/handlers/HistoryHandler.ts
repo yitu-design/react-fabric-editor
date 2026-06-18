@@ -1,4 +1,4 @@
-import type { HandlersOptions } from '../interface';
+import type { HandlersOptions } from '../common';
 
 import { FabricObject, Gradient, util } from 'fabric';
 import { DebouncedFunc, throttle, debounce } from 'lodash-es';

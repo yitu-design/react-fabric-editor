@@ -1,30 +1,21 @@
-import { Editor } from '../editor';
+import type { Editor } from '../editor';
+import type { BlurFilter } from '../handlers/ImageFiltersHandler';
 import {
-  Canvas,
-  FabricObject,
-  Group,
   ActiveSelection,
+  Canvas,
   FabricImage,
-  Textbox,
+  FabricObject,
   FabricText,
-  Rect,
+  Group,
   IText,
+  Rect,
   SerializedShadowOptions,
+  Textbox,
   XY,
 } from 'fabric';
-import type { BlurFilter } from '../handlers/ImageFiltersHandler';
-
-// 滤镜参数定义
 
 export interface ShadowOptions extends SerializedShadowOptions {
   enabled: boolean;
-}
-
-export interface HandlersOptions {
-  canvas: FabricCanvas;
-  config: EditorConfig;
-  editor: Editor;
-  state: EditorState;
 }
 
 export interface Dimension {
@@ -61,6 +52,13 @@ export interface FabricCanvasOption {
 
 export type FabricCanvas<T extends any = Canvas> = T & FabricCanvasOption;
 
+export interface HandlersOptions {
+  canvas: FabricCanvas;
+  config: EditorConfig;
+  editor: Editor;
+  state: EditorState;
+}
+
 export type ILayerOptions = FabricObject | Group | ActiveSelection | Rect;
 
 export type ILayer = FabricObject | FabricImage | Textbox | Group | FabricText | Rect | IText;
@@ -71,4 +69,16 @@ export interface ITemplate {
   clipPath: Rect;
 }
 
-export { Canvas, FabricObject, Group, ActiveSelection, FabricImage, Textbox, FabricText, Rect, IText, BlurFilter, XY };
+export {
+  ActiveSelection,
+  BlurFilter,
+  Canvas,
+  FabricImage,
+  FabricObject,
+  FabricText,
+  Group,
+  IText,
+  Rect,
+  Textbox,
+  XY,
+};

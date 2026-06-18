@@ -15,7 +15,7 @@
  * - hasGuidelines()
  */
 import Base from './Base';
-import { HandlersOptions } from '../interface';
+import { HandlersOptions } from '../common';
 import { Line, Point, Color } from 'fabric';
 import type { TPointerEventInfo } from 'fabric';
 

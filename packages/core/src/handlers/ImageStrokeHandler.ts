@@ -11,7 +11,7 @@
  */
 import { FabricImage, ActiveSelection, FabricObject } from 'fabric';
 import Base from './Base';
-import { HandlersOptions } from '../interface';
+import { HandlersOptions } from '../common';
 import { colord, AnyColor } from 'colord';
 
 /** 描边配置参数 */

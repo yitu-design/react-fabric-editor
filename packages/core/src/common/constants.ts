@@ -1,4 +1,4 @@
-import { EditorConfig } from '../interface';
+import type { EditorConfig } from './interfaces';
 
 export const PROPERTIES_TO_INCLUDE = [
   'id',

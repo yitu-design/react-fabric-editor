@@ -1,6 +1,6 @@
 import { Rect, Point } from 'fabric';
 import Base from './Base';
-import { ITemplate } from '../interface';
+import { ITemplate } from '../common';
 
 /**
  * 多页面处理器

@@ -15,7 +15,7 @@
  * 6. 绘制时不在每个 move 中 requestRenderAll，而是用 RAF 节流，避免采样掉点
  */
 import Base from './Base';
-import { HandlersOptions } from '../interface';
+import { HandlersOptions } from '../common';
 import { FabricObject, FabricImage, Rect, Point, Polyline } from 'fabric';
 
 export type InpaintMode = 'brush' | 'rect' | 'lasso' | 'eraser';

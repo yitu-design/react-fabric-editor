@@ -1,7 +1,5 @@
 import { Editor } from '..';
-import { EditorState } from '../interface';
-import { HandlersOptions, FabricCanvas } from '../interface';
-import { EditorConfig } from '../interface';
+import { EditorConfig, EditorState, FabricCanvas, HandlersOptions } from '../common';
 
 // 公共基础类
 class Base {

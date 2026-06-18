@@ -1,8 +1,7 @@
 import Base from './Base';
-import { HandlersOptions } from '../interface';
+import { HandlersOptions, PROPERTIES_TO_INCLUDE } from '../common';
 import { ActiveSelection, Textbox, FabricObject, InteractiveFabricObject } from 'fabric';
 
-import { PROPERTIES_TO_INCLUDE } from '../constants';
 
 FabricObject.customProperties = PROPERTIES_TO_INCLUDE;
 

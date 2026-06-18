@@ -1,6 +1,6 @@
 import Base from './Base';
 
-import type { HandlersOptions } from '../interface';
+import type { HandlersOptions } from '../common';
 import { throttle } from 'lodash-es';
 
 type IPosition = 'left' | 'right' | 'top' | 'bottom';
