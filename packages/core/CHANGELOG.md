@@ -8,7 +8,13 @@
 
 ## [Unreleased]
 
-## [0.2.3] - 2026-06-18
+## [0.3.0] - 2026-06-22
+
+> **包含一处 Breaking Change**：移除 `nanoid` 重导出。在 0.x 阶段含 breaking 时按惯例升 minor，提前给依赖此包的项目（如 `@ydesign/react-editor`）发出明确升级信号。请同步升级到 `@ydesign/react-editor@0.3.1` 或以上。
+
+### Added
+
+- 新增 `generateObjectId()`（`utils/id.ts`），封装画布对象 id 生成规则；上层业务可直接 `import { generateObjectId } from '@ydesign/core'`，不再依赖具体实现库
 
 ### Changed
 
@@ -19,11 +25,10 @@
 ### Refactored
 
 - 重组 `src/common/`：`interfaces.ts` + `constants.ts` 合并为统一 barrel 出口，移除已废弃的 `src/interface/` 与 `src/constants/` 目录
-- 新增 `utils/id.ts` 暴露 `generateObjectId()`，替代直接重导出的 `nanoid`，让"画布对象 id"语义独立于实现库
 
 ### Removed
 
-- 移除 `index.ts` 对 `nanoid` 的重导出（**Breaking** for consumers importing `nanoid` from `@ydesign/core`，请改用 `generateObjectId()`）
+- **Breaking**：移除 `index.ts` 对 `nanoid` 的重导出。请将 `import { nanoid } from '@ydesign/core'` 改为 `import { generateObjectId } from '@ydesign/core'`
 
 ## [0.2.2] - 2026-06
 
@@ -83,8 +88,8 @@
 - `CustomCanvas` 封装 Fabric `Canvas` 的初始化、销毁、尺寸同步
 - 工具函数：`parser`、`generateObjectId` 导出
 
-[Unreleased]: https://github.com/liaojunhao/react-fabric-editor/compare/v0.2.3...HEAD
-[0.2.3]: https://github.com/liaojunhao/react-fabric-editor/releases/tag/v0.2.3
+[Unreleased]: https://github.com/liaojunhao/react-fabric-editor/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/liaojunhao/react-fabric-editor/releases/tag/v0.3.0
 [0.2.2]: https://github.com/liaojunhao/react-fabric-editor/releases/tag/v0.2.2
 [0.2.1]: https://github.com/liaojunhao/react-fabric-editor/releases/tag/v0.2.1
 [0.2.0]: https://github.com/liaojunhao/react-fabric-editor/releases/tag/v0.2.0

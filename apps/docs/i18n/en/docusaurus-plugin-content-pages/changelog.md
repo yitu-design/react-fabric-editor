@@ -11,8 +11,8 @@ Ydesign is composed of several independently published packages, each with its o
 
 | Package | On npm | Current | Status |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.2.3** | Public preview |
-| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.2.9** | Public preview |
+| `@ydesign/core` | `@ydesign/core` | **0.3.0** | Public preview |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.3.1** | Public preview |
 | `@ydesign/vue-editor` | —— | —— | Planned |
 
 All packages are still in the **0.x range**; some APIs may evolve based on feedback. **v1.0 will ship alongside the [Ydesign SDK v1.0 announcement blog](/blog/ydesign-sdk-v1).**
@@ -23,10 +23,13 @@ All packages are still in the **0.x range**; some APIs may evolve based on feedb
 
 Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
-### 0.2.3 _(current)_
+### 0.3.0 _(current)_
+
+> Includes one **Breaking Change** (the `nanoid` re-export is removed). During the 0.x phase we bump the minor whenever a breaking change ships, signaling downstream consumers to upgrade. Make sure to bump `@ydesign/react-editor` to `0.3.1` or later in lockstep.
 
 - **`GuidelinesHandler`** smart guides reworked into a **two-stage** flow: lines appear as a visual hint when you get close, snapping only kicks in when you get *closer*. A new `setConfig({ showThreshold, snapThreshold })` lets you tune both thresholds.
 - **`GuidelinesHandler`**: each axis snaps to its *nearest* candidate only — fixes the jitter caused by multiple snap targets overriding each other.
+- New `generateObjectId()` export (`utils/id.ts`) — encapsulates canvas object id generation rules.
 - Dependency: `fabric` `^6.7.1` → `^6.9.1`. Pulls in upstream fixes for `toDataURL` writing on `contextTop`, `undefined + char` text width bug, `loadFromJSON` accidentally adding an `objects` property, and the `Text.ts` ReDoS (CWE-1333) security patch.
 - Refactor: `src/common/` is now the single source of truth — `src/interface/` and `src/constants/` removed.
 - **Breaking**: `nanoid` is no longer re-exported. Use `generateObjectId()` instead.
@@ -76,7 +79,20 @@ Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
 Official React UI layer, built on React 18 + Ant Design v6 + MobX + mobx-state-tree. The npm package is currently `@ydesign/react-editor` and will be renamed to `@ydesign/react-editor` on v1.0.
 
-### 0.2.9 _(current)_
+### 0.3.1 _(current)_
+
+- Adapts to `@ydesign/core@0.3.0`: `idphoto-panel.tsx` switches its internal `nanoid()` call to `generateObjectId()`
+- No public API changes — upgrading from `0.3.0` is a simple `pnpm up @ydesign/react-editor`
+- After upgrading, smart guides switch from "snap on threshold" to "show first, snap closer" — tune via `store.editor?.guidelinesHandler.setConfig({ showThreshold, snapThreshold })`
+
+### 0.3.0
+
+- **Build tooling migration**: `tsc + rollup` → **Vite** (multi-entry ESM + single-file UMD bundle)
+- New CDN demo (bundler-less scenario); bundle entry at `@ydesign/react-editor/bundle`, global `window.YDesignEditor`
+- Reorganized `exports` field in package.json — clearer multi-path subpath imports
+- Dependency consolidation: `react-sortablejs` and friends inlined into the UMD bundle
+
+### 0.2.9
 
 - **New `<RulerButton />`** ([docs](/docs/interface/ruler)): a ruler & guides toggle at the bottom-right of the canvas, with an antd dropdown menu ("Show ruler / Clear guides"). On/off state persists in `localStorage`
 - New translation keys: `toolbar.ruler` / `toolbar.rulerShow` / `toolbar.rulerClear`

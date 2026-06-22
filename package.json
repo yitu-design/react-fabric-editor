@@ -6,7 +6,12 @@
   "private": true,
   "packageManager": "pnpm@10.13.1",
   "scripts": {
-    "dev": "turbo dev"
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "changeset": "changeset",
+    "version": "changeset version && pnpm sync-changelog && pnpm install --lockfile-only",
+    "release": "turbo build && changeset publish",
+    "sync-changelog": "node scripts/sync-changelog.mjs"
   },
   "keywords": [
     "tdesign",
@@ -19,6 +24,7 @@
   "author": "junhaoliao",
   "license": "SEE LICENSE IN LICENSE.md",
   "devDependencies": {
+    "@changesets/cli": "^2.29.7",
     "prettier": "^3.6.2",
     "turbo": "^2.6.0"
   },
