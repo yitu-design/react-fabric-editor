@@ -20,15 +20,15 @@ const config = {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
   },
 
-  // Set the production url of your site here
-  // url: 'https://your-docusaurus-site.example.com',
-  url: 'https://liaojunhao.github.io',
-  // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/open/',
+  // 自定义域名 ydesign.dev 已绑定到 liaojunhao/open 仓库的 gh-pages 分支
+  // CNAME 文件位于 static/CNAME（构建时自动拷贝到 build/CNAME）
+  url: 'https://ydesign.dev',
+  // 自定义域名独占根路径，不再需要 /open/ 前缀
+  baseUrl: '/',
 
   // GitHub pages deployment config.
-  // 源码在 yitu-design/react-fabric-editor，但构建产物发布到 liaojunhao/open（gh-pages 分支）
+  // 源码在 yitu-design/react-fabric-editor，构建产物仍发布到 liaojunhao/open（gh-pages 分支）
+  // 自定义域名仅替换访问入口，不影响部署目标仓库
   organizationName: 'liaojunhao', // 部署仓库所属的 GitHub 用户名
   projectName: 'open', // 部署仓库名
   deploymentBranch: 'gh-pages',

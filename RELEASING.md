@@ -254,7 +254,7 @@ cd apps/docs
 
 1. `pnpm build` 构建中英双语文档（产物在 `apps/docs/build/`）
 2. 推送到 `https://github.com/liaojunhao/open` 仓库的 `gh-pages` 分支
-3. 部署到 [https://liaojunhao.github.io/open/](https://liaojunhao.github.io/open/)
+3. 部署到自定义域名 [https://ydesign.dev](https://ydesign.dev)（CNAME 由 `apps/docs/static/CNAME` 维护）
 
 > 部署时会要求输入 GitHub 用户名和 PAT（Personal Access Token）。
 

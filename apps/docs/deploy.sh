@@ -29,4 +29,5 @@ echo "==> 3/3 推送到 $REPO_URL ($BRANCH)"
 git push -f "$REPO_URL" "$BRANCH"
 
 echo ""
-echo "✅ 部署完成！访问 https://liaojunhao.github.io/open/"
+echo "✅ 部署完成！访问 https://ydesign.dev"
+echo "   （首次绑定自定义域名后，DNS 与 HTTPS 证书可能需要几分钟到几小时生效）"
