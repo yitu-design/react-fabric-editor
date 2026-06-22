@@ -1,109 +1,238 @@
-# 发布流程
+# Monorepo 维护与发布手册
 
-本仓库使用 [Changesets](https://github.com/changesets/changesets) 管理 monorepo 版本与 CHANGELOG。
+本文档涵盖 `react-fabric-editor` monorepo 的**完整维护流程**：日常开发、版本管理、发布到 npm、文档部署、依赖升级、应急处理。
 
-## 包归属总览
+## 目录
 
-| 包 | 路径 | 发布到 npm | 受 Changesets 管理 | 备注 |
-|----|------|-----------|--------------------|------|
-| `@ydesign/core` | `packages/core` | ✅ | ✅ | **核心发布包** |
-| `@ydesign/react-editor` | `packages/react-editor` | ✅ | ✅ | **核心发布包** |
-| `create-ydesign` | `packages/create-ydesign` | ✅ | ❌（在 `ignore` 中） | 脚手架，独立节奏，**手动发布**（见下文） |
-| `@ydesign/vue-editor` | `packages/vue-editor` | ❌ | ❌ | `private: true`，规划中 |
-| `demo` | `apps/demo` | ❌ | ❌ | 内部演示应用 |
-| `docs` | `apps/docs` | ❌ | ❌ | 文档站，**用 `deploy.sh` 手动部署**（见下文） |
+- [一、项目全景](#一项目全景)
+- [二、一次性配置](#二一次性配置)
+- [三、日常开发流程](#三日常开发流程)
+- [四、发布流程](#四发布流程)
+  - [4.1 主流水线（核心 SDK 包）](#41-主流水线核心-sdk-包)
+  - [4.2 脚手架 `create-ydesign`（独立发布）](#42-脚手架-create-ydesign独立发布)
+  - [4.3 文档站 `apps/docs`（手动部署）](#43-文档站-appsdocs手动部署)
+- [五、依赖维护](#五依赖维护)
+- [六、速查表](#六速查表)
+- [七、应急处理](#七应急处理)
 
-只有 **`@ydesign/core` + `@ydesign/react-editor`** 走 `pnpm release` 这条主流水线。其余包按各自方式独立处理。
+---
 
-## 日常工作流
+## 一、项目全景
 
-### 1. 改完代码 → 写 changeset
+### 1.1 架构图
 
-每完成一个改动（PR / 功能 / bugfix）就写一份 changeset：
+```
+react-fabric-editor (monorepo, pnpm + turbo)
+│
+├── packages/
+│   ├── core/             ← @ydesign/core         （npm，Changesets 管）
+│   ├── react-editor/     ← @ydesign/react-editor （npm，Changesets 管）
+│   ├── create-ydesign/   ← create-ydesign        （npm，独立手动发布）
+│   └── vue-editor/       ← @ydesign/vue-editor   （private，规划中）
+│
+└── apps/
+    ├── demo/             ← demo                  （private，仅本地开发）
+    └── docs/             ← docs                  （private，deploy.sh 推 gh-pages）
+```
+
+### 1.2 包归属与发布渠道
+
+| 包 | 路径 | 发布到 npm | Changesets 管理 | 发布方式 |
+|----|------|:---:|:---:|------|
+| `@ydesign/core` | `packages/core` | ✅ | ✅ | `pnpm release` |
+| `@ydesign/react-editor` | `packages/react-editor` | ✅ | ✅ | `pnpm release` |
+| `create-ydesign` | `packages/create-ydesign` | ✅ | ❌（在 `ignore` 中） | 手动 `npm publish` |
+| `@ydesign/vue-editor` | `packages/vue-editor` | ❌ | ❌ | `private: true` |
+| `demo` | `apps/demo` | ❌ | ❌ | `private: true` |
+| `docs` | `apps/docs` | ❌ | ❌ | `apps/docs/deploy.sh` |
+
+### 1.3 包之间的依赖关系
+
+```
+@ydesign/react-editor ──depends on──> @ydesign/core
+                                         ↑
+demo ──depends on──> @ydesign/react-editor
+docs                 (无 npm 依赖关系，独立内容站)
+create-ydesign       (独立 CLI，模板内引用 @ydesign/react-editor)
+```
+
+发布主流水线时（`pnpm release`），Changesets 会自动按拓扑顺序先发 `core` 再发 `react-editor`，并把 `react-editor` 中的 `"@ydesign/core": "workspace:^"` 替换成具体版本（如 `^0.3.0`）。
+
+---
+
+## 二、一次性配置
+
+只在新机器或新协作者首次接入时做。
+
+### 2.1 安装环境
+
+```bash
+# Node 20+, pnpm 10+
+node -v   # >= 20
+pnpm -v   # >= 10
+
+# 仓库克隆 + 安装依赖
+git clone git@github.com:liaojunhao/react-fabric-editor.git
+cd react-fabric-editor
+pnpm install
+```
+
+### 2.2 配置 npm 发布权限（仅维护者）
+
+只有需要执行 `pnpm release` 的人需要配置。
+
+#### Step 1. 在 npmjs.com 生成 Granular Access Token
+
+打开 [https://www.npmjs.com/settings/~/tokens](https://www.npmjs.com/settings/~/tokens) → **Generate New Token** → **Granular Access Token**：
+
+| 字段 | 填 / 选 |
+|------|---------|
+| Token name | `<machine>-publish-<year>` |
+| Expiration | 90 天（到期再 rotate） |
+| **☑ Bypass two-factor authentication (2FA)** | **必须勾选** |
+| Allowed Packages and Scopes | 选 `Only select packages and scopes` → 添加 `@ydesign/core`、`@ydesign/react-editor`、`create-ydesign` |
+| Permissions | **Read and write** |
+
+> **关键点**：必须勾选 "Bypass 2FA"，否则每次 `npm publish` 都会卡在 OTP 输入。
+
+#### Step 2. 写入本地 `~/.npmrc`
+
+```bash
+echo "//registry.npmjs.org/:_authToken=npm_粘贴你的token" > ~/.npmrc
+```
+
+验证：
+
+```bash
+npm whoami    # 应显示你的 npm 用户名
+```
+
+#### Step 3. 安全注意事项
+
+- ⚠️ **token 等同于密码**，不要 commit 进 git、不要发到聊天
+- token 90 天到期，到期前去 [tokens 页面](https://www.npmjs.com/settings/~/tokens) rotate
+- 如果泄露，立即点 **Revoke** 删除，再生成新 token
+
+---
+
+## 三、日常开发流程
+
+### 3.1 写代码 → 提交 changeset
+
+每完成一个改动（功能 / bugfix / 重构）：
+
+```bash
+# 1. 改代码
+# 2. 写 changeset（描述这次改了什么）
+pnpm changeset
+
+# CLI 会问：
+#   - 改动了哪些包？
+#   - 每个包升级到 patch / minor / major？
+#   - 一句话描述
+
+# 3. commit 时把 .changeset/*.md 一起带上
+git add -A
+git commit -m "feat(core): support multi-select guidelines"
+git push
+```
+
+### 3.2 何时需要写 changeset，何时不需要
+
+| 改动类型 | 是否写 changeset |
+|---------|:---:|
+| 修了 npm 发布包的 bug / 加新功能 / 改 API | ✅ 写 |
+| 改了发布包的内部实现（不影响 API） | ✅ 写（标 patch） |
+| 改 `apps/demo` / `apps/docs` 的代码 | ❌ 不写（不发布） |
+| 改 README / RELEASING / 注释 / CI 配置 | ❌ 不写 |
+| 改 `packages/vue-editor`（private） | ❌ 不写 |
+| 升级 fabric / react 等运行时依赖 | ✅ 写（影响产物） |
+| 升级 typescript / vite 等构建工具 | ❌ 通常不写 |
+
+> **不确定时**：宁可写。`changeset --empty` 也是合法选项，可以记录"这次提交涉及包但无需 bump"。
+
+### 3.3 changeset 中 bump 类型选择（0.x 阶段）
+
+| 改动 | 选 |
+|------|-----|
+| 修 bug、行为修正、内部重构 | **patch**（0.3.0 → 0.3.1） |
+| 加新方法 / 组件 / 选项 | **minor**（0.3.0 → 0.4.0） |
+| 改 / 删已存在的公开 API | **minor**（0.x 阶段惯例） |
+| breaking change 集合（v1.0 之前的最后一波） | **major**（极少用） |
+
+> 1.0+ 后严格遵循 [SemVer](https://semver.org/lang/zh-CN/)：breaking → major。
+
+### 3.4 一次改了多个包
+
+比如同时改了 core 和 react-editor：
 
 ```bash
 pnpm changeset
+# 包: 同时勾选 @ydesign/core + @ydesign/react-editor
+# bump: 都选 minor
+# summary: 一句话说明两个包的改动联动
 ```
 
-按交互选 **受影响的包** + **bump 类型**（major / minor / patch）+ **一句话描述**。
+会生成一份 changeset，但同时记录两个包的 bump，`pnpm version` 时一次性 bump 两个。
 
-CLI 会在 `.changeset/<random-name>.md` 生成一个待发布单，**记得提交**。
+---
 
-> **0.x 阶段约定**：含 breaking 走 minor；新功能走 minor；纯修复走 patch。1.0+ 后严格按 SemVer。
+## 四、发布流程
 
-### 2. 准备发布 → bump 版本
+按工件类型分三种：
+
+### 4.1 主流水线（核心 SDK 包）
+
+发布 `@ydesign/core` 和 `@ydesign/react-editor`。
+
+#### 标准流程
 
 ```bash
+# 1. 准备发布 → 自动 bump 版本号 + 改 CHANGELOG + 同步 docs + 重生成 lockfile
 pnpm version
-```
 
-这一步会自动：
+# 2. 仔细 review diff
+git diff
+git status
 
-1. 读取 `.changeset/*.md`，按拓扑顺序计算每个包应该升到哪个版本
-2. 更新所有受影响包的 `package.json#version`
-3. 自动同步内部依赖范围：`react-editor` 的 `"@ydesign/core": "workspace:^"` 在发布瞬间会被替换为 `^<core 版本>`
-4. 把 changeset 内容追加到各包 `CHANGELOG.md`
-5. 删除已消费的 `.changeset/*.md`
-6. 调用 `pnpm sync-changelog` 同步到 docs 中文汇总页（`apps/docs/src/pages/changelog.md`）
-7. 重生成 lockfile（`pnpm install --lockfile-only`）
-
-**仔细 review diff** 后提交：
-
-```bash
+# 3. commit 版本变更
 git add -A
 git commit -m "chore: version packages"
-```
 
-### 3. 发布到 npm
-
-```bash
+# 4. 发布到 npm + 自动打 git tag
 pnpm release
-```
 
-这一步会：
-
-1. `turbo build` 全量构建
-2. `changeset publish` 按拓扑顺序逐个 `npm publish`
-3. 给每个发布的包打 git tag
-
-最后推送：
-
-```bash
+# 5. 推送代码和 tag
 git push --follow-tags
 ```
 
-## 常见操作
+#### `pnpm version` 在做什么
 
-| 场景 | 命令 |
-|------|------|
-| 查看待发布列表 | `pnpm changeset status` |
-| 撤销一份 changeset | 删除 `.changeset/<name>.md` |
-| 进入预发模式（beta / rc） | `pnpm changeset pre enter beta` |
-| 退出预发模式 | `pnpm changeset pre exit` |
-| 仅同步 docs（不 bump） | `pnpm sync-changelog` |
+1. 读取 `.changeset/*.md`，按 changeset 计算每个包应该升到哪个版本
+2. 更新所有受影响包的 `package.json#version`
+3. 自动同步内部依赖范围：`react-editor` 的 `"@ydesign/core": "workspace:^"` 在发布时被替换为 `^<core 版本>`
+4. 把 changeset 内容追加到各包 `CHANGELOG.md`
+5. 删除已消费的 `.changeset/*.md`
+6. 调用 `pnpm sync-changelog`，把单包 CHANGELOG 同步到 `apps/docs/src/pages/changelog.md`
+7. 重生成 lockfile（`pnpm install --lockfile-only`）
 
-## 文档同步策略
+#### `pnpm release` 在做什么
 
-| 数据源 | 同步方向 | 维护方式 |
-|--------|---------|---------|
-| `packages/core/CHANGELOG.md` | → `apps/docs/src/pages/changelog.md` | **唯一中文数据源**，由 `pnpm version` 自动同步 |
-| `packages/react-editor/CHANGELOG.md` | → 同上 | 同上 |
-| `apps/docs/i18n/en/.../changelog.md` | 无 | **人工翻译**——发布后请同步翻译 |
+1. `pnpm build:libs`：用 turbo 只构建 `@ydesign/core` 和 `@ydesign/react-editor`（demo / docs / create-ydesign 不参与）
+2. `changeset publish`：按拓扑顺序逐包 `npm publish`
+3. 给每个发布的包打 git tag
 
-中文 changelog 的源头是单包 `CHANGELOG.md`；docs 中文汇总页是**派生产物**，请勿手动修改。
+### 4.2 脚手架 `create-ydesign`（独立发布）
 
-## 单独发布 `create-ydesign`（脚手架）
-
-`create-ydesign` 不进 changesets 流程，按需手动发布：
+`create-ydesign` 不在 Changesets 流程中，按需独立发布：
 
 ```bash
 cd packages/create-ydesign
 
-# 1. 改版本号（手动 / 用 npm version 自动 bump）
+# 1. 改版本号
 npm version patch        # 0.0.3 → 0.0.4
-# 或 npm version minor / major
 
-# 2. 发布
+# 2. 发布（prepublishOnly 会自动跑 npm run build）
 npm publish
 
 # 3. 提交并打 tag
@@ -114,20 +243,113 @@ git tag "create-ydesign@$(node -p "require('./packages/create-ydesign/package.js
 git push --follow-tags
 ```
 
-`prepublishOnly` 钩子已配置 `npm run build`，发布前会自动构建。
-
-## 部署文档站（不走 npm）
+### 4.3 文档站 `apps/docs`（手动部署）
 
 ```bash
 cd apps/docs
 ./deploy.sh
 ```
 
-会构建中英双语文档并推送到 `gh-pages` 分支。详见脚本注释。
+脚本会：
 
-## 应急处理
+1. `pnpm build` 构建中英双语文档（产物在 `apps/docs/build/`）
+2. 推送到 `https://github.com/liaojunhao/open` 仓库的 `gh-pages` 分支
+3. 部署到 [https://liaojunhao.github.io/open/](https://liaojunhao.github.io/open/)
 
-### 误发布 / 误 bump
+> 部署时会要求输入 GitHub 用户名和 PAT（Personal Access Token）。
+
+---
+
+## 五、依赖维护
+
+### 5.1 升级运行时依赖（如 `fabric`）
+
+```bash
+# 1. 升级
+pnpm --filter @ydesign/core up fabric@^6.9.1
+
+# 2. 验证构建 + typecheck
+pnpm build:libs
+pnpm --filter @ydesign/react-editor typecheck
+
+# 3. 写 changeset 记录
+pnpm changeset
+# 选 @ydesign/core → patch（如果是 fabric 自身 patch）或 minor（fabric minor）
+# summary: "fabric ^6.7.1 → ^6.9.1, 吸收 ... 修复"
+```
+
+### 5.2 升级开发工具（如 `typescript`、`vite`）
+
+```bash
+# 全仓库统一升级（推荐）
+pnpm up -r typescript
+
+# 或某个 workspace
+pnpm --filter @ydesign/core up typescript
+```
+
+通常不写 changeset（不影响 npm 用户）。
+
+### 5.3 lockfile 维护
+
+```bash
+# 看哪些包有锁文件冲突 / 不一致
+pnpm install --frozen-lockfile
+
+# 强制重生成
+rm pnpm-lock.yaml
+pnpm install
+```
+
+`pnpm version` 会自动跑 `pnpm install --lockfile-only`，所以发布流程中无需手动维护 lockfile。
+
+---
+
+## 六、速查表
+
+### 6.1 命令速查
+
+| 任务 | 命令 |
+|------|------|
+| 安装依赖 | `pnpm install` |
+| 全量本地开发（turbo dev） | `pnpm dev` |
+| 全量构建 | `pnpm build` |
+| 仅构建发布包 | `pnpm build:libs` |
+| 跑文档 dev server | `pnpm --filter docs dev` |
+| 跑 demo dev server | `pnpm --filter demo dev` |
+| 写 changeset | `pnpm changeset` |
+| 看待发布 | `pnpm changeset status` |
+| 准备发布 | `pnpm version` |
+| 发布到 npm | `pnpm release` |
+| 仅同步 docs（不 bump） | `pnpm sync-changelog` |
+| 单独发 create-ydesign | `cd packages/create-ydesign && npm version patch && npm publish` |
+| 部署文档 | `cd apps/docs && ./deploy.sh` |
+
+### 6.2 文件速查
+
+| 文件 | 作用 |
+|------|------|
+| `.changeset/config.json` | Changesets 配置 |
+| `.changeset/*.md` | 待发布的变更说明（每个 PR / 改动一个） |
+| `packages/*/CHANGELOG.md` | 各包变更历史（**单一中文数据源**，由 `pnpm version` 维护） |
+| `apps/docs/src/pages/changelog.md` | docs 中文汇总页（**自动生成**，勿手改） |
+| `apps/docs/i18n/en/.../changelog.md` | docs 英文汇总页（**人工翻译**） |
+| `~/.npmrc` | npm 认证 token（本地，不进 git） |
+| `pnpm-lock.yaml` | pnpm 锁文件（进 git） |
+
+### 6.3 文档同步策略
+
+| 数据源 | 同步方向 | 维护方式 |
+|--------|---------|---------|
+| `packages/core/CHANGELOG.md` | → `apps/docs/src/pages/changelog.md` | **单一中文数据源**，由 `pnpm version` 自动同步 |
+| `packages/react-editor/CHANGELOG.md` | → 同上 | 同上 |
+| `apps/docs/i18n/en/.../changelog.md` | 无 | **人工翻译**（发布后请同步翻译） |
+
+---
+
+## 七、应急处理
+
+### 7.1 误发布 / 误 bump
 
 ```bash
 # 1. 撤销本地 commit
@@ -136,12 +358,68 @@ git reset --hard HEAD~1
 # 2. 如果已 publish 到 npm，且发布时间 < 72h，可 unpublish 重发：
 npm unpublish @ydesign/<pkg>@<version>
 
-# 3. 如果 > 72h，按 semver 直接发新版（向前修复）
+# 3. 如果 > 72h，按 SemVer 直接发新版（向前修复）
 ```
 
-### 包之间发布顺序错了
+### 7.2 publish 中途失败（部分包发了，部分没发）
 
-`changeset publish` 默认按依赖拓扑顺序，无需手动管理。如果手动 publish 时漏发了底层包：
+```bash
+# 重试 release，已发的包会被 changesets 自动 skip
+pnpm release
+```
 
-- 上层包安装时会失败（`ENOTFOUND` 或版本不匹配）
-- 立即补发底层即可，npm 不要求两个 publish 严格同步
+### 7.3 Token 失效 / 泄露
+
+```bash
+# 1. 浏览器打开 https://www.npmjs.com/settings/~/tokens 把旧 token Revoke
+# 2. 生成新 GAT（同 2.2 步骤），勾选 Bypass 2FA
+# 3. 重写 ~/.npmrc
+echo "//registry.npmjs.org/:_authToken=npm_新token" > ~/.npmrc
+```
+
+### 7.4 changeset status 报"包变了但没有 changeset"
+
+```bash
+# 如果这次改动确实不需要 bump（如改了 README）
+pnpm changeset --empty
+
+# 如果改动需要 bump 但忘了写
+pnpm changeset
+```
+
+### 7.5 build:libs 失败但 turbo 显示 cache hit
+
+```bash
+# 清缓存重跑
+pnpm exec turbo run build --force --filter=@ydesign/core --filter=@ydesign/react-editor
+```
+
+### 7.6 docs 部署失败 / gh-pages 推送被拒
+
+```bash
+# 检查脚本里 REPO_URL 和你 GitHub PAT 权限
+# PAT 需要 repo 范围 (private repo 推送)
+# 可以在 https://github.com/settings/tokens 生成新的 PAT
+```
+
+---
+
+## 进阶（可选）
+
+### 接入 GitHub Actions 自动发布
+
+接入 [changesets/action](https://github.com/changesets/action) 后，工作流变成：
+
+```
+改完代码 → 写 changeset → push 到 master
+            ↓
+   GitHub Actions 自动开一个 "Version PR"（包含所有 bump）
+            ↓
+   review + merge 这个 PR
+            ↓
+   GitHub Actions 自动 publish 到 npm + 打 tag
+```
+
+需要在 GitHub 仓库 secrets 里配置 `NPM_TOKEN`（即 `~/.npmrc` 里那个 GAT）。
+
+> 配置方法见 [Changesets GitHub Action 文档](https://github.com/changesets/action)。
