@@ -8,9 +8,10 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
+    "build:libs": "turbo build --filter=@ydesign/core --filter=@ydesign/react-editor",
     "changeset": "changeset",
     "version": "changeset version && pnpm sync-changelog && pnpm install --lockfile-only",
-    "release": "turbo build && changeset publish",
+    "release": "pnpm build:libs && changeset publish",
     "sync-changelog": "node scripts/sync-changelog.mjs"
   },
   "keywords": [

@@ -2,14 +2,18 @@
 
 本仓库使用 [Changesets](https://github.com/changesets/changesets) 管理 monorepo 版本与 CHANGELOG。
 
-## 受管包
+## 包归属总览
 
-| 包 | 是否随 changesets 发布 |
-|----|------------------------|
-| `@ydesign/core` | ✅ |
-| `@ydesign/react-editor` | ✅ |
-| `create-ydesign` | ✅ |
-| `@ydesign/vue-editor` | ❌（`private: true`，被 `.changeset/config.json#ignore` 覆盖） |
+| 包 | 路径 | 发布到 npm | 受 Changesets 管理 | 备注 |
+|----|------|-----------|--------------------|------|
+| `@ydesign/core` | `packages/core` | ✅ | ✅ | **核心发布包** |
+| `@ydesign/react-editor` | `packages/react-editor` | ✅ | ✅ | **核心发布包** |
+| `create-ydesign` | `packages/create-ydesign` | ✅ | ❌（在 `ignore` 中） | 脚手架，独立节奏，**手动发布**（见下文） |
+| `@ydesign/vue-editor` | `packages/vue-editor` | ❌ | ❌ | `private: true`，规划中 |
+| `demo` | `apps/demo` | ❌ | ❌ | 内部演示应用 |
+| `docs` | `apps/docs` | ❌ | ❌ | 文档站，**用 `deploy.sh` 手动部署**（见下文） |
+
+只有 **`@ydesign/core` + `@ydesign/react-editor`** 走 `pnpm release` 这条主流水线。其余包按各自方式独立处理。
 
 ## 日常工作流
 
@@ -87,6 +91,39 @@ git push --follow-tags
 | `apps/docs/i18n/en/.../changelog.md` | 无 | **人工翻译**——发布后请同步翻译 |
 
 中文 changelog 的源头是单包 `CHANGELOG.md`；docs 中文汇总页是**派生产物**，请勿手动修改。
+
+## 单独发布 `create-ydesign`（脚手架）
+
+`create-ydesign` 不进 changesets 流程，按需手动发布：
+
+```bash
+cd packages/create-ydesign
+
+# 1. 改版本号（手动 / 用 npm version 自动 bump）
+npm version patch        # 0.0.3 → 0.0.4
+# 或 npm version minor / major
+
+# 2. 发布
+npm publish
+
+# 3. 提交并打 tag
+cd ../..
+git add packages/create-ydesign/package.json
+git commit -m "release: create-ydesign@$(node -p "require('./packages/create-ydesign/package.json').version")"
+git tag "create-ydesign@$(node -p "require('./packages/create-ydesign/package.json').version")"
+git push --follow-tags
+```
+
+`prepublishOnly` 钩子已配置 `npm run build`，发布前会自动构建。
+
+## 部署文档站（不走 npm）
+
+```bash
+cd apps/docs
+./deploy.sh
+```
+
+会构建中英双语文档并推送到 `gh-pages` 分支。详见脚本注释。
 
 ## 应急处理
 

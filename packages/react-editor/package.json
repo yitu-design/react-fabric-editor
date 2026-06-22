@@ -23,8 +23,7 @@
     "dev": "vite build --watch",
     "build": "vite build && vite build --config vite.config.bundle.ts",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview",
-    "prepublishOnly": "pnpm build"
+    "preview": "vite preview"
   },
   "keywords": [
     "ydesign",
