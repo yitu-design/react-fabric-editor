@@ -155,7 +155,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
             style={{
               position: 'fixed',
               top: 12,
-              right: 16,
+              right: '30%',
               zIndex: 1100,
               pointerEvents: 'auto',
             }}
