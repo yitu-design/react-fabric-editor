@@ -39,6 +39,7 @@ const external = [
   /^styled-components($|\/)/,
   /^@ydesign\/core($|\/)/,
   /^@ydesign\/ui-tokens($|\/)/,
+  /^@ydesign\/editor-store($|\/)/,
 ];
 
 export default defineConfig({
