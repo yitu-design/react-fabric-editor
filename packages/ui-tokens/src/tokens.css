@@ -2,17 +2,27 @@
  * @ydesign/ui-tokens — 设计 tokens（CSS variables）
  *
  * 命名约定：语义化（--ydl-color-bg）而非具体色值（--ydl-blue-500）
- * 命名前缀：ydl-（ydesign-light 缩写，避免和宿主页面 token 冲突）
+ * 命名前缀：ydl-（避免和宿主页面 token 冲突）
  *
- * 当前 light/dark 值精确对齐 antd v6 默认主题，
- * 确保从 antd theme.useToken() 迁移到 CSS variables 时视觉零变化。
+ * 主题切换通过 <html> 上的两个 data 属性：
+ *   data-theme="light" | "dark"        ← 明暗模式
+ *   data-preset="default" | "sky" | "lavender" | "mint" | "netflix" |
+ *                "uber" | "spotify" | "coinbase" | "airbnb" |
+ *                "discord" | "rabbit"   ← 主色预设
  *
- * 后续可按 HeroUI / Park UI 视觉语言调整这些值，无需改业务代码。
+ * 每个 preset 仅需覆盖 --ydl-color-primary，其他 primary 派生色（hover /
+ * active / bg / border）通过 color-mix() 自动计算，light / dark 各用不同
+ * 公式（dark 下 hover/active 偏亮、bg 偏深）。
+ *
+ * 浏览器要求：支持 color-mix()（Chrome 111+ / Safari 16.2+ / Firefox 113+）。
  */
+
+/* ============================================================ */
+/* Light（默认）                                                 */
+/* ============================================================ */
 
 :root,
 [data-theme='light'] {
-  /* ============ 颜色 ============ */
   /* —— 背景层（从外到内：layout → container → elevated） */
   --ydl-color-bg-layout: #f5f5f5;
   --ydl-color-bg-container: #ffffff;
@@ -35,14 +45,19 @@
   --ydl-color-border: #d9d9d9;
   --ydl-color-border-secondary: #f0f0f0;
 
-  /* —— 品牌主色（蓝） */
+  /* —— 品牌主色（默认 default preset = 蓝色，可被 [data-preset] 覆盖） */
   --ydl-color-primary: #1677ff;
-  --ydl-color-primary-hover: #4096ff;
-  --ydl-color-primary-active: #0958d9;
-  --ydl-color-primary-bg: #e6f4ff;
-  --ydl-color-primary-bg-hover: #bae0ff;
-  --ydl-color-primary-border: #91caff;
-  --ydl-color-primary-text: #1677ff;
+
+  /* —— primary 派生色（light 公式：hover 偏亮、active 偏暗） */
+  --ydl-color-primary-hover: color-mix(in srgb, var(--ydl-color-primary) 85%, white);
+  --ydl-color-primary-active: color-mix(in srgb, var(--ydl-color-primary) 78%, black);
+  --ydl-color-primary-bg: color-mix(in srgb, var(--ydl-color-primary) 10%, var(--ydl-color-bg-container));
+  --ydl-color-primary-bg-hover: color-mix(in srgb, var(--ydl-color-primary) 20%, var(--ydl-color-bg-container));
+  --ydl-color-primary-border: color-mix(in srgb, var(--ydl-color-primary) 38%, var(--ydl-color-bg-container));
+  --ydl-color-primary-text: var(--ydl-color-primary);
+
+  /* —— primary 文字色（在 primary 实色背景上的可读色，跟随 light/dark 自动反色） */
+  --ydl-color-primary-fg: #ffffff;
 
   /* —— 功能色 */
   --ydl-color-success: #52c41a;
@@ -57,7 +72,7 @@
   --ydl-color-error-bg: #fff2f0;
   --ydl-color-error-border: #ffccc7;
 
-  --ydl-color-info: #1677ff;
+  --ydl-color-info: var(--ydl-color-primary);
 
   /* ============ 圆角 ============ */
   --ydl-radius-xs: 2px;
@@ -116,6 +131,10 @@
   --ydl-control-height-lg: 40px;
 }
 
+/* ============================================================ */
+/* Dark                                                          */
+/* ============================================================ */
+
 [data-theme='dark'] {
   /* —— 背景 */
   --ydl-color-bg-layout: #000000;
@@ -139,16 +158,14 @@
   --ydl-color-border: #424242;
   --ydl-color-border-secondary: #303030;
 
-  /* —— 品牌主色（dark 主题对应 antd v6 的偏移色） */
-  --ydl-color-primary: #1668dc;
-  --ydl-color-primary-hover: #3c89e8;
-  --ydl-color-primary-active: #1554ad;
-  --ydl-color-primary-bg: #111a2c;
-  --ydl-color-primary-bg-hover: #112545;
-  --ydl-color-primary-border: #15325b;
-  --ydl-color-primary-text: #1668dc;
+  /* —— primary 派生色（dark 公式：hover/active 偏亮，bg 偏深） */
+  --ydl-color-primary-hover: color-mix(in srgb, var(--ydl-color-primary) 80%, white);
+  --ydl-color-primary-active: color-mix(in srgb, var(--ydl-color-primary) 70%, white);
+  --ydl-color-primary-bg: color-mix(in srgb, var(--ydl-color-primary) 18%, var(--ydl-color-bg-container));
+  --ydl-color-primary-bg-hover: color-mix(in srgb, var(--ydl-color-primary) 30%, var(--ydl-color-bg-container));
+  --ydl-color-primary-border: color-mix(in srgb, var(--ydl-color-primary) 42%, var(--ydl-color-bg-container));
 
-  /* —— 功能色 */
+  /* —— 功能色（dark 调暗版） */
   --ydl-color-success: #49aa19;
   --ydl-color-success-bg: #162312;
   --ydl-color-success-border: #274916;
@@ -160,6 +177,29 @@
   --ydl-color-error: #dc4446;
   --ydl-color-error-bg: #2c1618;
   --ydl-color-error-border: #58181c;
+}
 
-  --ydl-color-info: #1668dc;
+/* ============================================================ */
+/* 主色预设（Presets）                                           */
+/* —— 仅覆盖 --ydl-color-primary，hover/bg 等通过 color-mix       */
+/*    根据当前 light/dark 自动派生。                              */
+/* ============================================================ */
+
+/* default 在 :root 已定义 #1677ff，留空块仅作占位说明 */
+[data-preset='default'] { --ydl-color-primary: #1677ff; }
+
+[data-preset='sky']      { --ydl-color-primary: #06b6d4; }
+[data-preset='lavender'] { --ydl-color-primary: #a78bfa; }
+[data-preset='mint']     { --ydl-color-primary: #10b981; }
+[data-preset='netflix']  { --ydl-color-primary: #e50914; }
+[data-preset='uber']     { --ydl-color-primary: #2c2c2c; }
+[data-preset='spotify']  { --ydl-color-primary: #1db954; }
+[data-preset='coinbase'] { --ydl-color-primary: #0052ff; }
+[data-preset='airbnb']   { --ydl-color-primary: #ff385c; }
+[data-preset='discord']  { --ydl-color-primary: #5865f2; }
+[data-preset='rabbit']   { --ydl-color-primary: #f59e0b; }
+
+/* —— uber 在 dark 模式下需要反白（黑色 primary 在黑底不可见） */
+[data-theme='dark'][data-preset='uber'] {
+  --ydl-color-primary: #ededed;
 }

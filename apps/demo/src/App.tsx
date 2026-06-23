@@ -8,11 +8,12 @@ import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
 import { useProject } from '@ydesign/react-editor/project';
 import { Topbar } from '@ydesign/react-editor/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
+import { ThemeSwitcher, useTheme } from '@ydesign/ui-react/theme';
 import { App as AntdApp, ConfigProvider, theme, Spin } from 'antd';
 
 import type { ParamsType } from './main';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { unitToPx } from '@ydesign/react-editor/utils/unit';
 import { translate } from '@ydesign/react-editor/utils/l10n';
@@ -23,24 +24,15 @@ import '@ydesign/react-editor/style.css';
 import zhCh from './translations/zh-ch.json';
 import enUs from './translations/en.json';
 
-// 跟随系统切换主题
-function usePrefersDark() {
-  const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    const mql = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => setDark(mql.matches);
-    onChange();
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-
-  return dark;
-}
-
 function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();
-  const dark = usePrefersDark();
+  /**
+   * 接入 @ydesign/ui-react 的主题系统：
+   *   - mode  : light / dark
+   *   - color : 当前预设在当前明暗下的主色 hex（用来联动 antd colorPrimary）
+   * 切换由右上角 <ThemeSwitcher /> 触发，状态持久化到 localStorage。
+   */
+  const { mode, color } = useTheme();
 
   const loadData = async () => {
     /**
@@ -140,10 +132,10 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
   return (
     <ConfigProvider
       theme={{
-        algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        algorithm: mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-          colorPrimary: '#2253eb',
-          colorLink: '#2253eb',
+          colorPrimary: color,
+          colorLink: color,
         },
       }}
     >
@@ -154,9 +146,22 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
             height: '100vh',
             display: 'flex',
             flexDirection: 'column',
+            background: 'var(--ydl-color-bg-layout)',
           }}
         >
           <Topbar store={store} />
+          {/* 演示用主题切换器：明暗 + 11 个主色预设。固定到右上角，仅在 demo 中出现。 */}
+          <div
+            style={{
+              position: 'fixed',
+              top: 12,
+              right: 16,
+              zIndex: 1100,
+              pointerEvents: 'auto',
+            }}
+          >
+            <ThemeSwitcher />
+          </div>
           <div style={{ height: 'calc(100% - 55px)', width: '100vw' }}>
             <DesignEditorContainer className="design-app-container">
               <SidePanelWrap>

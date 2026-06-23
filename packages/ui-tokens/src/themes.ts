@@ -1,0 +1,149 @@
+/**
+ * 主题切换 API（framework-agnostic）
+ *
+ * 通过修改 <html> 的 data-theme + data-preset 触发 CSS variable cascade，
+ * 所有读取 var(--ydl-*) 的 UI 立刻跟随变化。
+ *
+ * 持久化到 localStorage，下次访问自动恢复。
+ *
+ * React 侧用 @ydesign/ui-react 的 useTheme hook 包装；
+ * Vue 侧用 @ydesign/ui-vue 的 useTheme composable 包装。
+ */
+
+export type ThemeMode = 'light' | 'dark';
+
+export type ThemePreset =
+  | 'default'
+  | 'sky'
+  | 'lavender'
+  | 'mint'
+  | 'netflix'
+  | 'uber'
+  | 'spotify'
+  | 'coinbase'
+  | 'airbnb'
+  | 'discord'
+  | 'rabbit';
+
+export interface ThemeState {
+  mode: ThemeMode;
+  preset: ThemePreset;
+}
+
+export interface PresetMeta {
+  id: ThemePreset;
+  label: string;
+  /** 该预设在 light 模式下的主色值（可用于在 JS 里联动 antd ConfigProvider 等） */
+  color: string;
+  /** 在 dark 模式下的主色值（多数与 light 相同，uber 等特殊预设例外） */
+  colorDark?: string;
+}
+
+export const PRESETS: readonly PresetMeta[] = [
+  { id: 'default',  label: 'Default',  color: '#1677ff' },
+  { id: 'sky',      label: 'Sky',      color: '#06b6d4' },
+  { id: 'lavender', label: 'Lavender', color: '#a78bfa' },
+  { id: 'mint',     label: 'Mint',     color: '#10b981' },
+  { id: 'netflix',  label: 'Netflix',  color: '#e50914' },
+  { id: 'uber',     label: 'Uber',     color: '#2c2c2c', colorDark: '#ededed' },
+  { id: 'spotify',  label: 'Spotify',  color: '#1db954' },
+  { id: 'coinbase', label: 'Coinbase', color: '#0052ff' },
+  { id: 'airbnb',   label: 'Airbnb',   color: '#ff385c' },
+  { id: 'discord',  label: 'Discord',  color: '#5865f2' },
+  { id: 'rabbit',   label: 'Rabbit',   color: '#f59e0b' },
+] as const;
+
+/** 给定 mode + preset，返回该预设当前应显示的主色十六进制（用于 JS 侧联动）。 */
+export const resolvePresetColor = (preset: ThemePreset, mode: ThemeMode): string => {
+  const meta = PRESETS.find(p => p.id === preset) ?? PRESETS[0];
+  return mode === 'dark' && meta.colorDark ? meta.colorDark : meta.color;
+};
+
+const STORAGE_KEY = 'ydl-theme';
+const DEFAULT_STATE: ThemeState = { mode: 'light', preset: 'default' };
+const VALID_MODES: ReadonlySet<ThemeMode> = new Set(['light', 'dark'] as const);
+const VALID_PRESETS: ReadonlySet<ThemePreset> = new Set(PRESETS.map(p => p.id));
+
+const isBrowser = typeof document !== 'undefined' && typeof window !== 'undefined';
+
+const readStorage = (): Partial<ThemeState> | null => {
+  if (!isBrowser) return null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ThemeState>;
+    const mode = parsed.mode && VALID_MODES.has(parsed.mode) ? parsed.mode : undefined;
+    const preset = parsed.preset && VALID_PRESETS.has(parsed.preset) ? parsed.preset : undefined;
+    return mode || preset ? { mode, preset } : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeStorage = (state: ThemeState): void => {
+  if (!isBrowser) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    /* localStorage 不可用（隐私模式 / quota 满）—— 静默忽略 */
+  }
+};
+
+const applyToDOM = (state: ThemeState): void => {
+  if (!isBrowser) return;
+  const html = document.documentElement;
+  html.dataset.theme = state.mode;
+  html.dataset.preset = state.preset;
+};
+
+let _state: ThemeState = (() => {
+  const stored = readStorage();
+  return {
+    mode: stored?.mode ?? DEFAULT_STATE.mode,
+    preset: stored?.preset ?? DEFAULT_STATE.preset,
+  };
+})();
+
+/** 浏览器侧首次加载即同步到 DOM（避免首屏闪烁）。 */
+if (isBrowser) {
+  applyToDOM(_state);
+}
+
+const listeners = new Set<(state: ThemeState) => void>();
+
+/** 读取当前主题状态（snapshot）。 */
+export const getTheme = (): ThemeState => ({ ..._state });
+
+/**
+ * 修改主题（部分字段）。
+ * 自动同步到 <html> data 属性、写入 localStorage、广播给订阅者。
+ */
+export const setTheme = (patch: Partial<ThemeState>): ThemeState => {
+  const next: ThemeState = {
+    mode: patch.mode && VALID_MODES.has(patch.mode) ? patch.mode : _state.mode,
+    preset: patch.preset && VALID_PRESETS.has(patch.preset) ? patch.preset : _state.preset,
+  };
+  if (next.mode === _state.mode && next.preset === _state.preset) return _state;
+  _state = next;
+  applyToDOM(_state);
+  writeStorage(_state);
+  listeners.forEach(fn => {
+    try {
+      fn(_state);
+    } catch {
+      /* 单个监听器异常不应中断其他监听器 */
+    }
+  });
+  return _state;
+};
+
+/** 订阅主题变化，返回取消订阅函数。 */
+export const subscribeTheme = (fn: (state: ThemeState) => void): (() => void) => {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+};
+
+/** 切换 light / dark 的快捷方法。 */
+export const toggleMode = (): ThemeState => setTheme({ mode: _state.mode === 'light' ? 'dark' : 'light' });

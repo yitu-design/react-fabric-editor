@@ -28,6 +28,10 @@
       "import": "./dist/tailwind-preset.js",
       "types": "./dist/tailwind-preset.d.ts"
     },
+    "./themes": {
+      "import": "./dist/themes.js",
+      "types": "./dist/themes.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
