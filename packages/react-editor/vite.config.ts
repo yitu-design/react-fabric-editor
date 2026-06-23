@@ -38,6 +38,7 @@ const external = [
   /^mobx-state-tree($|\/)/,
   /^styled-components($|\/)/,
   /^@ydesign\/core($|\/)/,
+  /^@ydesign\/ui-tokens($|\/)/,
 ];
 
 export default defineConfig({

@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { theme } from 'antd';
+import { tokens } from '@ydesign/ui-tokens';
 import { mobileStyle } from '@/utils/screen';
 
 const SidePanelTab = styled.div`
@@ -29,13 +29,11 @@ interface SectionTabProps {
   iconSize?: number;
 }
 export const SectionTab = ({ children, name, iconSize, onClick, active }: SectionTabProps) => {
-  const { token } = theme.useToken();
-
   return (
     <SidePanelTab
       className={`design-side-panel-tab ${active ? 'active' : ''}`}
       onClick={onClick}
-      style={{ '--side-panel-tab-active-bg': token.colorPrimaryBg } as React.CSSProperties}
+      style={{ '--side-panel-tab-active-bg': tokens.color.primaryBg.css } as React.CSSProperties}
     >
       <div style={{ fontSize: iconSize || 14 }}>{children}</div>
       <div style={{ paddingTop: 3, userSelect: 'none' }}>{name}</div>

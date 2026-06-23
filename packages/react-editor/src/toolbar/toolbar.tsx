@@ -17,7 +17,8 @@ import { ImageToolbar } from './image-toolbar';
 import { ManyToolbar } from './many-toolbar';
 import { FigureToolbar } from './figure-toolbar';
 
-import { Button, Divider, Space, theme } from 'antd';
+import { Button, Divider, Space } from 'antd';
+import { tokens } from '@ydesign/ui-tokens';
 import { Check, X } from 'lucide-react';
 
 import { mobileStyle } from '@/utils/screen';
@@ -102,7 +103,6 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const currentElement = store.selectedElements[0]; // 当前选中的元素
   const isLocked = store.selectedElements.length && store.selectedElements.every(e => e?.locked); // 是否有锁
   const isCrop = oneElement && currentElement?.isCropping; // 是否启动裁剪模式
-  const { token } = theme.useToken();
   let CurrentToolbar = oneElement && ComponentsTypes[currentElement?.type];
   // 这里的目的为了可以多个同类型的元素设置
   oneType ? (CurrentToolbar = ComponentsTypes[currentElement?.type]) : store.selectedElements.length > 1 && (CurrentToolbar = ComponentsTypes.many);
@@ -123,7 +123,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const Group = (null == jsComponents ? void 0 : jsComponents.Group) || GroupButton;
 
   return (
-    <NavbarContainer className="bp5-navbar design-toolbar" style={{ backgroundColor: token.colorBgContainer, color: token.colorText }}>
+    <NavbarContainer className="bp5-navbar design-toolbar" style={{ backgroundColor: tokens.color.bgContainer.css, color: tokens.color.text.css }}>
       <NavInner>
         {/* 左侧公共 */}
         {!isCrop && <History store={store} />}

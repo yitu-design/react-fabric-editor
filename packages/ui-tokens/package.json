@@ -1,0 +1,62 @@
+{
+  "name": "@ydesign/ui-tokens",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "跨框架共享的设计 tokens：CSS variables + Tailwind preset + TS 常量",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": [
+    "**/*.css",
+    "./dist/style.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./style.css": "./dist/style.css",
+    "./tailwind-preset": {
+      "import": "./dist/tailwind-preset.js",
+      "types": "./dist/tailwind-preset.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "node ./scripts/clean.mjs && tsc && node ./scripts/copy-css.mjs",
+    "typecheck": "tsc --noEmit",
+    "clean": "node ./scripts/clean.mjs"
+  },
+  "keywords": [
+    "ydesign",
+    "design-tokens",
+    "css-variables",
+    "tailwind-preset"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liaojunhao/react-fabric-editor.git",
+    "directory": "packages/ui-tokens"
+  },
+  "bugs": {
+    "url": "https://github.com/liaojunhao/react-fabric-editor/issues"
+  },
+  "homepage": "https://github.com/liaojunhao/react-fabric-editor#readme",
+  "author": "junhaoliao",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -7,7 +7,8 @@ import { FileMenu } from './file-menu';
 import type { ProjectType } from '../project';
 import { useProject } from '../project';
 
-import { Input, Tooltip, Button, theme, Divider } from 'antd';
+import { Input, Tooltip, Button, Divider } from 'antd';
+import { tokens } from '@ydesign/ui-tokens';
 import { CloudUpload, Loader, Check } from 'lucide-react';
 import { translate } from '@/utils/l10n';
 import { pxToUnitRounded } from '@/utils/unit';
@@ -111,7 +112,6 @@ const Status = observer(({ project }: { project: ProjectType }) => {
 
 export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
   const project = useProject();
-  const { token } = theme.useToken();
 
   // 根据 logo prop 类型决定渲染内容
   const logoImg = <img src={typeof logo === 'string' ? logo : DEFAULT_LOGO} style={{ height: 28, flexShrink: 0, width: 'auto' }} />;
@@ -127,9 +127,9 @@ export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
     <NavbarContainer
       className="topbar"
       style={{
-        backgroundColor: token.colorBgContainer,
-        color: token.colorText,
-        borderBottom: `1px solid ${token.colorBorder}`,
+        backgroundColor: tokens.color.bgContainer.css,
+        color: tokens.color.text.css,
+        borderBottom: `1px solid ${tokens.color.border.css}`,
       }}
     >
       <NavInner>

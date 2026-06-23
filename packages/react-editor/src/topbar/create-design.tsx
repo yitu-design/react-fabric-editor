@@ -4,7 +4,8 @@ import type { ProjectType } from '@/project';
 import type { Color } from 'antd/es/color-picker';
 import type { ApiResponse } from '@/utils/use-axios';
 
-import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip, App, theme } from 'antd';
+import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip, App } from 'antd';
+import { tokens } from '@ydesign/ui-tokens';
 import {
   Grid2X2,
   Star,
@@ -527,8 +528,6 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
   const [activeCategory, setActiveCategory] = useState('all');
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { token } = theme.useToken();
-
   // 自定义创建区域状态
   const [customWidth, setCustomWidth] = useState<number | null>(null);
   const [customHeight, setCustomHeight] = useState<number | null>(null);
@@ -671,8 +670,8 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
           style={
             {
               width: 140,
-              '--sidebar-active-bg': token.colorPrimaryBg,
-              '--sidebar-hover-bg': token.colorPrimaryBgHover,
+              '--sidebar-active-bg': tokens.color.primaryBg.css,
+              '--sidebar-hover-bg': tokens.color.primaryBgHover.css,
             } as React.CSSProperties
           }
         >
@@ -770,7 +769,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                       input.click();
                     }}
                   >
-                    <ImagePlus style={{ color: token.colorPrimary }} />
+                    <ImagePlus style={{ color: tokens.color.primary.css }} />
                     <span>打开图片</span>
                   </OpenBtn>
                   <Tooltip title="仅支持psd格式文件">
@@ -781,7 +780,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                         console.log('点击');
                       }}
                     >
-                      <FolderPlus style={{ color: token.colorPrimary }} />
+                      <FolderPlus style={{ color: tokens.color.primary.css }} />
                       <span>打开PSD</span>
                     </OpenBtn>
                   </Tooltip>

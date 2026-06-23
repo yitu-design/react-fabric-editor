@@ -1,0 +1,165 @@
+/**
+ * @ydesign/ui-tokens — 设计 tokens（CSS variables）
+ *
+ * 命名约定：语义化（--ydl-color-bg）而非具体色值（--ydl-blue-500）
+ * 命名前缀：ydl-（ydesign-light 缩写，避免和宿主页面 token 冲突）
+ *
+ * 当前 light/dark 值精确对齐 antd v6 默认主题，
+ * 确保从 antd theme.useToken() 迁移到 CSS variables 时视觉零变化。
+ *
+ * 后续可按 HeroUI / Park UI 视觉语言调整这些值，无需改业务代码。
+ */
+
+:root,
+[data-theme='light'] {
+  /* ============ 颜色 ============ */
+  /* —— 背景层（从外到内：layout → container → elevated） */
+  --ydl-color-bg-layout: #f5f5f5;
+  --ydl-color-bg-container: #ffffff;
+  --ydl-color-bg-elevated: #ffffff;
+  --ydl-color-bg-mask: rgba(0, 0, 0, 0.45);
+
+  /* —— 填充（按层级递减） */
+  --ydl-color-fill: rgba(0, 0, 0, 0.15);
+  --ydl-color-fill-secondary: rgba(0, 0, 0, 0.06);
+  --ydl-color-fill-tertiary: rgba(0, 0, 0, 0.04);
+  --ydl-color-fill-quaternary: rgba(0, 0, 0, 0.02);
+
+  /* —— 文本（按层级递减） */
+  --ydl-color-text: rgba(0, 0, 0, 0.88);
+  --ydl-color-text-secondary: rgba(0, 0, 0, 0.65);
+  --ydl-color-text-tertiary: rgba(0, 0, 0, 0.45);
+  --ydl-color-text-quaternary: rgba(0, 0, 0, 0.25);
+
+  /* —— 边框 */
+  --ydl-color-border: #d9d9d9;
+  --ydl-color-border-secondary: #f0f0f0;
+
+  /* —— 品牌主色（蓝） */
+  --ydl-color-primary: #1677ff;
+  --ydl-color-primary-hover: #4096ff;
+  --ydl-color-primary-active: #0958d9;
+  --ydl-color-primary-bg: #e6f4ff;
+  --ydl-color-primary-bg-hover: #bae0ff;
+  --ydl-color-primary-border: #91caff;
+  --ydl-color-primary-text: #1677ff;
+
+  /* —— 功能色 */
+  --ydl-color-success: #52c41a;
+  --ydl-color-success-bg: #f6ffed;
+  --ydl-color-success-border: #b7eb8f;
+
+  --ydl-color-warning: #faad14;
+  --ydl-color-warning-bg: #fffbe6;
+  --ydl-color-warning-border: #ffe58f;
+
+  --ydl-color-error: #ff4d4f;
+  --ydl-color-error-bg: #fff2f0;
+  --ydl-color-error-border: #ffccc7;
+
+  --ydl-color-info: #1677ff;
+
+  /* ============ 圆角 ============ */
+  --ydl-radius-xs: 2px;
+  --ydl-radius-sm: 4px;
+  --ydl-radius-md: 6px;
+  --ydl-radius-lg: 8px;
+  --ydl-radius-xl: 12px;
+
+  /* ============ 间距（4px 基础） ============ */
+  --ydl-spacing-xxs: 2px;
+  --ydl-spacing-xs: 4px;
+  --ydl-spacing-sm: 8px;
+  --ydl-spacing-md: 12px;
+  --ydl-spacing-lg: 16px;
+  --ydl-spacing-xl: 24px;
+  --ydl-spacing-xxl: 32px;
+
+  /* ============ 字号 ============ */
+  --ydl-font-size-xs: 12px;
+  --ydl-font-size-sm: 13px;
+  --ydl-font-size: 14px;
+  --ydl-font-size-lg: 16px;
+  --ydl-font-size-xl: 20px;
+  --ydl-font-size-heading-1: 38px;
+  --ydl-font-size-heading-2: 30px;
+  --ydl-font-size-heading-3: 24px;
+
+  --ydl-font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+  /* ============ 阴影 ============ */
+  --ydl-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02);
+  --ydl-shadow: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  --ydl-shadow-lg: 0 6px 24px 0 rgba(0, 0, 0, 0.12), 0 3px 6px -4px rgba(0, 0, 0, 0.16);
+  --ydl-shadow-popover: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+
+  /* ============ 动效 ============ */
+  --ydl-duration-fast: 100ms;
+  --ydl-duration: 200ms;
+  --ydl-duration-slow: 300ms;
+  --ydl-easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ydl-easing-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  /* ============ z-index ============ */
+  --ydl-z-popover: 1030;
+  --ydl-z-dropdown: 1050;
+  --ydl-z-modal: 1000;
+  --ydl-z-tooltip: 1070;
+  --ydl-z-toolbar: 10;
+  --ydl-z-side-mask: 1;
+
+  /* ============ 控件高度 ============ */
+  --ydl-control-height-sm: 24px;
+  --ydl-control-height: 32px;
+  --ydl-control-height-lg: 40px;
+}
+
+[data-theme='dark'] {
+  /* —— 背景 */
+  --ydl-color-bg-layout: #000000;
+  --ydl-color-bg-container: #141414;
+  --ydl-color-bg-elevated: #1f1f1f;
+  --ydl-color-bg-mask: rgba(0, 0, 0, 0.45);
+
+  /* —— 填充 */
+  --ydl-color-fill: rgba(255, 255, 255, 0.18);
+  --ydl-color-fill-secondary: rgba(255, 255, 255, 0.12);
+  --ydl-color-fill-tertiary: rgba(255, 255, 255, 0.08);
+  --ydl-color-fill-quaternary: rgba(255, 255, 255, 0.04);
+
+  /* —— 文本 */
+  --ydl-color-text: rgba(255, 255, 255, 0.85);
+  --ydl-color-text-secondary: rgba(255, 255, 255, 0.65);
+  --ydl-color-text-tertiary: rgba(255, 255, 255, 0.45);
+  --ydl-color-text-quaternary: rgba(255, 255, 255, 0.25);
+
+  /* —— 边框 */
+  --ydl-color-border: #424242;
+  --ydl-color-border-secondary: #303030;
+
+  /* —— 品牌主色（dark 主题对应 antd v6 的偏移色） */
+  --ydl-color-primary: #1668dc;
+  --ydl-color-primary-hover: #3c89e8;
+  --ydl-color-primary-active: #1554ad;
+  --ydl-color-primary-bg: #111a2c;
+  --ydl-color-primary-bg-hover: #112545;
+  --ydl-color-primary-border: #15325b;
+  --ydl-color-primary-text: #1668dc;
+
+  /* —— 功能色 */
+  --ydl-color-success: #49aa19;
+  --ydl-color-success-bg: #162312;
+  --ydl-color-success-border: #274916;
+
+  --ydl-color-warning: #d89614;
+  --ydl-color-warning-bg: #2b2111;
+  --ydl-color-warning-border: #594214;
+
+  --ydl-color-error: #dc4446;
+  --ydl-color-error-bg: #2c1618;
+  --ydl-color-error-border: #58181c;
+
+  --ydl-color-info: #1668dc;
+}

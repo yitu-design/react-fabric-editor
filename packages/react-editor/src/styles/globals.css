@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* @ydesign/ui-tokens 提供跨框架共享的设计 tokens（CSS variables）。
+   先于 Tailwind 注入，让组件层既可走 Tailwind utility，也可直接读 var(--ydl-*)。 */
+@import '@ydesign/ui-tokens/style.css';
+
 /* 让 Tailwind v4 扫描 src 下所有 .tsx/.ts 找 className，
    生成对应的 utility class 到最终 style.css 中。
    这样产物就是"自包含"的，用户无需自己装 Tailwind。 */

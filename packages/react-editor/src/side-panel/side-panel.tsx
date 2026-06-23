@@ -20,7 +20,7 @@ import { SizePanel } from './size-panel';
 import { IdphotoPanel } from './idphoto-panel';
 import { InpaintPanel } from './inpaint-panel';
 
-import { theme } from 'antd';
+import { tokens } from '@ydesign/ui-tokens';
 
 interface SectionTabProps {
   onClick: any;
@@ -305,7 +305,6 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
     const n = useRef(true);
     n.current && ((n.current = false), store.openSidePanel(defaultSection));
   })();
-  const { token } = theme.useToken();
   const isMobile = useMobile();
   useLayoutEffect(() => {
     if (isMobile) {
@@ -338,9 +337,9 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
   return (
     <SidePanelContainer
       className={`bp5-navbar design-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}
-      style={{ backgroundColor: token.colorBgContainer, color: token.colorText }}
+      style={{ backgroundColor: tokens.color.bgContainer.css, color: tokens.color.text.css }}
     >
-      <SideTabsContainer className="design-side-tabs-container" ref={tabsRef} style={{ borderRight: `1px solid ${token.colorBorder}` }}>
+      <SideTabsContainer className="design-side-tabs-container" ref={tabsRef} style={{ borderRight: `1px solid ${tokens.color.border.css}` }}>
         <SideTabsInner className="design-side-tabs-inner">
           {renderSections.map(({ name, Tab }) => {
             return (
@@ -364,7 +363,7 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
       {Panel && (
         <PanelContainer
           className={clsx('bp5-navbar design-panel-container')}
-          style={{ borderRight: `1px solid ${token.colorBorder}`, backgroundColor: token.colorBgContainer, overflow: 'hidden' }}
+          style={{ borderRight: `1px solid ${tokens.color.border.css}`, backgroundColor: tokens.color.bgContainer.css, overflow: 'hidden' }}
           onClick={e => {
             // 特殊模式下不允许关闭 panel
             if (isNonClosable) return;
