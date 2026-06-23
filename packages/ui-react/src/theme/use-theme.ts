@@ -5,12 +5,12 @@
  * 任何组件订阅都会同步，无需 Context Provider 也能工作（但同时提供 ThemeProvider
  * 用于 React 心智一致性）。
  */
-import { useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import {
   getTheme,
-  setTheme,
+  setTheme as setThemeImpl,
   subscribeTheme,
-  toggleMode,
+  toggleMode as toggleModeImpl,
   resolvePresetColor,
   PRESETS,
   type ThemeState,
@@ -39,19 +39,42 @@ export interface UseThemeReturn {
 }
 
 const subscribe = (cb: () => void) => subscribeTheme(cb);
-const getSnapshot = (): ThemeState => getTheme();
-const getServerSnapshot = (): ThemeState => ({ mode: 'light', preset: 'default' });
+/**
+ * 关键：返回 ui-tokens 的不可变 state 引用。
+ * 在没有 setTheme 调用的情况下引用稳定（=== 比较），符合
+ * useSyncExternalStore 对 getSnapshot 的稳定性约束，避免无限重渲染。
+ */
+const getSnapshot = (): Readonly<ThemeState> => getTheme();
+const FALLBACK_SNAPSHOT: Readonly<ThemeState> = Object.freeze({ mode: 'light' as const, preset: 'default' as const });
+const getServerSnapshot = (): Readonly<ThemeState> => FALLBACK_SNAPSHOT;
 
 export const useTheme = (): UseThemeReturn => {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  return {
-    mode: state.mode,
-    preset: state.preset,
-    color: resolvePresetColor(state.preset, state.mode),
-    presets: PRESETS,
-    setMode: mode => setTheme({ mode }),
-    setPreset: preset => setTheme({ preset }),
-    setTheme,
-    toggleMode,
-  };
+
+  const setMode = useCallback((mode: ThemeMode) => {
+    setThemeImpl({ mode });
+  }, []);
+  const setPreset = useCallback((preset: ThemePreset) => {
+    setThemeImpl({ preset });
+  }, []);
+  const setTheme = useCallback((patch: Partial<ThemeState>) => {
+    setThemeImpl(patch);
+  }, []);
+  const toggleMode = useCallback(() => {
+    toggleModeImpl();
+  }, []);
+
+  return useMemo<UseThemeReturn>(
+    () => ({
+      mode: state.mode,
+      preset: state.preset,
+      color: resolvePresetColor(state.preset, state.mode),
+      presets: PRESETS,
+      setMode,
+      setPreset,
+      setTheme,
+      toggleMode,
+    }),
+    [state, setMode, setPreset, setTheme, toggleMode]
+  );
 };

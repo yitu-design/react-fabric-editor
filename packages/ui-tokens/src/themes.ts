@@ -96,12 +96,19 @@ const applyToDOM = (state: ThemeState): void => {
   html.dataset.preset = state.preset;
 };
 
-let _state: ThemeState = (() => {
+/**
+ * 不可变状态对象。整体替换、外层只读引用——这是 React 18
+ * useSyncExternalStore 的硬性要求：getSnapshot 在状态未变时必须返回
+ * **完全相同的引用**（=== 比较），否则会触发无限重渲染。
+ */
+const freeze = <T extends object>(obj: T): Readonly<T> => Object.freeze(obj);
+
+let _state: Readonly<ThemeState> = (() => {
   const stored = readStorage();
-  return {
+  return freeze<ThemeState>({
     mode: stored?.mode ?? DEFAULT_STATE.mode,
     preset: stored?.preset ?? DEFAULT_STATE.preset,
-  };
+  });
 })();
 
 /** 浏览器侧首次加载即同步到 DOM（避免首屏闪烁）。 */
@@ -109,22 +116,21 @@ if (isBrowser) {
   applyToDOM(_state);
 }
 
-const listeners = new Set<(state: ThemeState) => void>();
+const listeners = new Set<(state: Readonly<ThemeState>) => void>();
 
-/** 读取当前主题状态（snapshot）。 */
-export const getTheme = (): ThemeState => ({ ..._state });
+/** 读取当前主题状态（snapshot）—— 返回稳定的不可变引用。 */
+export const getTheme = (): Readonly<ThemeState> => _state;
 
 /**
  * 修改主题（部分字段）。
  * 自动同步到 <html> data 属性、写入 localStorage、广播给订阅者。
+ * 当 mode + preset 都未变时，**返回原引用**，对 useSyncExternalStore 友好。
  */
-export const setTheme = (patch: Partial<ThemeState>): ThemeState => {
-  const next: ThemeState = {
-    mode: patch.mode && VALID_MODES.has(patch.mode) ? patch.mode : _state.mode,
-    preset: patch.preset && VALID_PRESETS.has(patch.preset) ? patch.preset : _state.preset,
-  };
-  if (next.mode === _state.mode && next.preset === _state.preset) return _state;
-  _state = next;
+export const setTheme = (patch: Partial<ThemeState>): Readonly<ThemeState> => {
+  const nextMode: ThemeMode = patch.mode && VALID_MODES.has(patch.mode) ? patch.mode : _state.mode;
+  const nextPreset: ThemePreset = patch.preset && VALID_PRESETS.has(patch.preset) ? patch.preset : _state.preset;
+  if (nextMode === _state.mode && nextPreset === _state.preset) return _state;
+  _state = freeze<ThemeState>({ mode: nextMode, preset: nextPreset });
   applyToDOM(_state);
   writeStorage(_state);
   listeners.forEach(fn => {
@@ -138,7 +144,7 @@ export const setTheme = (patch: Partial<ThemeState>): ThemeState => {
 };
 
 /** 订阅主题变化，返回取消订阅函数。 */
-export const subscribeTheme = (fn: (state: ThemeState) => void): (() => void) => {
+export const subscribeTheme = (fn: (state: Readonly<ThemeState>) => void): (() => void) => {
   listeners.add(fn);
   return () => {
     listeners.delete(fn);
@@ -146,4 +152,4 @@ export const subscribeTheme = (fn: (state: ThemeState) => void): (() => void) =>
 };
 
 /** 切换 light / dark 的快捷方法。 */
-export const toggleMode = (): ThemeState => setTheme({ mode: _state.mode === 'light' ? 'dark' : 'light' });
+export const toggleMode = (): Readonly<ThemeState> => setTheme({ mode: _state.mode === 'light' ? 'dark' : 'light' });
