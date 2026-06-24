@@ -1,5 +1,5 @@
 import { StoreType } from '../model/store';
-import { Button } from 'antd';
+import { Button } from '@ydesign/ui-react';
 import { observer } from 'mobx-react-lite';
 
 import { translate } from '@/utils/l10n';
@@ -11,7 +11,9 @@ export const GroupButton = observer(({ store }: { store: StoreType }) => {
     <>
       {isGroup && (
         <Button
-          type="text"
+          variant="ghost"
+          tone="neutral"
+          size="md"
           onClick={() => {
             store.editor?.objectsHandler.group();
           }}
@@ -21,7 +23,9 @@ export const GroupButton = observer(({ store }: { store: StoreType }) => {
       )}
       {isUnGroup && (
         <Button
-          type="text"
+          variant="ghost"
+          tone="neutral"
+          size="md"
           onClick={() => {
             store.editor?.objectsHandler.ungroup();
           }}

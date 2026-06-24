@@ -1,5 +1,5 @@
 import { Copy } from 'lucide-react';
-import { Tooltip, Button } from 'antd';
+import { Tooltip, Button } from '@ydesign/ui-react';
 import { StoreType } from '@/model/store';
 import { observer } from 'mobx-react-lite';
 import { useDuplicateElement } from '@/hooks/use-duplicate-element';
@@ -11,8 +11,10 @@ export const DuplicateButton = observer(({ store }: { store: StoreType }) => {
   return (
     <Tooltip title={translate('toolbar.duplicateElements')} placement="bottom">
       <Button
-        type="text"
-        styles={{ root: { padding: '0 7px' } }}
+        variant="ghost"
+        tone="neutral"
+        size="md"
+        iconOnly
         disabled={disabled}
         onClick={() => {
           duplicate();

@@ -66,7 +66,6 @@ export const getJSONFontFamily = (objects: any[]): FONT[] => {
 
 // 判断是不是矢量图形
 const VECTOR_SHAPE_TYPES = new Set(['ellipse', 'triangle', 'rect', 'line', 'circle', 'polygon', 'polyline', 'path']);
-
 export function isVectorShape(obj?: FabricObject) {
   return !!obj && VECTOR_SHAPE_TYPES.has(obj.type);
 }

@@ -1,5 +1,5 @@
 import { LockKeyholeOpen, LockKeyhole } from 'lucide-react';
-import { Tooltip, Button } from 'antd';
+import { Tooltip, Button } from '@ydesign/ui-react';
 import { StoreType } from '@/model/store';
 import { useLock } from '@/hooks/use-lock';
 import { observer } from 'mobx-react-lite';
@@ -14,8 +14,10 @@ export const LockButton = observer(({ store }: { store: StoreType }) => {
   return (
     <Tooltip title={text} placement="bottom">
       <Button
-        type="text"
-        styles={{ root: { padding: '0 7px' } }}
+        variant="ghost"
+        tone="neutral"
+        size="md"
+        iconOnly
         disabled={disabled}
         onClick={() => {
           if (!locked) {

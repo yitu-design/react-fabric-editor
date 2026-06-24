@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react';
-import { Tooltip, Button } from 'antd';
+import { Tooltip, Button } from '@ydesign/ui-react';
 import { StoreType } from '../model/store';
 import { useRemoveElement } from '@/hooks/use-remove-element';
 import { observer } from 'mobx-react-lite';
@@ -11,8 +11,10 @@ export const RemoveButton = observer(({ store }: { store: StoreType }) => {
   return (
     <Tooltip title={translate('toolbar.removeElements')} placement="bottom">
       <Button
-        type="text"
-        styles={{ root: { padding: '0 7px' } }}
+        variant="ghost"
+        tone="neutral"
+        size="md"
+        iconOnly
         disabled={disabled}
         onClick={() => {
           remove();
