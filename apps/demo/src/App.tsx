@@ -149,20 +149,22 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
             background: 'var(--ydl-color-bg-layout)',
           }}
         >
-          <Topbar store={store} />
           {/* 演示用主题切换器：明暗 + 11 个主色预设。固定到右上角，仅在 demo 中出现。 */}
+
           <div
             style={{
-              position: 'fixed',
-              top: 12,
-              right: '30%',
-              zIndex: 1100,
-              pointerEvents: 'auto',
+              padding: ' 10px 0',
+              background: 'var(--ydl-color-bg-elevated)',
+              borderBottom: '1px solid var(--ydl-color-border)',
+              display: 'flex',
+              justifyContent: 'flex-start',
+              margin: '0 10px',
             }}
           >
             <ThemeSwitcher />
           </div>
-          <div style={{ height: 'calc(100% - 55px)', width: '100vw' }}>
+          <Topbar store={store} />
+          <div style={{ height: 'calc(100% - 112px)', width: '100vw' }}>
             <DesignEditorContainer className="design-app-container">
               <SidePanelWrap>
                 <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={params.sections?.split(',')} />
