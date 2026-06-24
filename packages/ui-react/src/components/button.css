@@ -1,0 +1,235 @@
+/**
+ * Button 样式 —— 纯 CSS variables 驱动，跟随 @ydesign/ui-tokens 主题切换。
+ *
+ * 设计：
+ *   variant × tone 二维组合：
+ *     variant: solid | outline | ghost | subtle | link
+ *     tone:    primary | neutral | danger
+ *   size:    sm (24px) | md (32px) | lg (40px) —— 对齐 --ydl-control-height-*
+ */
+
+.ydl-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ydl-spacing-xs);
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  user-select: none;
+  white-space: nowrap;
+  background: transparent;
+  color: inherit;
+  appearance: none;
+  outline: none;
+  text-decoration: none;
+  transition:
+    background-color var(--ydl-duration-fast) var(--ydl-easing-out),
+    color var(--ydl-duration-fast) var(--ydl-easing-out),
+    border-color var(--ydl-duration-fast) var(--ydl-easing-out),
+    filter var(--ydl-duration-fast) var(--ydl-easing-out);
+}
+
+.ydl-button:focus-visible {
+  outline: 2px solid var(--ydl-color-primary);
+  outline-offset: 2px;
+}
+
+.ydl-button[disabled],
+.ydl-button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.ydl-button--block {
+  width: 100%;
+}
+
+.ydl-button__spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ydl-button-spin 0.7s linear infinite;
+}
+
+@keyframes ydl-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============ Sizes ============ */
+
+.ydl-button--sm {
+  height: var(--ydl-control-height-sm);
+  padding: 0 8px;
+  font-size: var(--ydl-font-size-xs);
+  border-radius: var(--ydl-radius-sm);
+}
+
+.ydl-button--md {
+  height: var(--ydl-control-height);
+  padding: 0 12px;
+  font-size: var(--ydl-font-size);
+  border-radius: var(--ydl-radius-md);
+}
+
+.ydl-button--lg {
+  height: var(--ydl-control-height-lg);
+  padding: 0 16px;
+  font-size: var(--ydl-font-size-lg);
+  border-radius: var(--ydl-radius-lg);
+}
+
+/* icon-only：方形 */
+.ydl-button--icon-only.ydl-button--sm {
+  width: var(--ydl-control-height-sm);
+  padding: 0;
+}
+.ydl-button--icon-only.ydl-button--md {
+  width: var(--ydl-control-height);
+  padding: 0;
+}
+.ydl-button--icon-only.ydl-button--lg {
+  width: var(--ydl-control-height-lg);
+  padding: 0;
+}
+
+/* ============ Variant × Tone ============ */
+
+/* —— solid —— */
+.ydl-button--solid.ydl-button--primary {
+  background: var(--ydl-color-primary);
+  color: #fff;
+}
+.ydl-button--solid.ydl-button--primary:hover:not([disabled]) {
+  background: var(--ydl-color-primary-hover);
+}
+.ydl-button--solid.ydl-button--primary:active:not([disabled]) {
+  background: var(--ydl-color-primary-active);
+}
+
+.ydl-button--solid.ydl-button--neutral {
+  background: var(--ydl-color-fill-secondary);
+  color: var(--ydl-color-text);
+}
+.ydl-button--solid.ydl-button--neutral:hover:not([disabled]) {
+  background: var(--ydl-color-fill);
+}
+
+.ydl-button--solid.ydl-button--danger {
+  background: var(--ydl-color-error);
+  color: #fff;
+}
+.ydl-button--solid.ydl-button--danger:hover:not([disabled]) {
+  filter: brightness(1.08);
+}
+.ydl-button--solid.ydl-button--danger:active:not([disabled]) {
+  filter: brightness(0.92);
+}
+
+/* —— outline —— */
+.ydl-button--outline.ydl-button--primary {
+  color: var(--ydl-color-primary);
+  border-color: var(--ydl-color-primary-border);
+}
+.ydl-button--outline.ydl-button--primary:hover:not([disabled]) {
+  background: var(--ydl-color-primary-bg);
+  border-color: var(--ydl-color-primary);
+}
+.ydl-button--outline.ydl-button--primary:active:not([disabled]) {
+  background: var(--ydl-color-primary-bg-hover);
+}
+
+.ydl-button--outline.ydl-button--neutral {
+  color: var(--ydl-color-text);
+  border-color: var(--ydl-color-border);
+}
+.ydl-button--outline.ydl-button--neutral:hover:not([disabled]) {
+  background: var(--ydl-color-fill-tertiary);
+  border-color: var(--ydl-color-text-tertiary);
+}
+
+.ydl-button--outline.ydl-button--danger {
+  color: var(--ydl-color-error);
+  border-color: var(--ydl-color-error-border);
+}
+.ydl-button--outline.ydl-button--danger:hover:not([disabled]) {
+  background: var(--ydl-color-error-bg);
+}
+
+/* —— ghost —— */
+.ydl-button--ghost.ydl-button--primary {
+  color: var(--ydl-color-primary);
+}
+.ydl-button--ghost.ydl-button--primary:hover:not([disabled]) {
+  background: var(--ydl-color-primary-bg);
+}
+.ydl-button--ghost.ydl-button--primary:active:not([disabled]) {
+  background: var(--ydl-color-primary-bg-hover);
+}
+
+.ydl-button--ghost.ydl-button--neutral {
+  color: var(--ydl-color-text);
+}
+.ydl-button--ghost.ydl-button--neutral:hover:not([disabled]) {
+  background: var(--ydl-color-fill-tertiary);
+}
+.ydl-button--ghost.ydl-button--neutral:active:not([disabled]) {
+  background: var(--ydl-color-fill-secondary);
+}
+
+.ydl-button--ghost.ydl-button--danger {
+  color: var(--ydl-color-error);
+}
+.ydl-button--ghost.ydl-button--danger:hover:not([disabled]) {
+  background: var(--ydl-color-error-bg);
+}
+
+/* —— subtle (柔和填充背景，HeroUI 风格) —— */
+.ydl-button--subtle.ydl-button--primary {
+  background: var(--ydl-color-primary-bg);
+  color: var(--ydl-color-primary);
+}
+.ydl-button--subtle.ydl-button--primary:hover:not([disabled]) {
+  background: var(--ydl-color-primary-bg-hover);
+}
+
+.ydl-button--subtle.ydl-button--neutral {
+  background: var(--ydl-color-fill-tertiary);
+  color: var(--ydl-color-text);
+}
+.ydl-button--subtle.ydl-button--neutral:hover:not([disabled]) {
+  background: var(--ydl-color-fill-secondary);
+}
+
+.ydl-button--subtle.ydl-button--danger {
+  background: var(--ydl-color-error-bg);
+  color: var(--ydl-color-error);
+}
+.ydl-button--subtle.ydl-button--danger:hover:not([disabled]) {
+  filter: brightness(0.96);
+}
+
+/* —— link —— */
+.ydl-button--link {
+  height: auto;
+  padding: 0;
+  border: none;
+}
+.ydl-button--link.ydl-button--primary {
+  color: var(--ydl-color-primary);
+}
+.ydl-button--link.ydl-button--neutral {
+  color: var(--ydl-color-text);
+}
+.ydl-button--link.ydl-button--danger {
+  color: var(--ydl-color-error);
+}
+.ydl-button--link:hover:not([disabled]) {
+  text-decoration: underline;
+}

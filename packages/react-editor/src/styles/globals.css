@@ -4,6 +4,11 @@
    先于 Tailwind 注入，让组件层既可走 Tailwind utility，也可直接读 var(--ydl-*)。 */
 @import '@ydesign/ui-tokens/style.css';
 
+/* @ydesign/ui-react 组件样式（Button / Tooltip / Popover ...）。
+   每个组件 .tsx 内部已 `import './*.css'`，但额外引入合并版让 Tailwind 编译期
+   也能 picked up 全部规则，避免裁剪。 */
+@import '@ydesign/ui-react/style.css';
+
 /* 让 Tailwind v4 扫描 src 下所有 .tsx/.ts 找 className，
    生成对应的 utility class 到最终 style.css 中。
    这样产物就是"自包含"的，用户无需自己装 Tailwind。 */

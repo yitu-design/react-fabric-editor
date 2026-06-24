@@ -1,7 +1,8 @@
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { ZoomOut, ZoomIn, Shrink, Expand } from 'lucide-react';
-import { Button, Space, Tooltip, Dropdown } from 'antd';
+import { Button as AntButton, Space, Dropdown } from 'antd';
+import { Button, Tooltip } from '@ydesign/ui-react';
 import { mobileStyle } from '@/utils/screen';
 
 import type { MenuProps } from 'antd';
@@ -52,28 +53,28 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   return (
     <>
       <Space.Compact>
-        <Button disabled={!isMin} onClick={() => store.editor?.zoomHandler.zoomIn()}>
+        <AntButton disabled={!isMin} onClick={() => store.editor?.zoomHandler.zoomIn()}>
           <ZoomOut size={16} />
-        </Button>
+        </AntButton>
         <Dropdown menu={{ items }} placement="top">
-          <Button>{Math.round(100 * store.scale)}%</Button>
+          <AntButton>{Math.round(100 * store.scale)}%</AntButton>
         </Dropdown>
-        <Button disabled={!isMax} onClick={() => store.editor?.zoomHandler.zoomOut()}>
+        <AntButton disabled={!isMax} onClick={() => store.editor?.zoomHandler.zoomOut()}>
           <ZoomIn size={16} />
-        </Button>
+        </AntButton>
       </Space.Compact>
-      <Space.Compact style={{ marginLeft: 10 }}>
-        <Tooltip title="适合屏幕">
-          <Button onClick={() => store.editor?.workareaHandler.auto()}>
+      <div style={{ display: 'inline-flex', gap: 4, marginLeft: 10 }}>
+        <Tooltip title="适合屏幕" placement="top">
+          <Button variant="outline" tone="neutral" iconOnly onClick={() => store.editor?.workareaHandler.auto()}>
             <Shrink size={16} />
           </Button>
         </Tooltip>
-        <Tooltip title="实际尺寸（100%）">
-          <Button onClick={() => store.editor?.workareaHandler.one()}>
+        <Tooltip title="实际尺寸（100%）" placement="top">
+          <Button variant="outline" tone="neutral" iconOnly onClick={() => store.editor?.workareaHandler.one()}>
             <Expand size={16} />
           </Button>
         </Tooltip>
-      </Space.Compact>
+      </div>
     </>
   );
 });

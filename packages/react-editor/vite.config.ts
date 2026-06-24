@@ -40,6 +40,8 @@ const external = [
   /^@ydesign\/core($|\/)/,
   /^@ydesign\/ui-tokens($|\/)/,
   /^@ydesign\/editor-store($|\/)/,
+  /^@ydesign\/ui-react($|\/)/,
+  /^@ark-ui\/react($|\/)/,
 ];
 
 export default defineConfig({

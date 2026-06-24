@@ -1,0 +1,59 @@
+/**
+ * Tooltip 样式 —— 现代风格（浅底 + 边框 + 阴影），跟随主题切换。
+ * 与 antd 默认的深色 tooltip 不同，更贴合 HeroUI / Radix / shadcn 的视觉语言。
+ */
+
+.ydl-tooltip {
+  z-index: var(--ydl-z-tooltip);
+  background: var(--ydl-color-bg-elevated);
+  color: var(--ydl-color-text);
+  border: 1px solid var(--ydl-color-border-secondary);
+  border-radius: var(--ydl-radius-sm);
+  padding: 4px 8px;
+  font-size: var(--ydl-font-size-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  box-shadow: var(--ydl-shadow-sm);
+  pointer-events: none;
+  max-width: 280px;
+  word-wrap: break-word;
+  user-select: none;
+}
+
+.ydl-tooltip[data-state='open'] {
+  animation: ydl-tooltip-in 140ms var(--ydl-easing-out);
+}
+
+.ydl-tooltip[data-state='closed'] {
+  animation: ydl-tooltip-out 100ms var(--ydl-easing-out);
+}
+
+.ydl-tooltip__arrow {
+  --arrow-size: 8px;
+  --arrow-background: var(--ydl-color-bg-elevated);
+}
+
+.ydl-tooltip__arrow-tip {
+  border-top: 1px solid var(--ydl-color-border-secondary);
+  border-left: 1px solid var(--ydl-color-border-secondary);
+}
+
+@keyframes ydl-tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ydl-tooltip-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
