@@ -63,6 +63,25 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     className
   );
 
+  /**
+   * iconOnly 模式：children 直接作为图标渲染（不再包 .ydl-button__label）。
+   * 普通模式：iconLeft / children(label) / iconRight 三段。
+   * loading：用 spinner 占位 iconLeft 位置。
+   */
+  const renderContent = () => {
+    if (iconOnly) {
+      if (loading) return <span className="ydl-button__spinner" aria-hidden="true" />;
+      return iconLeft ?? children ?? iconRight;
+    }
+    return (
+      <>
+        {loading ? <span className="ydl-button__spinner" aria-hidden="true" /> : iconLeft}
+        {children != null && children !== '' && <span className="ydl-button__label">{children}</span>}
+        {!loading && iconRight}
+      </>
+    );
+  };
+
   return (
     <button
       ref={ref}
@@ -72,9 +91,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-loading={loading || undefined}
       {...rest}
     >
-      {loading ? <span className="ydl-button__spinner" aria-hidden="true" /> : iconLeft}
-      {children != null && children !== '' && !iconOnly && <span className="ydl-button__label">{children}</span>}
-      {!loading && iconRight}
+      {renderContent()}
     </button>
   );
 });

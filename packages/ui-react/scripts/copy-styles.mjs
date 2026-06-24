@@ -30,12 +30,29 @@ for await (const file of walk(srcDir)) cssFiles.push(file);
 
 cssFiles.sort();
 
+/**
+ * 在 turbo 并发模式下，clean.mjs 可能瞬间清空 dist/ 与本脚本竞争。
+ * 对 ENOENT 自动 retry 一次即可恢复。
+ */
+const withRetry = async (op) => {
+  try {
+    await op();
+  } catch (e) {
+    if (e?.code !== 'ENOENT') throw e;
+    await op();
+  }
+};
+
+await mkdir(distDir, { recursive: true });
+
 // 1) 按相同相对路径拷到 dist/
 for (const file of cssFiles) {
   const rel = relative(srcDir, file);
   const dest = resolve(distDir, rel);
-  await mkdir(dirname(dest), { recursive: true });
-  await copyFile(file, dest);
+  await withRetry(async () => {
+    await mkdir(dirname(dest), { recursive: true });
+    await copyFile(file, dest);
+  });
 }
 
 // 2) 合并出 dist/style.css（一次性引入所有组件样式的便利入口）
@@ -46,6 +63,9 @@ const combined = await Promise.all(
     return `/* === ${rel} === */\n${content.trim()}\n`;
   })
 );
-await writeFile(resolve(distDir, 'style.css'), combined.join('\n'), 'utf8');
+await withRetry(async () => {
+  await mkdir(distDir, { recursive: true });
+  await writeFile(resolve(distDir, 'style.css'), combined.join('\n'), 'utf8');
+});
 
 console.log(`[ui-react] copied ${cssFiles.length} css files + merged to dist/style.css`);

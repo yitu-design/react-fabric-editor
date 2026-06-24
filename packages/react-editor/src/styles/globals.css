@@ -1,15 +1,18 @@
 @import 'tailwindcss';
 
-/* @ydesign/ui-tokens 提供跨框架共享的设计 tokens（CSS variables）。
-   先于 Tailwind 注入，让组件层既可走 Tailwind utility，也可直接读 var(--ydl-*)。 */
+/* @ydesign/react-editor 是"自包含"的产物 —— 消费方只需一行
+   `import '@ydesign/react-editor/style.css'`，就能拿到全部主题、组件、
+   应用样式，不需要单独 import ui-tokens / ui-react 的 CSS。
+
+   这意味着 react-editor 的 dist/style.css 在 build 时通过 PostCSS
+   `@import` 把上游样式合并进来： */
+
+/* —— 设计 tokens（CSS variables：颜色 / 圆角 / 间距 / 主题预设…） */
 @import '@ydesign/ui-tokens/style.css';
 
-/* @ydesign/ui-react 组件样式（Button / Tooltip / Popover ...）。
-   每个组件 .tsx 内部已 `import './*.css'`，但额外引入合并版让 Tailwind 编译期
-   也能 picked up 全部规则，避免裁剪。 */
+/* —— UI 组件（Button / Tooltip / Popover ... 的视觉规则） */
 @import '@ydesign/ui-react/style.css';
 
 /* 让 Tailwind v4 扫描 src 下所有 .tsx/.ts 找 className，
-   生成对应的 utility class 到最终 style.css 中。
-   这样产物就是"自包含"的，用户无需自己装 Tailwind。 */
+   生成对应的 utility class 到最终 style.css 中。 */
 @source "../**/*.{ts,tsx}";

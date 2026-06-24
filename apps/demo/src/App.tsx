@@ -18,7 +18,7 @@ import { observer } from 'mobx-react-lite';
 import { unitToPx } from '@ydesign/react-editor/utils/unit';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 
-// 需要引入样式文件
+// 需要引入样式文件 —— react-editor 是自包含产物，一行 import 就够。
 import '@ydesign/react-editor/style.css';
 // 语言包
 import zhCh from './translations/zh-ch.json';
@@ -153,12 +153,11 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
 
           <div
             style={{
-              padding: ' 10px 0',
               background: 'var(--ydl-color-bg-elevated)',
               borderBottom: '1px solid var(--ydl-color-border)',
               display: 'flex',
               justifyContent: 'flex-start',
-              margin: '0 10px',
+              padding: '10px',
             }}
           >
             <ThemeSwitcher />
