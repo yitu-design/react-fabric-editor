@@ -116,7 +116,7 @@ const MaskContainer = styled.div`
 
 const HideButtonContainer = styled.div`
   position: absolute;
-  right: 1px;
+  right: 0;
   top: 50%;
   height: 96px;
   width: 15px;

@@ -15,23 +15,6 @@ import { pxToUnitRounded } from '@/utils/unit';
 
 import { DEFAULT_LOGO } from '@/assets/logo';
 
-export interface TopbarProps {
-  store: StoreType;
-  /**
-   * 自定义 Logo 配置
-   * - 传入 string（URL 或 base64）时，自动渲染为 <img>
-   * - 传入 ReactNode 时，直接渲染（如 SVG 组件、自定义 JSX 等）
-   * - 不传时使用内置默认 Logo
-   */
-  logo?: ReactNode | string;
-  /**
-   * Logo 点击回调
-   * - 传入函数时，点击 logo 执行该函数
-   * - 不传时点击 logo 默认回退上一页（history.back()）
-   */
-  onLogoClick?: () => void;
-}
-
 const NavbarContainer = styled('div')`
   white-space: nowrap;
   height: 55px;
@@ -109,7 +92,22 @@ const Status = observer(({ project }: { project: ProjectType }) => {
     </Tooltip>
   );
 });
-
+export interface TopbarProps {
+  store: StoreType;
+  /**
+   * 自定义 Logo 配置
+   * - 传入 string（URL 或 base64）时，自动渲染为 <img>
+   * - 传入 ReactNode 时，直接渲染（如 SVG 组件、自定义 JSX 等）
+   * - 不传时使用内置默认 Logo
+   */
+  logo?: ReactNode | string;
+  /**
+   * Logo 点击回调
+   * - 传入函数时，点击 logo 执行该函数
+   * - 不传时点击 logo 默认回退上一页（history.back()）
+   */
+  onLogoClick?: () => void;
+}
 export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
   const project = useProject();
 
@@ -143,7 +141,7 @@ export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
           >
             {logoContent}
           </div>
-          <Divider orientation="vertical" style={{ height: '1.3em', borderColor: '#ebe6e7', marginLeft: 15 }} />
+          {/* <Divider orientation="vertical" style={{ height: '1.3em', borderColor: '#ebe6e7', marginLeft: 15 }} /> */}
           <FileMenu store={store} project={project} />
           <div
             style={{

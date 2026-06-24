@@ -157,12 +157,12 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
               borderBottom: '1px solid var(--ydl-color-border)',
               display: 'flex',
               justifyContent: 'flex-start',
-              padding: '10px',
+              padding: '10px 15px',
             }}
           >
             <ThemeSwitcher />
           </div>
-          <Topbar store={store} />
+          <Topbar store={store} logo={null} />
           <div style={{ height: 'calc(100% - 112px)', width: '100vw' }}>
             <DesignEditorContainer className="design-app-container">
               <SidePanelWrap>
