@@ -132,7 +132,14 @@
   filter: brightness(0.92);
 }
 
-/* —— outline —— */
+/* —— outline ——
+   实色 bg-elevated 填充 + 边框，等价于 antd 的 default Button 视觉。
+   适合工具栏与其他实色按钮组拼接（不会出现透明/实色混搭的对比突兀）。
+   light: bg=#fff、dark: bg=#1f1f1f，跟随主题自动切换。 */
+.ydl-button--outline {
+  background: var(--ydl-color-bg-elevated);
+}
+
 .ydl-button--outline.ydl-button--primary {
   color: var(--ydl-color-primary);
   border-color: var(--ydl-color-primary-border);
@@ -150,8 +157,12 @@
   border-color: var(--ydl-color-border);
 }
 .ydl-button--outline.ydl-button--neutral:hover:not([disabled]) {
-  background: var(--ydl-color-fill-tertiary);
-  border-color: var(--ydl-color-text-tertiary);
+  color: var(--ydl-color-primary);
+  border-color: var(--ydl-color-primary);
+}
+.ydl-button--outline.ydl-button--neutral:active:not([disabled]) {
+  color: var(--ydl-color-primary-active);
+  border-color: var(--ydl-color-primary-active);
 }
 
 .ydl-button--outline.ydl-button--danger {

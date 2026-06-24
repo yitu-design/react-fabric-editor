@@ -39,7 +39,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "dev": "node ./scripts/copy-styles.mjs && tsc --watch",
+    "dev": "node ./scripts/dev.mjs",
     "build": "node ./scripts/clean.mjs && tsc && node ./scripts/copy-styles.mjs",
     "typecheck": "tsc --noEmit",
     "clean": "node ./scripts/clean.mjs"
