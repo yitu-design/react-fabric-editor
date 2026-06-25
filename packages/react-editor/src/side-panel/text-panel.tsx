@@ -1,9 +1,9 @@
 import type { StoreType } from '../model/store';
-import type { TabsProps } from 'antd';
 import type { FONT } from '@/utils/fonts';
 
 import { useEffect, useState } from 'react';
-import { Tabs, Button, message } from 'antd';
+import { Tabs, Button } from '@ydesign/ui-react';
+import { message } from 'antd';
 import styled from 'styled-components';
 import { ImagesGrid } from './images-grid';
 import { Upload, Trash } from 'lucide-react';
@@ -63,7 +63,9 @@ const FontItem = observer(({ font, onSelect, onRemove }: { font: FONT; onRemove:
     <FontContainer style={{ fontFamily: font.fontFamily }} className="polotno-font-item" onClick={onSelect}>
       {font.fontFamily + ' text'}
       <Button
-        type="text"
+        variant="ghost"
+        tone="neutral"
+        iconOnly
         style={{ position: 'absolute', right: 0, bottom: 0 }}
         onClick={e => {
           e.stopPropagation();
@@ -80,7 +82,8 @@ const TextButton = (props: any) => {
   const { onSelect, children, ...rest } = props;
   return (
     <Button
-      type="text"
+      variant="ghost"
+      tone="neutral"
       block
       className="polotno-close-panel"
       onClick={() => {
@@ -129,7 +132,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
     );
   };
 
-  const items: TabsProps['items'] = [
+  const items = [
     {
       key: 'text',
       label: translate('sidePanel.text'),
@@ -187,6 +190,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
           <label htmlFor="polotno-font-upload">
             <Button
               block
+              iconLeft={<Upload size={16} />}
               onClick={() => {
                 const uploadFontInput = document.querySelector('#polotno-font-upload') as HTMLInputElement;
                 if (uploadFontInput) {
@@ -194,7 +198,6 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
                 }
               }}
             >
-              <Upload size={16} />
               {translate('sidePanel.uploadFont')}
             </Button>
             <input

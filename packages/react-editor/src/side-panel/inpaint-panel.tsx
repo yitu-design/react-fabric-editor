@@ -11,7 +11,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { observer } from 'mobx-react-lite';
 import { reaction } from 'mobx';
-import { Button, Slider, Typography, message, Spin, Tooltip } from 'antd';
+import { Button, Slider, Spin, Tooltip } from '@ydesign/ui-react';
+import { message } from 'antd';
 import { Plus, Minus, Trash2, Pointer, SquareDashed, CircleDashed, Eraser, Undo2, Redo2 } from 'lucide-react';
 import type { StoreType } from '../model/store';
 import type { InpaintMode } from '@ydesign/core';
@@ -19,8 +20,6 @@ import { translate } from '@/utils/l10n';
 import { useProject } from '@/project';
 import axios from '@/utils/use-axios';
 import { inpaint } from '@/utils/api';
-
-const { Title, Text } = Typography;
 
 export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store }) => {
   const MODES: { key: InpaintMode; label: string; icon: React.ReactNode }[] = [
@@ -228,9 +227,9 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
     return (
       <div style={{ padding: '12px 8px', textAlign: 'center' }}>
         <Spin />
-        <Text type="secondary" style={{ display: 'block', marginTop: 8 }}>
+        <span style={{ display: 'block', marginTop: 8, color: 'var(--ydl-color-text-secondary)' }}>
           {translate('sidePanel.inpaintInitializing')}
-        </Text>
+        </span>
       </div>
     );
   }
@@ -239,19 +238,20 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
 
   return (
     <div style={{ padding: '12px 8px' }}>
-      <Title level={5} style={{ marginTop: 0, marginBottom: 4 }}>
+      <h5 style={{ marginTop: 0, marginBottom: 4, fontSize: 16, fontWeight: 600 }}>
         {translate('sidePanel.inpaintTitle')}
-      </Title>
-      <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 16 }}>
+      </h5>
+      <span style={{ fontSize: 12, display: 'block', marginBottom: 16, color: 'var(--ydl-color-text-secondary)' }}>
         {translate('sidePanel.inpaintDesc')}
-      </Text>
+      </span>
 
       {/* 四种模式切换 */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 16 }}>
         {MODES.map(m => (
           <Button
             key={m.key}
-            type={mode === m.key ? 'primary' : 'default'}
+            variant={mode === m.key ? 'solid' : 'outline'}
+            tone={mode === m.key ? 'primary' : 'neutral'}
             disabled={loading}
             onClick={() => handleModeChange(m.key)}
             style={{
@@ -274,27 +274,30 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
         <div style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Button
-              size="small"
-              icon={<Minus size={14} />}
+              size="sm"
+              iconOnly
+              iconLeft={<Minus size={14} />}
               disabled={loading}
               onClick={() => handleBrushSizeChange(Math.max(brushRange.min, brushSize - brushRange.step))}
             />
-            <Slider
-              min={brushRange.min}
-              max={brushRange.max}
-              step={brushRange.step}
-              value={brushSize}
-              disabled={loading}
-              onChange={handleBrushSizeChange}
-              style={{ flex: 1, margin: '0 4px' }}
-            />
+            <div style={{ flex: 1, margin: '0 4px' }}>
+              <Slider
+                min={brushRange.min}
+                max={brushRange.max}
+                step={brushRange.step}
+                value={brushSize}
+                disabled={loading}
+                onChange={handleBrushSizeChange}
+              />
+            </div>
             <Button
-              size="small"
-              icon={<Plus size={14} />}
+              size="sm"
+              iconOnly
+              iconLeft={<Plus size={14} />}
               disabled={loading}
               onClick={() => handleBrushSizeChange(Math.min(brushRange.max, brushSize + brushRange.step))}
             />
-            <Text style={{ fontSize: 12, minWidth: 42, textAlign: 'right' }}>{brushSize}px</Text>
+            <span style={{ fontSize: 12, minWidth: 42, textAlign: 'right' }}>{brushSize}px</span>
           </div>
         </div>
       )}
@@ -302,22 +305,22 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
       {/* 撤销 / 重做 / 清空 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
         <Tooltip title="撤销">
-          <Button icon={<Undo2 size={14} />} disabled={!canUndo || loading} onClick={handleUndo} style={{ flex: 1 }}>
+          <Button iconLeft={<Undo2 size={14} />} disabled={!canUndo || loading} onClick={handleUndo} style={{ flex: 1 }}>
             {translate('sidePanel.inpaintUndo')}
           </Button>
         </Tooltip>
         <Tooltip title="重做">
-          <Button icon={<Redo2 size={14} />} disabled={!canRedo || loading} onClick={handleRedo} style={{ flex: 1 }}>
+          <Button iconLeft={<Redo2 size={14} />} disabled={!canRedo || loading} onClick={handleRedo} style={{ flex: 1 }}>
             {translate('sidePanel.inpaintRedo')}
           </Button>
         </Tooltip>
-        <Button icon={<Trash2 size={14} />} danger disabled={loading} onClick={handleClearAll} style={{ flex: 1 }}>
+        <Button iconLeft={<Trash2 size={14} />} tone="danger" variant="outline" disabled={loading} onClick={handleClearAll} style={{ flex: 1 }}>
           {translate('sidePanel.inpaintClear')}
         </Button>
       </div>
 
       {/* 导出按钮 */}
-      <Button type="primary" block loading={loading} onClick={handleExport}>
+      <Button block loading={loading} onClick={handleExport}>
         {translate('sidePanel.inpaintConfirm')}
       </Button>
     </div>

@@ -1,0 +1,11 @@
+.ydl-card {
+  border: 1px solid var(--ydl-color-border);
+  border-radius: var(--ydl-radius-md);
+  background: var(--ydl-color-bg-elevated);
+  color: var(--ydl-color-text);
+  box-sizing: border-box;
+}
+
+.ydl-card__body {
+  padding: 12px;
+}

@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { ReactSortable } from 'react-sortablejs';
 import { useState } from 'react';
 import { findIndex } from 'es-toolkit/compat';
-import { Button, Card, Input } from 'antd';
+import { Button, Card, Input } from '@ydesign/ui-react';
 import { GripVertical, Eye, EyeClosed, LockKeyholeOpen, LockKeyhole, Trash } from 'lucide-react';
 
 import { StoreType } from '../model/store';
@@ -71,8 +71,10 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
         </div>
         <div>
           <Button
-            type="text"
-            styles={{ root: { padding: '0 7px' } }}
+            variant="ghost"
+            tone="neutral"
+            iconOnly
+            style={{ padding: '0 7px' }}
             onClick={() => {
               store.editor?.objectsHandler.update(
                 {
@@ -87,8 +89,10 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
             {element.visible ? <Eye size={16} /> : <EyeClosed size={16} />}
           </Button>
           <Button
-            type="text"
-            styles={{ root: { padding: '0 7px' } }}
+            variant="ghost"
+            tone="neutral"
+            iconOnly
+            style={{ padding: '0 7px' }}
             onClick={() => {
               if (element?.lockMovementX) {
                 store.editor?.lockHandler.unlock(element.id);
@@ -100,8 +104,10 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
             {element.lockMovementX ? <LockKeyhole size={16} /> : <LockKeyholeOpen size={16} />}
           </Button>
           <Button
-            type="text"
-            styles={{ root: { padding: '0 7px' } }}
+            variant="ghost"
+            tone="neutral"
+            iconOnly
+            style={{ padding: '0 7px' }}
             onClick={() => {
               store.editor?.objectsHandler.remove(element.id);
             }}

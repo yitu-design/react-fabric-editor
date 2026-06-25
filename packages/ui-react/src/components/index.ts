@@ -15,3 +15,7 @@ export { Switch, SwitchPrimitive, type SwitchProps, type SwitchSize } from './sw
 export { Divider, type DividerProps, type DividerSize, type DividerOrientation } from './divider';
 export { Select, SelectPrimitive, type SelectProps, type SelectOption } from './select';
 export { Modal, ModalPrimitive, type ModalProps, type ModalWidth } from './modal';
+export { Input, InputSearch, type InputProps, type InputSearchProps, type InputSize } from './input';
+export { Spin, type SpinProps, type SpinSize } from './spin';
+export { Tabs, TabsPrimitive, type TabsProps, type TabsItem } from './tabs';
+export { Card, type CardProps } from './card';

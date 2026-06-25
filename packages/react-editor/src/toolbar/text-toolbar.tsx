@@ -2,8 +2,8 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ColorPicker, Input } from 'antd';
-import { Popover, Button, InputNumber, ButtonGroup, Slider, Tooltip } from '@ydesign/ui-react';
+import { ColorPicker } from 'antd';
+import { Popover, Button, InputNumber, ButtonGroup, Slider, Tooltip, Input } from '@ydesign/ui-react';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
@@ -111,7 +111,6 @@ const FontSearch = ({ onChange, defaultValue }: SearchFontProps) => {
   return (
     <Search
       placeholder={defaultValue}
-      allowClear
       onChange={e => {
         onChange(e.target.value);
       }}

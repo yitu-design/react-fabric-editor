@@ -4,7 +4,7 @@ import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { BackgroundPicker } from '@/toolbar/default-toolbar';
 import { ImagesGrid } from '@/side-panel/images-grid';
-import { Input } from 'antd';
+import { Input } from '@ydesign/ui-react';
 
 import { translate } from '@/utils/l10n';
 

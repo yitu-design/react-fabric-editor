@@ -1,6 +1,6 @@
 import type { StoreType } from '../model/store';
 
-import { Input } from 'antd';
+import { Input } from '@ydesign/ui-react';
 import { observer } from 'mobx-react-lite';
 import { ImagesGrid } from './images-grid';
 import { translate } from '@/utils/l10n';

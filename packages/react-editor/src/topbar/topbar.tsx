@@ -7,7 +7,7 @@ import { FileMenu } from './file-menu';
 import type { ProjectType } from '../project';
 import { useProject } from '../project';
 
-import { Input, Tooltip, Button } from 'antd';
+import { Input, Tooltip, Button } from '@ydesign/ui-react';
 import { tokens } from '@ydesign/ui-tokens';
 import { CloudUpload, Loader, Check } from 'lucide-react';
 import { translate } from '@/utils/l10n';
@@ -78,9 +78,10 @@ const Status = observer(({ project }: { project: ProjectType }) => {
   return (
     <Tooltip title={translate(config.textKey)}>
       <Button
-        type="text"
+        variant="ghost"
+        tone="neutral"
+        iconLeft={config.icon}
         style={{ marginLeft: 14, color: config.color }}
-        icon={config.icon}
         onClick={() => {
           if (project.status === 'save' || project.status === 'saved') {
             project.save();

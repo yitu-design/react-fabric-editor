@@ -12,6 +12,7 @@ import { Popover as ArkPopover } from '@ark-ui/react/popover';
 import { Portal } from '@ark-ui/react/portal';
 import { type ReactElement, type ReactNode, Fragment } from 'react';
 import { cn } from '../utils/cn';
+import { shouldIgnoreInteractOutside } from '../utils/nested-overlay';
 import './popover.css';
 
 export type PopoverPlacement =
@@ -58,7 +59,21 @@ export interface PopoverProps {
   children: ReactElement;
   /** 禁用 */
   disabled?: boolean;
+  /** 点击/聚焦外部时（在默认嵌套浮层忽略逻辑之后触发） */
+  onInteractOutside?: (event: Event) => void;
+  onPointerDownOutside?: (event: Event) => void;
+  onFocusOutside?: (event: Event) => void;
 }
+
+const guardInteractOutside =
+  (userHandler?: (event: Event) => void) =>
+  (event: Event) => {
+    if (shouldIgnoreInteractOutside(event)) {
+      event.preventDefault();
+      return;
+    }
+    userHandler?.(event);
+  };
 
 export const Popover = ({
   content,
@@ -75,6 +90,9 @@ export const Popover = ({
   className,
   children,
   disabled,
+  onInteractOutside,
+  onPointerDownOutside,
+  onFocusOutside,
 }: PopoverProps) => {
   if (disabled || (content == null && title == null && description == null)) {
     return <Fragment>{children}</Fragment>;
@@ -88,6 +106,9 @@ export const Popover = ({
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange ? d => onOpenChange(d.open) : undefined}
+      onInteractOutside={guardInteractOutside(onInteractOutside)}
+      onPointerDownOutside={guardInteractOutside(onPointerDownOutside)}
+      onFocusOutside={guardInteractOutside(onFocusOutside)}
       {...hoverProps}
     >
       <ArkPopover.Trigger asChild>{children}</ArkPopover.Trigger>

@@ -2,7 +2,7 @@ import type { StoreType } from '../model/store';
 
 import { translate } from '@/utils/l10n';
 import { ImagesGrid } from './images-grid';
-import { Input } from 'antd';
+import { Input } from '@ydesign/ui-react';
 import { observer } from 'mobx-react-lite';
 
 const { Search } = Input;
