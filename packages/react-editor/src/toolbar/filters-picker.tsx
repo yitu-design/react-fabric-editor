@@ -3,7 +3,8 @@
 // 形状
 // 他们会共用这个组件
 
-import { Popover, Button, Switch, Slider, InputNumber, ColorPicker } from 'antd';
+import { Popover, Button, ColorPicker } from 'antd';
+import { Switch, Slider, InputNumber } from '@ydesign/ui-react';
 import { observer } from 'mobx-react-lite';
 import { Sparkles } from 'lucide-react';
 import { StoreType } from '../model/store';
@@ -41,7 +42,7 @@ const ImageFilters = ({ label, enabled, visible = true, onEnabledChange, numberV
       </div>
       {enabled ? (
         <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', marginTop: 10, marginBottom: 10 }}>
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
             <Slider
               value={numberValue}
               onChange={e => {
@@ -53,7 +54,7 @@ const ImageFilters = ({ label, enabled, visible = true, onEnabledChange, numberV
             ></Slider>
           </div>
           <InputNumber
-            size="small"
+            size="sm"
             style={{ width: 60, marginLeft: 10 }}
             value={numberValue}
             step={step}
@@ -434,7 +435,7 @@ export const FiltersPicker = observer(
                         max={50}
                       />
                     </div>
-                    <div style={{ padding: '0 6px 6px' }}>
+                    <div style={{ padding: '6px 0' }}>
                       <Slider
                         value={imgStrokeWidth}
                         onChange={e => {

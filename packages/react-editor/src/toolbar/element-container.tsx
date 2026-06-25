@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { mobileStyle } from '../utils/screen';
 import { OverflowList } from 'react-overflow-list';
 import { Ellipsis } from 'lucide-react';
-import { Popover, Button } from 'antd';
+import { Popover, Button } from '@ydesign/ui-react';
 
 const Container = styled.div`
   display: flex;
@@ -127,9 +127,10 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
                 placement="bottom"
               >
                 <Button
-                  type="text"
-                  size="small"
-                  //   style={{ marginLeft: 10 }}
+                  variant="ghost"
+                  tone="neutral"
+                  size="md"
+                  iconOnly
                   onMouseDownCapture={event => {
                     event.preventDefault();
                   }}

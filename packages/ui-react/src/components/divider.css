@@ -1,0 +1,33 @@
+.ydl-divider-line {
+  border: none;
+  border-top: 1px solid var(--ydl-color-border-secondary);
+  margin: 8px 0;
+}
+
+.ydl-divider-line--sm {
+  margin: 6px 0;
+}
+
+.ydl-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  color: var(--ydl-color-text-tertiary);
+  font-size: var(--ydl-font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ydl-divider--sm {
+  margin: 6px 0;
+  font-size: 11px;
+}
+
+.ydl-divider::before,
+.ydl-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ydl-color-border-secondary);
+}

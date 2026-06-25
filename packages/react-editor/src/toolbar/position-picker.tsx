@@ -1,5 +1,5 @@
 import { Layers } from 'lucide-react';
-import { Popover, Button, Divider } from 'antd';
+import { Popover, Button, Divider } from '@ydesign/ui-react';
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '@/model/store';
 import {
@@ -19,6 +19,14 @@ import {
 
 import { translate } from '@/utils/l10n';
 
+const menuButtonProps = {
+  variant: 'ghost' as const,
+  tone: 'neutral' as const,
+  size: 'md' as const,
+  block: true,
+  style: { justifyContent: 'flex-start' as const },
+};
+
 export const PositionPicker = observer(({ store }: { store: StoreType }) => {
   const hasSelection = store.selectedElements.length > 0;
   const selectedIds = store.selectedElementsIds;
@@ -27,20 +35,16 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
 
   return (
     <Popover
-      styles={{
-        container: {
-          padding: '10px 5px',
-        },
-      }}
+      trigger="click"
+      placement="bottom"
       content={
         <div style={{ width: 280 }}>
-          <Divider size="small">{translate('toolbar.layering')}</Divider>
+          <Divider size="sm">{translate('toolbar.layering')}</Divider>
           <div style={{ display: 'flex' }}>
-            <div style={{ width: '50%' }}>
+            <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
               <Button
-                type="text"
-                block
-                icon={<ChevronUp size={16} />}
+                {...menuButtonProps}
+                iconLeft={<ChevronUp size={16} />}
                 disabled={!store.canMoveElementsUp(selectedIds)}
                 onClick={() => {
                   store.moveElementsUp(selectedIds);
@@ -49,9 +53,8 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                 <span className="w-[70px] text-left text-xs">{translate('toolbar.up')}</span>
               </Button>
               <Button
-                type="text"
-                block
-                icon={<ChevronsUp size={16} />}
+                {...menuButtonProps}
+                iconLeft={<ChevronsUp size={16} />}
                 disabled={!store.canMoveElementsTop(selectedIds)}
                 onClick={() => {
                   store.moveElementsTop(selectedIds);
@@ -60,11 +63,10 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                 <span className="w-[70px] text-left text-xs">{translate('toolbar.toForward')}</span>
               </Button>
             </div>
-            <div style={{ width: '50%' }}>
+            <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
               <Button
-                type="text"
-                block
-                icon={<ChevronDown size={16} />}
+                {...menuButtonProps}
+                iconLeft={<ChevronDown size={16} />}
                 disabled={!store.canMoveElementsDown(selectedIds)}
                 onClick={() => {
                   store.moveElementsDown(selectedIds);
@@ -73,9 +75,8 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                 <span className="w-[70px] text-left text-xs">{translate('toolbar.down')}</span>
               </Button>
               <Button
-                type="text"
-                block
-                icon={<ChevronsDown size={16} />}
+                {...menuButtonProps}
+                iconLeft={<ChevronsDown size={16} />}
                 disabled={!store.canMoveElementsBottom(selectedIds)}
                 onClick={() => {
                   store.moveElementsBottom(selectedIds);
@@ -87,13 +88,12 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
           </div>
           {!allLocked && (
             <>
-              <Divider size="small">{translate('toolbar.position')}</Divider>
+              <Divider size="sm">{translate('toolbar.position')}</Divider>
               <div style={{ display: 'flex' }}>
-                <div style={{ width: '50%' }}>
+                <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
                   <Button
-                    type="text"
-                    block
-                    icon={<AlignStartVertical size={16} />}
+                    {...menuButtonProps}
+                    iconLeft={<AlignStartVertical size={16} />}
                     onClick={() => {
                       store.editor?.alignmentHandler.alignLeft();
                     }}
@@ -101,9 +101,8 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     <span className="w-[70px] text-left text-xs">{translate('toolbar.alignLeft')}</span>
                   </Button>
                   <Button
-                    type="text"
-                    block
-                    icon={<AlignCenterVertical size={16} />}
+                    {...menuButtonProps}
+                    iconLeft={<AlignCenterVertical size={16} />}
                     onClick={() => {
                       store.editor?.alignmentHandler.alignCenter();
                     }}
@@ -111,9 +110,8 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     <span className="w-[70px] text-left text-xs">{translate('toolbar.alignCenter')}</span>
                   </Button>
                   <Button
-                    type="text"
-                    block
-                    icon={<AlignEndVertical size={16} />}
+                    {...menuButtonProps}
+                    iconLeft={<AlignEndVertical size={16} />}
                     onClick={() => {
                       store.editor?.alignmentHandler.alignRight();
                     }}
@@ -121,11 +119,10 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     <span className="w-[70px] text-left text-xs">{translate('toolbar.alignRight')}</span>
                   </Button>
                 </div>
-                <div style={{ width: '50%' }}>
+                <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
                   <Button
-                    type="text"
-                    block
-                    icon={<AlignStartHorizontal size={16} />}
+                    {...menuButtonProps}
+                    iconLeft={<AlignStartHorizontal size={16} />}
                     onClick={() => {
                       store.editor?.alignmentHandler.alignTop();
                     }}
@@ -133,9 +130,8 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     <span className="w-[70px] text-left text-xs">{translate('toolbar.alignTop')}</span>
                   </Button>
                   <Button
-                    type="text"
-                    block
-                    icon={<AlignCenterHorizontal size={16} />}
+                    {...menuButtonProps}
+                    iconLeft={<AlignCenterHorizontal size={16} />}
                     onClick={() => {
                       store.editor?.alignmentHandler.alignMiddle();
                     }}
@@ -143,9 +139,8 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     <span className="w-[70px] text-left text-xs">{translate('toolbar.alignMiddle')}</span>
                   </Button>
                   <Button
-                    type="text"
-                    block
-                    icon={<AlignEndHorizontal size={16} />}
+                    {...menuButtonProps}
+                    iconLeft={<AlignEndHorizontal size={16} />}
                     onClick={() => {
                       store.editor?.alignmentHandler.alignBottom();
                     }}
@@ -158,13 +153,12 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
           )}
           {isMultiLocked && (
             <>
-              <Divider size="small">{translate('toolbar.spaceEvenly')}</Divider>
+              <Divider size="sm">{translate('toolbar.spaceEvenly')}</Divider>
               <div style={{ display: 'flex' }}>
-                <div style={{ width: '50%' }}>
+                <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
                   <Button
-                    type="text"
-                    block
-                    icon={<AlignVerticalSpaceAround size={16} />}
+                    {...menuButtonProps}
+                    iconLeft={<AlignVerticalSpaceAround size={16} />}
                     onClick={() => {
                       store.editor?.alignmentHandler.yequation();
                     }}
@@ -172,11 +166,10 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                     <span className="w-[70px] text-left text-xs">{translate('toolbar.verticalDistribution')}</span>
                   </Button>
                 </div>
-                <div style={{ width: '50%' }}>
+                <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
                   <Button
-                    type="text"
-                    block
-                    icon={<AlignHorizontalSpaceAround size={16} />}
+                    {...menuButtonProps}
+                    iconLeft={<AlignHorizontalSpaceAround size={16} />}
                     onClick={() => {
                       store.editor?.alignmentHandler.xequation();
                     }}
@@ -189,11 +182,8 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
           )}
         </div>
       }
-      trigger="click"
-      placement="bottom"
     >
-      <Button type="text" disabled={!hasSelection} styles={{ root: { padding: '0 7px' } }}>
-        <Layers size={16} />
+      <Button variant="ghost" tone="neutral" size="md" iconLeft={<Layers size={16} />} disabled={!hasSelection}>
         {translate('toolbar.position')}
       </Button>
     </Popover>

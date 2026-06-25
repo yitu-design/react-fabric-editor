@@ -11,3 +11,5 @@ export {
 } from './dropdown';
 export { Slider, SliderPrimitive, type SliderProps, type SliderSize } from './slider';
 export { InputNumber, InputNumberPrimitive, type InputNumberProps, type InputNumberSize } from './input-number';
+export { Switch, SwitchPrimitive, type SwitchProps, type SwitchSize } from './switch';
+export { Divider, type DividerProps, type DividerSize } from './divider';
