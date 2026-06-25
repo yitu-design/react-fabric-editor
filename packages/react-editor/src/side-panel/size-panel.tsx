@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
-import { Button, Switch, Tooltip, InputNumber, Select } from 'antd';
+import { Button, Switch, Tooltip, InputNumber, Select } from '@ydesign/ui-react';
 import { Info, Instagram, Linkedin, Twitter, Video, Printer } from 'lucide-react';
 
 import type { StoreType } from '../model/store';
@@ -78,9 +78,10 @@ const NumericInputDelayed = (props: any) => {
     <InputNumber
       {...props}
       value={val}
-      onChange={n => {
-        if (!Number.isNaN(n)) {
-          setVal(n as number);
+      style={{ width: '100%', ...props.style }}
+      onChange={(n: number | null) => {
+        if (n != null && !Number.isNaN(n)) {
+          setVal(n);
         }
       }}
       onBlur={setNum}
@@ -140,14 +141,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <span>{translate('sidePanel.useMagicResize')}</span>
             <Tooltip title={translate('sidePanel.magicResizeDescription')} placement="bottom">
-              <Button
-                type="text"
-                styles={{
-                  root: {
-                    padding: '0 7px',
-                  },
-                }}
-              >
+              <Button variant="ghost" tone="neutral" size="md" iconOnly style={{ padding: '0 7px' }}>
                 <Info size={16} />
               </Button>
             </Tooltip>
@@ -161,9 +155,6 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
             max={1e4}
             value={computedWidth}
             style={{ width: '100%' }}
-            styles={{
-              actions: { opacity: 1, width: 24 },
-            }}
             onChange={(e: number) => {
               e || (e = computedWidth);
               setComputedWidth(e);
@@ -179,9 +170,6 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
             max={1e4}
             value={computedHeight}
             style={{ width: '100%' }}
-            styles={{
-              actions: { opacity: 1, width: 24 },
-            }}
             onChange={(e: number) => {
               e || (e = computedHeight);
               setComputedHeight(e);
@@ -227,7 +215,9 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
       </div>
       <div style={{ paddingBottom: '15px' }}>
         <Button
-          type="primary"
+          variant="solid"
+          tone="primary"
+          block
           onClick={() => {
             const newWidth = unitToPx({ unitVal: computedWidth, dpi: store.dpi, unit: store.unit });
             const newHeight = unitToPx({ unitVal: computedHeight, dpi: store.dpi, unit: store.unit });
@@ -235,7 +225,6 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
             store.setSize({ width: newWidth, height: newHeight, useMagic: isMagic });
             store.editor?.historyHandler.save('update');
           }}
-          block
         >
           {translate('sidePanel.resize')}
         </Button>
@@ -261,7 +250,8 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
                 const [name, width, height, unit, icon] = size;
                 return (
                   <Button
-                    type="text"
+                    variant="ghost"
+                    tone="neutral"
                     key={name as string}
                     style={{
                       height: '80px',
@@ -272,12 +262,6 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
                       textAlign: 'center',
                       fontSize: '13px',
                       maxWidth: 103,
-                    }}
-                    styles={{
-                      root: {
-                        padding: '0 10px',
-                        gap: 0,
-                      },
                     }}
                     onClick={() => {
                       const newWidth = unitToPx({ unitVal: width, dpi: store.dpi, unit: unit });

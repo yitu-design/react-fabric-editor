@@ -2,7 +2,7 @@
  * InputNumber —— 基于 Ark UI NumberInput 的轻量封装，兼容 antd 常用 API。
  */
 import { NumberInput as ArkNumberInput } from '@ark-ui/react/number-input';
-import { type CSSProperties } from 'react';
+import { type CSSProperties, type KeyboardEvent } from 'react';
 import { cn } from '../utils/cn';
 import './input-number.css';
 
@@ -15,11 +15,28 @@ export interface InputNumberProps {
   value?: number | null;
   defaultValue?: number;
   disabled?: boolean;
+  /** 是否显示右侧步进按钮，默认 true；false 时不渲染步进区 */
+  controls?: boolean;
   size?: InputNumberSize;
   className?: string;
   style?: CSSProperties;
   onChange?: (value: number | null) => void;
+  onBlur?: () => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
 }
+
+const HandlerIcon = ({ direction }: { direction: 'up' | 'down' }) => (
+  <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden focusable="false">
+    <path
+      d={direction === 'up' ? 'M2 6.5 L5 3.5 L8 6.5' : 'M2 3.5 L5 6.5 L8 3.5'}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
 export const InputNumber = ({
   min,
@@ -28,17 +45,25 @@ export const InputNumber = ({
   value,
   defaultValue,
   disabled,
+  controls = true,
   size = 'md',
   className,
   style,
   onChange,
+  onBlur,
+  onKeyDown,
 }: InputNumberProps) => {
   const isControlled = value !== undefined;
   const stringValue = value == null ? '' : String(value);
 
   return (
     <ArkNumberInput.Root
-      className={cn('ydl-input-number', `ydl-input-number--${size}`, className)}
+      className={cn(
+        'ydl-input-number',
+        `ydl-input-number--${size}`,
+        controls && 'ydl-input-number--with-controls',
+        className
+      )}
       style={style}
       min={min}
       max={max}
@@ -53,7 +78,22 @@ export const InputNumber = ({
       }}
     >
       <ArkNumberInput.Control className="ydl-input-number__control">
-        <ArkNumberInput.Input className="ydl-input-number__input" inputMode="decimal" />
+        <ArkNumberInput.Input
+          className="ydl-input-number__input"
+          inputMode="decimal"
+          onBlur={onBlur}
+          onKeyDown={onKeyDown}
+        />
+        {controls && (
+          <div className="ydl-input-number__handlers">
+            <ArkNumberInput.IncrementTrigger className="ydl-input-number__handler ydl-input-number__handler--up">
+              <HandlerIcon direction="up" />
+            </ArkNumberInput.IncrementTrigger>
+            <ArkNumberInput.DecrementTrigger className="ydl-input-number__handler ydl-input-number__handler--down">
+              <HandlerIcon direction="down" />
+            </ArkNumberInput.DecrementTrigger>
+          </div>
+        )}
       </ArkNumberInput.Control>
     </ArkNumberInput.Root>
   );

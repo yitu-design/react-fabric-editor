@@ -1,6 +1,6 @@
 import type { StoreType } from '../model/store';
 
-import { Button } from 'antd';
+import { Button } from '@ydesign/ui-react';
 import { useRef, useState } from 'react';
 import { Plus, Trash } from 'lucide-react';
 
@@ -41,13 +41,15 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
           <Button
             loading={loading}
             block
+            variant="solid"
+            tone="primary"
+            iconLeft={<Plus size={16} />}
             onClick={() => {
               if (fileRef.current) {
                 fileRef.current.click();
               }
             }}
           >
-            <Plus size={16} />
             {translate('sidePanel.uploadImage')}
           </Button>
           <input
@@ -91,7 +93,10 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
           return (
             <div>
               <Button
-                type="text"
+                variant="ghost"
+                tone="neutral"
+                size="sm"
+                iconOnly
                 style={{ color: 'white' }}
                 onClick={e => {
                   e.stopPropagation();

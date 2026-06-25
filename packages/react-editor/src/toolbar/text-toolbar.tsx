@@ -2,7 +2,8 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ColorPicker, Popover, Button, Input, InputNumber, Space, Slider, Tooltip } from 'antd';
+import { ColorPicker, Input } from 'antd';
+import { Popover, Button, InputNumber, ButtonGroup, Slider, Tooltip } from '@ydesign/ui-react';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
@@ -27,7 +28,7 @@ import { TextAiWrite } from './text-ai-write';
 
 import { translate } from '@/utils/l10n';
 
-import type { ColorPickerProps, GetProp, InputNumberProps } from 'antd';
+import type { ColorPickerProps, GetProp } from 'antd';
 import type { FONT } from '@/utils/fonts';
 
 type Color = GetProp<ColorPickerProps, 'value'>;
@@ -89,26 +90,13 @@ const FontItem = ({ fontFamily, handleClick, modifiers, store, isCustom, item }:
   return (
     <Button
       block
-      style={{ justifyContent: 'start' }}
+      variant={modifiers.active ? 'subtle' : 'ghost'}
+      tone={modifiers.active ? 'primary' : 'neutral'}
+      style={{ justifyContent: 'flex-start', fontFamily: `"${fontFamily}"` }}
       onClick={() => handleClick(fontFamily)}
-      type="text"
-      // type={modifiers.active ? 'primary' : 'text'}
       disabled={modifiers.disabled}
-      styles={{
-        root: {
-          fontFamily: '"' + fontFamily + '"',
-          background: modifiers.active ? '#e8e8e8' : '',
-        },
-        content: {
-          textOverflow: 'ellipsis',
-          overflow: 'hidden',
-          whiteSpace: 'nowrap',
-        },
-      }}
     >
       <FontImg
-        // className="h-full"
-        // style={{ filter: `invert(${item.src?.indexOf('font_new/') > -1 ? '0.2' : '0.8'})` }}
         alt={fontFamily}
         src={item.img}
         onError={() => {
@@ -168,17 +156,18 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
       trigger="click"
     >
       <Button
-        type="text"
+        variant="ghost"
+        tone="neutral"
+        size="md"
         style={{
           marginRight: 5,
-          fontFamily: '"' + activeFont + '"',
+          fontFamily: `"${activeFont}"`,
           overflow: 'hidden',
           whiteSpace: 'nowrap',
           maxHeight: 30,
           padding: '0 10px',
         }}
-        icon={<ChevronDown size={16} style={{ display: 'flex' }} />}
-        iconPlacement={'end'}
+        iconRight={<ChevronDown size={16} />}
       >
         {activeFontItem?.name || activeFontLabel}
       </Button>
@@ -344,12 +333,12 @@ const TextFontSize = observer(({ elements, store }: InputProps) => {
     setFontSize(elements[0].fontSize);
   }, [elements[0]?.fontSize, store._updateFontSize]);
 
-  const onChange: InputNumberProps['onChange'] = value => {
-    if (!Number.isNaN(value)) {
+  const onChange = (value: number | null) => {
+    if (value != null && !Number.isNaN(value)) {
       store.editor?.objectsHandler.setTextStyle({
-        fontSize: Number(value),
+        fontSize: value,
       });
-      setFontSize(Number(value));
+      setFontSize(value);
     }
   };
   return (
@@ -359,9 +348,6 @@ const TextFontSize = observer(({ elements, store }: InputProps) => {
       value={Math.round(fontSize)}
       onChange={onChange}
       style={{ width: 75 }}
-      styles={{
-        actions: { opacity: 1, width: 24 },
-      }}
     />
   );
 });
@@ -382,40 +368,42 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
     setSplitByGrapheme(element.splitByGrapheme);
   }, [element]);
   return (
-    <Space.Compact>
+    <ButtonGroup>
       {/* 文本对齐 */}
       <Tooltip placement="bottom" title={translate(`toolbar.text${textAlign}`)}>
         <Button
-          type="text"
-          icon={
-            'left' === textAlign ? (
-              <TextAlignStart size={16} style={{ display: 'flex' }} />
-            ) : 'center' === textAlign ? (
-              <TextAlignCenter size={16} style={{ display: 'flex' }} />
-            ) : 'right' === textAlign ? (
-              <TextAlignEnd size={16} style={{ display: 'flex' }} />
-            ) : (
-              <TextAlignJustify size={16} style={{ display: 'flex' }} />
-            )
-          }
+          variant="ghost"
+          tone="neutral"
+          size="md"
+          iconOnly
           onClick={() => {
             const t = (ALIGN_OPTIONS.indexOf(textAlign) + 1 + ALIGN_OPTIONS.length) % ALIGN_OPTIONS.length;
             const o = ALIGN_OPTIONS[t];
-            // 让画布改
             store.editor?.objectsHandler.setTextStyle({
               textAlign: o,
             });
-            // 让UI改
             setTextAlign(o);
           }}
-        ></Button>
+        >
+          {'left' === textAlign ? (
+            <TextAlignStart size={16} />
+          ) : 'center' === textAlign ? (
+            <TextAlignCenter size={16} />
+          ) : 'right' === textAlign ? (
+            <TextAlignEnd size={16} />
+          ) : (
+            <TextAlignJustify size={16} />
+          )}
+        </Button>
       </Tooltip>
 
       {/* 文本加粗 */}
       <Tooltip placement="bottom" title={translate('toolbar.textBold')}>
         <Button
-          type={'bold' === fontWeight || '700' === fontWeight ? 'primary' : 'text'}
-          icon={<Bold size={16} style={{ display: 'flex' }} />}
+          variant={'bold' === fontWeight || '700' === fontWeight ? 'subtle' : 'ghost'}
+          tone={'bold' === fontWeight || '700' === fontWeight ? 'primary' : 'neutral'}
+          size="md"
+          iconOnly
           onClick={() => {
             const t = 'bold' === fontWeight || '700' === fontWeight;
             if (t) {
@@ -426,14 +414,18 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
               setFontWeight('bold');
             }
           }}
-        ></Button>
+        >
+          <Bold size={16} />
+        </Button>
       </Tooltip>
 
       {/* 文本倾斜 */}
       <Tooltip placement="bottom" title={translate('toolbar.textItalic')}>
         <Button
-          type={'italic' === fontStyle ? 'primary' : 'text'}
-          icon={<Italic size={16} style={{ display: 'flex' }} />}
+          variant={'italic' === fontStyle ? 'subtle' : 'ghost'}
+          tone={'italic' === fontStyle ? 'primary' : 'neutral'}
+          size="md"
+          iconOnly
           onClick={() => {
             const t = 'italic' === fontStyle;
             if (t) {
@@ -444,51 +436,65 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
               setFontStyle('italic');
             }
           }}
-        ></Button>
+        >
+          <Italic size={16} />
+        </Button>
       </Tooltip>
 
       {/* 文本下划线 */}
       <Tooltip placement="bottom" title={translate('toolbar.textUnderline')}>
         <Button
-          type={underline ? 'primary' : 'text'}
-          icon={<Underline size={16} style={{ display: 'flex' }} />}
+          variant={underline ? 'subtle' : 'ghost'}
+          tone={underline ? 'primary' : 'neutral'}
+          size="md"
+          iconOnly
           onClick={() => {
             store.editor?.objectsHandler.setTextStyle({
               underline: !underline,
             });
             setUnderline(!underline);
           }}
-        ></Button>
+        >
+          <Underline size={16} />
+        </Button>
       </Tooltip>
 
       {/* 文本删除线 */}
       <Tooltip placement="bottom" title={translate('toolbar.textStrikethrough')}>
         <Button
-          type={linethrough ? 'primary' : 'text'}
-          icon={<Strikethrough size={16} style={{ display: 'flex' }} />}
+          variant={linethrough ? 'subtle' : 'ghost'}
+          tone={linethrough ? 'primary' : 'neutral'}
+          size="md"
+          iconOnly
           onClick={() => {
             store.editor?.objectsHandler.setTextStyle({
               linethrough: !linethrough,
             });
             setLinethrough(!linethrough);
           }}
-        ></Button>
+        >
+          <Strikethrough size={16} />
+        </Button>
       </Tooltip>
 
       {/* 自动换行 */}
       <Tooltip placement="bottom" title={translate('toolbar.splitByGrapheme')}>
         <Button
-          type={splitByGrapheme ? 'primary' : 'text'}
-          icon={<TextWrap size={16} style={{ display: 'flex' }} />}
+          variant={splitByGrapheme ? 'subtle' : 'ghost'}
+          tone={splitByGrapheme ? 'primary' : 'neutral'}
+          size="md"
+          iconOnly
           onClick={() => {
             store.editor?.objectsHandler.setTextStyle({
               splitByGrapheme: !splitByGrapheme,
             });
             setSplitByGrapheme(!splitByGrapheme);
           }}
-        ></Button>
+        >
+          <TextWrap size={16} />
+        </Button>
       </Tooltip>
-    </Space.Compact>
+    </ButtonGroup>
   );
 });
 const TextSpacing = observer(({ elements, store }: InputProps) => {
@@ -521,9 +527,10 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
                 max={250}
                 value={Math.round(lineHeight)}
                 style={{ width: 80 }}
-                onChange={e => {
-                  set({ lineHeight: e! / 100 });
-                  setLineHeight(e!);
+                onChange={value => {
+                  if (value == null) return;
+                  set({ lineHeight: value / 100 });
+                  setLineHeight(value);
                 }}
               />
             </div>
@@ -533,9 +540,9 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
             min={50}
             max={250}
             step={1}
-            onChange={e => {
-              set({ lineHeight: e! / 100 });
-              setLineHeight(e);
+            onChange={value => {
+              set({ lineHeight: value / 100 });
+              setLineHeight(value);
             }}
           />
           <div style={styles}>
@@ -546,9 +553,10 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
                 max={250}
                 value={Math.round(charSpacing / 10)}
                 style={{ width: 80 }}
-                onChange={e => {
-                  set({ charSpacing: (e ?? 0) * 10 });
-                  setCharSpacing((e ?? 0) * 10);
+                onChange={value => {
+                  if (value == null) return;
+                  set({ charSpacing: value * 10 });
+                  setCharSpacing(value * 10);
                 }}
               />
             </div>
@@ -558,15 +566,17 @@ const TextSpacing = observer(({ elements, store }: InputProps) => {
             min={-50}
             max={250}
             step={1}
-            onChange={e => {
-              set({ charSpacing: (e ?? 0) * 10 });
-              setCharSpacing((e ?? 0) * 10);
+            onChange={value => {
+              set({ charSpacing: value * 10 });
+              setCharSpacing(value * 10);
             }}
           />
         </div>
       }
     >
-      <Button type="text" icon={<ListChevronsUpDown size={16} style={{ display: 'flex' }} />}></Button>
+      <Button variant="ghost" tone="neutral" size="md" iconOnly>
+        <ListChevronsUpDown size={16} />
+      </Button>
     </Popover>
   );
 });

@@ -14,3 +14,4 @@ export { InputNumber, InputNumberPrimitive, type InputNumberProps, type InputNum
 export { Switch, SwitchPrimitive, type SwitchProps, type SwitchSize } from './switch';
 export { Divider, type DividerProps, type DividerSize, type DividerOrientation } from './divider';
 export { Select, SelectPrimitive, type SelectProps, type SelectOption } from './select';
+export { Modal, ModalPrimitive, type ModalProps, type ModalWidth } from './modal';

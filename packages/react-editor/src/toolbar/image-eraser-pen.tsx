@@ -1,6 +1,5 @@
 // 消除笔
-import { Modal } from 'antd';
-import { Button } from '@ydesign/ui-react';
+import { Button, Modal } from '@ydesign/ui-react';
 import { Eraser } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { FabricImage } from '@ydesign/core';

@@ -5,14 +5,24 @@
 
 .ydl-input-number__control {
   display: inline-flex;
-  align-items: center;
+  align-items: stretch;
   width: 100%;
   border: 1px solid var(--ydl-color-border);
   border-radius: var(--ydl-radius-sm);
   background: var(--ydl-color-bg-elevated);
+  overflow: hidden;
+  box-sizing: border-box;
   transition:
     border-color var(--ydl-duration-fast) var(--ydl-easing-out),
     box-shadow var(--ydl-duration-fast) var(--ydl-easing-out);
+}
+
+.ydl-input-number--sm .ydl-input-number__control {
+  height: var(--ydl-control-height-sm);
+}
+
+.ydl-input-number--md .ydl-input-number__control {
+  height: var(--ydl-control-height);
 }
 
 .ydl-input-number__control:focus-within {
@@ -21,28 +31,93 @@
 }
 
 .ydl-input-number__input {
+  flex: 1;
+  min-width: 0;
   width: 100%;
+  height: 100%;
   border: none;
   outline: none;
   background: transparent;
   color: var(--ydl-color-text);
   font-family: inherit;
+  line-height: 1;
+  box-sizing: border-box;
   text-align: center;
 }
 
+.ydl-input-number--with-controls .ydl-input-number__input {
+  text-align: left;
+}
+
 .ydl-input-number--sm .ydl-input-number__input {
-  height: var(--ydl-control-height-sm);
   padding: 0 6px;
   font-size: var(--ydl-font-size-xs);
 }
 
 .ydl-input-number--md .ydl-input-number__input {
-  height: var(--ydl-control-height);
   padding: 0 8px;
   font-size: var(--ydl-font-size);
+}
+
+.ydl-input-number--with-controls.ydl-input-number--sm .ydl-input-number__input {
+  padding-right: 2px;
+}
+
+.ydl-input-number--with-controls.ydl-input-number--md .ydl-input-number__input {
+  padding-right: 4px;
+}
+
+/* controls=true 时常显；false 时不渲染 handlers */
+.ydl-input-number__handlers {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 22px;
+  height: 100%;
+  border-left: 1px solid var(--ydl-color-border);
+}
+
+.ydl-input-number__handler {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--ydl-color-fill-secondary);
+  color: var(--ydl-color-text-secondary);
+  cursor: pointer;
+  line-height: 0;
+  transition:
+    background var(--ydl-duration-fast) var(--ydl-easing-out),
+    color var(--ydl-duration-fast) var(--ydl-easing-out);
+}
+
+.ydl-input-number__handler--up {
+  border-bottom: 1px solid var(--ydl-color-border);
+}
+
+.ydl-input-number__handler:hover:not([data-disabled]) {
+  color: var(--ydl-color-primary);
+}
+
+.ydl-input-number__handler:active:not([data-disabled]) {
+  background: color-mix(in srgb, var(--ydl-color-primary) 12%, var(--ydl-color-fill-secondary));
+}
+
+.ydl-input-number__handler[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 
 .ydl-input-number[data-disabled] .ydl-input-number__control {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+.ydl-input-number[data-disabled] .ydl-input-number__handler {
+  pointer-events: none;
 }

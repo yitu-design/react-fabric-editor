@@ -433,6 +433,7 @@ export const FiltersPicker = observer(
                         style={{ width: 60 }}
                         min={1}
                         max={50}
+                        controls={false}
                       />
                     </div>
                     <div style={{ padding: '6px 0' }}>
@@ -514,6 +515,7 @@ export const FiltersPicker = observer(
                       onChange={e => {
                         shadowHandleChange('blur', e);
                       }}
+                      controls={false}
                     />
                   </div>
                 </div>
@@ -529,6 +531,7 @@ export const FiltersPicker = observer(
                       onChange={e => {
                         shadowHandleChange('offsetX', p(e!, -50, 50));
                       }}
+                      controls={false}
                     />
                   </div>
                 </div>
@@ -544,6 +547,7 @@ export const FiltersPicker = observer(
                       onChange={e => {
                         shadowHandleChange('offsetY', p(e!, -50, 50));
                       }}
+                      controls={false}
                     />
                   </div>
                 </div>

@@ -1,6 +1,4 @@
-// 抠图
-import { Modal } from 'antd';
-import { Button } from '@ydesign/ui-react';
+import { Button, Modal } from '@ydesign/ui-react';
 import { useState, useEffect } from 'react';
 import { FabricImage } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
