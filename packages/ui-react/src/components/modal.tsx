@@ -1,9 +1,24 @@
 /**
- * Modal —— 基于 Ark UI Dialog，结构与视觉对齐 antd Modal。
+ * Modal —— 基于 Ark UI Dialog，DOM / 样式对齐 antd 6 Modal。
  *
- * - 默认模式：header（标题 + 底部分割线）+ body + footer
- * - 关闭按钮绝对定位在 content 右上角（同 antd .ant-modal-close）
- * - confirm 模式：无 header，标题在 body 内（同 antd Modal.confirm）
+ * @see https://github.com/ant-design/ant-design/tree/master/components/modal
+ *
+ * 结构（普通）:
+ *   .ydl-modal
+ *     .ydl-modal__container   ← styles.container
+ *       .ydl-modal__close
+ *       .ydl-modal__header > .ydl-modal__title
+ *       .ydl-modal__body       ← styles.body
+ *       .ydl-modal__footer
+ *
+ * 结构（confirm）:
+ *   .ydl-modal--confirm
+ *     .ydl-modal__container
+ *       .ydl-modal__close
+ *       .ydl-modal__body
+ *         .ydl-modal__confirm-body-wrapper
+ *           .ydl-modal__confirm-body > icon + paragraph
+ *           .ydl-modal__confirm-btns
  */
 import { Dialog as ArkDialog } from '@ark-ui/react/dialog';
 import { Portal } from '@ark-ui/react/portal';
@@ -40,18 +55,17 @@ export interface ModalProps {
   bodyStyle?: CSSProperties;
   /** 点击遮罩是否关闭，默认 true */
   maskClosable?: boolean;
-  /** 嵌套在其他 Modal 之上时使用，提高 z-index 并避免焦点陷阱冲突 */
+  /** 嵌套在其他 Modal 之上时使用 */
   stacked?: boolean;
-  /** Ark Dialog：是否锁定焦点，默认 true；静态 confirm 建议 false */
   trapFocus?: boolean;
   restoreFocus?: boolean;
   preventScroll?: boolean;
   role?: 'dialog' | 'alertdialog';
-  /** antd 兼容 */
-  styles?: { body?: CSSProperties; container?: CSSProperties };
-  /** 是否显示右上角关闭按钮，默认 true */
+  /** antd 兼容：body → body，container → 内容容器 */
+  styles?: { body?: CSSProperties; container?: CSSProperties; mask?: CSSProperties };
+  /** 是否显示右上角关闭按钮；confirm 默认 true */
   closable?: boolean;
-  /** default：普通弹窗；confirm：无 header，标题放 body（Modal.confirm / Modal.info） */
+  /** default：普通弹窗；confirm：无 header/footer，按钮在 body 内 */
   variant?: ModalVariant;
 }
 
@@ -91,7 +105,7 @@ export const Modal = ({
   restoreFocus = true,
   preventScroll = true,
   role = 'dialog',
-  closable = true,
+  closable,
   variant = 'default',
 }: ModalProps) => {
   const bodyStyles = bodyStyle ?? styles?.body;
@@ -99,7 +113,10 @@ export const Modal = ({
   const widthStyle = width != null ? toCssWidth(width) : undefined;
   const isResponsiveWidth = width != null && typeof width === 'object';
   const isConfirm = variant === 'confirm';
+  const mergedClosable = closable ?? true;
   const showHeader = !isConfirm && title != null && title !== '';
+  const showFooter = !isConfirm && footer !== null;
+  const showBody = children != null && children !== '';
 
   return (
     <ArkDialog.Root
@@ -115,51 +132,63 @@ export const Modal = ({
       }}
     >
       <Portal>
-        <ArkDialog.Backdrop className={cn('ydl-modal__backdrop', stacked && 'ydl-modal__backdrop--stacked')} />
+        <ArkDialog.Backdrop
+          className={cn('ydl-modal__backdrop', stacked && 'ydl-modal__backdrop--stacked')}
+          style={styles?.mask}
+        />
         <ArkDialog.Positioner className={cn('ydl-modal__positioner', stacked && 'ydl-modal__positioner--stacked')}>
           <ArkDialog.Content
-            className={cn('ydl-modal', isResponsiveWidth && 'ydl-modal--responsive', className)}
-            style={{ ...widthStyle, ...containerStyle }}
+            className={cn(
+              'ydl-modal',
+              isResponsiveWidth && 'ydl-modal--responsive',
+              isConfirm && 'ydl-modal--confirm',
+              className
+            )}
+            style={widthStyle}
           >
-            {closable ? (
-              <ArkDialog.CloseTrigger className="ydl-modal__close" aria-label="关闭">
-                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden focusable="false">
-                  <path
-                    d="M3 3l8 8M11 3L3 11"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </ArkDialog.CloseTrigger>
-            ) : null}
-            {showHeader ? (
-              <div className="ydl-modal__header">
-                <ArkDialog.Title asChild>
-                  <div className="ydl-modal__title">{title}</div>
-                </ArkDialog.Title>
-              </div>
-            ) : null}
-            {children != null && children !== '' ? (
-              <div className="ydl-modal__body" style={bodyStyles}>
-                {children}
-              </div>
-            ) : null}
-            {footer !== null ? (
-              <div className="ydl-modal__footer">
-                {footer ?? (
-                  <>
-                    <Button variant="outline" tone="neutral" onClick={onCancel}>
-                      {cancelText}
-                    </Button>
-                    <Button variant="solid" tone="primary" onClick={onOk}>
-                      {okText}
-                    </Button>
-                  </>
-                )}
-              </div>
-            ) : null}
+            <div className="ydl-modal__container" style={containerStyle}>
+              {mergedClosable ? (
+                <ArkDialog.CloseTrigger className="ydl-modal__close" aria-label="关闭">
+                  <span className="ydl-modal__close-x" aria-hidden="true">
+                    <svg width="1em" height="1em" viewBox="0 0 14 14" focusable="false">
+                      <path
+                        d="M3 3l8 8M11 3L3 11"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                </ArkDialog.CloseTrigger>
+              ) : null}
+              {showHeader ? (
+                <div className="ydl-modal__header">
+                  <ArkDialog.Title asChild>
+                    <div className="ydl-modal__title">{title}</div>
+                  </ArkDialog.Title>
+                </div>
+              ) : null}
+              {showBody ? (
+                <div className="ydl-modal__body" style={bodyStyles}>
+                  {children}
+                </div>
+              ) : null}
+              {showFooter ? (
+                <div className="ydl-modal__footer">
+                  {footer ?? (
+                    <>
+                      <Button variant="outline" tone="neutral" onClick={onCancel}>
+                        {cancelText}
+                      </Button>
+                      <Button variant="solid" tone="primary" onClick={onOk}>
+                        {okText}
+                      </Button>
+                    </>
+                  )}
+                </div>
+              ) : null}
+            </div>
           </ArkDialog.Content>
         </ArkDialog.Positioner>
       </Portal>

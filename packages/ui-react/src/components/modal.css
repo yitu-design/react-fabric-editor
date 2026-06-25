@@ -1,4 +1,4 @@
-/* —— 对齐 antd Modal：content 相对定位 + 关闭钮浮在右上角，header 仅一条底部分割线 —— */
+/* 对齐 antd 6 Modal —— https://github.com/ant-design/ant-design/tree/master/components/modal */
 
 .ydl-modal__backdrop {
   position: fixed;
@@ -26,21 +26,15 @@
   pointer-events: none;
 }
 
+/* 外层：宽度 / 定位（同 .ant-modal） */
 .ydl-modal {
   position: relative;
   pointer-events: auto;
-  display: flex;
-  flex-direction: column;
   width: 100%;
   max-width: 520px;
   max-height: calc(100vh - 32px);
-  padding: 0;
-  background: var(--ydl-color-bg-elevated);
-  color: var(--ydl-color-text);
-  border-radius: var(--ydl-radius-lg);
-  box-shadow: var(--ydl-shadow-lg);
+  margin: 0;
   outline: none;
-  overflow: hidden;
 }
 
 .ydl-modal--responsive {
@@ -78,11 +72,11 @@
   }
 }
 
-.ydl-modal[data-state='open'] {
+.ydl-modal[data-state='open'] .ydl-modal__container {
   animation: ydl-modal-in 200ms var(--ydl-easing-out);
 }
 
-.ydl-modal[data-state='closed'] {
+.ydl-modal[data-state='closed'] .ydl-modal__container {
   animation: ydl-modal-out 150ms var(--ydl-easing-out);
 }
 
@@ -91,31 +85,55 @@
   z-index: calc(var(--ydl-z-modal) + 100);
 }
 
-/* 关闭：antd .ant-modal-close，绝对定位在 content 右上角 */
+/* 内容容器（同 .ant-modal-container） */
+.ydl-modal__container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  background: var(--ydl-color-bg-elevated);
+  color: var(--ydl-color-text);
+  border-radius: var(--ydl-radius-lg);
+  box-shadow: var(--ydl-shadow-lg);
+  overflow: hidden;
+}
+
+/* 关闭（同 .ant-modal-close） */
 .ydl-modal__close {
   position: absolute;
-  top: 17px;
-  inset-inline-end: 17px;
+  top: 12px;
+  inset-inline-end: 12px;
   z-index: 10;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: var(--ydl-control-height, 32px);
+  height: var(--ydl-control-height, 32px);
   margin: 0;
   padding: 0;
   border: none;
   border-radius: var(--ydl-radius-sm);
   background: transparent;
   color: var(--ydl-color-text-tertiary);
-  cursor: pointer;
+  font-weight: 600;
   line-height: 1;
-  transition: color var(--ydl-duration-fast) var(--ydl-easing-out);
+  cursor: pointer;
+  transition:
+    color var(--ydl-duration-fast) var(--ydl-easing-out),
+    background-color var(--ydl-duration-fast) var(--ydl-easing-out);
+}
+
+.ydl-modal__close-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--ydl-font-size-lg, 16px);
+  line-height: 1;
 }
 
 .ydl-modal__close:hover {
   color: var(--ydl-color-text);
-  background: transparent;
+  background: var(--ydl-color-fill-secondary);
 }
 
 .ydl-modal__close:focus-visible {
@@ -123,37 +141,42 @@
   outline-offset: 1px;
 }
 
-/* 普通 Modal：antd .ant-modal-header，仅此处一条 border-bottom */
+/* 标题区（同 .ant-modal-header）：仅此处一条分割线 */
 .ydl-modal__header {
   flex-shrink: 0;
   margin: 0;
   padding: 16px 24px;
   padding-inline-end: 56px;
   color: var(--ydl-color-text);
-  background: var(--ydl-color-bg-elevated);
+  background: transparent;
   border-bottom: 1px solid var(--ydl-color-border-secondary);
   border-radius: var(--ydl-radius-lg) var(--ydl-radius-lg) 0 0;
 }
 
-.ydl-modal__title {
+/* 标题文字：样式只在 header 内生效，避免与历史全局规则冲突 */
+.ydl-modal__header .ydl-modal__title {
   margin: 0;
   padding: 0;
   border: none;
+  color: var(--ydl-color-text);
   font-size: var(--ydl-font-size-lg);
   font-weight: 600;
   line-height: 1.5;
   word-wrap: break-word;
 }
 
+/* 内容区（同 .ant-modal-body） */
 .ydl-modal__body {
   flex: 1 1 auto;
   min-height: 0;
   padding: 24px;
   font-size: var(--ydl-font-size);
   line-height: 1.5714285714;
+  word-wrap: break-word;
   overflow: auto;
 }
 
+/* 底部（同 .ant-modal-footer） */
 .ydl-modal__footer {
   display: flex;
   flex-shrink: 0;
@@ -161,17 +184,51 @@
   gap: 8px;
   margin: 0;
   padding: 12px 16px;
+  background: transparent;
   border-top: 1px solid var(--ydl-color-border-secondary);
   border-radius: 0 0 var(--ydl-radius-lg) var(--ydl-radius-lg);
 }
 
-/* Confirm / Info：无 header，标题在 body 内（antd .ant-modal-confirm） */
+/* ========== Confirm（同 .ant-modal-confirm） ========== */
+
 .ydl-modal--confirm .ydl-modal__body {
-  padding: 24px 24px 0;
+  padding: 24px 24px;
 }
 
-.ydl-modal--confirm.ydl-modal--has-content .ydl-modal__body {
-  padding-bottom: 0;
+.ydl-modal__confirm-body-wrapper::after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+.ydl-modal__confirm-body {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.ydl-modal__confirm-icon {
+  flex: none;
+  margin-inline-end: 12px;
+  margin-top: 2px;
+  line-height: 0;
+}
+
+.ydl-modal__confirm-body--has-title .ydl-modal__confirm-icon {
+  margin-top: 4px;
+}
+
+.ydl-modal__confirm-body--no-icon .ydl-modal__confirm-paragraph {
+  max-width: 100%;
+}
+
+.ydl-modal__confirm-paragraph {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: calc(100% - 28px);
 }
 
 .ydl-modal__confirm-title {
@@ -184,15 +241,36 @@
   word-wrap: break-word;
 }
 
-.ydl-modal--confirm.ydl-modal--has-content .ydl-modal__confirm-title {
-  margin-bottom: 8px;
-}
-
 .ydl-modal__confirm-content {
   color: var(--ydl-color-text);
   font-size: var(--ydl-font-size);
   line-height: 1.5714285714;
   word-wrap: break-word;
+}
+
+.ydl-modal__confirm-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  text-align: end;
+}
+
+.ydl-modal--confirm-confirm .ydl-modal__confirm-icon,
+.ydl-modal--confirm-warning .ydl-modal__confirm-icon {
+  color: var(--ydl-color-warning);
+}
+
+.ydl-modal--confirm-info .ydl-modal__confirm-icon {
+  color: var(--ydl-color-info, var(--ydl-color-primary));
+}
+
+.ydl-modal--confirm-success .ydl-modal__confirm-icon {
+  color: var(--ydl-color-success);
+}
+
+.ydl-modal--confirm-error .ydl-modal__confirm-icon {
+  color: var(--ydl-color-error);
 }
 
 @keyframes ydl-modal-fade-in {

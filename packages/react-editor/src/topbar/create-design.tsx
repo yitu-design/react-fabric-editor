@@ -4,7 +4,8 @@ import type { ProjectType } from '@/project';
 import type { Color } from 'antd/es/color-picker';
 import type { ApiResponse } from '@/utils/use-axios';
 
-import { Modal, Button, ColorPicker, InputNumber, Select, Tooltip, App } from 'antd';
+import { ColorPicker } from 'antd';
+import { Modal, Button, InputNumber, Select, Tooltip, message } from '@ydesign/ui-react';
 import { tokens } from '@ydesign/ui-tokens';
 import {
   Grid2X2,
@@ -474,13 +475,12 @@ const CanvasSize = styled.div`
 const CustomCreateBox = styled.div`
   display: flex;
   margin-top: 20px;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  gap: 8px;
   position: relative;
 
   .sizeWarning {
     width: 100%;
-    margin-bottom: 8px;
     padding: 4px 8px;
     font-size: 12px;
     color: #ff4d4f;
@@ -489,21 +489,36 @@ const CustomCreateBox = styled.div`
     border-radius: 4px;
   }
 
+  .customCreateRow {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+  }
+
   .Widget.sizeInpueBox {
     display: flex;
     align-items: center;
-
     flex: 1;
+    min-width: 0;
   }
 
   .Widget.sizeInpueBox .sizeInput {
     flex: 1;
+    min-width: 0;
   }
+
   .Widget.sizeInpueBox .linkIcon {
     padding: 8px;
     background-color: #001f5c0f;
     border-radius: 8px;
     margin: 0 4px;
+    flex-shrink: 0;
+  }
+
+  .widgets-color-picker {
+    flex-shrink: 0;
   }
 `;
 
@@ -524,7 +539,6 @@ const MIN_SIZE_PX = 130;
 const MAX_SIZE_PX = 8000;
 
 export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDesignProps) => {
-  const { message, modal } = App.useApp();
   const [activeCategory, setActiveCategory] = useState('all');
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -650,18 +664,19 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
         onCancel={onClose}
         footer={null}
         width={880}
-        mask={{
-          closable: false,
-        }}
+        maskClosable={false}
         styles={{
           body: {
             display: 'flex',
             flex: 1,
-            padding: '20px 0',
+            padding: '20px',
             height: '100%',
+            overflow: 'hidden',
           },
           container: {
             height: 550,
+            display: 'flex',
+            flexDirection: 'column',
           },
         }}
       >
@@ -729,8 +744,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                           const targetUrl = `${project.urls.editorUrl}/?${params.toString()}&open=${encodedUrl}`;
                           const newWindow = window.open(targetUrl, '_blank');
                           if (!newWindow || newWindow.closed) {
-                            // 弹窗被拦截，弹出引导提示
-                            modal.info({
+                            Modal.info({
                               title: '允许显示弹出窗口',
                               width: 480,
                               content: (
@@ -773,16 +787,12 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                     <span>打开图片</span>
                   </OpenBtn>
                   <Tooltip title="仅支持psd格式文件">
-                    <OpenBtn
-                      style={{ marginLeft: 12 }}
-                      onClick={() => {
-                        setPsdVisible(true);
-                        console.log('点击');
-                      }}
-                    >
-                      <FolderPlus style={{ color: tokens.color.primary.css }} />
-                      <span>打开PSD</span>
-                    </OpenBtn>
+                    <span style={{ marginLeft: 12, flex: 1, display: 'flex' }}>
+                      <OpenBtn style={{ flex: 1, width: '100%' }} onClick={() => setPsdVisible(true)}>
+                        <FolderPlus style={{ color: tokens.color.primary.css }} />
+                        <span>打开PSD</span>
+                      </OpenBtn>
+                    </span>
                   </Tooltip>
                 </div>
                 {presetSizes.map(item => (
@@ -805,72 +815,75 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                     {item.key === 'common' && (
                       <CustomCreateBox>
                         {sizeWarning && <div className="sizeWarning">{sizeWarning}</div>}
-                        <div className="Widget sizeInpueBox">
-                          <div className="sizeInput">
-                            <InputNumber
-                              prefix="宽"
-                              value={customWidth}
-                              min={0}
-                              precision={0}
-                              status={isTooLarge || isTooSmall ? 'error' : undefined}
-                              onChange={handleWidthChange}
-                              styles={{
-                                actions: { opacity: 1, width: 24 },
-                              }}
-                              style={{ width: '100%' }}
-                            />
-                          </div>
-                          <Tooltip title={isLocked ? '解锁比例' : '锁定比例'}>
-                            <div className="linkIcon" style={{ cursor: 'pointer' }} onClick={toggleLock}>
-                              {isLocked ? <LockKeyhole size={16} /> : <LockKeyholeOpen size={16} />}
+                        <div className="customCreateRow">
+                          <div className="Widget sizeInpueBox">
+                            <div className="sizeInput">
+                              <InputNumber
+                                prefix="宽"
+                                value={customWidth}
+                                min={0}
+                                step={1}
+                                status={isTooLarge || isTooSmall ? 'error' : undefined}
+                                onChange={handleWidthChange}
+                                style={{ width: '100%' }}
+                              />
                             </div>
-                          </Tooltip>
-                          <div className="sizeInput">
-                            <InputNumber
-                              prefix="高"
-                              value={customHeight}
-                              min={0}
-                              precision={0}
-                              status={isTooLarge || isTooSmall ? 'error' : undefined}
-                              onChange={handleHeightChange}
+                            <Tooltip title={isLocked ? '解锁比例' : '锁定比例'}>
+                              <div className="linkIcon" style={{ cursor: 'pointer' }} onClick={toggleLock}>
+                                {isLocked ? <LockKeyhole size={16} /> : <LockKeyholeOpen size={16} />}
+                              </div>
+                            </Tooltip>
+                            <div className="sizeInput">
+                              <InputNumber
+                                prefix="高"
+                                value={customHeight}
+                                min={0}
+                                step={1}
+                                status={isTooLarge || isTooSmall ? 'error' : undefined}
+                                onChange={handleHeightChange}
+                                style={{ width: '100%' }}
+                              />
+                            </div>
+                            <div className="sizeUnitSelect" style={{ width: 98, marginLeft: 12, flexShrink: 0 }}>
+                              <Select
+                                className="ydl-select--compact"
+                                value={customUnit}
+                                style={{ width: 98 }}
+                                onChange={handleUnitChange}
+                                options={[
+                                  { label: 'px 像素', value: 'px' },
+                                  { label: 'cm 厘米', value: 'cm' },
+                                  { label: 'mm 毫米', value: 'mm' },
+                                ]}
+                              />
+                            </div>
+                          </div>
+                          <div className="widgets-color-picker" style={{ width: 98, marginLeft: 12 }}>
+                            <ColorPicker
+                              mode="single"
+                              format="hex"
+                              value={bgColor}
+                              onChange={(color: Color) => setBgColor(color.toHexString())}
                               styles={{
-                                actions: { opacity: 1, width: 24 },
+                                root: {
+                                  width: 98,
+                                },
+                                body: {
+                                  width: 92,
+                                },
                               }}
-                              style={{ width: '100%' }}
                             />
                           </div>
-                          <div className="sizeUnitSelect" style={{ width: 98, marginLeft: 12 }}>
-                            <Select
-                              value={customUnit}
-                              style={{ width: 98 }}
-                              onChange={handleUnitChange}
-                              options={[
-                                { label: 'px 像素', value: 'px' },
-                                { label: 'cm 厘米', value: 'cm' },
-                                { label: 'mm 毫米', value: 'mm' },
-                              ]}
-                            />
-                          </div>
+                          <Button
+                            variant="solid"
+                            tone="primary"
+                            disabled={isInvalid}
+                            style={{ width: 98, marginLeft: 12, flexShrink: 0 }}
+                            onClick={handleCreate}
+                          >
+                            创建
+                          </Button>
                         </div>
-                        <div className="widgets-color-picker" style={{ width: 98, marginLeft: 12 }}>
-                          <ColorPicker
-                            mode="single"
-                            format="hex"
-                            value={bgColor}
-                            onChange={(color: Color) => setBgColor(color.toHexString())}
-                            styles={{
-                              root: {
-                                width: 98,
-                              },
-                              body: {
-                                width: 92,
-                              },
-                            }}
-                          />
-                        </div>
-                        <Button type="primary" disabled={isInvalid} style={{ width: 98, marginLeft: 12 }} onClick={handleCreate}>
-                          创建
-                        </Button>
                       </CustomCreateBox>
                     )}
                     <ul className="flex mt-4 flex-wrap gap-3">
@@ -901,7 +914,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
           </div>
         </CreaterContent>
       </Modal>
-      <PSDParser visible={psdVisible} onClose={() => setPsdVisible(false)} />
+      <PSDParser visible={psdVisible && visible} onClose={() => setPsdVisible(false)} />
     </>
   );
 };

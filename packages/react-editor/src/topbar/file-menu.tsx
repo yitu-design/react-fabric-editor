@@ -1,7 +1,6 @@
 import type { StoreType } from '@/model/store';
 import type { ProjectType } from '@/project';
-import { Modal } from 'antd';
-import { Dropdown, Button } from '@ydesign/ui-react';
+import { Dropdown, Button, Modal } from '@ydesign/ui-react';
 import { Menu, Plus, Languages, Check } from 'lucide-react';
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
