@@ -8,8 +8,7 @@
 import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
-import { Dropdown, Tooltip } from 'antd';
-import { Button } from '@ydesign/ui-react';
+import { Button, Dropdown, Tooltip, type DropdownMenuItem } from '@ydesign/ui-react';
 import { Ruler, Check } from 'lucide-react';
 import type { StoreType } from '../model/store';
 import { mobileStyle } from '@/utils/screen';
@@ -35,6 +34,7 @@ const ContainerInner = styled.div`
 export const RulerButton = observer(({ store }: { store: StoreType }) => {
   const [enabled, setEnabled] = useState<boolean>(false);
   const [hasGuides, setHasGuides] = useState<boolean>(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handler = store.editor?.rulerHandler;
 
@@ -86,38 +86,36 @@ export const RulerButton = observer(({ store }: { store: StoreType }) => {
     setHasGuides(false);
   };
 
+  const items: DropdownMenuItem[] = [
+    {
+      key: 'toggle',
+      label: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minWidth: 180 }}>
+          <span>{translate('toolbar.rulerShow')}</span>
+          {enabled && <Check size={16} color="var(--ydl-color-primary)" />}
+        </div>
+      ),
+      onClick: toggleEnabled,
+    },
+    {
+      key: 'clear',
+      disabled: !hasGuides,
+      label: translate('toolbar.rulerClear'),
+      onClick: clearGuides,
+    },
+  ];
+
   return (
     <Container>
       <ContainerInner>
-        <Dropdown
-          placement="topRight"
-          trigger={['click']}
-          menu={{
-            items: [
-              {
-                key: 'toggle',
-                label: (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minWidth: 180 }}>
-                    <span>{translate('toolbar.rulerShow')}</span>
-                    {enabled && <Check size={16} color="var(--ant-color-primary, #1677ff)" />}
-                  </div>
-                ),
-                onClick: toggleEnabled,
-              },
-              {
-                key: 'clear',
-                disabled: !hasGuides,
-                label: translate('toolbar.rulerClear'),
-                onClick: clearGuides,
-              },
-            ],
-          }}
-        >
-          <Tooltip title={translate('toolbar.ruler')} placement="top">
-            <Button variant="outline" tone="neutral" size="md" iconLeft={<Ruler size={16} />}>
-              {translate('toolbar.ruler')}
-            </Button>
-          </Tooltip>
+        <Dropdown placement="top-end" menu={{ items }} onOpenChange={setMenuOpen}>
+          <span style={{ display: 'inline-flex' }}>
+            <Tooltip title={translate('toolbar.ruler')} placement="top" disabled={menuOpen}>
+              <Button variant="outline" tone="neutral" size="md" iconLeft={<Ruler size={16} />}>
+                {translate('toolbar.ruler')}
+              </Button>
+            </Tooltip>
+          </span>
         </Dropdown>
       </ContainerInner>
     </Container>

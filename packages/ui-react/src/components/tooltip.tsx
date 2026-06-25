@@ -4,12 +4,13 @@
  * 用法（兼容 antd 风格，方便替换）：
  *   <Tooltip title="删除"><button>...</button></Tooltip>
  *
+ * 与 Dropdown 嵌套时，Menu.Trigger / Tooltip.Trigger 都要求 asChild 直接落到
+ * 单一 DOM 节点。不要把 Tooltip 放在 Dropdown 的直接 child 位置（中间层是
+ * 复合组件，ref/事件链会断）。推荐：
+ *   <Dropdown><span style={{ display: 'inline-flex' }}><Tooltip><Button /></Tooltip></span></Dropdown>
+ *
  * 高级场景可使用底层 namespace：
  *   import { TooltipPrimitive } from '@ydesign/ui-react';
- *   <TooltipPrimitive.Root>
- *     <TooltipPrimitive.Trigger>...</TooltipPrimitive.Trigger>
- *     <TooltipPrimitive.Positioner>...</TooltipPrimitive.Positioner>
- *   </TooltipPrimitive.Root>
  */
 import { Tooltip as ArkTooltip } from '@ark-ui/react/tooltip';
 import { type ReactElement, type ReactNode, Fragment } from 'react';

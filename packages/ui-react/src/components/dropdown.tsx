@@ -38,10 +38,18 @@ export interface DropdownProps {
   placement?: DropdownPlacement;
   disabled?: boolean;
   className?: string;
+  onOpenChange?: (open: boolean) => void;
   children: ReactElement;
 }
 
-export const Dropdown = ({ menu, placement = 'bottom-start', disabled, className, children }: DropdownProps) => {
+export const Dropdown = ({
+  menu,
+  placement = 'bottom-start',
+  disabled,
+  className,
+  onOpenChange,
+  children,
+}: DropdownProps) => {
   const items = menu?.items?.filter(Boolean) as DropdownMenuItem[] | undefined;
 
   if (disabled || !items?.length) {
@@ -49,7 +57,10 @@ export const Dropdown = ({ menu, placement = 'bottom-start', disabled, className
   }
 
   return (
-    <ArkMenu.Root positioning={{ placement }}>
+    <ArkMenu.Root
+      positioning={{ placement }}
+      onOpenChange={onOpenChange ? d => onOpenChange(d.open) : undefined}
+    >
       <ArkMenu.Trigger asChild>{children}</ArkMenu.Trigger>
       <ArkMenu.Positioner>
         <ArkMenu.Content className={cn('ydl-dropdown', className)}>

@@ -21,6 +21,7 @@ const ContainerInner = styled.div`
   border-radius: 5px;
   z-index: 10;
   pointer-events: auto;
+  display: inline-flex;
   ${mobileStyle('display: none;')}
 `;
 
@@ -37,9 +38,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   const items: DropdownMenuItem[] = SCALE_VARIATIONS.map((item, index) => {
     return {
       key: index,
-      label: (
-        <div style={{ minWidth: 80, textAlign: 'center' }}>{`${Math.round(100 * item)}%`}</div>
-      ),
+      label: <div style={{ minWidth: 80, textAlign: 'center' }}>{`${Math.round(100 * item)}%`}</div>,
       onClick: () => {
         store.editor?.zoomHandler.zoomToRatio(item);
       },
