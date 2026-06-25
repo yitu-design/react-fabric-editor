@@ -1,10 +1,9 @@
 import { Blend } from 'lucide-react';
-import { Popover, Tooltip, Button, InputNumber, Slider } from 'antd';
+import { Popover, Tooltip, Button, InputNumber, Slider } from '@ydesign/ui-react';
 import { observer } from 'mobx-react-lite';
 import { useState, useEffect } from 'react';
 
 import type { StoreType } from '@/model/store';
-import type { InputNumberProps } from 'antd';
 
 import { translate } from '@/utils/l10n';
 
@@ -23,8 +22,9 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
     }
   }, [element, element?.opacity]);
 
-  const onChange: InputNumberProps['onChange'] = newValue => {
-    const val = Math.max(0, Math.min(newValue as number, 100));
+  const onChange = (newValue: number | null) => {
+    if (newValue == null || Number.isNaN(newValue)) return;
+    const val = Math.max(0, Math.min(newValue, 100));
     setOpacity(val);
     store.set({
       opacity: val / 100,
@@ -38,35 +38,16 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
           <div>
             <div style={{ textAlign: 'center', marginBottom: 10 }}>{translate('toolbar.transparency')}</div>
             <div style={{ display: 'flex' }}>
-              <div style={{ width: 170, paddingRight: 20 }}>
+              <div style={{ width: 170, paddingRight: 20, display: 'flex', alignItems: 'center' }}>
                 <Slider min={0} max={100} onChange={onChange} value={opacity} />
               </div>
-              <InputNumber
-                min={0}
-                max={100}
-                value={opacity}
-                onChange={onChange}
-                size="small"
-                styles={{
-                  root: {
-                    width: 65,
-                  },
-                }}
-              />
+              <InputNumber min={0} max={100} value={opacity} onChange={onChange} size="sm" style={{ width: 65 }} />
             </div>
           </div>
         }
         trigger="click"
       >
-        <Button
-          type="text"
-          disabled={!hasElements}
-          styles={{
-            root: {
-              padding: '0 7px',
-            },
-          }}
-        >
+        <Button variant="ghost" tone="neutral" size="md" iconOnly disabled={!hasElements}>
           <Blend size={16} />
         </Button>
       </Popover>

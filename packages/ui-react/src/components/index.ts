@@ -9,3 +9,5 @@ export {
   type DropdownMenuItem,
   type DropdownPlacement,
 } from './dropdown';
+export { Slider, SliderPrimitive, type SliderProps, type SliderSize } from './slider';
+export { InputNumber, InputNumberPrimitive, type InputNumberProps, type InputNumberSize } from './input-number';

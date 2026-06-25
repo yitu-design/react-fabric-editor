@@ -1,0 +1,48 @@
+.ydl-input-number {
+  display: inline-flex;
+  width: 100%;
+}
+
+.ydl-input-number__control {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  border: 1px solid var(--ydl-color-border);
+  border-radius: var(--ydl-radius-sm);
+  background: var(--ydl-color-bg-elevated);
+  transition:
+    border-color var(--ydl-duration-fast) var(--ydl-easing-out),
+    box-shadow var(--ydl-duration-fast) var(--ydl-easing-out);
+}
+
+.ydl-input-number__control:focus-within {
+  border-color: var(--ydl-color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ydl-color-primary) 20%, transparent);
+}
+
+.ydl-input-number__input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ydl-color-text);
+  font-family: inherit;
+  text-align: center;
+}
+
+.ydl-input-number--sm .ydl-input-number__input {
+  height: var(--ydl-control-height-sm);
+  padding: 0 6px;
+  font-size: var(--ydl-font-size-xs);
+}
+
+.ydl-input-number--md .ydl-input-number__input {
+  height: var(--ydl-control-height);
+  padding: 0 8px;
+  font-size: var(--ydl-font-size);
+}
+
+.ydl-input-number[data-disabled] .ydl-input-number__control {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

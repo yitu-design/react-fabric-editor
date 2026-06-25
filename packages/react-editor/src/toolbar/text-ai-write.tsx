@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import { Popover, Button } from 'antd';
+import { Popover, Button } from '@ydesign/ui-react';
 import { Pencil } from 'lucide-react';
 
 import { translate } from '@/utils/l10n';
@@ -7,15 +7,7 @@ import { translate } from '@/utils/l10n';
 export const TextAiWrite = observer(() => {
   return (
     <Popover trigger="click" content={<div>AI write</div>}>
-      <Button
-        type="text"
-        icon={<Pencil size={16} style={{ display: 'flex' }} />}
-        styles={{
-          root: {
-            padding: '0 7px',
-          },
-        }}
-      >
+      <Button variant="ghost" tone="neutral" size="md" iconLeft={<Pencil size={16} />}>
         {translate('toolbar.aiText.aiWrite')}
       </Button>
     </Popover>

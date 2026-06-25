@@ -3,7 +3,7 @@ import type { PathPoolItem } from '@/config';
 import type { StoreType } from '../model/store';
 
 import { observer } from 'mobx-react-lite';
-import { Button, Tooltip, Popover } from 'antd';
+import { Button, Tooltip, Popover } from '@ydesign/ui-react';
 import { Crop } from 'lucide-react';
 import styled from 'styled-components';
 
@@ -42,17 +42,14 @@ type Props = {
   store: StoreType;
   components?: any;
 };
-const ButtonStyle = {
-  root: {
-    padding: '0 7px',
-  },
-};
+
 export const ImageFitToBackground = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
   const editor = store.editor;
   return (
     <Button
-      type="text"
-      styles={ButtonStyle}
+      variant="ghost"
+      tone="neutral"
+      size="md"
       onClick={async () => {
         const targetWidth = store.width + 2 * store.bleed;
         const targetHeight = store.height + 2 * store.bleed;
@@ -99,12 +96,10 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
   return (
     <Tooltip title={translate('toolbar.crop')}>
       <Button
-        type="text"
-        styles={{
-          root: {
-            padding: '0 7px',
-          },
-        }}
+        variant="ghost"
+        tone="neutral"
+        size="md"
+        iconOnly
         onClick={() => {
           const index = store.editor?.layerHandler.getLayer();
           store.editor?.imageCropHandler.cropStart(element, index, element.getSrc());
@@ -121,8 +116,9 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
 
   return element.clipPath ? (
     <Button
-      type="text"
-      styles={ButtonStyle}
+      variant="ghost"
+      tone="neutral"
+      size="md"
       onClick={() => {
         element.set({ clipPath: null });
         store.editor?.customCanvas?.canvas?.requestRenderAll();
@@ -134,11 +130,6 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
     </Button>
   ) : (
     <Popover
-      styles={{
-        container: {
-          padding: '5px 10px',
-        },
-      }}
       content={
         <div style={{ maxHeight: 313, overflowY: 'auto' }}>
           <ShapesContainer style={{ height: 80 * ceilHeight, width: 300 }}>
@@ -169,7 +160,7 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
       }
       trigger="click"
     >
-      <Button type="text" styles={ButtonStyle}>
+      <Button variant="ghost" tone="neutral" size="md">
         {translate('toolbar.clip')}
       </Button>
     </Popover>
