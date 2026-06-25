@@ -1,5 +1,6 @@
 // 抠图
-import { Button, Modal } from 'antd';
+import { Modal } from 'antd';
+import { Button } from '@ydesign/ui-react';
 import { useState, useEffect } from 'react';
 import { FabricImage } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
@@ -45,15 +46,7 @@ export const ImageRemoveBackground = observer(({ element }: { element: FabricIma
 
   return (
     <>
-      <Button
-        type="text"
-        styles={{
-          root: {
-            padding: '0 7px',
-          },
-        }}
-        onClick={() => setIsModalOpen(true)}
-      >
+      <Button variant="ghost" tone="neutral" size="md" onClick={() => setIsModalOpen(true)}>
         {translate('toolbar.removeBackground')}
       </Button>
       <RemoveBackgroundDialog isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} element={element} />

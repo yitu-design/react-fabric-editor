@@ -8,7 +8,8 @@
 import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
-import { Button, Dropdown, Tooltip } from 'antd';
+import { Dropdown, Tooltip } from 'antd';
+import { Button } from '@ydesign/ui-react';
 import { Ruler, Check } from 'lucide-react';
 import type { StoreType } from '../model/store';
 import { mobileStyle } from '@/utils/screen';
@@ -113,9 +114,8 @@ export const RulerButton = observer(({ store }: { store: StoreType }) => {
           }}
         >
           <Tooltip title={translate('toolbar.ruler')} placement="top">
-            <Button>
-              <Ruler size={16} />
-              <span style={{ marginLeft: 6 }}>{translate('toolbar.ruler')}</span>
+            <Button variant="outline" tone="neutral" size="md" iconLeft={<Ruler size={16} />}>
+              {translate('toolbar.ruler')}
             </Button>
           </Tooltip>
         </Dropdown>

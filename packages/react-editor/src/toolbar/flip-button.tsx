@@ -1,6 +1,7 @@
 import { FabricObject } from '@ydesign/core';
 import { StoreType } from '@/model/store';
-import { Popover, Button } from 'antd';
+import { Popover } from 'antd';
+import { Button } from '@ydesign/ui-react';
 import { Rotate3d, FlipHorizontal, FlipVertical } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 
@@ -36,19 +37,23 @@ export const FlipButton = observer(
         content={
           <div style={{ width: 165 }}>
             <Button
-              type="text"
+              variant="ghost"
+              tone="neutral"
+              size="md"
               block
-              style={{ justifyContent: 'start' }}
-              icon={<FlipHorizontal size={16} style={{ display: 'flex' }} />}
+              style={{ justifyContent: 'flex-start' }}
+              iconLeft={<FlipHorizontal size={16} />}
               onClick={flipHorizontally}
             >
               {translate('toolbar.flipHorizontally')}
             </Button>
             <Button
-              type="text"
+              variant="ghost"
+              tone="neutral"
+              size="md"
               block
-              style={{ justifyContent: 'start' }}
-              icon={<FlipVertical size={16} style={{ display: 'flex' }} />}
+              style={{ justifyContent: 'flex-start' }}
+              iconLeft={<FlipVertical size={16} />}
               onClick={flipVertically}
             >
               {translate('toolbar.flipVertically')}
@@ -56,15 +61,7 @@ export const FlipButton = observer(
           </div>
         }
       >
-        <Button
-          type="text"
-          icon={<Rotate3d size={16} style={{ display: 'flex' }} />}
-          styles={{
-            root: {
-              padding: '0 7px',
-            },
-          }}
-        >
+        <Button variant="ghost" tone="neutral" size="md" iconLeft={<Rotate3d size={16} />}>
           {translate('toolbar.flip')}
         </Button>
       </Popover>

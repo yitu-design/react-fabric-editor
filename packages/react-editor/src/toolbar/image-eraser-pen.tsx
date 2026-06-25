@@ -1,5 +1,6 @@
 // 消除笔
-import { Button, Modal } from 'antd';
+import { Modal } from 'antd';
+import { Button } from '@ydesign/ui-react';
 import { Eraser } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { FabricImage } from '@ydesign/core';
@@ -47,13 +48,10 @@ export const ImageEraserPen = observer(({ element }: { element: FabricImage }) =
   return (
     <>
       <Button
-        type="text"
-        icon={<Eraser size={16} style={{ display: 'flex' }} />}
-        styles={{
-          root: {
-            padding: '0 7px',
-          },
-        }}
+        variant="ghost"
+        tone="neutral"
+        size="md"
+        iconLeft={<Eraser size={16} />}
         onClick={() => setIsModalOpen(true)}
       >
         {translate('toolbar.eraserPen')}

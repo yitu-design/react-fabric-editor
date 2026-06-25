@@ -7,7 +7,7 @@ import { FileMenu } from './file-menu';
 import type { ProjectType } from '../project';
 import { useProject } from '../project';
 
-import { Input, Tooltip, Button, Divider } from 'antd';
+import { Input, Tooltip, Button } from 'antd';
 import { tokens } from '@ydesign/ui-tokens';
 import { CloudUpload, Loader, Check } from 'lucide-react';
 import { translate } from '@/utils/l10n';
