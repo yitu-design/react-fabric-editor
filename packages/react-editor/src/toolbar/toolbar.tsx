@@ -129,7 +129,10 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const Group = (null == jsComponents ? void 0 : jsComponents.Group) || GroupButton;
 
   return (
-    <NavbarContainer className="bp5-navbar design-toolbar" style={{ backgroundColor: tokens.color.bgContainer.css, color: tokens.color.text.css }}>
+    <NavbarContainer
+      className="ydl-navbar design-toolbar"
+      style={{ backgroundColor: tokens.color.bgContainer.css, color: tokens.color.text.css, borderBottom: `1px solid ${tokens.color.border.css}` }}
+    >
       <NavInner>
         {/* 左侧公共 */}
         {!isCrop && <History store={store} />}

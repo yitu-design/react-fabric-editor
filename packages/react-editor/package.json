@@ -20,7 +20,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "dev": "vite build --watch",
+    "dev": "node ./scripts/dev.mjs",
     "build": "vite build && vite build --config vite.config.bundle.ts",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"

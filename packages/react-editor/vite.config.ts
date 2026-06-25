@@ -15,6 +15,10 @@ import { fileURLToPath } from 'node:url';
 import { globSync } from 'glob';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const packagesDir = resolve(__dirname, '..');
+
+/** dev.mjs 开启：监听上游包 CSS 产物，避免 style.css 快照过期 */
+const watchUpstream = process.env.REACT_EDITOR_WATCH_UPSTREAM === '1';
 
 function getEntries(): Record<string, string> {
   const files = globSync('src/**/*.{ts,tsx}', {
@@ -66,6 +70,17 @@ export default defineConfig({
     sourcemap: false,
     cssCodeSplit: false,
     minify: 'esbuild',
+    ...(watchUpstream
+      ? {
+          watch: {
+            include: [
+              resolve(__dirname, 'src/**'),
+              resolve(packagesDir, 'ui-react/dist/**'),
+              resolve(packagesDir, 'ui-tokens/dist/**'),
+            ],
+          },
+        }
+      : {}),
     lib: {
       entry: getEntries(),
       formats: ['es'],

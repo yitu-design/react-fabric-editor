@@ -4,8 +4,9 @@
    `import '@ydesign/react-editor/style.css'`，就能拿到全部主题、组件、
    应用样式，不需要单独 import ui-tokens / ui-react 的 CSS。
 
-   这意味着 react-editor 的 dist/style.css 在 build 时通过 PostCSS
-   `@import` 把上游样式合并进来： */
+   build / dev：由 react-editor 的 Vite + @tailwindcss/vite 编译进 dist/style.css；
+   消费方（含 monorepo demo）只 import '@ydesign/react-editor/style.css'，无需自装 tailwindcss。
+   monorepo dev 时 react-editor dev 监听源码与上游 ui-react / ui-tokens dist 并重建 style.css。 */
 
 /* —— 设计 tokens（CSS variables：颜色 / 圆角 / 间距 / 主题预设…） */
 @import '@ydesign/ui-tokens/style.css';
