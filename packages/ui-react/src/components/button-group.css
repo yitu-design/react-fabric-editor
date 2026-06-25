@@ -1,0 +1,29 @@
+.ydl-button-group {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.ydl-button-group > .ydl-button {
+  position: relative;
+  border-radius: 0;
+}
+
+.ydl-button-group > .ydl-button:first-child {
+  border-top-left-radius: var(--ydl-radius-md);
+  border-bottom-left-radius: var(--ydl-radius-md);
+}
+
+.ydl-button-group > .ydl-button:last-child {
+  border-top-right-radius: var(--ydl-radius-md);
+  border-bottom-right-radius: var(--ydl-radius-md);
+}
+
+.ydl-button-group > .ydl-button:not(:first-child) {
+  margin-left: -1px;
+}
+
+.ydl-button-group > .ydl-button:hover,
+.ydl-button-group > .ydl-button:focus-visible {
+  z-index: 1;
+}

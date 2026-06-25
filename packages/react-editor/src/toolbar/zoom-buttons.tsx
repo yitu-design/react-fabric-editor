@@ -1,11 +1,9 @@
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { ZoomOut, ZoomIn, Shrink, Expand } from 'lucide-react';
-import { Button as AntButton, Space, Dropdown } from 'antd';
-import { Button, Tooltip } from '@ydesign/ui-react';
+import { Button, ButtonGroup, Dropdown, Tooltip, type DropdownMenuItem } from '@ydesign/ui-react';
 import { mobileStyle } from '@/utils/screen';
 
-import type { MenuProps } from 'antd';
 import type { StoreType } from '../model/store';
 
 const Container = styled.div`
@@ -36,33 +34,33 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   const isMax = store.scale < maxScale;
   const isMin = store.scale > minScale;
 
-  const items: MenuProps['items'] = SCALE_VARIATIONS.map((item, index) => {
+  const items: DropdownMenuItem[] = SCALE_VARIATIONS.map((item, index) => {
     return {
       key: index,
       label: (
-        <div
-          style={{ minWidth: 80, textAlign: 'center' }}
-          onClick={() => {
-            store.editor?.zoomHandler.zoomToRatio(item);
-          }}
-        >{`${Math.round(100 * item)}%`}</div>
+        <div style={{ minWidth: 80, textAlign: 'center' }}>{`${Math.round(100 * item)}%`}</div>
       ),
+      onClick: () => {
+        store.editor?.zoomHandler.zoomToRatio(item);
+      },
     };
   });
 
   return (
     <>
-      <Space.Compact>
-        <AntButton disabled={!isMin} onClick={() => store.editor?.zoomHandler.zoomIn()}>
+      <ButtonGroup>
+        <Button variant="outline" tone="neutral" iconOnly disabled={!isMin} onClick={() => store.editor?.zoomHandler.zoomIn()}>
           <ZoomOut size={16} />
-        </AntButton>
+        </Button>
         <Dropdown menu={{ items }} placement="top">
-          <AntButton>{Math.round(100 * store.scale)}%</AntButton>
+          <Button variant="outline" tone="neutral">
+            {Math.round(100 * store.scale)}%
+          </Button>
         </Dropdown>
-        <AntButton disabled={!isMax} onClick={() => store.editor?.zoomHandler.zoomOut()}>
+        <Button variant="outline" tone="neutral" iconOnly disabled={!isMax} onClick={() => store.editor?.zoomHandler.zoomOut()}>
           <ZoomIn size={16} />
-        </AntButton>
-      </Space.Compact>
+        </Button>
+      </ButtonGroup>
       <div style={{ display: 'inline-flex', gap: 4, marginLeft: 10 }}>
         <Tooltip title="适合屏幕" placement="top">
           <Button variant="outline" tone="neutral" iconOnly onClick={() => store.editor?.workareaHandler.auto()}>
