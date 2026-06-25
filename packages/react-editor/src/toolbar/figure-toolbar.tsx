@@ -1,6 +1,5 @@
 import type { StoreType } from '@/model/store';
 import type { FabricObject, Rect } from '@ydesign/core';
-import type { ColorPickerProps, GetProp } from 'antd';
 
 import { cssGradient2FabricGradient } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
@@ -9,7 +8,9 @@ import { convertFillToPickerValue } from '@/utils';
 import { FiltersPicker } from '../toolbar/filters-picker';
 
 import { useState, useRef, useMemo } from 'react';
-import { ColorPicker, Popover, Button, InputNumber, Slider } from 'antd';
+import { ColorPicker } from 'antd';
+import type { ColorPickerProps, GetProp } from 'antd';
+import { Popover, Button, InputNumber, Slider } from '@ydesign/ui-react';
 import { Logs, Ban } from 'lucide-react';
 import { translate } from '@/utils/l10n';
 
@@ -85,6 +86,14 @@ export const FigureFill = observer(({ store, elements }: ButtonProps) => {
   );
 });
 export const FigureSettings = observer(({ store, element }: ButtonProps) => {
+  const strokeBtn = (active: boolean) =>
+    ({
+      variant: active ? ('subtle' as const) : ('ghost' as const),
+      tone: active ? ('primary' as const) : ('neutral' as const),
+      size: 'md' as const,
+      iconOnly: true,
+    }) as const;
+
   return (
     <Popover
       trigger="click"
@@ -92,8 +101,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
         <div style={{ width: 270 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 15 }}>
             <Button
-              color={element?.strokeWidth === 0 ? 'primary' : 'default'}
-              variant="filled"
+              {...strokeBtn(element?.strokeWidth === 0)}
               onClick={() => {
                 store.editor?.objectsHandler.update({ strokeWidth: 0 });
                 store._triggerUpdate();
@@ -102,8 +110,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
               <Ban size={16} />
             </Button>
             <Button
-              color={element?.strokeWidth && element?.strokeDashArray?.length === 0 ? 'primary' : 'default'}
-              variant="filled"
+              {...strokeBtn(!!(element?.strokeWidth && element?.strokeDashArray?.length === 0))}
               onClick={() => {
                 store.editor?.objectsHandler.update({
                   strokeDashArray: [],
@@ -118,12 +125,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
               </svg>
             </Button>
             <Button
-              color={
-                element?.strokeWidth && Array.isArray(element.strokeDashArray) && 4 === element.strokeDashArray[0]
-                  ? 'primary'
-                  : 'default'
-              }
-              variant="filled"
+              {...strokeBtn(!!(element?.strokeWidth && Array.isArray(element.strokeDashArray) && 4 === element.strokeDashArray[0]))}
               onClick={() => {
                 store.editor?.objectsHandler.update({
                   strokeDashArray: [4, 1],
@@ -138,12 +140,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
               </svg>
             </Button>
             <Button
-              color={
-                element?.strokeWidth && Array.isArray(element.strokeDashArray) && 2 === element.strokeDashArray[0]
-                  ? 'primary'
-                  : 'default'
-              }
-              variant="filled"
+              {...strokeBtn(!!(element?.strokeWidth && Array.isArray(element.strokeDashArray) && 2 === element.strokeDashArray[0]))}
               onClick={() => {
                 store.editor?.objectsHandler.update({
                   strokeDashArray: [2, 1],
@@ -158,12 +155,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
               </svg>
             </Button>
             <Button
-              color={
-                element?.strokeWidth && Array.isArray(element.strokeDashArray) && 1 === element.strokeDashArray[0]
-                  ? 'primary'
-                  : 'default'
-              }
-              variant="filled"
+              {...strokeBtn(!!(element?.strokeWidth && Array.isArray(element.strokeDashArray) && 1 === element.strokeDashArray[0]))}
               onClick={() => {
                 store.editor?.objectsHandler.update({
                   strokeDashArray: [1, 1],
@@ -182,21 +174,22 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
             <div>{translate('toolbar.strokeWidth')}</div>
             <div>
               <InputNumber
-                value={element?.strokeWidth}
+                value={element?.strokeWidth ?? 0}
                 style={{ width: 60 }}
                 min={0}
                 max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
-                onChange={e => {
-                  store.editor?.objectsHandler.update({ strokeWidth: e! });
+                onChange={value => {
+                  if (value == null) return;
+                  store.editor?.objectsHandler.update({ strokeWidth: value });
                   store._triggerUpdate();
                 }}
               />
             </div>
           </div>
           <Slider
-            value={element?.strokeWidth}
-            onChange={e => {
-              store.editor?.objectsHandler.update({ strokeWidth: e! });
+            value={element?.strokeWidth ?? 0}
+            onChange={value => {
+              store.editor?.objectsHandler.update({ strokeWidth: value });
               store._triggerUpdate();
             }}
             min={0}
@@ -220,9 +213,9 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
                     style={{ width: 60 }}
                     min={0}
                     max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
-                    onChange={e => {
-                      // rx 和 ry 保持一致才有效果的
-                      store.editor?.objectsHandler.update({ rx: e!, ry: e! });
+                    onChange={value => {
+                      if (value == null) return;
+                      store.editor?.objectsHandler.update({ rx: value, ry: value });
                       store._triggerUpdate();
                     }}
                   />
@@ -230,8 +223,8 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
               </div>
               <Slider
                 value={(element as Rect)?.rx}
-                onChange={e => {
-                  store.editor?.objectsHandler.update({ rx: e!, ry: e! });
+                onChange={value => {
+                  store.editor?.objectsHandler.update({ rx: value, ry: value });
                   store._triggerUpdate();
                 }}
                 min={0}
@@ -242,7 +235,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
         </div>
       }
     >
-      <Button type="text" styles={{ root: { padding: '0 7px' } }} icon={<Logs size={16} style={{ display: 'flex' }} />}>
+      <Button variant="ghost" tone="neutral" size="md" iconLeft={<Logs size={16} />} style={{ padding: '0 7px' }}>
         {translate('toolbar.strokeSettings')}
       </Button>
     </Popover>
@@ -268,8 +261,10 @@ export const FigureStroke = observer(({ store, elements }: ButtonProps) => {
   // 缓存 value，避免每次渲染生成新对象
   const pickerValue = useMemo(() => localColor, [getFillKey(localColor)]);
 
-  // 没有描边宽度时不显示（hooks 之后再判断）
-  if (!figure?.strokeWidth) return null;
+  // strokeWidth 为 0 时仍占位，避免 toolbar 项消失触发 OverflowList / MutationObserver 布局震荡
+  if (!figure?.strokeWidth) {
+    return <span style={{ display: 'inline-block', width: 32, height: 32, flexShrink: 0 }} aria-hidden />;
+  }
 
   return (
     <ColorPicker
@@ -307,7 +302,7 @@ const PROPS_MAP: { [key: string]: any } = {
 };
 export const FigureToolbar = observer(({ store, components }: Props) => {
   const element = store.selectedElements[0];
-  const keys = ['FigureFill', 'FigureStroke', 'FigureSettings', 'FigureFilters'];
+  const keys = ['FigureSettings', 'FigureFilters', 'FigureFill', 'FigureStroke'];
   const currentFigureToolbar = extendToolbar({ type: 'figure', usedItems: keys, components: components });
 
   return (
@@ -315,11 +310,7 @@ export const FigureToolbar = observer(({ store, components }: Props) => {
       items={currentFigureToolbar}
       itemRender={(r: string) => {
         const RenderComponent = components[r] || PROPS_MAP[r];
-        return (
-          RenderComponent && (
-            <RenderComponent elements={store.selectedElements} element={element} store={store} key={r} />
-          )
-        );
+        return RenderComponent && <RenderComponent elements={store.selectedElements} element={element} store={store} key={r} />;
       }}
     />
   );

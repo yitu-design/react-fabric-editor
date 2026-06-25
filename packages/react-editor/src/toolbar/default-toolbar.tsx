@@ -1,6 +1,7 @@
 import { StoreType } from '../model/store';
-import { ColorPicker, Tooltip, Button, message } from 'antd';
+import { ColorPicker, message } from 'antd';
 import type { ColorPickerProps, GetProp } from 'antd';
+import { Button, Tooltip } from '@ydesign/ui-react';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ChangeEvent, useState, useRef, useMemo } from 'react';
@@ -117,13 +118,16 @@ const AddImage = observer(({ store }: { store: StoreType }) => {
     <div>
       <label htmlFor="input-file">
         <Button
-          type="text"
-          styles={{ root: { padding: '0 8px' } }}
+          variant="ghost"
+          tone="neutral"
+          size="md"
+          style={{ padding: '0 8px' }}
           onClick={() => {
             (document.querySelector('#input-file') as HTMLInputElement)?.click();
           }}
+          iconLeft={<CirclePlus size={16} />}
         >
-          <CirclePlus size={16} /> {translate('toolbar.addImage')}
+          {translate('toolbar.addImage')}
         </Button>
         <input type="file" id="input-file" style={{ display: 'none' }} onChange={handleFileInput} multiple accept="image/*" />
       </label>
@@ -136,8 +140,11 @@ const AddText = observer(({ store }: { store: StoreType }) => {
   return (
     <div>
       <Button
-        type="text"
-        styles={{ root: { padding: '0 8px' } }}
+        variant="ghost"
+        tone="neutral"
+        size="md"
+        style={{ padding: '0 8px' }}
+        iconLeft={<CirclePlus size={16} />}
         onClick={() => {
           store.editor?.objectsHandler.add({
             originX: 'left',
@@ -152,7 +159,6 @@ const AddText = observer(({ store }: { store: StoreType }) => {
           });
         }}
       >
-        <CirclePlus size={16} />
         {translate('toolbar.addText')}
       </Button>
     </div>
