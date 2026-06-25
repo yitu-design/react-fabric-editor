@@ -166,11 +166,11 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
       styles={{
         body: {
           height: 'calc(100% - 40px)',
-          padding: '10px 0 0 0',
+          padding: '20px',
         },
-        container: {
-          height: 500,
-        },
+        // container: {
+        //   height: 500,
+        // },
       }}
     >
       <div style={{ height: '100%' }}>

@@ -82,13 +82,7 @@ const staticModalProps = {
   preventScroll: false,
 };
 
-const ConfirmIcon = ({
-  type = 'confirm',
-  icon,
-}: {
-  type?: ModalConfirmType;
-  icon?: ReactNode | null | false;
-}) => {
+const ConfirmIcon = ({ type = 'confirm', icon }: { type?: ModalConfirmType; icon?: ReactNode | null | false }) => {
   if (icon === null || icon === false) return null;
   return <span className="ydl-modal__confirm-icon">{icon ?? defaultIcons[type]}</span>;
 };
@@ -113,11 +107,7 @@ const ConfirmBody = ({
   return (
     <div className="ydl-modal__confirm-body-wrapper">
       <div
-        className={cn(
-          'ydl-modal__confirm-body',
-          hasTitle && 'ydl-modal__confirm-body--has-title',
-          !showIcon && 'ydl-modal__confirm-body--no-icon'
-        )}
+        className={cn('ydl-modal__confirm-body', hasTitle && 'ydl-modal__confirm-body--has-title', !showIcon && 'ydl-modal__confirm-body--no-icon')}
       >
         <ConfirmIcon type={type} icon={icon} />
         <div className="ydl-modal__confirm-paragraph">
@@ -130,13 +120,7 @@ const ConfirmBody = ({
   );
 };
 
-const ConfirmDialog = ({
-  options,
-  onClose,
-}: {
-  options: ModalConfirmOptions;
-  onClose: () => void;
-}) => {
+const ConfirmDialog = ({ options, onClose }: { options: ModalConfirmOptions; onClose: () => void }) => {
   const [loading, setLoading] = useState(false);
   const type = options.type ?? 'confirm';
 
@@ -175,7 +159,14 @@ const ConfirmDialog = ({
         icon={options.icon}
         btns={
           <>
-            <Button variant="outline" tone="neutral" onClick={() => { options.onCancel?.(); onClose(); }}>
+            <Button
+              variant="outline"
+              tone="neutral"
+              onClick={() => {
+                options.onCancel?.();
+                onClose();
+              }}
+            >
               {options.cancelText ?? '取消'}
             </Button>
             <Button loading={loading} onClick={() => void handleOk()}>
@@ -240,8 +231,6 @@ const openModal = (render: (close: () => void) => ReactNode) => {
   return close;
 };
 
-export const confirm = (options: ModalConfirmOptions) =>
-  openModal(close => <ConfirmDialog options={options} onClose={close} />);
+export const confirm = (options: ModalConfirmOptions) => openModal(close => <ConfirmDialog options={options} onClose={close} />);
 
-export const info = (options: ModalInfoOptions) =>
-  openModal(close => <InfoDialog options={options} onClose={close} />);
+export const info = (options: ModalInfoOptions) => openModal(close => <InfoDialog options={options} onClose={close} />);
