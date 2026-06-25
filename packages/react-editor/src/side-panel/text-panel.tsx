@@ -2,8 +2,7 @@ import type { StoreType } from '../model/store';
 import type { FONT } from '@/utils/fonts';
 
 import { useEffect, useState } from 'react';
-import { Tabs, Button } from '@ydesign/ui-react';
-import { message } from 'antd';
+import { Tabs, Button, message } from '@ydesign/ui-react';
 import styled from 'styled-components';
 import { ImagesGrid } from './images-grid';
 import { Upload, Trash } from 'lucide-react';

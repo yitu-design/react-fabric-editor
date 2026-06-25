@@ -11,8 +11,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { observer } from 'mobx-react-lite';
 import { reaction } from 'mobx';
-import { Button, Slider, Spin, Tooltip } from '@ydesign/ui-react';
-import { message } from 'antd';
+import { Button, Slider, Spin, Tooltip, message } from '@ydesign/ui-react';
 import { Plus, Minus, Trash2, Pointer, SquareDashed, CircleDashed, Eraser, Undo2, Redo2 } from 'lucide-react';
 import type { StoreType } from '../model/store';
 import type { InpaintMode } from '@ydesign/core';

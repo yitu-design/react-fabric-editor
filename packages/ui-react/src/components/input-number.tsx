@@ -2,7 +2,7 @@
  * InputNumber —— 基于 Ark UI NumberInput 的轻量封装，兼容 antd 常用 API。
  */
 import { NumberInput as ArkNumberInput } from '@ark-ui/react/number-input';
-import { type CSSProperties, type KeyboardEvent } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../utils/cn';
 import './input-number.css';
 
@@ -18,6 +18,10 @@ export interface InputNumberProps {
   /** 是否显示右侧步进按钮，默认 true；false 时不渲染步进区 */
   controls?: boolean;
   size?: InputNumberSize;
+  /** antd 兼容：输入框左侧前缀 */
+  prefix?: ReactNode;
+  /** antd 兼容：校验状态 */
+  status?: 'error' | 'warning';
   className?: string;
   style?: CSSProperties;
   onChange?: (value: number | null) => void;
@@ -47,6 +51,8 @@ export const InputNumber = ({
   disabled,
   controls = true,
   size = 'md',
+  prefix,
+  status,
   className,
   style,
   onChange,
@@ -62,6 +68,9 @@ export const InputNumber = ({
         'ydl-input-number',
         `ydl-input-number--${size}`,
         controls && 'ydl-input-number--with-controls',
+        prefix != null && prefix !== '' && 'ydl-input-number--with-prefix',
+        status === 'error' && 'ydl-input-number--error',
+        status === 'warning' && 'ydl-input-number--warning',
         className
       )}
       style={style}
@@ -78,6 +87,9 @@ export const InputNumber = ({
       }}
     >
       <ArkNumberInput.Control className="ydl-input-number__control">
+        {prefix != null && prefix !== '' ? (
+          <span className="ydl-input-number__prefix">{prefix}</span>
+        ) : null}
         <ArkNumberInput.Input
           className="ydl-input-number__input"
           inputMode="decimal"

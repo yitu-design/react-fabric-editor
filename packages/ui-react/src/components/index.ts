@@ -14,8 +14,27 @@ export { InputNumber, InputNumberPrimitive, type InputNumberProps, type InputNum
 export { Switch, SwitchPrimitive, type SwitchProps, type SwitchSize } from './switch';
 export { Divider, type DividerProps, type DividerSize, type DividerOrientation } from './divider';
 export { Select, SelectPrimitive, type SelectProps, type SelectOption } from './select';
-export { Modal, ModalPrimitive, type ModalProps, type ModalWidth } from './modal';
+import { Modal as ModalBase, ModalPrimitive, type ModalProps, type ModalWidth } from './modal';
+import { confirm, info, type ModalConfirmOptions, type ModalInfoOptions } from './modal-static';
+
+export type ModalComponent = typeof ModalBase & {
+  confirm: typeof confirm;
+  info: typeof info;
+};
+
+export const Modal = Object.assign(ModalBase, { confirm, info }) as ModalComponent;
+export { ModalPrimitive, type ModalProps, type ModalWidth, type ModalConfirmOptions, type ModalInfoOptions };
 export { Input, InputSearch, type InputProps, type InputSearchProps, type InputSize } from './input';
 export { Spin, type SpinProps, type SpinSize } from './spin';
 export { Tabs, TabsPrimitive, type TabsProps, type TabsItem } from './tabs';
 export { Card, type CardProps } from './card';
+export { message } from './message';
+export {
+  Upload,
+  type UploadProps,
+  type UploadDraggerProps,
+  type UploadFile,
+  type UploadChangeParam,
+  type UploadRequestOption,
+  LIST_IGNORE,
+} from './upload';

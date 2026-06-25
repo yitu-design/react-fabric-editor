@@ -14,15 +14,13 @@
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { reaction } from 'mobx';
-import { Button, Typography, Space, message } from 'antd';
+import { Button, message } from '@ydesign/ui-react';
 import { Loader2 } from 'lucide-react';
 import { Rect, FabricObject, Group, generateObjectId } from '@ydesign/core';
 import type { StoreType } from '../model/store';
 import { unitToPx } from '@/utils/unit';
 import { translate } from '@/utils/l10n';
 import { useProject } from '@/project';
-
-const { Text, Title } = Typography;
 
 /** 相纸规格定义 */
 const PAPER_SIZES = [
@@ -239,17 +237,18 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
   return (
     <div style={{ padding: '12px 8px' }}>
       <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-      <Title level={5} style={{ marginTop: 0, marginBottom: 16 }}>
+      <h5 style={{ marginTop: 0, marginBottom: 16, fontSize: 16, fontWeight: 600 }}>
         {translate('sidePanel.idphotoTitle')}
-      </Title>
+      </h5>
 
-      <Space orientation="vertical" style={{ width: '100%' }} size={10}>
+      <div style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 10 }}>
         {PAPER_SIZES.map((paper, index) => (
           <Button
             key={index}
-            type={activePaper === index ? 'primary' : 'default'}
+            variant={activePaper === index ? 'solid' : 'outline'}
+            tone={activePaper === index ? 'primary' : 'neutral'}
             block
-            size="large"
+            size="lg"
             disabled={loading}
             onClick={() => handleLayout(index)}
             style={{
@@ -276,13 +275,13 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
             </div>
           </Button>
         ))}
-      </Space>
+      </div>
 
       {activePaper !== null && (
         <div style={{ marginTop: 16, textAlign: 'right' }}>
-          <Text type="secondary" style={{ fontSize: 12 }}>
+          <span style={{ fontSize: 12, color: 'var(--ydl-color-text-secondary)' }}>
             {translate('sidePanel.idphotoTip').replace('{size}', PAPER_SIZES[activePaper].label)}
-          </Text>
+          </span>
         </div>
       )}
     </div>

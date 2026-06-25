@@ -1,7 +1,7 @@
 import { StoreType } from '../model/store';
-import { ColorPicker, message } from 'antd';
+import { ColorPicker } from 'antd';
 import type { ColorPickerProps, GetProp } from 'antd';
-import { Button, Tooltip } from '@ydesign/ui-react';
+import { Button, Tooltip, message } from '@ydesign/ui-react';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ChangeEvent, useState, useRef, useMemo } from 'react';

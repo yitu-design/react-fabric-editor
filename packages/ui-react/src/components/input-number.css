@@ -68,12 +68,27 @@
 }
 
 /* controls=true 时常显；false 时不渲染 handlers */
+.ydl-input-number--with-prefix .ydl-input-number__input {
+  text-align: left;
+}
+
+.ydl-input-number__prefix {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 8px;
+  font-size: 12px;
+  color: var(--ydl-color-text-secondary);
+  border-right: 1px solid var(--ydl-color-border);
+  user-select: none;
+}
+
 .ydl-input-number__handlers {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   align-self: stretch;
-  width: 22px;
+  width: 24px;
   height: 100%;
   border-left: 1px solid var(--ydl-color-border);
 }
@@ -120,4 +135,13 @@
 
 .ydl-input-number[data-disabled] .ydl-input-number__handler {
   pointer-events: none;
+}
+
+.ydl-input-number--error .ydl-input-number__control {
+  border-color: var(--ydl-color-error);
+}
+
+.ydl-input-number--error .ydl-input-number__control:focus-within {
+  border-color: var(--ydl-color-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ydl-color-error) 20%, transparent);
 }
