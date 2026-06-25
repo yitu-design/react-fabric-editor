@@ -95,7 +95,7 @@
   flex-shrink: 0;
 }
 
-.ydl-slider__marker[data-state='under-value'] .ydl-slider__mark-indicator {
+.ydl-slider__marker:not([data-state='over-value']) .ydl-slider__mark-indicator {
   background: var(--ydl-color-primary);
 }
 
