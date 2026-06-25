@@ -17,7 +17,7 @@ import { ImageToolbar } from './image-toolbar';
 import { ManyToolbar } from './many-toolbar';
 import { FigureToolbar } from './figure-toolbar';
 
-import { Button, Divider, Space } from 'antd';
+import { Button, Divider } from '@ydesign/ui-react';
 import { tokens } from '@ydesign/ui-tokens';
 import { Check, X } from 'lucide-react';
 
@@ -49,24 +49,30 @@ export const NavBarGroup = styled.div`
 // 裁剪确定的UI
 const CropImageToolbar = ({ store }: { store: StoreType }) => {
   return (
-    <Space style={{ height: 50 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 50 }}>
       <Button
+        variant="outline"
+        tone="neutral"
+        size="md"
+        iconLeft={<Check size={16} />}
         onClick={() => {
           store.editor?.imageCropHandler.cropImg.onDeselectEvent();
         }}
       >
-        <Check size={16} />
         完成
       </Button>
       <Button
+        variant="outline"
+        tone="neutral"
+        size="md"
+        iconLeft={<X size={16} />}
         onClick={() => {
           store.editor?.imageCropHandler.cropCancel();
         }}
       >
-        <X size={16} />
         取消
       </Button>
-    </Space>
+    </div>
   );
 };
 

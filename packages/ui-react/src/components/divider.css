@@ -31,3 +31,16 @@
   height: 1px;
   background: var(--ydl-color-border-secondary);
 }
+
+.ydl-divider-vertical {
+  display: inline-block;
+  align-self: stretch;
+  width: 1px;
+  min-height: 1em;
+  margin: 0 8px;
+  background: var(--ydl-color-border-secondary);
+}
+
+.ydl-divider-vertical--sm {
+  margin: 0 6px;
+}

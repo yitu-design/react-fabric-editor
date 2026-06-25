@@ -1,0 +1,104 @@
+.ydl-select {
+  display: inline-flex;
+  width: 100%;
+  min-width: 120px;
+}
+
+.ydl-select__control {
+  width: 100%;
+}
+
+.ydl-select__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: var(--ydl-control-height);
+  padding: 0 10px;
+  border: 1px solid var(--ydl-color-border);
+  border-radius: var(--ydl-radius-md);
+  background: var(--ydl-color-bg-elevated);
+  color: var(--ydl-color-text);
+  font-size: var(--ydl-font-size);
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color var(--ydl-duration-fast) var(--ydl-easing-out),
+    box-shadow var(--ydl-duration-fast) var(--ydl-easing-out);
+}
+
+.ydl-select__trigger:focus-visible {
+  border-color: var(--ydl-color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ydl-color-primary) 20%, transparent);
+}
+
+.ydl-select__value {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ydl-select__value[data-placeholder] {
+  color: var(--ydl-color-text-tertiary);
+}
+
+.ydl-select__indicator {
+  display: inline-flex;
+  color: var(--ydl-color-text-tertiary);
+}
+
+.ydl-select__content {
+  z-index: var(--ydl-z-popover);
+  min-width: var(--reference-width);
+  padding: 4px;
+  border: 1px solid var(--ydl-color-border-secondary);
+  border-radius: var(--ydl-radius-lg);
+  background: var(--ydl-color-bg-elevated);
+  box-shadow: var(--ydl-shadow-popover);
+  outline: none;
+}
+
+.ydl-select__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.ydl-select__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--ydl-radius-md);
+  color: var(--ydl-color-text);
+  font-size: var(--ydl-font-size-sm);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.ydl-select__item[data-highlighted] {
+  background: var(--ydl-color-fill-tertiary);
+}
+
+.ydl-select__item[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.ydl-select__item-indicator {
+  color: var(--ydl-color-primary);
+  font-size: 12px;
+}
+
+.ydl-select[data-disabled] .ydl-select__trigger {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

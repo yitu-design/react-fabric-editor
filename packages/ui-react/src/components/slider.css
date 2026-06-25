@@ -1,11 +1,26 @@
 .ydl-slider {
+  --ydl-slider-thumb-size: 14px;
+  --ydl-slider-track-size: 4px;
+  --ydl-slider-marker-size: 4px;
+
+  display: flex;
+  flex-direction: column;
+  position: relative;
   width: 100%;
+  touch-action: none;
+}
+
+.ydl-slider--sm {
+  --ydl-slider-thumb-size: 12px;
+  --ydl-slider-track-size: 3px;
+  --ydl-slider-marker-size: 3px;
 }
 
 .ydl-slider__control {
   display: flex;
   align-items: center;
   width: 100%;
+  min-height: var(--ydl-slider-thumb-size);
   touch-action: none;
   user-select: none;
 }
@@ -13,13 +28,10 @@
 .ydl-slider__track {
   position: relative;
   flex: 1;
-  height: 4px;
+  height: var(--ydl-slider-track-size);
   border-radius: 999px;
   background: var(--ydl-color-fill-secondary);
-}
-
-.ydl-slider--sm .ydl-slider__track {
-  height: 3px;
+  overflow: hidden;
 }
 
 .ydl-slider__range {
@@ -30,19 +42,14 @@
 }
 
 .ydl-slider__thumb {
-  width: 14px;
-  height: 14px;
+  width: var(--ydl-slider-thumb-size);
+  height: var(--ydl-slider-thumb-size);
   border-radius: 50%;
   background: var(--ydl-color-bg-elevated);
   border: 2px solid var(--ydl-color-primary);
   box-shadow: var(--ydl-shadow-sm);
   outline: none;
   cursor: grab;
-}
-
-.ydl-slider--sm .ydl-slider__thumb {
-  width: 12px;
-  height: 12px;
 }
 
 .ydl-slider__thumb:focus-visible {
@@ -57,4 +64,41 @@
 
 .ydl-slider[data-disabled] .ydl-slider__range {
   opacity: 0.5;
+}
+
+/* Ark 官方结构：MarkerGroup 与 Control 同级，relative 全宽作为 marker 定位上下文 */
+.ydl-slider__marker-group {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  margin-top: 4px;
+  pointer-events: none;
+}
+
+.ydl-slider__marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--ydl-color-text-tertiary);
+  font-size: var(--ydl-font-size-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ydl-slider__mark-indicator {
+  display: block;
+  width: var(--ydl-slider-marker-size);
+  height: var(--ydl-slider-marker-size);
+  border-radius: 50%;
+  background: var(--ydl-color-border);
+  flex-shrink: 0;
+}
+
+.ydl-slider__marker[data-state='under-value'] .ydl-slider__mark-indicator {
+  background: var(--ydl-color-primary);
+}
+
+.ydl-slider__mark-label {
+  color: inherit;
 }

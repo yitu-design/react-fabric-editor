@@ -1,7 +1,7 @@
 import type { StoreType } from '../model/store';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
-import { Button, Popover, Slider, Select } from 'antd';
+import { Button, Popover, Slider, Select } from '@ydesign/ui-react';
 
 import { observer } from 'mobx-react-lite';
 import { translate } from '@/utils/l10n';
@@ -13,22 +13,27 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
 
   return (
     <Popover
+      placement="bottom-end"
       content={
         <div className="w-80">
           <div className="mb-4">
             <div style={{ marginBottom: '8px' }} className="text-gray-500">
               {translate('toolbar.fileType')}
             </div>
-            <Select value={type} onChange={setType} style={{ width: '100%' }}>
-              <Select.Option value="png">PNG</Select.Option>
-              <Select.Option value="jpeg">JPEG</Select.Option>
-            </Select>
+            <Select
+              value={type}
+              onChange={value => setType(value as 'png' | 'jpeg' | 'webp')}
+              options={[
+                { value: 'png', label: 'PNG' },
+                { value: 'jpeg', label: 'JPEG' },
+              ]}
+            />
           </div>
           <div className="mb-4">
             <div style={{ marginBottom: '8px' }} className="text-gray-500">
-              {translate('toolbar.quality')}
+              {translate('toolbar.quality')} ({Math.round(quality * 100)}%)
             </div>
-            <div style={{ padding: '0 15px' }}>
+            <div style={{ padding: '0 10px' }}>
               <Slider
                 min={0.2}
                 max={1}
@@ -49,7 +54,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
             <div style={{ marginBottom: '8px' }} className="text-gray-500">
               {translate('toolbar.multiplier')}
             </div>
-            <div style={{ padding: '0 15px' }}>
+            <div style={{ padding: '0 10px' }}>
               <Slider
                 min={0.5}
                 max={3}
@@ -60,31 +65,18 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
               />
             </div>
             <div className="text-sm text-gray-500 py-1">
-              {translate('toolbar.size')}：{Math.round(store.width * multiplier)} x{' '}
-              {Math.round(store.height * multiplier)} px
+              {translate('toolbar.size')}：{Math.round(store.width * multiplier)} x {Math.round(store.height * multiplier)} px
             </div>
           </div>
           <div>
             <Button
-              type="primary"
+              variant="solid"
+              tone="primary"
               block
+              iconLeft={<Download size={16} />}
               onClick={async () => {
-                // 导出json
-                const json = store.toJSON();
-                console.log('导出json', json);
-                // 导出的base64
-                // const base64 = await store.toDataURL();
-                // console.log('导出base64', base64);
-                // 导出 toObject
-                // const obj = store.toObject();
-                // console.log('导出toObject', obj);
-                // 导出toBlob
-                // const blob = await store.toBlob();
-                // console.log('导出 toBlob', blob);
-                // downloadFile(blob!, `${store.name}.png`);
                 store.saveAsImage({ format: type, quality, multiplier: multiplier });
               }}
-              icon={<Download size={16} />}
             >
               {translate('toolbar.download')} {type.toUpperCase()}
             </Button>
@@ -93,7 +85,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
       }
       trigger="click"
     >
-      <Button type="primary" icon={<Download size={16} />} style={{ width: 155 }}>
+      <Button variant="solid" tone="primary" iconLeft={<Download size={16} />} style={{ width: 155 }}>
         {translate('toolbar.download')}
       </Button>
     </Popover>

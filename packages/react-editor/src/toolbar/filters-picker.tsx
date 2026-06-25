@@ -3,8 +3,8 @@
 // 形状
 // 他们会共用这个组件
 
-import { Popover, Button, ColorPicker } from 'antd';
-import { Switch, Slider, InputNumber } from '@ydesign/ui-react';
+import { ColorPicker } from 'antd';
+import { Popover, Button, Switch, Slider, InputNumber } from '@ydesign/ui-react';
 import { observer } from 'mobx-react-lite';
 import { Sparkles } from 'lucide-react';
 import { StoreType } from '../model/store';
@@ -563,15 +563,7 @@ export const FiltersPicker = observer(
           </div>
         }
       >
-        <Button
-          type="text"
-          icon={<Sparkles size={16} style={{ display: 'flex' }} />}
-          styles={{
-            root: {
-              padding: '0 7px',
-            },
-          }}
-        >
+        <Button variant="ghost" tone="neutral" size="md" iconLeft={<Sparkles size={16} />}>
           {translate('toolbar.effects')}
         </Button>
       </Popover>

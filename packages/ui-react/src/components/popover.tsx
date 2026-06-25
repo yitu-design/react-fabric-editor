@@ -9,6 +9,7 @@
  * 高级场景使用底层 namespace（PopoverPrimitive）。
  */
 import { Popover as ArkPopover } from '@ark-ui/react/popover';
+import { Portal } from '@ark-ui/react/portal';
 import { type ReactElement, type ReactNode, Fragment } from 'react';
 import { cn } from '../utils/cn';
 import './popover.css';
@@ -83,25 +84,27 @@ export const Popover = ({
 
   return (
     <ArkPopover.Root
-      positioning={{ placement }}
+      positioning={{ placement, strategy: 'fixed' }}
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange ? d => onOpenChange(d.open) : undefined}
       {...hoverProps}
     >
       <ArkPopover.Trigger asChild>{children}</ArkPopover.Trigger>
-      <ArkPopover.Positioner>
-        <ArkPopover.Content className={cn('ydl-popover', className)}>
-          {showArrow && (
-            <ArkPopover.Arrow className="ydl-popover__arrow">
-              <ArkPopover.ArrowTip className="ydl-popover__arrow-tip" />
-            </ArkPopover.Arrow>
-          )}
-          {title && <ArkPopover.Title className="ydl-popover__title">{title}</ArkPopover.Title>}
-          {description && <ArkPopover.Description className="ydl-popover__description">{description}</ArkPopover.Description>}
-          {content}
-        </ArkPopover.Content>
-      </ArkPopover.Positioner>
+      <Portal>
+        <ArkPopover.Positioner>
+          <ArkPopover.Content className={cn('ydl-popover', className)}>
+            {showArrow && (
+              <ArkPopover.Arrow className="ydl-popover__arrow">
+                <ArkPopover.ArrowTip className="ydl-popover__arrow-tip" />
+              </ArkPopover.Arrow>
+            )}
+            {title && <ArkPopover.Title className="ydl-popover__title">{title}</ArkPopover.Title>}
+            {description && <ArkPopover.Description className="ydl-popover__description">{description}</ArkPopover.Description>}
+            {content}
+          </ArkPopover.Content>
+        </ArkPopover.Positioner>
+      </Portal>
     </ArkPopover.Root>
   );
 };

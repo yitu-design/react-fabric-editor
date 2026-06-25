@@ -9,7 +9,8 @@ export {
   type DropdownMenuItem,
   type DropdownPlacement,
 } from './dropdown';
-export { Slider, SliderPrimitive, type SliderProps, type SliderSize } from './slider';
+export { Slider, SliderPrimitive, type SliderProps, type SliderSize, type SliderMarks } from './slider';
 export { InputNumber, InputNumberPrimitive, type InputNumberProps, type InputNumberSize } from './input-number';
 export { Switch, SwitchPrimitive, type SwitchProps, type SwitchSize } from './switch';
-export { Divider, type DividerProps, type DividerSize } from './divider';
+export { Divider, type DividerProps, type DividerSize, type DividerOrientation } from './divider';
+export { Select, SelectPrimitive, type SelectProps, type SelectOption } from './select';
