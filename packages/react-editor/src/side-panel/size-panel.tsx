@@ -272,10 +272,12 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
                       store.editor?.historyHandler.save('update');
                     }}
                   >
-                    <div style={{ fontSize: '22px', marginBottom: '4px' }}>{icon}</div>
-                    <div style={{ fontSize: '12px' }}>{name}</div>
-                    <div style={{ fontSize: '0.7rem', opacity: 0.7 }}>
-                      {width}x{height} {unit}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+                      <div style={{ fontSize: '22px', marginBottom: '4px' }}>{icon}</div>
+                      <div style={{ fontSize: '12px' }}>{name}</div>
+                      <div style={{ fontSize: '0.7rem', opacity: 0.7 }}>
+                        {width}x{height} {unit}
+                      </div>
                     </div>
                   </Button>
                 );
