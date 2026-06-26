@@ -8,8 +8,8 @@ import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
 import { useProject } from '@ydesign/react-editor/project';
 import { Topbar } from '@ydesign/react-editor/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
-import { ThemeSwitcher, useTheme } from '@ydesign/ui-react/theme';
-import { App as AntdApp, ConfigProvider, theme, Spin } from 'antd';
+import { ThemeSwitcher } from '@ydesign/ui-react/theme';
+import { Spin } from '@ydesign/ui-react';
 
 import type { ParamsType } from './main';
 
@@ -27,12 +27,8 @@ import enUs from './translations/en.json';
 function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();
   /**
-   * 接入 @ydesign/ui-react 的主题系统：
-   *   - mode  : light / dark
-   *   - color : 当前预设在当前明暗下的主色 hex（用来联动 antd colorPrimary）
-   * 切换由右上角 <ThemeSwitcher /> 触发，状态持久化到 localStorage。
+   * 接入 @ydesign/ui-react 的主题系统（明暗 + 主色预设由 ThemeSwitcher 控制）。
    */
-  const { mode, color } = useTheme();
 
   const loadData = async () => {
     /**
@@ -130,25 +126,15 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
   }, [project.language]);
 
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        token: {
-          colorPrimary: color,
-          colorLink: color,
-        },
+    <div
+      style={{
+        width: '100vw',
+        height: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        background: 'var(--ydl-color-bg-layout)',
       }}
     >
-      <AntdApp>
-        <div
-          style={{
-            width: '100vw',
-            height: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-            background: 'var(--ydl-color-bg-layout)',
-          }}
-        >
           {/* 演示用主题切换器：明暗 + 11 个主色预设。固定到右上角，仅在 demo 中出现。 */}
 
           <div
@@ -197,13 +183,11 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
                   color: 'white',
                 }}
               >
-                <Spin description={translate('topbar.statusLoading')} />
+                <Spin tip={translate('topbar.statusLoading')} />
               </div>
             </div>
           )}
-        </div>
-      </AntdApp>
-    </ConfigProvider>
+    </div>
   );
 }
 

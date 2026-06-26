@@ -8,13 +8,11 @@ import { convertFillToPickerValue } from '@/utils';
 import { FiltersPicker } from '../toolbar/filters-picker';
 
 import { useState, useRef, useMemo } from 'react';
-import { ColorPicker } from 'antd';
-import type { ColorPickerProps, GetProp } from 'antd';
-import { Popover, Button, InputNumber, Slider } from '@ydesign/ui-react';
+import { Popover, Button, InputNumber, Slider, ColorPicker, type ColorGenInput } from '@ydesign/ui-react';
 import { Logs, Ban } from 'lucide-react';
 import { translate } from '@/utils/l10n';
 
-type Color = GetProp<ColorPickerProps, 'value'>;
+type Color = ColorGenInput;
 type Props = {
   store: StoreType;
   components?: any;
@@ -57,7 +55,6 @@ export const FigureFill = observer(({ store, elements }: ButtonProps) => {
   return (
     <ColorPicker
       value={pickerValue}
-      allowClear
       mode={['single', 'gradient']}
       onOpenChange={open => {
         isEditingRef.current = open;
@@ -269,7 +266,6 @@ export const FigureStroke = observer(({ store, elements }: ButtonProps) => {
   return (
     <ColorPicker
       value={pickerValue}
-      allowClear
       mode={['single', 'gradient']}
       onOpenChange={open => {
         isEditingRef.current = open;

@@ -1,11 +1,8 @@
 // 公共的创建设计组件
 import type { StoreType } from '@/model/store';
 import type { ProjectType } from '@/project';
-import type { Color } from 'antd/es/color-picker';
 import type { ApiResponse } from '@/utils/use-axios';
-
-import { ColorPicker } from 'antd';
-import { Modal, Button, InputNumber, Select, Tooltip, message } from '@ydesign/ui-react';
+import { ColorPicker, Modal, Button, InputNumber, Select, Tooltip, message, type Color } from '@ydesign/ui-react';
 import { tokens } from '@ydesign/ui-tokens';
 import {
   Grid2X2,
@@ -862,6 +859,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                             <ColorPicker
                               mode="single"
                               format="hex"
+                              // showText
                               value={bgColor}
                               onChange={(color: Color) => setBgColor(color.toHexString())}
                               styles={{

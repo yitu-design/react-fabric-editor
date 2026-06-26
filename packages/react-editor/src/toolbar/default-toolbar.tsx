@@ -1,6 +1,5 @@
 import { StoreType } from '../model/store';
-import { ColorPicker } from 'antd';
-import type { ColorPickerProps, GetProp } from 'antd';
+import { ColorPicker, type ColorGenInput } from '@ydesign/ui-react';
 import { Button, Tooltip, message } from '@ydesign/ui-react';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
@@ -15,7 +14,7 @@ import { observer } from 'mobx-react-lite';
 
 import { translate } from '@/utils/l10n';
 
-type Color = GetProp<ColorPickerProps, 'value'>;
+type Color = ColorGenInput;
 
 const uploadFunc = async (e: File) => localFileToURL(e);
 
@@ -54,7 +53,6 @@ export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
       <div style={{ height: 32 }}>
         <ColorPicker
           value={pickerValue}
-          allowClear
           mode={['single', 'gradient']}
           onOpenChange={open => {
             isEditingRef.current = open;

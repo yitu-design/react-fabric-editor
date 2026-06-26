@@ -6,6 +6,7 @@
  * 若不拦截，Ark Popover 的 interact-outside 会误判并关闭父层。
  */
 const NESTED_OVERLAY_SELECTORS = [
+  '.ydl-color-picker__popup',
   '.ant-color-picker',
   '.ant-select-dropdown',
   '.ant-dropdown',

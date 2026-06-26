@@ -2,8 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ColorPicker } from 'antd';
-import { Popover, Button, InputNumber, ButtonGroup, Slider, Tooltip, Input } from '@ydesign/ui-react';
+import { ColorPicker, type ColorGenInput, Popover, Button, InputNumber, ButtonGroup, Slider, Tooltip, Input } from '@ydesign/ui-react';
 import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
 import { globalFonts } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
@@ -28,10 +27,9 @@ import { TextAiWrite } from './text-ai-write';
 
 import { translate } from '@/utils/l10n';
 
-import type { ColorPickerProps, GetProp } from 'antd';
 import type { FONT } from '@/utils/fonts';
 
-type Color = GetProp<ColorPickerProps, 'value'>;
+type Color = ColorGenInput;
 
 const FontImg = styled.img`
   .bp5-dark & {
@@ -294,7 +292,6 @@ const TextFill = observer(({ elements, store }: InputProps) => {
   return (
     <ColorPicker
       value={pickerValue}
-      allowClear
       mode={['single', 'gradient']}
       onOpenChange={open => {
         isEditingRef.current = open;

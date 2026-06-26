@@ -3,8 +3,7 @@
 // 形状
 // 他们会共用这个组件
 
-import { ColorPicker } from 'antd';
-import { Popover, Button, Switch, Slider, InputNumber } from '@ydesign/ui-react';
+import { ColorPicker, Popover, Button, Switch, Slider, InputNumber } from '@ydesign/ui-react';
 import { observer } from 'mobx-react-lite';
 import { Sparkles } from 'lucide-react';
 import { StoreType } from '../model/store';

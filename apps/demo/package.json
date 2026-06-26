@@ -13,7 +13,6 @@
     "@ydesign/react-editor": "workspace:*",
     "@ydesign/ui-react": "workspace:*",
     "@ydesign/ui-tokens": "workspace:*",
-    "antd": "^6.3.1",
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",
     "mobx-state-tree": "^6.0.1",

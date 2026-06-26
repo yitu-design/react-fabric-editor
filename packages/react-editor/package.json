@@ -110,7 +110,6 @@
   "license": "MIT",
   "packageManager": "pnpm@10.13.1",
   "peerDependencies": {
-    "antd": "^6.3.1",
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",
     "mobx-state-tree": "^6.0.1",
@@ -139,7 +138,6 @@
     "@types/react-dom": "^19.2.2",
     "@types/react-window": "^1.8.8",
     "@vitejs/plugin-react": "^5.0.4",
-    "antd": "^6.3.1",
     "glob": "^13.0.6",
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",

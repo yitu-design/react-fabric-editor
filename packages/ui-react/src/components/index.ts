@@ -38,3 +38,13 @@ export {
   type UploadRequestOption,
   LIST_IGNORE,
 } from './upload';
+export {
+  ColorPicker,
+  Color,
+  type ColorPickerProps,
+  type ColorValueType,
+  type ColorMode,
+  type ColorFormat,
+  type ColorGenInput,
+  type GradientStopInput,
+} from './color-picker/color-picker';
