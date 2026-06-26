@@ -31,6 +31,10 @@
     "message": "Changelog",
     "description": "Navbar item with label 更新日志"
   },
+  "item.label.预览": {
+    "message": "Preview",
+    "description": "Navbar item with label 预览"
+  },
   "item.label.GitHub": {
     "message": "GitHub",
     "description": "Navbar item with label GitHub"
