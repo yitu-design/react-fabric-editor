@@ -15,26 +15,15 @@
       "persistent": true
     },
     "@ydesign/ui-react#dev": {
-      "dependsOn": ["@ydesign/ui-tokens#build"],
       "cache": false,
       "persistent": true
     },
     "@ydesign/react-editor#dev": {
-      "dependsOn": [
-        "@ydesign/ui-tokens#build",
-        "@ydesign/ui-react#build",
-        "@ydesign/core#build",
-        "@ydesign/editor-store#build"
-      ],
+      "dependsOn": ["@ydesign/core#build", "@ydesign/editor-store#build"],
       "cache": false,
       "persistent": true
     },
     "demo#dev": {
-      "dependsOn": [
-        "@ydesign/ui-tokens#build",
-        "@ydesign/ui-react#build",
-        "@ydesign/react-editor#build"
-      ],
       "cache": false,
       "persistent": true
     }
