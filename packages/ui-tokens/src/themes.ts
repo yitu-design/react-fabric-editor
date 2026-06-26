@@ -10,7 +10,10 @@
  * Vue 侧用 @ydesign/ui-vue 的 useTheme composable 包装。
  */
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+/** 实际应用到 DOM / CSS 的明暗模式（system 会解析为 light 或 dark）。 */
+export type ResolvedThemeMode = 'light' | 'dark';
 
 export type ThemePreset =
   | 'default'
@@ -26,8 +29,11 @@ export type ThemePreset =
   | 'rabbit';
 
 export interface ThemeState {
+  /** 用户选择的明暗偏好（含跟随系统） */
   mode: ThemeMode;
   preset: ThemePreset;
+  /** 当前实际生效的明暗（mode=system 时随 OS 偏好变化） */
+  resolvedMode: ResolvedThemeMode;
 }
 
 export interface PresetMeta {
@@ -53,18 +59,37 @@ export const PRESETS: readonly PresetMeta[] = [
   { id: 'rabbit',   label: 'Rabbit',   color: '#f59e0b' },
 ] as const;
 
-/** 给定 mode + preset，返回该预设当前应显示的主色十六进制（用于 JS 侧联动）。 */
-export const resolvePresetColor = (preset: ThemePreset, mode: ThemeMode): string => {
+/** 给定 preset + 实际明暗，返回该预设当前应显示的主色十六进制（用于 JS 侧联动）。 */
+export const resolvePresetColor = (preset: ThemePreset, mode: ResolvedThemeMode): string => {
   const meta = PRESETS.find(p => p.id === preset) ?? PRESETS[0];
   return mode === 'dark' && meta.colorDark ? meta.colorDark : meta.color;
 };
 
 const STORAGE_KEY = 'ydl-theme';
-const DEFAULT_STATE: ThemeState = { mode: 'light', preset: 'default' };
-const VALID_MODES: ReadonlySet<ThemeMode> = new Set(['light', 'dark'] as const);
+const DEFAULT_STATE: ThemeState = { mode: 'light', preset: 'default', resolvedMode: 'light' };
+const VALID_MODES: ReadonlySet<ThemeMode> = new Set(['light', 'dark', 'system'] as const);
 const VALID_PRESETS: ReadonlySet<ThemePreset> = new Set(PRESETS.map(p => p.id));
 
 const isBrowser = typeof document !== 'undefined' && typeof window !== 'undefined';
+
+const getSystemPreference = (): ResolvedThemeMode => {
+  if (!isBrowser) return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
+/** 将用户偏好解析为实际明暗模式。 */
+export const resolveMode = (mode: ThemeMode): ResolvedThemeMode =>
+  mode === 'system' ? getSystemPreference() : mode;
+
+/**
+ * 不可变状态对象。整体替换、外层只读引用——这是 React 18
+ * useSyncExternalStore 的硬性要求：getSnapshot 在状态未变时必须返回
+ * **完全相同的引用**（=== 比较），否则会触发无限重渲染。
+ */
+const freeze = <T extends object>(obj: T): Readonly<T> => Object.freeze(obj);
+
+const createState = (mode: ThemeMode, preset: ThemePreset): ThemeState =>
+  freeze<ThemeState>({ mode, preset, resolvedMode: resolveMode(mode) });
 
 const readStorage = (): Partial<ThemeState> | null => {
   if (!isBrowser) return null;
@@ -83,7 +108,7 @@ const readStorage = (): Partial<ThemeState> | null => {
 const writeStorage = (state: ThemeState): void => {
   if (!isBrowser) return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: state.mode, preset: state.preset }));
   } catch {
     /* localStorage 不可用（隐私模式 / quota 满）—— 静默忽略 */
   }
@@ -92,31 +117,38 @@ const writeStorage = (state: ThemeState): void => {
 const applyToDOM = (state: ThemeState): void => {
   if (!isBrowser) return;
   const html = document.documentElement;
-  html.dataset.theme = state.mode;
+  html.dataset.theme = state.resolvedMode;
   html.dataset.preset = state.preset;
 };
 
-/**
- * 不可变状态对象。整体替换、外层只读引用——这是 React 18
- * useSyncExternalStore 的硬性要求：getSnapshot 在状态未变时必须返回
- * **完全相同的引用**（=== 比较），否则会触发无限重渲染。
- */
-const freeze = <T extends object>(obj: T): Readonly<T> => Object.freeze(obj);
-
 let _state: Readonly<ThemeState> = (() => {
   const stored = readStorage();
-  return freeze<ThemeState>({
-    mode: stored?.mode ?? DEFAULT_STATE.mode,
-    preset: stored?.preset ?? DEFAULT_STATE.preset,
-  });
+  return createState(stored?.mode ?? DEFAULT_STATE.mode, stored?.preset ?? DEFAULT_STATE.preset);
 })();
 
-/** 浏览器侧首次加载即同步到 DOM（避免首屏闪烁）。 */
+const listeners = new Set<(state: Readonly<ThemeState>) => void>();
+
+/** 浏览器侧首次加载即同步到 DOM（避免首屏闪烁），并监听系统明暗变化。 */
 if (isBrowser) {
   applyToDOM(_state);
-}
 
-const listeners = new Set<(state: Readonly<ThemeState>) => void>();
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const onSystemPreferenceChange = (): void => {
+    if (_state.mode !== 'system') return;
+    const nextResolved = getSystemPreference();
+    if (nextResolved === _state.resolvedMode) return;
+    _state = createState('system', _state.preset);
+    applyToDOM(_state);
+    listeners.forEach(fn => {
+      try {
+        fn(_state);
+      } catch {
+        /* 单个监听器异常不应中断其他监听器 */
+      }
+    });
+  };
+  media.addEventListener('change', onSystemPreferenceChange);
+}
 
 /** 读取当前主题状态（snapshot）—— 返回稳定的不可变引用。 */
 export const getTheme = (): Readonly<ThemeState> => _state;
@@ -129,8 +161,9 @@ export const getTheme = (): Readonly<ThemeState> => _state;
 export const setTheme = (patch: Partial<ThemeState>): Readonly<ThemeState> => {
   const nextMode: ThemeMode = patch.mode && VALID_MODES.has(patch.mode) ? patch.mode : _state.mode;
   const nextPreset: ThemePreset = patch.preset && VALID_PRESETS.has(patch.preset) ? patch.preset : _state.preset;
-  if (nextMode === _state.mode && nextPreset === _state.preset) return _state;
-  _state = freeze<ThemeState>({ mode: nextMode, preset: nextPreset });
+  const nextResolved = resolveMode(nextMode);
+  if (nextMode === _state.mode && nextPreset === _state.preset && nextResolved === _state.resolvedMode) return _state;
+  _state = createState(nextMode, nextPreset);
   applyToDOM(_state);
   writeStorage(_state);
   listeners.forEach(fn => {
@@ -151,5 +184,10 @@ export const subscribeTheme = (fn: (state: Readonly<ThemeState>) => void): (() =
   };
 };
 
-/** 切换 light / dark 的快捷方法。 */
-export const toggleMode = (): Readonly<ThemeState> => setTheme({ mode: _state.mode === 'light' ? 'dark' : 'light' });
+/** 循环切换 light → dark → system。 */
+export const toggleMode = (): Readonly<ThemeState> => {
+  const order: ThemeMode[] = ['light', 'dark', 'system'];
+  const idx = order.indexOf(_state.mode);
+  const next = order[(idx + 1) % order.length];
+  return setTheme({ mode: next });
+};

@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
-import { Button, Dropdown, Tooltip, type DropdownMenuItem } from '@ydesign/ui-react';
+import { Button, Dropdown, type DropdownMenuItem } from '@ydesign/ui-react';
 import { Ruler, Check } from 'lucide-react';
 import type { StoreType } from '../model/store';
 import { mobileStyle } from '@/utils/screen';
@@ -110,11 +110,9 @@ export const RulerButton = observer(({ store }: { store: StoreType }) => {
       <ContainerInner>
         <Dropdown placement="top-end" menu={{ items }} onOpenChange={setMenuOpen}>
           <span style={{ display: 'inline-flex' }}>
-            <Tooltip title={translate('toolbar.ruler')} placement="top" disabled={menuOpen}>
-              <Button variant="outline" tone="neutral" size="md" iconLeft={<Ruler size={16} />}>
-                {translate('toolbar.ruler')}
-              </Button>
-            </Tooltip>
+            <Button variant="outline" tone="neutral" size="md" iconLeft={<Ruler size={16} />}>
+              {translate('toolbar.ruler')}
+            </Button>
           </span>
         </Dropdown>
       </ContainerInner>

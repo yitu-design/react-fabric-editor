@@ -6,9 +6,10 @@ export { ThemeSwitcher, ModeToggle, PresetPicker } from './theme-switcher';
 export {
   PRESETS,
   resolvePresetColor,
+  resolveMode,
   getTheme,
   setTheme,
   subscribeTheme,
   toggleMode,
 } from '@ydesign/ui-tokens/themes';
-export type { ThemeMode, ThemePreset, ThemeState, PresetMeta } from '@ydesign/ui-tokens/themes';
+export type { ThemeMode, ResolvedThemeMode, ThemePreset, ThemeState, PresetMeta } from '@ydesign/ui-tokens/themes';

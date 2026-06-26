@@ -7,7 +7,7 @@
   "packageManager": "pnpm@10.13.1",
   "scripts": {
     "dev": "turbo dev",
-    "dev:demo": "turbo dev --filter=demo --filter=@ydesign/ui-react --filter=@ydesign/react-editor --filter=@ydesign/ui-tokens",
+    "dev:demo": "turbo dev --filter=demo --filter=@ydesign/ui-tokens --filter=@ydesign/ui-react --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
     "build": "turbo build",
     "build:libs": "turbo build --filter=@ydesign/core --filter=@ydesign/react-editor",
     "changeset": "changeset",

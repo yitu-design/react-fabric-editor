@@ -10,15 +10,17 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import dts from 'vite-plugin-dts';
 import tailwindcss from '@tailwindcss/vite';
+import { argv } from 'node:process';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { globSync } from 'glob';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const packagesDir = resolve(__dirname, '..');
 
-/** dev.mjs 开启：监听上游包 CSS 产物，避免 style.css 快照过期 */
+/** dev.mjs 开启：vite watch 仅监听 src/**（上游 CSS 由 dev.mjs 间接触发） */
 const watchUpstream = process.env.REACT_EDITOR_WATCH_UPSTREAM === '1';
+/** vite build --watch：不清空 dist，防止 .d.ts 在 CSS 触发的重建中被删掉 */
+const isWatch = argv.includes('--watch');
 
 function getEntries(): Record<string, string> {
   const files = globSync('src/**/*.{ts,tsx}', {
@@ -66,18 +68,16 @@ export default defineConfig({
   build: {
     target: 'es2020',
     outDir: 'dist',
-    emptyOutDir: true,
+    // watch 模式保留已有 .d.ts；生产构建仍全量清空 dist
+    emptyOutDir: !isWatch,
     sourcemap: false,
     cssCodeSplit: false,
     minify: 'esbuild',
-    ...(watchUpstream
+    ...(watchUpstream && isWatch
       ? {
           watch: {
-            include: [
-              resolve(__dirname, 'src/**'),
-              resolve(packagesDir, 'ui-react/dist/**'),
-              resolve(packagesDir, 'ui-tokens/dist/**'),
-            ],
+            // 仅监听本包源码；上游 CSS 由 dev.mjs touch globals.css 间接触发重建
+            include: [resolve(__dirname, 'src/**')],
           },
         }
       : {}),

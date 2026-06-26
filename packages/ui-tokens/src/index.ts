@@ -5,9 +5,10 @@ export { default as tailwindPreset, config as tailwindConfig } from './tailwind-
 export {
   PRESETS,
   resolvePresetColor,
+  resolveMode,
   getTheme,
   setTheme,
   subscribeTheme,
   toggleMode,
 } from './themes.js';
-export type { ThemeMode, ThemePreset, ThemeState, PresetMeta } from './themes.js';
+export type { ThemeMode, ResolvedThemeMode, ThemePreset, ThemeState, PresetMeta } from './themes.js';

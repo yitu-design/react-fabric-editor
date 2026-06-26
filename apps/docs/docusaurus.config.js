@@ -118,7 +118,12 @@ const config = {
             position: 'right',
           },
           {
-            href: 'https://github.com/facebook/docusaurus',
+            href: 'https://yitu-design.com/studio/',
+            label: '预览',
+            position: 'right',
+          },
+          {
+            href: 'https://github.com/yitu-design',
             label: 'GitHub',
             position: 'right',
           },
@@ -153,11 +158,11 @@ const config = {
             items: [
               {
                 label: 'GitHub Issues',
-                href: 'https://github.com/liaojunhao/react-fabric-editor/issues',
+                href: 'https://github.com/yitu-design/react-fabric-editor/issues',
               },
               {
                 label: 'Discussions',
-                href: 'https://github.com/liaojunhao/react-fabric-editor/discussions',
+                href: 'https://github.com/yitu-design/react-fabric-editor/discussions',
               },
             ],
           },
@@ -166,7 +171,7 @@ const config = {
             items: [
               {
                 label: 'GitHub',
-                href: 'https://github.com/liaojunhao/react-fabric-editor',
+                href: 'https://github.com/yitu-design/react-fabric-editor',
               },
               {
                 label: '更新日志',

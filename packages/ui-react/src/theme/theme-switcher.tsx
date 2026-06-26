@@ -2,15 +2,16 @@
  * ThemeSwitcher — 主题切换器（demo / 文档 / 集成示例用）
  *
  * 提供两个独立小部件：
- *   1. <ModeToggle />  —— 单按钮切换明暗
+ *   1. <ModeToggle />  —— 三段式明暗选择（light / dark / system，HeroUI 同款样式）
  *   2. <PresetPicker /> —— 圆点列表选预设主色
  *   3. <ThemeSwitcher /> —— 上面两者的组合（最常用）
  *
  * 这些是参考实现，业务方完全可以基于 useTheme() 自己写更精美的版本。
  */
 import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from './use-theme';
-import type { ThemePreset } from '@ydesign/ui-tokens/themes';
+import type { ThemeMode, ThemePreset } from '@ydesign/ui-tokens/themes';
 
 const surfaceStyle: CSSProperties = {
   display: 'inline-flex',
@@ -19,7 +20,7 @@ const surfaceStyle: CSSProperties = {
   padding: '4px 8px',
   borderRadius: 'var(--ydl-radius-lg, 8px)',
   background: 'var(--ydl-color-bg-elevated)',
-  border: '1px solid var(--ydl-color-border)',
+  // border: '1px solid var(--ydl-color-border)',
   color: 'var(--ydl-color-text)',
   font: 'inherit',
   lineHeight: 1,
@@ -36,55 +37,77 @@ const iconButtonStyle: CSSProperties = {
   color: 'var(--ydl-color-text)',
   border: 'none',
   cursor: 'pointer',
-  transition: 'background-color var(--ydl-duration-fast, 100ms)',
+  transition: 'background-color var(--ydl-duration-fast, 100ms), color var(--ydl-duration-fast, 100ms), box-shadow var(--ydl-duration-fast, 100ms)',
 };
 
-const SunIcon = ({ size = 16 }: { size?: number }): ReactNode => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-  </svg>
-);
+const modeSegmentContainerStyle: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  padding: 2,
+  borderRadius: 9999,
+  background: 'var(--ydl-color-fill-secondary)',
+  gap: 2,
+};
 
-const MoonIcon = ({ size = 16 }: { size?: number }): ReactNode => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-  </svg>
-);
+const MODE_OPTIONS: { id: ThemeMode; label: string; Icon: typeof Sun }[] = [
+  { id: 'light', label: '浅色', Icon: Sun },
+  { id: 'dark', label: '深色', Icon: Moon },
+  { id: 'system', label: '跟随系统', Icon: Monitor },
+];
 
 const CheckIcon = ({ size = 12, color }: { size?: number; color?: string }): ReactNode => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color || 'currentColor'} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color || 'currentColor'}
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <polyline points="20 6 9 17 4 12" />
   </svg>
 );
 
-/** 单按钮切换 light / dark。 */
+/** 三段式明暗选择器（light / dark / system），HeroUI 同款胶囊样式。 */
 export const ModeToggle = ({ className, style }: { className?: string; style?: CSSProperties }) => {
-  const { mode, toggleMode } = useTheme();
-  const [hover, setHover] = useState(false);
+  const { mode, setMode } = useTheme();
+
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={toggleMode}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={mode === 'dark' ? 'Light mode' : 'Dark mode'}
-      style={{
-        ...iconButtonStyle,
-        background: hover ? 'var(--ydl-color-fill-tertiary)' : 'transparent',
-        ...style,
-      }}
-    >
-      {mode === 'dark' ? <MoonIcon /> : <SunIcon />}
-    </button>
+    <div className={className} role="radiogroup" aria-label="Color scheme" style={{ ...modeSegmentContainerStyle, ...style }}>
+      {MODE_OPTIONS.map(({ id, label, Icon }) => {
+        const active = mode === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            aria-label={label}
+            title={label}
+            onClick={() => setMode(id)}
+            style={{
+              ...iconButtonStyle,
+              borderRadius: 9999,
+              color: active ? 'var(--ydl-color-text)' : 'var(--ydl-color-text-tertiary)',
+              background: active ? 'var(--ydl-color-bg-container)' : 'transparent',
+              boxShadow: active ? '0 1px 2px rgba(0, 0, 0, 0.06)' : 'none',
+            }}
+          >
+            <Icon size={14} strokeWidth={2} aria-hidden="true" />
+          </button>
+        );
+      })}
+    </div>
   );
 };
 
 /** 主色预设选择器（圆点列表）。 */
 export const PresetPicker = ({ className, style }: { className?: string; style?: CSSProperties }) => {
-  const { mode, preset, setPreset, presets } = useTheme();
+  const { resolvedMode, preset, setPreset, presets } = useTheme();
 
   return (
     <div
@@ -101,18 +124,9 @@ export const PresetPicker = ({ className, style }: { className?: string; style?:
       aria-label="Theme preset"
     >
       {presets.map(p => {
-        const swatchColor = mode === 'dark' && p.colorDark ? p.colorDark : p.color;
+        const swatchColor = resolvedMode === 'dark' && p.colorDark ? p.colorDark : p.color;
         const isActive = p.id === preset;
-        return (
-          <PresetDot
-            key={p.id}
-            id={p.id}
-            label={p.label}
-            color={swatchColor}
-            active={isActive}
-            onSelect={setPreset}
-          />
-        );
+        return <PresetDot key={p.id} id={p.id} label={p.label} color={swatchColor} active={isActive} onSelect={setPreset} />;
       })}
     </div>
   );

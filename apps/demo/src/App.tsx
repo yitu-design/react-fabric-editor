@@ -135,58 +135,58 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         background: 'var(--ydl-color-bg-layout)',
       }}
     >
-          {/* 演示用主题切换器：明暗 + 11 个主色预设。固定到右上角，仅在 demo 中出现。 */}
+      {/* 演示用主题切换器：明暗 + 11 个主色预设。固定到右上角，仅在 demo 中出现。 */}
 
+      <div
+        style={{
+          background: 'var(--ydl-color-bg-elevated)',
+          borderBottom: '1px solid var(--ydl-color-border)',
+          display: 'flex',
+          justifyContent: 'flex-start',
+          padding: '10px 15px',
+        }}
+      >
+        <ThemeSwitcher />
+      </div>
+      <Topbar store={store} logo={null} />
+      <div style={{ height: 'calc(100% - 113px)', width: '100vw' }}>
+        <DesignEditorContainer className="design-app-container">
+          <SidePanelWrap>
+            <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={params.sections?.split(',')} />
+          </SidePanelWrap>
+          <WorkspaceWrap>
+            <Toolbar store={store} />
+            <Workspace store={store} />
+            <ZoomButtons store={store} />
+            <RulerButton store={store} />
+          </WorkspaceWrap>
+        </DesignEditorContainer>
+      </div>
+      {project.status === 'loading' && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            zIndex: 1000,
+          }}
+        >
           <div
             style={{
-              background: 'var(--ydl-color-bg-elevated)',
-              borderBottom: '1px solid var(--ydl-color-border)',
-              display: 'flex',
-              justifyContent: 'flex-start',
-              padding: '10px 15px',
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              color: 'white',
             }}
           >
-            <ThemeSwitcher />
+            <Spin tip={translate('topbar.statusLoading')} />
           </div>
-          <Topbar store={store} logo={null} />
-          <div style={{ height: 'calc(100% - 113px)', width: '100vw' }}>
-            <DesignEditorContainer className="design-app-container">
-              <SidePanelWrap>
-                <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={params.sections?.split(',')} />
-              </SidePanelWrap>
-              <WorkspaceWrap>
-                <Toolbar store={store} />
-                <Workspace store={store} />
-                <ZoomButtons store={store} />
-                <RulerButton store={store} />
-              </WorkspaceWrap>
-            </DesignEditorContainer>
-          </div>
-          {project.status === 'loading' && (
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100vw',
-                height: '100vh',
-                backgroundColor: 'rgba(0,0,0,0.5)',
-                zIndex: 1000,
-              }}
-            >
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  color: 'white',
-                }}
-              >
-                <Spin tip={translate('topbar.statusLoading')} />
-              </div>
-            </div>
-          )}
+        </div>
+      )}
     </div>
   );
 }

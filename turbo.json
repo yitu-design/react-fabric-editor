@@ -19,7 +19,12 @@
       "persistent": true
     },
     "@ydesign/react-editor#dev": {
-      "dependsOn": ["@ydesign/core#build", "@ydesign/editor-store#build"],
+      "dependsOn": [
+        "@ydesign/core#build",
+        "@ydesign/editor-store#build",
+        "@ydesign/ui-tokens#dev",
+        "@ydesign/ui-react#dev"
+      ],
       "cache": false,
       "persistent": true
     },
