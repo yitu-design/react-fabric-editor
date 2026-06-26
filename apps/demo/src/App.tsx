@@ -149,7 +149,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         <ThemeSwitcher />
       </div>
       <Topbar store={store} logo={null} />
-      <div style={{ height: 'calc(100% - 113px)', width: '100vw' }}>
+      <div style={{ height: 'calc(100% - 120px)', width: '100vw' }}>
         <DesignEditorContainer className="design-app-container">
           <SidePanelWrap>
             <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={params.sections?.split(',')} />

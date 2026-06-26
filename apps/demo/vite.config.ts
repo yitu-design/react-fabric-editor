@@ -7,7 +7,8 @@ import react from '@vitejs/plugin-react';
  *
  * monorepo 本地开发时配合 `pnpm dev:demo`：react-editor dev 会 watch 并重建 dist/style.css
  * （上游 ui-react / ui-tokens 的 style.css 变更通过 touch globals.css 触发），
- * 下方 server.watch 确保 Vite 能感知 workspace 包的 dist 变更并热更新。
+ * 下方 server.watch 确保 Vite 能感知 workspace 包的 dist 变更并热更新
+ * （含 core / editor-store，react-editor 以 external 方式引用它们）。
  */
 export default defineConfig({
   base: '/studio/',
@@ -15,7 +16,10 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     watch: {
-      ignored: ['**/node_modules/**', '!**/packages/{ui-react,ui-tokens,react-editor}/**'],
+      ignored: [
+        '**/node_modules/**',
+        '!**/packages/{ui-tokens,ui-react,core,editor-store,react-editor}/**',
+      ],
     },
   },
 });
