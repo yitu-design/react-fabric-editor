@@ -413,6 +413,7 @@ export const FiltersPicker = observer(
                   <>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px' }}>
                       <ColorPicker
+                        placement="top-start"
                         value={imgStrokeColor}
                         onChange={color => {
                           const colors = color.toHexString();
@@ -470,6 +471,7 @@ export const FiltersPicker = observer(
                 {!!strokeWidth && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px' }}>
                     <ColorPicker
+                      placement="top-start"
                       value={stroke as string}
                       onChange={color => {
                         const colors = color.toCssString();
@@ -554,6 +556,7 @@ export const FiltersPicker = observer(
                 <div style={style2}>
                   <div>{translate('toolbar.color')}</div>
                   <ColorPicker
+                    placement="top-start"
                     defaultFormat="rgb"
                     value={shadowOptions.color}
                     onChange={e => {

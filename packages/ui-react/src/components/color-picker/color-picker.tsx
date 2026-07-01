@@ -2,8 +2,9 @@
  * ColorPicker —— 兼容 antd ColorPicker 在 react-editor 中的常用 API。
  */
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Popover } from '../popover';
+import { Popover, type PopoverPlacement } from '../popover';
 import { cn } from '../../utils/cn';
+import { colorPickerNestZIndex, usePopoverNestLevel } from '../../utils/popover-nest';
 import {
   Color,
   colorToPickerString,
@@ -29,6 +30,8 @@ export interface ColorPickerProps {
   defaultFormat?: ColorFormat;
   disabled?: boolean;
   className?: string;
+  /** 颜色面板弹出位置，嵌套在 Popover 内时建议 top-start */
+  placement?: PopoverPlacement;
   showText?: boolean;
   styles?: {
     root?: CSSProperties;
@@ -65,6 +68,7 @@ export const ColorPicker = ({
   defaultFormat,
   disabled,
   className,
+  placement = 'bottom-start',
   showText,
   styles,
   onOpenChange,
@@ -154,6 +158,7 @@ export const ColorPicker = ({
   }, [mergedColor, showText, format, defaultFormat]);
 
   const isTransparentSwatch = mergedColor.isFullyTransparent();
+  const nestLevel = usePopoverNestLevel();
 
   const trigger = (
     <button
@@ -237,7 +242,14 @@ export const ColorPicker = ({
   );
 
   return (
-    <Popover open={open} onOpenChange={handleOpenChange} content={panel} placement="bottom-start">
+    <Popover
+      open={open}
+      onOpenChange={handleOpenChange}
+      content={panel}
+      placement={placement}
+      className="ydl-color-picker-popover"
+      style={{ zIndex: colorPickerNestZIndex(nestLevel) }}
+    >
       {trigger}
     </Popover>
   );

@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { mobileStyle } from '../utils/screen';
 import { OverflowList } from 'react-overflow-list';
 import { Ellipsis } from 'lucide-react';
-import { Popover, Button } from '@ydesign/ui-react';
+import { Popover, Button, PopoverNestProvider } from '@ydesign/ui-react';
 
 const Container = styled.div`
   display: flex;
@@ -122,7 +122,11 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
           overflowRenderer={(items: string[]) => {
             return (
               <Popover
-                content={<div style={{ display: 'flex', gap: 6 }}>{items.map(item => itemRender(item))}</div>}
+                content={
+                  <PopoverNestProvider level={1}>
+                    <div style={{ display: 'flex', gap: 6 }}>{items.map(item => itemRender(item))}</div>
+                  </PopoverNestProvider>
+                }
                 trigger="click"
                 placement="bottom"
               >
