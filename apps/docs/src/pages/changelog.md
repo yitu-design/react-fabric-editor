@@ -14,7 +14,7 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 | 包 | npm | 当前版本 | 状态 |
 | --- | --- | --- | --- |
 | `@ydesign/core` | `@ydesign/core` | **0.3.0** | 公开预览 |
-| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.3.1** | 公开预览 |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.4.0** | 公开预览 |
 | `@ydesign/vue-editor` | —— | —— | 规划中 |
 
 目前所有公开包仍处于 **0.x 阶段**，部分接口可能随反馈调整。**v1.0 稳定版将与博客 [《Ydesign SDK v1.0 正式发布》](/blog/ydesign-sdk-v1) 一起发布。**
@@ -112,6 +112,32 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 官方 React UI 层，基于 React 18 + Ant Design v6 + MobX + mobx-state-tree。
 
+## 0.4.0
+
+**Minor Changes**
+
+- fa226e9: Phase 2.2：发布 `@ydesign/ui-tokens`、`@ydesign/ui-react`、`@ydesign/editor-store`（npm 首发 0.1.0）；`@ydesign/react-editor` 迁移至 `@ydesign/ui-react`，移除 antd peerDependency。
+
+  ### Added
+  - **@ydesign/ui-tokens**：CSS variables 主题系统（`@ydesign/ui-tokens/style.css`）。
+  - **@ydesign/ui-react**：基于 Ark UI 的无头组件库（Button、Modal、ColorPicker、Upload 等）。
+  - **@ydesign/editor-store**：框架无关的 MobX-State-Tree Store，供 react-editor / vue-editor 共享。
+
+  ### Changed
+  - **@ydesign/react-editor**：Phase 2.2 全量 UI 迁移（antd → ui-react）；移除 `antd` peerDependency；新增 ColorPicker；工具栏 / 侧栏 / 顶栏组件同步更新。
+
+**Patch Changes**
+
+- Updated dependencies [fa226e9]
+  - @ydesign/ui-tokens@0.1.0
+  - @ydesign/ui-react@0.1.0
+  - @ydesign/editor-store@0.1.0
+
+`@ydesign/react-editor` 的全部公开变更记录。
+
+格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+> 完整跨包汇总见 [Ydesign · 更新日志](https://ydesign.com/changelog)。
 
 ### 0.3.1 _（2026-06-22）_
 
