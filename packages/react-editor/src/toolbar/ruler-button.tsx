@@ -34,7 +34,6 @@ const ContainerInner = styled.div`
 export const RulerButton = observer(({ store }: { store: StoreType }) => {
   const [enabled, setEnabled] = useState<boolean>(false);
   const [hasGuides, setHasGuides] = useState<boolean>(false);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const handler = store.editor?.rulerHandler;
 
@@ -108,7 +107,7 @@ export const RulerButton = observer(({ store }: { store: StoreType }) => {
   return (
     <Container>
       <ContainerInner>
-        <Dropdown placement="top-end" menu={{ items }} onOpenChange={setMenuOpen}>
+        <Dropdown placement="top-end" menu={{ items }}>
           <span style={{ display: 'inline-flex' }}>
             <Button variant="outline" tone="neutral" size="md" iconLeft={<Ruler size={16} />}>
               {translate('toolbar.ruler')}
