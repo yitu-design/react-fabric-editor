@@ -1,6 +1,6 @@
 {
   "name": "@ydesign/ui-react",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "type": "module",
   "description": "React UI 组件库（基于 Ark UI 状态机 + Tailwind v4 + @ydesign/ui-tokens）",
   "main": "./dist/index.js",
