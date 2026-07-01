@@ -1,5 +1,11 @@
 # @ydesign/ui-react
 
+## 0.1.1
+
+### Patch Changes
+
+- fix nested Popover z-index in overflow toolbar; ColorPicker supports placement
+
 ## 0.1.0
 
 ### Minor Changes
