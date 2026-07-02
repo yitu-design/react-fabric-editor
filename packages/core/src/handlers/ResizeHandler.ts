@@ -1,7 +1,7 @@
 import Base from './Base';
 
 import type { HandlersOptions } from '../common';
-import { throttle } from 'lodash-es';
+import { throttle, type DebouncedFunc } from 'lodash-es';
 
 type IPosition = 'left' | 'right' | 'top' | 'bottom';
 
@@ -19,6 +19,8 @@ class ResizeHandler extends Base {
   hasCreatedBar = false;
   isDragging = false;
   hasShownMaxTip = false;
+  private destroyed = false;
+  private resizeObserver: ResizeObserver | null = null;
   // 消除笔模式下隐藏控制条
   isInpainting = false;
   dragEl: HTMLElement | null = null;
@@ -85,12 +87,15 @@ class ResizeHandler extends Base {
 
   // 初始化resize观察
   private initResizeObserve() {
-    const resizeObserver = new ResizeObserver(
+    const wrapperEl = this.canvas.wrapperEl;
+    if (!wrapperEl) return;
+
+    this.resizeObserver = new ResizeObserver(
       throttle(() => {
         this.renderBars();
       }, 50)
     );
-    resizeObserver.observe(this.canvas.wrapperEl);
+    this.resizeObserver.observe(wrapperEl);
   }
 
   // 从 MouseEvent 或 TouchEvent 中提取 clientX/clientY
@@ -193,28 +198,38 @@ class ResizeHandler extends Base {
 
   // 渲染控制条具体位置
   renderBars() {
+    if (this.destroyed) return;
     // 消除笔模式下不渲染（避免 after:render 回调再把已隐藏的控制条位置变化）
     if (this.isInpainting) return;
+    if (!this.canvas.wrapperEl) return;
+
     const viewportTransform = this.canvas.viewportTransform;
-    const [scaleX, , , scaleY, offsetX, offsetY] = viewportTransform || [];
+    if (!viewportTransform) return;
+
     const workspace = this.editor.workareaHandler?.workarea;
+    if (!workspace) return;
+
+    const [scaleX, , , scaleY, offsetX, offsetY] = viewportTransform;
     const wsWidth = workspace.width * scaleX;
     const wsHeight = workspace.height * scaleY;
     const wsLeft = workspace.left * scaleX;
     const wsTop = workspace.top * scaleY;
     const { bWidth, bHeight, bPadding } = this.barOpts;
-    if (!viewportTransform) return;
     // 左控制条
     const leftBar = this._getBarFromType('left');
+    if (!leftBar) return;
     this._setBarTransform(leftBar, offsetX + wsLeft - bHeight - bPadding, offsetY + wsTop + wsHeight / 2 - bWidth / 2);
     // 右控制条
     const rightBar = this._getBarFromType('right');
+    if (!rightBar) return;
     this._setBarTransform(rightBar, offsetX + wsLeft + wsWidth + bPadding, offsetY + wsTop + wsHeight / 2 - bWidth / 2);
     // 上控制条
     const topBar = this._getBarFromType('top');
+    if (!topBar) return;
     this._setBarTransform(topBar, offsetX + wsLeft + wsWidth / 2 - bWidth / 2, offsetY + wsTop - bHeight - bPadding);
     // 下控制条
     const bottomBar = this._getBarFromType('bottom');
+    if (!bottomBar) return;
     this._setBarTransform(bottomBar, offsetX + wsLeft + wsWidth / 2 - bWidth / 2, offsetY + wsTop + wsHeight + bPadding);
     // 监听
     if (!this.hasCreatedBar) {
@@ -224,9 +239,13 @@ class ResizeHandler extends Base {
   }
 
   // 获取或创建控制条
-  _getBarFromType(type: IPosition) {
+  _getBarFromType(type: IPosition): HTMLElement | null {
     let bar = document.querySelector(`#resize-${type}-bar`) as HTMLElement;
     if (bar) return bar;
+
+    const wrapperEl = this.canvas.wrapperEl;
+    if (!wrapperEl) return null;
+
     bar = document.createElement('div');
     bar.id = `resize-${type}-bar`;
     bar.className = 'resize-bar';
@@ -235,7 +254,7 @@ class ResizeHandler extends Base {
     } else {
       bar.classList.add('vertical');
     }
-    this.canvas.wrapperEl.appendChild(bar);
+    wrapperEl.appendChild(bar);
     return bar;
   }
 
@@ -287,7 +306,10 @@ class ResizeHandler extends Base {
   }
 
   // 事件句柄缓存
-  private eventHandler: Record<string, (...args: any) => void> = {
+  private eventHandler: {
+    render: DebouncedFunc<() => void>;
+    onDragging: DebouncedFunc<(e: MouseEvent | TouchEvent) => void>;
+  } = {
     render: throttle(this.renderBars.bind(this), 50),
     onDragging: throttle(this.onDragging.bind(this), 30),
   };
@@ -321,9 +343,18 @@ class ResizeHandler extends Base {
   }
 
   destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+
+    this.canvas.off('after:render', this.eventHandler.render);
     this.editor.off('inpaint:activate', this._onInpaintActivate);
     this.editor.off('inpaint:deactivate', this._onInpaintDeactivate);
-    console.log('pluginDestroy');
+
+    this.eventHandler.render.cancel();
+    this.eventHandler.onDragging.cancel();
   }
 }
 

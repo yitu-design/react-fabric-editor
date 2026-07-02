@@ -117,6 +117,7 @@ export class Editor extends EventManager {
 
   public destroy() {
     this.hotkeyHandler.destroy();
+    this.resizeHandler.destroy();
     this.customCanvas.destroy();
   }
 }

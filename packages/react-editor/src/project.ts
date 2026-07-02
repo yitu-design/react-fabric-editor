@@ -6,6 +6,7 @@ import type { FONT } from '@/utils/fonts';
 import type { ApiResponse } from '@/utils/use-axios';
 
 import * as mobx from 'mobx';
+import { runInAction } from 'mobx';
 import { createContext, useContext } from 'react';
 import { StoreType } from './model/store';
 import { replaceGlobalFonts } from '@/utils/fonts';
@@ -85,12 +86,14 @@ class Project {
     }
     this.saveTimeout = setTimeout(() => {
       this.saveTimeout = null;
-      // 如果正在保存中，标记需要再次保存，等本次 save 完成后自动重新触发
-      if (this.saving) {
-        this.pendingSave = true;
-        return;
-      }
-      this.save();
+      runInAction(() => {
+        // 如果正在保存中，标记需要再次保存，等本次 save 完成后自动重新触发
+        if (this.saving) {
+          this.pendingSave = true;
+          return;
+        }
+        this.save();
+      });
     }, 5000);
   }
 
@@ -121,7 +124,9 @@ class Project {
         console.error('loadById error', error);
       }
     }
-    this.status = 'save';
+    runInAction(() => {
+      this.status = 'save';
+    });
   }
 
   /**
@@ -138,7 +143,9 @@ class Project {
         const post = resourcesDetail(id);
         const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<{ content: any; name: string }>;
         const { content, name } = res.result;
-        this.name = name;
+        runInAction(() => {
+          this.name = name;
+        });
         await this.store.loadJSON(content);
         return;
       }
@@ -148,7 +155,9 @@ class Project {
         const post = recordDetail(id);
         const res = (await axios.get(post.url)) as unknown as ApiResponse<{ content: any; name: string }>;
         const { content, name } = res.result;
-        this.name = name;
+        runInAction(() => {
+          this.name = name;
+        });
         await this.store.loadJSON(content);
         return;
       }
@@ -181,16 +190,22 @@ class Project {
     }
     if (!this.store.token) {
       console.warn('没有传入token无法远程存储数据');
-      this.status = 'saved';
+      runInAction(() => {
+        this.status = 'saved';
+      });
       return;
     }
 
     if (this.saving) {
-      this.pendingSave = true;
+      runInAction(() => {
+        this.pendingSave = true;
+      });
       return;
     }
-    this.saving = true;
-    this.status = 'saving';
+    runInAction(() => {
+      this.saving = true;
+      this.status = 'saving';
+    });
     const storeJSON = this.store.toJSON();
     console.log('保存的数据 ---> ', storeJSON);
     console.log('保存的文件名 ---> ', this.name);
@@ -219,9 +234,11 @@ class Project {
           console.log('空白画布 ---> ', recordRes.result);
           if (recordRes.result) {
             const record = recordRes.result;
-            this.id = record.id;
-            this.type = 'record';
-            this.createEmptyPoster = false;
+            runInAction(() => {
+              this.id = record.id;
+              this.type = 'record';
+              this.createEmptyPoster = false;
+            });
             this.updateUrlWithProjectId(record.id, 'record');
           }
         } else if (this.type === 'record') {
@@ -249,9 +266,11 @@ class Project {
           console.log('我的资源 ---> ', recordRes.result);
           if (recordRes.result) {
             const record = recordRes.result;
-            this.id = record.id;
-            this.type = 'record';
-            this.createEmptyPoster = false;
+            runInAction(() => {
+              this.id = record.id;
+              this.type = 'record';
+              this.createEmptyPoster = false;
+            });
             this.updateUrlWithProjectId(record.id, 'record');
           }
         } else {
@@ -263,14 +282,16 @@ class Project {
       const message = error instanceof Error ? error.message : String(error);
       alert(`保存失败：${message}`);
     }
-    this.status = 'saved';
-    this.saving = false;
+    runInAction(() => {
+      this.status = 'saved';
+      this.saving = false;
 
-    // 保存期间有新的变更请求，自动再次保存
-    if (this.pendingSave) {
-      this.pendingSave = false;
-      this.requestSave();
-    }
+      // 保存期间有新的变更请求，自动再次保存
+      if (this.pendingSave) {
+        this.pendingSave = false;
+        this.requestSave();
+      }
+    });
   }
 
   // 设置全局字体列表
