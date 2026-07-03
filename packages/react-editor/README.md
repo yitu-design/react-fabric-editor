@@ -316,9 +316,32 @@ await store.addElement({
 
 ### 字体
 
+Store 提供 `addFont` / `removeFont` / `loadFont`；字体库（`globalFonts`）、CSS 注入、加载检测等底层实现在 `@ydesign/editor-store`。
+
+**完整架构说明**（两套列表、loadJSON 交集、注入策略、UI 消费路径）见 [editor-store 字体处理架构](../editor-store/README.md#字体处理架构)。
+
 ```ts
+// 写入项目字体并加载
 store.addFont({ fontFamily: 'MyFont', url: 'https://.../font.woff2', name: '我的字体' });
 await store.loadFont('MyFont');
+```
+
+**业务层（react-editor 参考实现）**
+
+| 入口 | 职责 |
+| --- | --- |
+| `project.getGlobalFont(fonts?)` | 从团队 API 拉取字体，写入 `globalFonts` 字体库 |
+| `toolbar/text-toolbar.tsx` | 字体下拉：合并画布已用字体 + 项目字体 + 全局库，懒加载预览 |
+| `side-panel/text-panel.tsx` | 上传本地字体（base64）、管理 `store.fonts` |
+
+典型初始化顺序：
+
+```ts
+// 1. 先拉字体库（需要 token）
+await project.getGlobalFont();
+
+// 2. 再加载设计稿（loadJSON 会与 globalFonts 求交集）
+await project.firstLoad();
 ```
 
 ### 直接访问 Editor Handler
