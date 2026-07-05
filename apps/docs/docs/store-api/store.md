@@ -286,7 +286,7 @@ const snapshot = getSnapshot(store);
 - 👉 [元素操作（Elements）](./elements)
 - 👉 [场景 & 导入导出（Scenes）](./scenes)
 - 👉 [编辑器配置（上传 / 字体 / i18n / 主题）](../config)
-- 👉 [@ydesign/core · Handler 列表](../overview#ydesigncore--画布渲染核心)
+- 👉 [@ydesign/core · Handler 列表](../overview#ydesigncore)
 
 ---
 

@@ -196,7 +196,7 @@ await store.saveAsImage({
 
 ## 延伸阅读
 
-- 👉 [工具函数 · 单位换算](../store-api/utils#单位换算-ydesignreact-editorutilsunit) —— 完整 API 与签名
+- 👉 [工具函数 · 单位换算](../store-api/utils#单位换算ydesignreact-editorutilsunit) —— 完整 API 与签名
 - 👉 [Size 面板](../side-panel/size) —— 自定义尺寸预设 / 单位切换 UI
 - 👉 [云渲染 API](../cloud-render) —— 服务端高清渲染
 - 👉 [场景 & 导入导出](../store-api/scenes#导入--导出) —— 客户端导出选项

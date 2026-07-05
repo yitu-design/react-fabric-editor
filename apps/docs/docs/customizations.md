@@ -218,7 +218,7 @@ store.editor?.workareaHandler.setBleed(3); // mm
 store.editor?.workareaHandler.setBleedVisible(true);
 ```
 
-完整的 Handler 列表见 [概览](./overview#ydesigncore--画布渲染核心) 一节。
+完整的 Handler 列表见 [概览](./overview#ydesigncore) 一节。
 
 ---
 

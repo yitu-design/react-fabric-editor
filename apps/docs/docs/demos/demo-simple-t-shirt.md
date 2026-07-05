@@ -99,5 +99,5 @@ export default App;
 ## 相关文档
 
 - 👉 [Workspace 画布工作区](../interface/workspace) —— 尺寸、背景、棋盘格
-- 👉 [场景 & 导入导出](../store-api/scenes#导出图片-png--jpeg--webp) —— `saveAsImage` / `toBlob` 完整选项
+- 👉 [场景 & 导入导出](../store-api/scenes#导出图片png--jpeg--webp) —— `saveAsImage` / `toBlob` 完整选项
 - 👉 [单位与度量](../misc/units) —— 印刷分辨率与 DPI 的换算

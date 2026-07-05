@@ -19,7 +19,7 @@ sidebar_position: 0
 React 版 UI 层          Vue 版 UI 层（规划中）
 ```
 
-- **`@ydesign/core`** —— 画布渲染核心，封装 fabric.js v6，所有业务能力以 Handler 形式暴露。零 UI 框架依赖，任何技术栈都能直接用。详见 [概览](../overview#画布渲染核心)。
+- **`@ydesign/core`** —— 画布渲染核心，封装 fabric.js v6，所有业务能力以 Handler 形式暴露。零 UI 框架依赖，任何技术栈都能直接用。详见 [概览](../overview#ydesigncore)。
 - **`@ydesign/react-editor`** —— 基于 React 18 + Ant Design v6 + MobX + mobx-state-tree 的官方 UI 层。即你当前看到的 `@ydesign/react-editor`。
 - **`@ydesign/vue-editor`** —— 基于 Vue 3 的官方 UI 层。**规划中**，将在 core 与 React 版稳定后发布。
 - **自己的 UI** —— 如果你不使用 React / Vue，也完全可以直接基于 `@ydesign/core` 做自己的界面。

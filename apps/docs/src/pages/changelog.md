@@ -11,11 +11,11 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 > 📦 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)（SemVer）。从 **v1.0** 开始，我们保证公共 API 的破坏性变更都会通过主版本号体现。
 
-| 包                      | npm                     | 当前版本  | 状态     |
-| ----------------------- | ----------------------- | --------- | -------- |
-| `@ydesign/core`         | `@ydesign/core`         | **0.3.0** | 公开预览 |
+| 包 | npm | 当前版本 | 状态 |
+| --- | --- | --- | --- |
+| `@ydesign/core` | `@ydesign/core` | **0.3.0** | 公开预览 |
 | `@ydesign/react-editor` | `@ydesign/react-editor` | **0.4.1** | 公开预览 |
-| `@ydesign/vue-editor`   | ——                      | ——        | 规划中   |
+| `@ydesign/vue-editor` | —— | —— | 规划中 |
 
 目前所有公开包仍处于 **0.x 阶段**，部分接口可能随反馈调整。**v1.0 稳定版将与博客 [《Ydesign SDK v1.0 正式发布》](/blog/ydesign-sdk-v1) 一起发布。**
 
@@ -24,6 +24,7 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 ## `@ydesign/core`
 
 画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。
+
 
 ### 0.3.0 _（2026-06-22）_
 
@@ -115,8 +116,8 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 **Patch Changes**
 
-- 修复溢出工具栏中嵌套 Popover 的 z-index 问题；ColorPicker 支持设置弹出位置
-- 更新了依赖项
+- fix nested Popover z-index in overflow toolbar; ColorPicker supports placement
+- Updated dependencies
   - @ydesign/ui-react@0.1.1
 
 ## 0.4.0
@@ -151,7 +152,7 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 **Changed**
 
 - 依赖：`@ydesign/core` 升级到 `^0.3.0`，吸收智能参考线两阶段触发、`fabric ^6.9.1` 等改进
-- `idphoto-panel.tsx`：将内部 `nanoid()` 调用改为 `generateObjectId()`，对齐 `@ydesign/core@0.3.0` 的导出变化（参考 [核心 CHANGELOG](../core/CHANGELOG.md#030---2026-06-22)）
+- `idphoto-panel.tsx`：将内部 `nanoid()` 调用改为 `generateObjectId()`，对齐 `@ydesign/core@0.3.0` 的导出变化（参考 核心 CHANGELOG）
 
 **Notes**
 
@@ -264,7 +265,6 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 - **字体管理**：`addGlobalFont` / `removeGlobalFont` / `replaceGlobalFonts` / `setGoogleFontsVariants`
 
 ---
-
 ## `@ydesign/vue-editor`
 
 基于 Vue 3 + Pinia 的官方 UI 层。

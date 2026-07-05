@@ -285,7 +285,7 @@ fonts: store.fonts.flatMap(f =>
 当用户反馈"字体显示怪"时，按这个顺序排查，能定位 90% 的问题：
 
 1. **打开浏览器 DevTools → Network → Font**，看字体文件是否 **200 正常加载** + **没有 CORS 错误**
-2. 用 `isFontLoaded('MyFont')` 确认字体真的加载成功了（[`@ydesign/react-editor/utils/fonts`](../store-api/utils#字体管理)）
+2. 用 `isFontLoaded('MyFont')` 确认字体真的加载成功了（[`@ydesign/react-editor/utils/fonts`](../store-api/utils#多语言--字体--加载器)）
 3. 把字体文件拖到 [Wakamai Fondue](https://wakamaifondue.com/) 检查 `usWeightClass` 与你声明的是否一致
 4. 对比同族不同字重的 `ascender` / `descender` 是否一致（用 `ttx` 或 FontForge）
 5. 如果是云渲染问题，检查请求体 `fonts` 数组是否包含了设计稿用到的**所有**字重
@@ -297,6 +297,6 @@ fonts: store.fonts.flatMap(f =>
 
 - 👉 [编辑器配置 · 字体管理](../config#字体管理) —— `addGlobalFont` / `removeGlobalFont` / `replaceGlobalFonts` 等完整 API
 - 👉 [Store API · 字体](../store-api/store#字体) —— `store.addFont` / `store.loadFont`
-- 👉 [工具函数 · 字体](../store-api/utils#字体管理) —— `isFontLoaded` / `loadFont` / `injectCustomFont`
+- 👉 [工具函数 · 字体](../store-api/utils#多语言--字体--加载器) —— `isFontLoaded` / `loadFont` / `injectCustomFont`
 - 👉 [云渲染 API](../cloud-render) —— 服务端渲染时的字体声明
 - 👉 [CORS 跨域](./cors) —— 字体文件需要的 CORS 头

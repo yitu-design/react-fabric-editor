@@ -13,7 +13,7 @@ sidebar_position: 1
 - 负责透明背景的棋盘格渲染、工作区阴影
 - 在组件卸载时销毁 Editor，彻底清理 Fabric 的事件与 DOM
 
-**画布的一切业务行为**（缩放、选中、图层、裁剪、导入导出等）都不在这个组件里，而是通过 [Store API](../store-api/store) 和 [@ydesign/core Handlers](../overview#ydesigncore--画布渲染核心) 暴露。
+**画布的一切业务行为**（缩放、选中、图层、裁剪、导入导出等）都不在这个组件里，而是通过 [Store API](../store-api/store) 和 [@ydesign/core Handlers](../overview#ydesigncore) 暴露。
 
 ---
 

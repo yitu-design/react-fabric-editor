@@ -121,4 +121,4 @@ export default function BookCoverApp({ store }) {
 ## 相关文档
 
 - 👉 [响应式与事件](../misc/reactivity-and-events) —— `reaction` 的节流与订阅规则
-- 👉 [场景 & 导入导出](../store-api/scenes#导出图片-png--jpeg--webp) —— `toDataURL` 导出选项
+- 👉 [场景 & 导入导出](../store-api/scenes#导出图片png--jpeg--webp) —— `toDataURL` 导出选项

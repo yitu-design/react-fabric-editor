@@ -9,7 +9,7 @@ sidebar_position: 10
 
 ## 什么是云渲染 API？
 
-Ydesign SDK 可以在**客户端**直接生成图片（通过 [`store.toDataURL()` / `store.toBlob()`](/docs/store-api/scenes#导出图片-png--jpeg--webp)）。但以下场景在客户端完成非常困难：
+Ydesign SDK 可以在**客户端**直接生成图片（通过 [`store.toDataURL()` / `store.toBlob()`](/docs/store-api/scenes#导出图片png--jpeg--webp)）。但以下场景在客户端完成非常困难：
 
 - **批量生成**：一次出 1000 张变体图（比如营销素材、商品图、动态海报）
 - **后台脚本**：定时任务、Webhook 回调、消息队列消费

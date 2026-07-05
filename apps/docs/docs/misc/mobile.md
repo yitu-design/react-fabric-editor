@@ -137,4 +137,4 @@ A：给页面 `<meta viewport>` 加上 `user-scalable=no, maximum-scale=1`：
 
 - 👉 [主题与 UI 样式](../theme) —— 暗色 / 浅色、品牌色覆盖
 - 👉 [Workspace 画布工作区](../interface/workspace) —— 触屏相关的画布配置
-- 👉 [工具函数 · screen](../store-api/utils#响应式--设备检测-ydesignreact-editorutilsscreen) —— `useMobile` / `mobileStyle` 完整 API
+- 👉 [工具函数 · screen](../store-api/utils#响应式--设备检测ydesignreact-editorutilsscreen) —— `useMobile` / `mobileStyle` 完整 API

@@ -82,6 +82,16 @@ function downgradeHeadings(body) {
     .join('\n');
 }
 
+/**
+ * 去掉跨包相对链接 `[label](../<pkg>/CHANGELOG.md#anchor)`。
+ * 这类链接在 GitHub/npm 查看单包 CHANGELOG 时有效，但同步进 docs 汇总页后
+ * 会变成死链（docs 站没有 `../core/CHANGELOG.md` 这个文件）。这里降级为纯文本，
+ * 保留可读性的同时消除 Docusaurus 的 broken links 警告。
+ */
+function stripCrossPackageChangelogLinks(body) {
+  return body.replace(/\[([^\]]+)\]\((?:\.\.?\/)[^)]*CHANGELOG\.md[^)]*\)/g, '$1');
+}
+
 function readPackageVersion(pkgJsonPath) {
   const json = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
   return json.version;
@@ -130,7 +140,7 @@ function buildPackageSection(pkg) {
     return '';
   }
   const raw = fs.readFileSync(pkg.changelogPath, 'utf8');
-  const body = downgradeHeadings(extractBody(raw));
+  const body = stripCrossPackageChangelogLinks(downgradeHeadings(extractBody(raw)));
   return [
     '',
     `## \`${pkg.name}\``,

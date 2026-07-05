@@ -403,4 +403,4 @@ fabricCanvas.requestRenderAll();
 
 - 👉 [Store 总览](./store)
 - 👉 [场景 & 导入 / 导出](./scenes)
-- 👉 [概览 · Handlers 一览](../overview#ydesigncore--画布渲染核心)
+- 👉 [概览 · Handlers 一览](../overview#ydesigncore)
