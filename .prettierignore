@@ -23,3 +23,6 @@ pnpm-debug.log*
 *.sw?
 
 yarn.lock
+
+# 自动生成，勿格式化（Prettier 会把 MDX 注释 {/* */} 破坏成 {/_ _/}）
+apps/docs/src/pages/changelog.md

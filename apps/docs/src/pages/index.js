@@ -25,7 +25,15 @@ function HomepageHeader() {
         </div>
         <div className={styles.buttons}>
           <Link className="button button--secondary button--lg" to="/docs/overview">
-            <Translate id="page.home.hero.cta" description="The CTA button text on the homepage hero banner">
+            <Translate id="page.home.hero.cta.primary" description="The primary CTA button text on the homepage hero banner">
+              开始使用
+            </Translate>
+          </Link>
+          <Link
+            className={clsx('button button--outline button--secondary button--lg', styles.secondaryButton)}
+            to="https://yitu-design.com/studio/"
+          >
+            <Translate id="page.home.hero.cta.secondary" description="The secondary CTA button text on the homepage hero banner">
               马上体验
             </Translate>
           </Link>

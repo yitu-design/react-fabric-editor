@@ -43,3 +43,21 @@
   background: rgba(255, 255, 255, 0.3);
   color: #fff;
 }
+
+/* 次要按钮：透明描边，弱化视觉权重以突出「开始使用」 */
+.secondaryButton {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #fff;
+}
+
+.secondaryButton:hover,
+.secondaryButton:focus {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #fff;
+  color: #fff;
+}
+
+.secondaryButton:active {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}

@@ -3,7 +3,7 @@ title: 更新日志
 description: Ydesign 各个包的版本更新记录
 ---
 
-{/_ 本文件由 scripts/sync-changelog.mjs 自动生成，不要手工修改 —— 源为各包 CHANGELOG.md _/}
+{/* 本文件由 scripts/sync-changelog.mjs 自动生成，不要手工修改 —— 源为各包 CHANGELOG.md */}
 
 # 更新日志
 

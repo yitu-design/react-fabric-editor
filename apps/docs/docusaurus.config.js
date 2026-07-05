@@ -118,8 +118,8 @@ const config = {
             position: 'right',
           },
           {
-            href: 'https://yitu-design.com/studio/',
-            label: '预览',
+            href: 'https://yitu-design.com/',
+            label: '平台',
             position: 'right',
           },
           {
