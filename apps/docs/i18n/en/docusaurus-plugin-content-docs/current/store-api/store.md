@@ -262,7 +262,7 @@ For just the canvas content (objects + workarea), `store.toJSON()` is simpler an
 - 👉 [Elements](./elements)
 - 👉 [Scenes & import/export](./scenes)
 - 👉 [Editor Configuration (uploads / fonts / i18n / theme)](../config)
-- 👉 [@ydesign/core · Handlers](../overview#ydesigncore--canvas-rendering-core)
+- 👉 [@ydesign/core · Handlers](../overview#ydesigncore)
 
 ---
 

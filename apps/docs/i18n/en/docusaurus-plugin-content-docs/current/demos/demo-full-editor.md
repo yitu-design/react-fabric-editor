@@ -71,7 +71,7 @@ export default function App() {
 
 ## See also
 
-- 👉 [Overview · Quick start](../overview#快速上手)
+- 👉 [Overview · Quick start](../overview#quick-start)
 - 👉 [Customizations](../customizations)
 - 👉 [Side Panel Overview](../side-panel/overview)
 - 👉 [Integrations Overview](../integrations/overview)

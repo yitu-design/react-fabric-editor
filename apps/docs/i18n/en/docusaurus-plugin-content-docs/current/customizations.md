@@ -218,7 +218,7 @@ store.editor?.workareaHandler.setBleed(3); // mm
 store.editor?.workareaHandler.setBleedVisible(true);
 ```
 
-See the full list of handlers in the [Overview](./overview#ydesigncore--canvas-rendering-core).
+See the full list of handlers in the [Overview](./overview#ydesigncore).
 
 ---
 

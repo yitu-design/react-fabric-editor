@@ -388,4 +388,4 @@ Mutating Fabric objects directly tends to drop these.
 
 - 👉 [Store overview](./store)
 - 👉 [Scenes & import/export](./scenes)
-- 👉 [Overview · handlers](../overview#ydesigncore--canvas-rendering-core)
+- 👉 [Overview · handlers](../overview#ydesigncore)

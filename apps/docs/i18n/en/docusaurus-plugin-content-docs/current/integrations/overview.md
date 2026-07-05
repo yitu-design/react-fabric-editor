@@ -30,12 +30,12 @@ React UI layer         Vue UI layer (planned)
 
 | Your case | Recommended approach | Doc |
 | --- | --- | --- |
-| React project, full editor UI | Install `@ydesign/react-editor` directly | [Overview](../overview#快速上手) |
+| React project, full editor UI | Install `@ydesign/react-editor` directly | [Overview](../overview#quick-start) |
 | Vue project, full editor UI | `@ydesign/vue-editor` (coming soon) | [Vue integration](./vue) |
 | Static HTML page, no bundler | Load UMD bundle via `<script>` | [Frameworkless](./frameworkless) |
 | Angular / Svelte / Solid / vanilla JS | Bundle the editor as a standalone module and expose a global factory | [Non-React integration](./non-react-integration) |
 | Just a "open editor" button on your site | Embed via `Ydesign Button` iframe popup | [Ydesign Button](./button) |
-| Headless — bring your own UI | Depend on `@ydesign/core` only | [Overview · headless](../overview#直接使用-coreheadless) |
+| Headless — bring your own UI | Depend on `@ydesign/core` only | [Overview · headless](../overview#headless-core-only) |
 
 ## Decision map
 

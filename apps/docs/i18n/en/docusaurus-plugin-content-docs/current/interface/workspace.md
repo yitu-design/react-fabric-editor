@@ -13,7 +13,7 @@ sidebar_position: 1
 - Render the transparent-background checkerboard and the inner shadow
 - On unmount, destroy the `Editor` and fully clean up Fabric's events and DOM
 
-**All business behavior** (zoom, selection, layers, crop, import/export, …) is exposed through the [Store API](../store-api/store) and the [@ydesign/core handlers](../overview#ydesigncore--canvas-rendering-core), not through this component's props.
+**All business behavior** (zoom, selection, layers, crop, import/export, …) is exposed through the [Store API](../store-api/store) and the [@ydesign/core handlers](../overview#ydesigncore), not through this component's props.
 
 ---
 
