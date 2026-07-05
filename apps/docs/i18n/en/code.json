@@ -3,9 +3,13 @@
     "message": "Customizable SDK for building your own canvas editor.",
     "description": "The tagline shown on the homepage hero banner"
   },
-  "page.home.hero.cta": {
+  "page.home.hero.cta.primary": {
     "message": "Get Started",
-    "description": "The CTA button text on the homepage hero banner"
+    "description": "The primary CTA button text on the homepage hero banner"
+  },
+  "page.home.hero.cta.secondary": {
+    "message": "Live Demo",
+    "description": "The secondary CTA button text on the homepage hero banner"
   },
   "page.home.meta.title": {
     "message": "Welcome to Ydesign",

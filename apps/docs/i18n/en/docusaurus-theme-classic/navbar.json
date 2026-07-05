@@ -35,6 +35,10 @@
     "message": "Preview",
     "description": "Navbar item with label 预览"
   },
+  "item.label.平台": {
+    "message": "Platform",
+    "description": "Navbar item with label 平台"
+  },
   "item.label.GitHub": {
     "message": "GitHub",
     "description": "Navbar item with label GitHub"
