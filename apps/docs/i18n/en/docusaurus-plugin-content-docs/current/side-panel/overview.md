@@ -10,6 +10,8 @@ sidebar_position: 1
 
 How it relates to [Toolbar](../interface/toolbar): the toolbar tunes **the selected element's properties**; the side panel is more about **bringing new things onto the canvas** and canvas-level adjustments (size, background, layer ordering).
 
+> 📌 **Product boundaries**: Strongly business-oriented panels (template gallery, asset library, upload backends) ship as **reference implementations** only — integrators should build their own Sections in production. Canvas-level panels (layers, size, background, etc.) are SDK core capabilities. See [Product Boundaries](../architecture/product-boundaries).
+
 ---
 
 ## Basic usage
@@ -56,20 +58,22 @@ type SidePanelProps = {
 
 ## 10 built-in sections
 
-Every section is exported individually from `@ydesign/react-editor/side-panel` and bundled in `DEFAULT_SECTIONS`:
+Every section is exported individually from `@ydesign/react-editor/side-panel` and bundled in `DEFAULT_SECTIONS`.
 
-| Section | `name` | Default component | Purpose |
-| --- | --- | --- | --- |
-| `TemplatesSection` | `templates` | `TemplatesPanel` | Template gallery — load designs from your backend |
-| `TextSection` | `text` | `TextPanel` | Text — fonts, style presets, text effects |
-| `PhotosSection` | `photos` | `PhotosPanel` | Photo library (Unsplash / your own image service) |
-| `ShapesSection` | `shapes` | `ShapesPanel` | Shapes & lines |
-| `UploadSection` | `upload` | `UploadPanel` | Local upload (base64 by default — recommended to wire to your OSS) |
-| `BackgroundSection` | `background` | `BackgroundPanel` | Canvas background color / image |
-| `LayersSection` | `layers` | `LayersPanel` | Layer management |
-| `SizeSection` | `size` | `SizePanel` | Canvas size (presets + custom) |
-| `IdphotoSection` | `idphoto` | `IdphotoPanel` | ID photo business flow |
-| `InpaintSection` | `inpaint` | `InpaintPanel` | AI eraser (brush / rect / lasso) |
+> **Core vs. reference**: 🔧 marks **canvas core** capabilities; 📦 marks **reference implementations** (backend / CDN wiring). In production, replace 📦 panels with [custom Sections](./custom-section). See [Product Boundaries](../architecture/product-boundaries).
+
+| Section | `name` | Type | Default component | Purpose |
+| --- | --- | --- | --- | --- |
+| `TemplatesSection` | `templates` | 📦 ref | `TemplatesPanel` | Template gallery sample: fetch list → `loadJSON` (**build your own**) |
+| `TextSection` | `text` | 🔧 core | `TextPanel` | Text — fonts, style presets, effects |
+| `PhotosSection` | `photos` | 📦 ref | `PhotosPanel` | Asset library sample (**wire your own library & replace Section**) |
+| `ShapesSection` | `shapes` | 🔧 core | `ShapesPanel` | Shapes & lines |
+| `UploadSection` | `upload` | 📦 ref | `UploadPanel` | Local upload sample (base64 default — **use OSS in production**) |
+| `BackgroundSection` | `background` | 🔧 core | `BackgroundPanel` | Canvas background color / image |
+| `LayersSection` | `layers` | 🔧 core | `LayersPanel` | Layer management |
+| `SizeSection` | `size` | 🔧 core | `SizePanel` | Canvas size (presets + custom) |
+| `IdphotoSection` | `idphoto` | 📦 ref | `IdphotoPanel` | ID-photo vertical demo |
+| `InpaintSection` | `inpaint` | 🔧 semi-core | `InpaintPanel` | AI eraser workflow UI (Handler in core; panel replaceable) |
 
 ### Trim the visible panels
 

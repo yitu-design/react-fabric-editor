@@ -8,6 +8,8 @@ sidebar_position: 3
 
 `@ydesign/react-editor` has been designed for deep customization from day one. You can drop it in as a complete, ready-to-use design editor, or drill down layer by layer — replacing, removing, or adding any piece of UI and canvas behavior — until you end up with an editor that is entirely your own.
 
+> 📌 **Product boundaries**: The SDK focuses on canvas operations and a composable UI shell. Build template galleries, asset libraries, and upload/storage flows with [custom Sections](./side-panel/custom-section). Built-in `templates` / `photos` / `upload` are reference implementations. See [Product Boundaries](./architecture/product-boundaries).
+
 This guide covers the 8 most common customization scenarios and the real APIs that back them.
 
 > 💡 Throughout this page, `store` refers to the MobX-State-Tree instance returned by `createStore({ key })` or `createDesignEditorApp(...)`. `store.editor` is the `Editor` instance from `@ydesign/core` that holds every canvas handler.

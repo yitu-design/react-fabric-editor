@@ -26,6 +26,7 @@ There are already excellent canvas libraries ([fabric.js](http://fabricjs.com/),
 - ✅ Keep the **architecture clean and layered** so every UI piece stays replaceable
 - ✅ Use **MobX + MST** on the data layer so React / Vue feels declarative while wrapping imperative Fabric
 - ✅ Publish as a **monorepo with separate packages** — pick React, Vue, or headless as you need
+- ✅ **Clear boundary** between canvas capabilities and business panels: template libraries, asset catalogs, and CDN uploads are integrator-owned; the SDK exposes Section extension points and `store` APIs (see [Product Boundaries](./architecture/product-boundaries))
 
 ---
 

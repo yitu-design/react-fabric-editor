@@ -14,12 +14,14 @@ This page walks through each of the 10 sections shipped by `@ydesign/react-edito
 
 ---
 
-## `templates` · Templates
+## `templates` · Templates 📦 reference
 
 **Source**: `side-panel/templates-panel.tsx`
 **Exports**: `TemplatesSection` / `TemplatesPanel`
 
-The built-in templates panel fetches a template list from whatever `setBaseURL + setAPI('templateList', …)` points to. On click it calls [`store.loadJSON(data)`](../store-api/scenes#restore-from-json) to load the template into the canvas.
+> ⚠️ **This is not part of the SDK contract.** The panel demonstrates "fetch template list from API → user picks → `store.loadJSON()`". Data source, search, categories, and permissions belong in **your** Section. In production, [replace with a custom Section](./custom-section) instead of relying on the default.
+
+The default sample fetches a template list from the backend configured via `setBaseURL + setAPI('templateList', …)`.
 
 **Wire up your own template library**:
 
