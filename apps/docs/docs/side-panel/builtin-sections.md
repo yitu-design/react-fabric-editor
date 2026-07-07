@@ -14,12 +14,14 @@ sidebar_position: 3
 
 ---
 
-## `templates` · 模板中心
+## `templates` · 模板中心 📦 参考实现
 
 **源码**：`side-panel/templates-panel.tsx`
 **导出**：`TemplatesSection` / `TemplatesPanel`
 
-默认的模板面板会从 `setBaseURL + setAPI('templateList', …)` 配置的后端接口拉取模板列表，用户点选后调用 [`store.loadJSON(data)`](../store-api/scenes#从-json-恢复设计稿) 把模板灌入画布。
+> ⚠️ **这不是 SDK 契约的一部分。** 该面板演示「从接口拉模板列表 → 用户点选 → `store.loadJSON()`」的接入方式。模板数据源、搜索、分类、权限都应由**业务方**在自己的 Section 里实现。生产环境请 [自定义 Section](./custom-section) 替换，而不是依赖默认实现。
+
+默认示例会从 `setBaseURL + setAPI('templateList', …)` 配置的后端接口拉取模板列表。
 
 **接入自己的模板库**：
 

@@ -1,0 +1,156 @@
+---
+id: product-boundaries
+title: 产品边界
+sidebar_position: 2
+---
+
+# 产品边界：SDK 专注什么，业务方负责什么
+
+Ydesign 的定位是 **画布编辑器 SDK**，不是带官方模板库 / 素材库的成品 SaaS。
+
+你可以把它理解成三层：
+
+```
+你的业务 App（模板库、图床、AI、权限、计费）
+        ↓  自定义 Section + store API
+@ydesign/react-editor（编辑器 UI 骨架，可裁剪）
+        ↓
+@ydesign/core + editor-store（画布能力与状态，零业务接口）
+```
+
+---
+
+## SDK 应该专注什么
+
+| 能力 | 包 | 例子 |
+|------|-----|------|
+| 画布渲染与交互 | `@ydesign/core` | 选中、吸附、标尺、历史、裁剪、滤镜、消除笔 Handler |
+| 编辑器状态 | `@ydesign/editor-store` | `addElement`、`set`、`loadJSON`、`toJSON` |
+| 可组装的 UI 壳子 | `@ydesign/react-editor` | Workspace、Toolbar、SidePanel、Section 扩展机制 |
+| 通用 UI 组件 | `@ydesign/ui-react` | Button、Input、Modal、ColorPicker… |
+
+**目标**：无论你做海报工具、T 恤定制、证件照还是企业内部物料系统，都能通过同一套 **画布 API** 适配，而不是被 SDK 内置的业务面板绑死。
+
+---
+
+## 业务方应该自己实现什么
+
+以下能力强烈建议由**集成方**实现，而不是依赖 SDK 默认面板：
+
+| 场景 | 为什么 |
+|------|--------|
+| **模板中心** | 模板数据在你自己的 CMS / 数据库，列表 UI 也是品牌的一部分 |
+| **素材 / 图库** | Unsplash、企业图库、电商 SKU 图各不同 |
+| **上传与存储** | 必须接自家 OSS / S3 / COS，默认 base64 仅适合 Demo |
+| **证件照 / 垂直行业工作流** | 强业务属性，不适合作为通用 SDK 默认能力 |
+| **自动保存 / 项目列表** | 参考 `project.ts`，按你的后端协议 fork |
+
+典型做法：写一个自定义 `Section`，在 `Panel` 里拉你的 API，选中后调用 `store.loadJSON()` 或 `store.addElement()` 写入画布。详见 [自定义 Section](../side-panel/custom-section)。
+
+---
+
+## 内置 SidePanel：核心 vs 参考实现
+
+`DEFAULT_SECTIONS` 里同时包含两类面板，用途不同：
+
+### 核心面板（偏画布能力，建议保留）
+
+| Section | 说明 |
+|---------|------|
+| `layers` | 图层顺序、显隐、锁定 |
+| `size` | 画布尺寸 |
+| `background` | 画布背景 |
+| `shapes` | 基础形状注入 |
+| `text` | 文字注入与样式（字体源可替换） |
+
+### 参考实现（Demo / 接入示例，生产环境建议替换）
+
+| Section | 说明 |
+|---------|------|
+| `templates` | 示例：从接口拉模板列表 → `store.loadJSON()`。**请自建 Section 接你的模板库。** |
+| `photos` | 示例：素材网格。**请对接你自己的图库。** |
+| `upload` | 示例：本地转 base64。**请接 OSS 并自建上传面板。** |
+| `idphoto` | 证件照垂直场景 Demo，`visibleInList: false` |
+| `inpaint` | 消除笔工作流 UI；画布能力在 `InpaintHandler`，面板可替换 |
+
+:::tip 发版与依赖
+只升级 `@ydesign/ui-react`（例如 `Input.allowClear`）时，**不必**发布 `react-editor`——已发布的 `react-editor` 通过 `^0.1.x` 会在新安装时拉到最新 ui-react。
+
+只改 `templates-panel` 等参考实现时，同样**不必**为了 SDK 契约而发 `react-editor`；你的业务代码应放在自己的 Section 里。
+:::
+
+---
+
+## 推荐集成模式
+
+### 1. 收缩默认面板，插入业务 Section
+
+```tsx
+import {
+  SidePanel,
+  TextSection,
+  ShapesSection,
+  LayersSection,
+  BackgroundSection,
+} from '@ydesign/react-editor/side-panel';
+
+const MyTemplatesSection = {
+  name: 'templates',
+  Tab: /* ... */,
+  Panel: observer(({ store }) => (
+    <MyTemplateList onSelect={data => store.loadJSON(data)} />
+  )),
+};
+
+<SidePanel
+  store={store}
+  sections={[
+    MyTemplatesSection,
+    TextSection,
+    ShapesSection,
+    BackgroundSection,
+    LayersSection,
+  ]}
+  defaultSection="templates"
+/>;
+```
+
+### 2. 画布操作统一走 Store
+
+```ts
+// 加载设计稿
+await store.loadJSON(templateJson);
+
+// 插入素材
+store.addElement({ type: 'image', src: url, left: 0, top: 0, width: 800, height: 600 });
+
+// 修改选中元素
+store.set({ fill: '#171717' }, store.selectedElements[0]);
+```
+
+### 3. 复用 UI 积木，不复用业务数据源
+
+- [`<ImagesGrid />`](../side-panel/utils-api)：网格 + 懒加载布局，**数据由你传入**
+- [`SectionTab`](../side-panel/custom-section#sectiontab-说明)：与内置 Tab 风格一致
+- `@ydesign/ui-react`：通用表单与反馈组件
+
+---
+
+## 路线图（公开承诺）
+
+| 阶段 | 内容 |
+|------|------|
+| **当前** | 文档明确边界；参考 Section 保留在包内便于 Demo |
+| **近期** | 默认 `DEFAULT_SECTIONS` 收缩为「核心面板」；模板/素材示例迁至 examples |
+| **后续** | `create-ydesign` 脚手架默认生成「核心 Section + 空白模板 Section 占位」 |
+
+有想法？欢迎 [GitHub Discussions](https://github.com/yitu-design/react-fabric-editor/discussions)。
+
+---
+
+## 下一步
+
+- 👉 [侧面板概览](../side-panel/overview)
+- 👉 [自定义 Section](../side-panel/custom-section)
+- 👉 [内置面板详解](../side-panel/builtin-sections)
+- 👉 [定制化](../customizations)

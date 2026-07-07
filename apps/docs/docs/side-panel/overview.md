@@ -11,6 +11,8 @@ sidebar_position: 1
 
 和 [Toolbar](../interface/toolbar) 的关系：Toolbar 是**选中元素后**调整它的属性；SidePanel 更偏**从零往画布注入东西**，以及画布级（尺寸、背景、图层顺序）的全局调整。
 
+> 📌 **产品边界**：模板中心、素材库、上传对接等**强业务面板**在 SDK 内仅为参考实现，生产环境应由集成方自建 Section。画布级面板（图层、尺寸、背景等）属于 SDK 核心能力。详见 [产品边界](../architecture/product-boundaries)。
+
 ---
 
 ## 基本用法
@@ -57,20 +59,22 @@ type SidePanelProps = {
 
 ## 内置 10 个 Section
 
-所有 Section 都从 `@ydesign/react-editor/side-panel` 单独导出，也都打包在 `DEFAULT_SECTIONS` 中：
+所有 Section 都从 `@ydesign/react-editor/side-panel` 单独导出，也都打包在 `DEFAULT_SECTIONS` 中。
 
-| Section             | `name`       | 默认组件          | 大致用途                                            |
-| ------------------- | ------------ | ----------------- | --------------------------------------------------- |
-| `TemplatesSection`  | `templates`  | `TemplatesPanel`  | 模板中心：从后端拉模板列表加载到画布                |
-| `TextSection`       | `text`       | `TextPanel`       | 文字：字体库、样式预设、文字效果                    |
-| `PhotosSection`     | `photos`     | `PhotosPanel`     | 图片素材库（可对接 Unsplash / 自家图库）            |
-| `ShapesSection`     | `shapes`     | `ShapesPanel`     | 形状与线段                                          |
-| `UploadSection`     | `upload`     | `UploadPanel`     | 本地上传（默认 base64，推荐改为上传到你自己的 OSS） |
-| `BackgroundSection` | `background` | `BackgroundPanel` | 画布背景色 / 背景图                                 |
-| `LayersSection`     | `layers`     | `LayersPanel`     | 图层管理                                            |
-| `SizeSection`       | `size`       | `SizePanel`       | 画布尺寸（预设 + 自定义）                           |
-| `IdphotoSection`    | `idphoto`    | `IdphotoPanel`    | 证件照业务场景                                      |
-| `InpaintSection`    | `inpaint`    | `InpaintPanel`    | AI 消除笔（涂抹 / 框选 / 圈选）                     |
+> **核心 vs 参考**：下表中标注 🔧 的为**画布核心能力**；标注 📦 的为**参考实现**（接后端、接图床），生产环境建议用 [自定义 Section](./custom-section) 替换。详见 [产品边界](../architecture/product-boundaries)。
+
+| Section             | `name`       | 类型 | 默认组件          | 大致用途                                            |
+| ------------------- | ------------ | ---- | ----------------- | --------------------------------------------------- |
+| `TemplatesSection`  | `templates`  | 📦 参考 | `TemplatesPanel`  | 模板中心示例：从接口拉列表 → `loadJSON`（**建议自建**） |
+| `TextSection`       | `text`       | 🔧 核心 | `TextPanel`       | 文字：字体库、样式预设、文字效果                    |
+| `PhotosSection`     | `photos`     | 📦 参考 | `PhotosPanel`     | 图片素材库示例（**建议接自家图库并替换 Section**）  |
+| `ShapesSection`     | `shapes`     | 🔧 核心 | `ShapesPanel`     | 形状与线段                                          |
+| `UploadSection`     | `upload`     | 📦 参考 | `UploadPanel`     | 本地上传示例（默认 base64，**生产请接 OSS**）       |
+| `BackgroundSection` | `background` | 🔧 核心 | `BackgroundPanel` | 画布背景色 / 背景图                                 |
+| `LayersSection`     | `layers`     | 🔧 核心 | `LayersPanel`     | 图层管理                                            |
+| `SizeSection`       | `size`       | 🔧 核心 | `SizePanel`       | 画布尺寸（预设 + 自定义）                           |
+| `IdphotoSection`    | `idphoto`    | 📦 参考 | `IdphotoPanel`    | 证件照垂直场景 Demo                                 |
+| `InpaintSection`    | `inpaint`    | 🔧 半核心 | `InpaintPanel`    | AI 消除笔工作流 UI（Handler 在 core，面板可替换）   |
 
 ### 裁剪要显示的面板
 
