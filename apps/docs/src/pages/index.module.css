@@ -28,36 +28,37 @@
   gap: 15px;
 }
 
+/* 跟随 hero 文字色（随明暗自动反色），保证在任意主题下都有足够对比度 */
 .primaryButton {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: color-mix(in srgb, var(--ifm-hero-text-color) 16%, transparent);
+  color: var(--ifm-hero-text-color);
 }
 
 .primaryButton:hover,
 .primaryButton:focus {
-  background: rgba(255, 255, 255, 0.24);
-  color: #fff;
+  background: color-mix(in srgb, var(--ifm-hero-text-color) 24%, transparent);
+  color: var(--ifm-hero-text-color);
 }
 
 .primaryButton:active {
-  background: rgba(255, 255, 255, 0.3);
-  color: #fff;
+  background: color-mix(in srgb, var(--ifm-hero-text-color) 30%, transparent);
+  color: var(--ifm-hero-text-color);
 }
 
 /* 次要按钮：透明描边，弱化视觉权重以突出「开始使用」 */
 .secondaryButton {
-  border-color: rgba(255, 255, 255, 0.6);
-  color: #fff;
+  border-color: color-mix(in srgb, var(--ifm-hero-text-color) 60%, transparent);
+  color: var(--ifm-hero-text-color);
 }
 
 .secondaryButton:hover,
 .secondaryButton:focus {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: #fff;
-  color: #fff;
+  background: color-mix(in srgb, var(--ifm-hero-text-color) 16%, transparent);
+  border-color: var(--ifm-hero-text-color);
+  color: var(--ifm-hero-text-color);
 }
 
 .secondaryButton:active {
-  background: rgba(255, 255, 255, 0.24);
-  color: #fff;
+  background: color-mix(in srgb, var(--ifm-hero-text-color) 24%, transparent);
+  color: var(--ifm-hero-text-color);
 }

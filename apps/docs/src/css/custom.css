@@ -6,26 +6,32 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #2253eb;
-  --ifm-color-primary-dark: #1848dc;
-  --ifm-color-primary-darker: #1744d0;
-  --ifm-color-primary-darkest: #1338ab;
-  --ifm-color-primary-light: #3b68ed;
-  --ifm-color-primary-lighter: #486fee;
-  --ifm-color-primary-lightest: #6f8ef2;
+  --ifm-color-primary: #171717;
+  --ifm-color-primary-dark: #0a0a0a;
+  --ifm-color-primary-darker: #050505;
+  --ifm-color-primary-darkest: #000000;
+  --ifm-color-primary-light: #262626;
+  --ifm-color-primary-lighter: #404040;
+  --ifm-color-primary-lightest: #525252;
+  /* 主色背景上的前景色（文字/图标）：亮色模式主色近黑 → 用白色 */
+  --ydesign-on-primary: #ffffff;
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 }
 
 /* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme='dark'] {
-  --ifm-color-primary: #5f82f2;
-  --ifm-color-primary-dark: #4169ee;
-  --ifm-color-primary-darker: #325deb;
-  --ifm-color-primary-darkest: #1744d0;
-  --ifm-color-primary-light: #7d9bf6;
-  --ifm-color-primary-lighter: #8ca7f7;
-  --ifm-color-primary-lightest: #bac9fb;
+  --ifm-color-primary: #e5e5e5;
+  --ifm-color-primary-dark: #d4d4d4;
+  --ifm-color-primary-darker: #a3a3a3;
+  --ifm-color-primary-darkest: #737373;
+  --ifm-color-primary-light: #f0f0f0;
+  --ifm-color-primary-lighter: #f5f5f5;
+  --ifm-color-primary-lightest: #fafafa;
+  /* 主色背景上的前景色：暗色模式主色为浅灰 → 用深色，避免白字浅底看不清 */
+  --ydesign-on-primary: #171717;
+  /* 高亮按钮文字（button--primary 等）在暗色下同样需要深色前景 */
+  --ifm-button-color: #171717;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
 
@@ -167,5 +173,5 @@
   margin: 0;
 }
 .navbar__logo {
-  height: 1.5rem;
+  height: 2rem;
 }

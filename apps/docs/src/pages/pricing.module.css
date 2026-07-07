@@ -1,6 +1,6 @@
 /**
  * Pricing page styles (CSS Module).
- * 色调与 --ifm-color-primary(#2253eb) 保持一致。
+ * 色调统一从 --ifm-color-primary 派生（品牌色 #171717），高亮文字用 --ydesign-on-primary。
  */
 
 /* ===== 容器 ===== */
@@ -47,7 +47,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px 18px;
-  background: rgba(34, 83, 235, 0.08);
+  background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
   color: var(--ifm-color-primary);
   border-radius: 999px;
   font-size: 14px;
@@ -56,7 +56,7 @@
 }
 
 .feedbackPill:hover {
-  background: rgba(34, 83, 235, 0.15);
+  background: color-mix(in srgb, var(--ifm-color-primary) 15%, transparent);
   color: var(--ifm-color-primary-darker);
   text-decoration: none;
 }
@@ -98,7 +98,7 @@
 
 .card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 30px -10px rgba(34, 83, 235, 0.18);
+  box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--ifm-color-primary) 18%, transparent);
 }
 
 [data-theme='dark'] .card {
@@ -109,7 +109,7 @@
 /* 推荐卡 */
 .cardFeatured {
   border: 2px solid var(--ifm-color-primary);
-  box-shadow: 0 16px 40px -14px rgba(34, 83, 235, 0.3);
+  box-shadow: 0 16px 40px -14px color-mix(in srgb, var(--ifm-color-primary) 30%, transparent);
 }
 
 @media (min-width: 900px) {
@@ -127,7 +127,7 @@
   left: 50%;
   transform: translateX(-50%);
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--ydesign-on-primary);
   font-size: 12px;
   padding: 4px 16px;
   border-radius: 999px;
@@ -214,7 +214,7 @@
   width: 100%;
   padding: 12px 20px;
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--ydesign-on-primary);
   text-align: center;
   border-radius: 8px;
   font-size: 15px;
@@ -228,7 +228,7 @@
 .buyButton:hover,
 .buyButton:focus {
   background: var(--ifm-color-primary-dark);
-  color: #fff;
+  color: var(--ydesign-on-primary);
   text-decoration: none;
 }
 
@@ -241,7 +241,7 @@
 .buyButtonOutline:hover,
 .buyButtonOutline:focus {
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--ydesign-on-primary);
 }
 
 /* ===== 特性列表 ===== */
@@ -275,7 +275,11 @@
   margin: 80px auto 0;
   max-width: 720px;
   padding: 40px 30px;
-  background: linear-gradient(135deg, rgba(34, 83, 235, 0.06), rgba(34, 83, 235, 0.02));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ifm-color-primary) 6%, transparent),
+    color-mix(in srgb, var(--ifm-color-primary) 2%, transparent)
+  );
   border-radius: 16px;
 }
 

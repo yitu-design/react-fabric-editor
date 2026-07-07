@@ -13,7 +13,7 @@ const config = {
   title: 'Ydesign',
   tagline: 'Customizable SDK for making your own canvas editor',
 
-  favicon: 'img/favicon.ico',
+  favicon: 'img/favicon.svg',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -98,7 +98,8 @@ const config = {
         title: '',
         logo: {
           alt: 'Ydesign Logo',
-          src: 'img/logo.png',
+          src: 'img/logo-light.svg',
+          srcDark: 'img/favicon.svg',
         },
         items: [
           {

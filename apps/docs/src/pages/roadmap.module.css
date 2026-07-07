@@ -1,6 +1,6 @@
 /**
  * Roadmap page styles (CSS Module).
- * 色调与 --ifm-color-primary(#2253eb) 保持一致。
+ * 色调统一从 --ifm-color-primary 派生（品牌色 #171717），高亮文字用 --ydesign-on-primary。
  */
 
 /* ===== 根容器 ===== */
@@ -66,13 +66,13 @@
 
 .ctaPrimary {
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--ydesign-on-primary);
 }
 
 .ctaPrimary:hover,
 .ctaPrimary:focus {
   background: var(--ifm-color-primary-dark);
-  color: #fff;
+  color: var(--ydesign-on-primary);
   text-decoration: none;
   transform: translateY(-1px);
 }
@@ -85,7 +85,7 @@
 
 .ctaSecondary:hover,
 .ctaSecondary:focus {
-  background: rgba(34, 83, 235, 0.08);
+  background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
   color: var(--ifm-color-primary);
   text-decoration: none;
 }
@@ -205,7 +205,7 @@
 
 .card:hover {
   border-color: var(--ifm-color-primary-light);
-  box-shadow: 0 4px 12px -4px rgba(34, 83, 235, 0.15);
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--ifm-color-primary) 15%, transparent);
 }
 
 [data-theme='dark'] .card {
@@ -284,19 +284,19 @@
 .voteBtn:hover {
   border-color: var(--ifm-color-primary);
   color: var(--ifm-color-primary);
-  background: rgba(34, 83, 235, 0.05);
+  background: color-mix(in srgb, var(--ifm-color-primary) 5%, transparent);
 }
 
 .voteBtnActive {
   background: var(--ifm-color-primary);
   border-color: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--ydesign-on-primary);
 }
 
 .voteBtnActive:hover {
   background: var(--ifm-color-primary-dark);
   border-color: var(--ifm-color-primary-dark);
-  color: #fff;
+  color: var(--ydesign-on-primary);
 }
 
 /* ===== 标签 ===== */
@@ -311,8 +311,8 @@
 }
 
 .tagCore {
-  background: rgba(34, 83, 235, 0.1);
-  color: #2253eb;
+  background: color-mix(in srgb, var(--ifm-color-primary) 12%, transparent);
+  color: var(--ifm-color-primary);
 }
 .tagReact {
   background: rgba(97, 218, 251, 0.18);
@@ -348,7 +348,11 @@
   max-width: 900px;
   margin: 64px auto 0;
   padding: 24px 28px;
-  background: linear-gradient(135deg, rgba(34, 83, 235, 0.05), rgba(34, 83, 235, 0.01));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ifm-color-primary) 5%, transparent),
+    color-mix(in srgb, var(--ifm-color-primary) 1%, transparent)
+  );
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 12px;
   color: var(--ifm-color-emphasis-700);

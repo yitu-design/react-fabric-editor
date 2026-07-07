@@ -1,6 +1,6 @@
 /**
  * Showcase page styles (CSS Module).
- * 色调与 --ifm-color-primary(#2253eb) 保持一致。
+ * 色调统一从 --ifm-color-primary 派生（品牌色 #171717），高亮文字用 --ydesign-on-primary。
  */
 
 /* ===== 根容器 ===== */
@@ -48,7 +48,11 @@
   display: flex;
   gap: 16px;
   padding: 20px 24px;
-  background: linear-gradient(135deg, rgba(34, 83, 235, 0.06), rgba(34, 83, 235, 0.01));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ifm-color-primary) 6%, transparent),
+    color-mix(in srgb, var(--ifm-color-primary) 1%, transparent)
+  );
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 12px;
   text-align: left;
@@ -121,13 +125,13 @@
 .pill.pillActive {
   background: var(--ifm-color-primary);
   border-color: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--ydesign-on-primary);
 }
 
 .pill.pillActive:hover {
   background: var(--ifm-color-primary-dark);
   border-color: var(--ifm-color-primary-dark);
-  color: #fff;
+  color: var(--ydesign-on-primary);
 }
 
 .pillCount {
@@ -143,8 +147,8 @@
 }
 
 .pillActive .pillCount {
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  background: color-mix(in srgb, var(--ydesign-on-primary) 22%, transparent);
+  color: var(--ydesign-on-primary);
 }
 
 /* ===== 卡片栅格 ===== */
@@ -186,7 +190,7 @@
 
 .card:hover {
   border-color: var(--ifm-color-primary-light);
-  box-shadow: 0 8px 20px -8px rgba(34, 83, 235, 0.2);
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--ifm-color-primary) 20%, transparent);
   transform: translateY(-2px);
 }
 
@@ -203,7 +207,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(34, 83, 235, 0.08);
+  background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
   border-radius: 10px;
   font-size: 24px;
 }
@@ -288,7 +292,11 @@
   max-width: 720px;
   margin: 64px auto 0;
   padding: 48px 32px;
-  background: linear-gradient(135deg, rgba(34, 83, 235, 0.06), rgba(34, 83, 235, 0.02));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ifm-color-primary) 6%, transparent),
+    color-mix(in srgb, var(--ifm-color-primary) 2%, transparent)
+  );
   border-radius: 16px;
 }
 
@@ -328,13 +336,13 @@
 
 .ctaPrimary {
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--ydesign-on-primary);
 }
 
 .ctaPrimary:hover,
 .ctaPrimary:focus {
   background: var(--ifm-color-primary-dark);
-  color: #fff;
+  color: var(--ydesign-on-primary);
   text-decoration: none;
   transform: translateY(-1px);
 }
@@ -347,7 +355,7 @@
 
 .ctaSecondary:hover,
 .ctaSecondary:focus {
-  background: rgba(34, 83, 235, 0.08);
+  background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
   color: var(--ifm-color-primary);
   text-decoration: none;
 }
