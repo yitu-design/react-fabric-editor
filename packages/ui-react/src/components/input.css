@@ -70,6 +70,45 @@
   padding-right: 4px;
 }
 
+/* ===== 清除按钮 ===== */
+.ydl-input__clear {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  padding: 0;
+  border: none;
+  border-radius: var(--ydl-radius-sm);
+  background: var(--ydl-color-fill-secondary);
+  color: var(--ydl-color-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color var(--ydl-duration-fast) var(--ydl-easing-out),
+    color var(--ydl-duration-fast) var(--ydl-easing-out);
+}
+
+.ydl-input__clear:hover {
+  background: var(--ydl-color-fill);
+  color: var(--ydl-color-text-secondary);
+}
+
+.ydl-input__clear:active {
+  background: var(--ydl-color-fill-tertiary);
+}
+
+/* 非搜索场景下，清除按钮离右边框留一点内边距 */
+.ydl-input--clearable:not(.ydl-input--search) .ydl-input__field {
+  padding-right: 4px;
+}
+
+.ydl-input--sm .ydl-input__clear {
+  width: 18px;
+  height: 18px;
+}
+
 .ydl-input__search-icon {
   display: inline-flex;
   flex-shrink: 0;

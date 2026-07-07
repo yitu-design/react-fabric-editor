@@ -8,7 +8,8 @@
 - [二、一次性配置](#二一次性配置)
 - [三、日常开发流程](#三日常开发流程)
 - [四、发布流程](#四发布流程)
-  - [4.1 主流水线（核心 SDK 包）](#41-主流水线核心-sdk-包)
+  - [4.1 主流水线（npm 发布包）](#41-主流水线npm-发布包)
+  - [4.1.1 只发部分包（如 ui-react）](#411-只发部分包如-ui-react)
   - [4.2 脚手架 `create-ydesign`（独立发布）](#42-脚手架-create-ydesign独立发布)
   - [4.3 文档站 `apps/docs`（手动部署）](#43-文档站-appsdocs手动部署)
 - [五、依赖维护](#五依赖维护)
@@ -25,21 +26,27 @@
 react-fabric-editor (monorepo, pnpm + turbo)
 │
 ├── packages/
-│   ├── core/             ← @ydesign/core         （npm，Changesets 管）
-│   ├── react-editor/     ← @ydesign/react-editor （npm，Changesets 管）
-│   ├── create-ydesign/   ← create-ydesign        （npm，独立手动发布）
-│   └── vue-editor/       ← @ydesign/vue-editor   （private，规划中）
+│   ├── ui-tokens/        ← @ydesign/ui-tokens     （npm，Changesets 管）
+│   ├── ui-react/         ← @ydesign/ui-react      （npm，Changesets 管）
+│   ├── core/             ← @ydesign/core          （npm，Changesets 管）
+│   ├── editor-store/     ← @ydesign/editor-store  （npm，Changesets 管）
+│   ├── react-editor/     ← @ydesign/react-editor  （npm，Changesets 管）
+│   ├── create-ydesign/   ← create-ydesign         （npm，独立手动发布）
+│   └── vue-editor/       ← @ydesign/vue-editor    （private，规划中）
 │
 └── apps/
-    ├── demo/             ← demo                  （private，仅本地开发）
-    └── docs/             ← docs                  （private，deploy.sh 推 gh-pages）
+    ├── demo/             ← demo                   （private，仅本地开发）
+    └── docs/             ← docs                   （private，deploy.sh 推 gh-pages）
 ```
 
 ### 1.2 包归属与发布渠道
 
 | 包 | 路径 | 发布到 npm | Changesets 管理 | 发布方式 |
 |----|------|:---:|:---:|------|
+| `@ydesign/ui-tokens` | `packages/ui-tokens` | ✅ | ✅ | `pnpm release` |
+| `@ydesign/ui-react` | `packages/ui-react` | ✅ | ✅ | `pnpm release` |
 | `@ydesign/core` | `packages/core` | ✅ | ✅ | `pnpm release` |
+| `@ydesign/editor-store` | `packages/editor-store` | ✅ | ✅ | `pnpm release` |
 | `@ydesign/react-editor` | `packages/react-editor` | ✅ | ✅ | `pnpm release` |
 | `create-ydesign` | `packages/create-ydesign` | ✅ | ❌（在 `ignore` 中） | 手动 `npm publish` |
 | `@ydesign/vue-editor` | `packages/vue-editor` | ❌ | ❌ | `private: true` |
@@ -49,14 +56,18 @@ react-fabric-editor (monorepo, pnpm + turbo)
 ### 1.3 包之间的依赖关系
 
 ```
-@ydesign/react-editor ──depends on──> @ydesign/core
-                                         ↑
-demo ──depends on──> @ydesign/react-editor
+@ydesign/ui-tokens
+       ↑
+@ydesign/ui-react ─────────────────────────────┐
+       ↑                                       │
+@ydesign/core ──> @ydesign/editor-store ───────┼──> @ydesign/react-editor
+                                               │
+demo ──depends on──> @ydesign/react-editor ───┘
 docs                 (无 npm 依赖关系，独立内容站)
 create-ydesign       (独立 CLI，模板内引用 @ydesign/react-editor)
 ```
 
-发布主流水线时（`pnpm release`），Changesets 会自动按拓扑顺序先发 `core` 再发 `react-editor`，并把 `react-editor` 中的 `"@ydesign/core": "workspace:^"` 替换成具体版本（如 `^0.3.0`）。
+发布主流水线时（`pnpm release`），Changesets 会按依赖拓扑顺序发布，并把 `workspace:^` 替换成具体版本（如 `^0.1.2`）。`pnpm build:libs` 会通过 turbo 的 `dependsOn: ["^build"]` 自动先构建上游包。
 
 ---
 
@@ -90,7 +101,7 @@ pnpm install
 | Token name | `<machine>-publish-<year>` |
 | Expiration | 90 天（到期再 rotate） |
 | **☑ Bypass two-factor authentication (2FA)** | **必须勾选** |
-| Allowed Packages and Scopes | 选 `Only select packages and scopes` → 添加 `@ydesign/core`、`@ydesign/react-editor`、`create-ydesign` |
+| Allowed Packages and Scopes | 选 `Only select packages and scopes` → 添加 scope `@ydesign`（或逐个添加：`@ydesign/ui-tokens`、`@ydesign/ui-react`、`@ydesign/core`、`@ydesign/editor-store`、`@ydesign/react-editor`）及 `create-ydesign` |
 | Permissions | **Read and write** |
 
 > **关键点**：必须勾选 "Bypass 2FA"，否则每次 `npm publish` 都会卡在 OTP 输入。
@@ -181,9 +192,11 @@ pnpm changeset
 
 按工件类型分三种：
 
-### 4.1 主流水线（核心 SDK 包）
+### 4.1 主流水线（npm 发布包）
 
-发布 `@ydesign/core` 和 `@ydesign/react-editor`。
+发布所有 Changesets 管理的包：`@ydesign/ui-tokens`、`@ydesign/ui-react`、`@ydesign/core`、`@ydesign/editor-store`、`@ydesign/react-editor`。
+
+> **注意**：`pnpm release` 只会发布本次 `pnpm version` 后有版本 bump 的包。如果 changeset 里只勾选了 `@ydesign/ui-react`，就只会发这一个包，其余包不受影响。
 
 #### 标准流程
 
@@ -218,9 +231,40 @@ git push --follow-tags
 
 #### `pnpm release` 在做什么
 
-1. `pnpm build:libs`：用 turbo 只构建 `@ydesign/core` 和 `@ydesign/react-editor`（demo / docs / create-ydesign 不参与）
-2. `changeset publish`：按拓扑顺序逐包 `npm publish`
+1. `pnpm build:libs`：用 turbo 构建全部 npm 发布包（`ui-tokens` → `ui-react` / `core` → `editor-store` → `react-editor`，按依赖拓扑自动排序；demo / docs / create-ydesign 不参与）
+2. `changeset publish`：按拓扑顺序，仅对本次有版本 bump 的包执行 `npm publish`
 3. 给每个发布的包打 git tag
+
+#### 4.1.1 只发部分包（如 ui-react）
+
+只改了 `@ydesign/ui-react`（例如给 `Input.Search` 加 `allowClear`）时：
+
+```bash
+# 1. 写 changeset（只勾选 @ydesign/ui-react → patch）
+pnpm changeset
+
+# 2. bump 版本 + 更新 CHANGELOG
+pnpm version
+
+# 3. review diff 后 commit
+git add -A
+git commit -m "chore: version packages"
+
+# 4. 发布（build:libs 会构建 ui-tokens + ui-react 等全部发布包，但 publish 只发有 bump 的）
+pnpm release
+
+# 5. 推送
+git push --follow-tags
+```
+
+如果下游包（如 `react-editor`）需要同步依赖新版本，在同一次 `pnpm changeset` 里一并勾选即可。
+
+若只想本地验证构建、不发布：
+
+```bash
+pnpm build:libs
+pnpm --filter @ydesign/ui-react typecheck
+```
 
 ### 4.2 脚手架 `create-ydesign`（独立发布）
 
@@ -322,6 +366,8 @@ pnpm install
 | 准备发布 | `pnpm version` |
 | 发布到 npm | `pnpm release` |
 | 仅同步 docs（不 bump） | `pnpm sync-changelog` |
+| 单独构建 ui-react | `pnpm --filter @ydesign/ui-react build` |
+| 单独发布 ui-react（不推荐，优先走 changeset） | `pnpm build:libs && pnpm --filter @ydesign/ui-react publish` |
 | 单独发 create-ydesign | `cd packages/create-ydesign && npm version patch && npm publish` |
 | 部署文档 | `cd apps/docs && ./deploy.sh` |
 
@@ -341,7 +387,10 @@ pnpm install
 
 | 数据源 | 同步方向 | 维护方式 |
 |--------|---------|---------|
-| `packages/core/CHANGELOG.md` | → `apps/docs/src/pages/changelog.md` | **单一中文数据源**，由 `pnpm version` 自动同步 |
+| `packages/ui-tokens/CHANGELOG.md` | → `apps/docs/src/pages/changelog.md` | **单一中文数据源**，由 `pnpm version` 自动同步 |
+| `packages/ui-react/CHANGELOG.md` | → 同上 | 同上 |
+| `packages/core/CHANGELOG.md` | → 同上 | 同上 |
+| `packages/editor-store/CHANGELOG.md` | → 同上 | 同上 |
 | `packages/react-editor/CHANGELOG.md` | → 同上 | 同上 |
 | `apps/docs/i18n/en/.../changelog.md` | 无 | **人工翻译**（发布后请同步翻译） |
 
@@ -391,7 +440,7 @@ pnpm changeset
 
 ```bash
 # 清缓存重跑
-pnpm exec turbo run build --force --filter=@ydesign/core --filter=@ydesign/react-editor
+pnpm exec turbo run build --force --filter=@ydesign/ui-tokens --filter=@ydesign/ui-react --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor
 ```
 
 ### 7.6 docs 部署失败 / gh-pages 推送被拒

@@ -17,7 +17,7 @@ export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '0 4px', marginBottom: 10 }}>
-        <Search placeholder={translate('sidePanel.searchPlaceholder')}></Search>
+        <Search placeholder={translate('sidePanel.searchPlaceholder')} allowClear></Search>
       </div>
       <ImagesGrid<TemplateItem>
         shadowEnabled={false}

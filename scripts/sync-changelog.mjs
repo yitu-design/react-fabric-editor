@@ -18,8 +18,22 @@ const ROOT = path.resolve(__dirname, '..');
 
 const TARGET = path.join(ROOT, 'apps/docs/src/pages/changelog.md');
 
-/** 待同步的发布包，按渲染顺序 */
+/** 待同步的发布包，按依赖层级从底到顶排列 */
 const PACKAGES = [
+  {
+    name: '@ydesign/ui-tokens',
+    npm: '@ydesign/ui-tokens',
+    description: '跨框架共享的设计 tokens：CSS variables + Tailwind preset + TS 常量。',
+    changelogPath: path.join(ROOT, 'packages/ui-tokens/CHANGELOG.md'),
+    pkgJsonPath: path.join(ROOT, 'packages/ui-tokens/package.json'),
+  },
+  {
+    name: '@ydesign/ui-react',
+    npm: '@ydesign/ui-react',
+    description: 'React UI 组件库，基于 Ark UI 状态机 + @ydesign/ui-tokens。',
+    changelogPath: path.join(ROOT, 'packages/ui-react/CHANGELOG.md'),
+    pkgJsonPath: path.join(ROOT, 'packages/ui-react/package.json'),
+  },
   {
     name: '@ydesign/core',
     npm: '@ydesign/core',
@@ -28,9 +42,16 @@ const PACKAGES = [
     pkgJsonPath: path.join(ROOT, 'packages/core/package.json'),
   },
   {
+    name: '@ydesign/editor-store',
+    npm: '@ydesign/editor-store',
+    description: '框架无关的编辑器业务状态：MobX-State-Tree store + Project 业务层。',
+    changelogPath: path.join(ROOT, 'packages/editor-store/CHANGELOG.md'),
+    pkgJsonPath: path.join(ROOT, 'packages/editor-store/package.json'),
+  },
+  {
     name: '@ydesign/react-editor',
     npm: '@ydesign/react-editor',
-    description: '官方 React UI 层，基于 React 18 + Ant Design v6 + MobX + mobx-state-tree。',
+    description: '官方 React 编辑器 UI 层，基于 @ydesign/ui-react + MobX + mobx-state-tree。',
     changelogPath: path.join(ROOT, 'packages/react-editor/CHANGELOG.md'),
     pkgJsonPath: path.join(ROOT, 'packages/react-editor/package.json'),
   },
