@@ -119,7 +119,21 @@ const applyToDOM = (state: ThemeState): void => {
   const html = document.documentElement;
   html.dataset.theme = state.resolvedMode;
   html.dataset.preset = state.preset;
+  // 主色实底按钮的前景色：浅色主色用深字，深色主色用白字（不依赖 color-contrast 浏览器支持）
+  html.style.setProperty('--ydl-color-primary-fg', primaryForeground(resolvePresetColor(state.preset, state.resolvedMode)));
 };
+
+/** sRGB 相对亮度（WCAG），用于主色按钮前景反色 */
+const relativeLuminance = (hex: string): number => {
+  const raw = hex.replace('#', '');
+  if (raw.length !== 6) return 0;
+  const channels = [0, 2, 4].map(i => parseInt(raw.slice(i, i + 2), 16) / 255);
+  const linear = channels.map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!;
+};
+
+const primaryForeground = (primaryHex: string): '#ffffff' | '#141414' =>
+  relativeLuminance(primaryHex) > 0.55 ? '#141414' : '#ffffff';
 
 let _state: Readonly<ThemeState> = (() => {
   const stored = readStorage();

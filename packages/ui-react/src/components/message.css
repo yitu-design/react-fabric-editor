@@ -55,20 +55,22 @@
   height: 18px;
   border-radius: 50%;
   flex-shrink: 0;
-  color: #fff;
 }
 
 .ydl-message__icon--success,
 .ydl-message__icon--info {
   background: var(--ydl-color-primary);
+  color: var(--ydl-color-primary-fg);
 }
 
 .ydl-message__icon--error {
   background: var(--ydl-color-error);
+  color: #fff;
 }
 
 .ydl-message__icon--warning {
   background: var(--ydl-color-warning);
+  color: #fff;
 }
 
 .ydl-message__content {

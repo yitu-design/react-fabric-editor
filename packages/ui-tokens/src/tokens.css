@@ -56,8 +56,9 @@
   --ydl-color-primary-border: color-mix(in srgb, var(--ydl-color-primary) 38%, var(--ydl-color-bg-container));
   --ydl-color-primary-text: var(--ydl-color-primary);
 
-  /* —— primary 文字色（在 primary 实色背景上的可读色，跟随 light/dark 自动反色） */
+  /* —— primary 文字色（在 primary 实色背景上的可读色；JS setTheme 会按亮度覆盖，此处为 SSR / 无 JS 回退） */
   --ydl-color-primary-fg: #ffffff;
+  --ydl-color-primary-fg: color-contrast(var(--ydl-color-primary) vs #ffffff, #141414);
 
   /* —— 功能色 */
   --ydl-color-success: #52c41a;
@@ -202,4 +203,5 @@
 /* —— uber 在 dark 模式下需要反白（黑色 primary 在黑底不可见） */
 [data-theme='dark'][data-preset='uber'] {
   --ydl-color-primary: #ededed;
+  --ydl-color-primary-fg: #141414;
 }

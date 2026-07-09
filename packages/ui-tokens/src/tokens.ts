@@ -44,6 +44,7 @@ export const tokens = {
     primaryBgHover: def('ydl-color-primary-bg-hover'),
     primaryBorder: def('ydl-color-primary-border'),
     primaryText: def('ydl-color-primary-text'),
+    primaryFg: def('ydl-color-primary-fg'),
 
     success: def('ydl-color-success'),
     warning: def('ydl-color-warning'),

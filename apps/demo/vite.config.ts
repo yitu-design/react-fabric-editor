@@ -13,6 +13,19 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: '/studio/',
   plugins: [react()],
+  /**
+   * workspace 包走 dist 实时更新；若被 optimizeDeps 预打包进 .vite/deps，
+   * 修改 ui-tokens/themes.js 等不会生效，需排除。
+   */
+  optimizeDeps: {
+    exclude: [
+      '@ydesign/ui-tokens',
+      '@ydesign/ui-react',
+      '@ydesign/react-editor',
+      '@ydesign/core',
+      '@ydesign/editor-store',
+    ],
+  },
   server: {
     host: '0.0.0.0',
     watch: {

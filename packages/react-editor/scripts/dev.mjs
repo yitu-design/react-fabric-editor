@@ -35,6 +35,9 @@ const UPSTREAM_CSS = [
   resolve(packagesDir, 'ui-react/dist/style.css'),
 ];
 
+/** 上游 themes.js 变更时同样 touch，确保合并进 style.css 的 token 规则与运行时一致 */
+const UPSTREAM_JS = [resolve(packagesDir, 'ui-tokens/dist/themes.js')];
+
 const log = msg => console.log(`[react-editor/dev] ${msg}`);
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -91,6 +94,15 @@ for (const cssPath of UPSTREAM_CSS) {
     log(`watching ${cssPath}`);
   } catch (err) {
     console.warn(`[react-editor/dev] skip watching ${cssPath}:`, err);
+  }
+}
+
+for (const jsPath of UPSTREAM_JS) {
+  try {
+    watch(jsPath, { persistent: true }, () => refreshStyleSnapshot());
+    log(`watching ${jsPath}`);
+  } catch (err) {
+    console.warn(`[react-editor/dev] skip watching ${jsPath}:`, err);
   }
 }
 

@@ -104,7 +104,7 @@
 /* —— solid —— */
 .ydl-button--solid.ydl-button--primary {
   background: var(--ydl-color-primary);
-  color: #fff;
+  color: var(--ydl-color-primary-fg);
 }
 .ydl-button--solid.ydl-button--primary:hover:not([disabled]) {
   background: var(--ydl-color-primary-hover);
