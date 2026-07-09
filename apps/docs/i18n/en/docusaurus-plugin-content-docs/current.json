@@ -3,6 +3,10 @@
     "message": "Next",
     "description": "The label for version current"
   },
+  "sidebar.tutorialSidebar.category.架构与边界": {
+    "message": "Architecture & Boundaries",
+    "description": "The label for category '架构与边界' in sidebar 'tutorialSidebar'"
+  },
   "sidebar.tutorialSidebar.category.集成方式": {
     "message": "Integrations",
     "description": "The label for category '集成方式' in sidebar 'tutorialSidebar'"
