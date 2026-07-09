@@ -13,11 +13,11 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 | 包 | npm | 当前版本 | 状态 |
 | --- | --- | --- | --- |
-| `@ydesign/ui-tokens` | `@ydesign/ui-tokens` | **0.1.0** | 公开预览 |
-| `@ydesign/ui-react` | `@ydesign/ui-react` | **0.1.1** | 公开预览 |
-| `@ydesign/core` | `@ydesign/core` | **0.3.0** | 公开预览 |
+| `@ydesign/ui-tokens` | `@ydesign/ui-tokens` | **0.1.1** | 公开预览 |
+| `@ydesign/ui-react` | `@ydesign/ui-react` | **0.1.2** | 公开预览 |
+| `@ydesign/core` | `@ydesign/core` | **0.3.1** | 公开预览 |
 | `@ydesign/editor-store` | `@ydesign/editor-store` | **0.1.0** | 公开预览 |
-| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.4.1** | 公开预览 |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.4.2** | 公开预览 |
 | `@ydesign/vue-editor` | —— | —— | 规划中 |
 
 目前所有公开包仍处于 **0.x 阶段**，部分接口可能随反馈调整。**v1.0 稳定版将与博客 [《Ydesign SDK v1.0 正式发布》](/blog/ydesign-sdk-v1) 一起发布。**
@@ -27,6 +27,12 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 ## `@ydesign/ui-tokens`
 
 跨框架共享的设计 tokens：CSS variables + Tailwind preset + TS 常量。
+
+## 0.1.1
+
+**Patch Changes**
+
+- 77cfaaa: fix: 暗色模式实心主色按钮前景自动反色；Input.Search 支持 allowClear；ResizeHandler 销毁时正确清理 ResizeObserver 与节流回调；react-editor Project 中 MobX 状态变更统一包裹 runInAction
 
 ## 0.1.0
 
@@ -47,6 +53,14 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 ## `@ydesign/ui-react`
 
 React UI 组件库，基于 Ark UI 状态机 + @ydesign/ui-tokens。
+
+## 0.1.2
+
+**Patch Changes**
+
+- 77cfaaa: fix: 暗色模式实心主色按钮前景自动反色；Input.Search 支持 allowClear；ResizeHandler 销毁时正确清理 ResizeObserver 与节流回调；react-editor Project 中 MobX 状态变更统一包裹 runInAction
+- Updated dependencies [77cfaaa]
+  - @ydesign/ui-tokens@0.1.1
 
 ## 0.1.1
 
@@ -79,6 +93,17 @@ React UI 组件库，基于 Ark UI 状态机 + @ydesign/ui-tokens。
 
 画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。
 
+## 0.3.1
+
+**Patch Changes**
+
+- 77cfaaa: fix: 暗色模式实心主色按钮前景自动反色；Input.Search 支持 allowClear；ResizeHandler 销毁时正确清理 ResizeObserver 与节流回调；react-editor Project 中 MobX 状态变更统一包裹 runInAction
+
+`@ydesign/core` 的全部公开变更记录。
+
+格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+> 完整跨包汇总见 [Ydesign · 更新日志](https://ydesign.com/changelog)。
 
 ### 0.3.0 _（2026-06-22）_
 
@@ -185,6 +210,16 @@ React UI 组件库，基于 Ark UI 状态机 + @ydesign/ui-tokens。
 ## `@ydesign/react-editor`
 
 官方 React 编辑器 UI 层，基于 @ydesign/ui-react + MobX + mobx-state-tree。
+
+## 0.4.2
+
+**Patch Changes**
+
+- 77cfaaa: fix: 暗色模式实心主色按钮前景自动反色；Input.Search 支持 allowClear；ResizeHandler 销毁时正确清理 ResizeObserver 与节流回调；react-editor Project 中 MobX 状态变更统一包裹 runInAction
+- Updated dependencies [77cfaaa]
+  - @ydesign/ui-tokens@0.1.1
+  - @ydesign/ui-react@0.1.2
+  - @ydesign/core@0.3.1
 
 ## 0.4.1
 
