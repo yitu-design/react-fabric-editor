@@ -153,14 +153,10 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       <div style={{ height: 'calc(100% - 120px)', width: '100vw' }}>
         <DesignEditorContainer className="design-app-container">
           <SidePanelWrap>
-            <SidePanel
-              store={store}
-              defaultSection={params.defaultSection || 'templates'}
-              sections={resolveSections(params.sections ?? undefined)}
-            />
+            <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={resolveSections(params.sections ?? undefined)} />
           </SidePanelWrap>
           <WorkspaceWrap>
-            <Toolbar store={store} />
+            <Toolbar store={store} downloadButtonEnabled />
             <Workspace store={store} />
             <ZoomButtons store={store} />
             <RulerButton store={store} />

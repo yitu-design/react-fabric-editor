@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
 import type { StoreType } from '@ydesign/react-editor/model/store';
-import { DownloadButton } from '@ydesign/react-editor/toolbar/download-button';
+import { DownloadButton } from './download-button';
 import { FileMenu } from './file-menu';
 import type { ProjectType } from '../project';
 import { useProject } from '../project';
