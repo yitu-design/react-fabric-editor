@@ -17,7 +17,7 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 | `@ydesign/ui-react` | `@ydesign/ui-react` | **0.1.2** | 公开预览 |
 | `@ydesign/core` | `@ydesign/core` | **0.3.1** | 公开预览 |
 | `@ydesign/editor-store` | `@ydesign/editor-store` | **0.1.0** | 公开预览 |
-| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.4.2** | 公开预览 |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.5.0** | 公开预览 |
 | `@ydesign/vue-editor` | —— | —— | 规划中 |
 
 目前所有公开包仍处于 **0.x 阶段**，部分接口可能随反馈调整。**v1.0 稳定版将与博客 [《Ydesign SDK v1.0 正式发布》](/blog/ydesign-sdk-v1) 一起发布。**
@@ -210,6 +210,12 @@ React UI 组件库，基于 Ark UI 状态机 + @ydesign/ui-tokens。
 ## `@ydesign/react-editor`
 
 官方 React 编辑器 UI 层，基于 @ydesign/ui-react + MobX + mobx-state-tree。
+
+## 0.5.0
+
+**Minor Changes**
+
+- d2f5c4c: BREAKING: 将 project、topbar、业务 API、证件照/消除笔面板迁出 SDK，仅保留画布 UI 骨架。移除 `/project`、`/topbar` 子路径及 `setBaseURL`/`setAPI`；Download 简化为 PNG；默认上传改为本地 blob URL。新增 `Section.nonClosable` 与 `unstable_registerToolbarComponent`。
 
 ## 0.4.2
 
