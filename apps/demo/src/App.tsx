@@ -5,8 +5,8 @@ import type { StoreType } from '@ydesign/react-editor/model/store';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
-import { useProject } from '@ydesign/react-editor/project';
-import { Topbar } from '@ydesign/react-editor/topbar';
+import { useProject } from './project';
+import { Topbar } from './topbar/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
 import { ThemeSwitcher } from '@ydesign/ui-react/theme';
 import { Spin } from '@ydesign/ui-react';
@@ -23,6 +23,7 @@ import '@ydesign/react-editor/style.css';
 // 语言包
 import zhCh from './translations/zh-ch.json';
 import enUs from './translations/en.json';
+import { resolveSections } from './sections';
 
 function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();
@@ -152,7 +153,11 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       <div style={{ height: 'calc(100% - 120px)', width: '100vw' }}>
         <DesignEditorContainer className="design-app-container">
           <SidePanelWrap>
-            <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={params.sections?.split(',')} />
+            <SidePanel
+              store={store}
+              defaultSection={params.defaultSection || 'templates'}
+              sections={resolveSections(params.sections ?? undefined)}
+            />
           </SidePanelWrap>
           <WorkspaceWrap>
             <Toolbar store={store} />

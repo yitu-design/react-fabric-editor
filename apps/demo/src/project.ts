@@ -2,16 +2,16 @@
  * 默认的项目配置
  * 这属于业务管理的公共代码，每个业务都可以自定义这一块
  */
-import type { FONT } from '@/utils/fonts';
-import type { ApiResponse } from '@/utils/use-axios';
+import type { FONT } from '@ydesign/react-editor/utils/fonts';
+import type { ApiResponse } from './utils/use-axios';
 
 import * as mobx from 'mobx';
 import { runInAction } from 'mobx';
 import { createContext, useContext } from 'react';
-import { StoreType } from './model/store';
-import { replaceGlobalFonts } from '@/utils/fonts';
-import { resourcesDetail, recordDetail, uploadImage, updateRecord, createRecord, teamFontList } from '@/utils/api';
-import axios from '@/utils/use-axios';
+import type { StoreType } from '@ydesign/react-editor/model/store';
+import { replaceGlobalFonts } from '@ydesign/react-editor/utils/fonts';
+import { resourcesDetail, recordDetail, uploadImage, updateRecord, createRecord, teamFontList } from './utils/api';
+import axios from './utils/use-axios';
 import { v4 as uuidv4 } from 'uuid';
 
 const getFromStorage = (key: string) => {

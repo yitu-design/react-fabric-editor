@@ -1,7 +1,7 @@
-// 公共的创建设计组件
-import type { StoreType } from '@/model/store';
-import type { ProjectType } from '@/project';
-import type { ApiResponse } from '@/utils/use-axios';
+// 业务层：创建设计弹窗
+import type { StoreType } from '@ydesign/react-editor/model/store';
+import type { ProjectType } from '../project';
+import type { ApiResponse } from '../utils/use-axios';
 import { ColorPicker, Modal, Button, InputNumber, Select, Tooltip, message, type Color } from '@ydesign/ui-react';
 import { tokens } from '@ydesign/ui-tokens';
 import {
@@ -17,13 +17,13 @@ import {
   LockKeyholeOpen,
   LockKeyhole,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '../lib/utils';
 import { useRef, useState, useMemo, useCallback } from 'react';
 import styled from 'styled-components';
-import { unitToPx, pxToUnitRounded } from '@/utils/unit';
+import { unitToPx, pxToUnitRounded } from '@ydesign/react-editor/utils/unit';
 
-import axios from '@/utils/use-axios';
-import { uploadImage } from '@/utils/api';
+import axios from '../utils/use-axios';
+import { uploadImage } from '../utils/api';
 import { PSDParser } from './psd-parser';
 
 const categories = [

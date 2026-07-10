@@ -2,22 +2,25 @@
  * 后台的接口汇总
  */
 
-let _baseURL = 'http://219.151.185.37:9003'; // 默认正式环境
+const PROD_API = 'https://api.yitu-design.com/api';
+const DEV_API = 'http://localhost:3000/api';
+
+let _baseURL = import.meta.env.PROD ? PROD_API : DEV_API;
 
 /**
- * 设置基础 URL，供外部调用以切换后台地址
- * @example setBaseURL('http://localhost:9003')
+ * 设置 API 根地址（含 /api 路径）
+ * @example setBaseURL('http://localhost:3000/api')
  */
 export const setBaseURL = (url: string) => {
-  _baseURL = url.replace(/\/+$/, ''); // 去除末尾斜杠
+  _baseURL = url.replace(/\/+$/, '');
 };
 
 /**
- * 获取当前基础 URL
+ * 获取当前 API 根地址
  */
 export const getBaseURL = () => _baseURL;
 
-export const getAPI = () => _baseURL + '/api';
+export const getAPI = () => _baseURL;
 
 type UrlResult = { method?: string; url: string; data?: Record<string, any> };
 
@@ -114,7 +117,7 @@ export const URLS: Record<string, (...args: any[]) => UrlResult> = {
     }
     return {
       method: 'POST',
-      url: `${_baseURL}/api/ai-tools/remove-object/file`,
+      url: `${getAPI()}/ai-tools/remove-object/file`,
       data: formData,
     };
   },

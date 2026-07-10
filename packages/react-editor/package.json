@@ -56,10 +56,6 @@
       "import": "./dist/config.js",
       "types": "./dist/config.d.ts"
     },
-    "./project": {
-      "import": "./dist/project.js",
-      "types": "./dist/project.d.ts"
-    },
     "./canvas/*": {
       "import": "./dist/canvas/*.js",
       "types": "./dist/canvas/*.d.ts"
@@ -96,14 +92,6 @@
       "import": "./dist/side-panel/*.js",
       "types": "./dist/side-panel/*.d.ts"
     },
-    "./topbar": {
-      "import": "./dist/topbar/topbar.js",
-      "types": "./dist/topbar/topbar.d.ts"
-    },
-    "./topbar/*": {
-      "import": "./dist/topbar/*.js",
-      "types": "./dist/topbar/*.d.ts"
-    },
     "./package.json": "./package.json"
   },
   "author": "junhaoliao",
@@ -122,7 +110,6 @@
     "@ydesign/editor-store": "workspace:^",
     "@ydesign/ui-react": "workspace:^",
     "@ydesign/ui-tokens": "workspace:^",
-    "axios": "^1.13.6",
     "clsx": "^2.1.1",
     "es-toolkit": "^1.44.0",
     "lucide-react": "^0.553.0",

@@ -1,10 +1,10 @@
-import type { StoreType } from '@/model/store';
-import type { ProjectType } from '@/project';
+import type { StoreType } from '@ydesign/react-editor/model/store';
+import type { ProjectType } from '../project';
 import { Dropdown, Button, Modal } from '@ydesign/ui-react';
 import { Menu, Plus, Languages, Check } from 'lucide-react';
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import { translate } from '@/utils/l10n';
+import { translate } from '@ydesign/react-editor/utils/l10n';
 
 import { CreateDesign } from './create-design';
 

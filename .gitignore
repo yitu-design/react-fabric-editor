@@ -58,3 +58,5 @@ yitu-template.json
 .agents/skills/*
 !.agents/skills/react-editor/
 skills-lock.json
+
+polotno-studio

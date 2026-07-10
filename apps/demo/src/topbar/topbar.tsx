@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
-import type { StoreType } from '@/model/store';
-import { DownloadButton } from '@/toolbar/download-button';
+import type { StoreType } from '@ydesign/react-editor/model/store';
+import { DownloadButton } from '@ydesign/react-editor/toolbar/download-button';
 import { FileMenu } from './file-menu';
 import type { ProjectType } from '../project';
 import { useProject } from '../project';
@@ -10,10 +10,10 @@ import { useProject } from '../project';
 import { Input, Tooltip, Button } from '@ydesign/ui-react';
 import { tokens } from '@ydesign/ui-tokens';
 import { CloudUpload, Loader, Check } from 'lucide-react';
-import { translate } from '@/utils/l10n';
-import { pxToUnitRounded } from '@/utils/unit';
+import { translate } from '@ydesign/react-editor/utils/l10n';
+import { pxToUnitRounded } from '@ydesign/react-editor/utils/unit';
 
-import { DEFAULT_LOGO } from '@/assets/logo';
+import { DEFAULT_LOGO } from '../assets/logo';
 
 const NavbarContainer = styled('div')`
   white-space: nowrap;

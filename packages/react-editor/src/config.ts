@@ -448,4 +448,12 @@ export const PathLineLibs: PresetLine[] = [
 
 // ========================================================================
 export { setTranslations, getTranslations } from './utils/l10n';
-export { setAPI, setBaseURL, getBaseURL } from './utils/api';
+export {
+  setImageUpload,
+  getImageUpload,
+  setInpaintApi,
+  callInpaint,
+  type ImageUploadFn,
+  type InpaintApiFn,
+  type InpaintRequestFn,
+} from './utils/business-api';

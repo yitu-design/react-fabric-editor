@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { App as AntdApp, ConfigProvider, theme, Spin } from 'antd';
 
-import { Topbar } from '@ydesign/react-editor/topbar';
+import { useProject } from './project';
+import { Topbar } from './topbar/topbar';
 import { Toolbar } from '@ydesign/react-editor/toolbar';
 import { SidePanel } from '@ydesign/react-editor/side-panel';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
@@ -10,7 +11,6 @@ import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import type { StoreType } from '@ydesign/react-editor/model/store';
-import { useProject } from '@ydesign/react-editor/project';
 import { setTranslations } from '@ydesign/react-editor/config';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 

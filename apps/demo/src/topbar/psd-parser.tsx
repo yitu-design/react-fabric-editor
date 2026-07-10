@@ -1,12 +1,12 @@
 import { Modal, Upload, message } from '@ydesign/ui-react';
 import { Inbox } from 'lucide-react';
-import { ApiResponse } from '@/utils/use-axios';
+import type { ApiResponse } from '../utils/use-axios';
 import type { UploadProps } from '@ydesign/ui-react';
 import { useRef, useState } from 'react';
 
-import { psdParse, createRecord } from '@/utils/api';
-import axios from '@/utils/use-axios';
-import { useProject } from '@/project';
+import { psdParse, createRecord } from '../utils/api';
+import axios from '../utils/use-axios';
+import { useProject } from '../project';
 import { v4 as uuidv4 } from 'uuid';
 
 const { Dragger } = Upload;

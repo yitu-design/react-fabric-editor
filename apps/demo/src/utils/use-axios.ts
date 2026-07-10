@@ -2,7 +2,7 @@
  * 具体的请求拦截器和响应拦截器
  */
 import axios from 'axios';
-import { getToken } from '../model/store';
+import { getToken } from '@ydesign/react-editor/model/store';
 
 // 通用 API 响应格式
 export interface ApiResponse<T = any> {
@@ -17,10 +17,9 @@ const instance = axios.create({
 // 请求拦截器
 instance.interceptors.request.use(
   config => {
-    const keys = getToken();
-    if (keys.token) {
-      config.headers.Authorization = `Bearer ${keys.token}`;
-      config.headers['yitu-workspace-id'] = keys.workspaceId;
+    const { token } = getToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;

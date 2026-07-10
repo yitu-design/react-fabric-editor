@@ -2,10 +2,10 @@
 import { createRoot } from 'react-dom/client';
 
 import createStore from '@ydesign/react-editor/model/store';
-import { createProject, ProjectContext } from '@ydesign/react-editor/project';
-import { setBaseURL } from '@ydesign/react-editor/config';
 
 import App from './App.tsx';
+import { createProject, ProjectContext } from './project';
+import { setupBusinessApi } from './setup-business';
 
 // 正式环境的
 // const token =
@@ -16,7 +16,7 @@ import App from './App.tsx';
 // const token_dev =
 //   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiIzYmZjOTU1Ni0xYWFlLTQ1ZGEtYjliZi01YmIwOTNmZjhjNGYiLCJ1c2VybmFtZSI6ImRiN2ZhYmQ1LTg1NWMtNDAwZi1iZWNiLWY0NjkxNzhiNzViMiIsInN1YiI6IjQ2MDIwMDEyM0BxcS5jb20iLCJvcmdhbml6YXRpb25JZHMiOlsiZTQ4MjgzMDktOWYwZi00NGY1LThhNjYtMWY0NjM5NDdlMDc4Il0sImlzU1NPTG9naW4iOmZhbHNlLCJpc1Bhc3N3b3JkTG9naW4iOnRydWUsImlhdCI6MTc3NTAxMjQ4NSwiZXhwIjoxNzc1NjE3Mjg1fQ.pG1lCqCuD01Lv0RrPUoX9QE_VNDkrJJnWf_lMyQFf0I';
 // const workspaceId_dev = 'e4828309-9f0f-44f5-8a66-1f463947e078';
-setBaseURL('http://localhost:9003');
+setupBusinessApi();
 
 const store = createStore({
   key: 'nFA5H9elEytDyPyvKL7T',

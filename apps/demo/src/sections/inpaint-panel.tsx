@@ -13,12 +13,11 @@ import { observer } from 'mobx-react-lite';
 import { reaction } from 'mobx';
 import { Button, Slider, Spin, Tooltip, message } from '@ydesign/ui-react';
 import { Plus, Minus, Trash2, Pointer, SquareDashed, CircleDashed, Eraser, Undo2, Redo2 } from 'lucide-react';
-import type { StoreType } from '../model/store';
+import type { StoreType } from '@ydesign/react-editor/model/store';
 import type { InpaintMode } from '@ydesign/core';
-import { translate } from '@/utils/l10n';
-import { useProject } from '@/project';
-import axios from '@/utils/use-axios';
-import { inpaint } from '@/utils/api';
+import { translate } from '@ydesign/react-editor/utils/l10n';
+import { callInpaint } from '@ydesign/react-editor/config';
+import { useProject } from '../project';
 
 export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store }) => {
   const MODES: { key: InpaintMode; label: string; icon: React.ReactNode }[] = [
@@ -53,7 +52,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
     };
     store.editor.on?.('inpaint:status', onStatus);
 
-    // 激活逻辑：project.status 从 'loading' 变为其他状态时，说明画布数据已加载完毕
+    // 激活逻辑：project 加载完成后激活
     const doActivate = () => {
       if (handler.active) return;
       handler.activate();
@@ -69,10 +68,8 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
 
     let disposeReaction: (() => void) | null = null;
     if (project.status !== 'loading') {
-      // 已加载完毕，直接激活
       doActivate();
     } else {
-      // 等待 loading 结束
       disposeReaction = reaction(
         () => project.status,
         status => {
@@ -152,17 +149,10 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
       // }, 60 * 1000);
       // ========================================
 
-      // 构造 multipart/form-data 请求
-      const { method, url, data } = inpaint({
+      const response: any = await callInpaint({
         imageFile: files.imageFile,
         maskFile: files.maskFile,
         sync: true,
-      });
-
-      const response: any = await axios({
-        method: method || 'POST',
-        url,
-        data,
       });
 
       console.log('消除结果：', response);

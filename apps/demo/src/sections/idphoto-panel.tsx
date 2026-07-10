@@ -17,10 +17,10 @@ import { reaction } from 'mobx';
 import { Button, message } from '@ydesign/ui-react';
 import { Loader2 } from 'lucide-react';
 import { Rect, FabricObject, Group, generateObjectId } from '@ydesign/core';
-import type { StoreType } from '../model/store';
-import { unitToPx } from '@/utils/unit';
-import { translate } from '@/utils/l10n';
-import { useProject } from '@/project';
+import type { StoreType } from '@ydesign/react-editor/model/store';
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
+import { translate } from '@ydesign/react-editor/utils/l10n';
+import { useProject } from '../project';
 
 /** 相纸规格定义 */
 const PAPER_SIZES = [
@@ -202,16 +202,14 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
       project.skipSaving = prev;
       clearIdPhotoCache();
     };
-  }, []);
+  }, [project]);
 
-  // 默认渲染5寸相纸：等 project.status 变为 'save' 后执行
+  // 默认渲染5寸相纸：等 project 加载完成后执行
   useEffect(() => {
-    // 已就绪则直接执行
     if (project.status === 'save' || project.status === 'saved') {
       handleLayout(0);
       return;
     }
-    // 否则等待状态变化
     const dispose = reaction(
       () => project.status,
       status => {
@@ -222,7 +220,7 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
       }
     );
     return () => dispose();
-  }, []);
+  }, [project.status]);
 
   const handleLayout = async (index: number) => {
     setActivePaper(index);

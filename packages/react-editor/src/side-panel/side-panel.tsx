@@ -4,7 +4,7 @@ import { useRef, useLayoutEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { SectionTab } from './tab-button';
 export { SectionTab } from './tab-button';
-import { LayoutTemplate, TypeOutline, Image, Shapes, Upload, Wallpaper, Layers, ImageUpscale, Contact, Eraser } from 'lucide-react';
+import { LayoutTemplate, TypeOutline, Image, Shapes, Upload, Wallpaper, Layers, ImageUpscale } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useMobile, mobileStyle } from '../utils/screen';
 import { translate } from '../utils/l10n';
@@ -17,8 +17,6 @@ import { UploadPanel } from './upload-panel';
 import { BackgroundPanel } from './background-panel';
 import { LayersPanel } from './layers-panel';
 import { SizePanel } from './size-panel';
-import { IdphotoPanel } from './idphoto-panel';
-import { InpaintPanel } from './inpaint-panel';
 
 import { tokens } from '@ydesign/ui-tokens';
 
@@ -34,6 +32,8 @@ export type Section = {
     store: StoreType;
   }>;
   visibleInList?: boolean;
+  /** 打开后不允许点击遮罩 / Tab 关闭（如消除笔、证件照等沉浸式工作流） */
+  nonClosable?: boolean;
 };
 
 interface SidePanelProps {
@@ -257,35 +257,6 @@ export const SizeSection: Section = {
     return <SizePanel store={store} />;
   },
 };
-export const IdphotoSection: Section = {
-  name: 'idphoto',
-  visibleInList: false,
-  Tab: observer((props: SectionTabProps) => {
-    return (
-      <SectionTab {...{ name: translate('sidePanel.idphoto'), ...props }}>
-        <Contact style={{ display: 'inline-block' }} size={20} />
-      </SectionTab>
-    );
-  }),
-  Panel: ({ store }) => {
-    return <IdphotoPanel store={store} />;
-  },
-};
-export const InpaintSection: Section = {
-  name: 'inpaint',
-  visibleInList: false,
-  Tab: observer((props: SectionTabProps) => {
-    return (
-      <SectionTab {...{ name: translate('sidePanel.inpaint'), ...props }}>
-        <Eraser style={{ display: 'inline-block' }} size={20} />
-      </SectionTab>
-    );
-  }),
-  Panel: ({ store }) => {
-    return <InpaintPanel store={store} />;
-  },
-};
-
 export const DEFAULT_SECTIONS: Section[] = [
   TemplatesSection,
   TextSection,
@@ -295,9 +266,6 @@ export const DEFAULT_SECTIONS: Section[] = [
   BackgroundSection,
   LayersSection,
   SizeSection,
-  // 特殊的section
-  IdphotoSection,
-  InpaintSection,
 ];
 
 export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, defaultSection = 'templates' }) => {
@@ -327,13 +295,10 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
   const renderSections = defaultSections.filter(item => {
     return item.visibleInList !== false || item.name === defaultSection;
   });
-  const Panel = defaultSections.find(item => {
-    return item.name === store.openedSidePanel;
-  })?.Panel;
+  const currentSection = defaultSections.find(item => item.name === store.openedSidePanel);
+  const Panel = currentSection?.Panel;
   const tabsRef = useRef<HTMLDivElement>(null);
-  // 这些 panel 打开时不允许通过点击关闭（消除笔、证件照排版）
-  const NON_CLOSABLE_PANELS = ['inpaint', 'idphoto'];
-  const isNonClosable = NON_CLOSABLE_PANELS.includes(store.openedSidePanel);
+  const isNonClosable = currentSection?.nonClosable === true;
   return (
     <SidePanelContainer
       className={`bp5-navbar design-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}
