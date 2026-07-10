@@ -16,7 +16,8 @@ import { Plus, Minus, Trash2, Pointer, SquareDashed, CircleDashed, Eraser, Undo2
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import type { InpaintMode } from '@ydesign/core';
 import { translate } from '@ydesign/react-editor/utils/l10n';
-import { callInpaint } from '@ydesign/react-editor/config';
+import { inpaint } from '../utils/api';
+import axios from '../utils/use-axios';
 import { useProject } from '../project';
 
 export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store }) => {
@@ -149,10 +150,16 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
       // }, 60 * 1000);
       // ========================================
 
-      const response: any = await callInpaint({
+      const { method, url, data } = inpaint({
         imageFile: files.imageFile,
         maskFile: files.maskFile,
         sync: true,
+      });
+
+      const response: any = await axios({
+        method: method || 'POST',
+        url,
+        data,
       });
 
       console.log('消除结果：', response);

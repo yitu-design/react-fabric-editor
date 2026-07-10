@@ -6,7 +6,6 @@ import { extendToolbar, ElementContainer } from './element-container';
 import { ChangeEvent, useState, useRef, useMemo } from 'react';
 import { cssGradient2FabricGradient } from '@ydesign/core';
 import { localFileToURL } from '@/utils/file';
-import { getImageUpload } from '@/config';
 import { convertFillToPickerValue, getRandomColor } from '@/utils';
 import { observer } from 'mobx-react-lite';
 
@@ -84,14 +83,7 @@ const AddImage = observer(({ store }: { store: StoreType }) => {
 
     message.loading('图片上传中...', 0);
     for (const file of target.files) {
-      let url: string;
-      const upload = store.token ? getImageUpload() : null;
-      if (upload) {
-        const result = await upload(file);
-        url = typeof result === 'string' ? result : result.url;
-      } else {
-        url = (await uploadFunc(file)) as string;
-      }
+      const url = (await uploadFunc(file)) as string;
       const options = {
         type: 'image',
         src: url,

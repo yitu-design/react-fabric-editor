@@ -88,6 +88,7 @@ const ComponentsTypes: Record<string, React.FC<any>> = {
   many: ManyToolbar,
 };
 
+// 可以作为某些元素全部替换工具栏的场景
 export function registerToolbarComponent(type: string, reactComponent: any) {
   ComponentsTypes[type] = reactComponent;
 }

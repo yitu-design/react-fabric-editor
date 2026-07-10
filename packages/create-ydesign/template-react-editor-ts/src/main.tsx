@@ -4,7 +4,6 @@ import createStore from '@ydesign/react-editor/model/store';
 
 import App from './App';
 import { createProject, ProjectContext } from './project';
-import { setupBusinessApi } from './setup-business';
 
 /**
  * 创建编辑器 store
@@ -20,7 +19,6 @@ const store = createStore({
 
 // project 负责数据加载 / 自动保存 / 字体加载等业务逻辑
 const project = createProject({ store });
-setupBusinessApi();
 
 createRoot(document.getElementById('root')!).render(
   <ProjectContext.Provider value={project}>

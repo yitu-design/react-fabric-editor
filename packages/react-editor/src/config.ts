@@ -448,12 +448,4 @@ export const PathLineLibs: PresetLine[] = [
 
 // ========================================================================
 export { setTranslations, getTranslations } from './utils/l10n';
-export {
-  setImageUpload,
-  getImageUpload,
-  setInpaintApi,
-  callInpaint,
-  type ImageUploadFn,
-  type InpaintApiFn,
-  type InpaintRequestFn,
-} from './utils/business-api';
+export { registerToolbarComponent as unstable_registerToolbarComponent } from './toolbar/toolbar'; // 可以作为某些元素全部替换工具栏的场景
