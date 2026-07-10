@@ -34,7 +34,7 @@ function App() {
   }, []);
 
   return (
-    <div style={{ height: '100vh', width: '100vw' }}>
+    <div style={{ height: '100vh', width: '100vw', background: 'var(--ydl-color-bg-layout)' }}>
       <DesignEditorContainer className="design-app-container">
         <WorkspaceWrap>
           <Toolbar store={store} />

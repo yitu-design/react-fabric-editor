@@ -74,7 +74,8 @@ pnpm create ydesign my-editor --template react-photo-ts
 | 包 | 在 `@ydesign/react-editor` 中 | 模板 `package.json` | 原因 |
 | --- | --- | --- | --- |
 | `react` / `react-dom` | peer | ✅ 显式声明 | peer 依赖需由宿主项目提供 |
-| `antd` / `mobx` / `mobx-react-lite` / `mobx-state-tree` / `styled-components` | peer | ✅ 显式声明 | 同上 |
+| `mobx` / `mobx-react-lite` / `mobx-state-tree` / `styled-components` | peer | ✅ 显式声明 | 同上 |
+| `@ydesign/ui-react` / `@ydesign/ui-tokens` | dependencies（react-editor 传递） | ✅ 显式声明 | 主题系统与业务层 UI（顶栏、弹窗等） |
 | `@ydesign/react-editor` | — | ✅ 显式声明 | UI 库本体 |
 | `@ydesign/core` | dependencies（传递依赖） | ❌ 不声明 | 安装 UI 库时自动带入 |
 
@@ -84,7 +85,7 @@ pnpm create ydesign my-editor --template react-photo-ts
 
 它在 `@ydesign/react-editor` 的 **`dependencies`** 中声明，执行 `npm install` 时会作为**传递依赖自动安装**——这在所有 npm 版本上都成立，与 peer 依赖不同。
 
-而 `react`、`antd`、`mobx` 等属于 **peer 依赖**，存在以下差异：
+而 `react`、`mobx` 等属于 **peer 依赖**，存在以下差异：
 
 | 包管理器 | `dependencies`（如 `@ydesign/core`） | `peerDependencies`（如 `react`） |
 | --- | --- | --- |

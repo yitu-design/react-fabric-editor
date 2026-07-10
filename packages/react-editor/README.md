@@ -2,9 +2,11 @@
 
 https://ydesign.com/
 
-基于 React 的 **Canva 类网页设计编辑器 UI 库**。画布渲染与对象操作由 [`@ydesign/core`](https://github.com/liaojunhao/react-fabric-editor) 负责，本包提供顶栏、侧边栏、工具栏、画布工作区等完整 UI，以及 MobX 状态层（`store`）与业务层（`project`）。
+基于 React 的 **Canva 类网页设计编辑器 UI 库**。画布渲染与对象操作由 [`@ydesign/core`](https://github.com/liaojunhao/react-fabric-editor) 负责，本包提供侧边栏、工具栏、画布工作区等 **编辑器 UI 骨架**，以及 MobX 状态层（`store`）。
 
-完整集成示例见仓库内 [`apps/demo`](../../apps/demo)；也可通过脚手架一键生成：
+> **产品边界（0.5.0+）**：云端保存、顶栏、业务 API、证件照/消除笔等业务面板**不在 SDK 内**，请参考仓库 [`apps/demo`](../../apps/demo) 或脚手架 `react-editor-ts` 模板自行接入。
+
+完整集成示例见 [`apps/demo`](../../apps/demo)；也可通过脚手架一键生成：
 
 ```bash
 npm create ydesign@latest my-editor -- --template react-editor-ts
@@ -15,6 +17,7 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 ## 目录
 
 - [架构概览](#架构概览)
+- [产品边界](#产品边界)
 - [安装](#安装)
 - [三种接入方式](#三种接入方式)
 - [UI 布局规范](#ui-布局规范)
@@ -22,11 +25,12 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 - [Store API](#store-api)
 - [侧边栏（SidePanel）](#侧边栏sidepanel)
 - [工具栏（Toolbar）](#工具栏toolbar)
-- [顶栏与云端保存（Project）](#顶栏与云端保存project)
+- [业务层参考实现（demo）](#业务层参考实现demo)
 - [配置与扩展](#配置与扩展)
 - [子路径导入](#子路径导入)
 - [构建产物](#构建产物)
 - [依赖说明](#依赖说明)
+- [从 0.4.x 迁移](#从-04x-迁移)
 - [License](#license)
 
 ---
@@ -35,10 +39,10 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Topbar（可选）          文件菜单 / 标题 / 保存状态 / 下载   │
+│  Topbar（业务层，可选）  文件菜单 / 标题 / 保存状态 / 下载   │
 ├──────────┬──────────────────────────────────────────────────┤
 │ SidePanel│  Toolbar        撤销重做 / 元素工具 / 公共操作    │
-│ （可选）  ├──────────────────────────────────────────────────┤
+│ （SDK）   ├──────────────────────────────────────────────────┤
 │ 模板     │                                                  │
 │ 文本     │  Workspace          Fabric 画布（@ydesign/core）  │
 │ 图片     │                                                  │
@@ -49,13 +53,30 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 
 **数据流：**
 
-| 层级 | 职责 |
-| --- | --- |
-| `store`（MobX-State-Tree） | UI 状态：选中元素、缩放、侧边栏、背景色、图层顺序等；代理调用 `store.editor` 上的 Handler |
-| `store.editor`（`@ydesign/core` Editor） | 画布实例：对象增删改、历史记录、渲染导出、裁剪、滤镜等 |
-| `project`（可选） | 业务层：自动保存、远程加载、字体同步、URL 路由 |
+| 层级 | 职责 | 所在包 |
+| --- | --- | --- |
+| `store`（MobX-State-Tree） | UI 状态：选中元素、缩放、侧边栏、背景色、图层顺序等 | `@ydesign/react-editor` |
+| `store.editor`（`@ydesign/core` Editor） | 画布实例：对象增删改、历史记录、渲染导出、裁剪、滤镜等 | `@ydesign/core` |
+| `project` / `topbar` / API（可选） | 自动保存、远程加载、字体同步、URL 路由等业务逻辑 | **业务项目**（见 demo） |
 
-所有 UI 组件通过 `store: StoreType` 接入，**不要**在业务代码中直接操作 DOM 画布。
+所有 SDK UI 组件通过 `store: StoreType` 接入，**不要**在业务代码中直接操作 DOM 画布。
+
+---
+
+## 产品边界
+
+| 能力 | SDK 内置 | 业务层（demo / 模板） |
+| --- | :---: | :---: |
+| SidePanel / Toolbar / Workspace | ✅ | — |
+| Store / 画布操作 | ✅ | — |
+| 默认 Section（模板、文字、图片…） | ✅ | — |
+| Topbar / 文件菜单 / 高级下载 | — | ✅ `demo/src/topbar/` |
+| Project / 云端保存 / 字体 API | — | ✅ `demo/src/project.ts` |
+| 证件照 / 消除笔面板 | — | ✅ `demo/src/sections/` |
+| TextAiWrite 等业务工具栏项 | — | ✅ `demo/src/toolbar/` |
+| 后端 API 对接 | — | ✅ `demo/src/utils/api.ts` |
+
+SDK 只提供可复用的编辑器 UI，业务逻辑由宿主应用自行组装。
 
 ---
 
@@ -65,13 +86,13 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 npm install @ydesign/react-editor
 ```
 
-**必须**同时安装 peer 依赖，并在入口引入样式：
+**必须**在入口引入样式：
 
 ```ts
 import '@ydesign/react-editor/style.css';
 ```
 
-peer 依赖：`react`、`react-dom`、`antd`、`mobx`、`mobx-react-lite`、`mobx-state-tree`、`styled-components`。详见 [依赖说明](#依赖说明)。
+peer 依赖：`react`、`react-dom`、`mobx`、`mobx-react-lite`、`mobx-state-tree`、`styled-components`。UI 组件来自 `@ydesign/ui-react`（已作为 dependencies 自动安装）。详见 [依赖说明](#依赖说明)。
 
 ---
 
@@ -88,18 +109,17 @@ import '@ydesign/react-editor/style.css';
 const { store, root } = createDesignEditorApp({
   container: document.getElementById('root')!,
   key: 'YOUR_LICENSE_KEY', // https://ydesign.com/cabinet/
-  // 可选：只显示部分侧边栏
   sections: ['text', 'photos', 'shapes', 'upload', 'background', 'layers'],
 });
 
 // createDemoApp 是 createDesignEditorApp 的别名
 ```
 
-内置布局：侧边栏 + 工具栏 + 画布 + 缩放按钮 + 下载按钮。
+内置布局：侧边栏 + 工具栏 + 画布 + 缩放按钮 + 下载按钮（一键 PNG）。
 
 ### 2. 组件拼装（推荐，可完全定制）
 
-按需组合导出组件，参考 [`apps/demo/src/App.tsx`](../../apps/demo/src/App.tsx)：
+按需组合 SDK 组件；顶栏、Project、业务 Section 从业务目录引入。参考 [`apps/demo/src/App.tsx`](../../apps/demo/src/App.tsx)：
 
 ```tsx
 import {
@@ -107,37 +127,42 @@ import {
   SidePanelWrap,
   WorkspaceWrap,
 } from '@ydesign/react-editor';
-import { Topbar } from '@ydesign/react-editor/topbar';
 import { SidePanel } from '@ydesign/react-editor/side-panel';
 import { Toolbar } from '@ydesign/react-editor/toolbar';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
 import createStore from '@ydesign/react-editor/model/store';
-import { createProject, ProjectContext } from '@ydesign/react-editor/project';
 import '@ydesign/react-editor/style.css';
 
-const store = createStore({ key: 'YOUR_LICENSE_KEY' });
-const project = createProject({ store });
+// 以下为业务层（demo / 脚手架模板提供，不在 SDK 内）
+import { Topbar } from './topbar/topbar';
+import { useProject } from './project';
+import { resolveSections } from './sections';
+import { toolbarComponents } from './toolbar';
 
-createRoot(document.getElementById('root')!).render(
-  <ProjectContext.Provider value={project}>
-    <ConfigProvider theme={{ /* antd 主题 */ }}>
+const store = createStore({ key: 'YOUR_LICENSE_KEY' });
+
+function App() {
+  const project = useProject();
+
+  return (
+    <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Topbar store={store} />
       <DesignEditorContainer>
         <SidePanelWrap>
-          <SidePanel store={store} defaultSection="templates" />
+          <SidePanel store={store} sections={resolveSections()} defaultSection="templates" />
         </SidePanelWrap>
         <WorkspaceWrap>
-          <Toolbar store={store} />
+          <Toolbar store={store} downloadButtonEnabled components={toolbarComponents} />
           <Workspace store={store} />
           <ZoomButtons store={store} />
           <RulerButton store={store} />
         </WorkspaceWrap>
       </DesignEditorContainer>
-    </ConfigProvider>
-  </ProjectContext.Provider>
-);
+    </div>
+  );
+}
 ```
 
 ### 3. CDN / UMD（无打包器）
@@ -172,24 +197,13 @@ createRoot(document.getElementById('root')!).render(
 
 | 场景 | 组件 |
 | --- | --- |
-| **完整设计编辑器** | Topbar + SidePanel + Toolbar + Workspace + ZoomButtons + RulerButton |
+| **完整设计编辑器** | Topbar（业务）+ SidePanel + Toolbar + Workspace + ZoomButtons + RulerButton |
 | **最小编辑器** | Toolbar + Workspace + ZoomButtons（无侧边栏、无顶栏） |
 | **图片编辑器** | 精简 SidePanel（`upload` / `photos`）+ ImageToolbar 相关能力 |
 
-根节点建议占满视口：
+### 主题
 
-```tsx
-<div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column' }}>
-  <Topbar store={store} />
-  <div style={{ height: 'calc(100% - 55px)', flex: 1 }}>
-    <DesignEditorContainer>...</DesignEditorContainer>
-  </div>
-</div>
-```
-
-### Ant Design 包裹
-
-UI 组件内部使用 antd，**建议在根节点包裹 `ConfigProvider`**（主题色、暗色模式等）。demo 中通过 `prefers-color-scheme` 切换 `theme.darkAlgorithm`。
+SDK 使用 `@ydesign/ui-tokens` CSS 变量（如 `--ydl-color-bg-layout`）。demo 中通过 `@ydesign/ui-react` 的 `ThemeSwitcher` 切换明暗与主色，业务项目可按需接入。
 
 ---
 
@@ -203,9 +217,7 @@ UI 组件内部使用 antd，**建议在根节点包裹 `ConfigProvider`**（主
 import createStore from '@ydesign/react-editor/model/store';
 
 const store = createStore({
-  key: 'YOUR_LICENSE_KEY',       // 必填，License Key
-  token: 'YOUR_JWT_TOKEN',       // 可选，云端 API 鉴权
-  workspaceId: 'YOUR_WORKSPACE', // 可选，工作区 ID
+  key: 'YOUR_LICENSE_KEY', // 必填，License Key
 });
 ```
 
@@ -214,10 +226,8 @@ const store = createStore({
 ### 选中元素
 
 ```ts
-// 设置选中（传元素 id 数组）
 store.selectElements(['element-id-1']);
 
-// 读取当前选中实例
 store.selectedElements   // FabricObject[]
 store.selectedShapes     // 递归展开 group 后的子元素
 store.selectedElementsIds
@@ -232,7 +242,6 @@ useEffect(() => {
   store.setSize({ width: 1080, height: 1080 });
   store.setUnit({ unit: 'px', dpi: 72 });
   store.setBackgroundColor('#ffffff', false);
-  // 初始化历史记录（跳过首次 change 监听前的脏状态）
   store.editor?.objectsHandler.updateContextObjects();
   store.editor?.historyHandler.init();
 }, []);
@@ -241,10 +250,8 @@ useEffect(() => {
 ### 加载 / 导出
 
 ```ts
-// 从 JSON 模板加载
 await store.loadJSON(templateData);
 
-// 导出
 const json = store.toJSON();
 const blob = await store.toBlob({ multiplier: 2, format: 'png' });
 await store.saveAsImage({ multiplier: 1, format: 'jpeg', fileName: 'design' });
@@ -273,29 +280,6 @@ await store.saveAsImage({ multiplier: 1, format: 'jpeg', fileName: 'design' });
 | `clone()` | 复制选中元素 |
 | `selectElements(ids)` | 设置选中 |
 
-添加元素示例：
-
-```ts
-await store.addElement({
-  type: 'textbox',
-  text: '双击编辑文字',
-  fontFamily: 'Roboto',
-  fontSize: 44,
-  left: 100,
-  top: 100,
-  width: 400,
-});
-
-await store.addElement({
-  type: 'image',
-  src: 'https://example.com/photo.jpg',
-  left: 0,
-  top: 0,
-  width: 800,
-  height: 600,
-});
-```
-
 ### 图层
 
 | 方法 | 说明 |
@@ -318,35 +302,16 @@ await store.addElement({
 
 Store 提供 `addFont` / `removeFont` / `loadFont`；字体库（`globalFonts`）、CSS 注入、加载检测等底层实现在 `@ydesign/editor-store`。
 
-**完整架构说明**（两套列表、loadJSON 交集、注入策略、UI 消费路径）见 [editor-store 字体处理架构](../editor-store/README.md#字体处理架构)。
+**完整架构说明**见 [editor-store 字体处理架构](../editor-store/README.md#字体处理架构)。
 
 ```ts
-// 写入项目字体并加载
 store.addFont({ fontFamily: 'MyFont', url: 'https://.../font.woff2', name: '我的字体' });
 await store.loadFont('MyFont');
 ```
 
-**业务层（react-editor 参考实现）**
-
-| 入口 | 职责 |
-| --- | --- |
-| `project.getGlobalFont(fonts?)` | 从团队 API 拉取字体，写入 `globalFonts` 字体库 |
-| `toolbar/text-toolbar.tsx` | 字体下拉：合并画布已用字体 + 项目字体 + 全局库，懒加载预览 |
-| `side-panel/text-panel.tsx` | 上传本地字体（base64）、管理 `store.fonts` |
-
-典型初始化顺序：
-
-```ts
-// 1. 先拉字体库（需要 token）
-await project.getGlobalFont();
-
-// 2. 再加载设计稿（loadJSON 会与 globalFonts 求交集）
-await project.firstLoad();
-```
+从团队 API 拉取字体、在 `loadJSON` 前初始化字体库等**业务逻辑**，请参考 demo 的 `project.getGlobalFont()`。
 
 ### 直接访问 Editor Handler
-
-需要更底层能力时，通过 `store.editor` 访问 `@ydesign/core` Handler：
 
 ```ts
 store.editor?.objectsHandler.addJson(...)
@@ -359,7 +324,7 @@ store.editor?.rendererHandler.toDataURL(...)
 
 ## 侧边栏（SidePanel）
 
-### 内置 Section
+### 内置 Section（`DEFAULT_SECTIONS`）
 
 | name | 面板 | 默认显示在 Tab 列表 |
 | --- | --- | --- |
@@ -371,31 +336,27 @@ store.editor?.rendererHandler.toDataURL(...)
 | `background` | 背景 | ✅ |
 | `layers` | 图层 | ✅ |
 | `size` | 尺寸调整 | ✅ |
-| `idphoto` | 证件照排版 | ❌（程序打开） |
-| `inpaint` | AI 消除笔 | ❌（程序打开） |
+
+证件照（`idphoto`）、消除笔（`inpaint`）等业务面板**不在 SDK 默认列表中**，需在业务层自定义 Section 后传入 `sections` prop。参考 [`apps/demo/src/sections/`](../../apps/demo/src/sections/)。
 
 ### 筛选显示的 Section
 
 ```tsx
-// 方式一：传 name 数组
 <SidePanel
   store={store}
   sections={['text', 'photos', 'shapes', 'upload']}
   defaultSection="text"
 />
-
-// 方式二：createDesignEditorApp 的 sections 参数同理
 ```
 
 ### 自定义 Section
 
 ```tsx
-import { SectionTab, type Section } from '@ydesign/react-editor/side-panel';
-import { MyPanel } from './MyPanel';
+import { SectionTab, DEFAULT_SECTIONS, type Section } from '@ydesign/react-editor/side-panel';
 
 const MySection: Section = {
   name: 'my-panel',
-  Tab: (props) => (
+  Tab: props => (
     <SectionTab name="自定义" {...props}>
       <MyIcon size={20} />
     </SectionTab>
@@ -403,17 +364,26 @@ const MySection: Section = {
   Panel: ({ store }) => <MyPanel store={store} />,
 };
 
-<SidePanel store={store} sections={[MySection, 'text', 'shapes']} />
+// SDK 默认面板 + 业务面板
+<SidePanel store={store} sections={[...DEFAULT_SECTIONS, MySection]} />
 ```
 
-### 程序打开特殊面板
+### `nonClosable`：沉浸式工作流
 
-```ts
-store.openSidePanel('inpaint');  // 消除笔模式（工具栏会隐藏部分操作）
-store.openSidePanel('idphoto');  // 证件照排版
+对于消除笔、证件照等需要用户完成操作后才能关闭的面板，设置 `nonClosable: true`：
+
+```tsx
+const InpaintSection: Section = {
+  name: 'inpaint',
+  visibleInList: false,
+  nonClosable: true, // 打开后不可点击遮罩 / Tab 关闭
+  Tab: /* ... */,
+  Panel: ({ store }) => <InpaintPanel store={store} />,
+};
+
+// 程序打开
+store.openSidePanel('inpaint');
 ```
-
-`inpaint` 和 `idphoto` 打开后，侧边栏不可通过点击关闭，需由面板内逻辑结束。
 
 ---
 
@@ -443,6 +413,8 @@ store.openSidePanel('idphoto');  // 证件照排版
 />
 ```
 
+SDK 内置 `DownloadButton` 为一键 PNG 导出。带格式/质量/倍率选择的**高级下载**见 demo 的 `topbar/download-button.tsx`。
+
 ### 注册自定义元素工具栏
 
 ```ts
@@ -451,60 +423,64 @@ import { registerToolbarComponent } from '@ydesign/react-editor/toolbar';
 registerToolbarComponent('my-type', MyTypeToolbar);
 ```
 
-### 扩展工具栏子项
+### 扩展工具栏子项（`extendToolbar`）
 
-通过 `components` 传入以元素 type 为前缀的命名组件，由 `extendToolbar` 自动收集：
+通过 `components` 传入**以工具栏 type 为前缀**命名的组件，由 `extendToolbar` 自动收集：
+
+| 工具栏 | `extendToolbar` 的 `type` | 组件名前缀示例 |
+| --- | --- | --- |
+| 无选中 | `default` | `DefaultMyFeature` |
+| 文字 | `text` | `TextAiWrite` |
+| 图片 | `image` | `ImageMyFilter` |
+| 形状 | `figure` | `FigureMyTool` |
 
 ```tsx
-<Toolbar
-  store={store}
-  components={{
-    textMyFeature: () => <MyTextFeature store={store} />,
-  }}
-/>
+// demo/src/toolbar/text-ai-write.tsx
+export const TextAiWrite = ({ store, element }) => (/* ... */);
+
+export const toolbarComponents = {
+  TextAiWrite, // 仅出现在选中文字时的 TextToolbar
+};
+
+<Toolbar store={store} components={toolbarComponents} />
 ```
+
+> 组件名必须**以 type 开头**且**不等于 type 本身**（如 `Text` 不行，`TextAiWrite` 可以）。
 
 ---
 
-## 顶栏与云端保存（Project）
+## 业务层参考实现（demo）
 
-`Topbar` 依赖 `ProjectContext`，用于文件菜单、设计名称、保存状态指示。
+以下能力已从 SDK 迁出，完整参考实现位于 [`apps/demo/src/`](../../apps/demo/src/)：
 
-### 基本接入
+| 文件 / 目录 | 职责 |
+| --- | --- |
+| `project.ts` | 自动保存、远程加载、字体 API、`ProjectContext` |
+| `topbar/` | 顶栏、文件菜单、高级下载、PSD 导入 |
+| `utils/api.ts` | 后端端点构造与请求 |
+| `sections/` | 证件照、消除笔等业务 Section |
+| `toolbar/text-ai-write.tsx` | 文字 AI 写作工具栏扩展 |
+
+### Project 接入模式（业务层）
 
 ```tsx
-import { createProject, ProjectContext } from '@ydesign/react-editor/project';
+// demo/src/project.ts 提供 createProject / ProjectContext / useProject
+import { useProject } from './project';
 
-const project = createProject({ store });
-
-<ProjectContext.Provider value={project}>
-  <Topbar store={store} logo="/logo.svg" onLogoClick={() => router.push('/')} />
-</ProjectContext.Provider>
+const project = useProject();
+await project.getGlobalFont();  // 拉取团队字体
+await project.firstLoad();      // 从 URL 或远程加载设计
 ```
-
-### Project 能力
 
 | 属性 / 方法 | 说明 |
 | --- | --- |
 | `firstLoad(data?)` | 从 URL 参数或传入 JSON 加载设计 |
-| `save()` | 手动触发保存（渲染缩略图 + 上传 + 更新记录） |
+| `save()` | 手动触发保存 |
 | `getGlobalFont(fonts?)` | 加载团队字体到全局字体库 |
 | `status` | `loading` / `save` / `has-changes` / `saving` / `saved` |
-| `name` | 设计标题（双向绑定） |
 | `skipSaving` | 设为 `true` 可暂停自动保存 |
-| `setLanguage(lang)` | 切换语言并持久化 |
 
-自动保存：`project` 监听 `store.on('change')`，防抖 5 秒后调用 `save()`。需要 `token` 才会实际上传。
-
-### 配置后端地址
-
-```ts
-import { setBaseURL } from '@ydesign/react-editor/config';
-
-setBaseURL('https://your-api.com');
-```
-
-### URL 参数约定（与 demo 一致）
+### URL 参数约定（demo 实现）
 
 | 参数 | 说明 |
 | --- | --- |
@@ -512,8 +488,6 @@ setBaseURL('https://your-api.com');
 | `?id=xxx&type=record` | 从作图记录加载 |
 | `?createEmptyPoster=true` | 创建空白画布 |
 | `?width=1000&height=1000&unit=px&dpi=72` | 空白画布尺寸 |
-| `?createInfo={"bg":{"backgroundColor":"#fff"}}` | 空白画布背景 |
-| `?open=<双重编码的图片URL>` | 空白画布并以图片填充 |
 | `?sections=text,photos,shapes` | 限定侧边栏 |
 | `?defaultSection=text` | 默认打开的侧边栏 |
 
@@ -527,53 +501,46 @@ setBaseURL('https://your-api.com');
 import { PathShapeLibs, PathLineLibs } from '@ydesign/react-editor/config';
 ```
 
-可在业务层基于这些配置扩展 `ShapesPanel` 的展示，或参考其结构自定义形状数据。
-
 ### 多语言
 
 ```ts
 import { setTranslations } from '@ydesign/react-editor/config';
-import zh from './translations/zh-ch.json';
 
 setTranslations(zh, { validate: true });
 ```
 
 翻译 key 分布在 `toolbar.*`、`sidePanel.*`、`topbar.*` 等命名空间。`translate('sidePanel.text')` 可在业务代码中使用。
 
-### 替换 API 端点
+### 不稳定 API
 
 ```ts
-import { setAPI, URLS } from '@ydesign/react-editor/config';
-
-setBaseURL('https://your-api.com');
-// URLS 提供 fontList、templateList、uploadImage、createRecord 等端点构造
+import { unstable_registerToolbarComponent } from '@ydesign/react-editor/config';
 ```
 
-### 主题与暗色模式
-
-antd `ConfigProvider` 控制主色和暗色算法；画布区域背景通过 Tailwind 类名 `dark:bg-[#92969d]` 适配，需保证 `style.css` 已引入。
+用于在 config 入口注册自定义元素工具栏（与 `@ydesign/react-editor/toolbar` 的 `registerToolbarComponent` 相同）。
 
 ---
 
 ## 子路径导入
 
-本包采用**多入口 ESM** 构建，支持按需导入以优化 tree-shaking：
+本包采用**多入口 ESM** 构建，支持按需导入：
 
 ```ts
 // 主入口
 import { DesignEditorApp, createDesignEditorApp } from '@ydesign/react-editor';
 
-// 子模块
+// SDK 子模块
 import { Toolbar, registerToolbarComponent } from '@ydesign/react-editor/toolbar';
-import { SidePanel, DEFAULT_SECTIONS } from '@ydesign/react-editor/side-panel';
+import { SidePanel, DEFAULT_SECTIONS, type Section } from '@ydesign/react-editor/side-panel';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import createStore from '@ydesign/react-editor/model/store';
-import { createProject } from '@ydesign/react-editor/project';
-import { PathShapeLibs, setTranslations, setBaseURL } from '@ydesign/react-editor/config';
+import { PathShapeLibs, setTranslations } from '@ydesign/react-editor/config';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 import { unitToPx, pxToUnitRounded } from '@ydesign/react-editor/utils/unit';
 import { useLock } from '@ydesign/react-editor/hooks/use-lock';
 ```
+
+> **0.5.0 起已移除**：`@ydesign/react-editor/project`、`@ydesign/react-editor/topbar/*`，以及 config 中的 `setBaseURL` / `setAPI` / `getBaseURL`。
 
 完整导出列表见 [`package.json` exports 字段](./package.json)。
 
@@ -588,8 +555,8 @@ import { useLock } from '@ydesign/react-editor/hooks/use-lock';
 | ESM 多入口 | `dist/**/*.js` | ESM | npm / Vite / Webpack 等打包器 |
 | UMD 单文件 | `dist/react-editor.bundle.js` | UMD | CDN / `<script>` 标签 |
 
-- **ESM**：peer 依赖和 `@ydesign/core` 不内联，由宿主项目提供；保留空白以维持 tree-shaking。
-- **UMD**：React、mobx、antd 等全部内联，暴露 `window.YDesignEditor`。
+- **ESM**：peer 依赖和 `@ydesign/core` 不内联，由宿主项目提供。
+- **UMD**：React、mobx、`@ydesign/ui-react` 等内联，暴露 `window.YDesignEditor`。
 - 样式统一在 `dist/style.css`，路径 `@ydesign/react-editor/style.css`。
 
 ---
@@ -598,19 +565,39 @@ import { useLock } from '@ydesign/react-editor/hooks/use-lock';
 
 ### Peer 依赖（宿主项目必须安装）
 
-`react`、`react-dom`、`antd`、`mobx`、`mobx-react-lite`、`mobx-state-tree`、`styled-components`
+`react`、`react-dom`、`mobx`、`mobx-react-lite`、`mobx-state-tree`、`styled-components`
 
 ### 传递依赖（自动安装）
 
-`@ydesign/core` 列在本包的 `dependencies` 中，`npm install @ydesign/react-editor` 时会自动安装。标准集成**无需**在业务 `package.json` 中声明。
+`@ydesign/core`、`@ydesign/ui-react`、`@ydesign/ui-tokens`、`@ydesign/editor-store` 列在本包 `dependencies` 中，标准集成**无需**在业务 `package.json` 中重复声明。
 
-**需要手动安装 `@ydesign/core` 的情况：** 业务代码直接 `import from '@ydesign/core'`（如自定义 Handler、`ITemplate` 类型）。pnpm 严格模式下传递依赖不可直接 import：
+**需要手动安装的情况：** 业务代码直接 `import from '@ydesign/core'`（如自定义 Handler、`ITemplate` 类型）。pnpm 严格模式下传递依赖不可直接 import：
 
 ```bash
 pnpm add @ydesign/core
 ```
 
-更多脚手架层面的说明见 [create-ydesign · 依赖说明](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/create-ydesign/README.md#依赖说明)。
+更多脚手架说明见 [create-ydesign · 依赖说明](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/create-ydesign/README.md#依赖说明)。
+
+---
+
+## 从 0.4.x 迁移
+
+| 0.4.x（已移除） | 0.5.0 迁移方式 |
+| --- | --- |
+| `import from '@ydesign/react-editor/project'` | 复制 demo `project.ts` 到业务项目 |
+| `import from '@ydesign/react-editor/topbar'` | 复制 demo `topbar/` 到业务项目 |
+| `setBaseURL` / `setAPI` | 在业务层自建 `utils/api.ts` |
+| 内置 `IdphotoSection` / `InpaintSection` | 参考 demo `sections/` 自定义接入 |
+| 内置 `TextAiWrite` | 参考 demo `toolbar/text-ai-write.tsx` |
+| COS 上传（`store.token` + 默认上传） | 业务层自行实现上传；SDK 默认上传为本地 blob URL |
+| 高级下载 Popover | 参考 demo `topbar/download-button.tsx` |
+
+或使用脚手架重新生成项目：
+
+```bash
+npm create ydesign@latest my-editor -- --template react-editor-ts
+```
 
 ---
 

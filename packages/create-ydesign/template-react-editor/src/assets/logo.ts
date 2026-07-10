@@ -1,0 +1,3 @@
+/** Demo 默认 Logo */
+export const DEFAULT_LOGO =
+  'https://pub-d7c4dca6f69c4b329766184b707dc826.r2.dev/images/2026-03-20/90d9e12a-edaa-447b-9ac2-6fdd7ec6397c/97900353-048f-4792-91bd-bdcd2d751d3b/9ed1f974-dcba-42e8-9e51-6730d2cc3ae7.png';
