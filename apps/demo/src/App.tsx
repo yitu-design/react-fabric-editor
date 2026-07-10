@@ -24,6 +24,7 @@ import '@ydesign/react-editor/style.css';
 import zhCh from './translations/zh-ch.json';
 import enUs from './translations/en.json';
 import { resolveSections } from './sections';
+import { toolbarComponents } from './toolbar';
 
 function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();
@@ -156,7 +157,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
             <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={resolveSections(params.sections ?? undefined)} />
           </SidePanelWrap>
           <WorkspaceWrap>
-            <Toolbar store={store} downloadButtonEnabled />
+            <Toolbar store={store} downloadButtonEnabled components={toolbarComponents} />
             <Workspace store={store} />
             <ZoomButtons store={store} />
             <RulerButton store={store} />

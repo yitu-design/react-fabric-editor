@@ -157,10 +157,10 @@ type PageProps = {
 };
 export const DefaultToolbar = ({ store, components }: PageProps) => {
   const keys = ['DefaultBackgroundPicker', 'DefaultAddImage', 'DefaultAddText'];
-  const currentTextToolbar = extendToolbar({ type: 'text', usedItems: keys, components: components });
+  const currentToolbar = extendToolbar({ type: 'default', usedItems: keys, components: components });
   return (
     <ElementContainer
-      items={currentTextToolbar}
+      items={currentToolbar}
       itemRender={(r: string) => {
         const RenderComponent = components[r] || PROPS_MAP[r];
         return RenderComponent && <RenderComponent store={store} key={r} />;

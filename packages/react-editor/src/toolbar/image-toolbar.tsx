@@ -179,11 +179,11 @@ const PROPS_MAP: { [key: string]: any } = {
 export const ImageToolbar = observer(({ store, components }: Props) => {
   const selectedElements = store.selectedElements;
   const keys = ['ImageFlip', 'ImageFilters', 'ImageFitToBackground', 'ImageClip', 'ImageCrop', 'ImageRemoveBackground', 'ImageEraserPen'];
-  const currentTextToolbar = extendToolbar({ type: 'text', usedItems: keys, components: components });
+  const currentToolbar = extendToolbar({ type: 'image', usedItems: keys, components: components });
 
   return (
     <ElementContainer
-      items={currentTextToolbar}
+      items={currentToolbar}
       itemRender={(r: string) => {
         const RenderComponent = components[r] || PROPS_MAP[r];
         return RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />;

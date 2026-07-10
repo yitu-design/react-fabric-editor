@@ -23,7 +23,6 @@ import { FixedSizeList } from 'react-window';
 import styled from 'styled-components';
 
 import { FiltersPicker } from './filters-picker';
-import { TextAiWrite } from './text-ai-write';
 
 import { translate } from '@/utils/l10n';
 
@@ -584,12 +583,11 @@ const PROPS_MAP: { [key: string]: any } = {
   TextFontVariant: TextFontVariant,
   TextSpacing: TextSpacing,
   TextFilters: FiltersPicker,
-  TextAiWrite: TextAiWrite,
 };
 
 export const TextToolbar = observer(({ store, components }: PageProps) => {
   const selectedElements = store.selectedElements;
-  const keys = ['TextFill', 'TextFontFamily', 'TextFontSize', 'TextFontVariant', 'TextSpacing', 'TextFilters', 'TextAiWrite'];
+  const keys = ['TextFill', 'TextFontFamily', 'TextFontSize', 'TextFontVariant', 'TextSpacing', 'TextFilters'];
   const currentTextToolbar = extendToolbar({ type: 'text', usedItems: keys, components: components });
   return (
     <ElementContainer
