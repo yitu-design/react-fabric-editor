@@ -25,7 +25,7 @@
         ↓
 @ydesign/editor-store         ← 通用 Store（MST + 少量裸 mobx，框架无关）⭐
         ↓
-@ydesign/react-editor         ← React UI 组装 + project 业务参考实现
+@ydesign/react-editor         ← React UI 组装（业务 project 在 apps/demo）
 @ydesign/vue-editor（规划）    ← Vue UI 组装 + project 业务参考实现
 ```
 
@@ -64,10 +64,12 @@ flowchart TB
 
 `Store` 用 MST 定义，是编辑器的**应用状态中心**：
 
-- **UI 状态**：`width` / `height` / `scale` / `unit` / `openedSidePanel` / `selectedElementsIds` / `backgroundColor` / `fonts` …
-- **画布代理**：`set()`、`addElement()`、`deleteElements()`、`setSize()`、`setBackgroundColor()` → 转调 `store.editor.*Handler`
+- **UI / 会话状态**：`width` / `height` / `scale` / `unit` / `openedSidePanel` / `selectedElementsIds` / `backgroundColor` / `fonts` …
+- **高频画布便利封装**（薄代理）：`set()`、`addElement()`、`deleteElements()`、`setSize()`、`setBackgroundColor()` → 转调 `store.editor.*Handler`
 - **快照与变更**：`onSnapshot(self.objects)` 驱动 `store.on('change', callback)`（供自动保存等业务层使用）
 - **异步流程**：`flow`（如 `loadJSON`）
+
+**不是**「所有画布能力的唯一入口」。历史、真实缩放、裁剪、滤镜、对齐、组合等仍走 `store.editor?.xxxHandler`。设计原则见下方 **§4.1 Store vs Handler**。
 
 关键设计：
 
@@ -86,14 +88,14 @@ MST 底层就是 MobX，但项目里还有几处**直接使用 mobx**：
 | 位置 | 用法 | 原因 |
 |---|---|---|
 | `editor-store/store.ts` | `reaction`、`observable(TOKEN)` | 监听 `fonts` 变化自动 `loadFont`；token 容器 |
-| `react-editor/project.ts` | `makeAutoObservable(this)` | `Project` 是业务类（自动保存、接口、路由），不走 MST |
+| `react-editor/project.ts` | `makeAutoObservable(this)` | ~~已迁出~~ → 现为 `apps/demo/src/project.ts`（业务类：自动保存、接口、路由） |
 | `react-editor/utils/l10n.ts` | `observable` 翻译表 | 轻量全局 i18n |
 | 部分 side-panel | `reaction` | 局部副作用 |
 
 归纳：
 
 - **编辑器主状态** → MST（`editor-store`）
-- **业务层 Project、i18n 等** → 普通 MobX class / observable
+- **业务层 Project、i18n 等** → 普通 MobX class / observable（Project 在业务仓库 / demo）
 
 ### 3.3 `mobx-react-lite` — 仅 React UI 绑定
 
@@ -125,6 +127,36 @@ export const Toolbar = observer(({ store }) => {
 | `selectedShapes` | computed view | 递归展开 group，过滤出非 group 形状 |
 
 **`store.editor`** 在 `Workspace` mount 之前为 `null`；初始化、历史、导出等都要 `store.editor?.xxx` 可选链。
+
+### 4.1 Store vs Handler（设计原则）
+
+底层是 Fabric.js Handler；Store 上部分方法是为 DX 做的薄封装（曾参考 Polotno「一切走 store」）。**不必把所有 Handler 再包一层。**
+
+| 分类 | 用哪里 | 例子 |
+| --- | --- | --- |
+| **A. Store 自有** | 仅 `store.*` | `setUnit`、`openSidePanel`、`fonts`、`selectElements(ids)`、`setScale`（显示值） |
+| **B. Store 便利** | 优先 `store.*` → 转发 Handler | `set` / `addElement` / `setSize` / `loadJSON` / `toBlob` / `moveElements*` |
+| **C. Handler 专用** | `store.editor?.xxxHandler` | `historyHandler`、`zoomHandler`（真实缩放）、裁剪/滤镜/对齐/组合/消除笔… |
+
+**易混双通道：**
+
+| 主题 | Store | Handler |
+| --- | --- | --- |
+| 选中 | `selectElements(string[])` 写 MST ids | `objectsHandler.select(FabricObject[])` 改画布选区 |
+| 缩放 | `setScale` / `scale` UI 数字 | `zoomHandler.zoomToFit` 等真实视口 |
+
+**空 stub（勿用）：** `store.clear()`、`store.setElementZIndex` → 用对应 Handler。
+
+**新增 API 规则：**
+
+1. 需要可观察 UI 镜像或跨面板高频复用 → 可留在 Store（B）
+2. 模式化引擎能力（历史、工具模式）→ 只暴露 Handler（C）
+3. 已有 Handler 就不要为「像 Polotno」再空包一层
+
+对外集成文档的完整决策表见：
+
+- [`packages/react-editor/README.md` · Store vs Handler](../../packages/react-editor/README.md#store-vs-handler)
+- [`.agents/skills/react-editor/api-reference.md`](../../.agents/skills/react-editor/api-reference.md)
 
 ---
 
@@ -248,7 +280,7 @@ store.editor?.historyHandler.undo();
 - URL 路由约定
 - 对象存储上传（COS / OSS）
 
-以上属于 **`react-editor/project.ts`**（或未来 **`vue-editor/project.ts`**）的**业务参考实现**，业务方可 fork 或完全自写。
+以上属于 **`apps/demo/src/project.ts`**（或未来 **`vue-editor` 侧业务 project**）的**业务参考实现**，业务方可 fork 或完全自写。
 
 `Project` 类用 **`mobx.makeAutoObservable`**，不塞进 MST——业务状态与编辑器 store 刻意分离。
 
@@ -258,8 +290,8 @@ store.editor?.historyHandler.undo();
 
 1. **沿用** `@ydesign/editor-store` + `mobx` + `mobx-state-tree`，不要为 Vue 另写 Pinia/Vuex Store。
 2. **新建** `packages/vue-editor`，peer 依赖 `mobx-vue-lite`，组件用 `useObserver` 订阅 store。
-3. **复制模式** `react-editor/project.ts` → `vue-editor/project.ts`（业务层仍可用 `makeAutoObservable`）。
-4. **严守边界**：`editor-store` 禁止 import React/Vue；UI 组件只通过 `store` prop 读写状态。
+3. **复制模式** `apps/demo/src/project.ts` → 业务方或 `vue-editor` 示例 project（仍可用 `makeAutoObservable`）。
+4. **严守边界**：`editor-store` 禁止 import React/Vue；UI 组件只通过 `store` prop 读写状态；**Store vs Handler 分工与 React 版相同**。
 5. **Workspace 生命周期**：与 React 版相同，`store.editor` 在画布 mount 后才可用。
 
 ---
@@ -272,8 +304,11 @@ store.editor?.historyHandler.undo();
 | `packages/editor-store/src/index.ts` | 包说明与 Vue/React 绑定提示 |
 | `packages/editor-store/README.md` | 安装、API、跨框架示例 |
 | `packages/react-editor/src/model/store.ts` | 指向 editor-store 的 re-export |
-| `packages/react-editor/src/project.ts` | 业务 Project（`makeAutoObservable`） |
+| `packages/core/src/editor.ts` | Handler 挂载入口 |
+| `apps/demo/src/project.ts` | 业务 Project（`makeAutoObservable`） |
 | `packages/react-editor/src/utils/l10n.ts` | 独立 observable 翻译表 |
+| `packages/react-editor/README.md` | 集成指南含 Store vs Handler |
+| `.agents/skills/react-editor/api-reference.md` | AI / 集成方 API 决策表 |
 | `docs/architecture/v0.2-architecture.md` | 全站 v0.2 架构与 Phase 规划 |
 
 ---
@@ -282,5 +317,7 @@ store.editor?.historyHandler.undo();
 
 - 新增**编辑器级**状态字段 → 优先加在 `editor-store` 的 MST 模型上，保证 React/Vue 同步。
 - 新增**纯业务**状态（账号、计费、工作空间列表）→ 放在 `Project` 或业务方自己的 store，不要污染 `editor-store`。
+- 新增**画布引擎能力** → 优先 `@ydesign/core` Handler；仅当需要可观察镜像或跨 UI 高频便利时，再在 Store 加薄封装。
 - 新增 **React 组件**读 store → 必须用 `observer()` 包裹。
 - 未来 **Vue 组件** → 用 `mobx-vue-lite`，Store API 不变。
+- 不要调用 / 依赖空 stub：`store.clear`、`store.setElementZIndex`。

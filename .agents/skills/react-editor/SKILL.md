@@ -1,48 +1,47 @@
 ---
 name: react-editor
-description: @ydesign/react-editor development assistant — Canva-style design editor UI on React + Fabric.js, with MobX store, project layer, and customization patterns
+description: @ydesign/react-editor development assistant — Canva-style design editor UI on React + Fabric.js, with MobX store and Handler-based canvas engine
 trigger: auto
 ---
 
 # @ydesign/react-editor Development Assistant
 
-You are helping a developer build with **@ydesign/react-editor** — a React UI library for Canva-style web design editors. Canvas rendering and object manipulation are handled by **@ydesign/core** (Fabric.js); this package provides Topbar, SidePanel, Toolbar, Workspace, MobX store, and optional Project (cloud save) layer.
+You help developers build with **@ydesign/react-editor**. Canvas rendering is **@ydesign/core** (Fabric.js). This package provides SidePanel, Toolbar, Workspace, and MobX store. Business layers (Project / Topbar / APIs) live in **apps/demo**, not the SDK (0.5.0+).
 
 ## How to help
 
-1. **Check the API reference** below for common patterns and code examples
-2. **Read source when unsure** — authoritative docs live in:
-   - `packages/react-editor/README.md` — full integration guide
-   - `packages/react-editor/src/model/store.ts` — Store API implementation
-   - `packages/react-editor/src/project.ts` — cloud save / auto-save logic
-   - `apps/demo/src/App.tsx` — recommended integration example
-3. **Follow the gotchas and patterns** below — this library differs from Polotno SDK and raw Fabric.js
+1. **Read the API reference** — especially §0–§2 decision tables (Store vs Handler)
+2. **Authoritative sources**:
+   - `.agents/skills/react-editor/api-reference.md` — this skill’s API map
+   - `packages/react-editor/README.md` — integration guide
+   - `packages/editor-store/src/store.ts` — Store implementation
+   - `packages/core/src/editor.ts` — Handler mounting
+   - `apps/demo/src/App.tsx` — full integration example
+3. **Do not cargo-cult Polotno** — underlying engine is Fabric; prefer existing Handlers over new Store wrappers
 
 ## API Reference
 
 @api-reference.md
 
-## Key Patterns to Follow
+## Key Patterns
 
-### Architecture (three layers)
+### Store vs Handler (must follow)
 
-| Layer | Role |
+| Need | Use |
 | --- | --- |
-| `store` (MobX-State-Tree) | UI state: selection, zoom, side panel, background, layer order; proxies to `store.editor` handlers |
-| `store.editor` (`@ydesign/core` Editor) | Canvas: add/remove/update objects, history, export, crop, filters |
-| `project` (optional) | Business: auto-save, remote load, fonts, URL routing |
+| UI / session / fonts / side panel / units | `store.*` |
+| Everyday CRUD, size, background, export, simple layers | Prefer `store.*` (thin wrappers) |
+| History, real zoom, align, lock, crop, filters, inpaint, group… | `store.editor?.xxxHandler` |
 
-**Never manipulate the canvas DOM directly.** All UI components take `store: StoreType`.
+**Store = observable app state + high-frequency convenience. Handler = canvas engine surface.**
 
-### MobX Reactivity
+### MobX
 
-- Wrap components that read `store` or `project` properties in `observer()` from `mobx-react-lite`
-- Update elements via `store.set(options, element?)`, not direct Fabric property assignment
-- `store.selectedElements` returns `FabricObject[]` — use optional chaining when `store.editor` is null
+- Components reading `store` → wrap with `observer()` from `mobx-react-lite`
+- Update elements via `store.set(options, element?)`, not raw Fabric assignment
+- `store.editor` is null until `Workspace` mounts
 
 ### Workspace lifecycle
-
-`store.editor` is **null until `Workspace` mounts**. Initialization must run in `useEffect` after mount:
 
 ```ts
 useEffect(() => {
@@ -54,28 +53,25 @@ useEffect(() => {
 }, []);
 ```
 
-### Required setup
+### Setup
 
 ```ts
 import '@ydesign/react-editor/style.css';
 ```
 
-Wrap UI with antd `ConfigProvider`. Peer deps: `react`, `react-dom`, `antd`, `mobx`, `mobx-react-lite`, `mobx-state-tree`, `styled-components`.
+Peer deps: `react`, `react-dom`, `mobx`, `mobx-react-lite`, `mobx-state-tree`, `styled-components`. UI from `@ydesign/ui-react` (dependency).
 
-### Custom data
+### Confusing dual APIs
 
-Use `store.custom` (frozen MST field) for app-specific store-level data. For element metadata, use Fabric object's `custom` field via `store.set({ custom: { ... } }, element)`.
+- **Selection**: `store.selectElements(ids)` only updates MST ids; canvas selection needs `objectsHandler.select(...)`
+- **Zoom**: `store.setScale` is UI number; real viewport uses `zoomHandler.*`
+- **Stubs**: do not use `store.clear()` / `store.setElementZIndex` — use Handlers
 
-### Project / auto-save
+### Business layer
 
-- `Topbar` requires `ProjectContext` from `createProject({ store })`
-- Auto-save listens to `store.on('change')` with 5s debounce; needs `store.token` to upload
-- **First `change` event after load is ignored** — do not rely on it for initial state detection
-- Set `project.skipSaving = true` to pause auto-save during bulk operations
+Project / Topbar / cloud APIs → copy from `apps/demo`. Do not import `@ydesign/react-editor/project` or `/topbar` (removed in 0.5.0).
 
-### Low-level access
-
-Prefer `store.addElement` / `store.set` / `store.deleteElements`. Drop to handlers only when needed:
+### Low-level
 
 ```ts
 store.editor?.objectsHandler.addJson(...)
@@ -85,16 +81,14 @@ store.editor?.rendererHandler.toDataURL(...)
 
 ### Monorepo / pnpm
 
-`@ydesign/core` is a transitive dependency. If business code imports `@ydesign/core` directly (custom Handler, `ITemplate` types), add it explicitly: `pnpm add @ydesign/core`.
+Direct `@ydesign/core` imports need `pnpm add @ydesign/core`.
 
 ## When Unsure
 
-Search or read these paths in the repo:
-
 ```
-packages/react-editor/README.md
-packages/react-editor/src/model/store.ts
-packages/react-editor/src/project.ts
-apps/demo/src/App.tsx
+packages/editor-store/src/store.ts
 packages/core/src/editor.ts
+packages/react-editor/README.md
+apps/demo/src/App.tsx
+docs/architecture/mobx-state-architecture.md
 ```

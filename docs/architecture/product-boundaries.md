@@ -120,8 +120,13 @@ const MyTemplatesSection: Section = {
 | 加载模板/设计稿 | `store.loadJSON(data)` |
 | 插入图片 | `store.addElement({ type: 'image', src, ... })` |
 | 改元素属性 | `store.set({ fill: '#f00' }, element)` |
-| 图层排序 | `store.editor?.layerHandler` |
+| 简单图层排序 | `store.moveElementsUp/Down/Top/Bottom(ids)` |
+| 高级图层 | `store.editor?.layerHandler` |
+| 撤销重做 | `store.editor?.historyHandler` |
+| 真实缩放 | `store.editor?.zoomHandler` |
 | AI 消除笔 | `store.editor?.inpaintHandler` + 自建推理接口 |
+
+完整决策表见 [react-editor README · Store vs Handler](../../packages/react-editor/README.md#store-vs-handler)。
 
 ### 5.3 可复用的 UI 积木（非业务）
 

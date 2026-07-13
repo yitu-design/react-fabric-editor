@@ -1,174 +1,210 @@
-# @ydesign/react-editor — AI Coding Rules
+# @ydesign/react-editor — API Reference（给 AI / 集成方）
 
-You are working with **@ydesign/react-editor**, a React UI library for Canva-style design editors. Canvas logic lives in **@ydesign/core** (Fabric.js). State uses MobX/MobX-State-Tree; UI uses antd + styled-components + Tailwind (in `style.css`).
-
-Package: `@ydesign/react-editor` · License key: https://ydesign.com/cabinet/
+画布引擎在 **`@ydesign/core`（Fabric.js）**；状态在 **`@ydesign/editor-store`**（经 `react-editor/model/store` re-export）。  
+UI 在 **`@ydesign/react-editor`**。业务层（Project / Topbar / 远端 API）在 **`apps/demo`**，不在 SDK 内（0.5.0+）。
 
 ---
 
-## Quick Start
+## 0. 一句话心智模型
 
-### One-line mount (demo / embed)
+| 你想做什么 | 用哪里 |
+| --- | --- |
+| 改 UI / 会话 / 侧栏 / 单位 / 字体列表 | **`store.*`** |
+| 日常增删改元素、画板尺寸/背景、常用导出、简单图层 | **优先 `store.*`（便利封装）** |
+| 历史、真实缩放、对齐、锁定、裁剪、滤镜、描边、消除笔、标尺、组合… | **`store.editor?.xxxHandler`** |
+| 自动保存 / 顶栏 / 业务 API | **业务项目（见 demo）**，不是 SDK |
 
-```ts
-import { createDesignEditorApp } from '@ydesign/react-editor';
-import '@ydesign/react-editor/style.css';
+**口令：Store = 可观察应用状态 + 高频便利；Handler = 画布引擎能力面。**  
+不要为了「学 Polotno」再在 Store 上堆一层与 Handler 完全重复的 API——现有封装保留兼容，新能力优先放 Handler / core。
 
-const { store, root } = createDesignEditorApp({
-  container: document.getElementById('root')!,
-  key: 'YOUR_LICENSE_KEY',
-  sections: ['text', 'photos', 'shapes', 'upload', 'background', 'layers'],
-});
+`store.editor` 在 **`Workspace` 挂载前为 `null`**。
 
-// createDemoApp is an alias
+---
+
+## 1. 分层
+
+```
+业务方（demo / 你的 App）
+  project / topbar / api / 自定义 Section
+        │
+@ydesign/react-editor          UI 骨架：SidePanel / Toolbar / Workspace
+        │
+@ydesign/editor-store          store（MST）← 本文 API 主体
+        │ store.editor
+@ydesign/core                  Editor + *Handler（Fabric）
 ```
 
-### Component composition (recommended)
+`packages/react-editor/src/model/store.ts` **只是 re-export** → 实现看 `packages/editor-store/src/store.ts`。
+
+---
+
+## 2. API 决策表（先看这张）
+
+### A. 只用 Store（无 Handler 等价，或 Store 才是语义入口）
+
+| API | 说明 |
+| --- | --- |
+| `openSidePanel(name)` / `openedSidePanel` | 侧栏 UI |
+| `setUnit({ unit, dpi })` / `unit` / `dpi` | 显示单位（**仅 Store**） |
+| `rulesVisible` / `bleed` / `bleedVisible` | 标尺/出血 UI 状态 |
+| `token` / `workspaceId` / `_key` / `custom` / `name` | 会话与扩展字段 |
+| `fonts` / `addFont` / `removeFont` / `loadFont` | 字体域（Store 管列表与加载） |
+| `selectedElementsIds` / `selectElements(ids)` | **选中 id 的 MST 状态**（见 §5 易混点） |
+| `scale` / `setScale` | **缩放显示值**（见 §5 易混点） |
+| `on('change', cb)` / `objects` | 对象快照变更（自动保存用） |
+| `saveAsImage(...)` | `toBlob` + 下载文件（Store 独有便利） |
+
+### B. 优先用 Store（薄封装 → Handler）
+
+| Store | 实际转发 |
+| --- | --- |
+| `set(opts, el?)` | `objectsHandler.update` |
+| `addElement(json, …)` | `objectsHandler.addJson` |
+| `deleteElements(ids)` | `objectsHandler.remove` |
+| `clone()` | `objectsHandler.clone` |
+| `getElementById` / `selectedElements` / `selectedShapes` / `find` | `objectsHandler.findOneById` 等 |
+| `setSize({ width, height })` | `workareaHandler.setSize`（宽高经事件回写 `store.width/height`） |
+| `setBackgroundColor(color, isHistory?)` | UI 镜像 + `workareaHandler.setWorkareaBgColor` |
+| `toJSON` / `toObject` / `toBlob` / `toDataURL` | `rendererHandler.*` |
+| `loadJSON(data)` | 字体匹配 + `sceneHandler.importFromJSON` + 同步尺寸/背景 |
+| `moveElementsUp/Down/Top/Bottom` / `canMove*` | `layerHandler.*` |
+
+### C. 必须用 Handler（`store.editor?.xxxHandler`）
+
+| Handler | 典型能力 |
+| --- | --- |
+| `historyHandler` | `init` / `undo` / `redo` / `save` |
+| `zoomHandler` | **真实**缩放：`zoomIn` / `zoomToFit` / `zoomToRatio`… |
+| `objectsHandler` | `group` / `ungroup` / `setTextStyle` / `clear` / `select(objects)` / `createPath`… |
+| `alignmentHandler` | 对齐 / 分布 |
+| `lockHandler` | `lock` / `unlock` |
+| `imageCropHandler` | 裁剪模式 |
+| `imageFiltersHandler` | 滤镜 |
+| `imageStrokeHandler` | 描边 |
+| `inpaintHandler` | AI 消除笔 |
+| `rulerHandler` / `guidelinesHandler` | 标尺 / 智能参考线 |
+| `hotkeyHandler` | 快捷键 |
+| `layerHandler` | 高级图层排序（超出 `moveElements*` 时） |
+| `workareaHandler` | 高级画板（`setZoomAuto` 等） |
+| `sceneHandler` | 直接 `importFromJSON`（绕过 Store 字体逻辑时） |
+| `rendererHandler` | 与 Store `to*` 同能力，低层入口 |
+| `eventHandler` / `resizeHandler` / `customHandler` | 内部交互，一般业务勿直接调 |
+
+### D. 陷阱 / 空壳（不要当正式 API）
+
+| 符号 | 问题 |
+| --- | --- |
+| `store.clear()` | **空 stub** → 用 `objectsHandler.clear()` |
+| `store.setElementZIndex` | **空 stub** → 用 `moveElements*` / `layerHandler` |
+| `store.selectElements(ids)` vs `objectsHandler.selectElements(objs)` | **同名异义**：前者只写 MST ids；后者改 canvas 选区 |
+| `store.setScale` vs `zoomHandler.*` | 前者只改 UI 数字；真实视口缩放用 zoomHandler |
+
+---
+
+## 3. 快速接入
+
+```ts
+import createStore from '@ydesign/react-editor/model/store';
+import '@ydesign/react-editor/style.css';
+
+const store = createStore({ key: 'YOUR_LICENSE_KEY' });
+```
 
 ```tsx
 import {
-  DesignEditorContainer,
-  SidePanelWrap,
-  WorkspaceWrap,
+  DesignEditorContainer, SidePanelWrap, WorkspaceWrap,
 } from '@ydesign/react-editor';
-import { Topbar } from '@ydesign/react-editor/topbar';
 import { SidePanel } from '@ydesign/react-editor/side-panel';
 import { Toolbar } from '@ydesign/react-editor/toolbar';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
-import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
-import createStore from '@ydesign/react-editor/model/store';
-import { createProject, ProjectContext } from '@ydesign/react-editor/project';
-import '@ydesign/react-editor/style.css';
 
-const store = createStore({ key: 'YOUR_LICENSE_KEY', token: 'JWT', workspaceId: 'WS' });
-const project = createProject({ store });
+// Topbar / Project 来自业务层（apps/demo），不要从 @ydesign/react-editor/topbar|project 导入
 
-<ProjectContext.Provider value={project}>
-  <ConfigProvider theme={{ /* antd */ }}>
-    <Topbar store={store} />
-    <DesignEditorContainer>
-      <SidePanelWrap>
-        <SidePanel store={store} defaultSection="templates" />
-      </SidePanelWrap>
-      <WorkspaceWrap>
-        <Toolbar store={store} />
-        <Workspace store={store} />
-        <ZoomButtons store={store} />
-        <RulerButton store={store} />
-      </WorkspaceWrap>
-    </DesignEditorContainer>
-  </ConfigProvider>
-</ProjectContext.Provider>
+<DesignEditorContainer>
+  <SidePanelWrap>
+    <SidePanel store={store} defaultSection="templates" />
+  </SidePanelWrap>
+  <WorkspaceWrap>
+    <Toolbar store={store} />
+    <Workspace store={store} />
+    <ZoomButtons store={store} />
+  </WorkspaceWrap>
+</DesignEditorContainer>
 ```
 
----
-
-## Layout Components
-
-| Component | Purpose |
-| --- | --- |
-| `DesignEditorContainer` | Root flex container (horizontal desktop / vertical mobile) |
-| `SidePanelWrap` | Side panel wrapper (width / mobile bottom tabs) |
-| `WorkspaceWrap` | Workspace wrapper (toolbar + canvas + floating controls) |
-
-Recommended viewport layout:
-
-```tsx
-<div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column' }}>
-  <Topbar store={store} />
-  <div style={{ flex: 1, height: 'calc(100% - 55px)' }}>
-    <DesignEditorContainer>...</DesignEditorContainer>
-  </div>
-</div>
-```
-
----
-
-## createStore
-
-**One store per application.**
+初始化（**必须在 Workspace 挂载后**）：
 
 ```ts
-import createStore from '@ydesign/react-editor/model/store';
-
-const store = createStore({
-  key: 'YOUR_LICENSE_KEY',       // required
-  token: 'YOUR_JWT_TOKEN',       // optional, for cloud API
-  workspaceId: 'YOUR_WORKSPACE', // optional
-});
+useEffect(() => {
+  store.setSize({ width: 1080, height: 1080 });
+  store.setUnit({ unit: 'px', dpi: 72 });
+  store.setBackgroundColor('#ffffff', false);
+  store.editor?.objectsHandler.updateContextObjects();
+  store.editor?.historyHandler.init();
+}, []);
 ```
-
-`Workspace` mounts → creates `@ydesign/core` Editor → assigns to `store.editor` via `_setEditor`.
 
 ---
 
-## Store API — Selection
+## 4. Store API 明细（按场景）
+
+### 4.1 选中
 
 ```ts
-store.selectElements(['element-id-1']);  // set selection by ids
-store.selectedElements;                // FabricObject[]
-store.selectedShapes;                  // selected, groups flattened (non-group children)
+store.selectElements(['id-1']);     // 只更新 MST 选中 ids（图层面板等会配合改 canvas）
 store.selectedElementsIds;
+store.selectedElements;             // FabricObject[]（经 objectsHandler 查找）
+store.selectedShapes;               // 展开 group 后的子元素
 store.getElementById('id');
 store.find((el) => el.type === 'textbox');
 ```
 
----
+要从代码驱动**画布选区**：
 
-## Store API — Canvas & Workarea
+```ts
+const obj = store.getElementById('id');
+if (obj) store.editor?.objectsHandler.select([obj]); // 或 selectElements([obj])
+```
+
+### 4.2 画板 / 单位 / 背景 / 缩放显示
 
 ```ts
 store.setSize({ width: 1080, height: 1080 });
-store.setUnit({ unit: 'px', dpi: 72 });  // unit: px | mm | cm | in
-store.setBackgroundColor('#ffffff', false);  // second arg: record history?
-store.setScale(1.5);
+store.width; store.height;          // 事件回写
 
-store.width;   // synced from editor on workarea:changed
-store.height;
+store.setUnit({ unit: 'px', dpi: 72 }); // px | mm | cm | in —— 仅 Store
+store.setBackgroundColor('#ffffff', false); // 第二参：是否记历史
+
+store.setScale(1.5);                // UI 比例数字
 store.scale;
-store.scaleToFit;
-store.rulesVisible;  // ruler visibility
+// 真实缩放：
+store.editor?.zoomHandler.zoomToFit();
+store.editor?.zoomHandler.zoomToRatio(1.5);
 ```
 
----
-
-## Store API — Elements
+### 4.3 元素 CRUD
 
 ```ts
-// Add element (Fabric JSON shape)
 await store.addElement({
   type: 'textbox',
   text: '双击编辑文字',
   fontFamily: 'Roboto',
   fontSize: 44,
-  left: 100,
-  top: 100,
-  width: 400,
+  left: 100, top: 100, width: 400,
 }, /* isHistory? */, /* autoSelect? default true */);
 
-await store.addElement({
-  type: 'image',
-  src: 'https://example.com/photo.jpg',
-  left: 0,
-  top: 0,
-  width: 800,
-  height: 600,
-});
-
-// Update properties
 store.set({ fontSize: 48 }, element);
-store.set({ fill: 'red' });  // selected element if element omitted
-
-store.deleteElements(['id1', 'id2']);
-store.clone();  // duplicate selected
+store.set({ fill: 'red' });         // 省略 element → 当前选中
+store.deleteElements(['id1']);
+store.clone();
 ```
 
-Common element `type` values: `textbox`, `image`, `path`, `rect`, `circle`, `ellipse`, `triangle`, `group`.
+常见 `type`：`textbox` | `image` | `path` | `rect` | `circle` | `ellipse` | `triangle` | `group`。
 
----
+组合 / 高级对象操作 → `objectsHandler.group` / `ungroup` / `setTextStyle`…
 
-## Store API — Layers
+### 4.4 图层（简单）
 
 ```ts
 store.moveElementsUp(ids);
@@ -176,277 +212,166 @@ store.moveElementsDown(ids);
 store.moveElementsTop(ids);
 store.moveElementsBottom(ids);
 store.canMoveElementsUp(ids);
-store.canMoveElementsDown(ids);
 ```
 
----
+更细的目标索引排序 → `layerHandler.updateLayerOrderByTargetIndex` 等。
 
-## Store API — Import / Export
+### 4.5 导入 / 导出
 
 ```ts
-await store.loadJSON(templateData);  // ITemplate from @ydesign/core
-
+await store.loadJSON(templateData);   // 含字体交集逻辑，优先用这个
 const json = store.toJSON();
-const obj = store.toObject();
-
-const blob = await store.toBlob({
-  multiplier: 2,
-  format: 'png',       // jpeg | png | webp
-  quality: 0.9,
-});
-
-await store.saveAsImage({
-  multiplier: 1,
-  format: 'jpeg',
-  fileName: 'design',
-});
-
+const blob = await store.toBlob({ multiplier: 2, format: 'png', quality: 0.9 });
+await store.saveAsImage({ multiplier: 1, format: 'jpeg', fileName: 'design' });
 const dataUrl = await store.toDataURL({ multiplier: 2 });
 ```
 
----
-
-## Store API — UI State
+### 4.6 UI 状态
 
 ```ts
+store.openSidePanel('text');
+store.openSidePanel('');              // 关闭
 store.openedSidePanel;
-store.openSidePanel('text');   // pass '' to close
-store.openSidePanel('inpaint'); // special modes — cannot close by tab click
 
-store.on('change', (objects) => {
-  // fires when store.objects snapshot changes (deep equal check)
-});
+store.on('change', (objects) => { /* 对象快照变了 */ });
 ```
 
----
+沉浸式面板（如消除笔）用自定义 `Section` + `nonClosable: true`，见 demo `sections/`。
 
-## Store API — Fonts
+### 4.7 字体
 
 ```ts
-store.addFont({
-  fontFamily: 'MyFont',
-  url: 'https://example.com/font.woff2',
-  name: '我的字体',
-});
-
+store.addFont({ fontFamily: 'MyFont', url: 'https://.../font.woff2', name: '我的字体' });
 await store.loadFont('MyFont');
 store.removeFont('MyFont');
 ```
 
-`loadJSON` auto-matches fonts from template against `globalFonts`.
+`loadJSON` 会按模板与 `globalFonts` 求交集。团队字体拉取在业务 `project.getGlobalFont()`。
 
 ---
 
-## Store API — Editor Handlers (low-level)
+## 5. 易混点（必读）
 
-Access via `store.editor` after Workspace mount:
+### 选中双通道
 
-| Handler | Typical use |
-| --- | --- |
-| `objectsHandler` | `addJson`, `update`, `remove`, `clone`, `findOneById` |
-| `workareaHandler` | `setSize`, `setWorkareaBgColor` |
-| `layerHandler` | `bringForward`, `sendBackwards`, `bringToFront`, `sendToBack` |
-| `historyHandler` | `undo`, `redo`, `init` |
-| `rendererHandler` | `toJSON`, `toBlob`, `toDataURL`, `toObject` |
-| `sceneHandler` | `importFromJSON` |
-| `imageCropHandler` | `cropCancel`, crop mode |
-| `imageFiltersHandler` | image filters |
-| `inpaintHandler` | AI inpaint mode |
-| `rulerHandler` | ruler display |
-| `zoomHandler` | canvas zoom |
-| `alignmentHandler` | align / distribute |
-| `lockHandler` | element locking |
-| `hotkeyHandler` | keyboard shortcuts |
+| | Store | objectsHandler |
+| --- | --- | --- |
+| API | `selectElements(string[])` | `select` / `selectElements(FabricObject[])` |
+| 作用 | 写 MST `selectedElementsIds` | 改 Fabric 活动对象 |
+| 回写 | 画布选区变化 → event → Store ids | — |
+
+UI 组件通常两边配合；**不要假设**只调 `store.selectElements` 就会高亮画布。
+
+### 缩放双通道
+
+| | Store | zoomHandler |
+| --- | --- | --- |
+| API | `setScale` / `scale` | `zoomToFit` / `zoomToRatio`… |
+| 作用 | UI 显示用比例 | 真实 viewport 变换 |
+
+`ZoomButtons` 等会调 Handler，再把比例回写到 `store.scale`。
+
+### 为什么会有 Store 封装？
+
+历史原因：参考 Polotno「一切走 store」的 DX，同时底层是 Fabric Handler。  
+**设计原则（现行）**：
+
+1. 高频、跨 UI 复用、需要可观察镜像 → 可留在 Store（B 类）
+2. 强引擎能力、模式化工具（裁剪/滤镜/历史）→ 只暴露 Handler（C 类）
+3. 新增 API **不要**再无脑复制 Polotno；先问「是否已有 Handler」
+
+---
+
+## 6. Handler 速查
+
+挂载：`store.editor`（Workspace 之后）。共约 19 个，详见 `packages/core`。
 
 ```ts
 store.editor?.historyHandler.undo();
+store.editor?.objectsHandler.group();
+store.editor?.alignmentHandler.alignCenter();
 store.editor?.imageCropHandler.cropCancel();
+store.editor?.inpaintHandler.activate('brush');
+store.editor?.guidelinesHandler.setConfig({ showThreshold, snapThreshold });
 ```
 
 ---
 
-## SidePanel
+## 7. UI 扩展（react-editor）
 
-### Built-in sections
+### SidePanel
 
-| name | Panel | In default tabs |
-| --- | --- | --- |
-| `templates` | Templates | ✅ |
-| `text` | Text | ✅ |
-| `photos` | Stock photos | ✅ |
-| `shapes` | Shapes / lines | ✅ |
-| `upload` | Local upload | ✅ |
-| `background` | Background | ✅ |
-| `layers` | Layers | ✅ |
-| `size` | Canvas size | ✅ |
-| `idphoto` | ID photo layout | ❌ (open programmatically) |
-| `inpaint` | AI inpaint | ❌ (open programmatically) |
+内置 `DEFAULT_SECTIONS`：`templates` | `text` | `photos` | `shapes` | `upload` | `background` | `layers` | `size`。  
+证件照 / 消除笔等业务面板 → demo `sections/`，用 `nonClosable`。
 
 ```tsx
-import { SidePanel, DEFAULT_SECTIONS, SectionTab, type Section } from '@ydesign/react-editor/side-panel';
+import { SidePanel, DEFAULT_SECTIONS, type Section } from '@ydesign/react-editor/side-panel';
 
-<SidePanel
-  store={store}
-  sections={['text', 'photos', 'shapes']}
-  defaultSection="text"
-/>
-
-// Custom section
-const MySection: Section = {
-  name: 'my-panel',
-  Tab: (props) => (
-    <SectionTab name="自定义" {...props}><MyIcon /></SectionTab>
-  ),
-  Panel: ({ store }) => <MyPanel store={store} />,
-};
-
-<SidePanel store={store} sections={[MySection, 'text', 'shapes']} />
+<SidePanel store={store} sections={[...DEFAULT_SECTIONS, MySection]} />
 ```
 
----
+### Toolbar
 
-## Toolbar
-
-Auto-switches by selected element type:
-
-| type | Toolbar |
-| --- | --- |
-| `textbox` | `TextToolbar` |
-| `image` | `ImageToolbar` |
-| `path` / `rect` / `circle` / `ellipse` / `triangle` | `FigureToolbar` |
-| multi same type | matching toolbar |
-| multi mixed types | `ManyToolbar` |
-| none selected | `DefaultToolbar` |
-| cropping | `CropImageToolbar` |
+按选中类型切换：`TextToolbar` / `ImageToolbar` / `FigureToolbar` / `DefaultToolbar` / `CropImageToolbar`…
 
 ```tsx
-import { Toolbar, registerToolbarComponent } from '@ydesign/react-editor/toolbar';
-
 <Toolbar
   store={store}
   components={{
-    ActionControls: () => <MyDownloadButton store={store} />,
-    textMyFeature: () => <MyTextFeature store={store} />,
+    ActionControls: () => <MyDownload store={store} />,
+    TextAiWrite: () => <MyAiWrite store={store} />, // 前缀 Text → 仅文字工具栏
   }}
 />
-
-registerToolbarComponent('my-type', MyTypeToolbar);
 ```
 
-Replaceable slots: `History`, `Position`, `Opacity`, `Lock`, `Duplicate`, `Remove`, `Group`, `ActionControls`.
+`extendToolbar` 按组件名前缀过滤：`Text*` / `Image*` / `Default*` / `Figure*`。
 
 ---
 
-## Project (cloud save)
+## 8. 业务层（不在 SDK）
 
-```tsx
-import { createProject, ProjectContext, useProject } from '@ydesign/react-editor/project';
+参考 `apps/demo`：
 
-const project = createProject({ store });
-
-<ProjectContext.Provider value={project}>
-  <Topbar store={store} logo="/logo.svg" />
-</ProjectContext.Provider>
-```
-
-| API | Description |
+| 能力 | 位置 |
 | --- | --- |
-| `project.firstLoad(data?)` | Load from URL params or JSON |
-| `project.save()` | Manual save (thumbnail + upload) |
-| `project.getGlobalFont(fonts?)` | Load team fonts |
-| `project.status` | `loading` / `save` / `has-changes` / `saving` / `saved` |
-| `project.name` | Design title |
-| `project.skipSaving` | Pause auto-save |
-| `project.setLanguage(lang)` | i18n |
+| Project / 自动保存 | `demo/src/project.ts` |
+| Topbar / 高级下载 | `demo/src/topbar/` |
+| API | `demo/src/utils/api.ts` |
+| TextAiWrite | `demo/src/toolbar/` |
 
-### URL params (demo convention)
-
-| Param | Meaning |
-| --- | --- |
-| `?id=xxx&type=me` | Load from personal assets |
-| `?id=xxx&type=record` | Load from design record |
-| `?createEmptyPoster=true` | Blank canvas |
-| `?width=1000&height=1000&unit=px&dpi=72` | Blank canvas size |
-| `?sections=text,photos` | Limit side panel sections |
-| `?defaultSection=text` | Default open section |
+已移除：`@ydesign/react-editor/project`、`/topbar`、`setBaseURL` / `setAPI`。
 
 ---
 
-## Config & Extension
+## 9. Config
 
 ```ts
-import {
-  setBaseURL,
-  setAPI,
-  URLS,
-  setTranslations,
-  PathShapeLibs,
-  PathLineLibs,
-} from '@ydesign/react-editor/config';
-
-setBaseURL('https://your-api.com');
-setTranslations(zhJson, { validate: true });
-
+import { setTranslations, PathShapeLibs, PathLineLibs } from '@ydesign/react-editor/config';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 import { unitToPx, pxToUnitRounded } from '@ydesign/react-editor/utils/unit';
-import { useLock } from '@ydesign/react-editor/hooks/use-lock';
 ```
 
 ---
 
-## Subpath Imports
+## 10. Gotchas
 
-```ts
-import { createDesignEditorApp } from '@ydesign/react-editor';
-import { Toolbar } from '@ydesign/react-editor/toolbar';
-import { SidePanel, DEFAULT_SECTIONS } from '@ydesign/react-editor/side-panel';
-import { Workspace } from '@ydesign/react-editor/canvas/workspace';
-import createStore from '@ydesign/react-editor/model/store';
-import { createProject } from '@ydesign/react-editor/project';
-import '@ydesign/react-editor/style.css';
-```
-
-CDN: `@ydesign/react-editor/bundle` → `window.YDesignEditor`.
+1. `store.editor` 在 Workspace 挂载前为 `null`
+2. 初始化后调用 `objectsHandler.updateContextObjects()` + `historyHandler.init()`
+3. 改元素用 `store.set`，不要学 Polotno 的 `element.set`
+4. 必须 `import '@ydesign/react-editor/style.css'`
+5. 读 store 的组件包 `observer()`
+6. 直接 `import from '@ydesign/core'` 时，pnpm 需显式安装 `@ydesign/core`
+7. 不要调用空 stub：`store.clear` / `setElementZIndex`
 
 ---
 
-## Common Gotchas
-
-1. **`store.editor` is null before Workspace mounts** — never call canvas APIs at module top-level.
-
-2. **Initialize history after mount** — call `updateContextObjects()` then `historyHandler.init()` in `useEffect`.
-
-3. **Do not manipulate canvas DOM** — use `store` / `store.editor` handlers.
-
-4. **Import `style.css`** — required for layout and Tailwind dark-mode canvas background.
-
-5. **Wrap with `ConfigProvider`** — antd components inside the editor need it.
-
-6. **Use `store.set()` for element updates** — not Polotno's `element.set()`; this is Fabric.js under the hood.
-
-7. **Auto-save skips first change** — `project` ignores the first `store.on('change')` after construction.
-
-8. **Cloud save needs `token`** — without token, `project.save()` logs warning and sets status `saved` without upload.
-
-9. **`inpaint` / `idphoto` panels** — opened via `store.openSidePanel()`; user cannot close by clicking tab; close from panel logic.
-
-10. **pnpm strict mode** — direct `@ydesign/core` imports require explicit dependency in consumer `package.json`.
-
-11. **MobX `observer()`** — required on components reading `store` or `project` observables.
-
-12. **Font loading before export** — `loadJSON` handles fonts; for dynamic fonts call `store.loadFont()` before export if needed.
-
----
-
-## Monorepo Layout
+## 11. 包路径
 
 ```
-react-fabric-editor/
-├── packages/
-│   ├── core/           # @ydesign/core — Fabric Editor + Handlers
-│   └── react-editor/   # @ydesign/react-editor — UI + store + project
-├── apps/demo/          # Full integration example
-└── packages/create-ydesign/  # Scaffold: npm create ydesign@latest
+packages/
+  core/            # Editor + Handlers（Fabric）
+  editor-store/    # createStore 实现
+  react-editor/    # UI；model/store 为 re-export
+  ui-react/        # 组件库
+apps/demo/         # 业务参考实现
 ```
-
-When editing this package, prefer changes in `packages/react-editor/src/` and run `pnpm build` in that package.

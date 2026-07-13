@@ -22,6 +22,7 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 - [三种接入方式](#三种接入方式)
 - [UI 布局规范](#ui-布局规范)
 - [核心概念](#核心概念)
+- [Store vs Handler](#store-vs-handler)
 - [Store API](#store-api)
 - [侧边栏（SidePanel）](#侧边栏sidepanel)
 - [工具栏（Toolbar）](#工具栏toolbar)
@@ -55,8 +56,8 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 
 | 层级 | 职责 | 所在包 |
 | --- | --- | --- |
-| `store`（MobX-State-Tree） | UI 状态：选中元素、缩放、侧边栏、背景色、图层顺序等 | `@ydesign/react-editor` |
-| `store.editor`（`@ydesign/core` Editor） | 画布实例：对象增删改、历史记录、渲染导出、裁剪、滤镜等 | `@ydesign/core` |
+| `store`（MobX-State-Tree） | UI/会话状态 + 高频画布便利封装 | `@ydesign/editor-store`（经 `react-editor/model/store` re-export） |
+| `store.editor`（`@ydesign/core` Editor） | Fabric 画布引擎：`*Handler` 能力面 | `@ydesign/core` |
 | `project` / `topbar` / API（可选） | 自动保存、远程加载、字体同步、URL 路由等业务逻辑 | **业务项目**（见 demo） |
 
 所有 SDK UI 组件通过 `store: StoreType` 接入，**不要**在业务代码中直接操作 DOM 画布。
@@ -226,11 +227,18 @@ const store = createStore({
 ### 选中元素
 
 ```ts
-store.selectElements(['element-id-1']);
+store.selectElements(['element-id-1']); // 写入 MST 选中 ids（见下方「易混点」）
 
 store.selectedElements   // FabricObject[]
 store.selectedShapes     // 递归展开 group 后的子元素
 store.selectedElementsIds
+```
+
+要从代码驱动**画布选区高亮**，需配合 Handler：
+
+```ts
+const obj = store.getElementById('id');
+if (obj) store.editor?.objectsHandler.select([obj]);
 ```
 
 ### 初始化空白画布
@@ -259,65 +267,126 @@ await store.saveAsImage({ multiplier: 1, format: 'jpeg', fileName: 'design' });
 
 ---
 
+## Store vs Handler
+
+底层是 Fabric.js（`@ydesign/core` 的 `*Handler`），Store 上部分方法是为 DX 做的**薄封装**（曾参考 Polotno「一切走 store」）。不必也不该把所有 Handler 再包一层。
+
+**口令：Store = 可观察应用状态 + 高频便利；Handler = 画布引擎能力面。**
+
+| 你想做什么 | 用哪里 |
+| --- | --- |
+| UI / 会话 / 侧栏 / 单位 / 字体列表 | **`store.*`** |
+| 日常增删改、画板尺寸/背景、常用导出、简单图层 | **优先 `store.*`** |
+| 历史、真实缩放、对齐、锁定、裁剪、滤镜、描边、消除笔、组合… | **`store.editor?.xxxHandler`** |
+| 自动保存 / 顶栏 / 业务 API | **业务项目（demo）** |
+
+### A. 只用 Store
+
+| API | 说明 |
+| --- | --- |
+| `openSidePanel` / `openedSidePanel` | 侧栏 |
+| `setUnit` / `unit` / `dpi` | 显示单位（仅 Store） |
+| `rulesVisible` / `bleed*` | 标尺 / 出血 UI |
+| `fonts` / `addFont` / `removeFont` / `loadFont` | 字体域 |
+| `selectedElementsIds` / `selectElements(ids)` | 选中 id 状态 |
+| `scale` / `setScale` | 缩放**显示值**（非真实视口） |
+| `on('change')` / `objects` | 对象快照变更 |
+| `saveAsImage` | `toBlob` + 下载（Store 独有便利） |
+| `token` / `workspaceId` / `custom` | 会话与扩展 |
+
+### B. 优先 Store（薄封装 → Handler）
+
+| Store | 实际转发 |
+| --- | --- |
+| `set` / `addElement` / `deleteElements` / `clone` | `objectsHandler.*` |
+| `setSize` / `setBackgroundColor` | `workareaHandler.*`（+ UI 镜像） |
+| `toJSON` / `toBlob` / `toDataURL` / `toObject` | `rendererHandler.*` |
+| `loadJSON` | 字体匹配 + `sceneHandler.importFromJSON` |
+| `moveElements*` / `canMove*` | `layerHandler.*` |
+
+### C. 必须用 Handler
+
+| Handler | 典型能力 |
+| --- | --- |
+| `historyHandler` | `init` / `undo` / `redo` |
+| `zoomHandler` | **真实**缩放：`zoomToFit` / `zoomToRatio`… |
+| `objectsHandler` | `group` / `ungroup` / `clear` / `setTextStyle` / `select(objects)`… |
+| `alignmentHandler` / `lockHandler` | 对齐、锁定 |
+| `imageCropHandler` / `imageFiltersHandler` / `imageStrokeHandler` | 裁剪、滤镜、描边 |
+| `inpaintHandler` | AI 消除笔 |
+| `rulerHandler` / `guidelinesHandler` | 标尺、智能参考线 |
+| `hotkeyHandler` / `layerHandler`（高级） | 快捷键、细粒度图层 |
+
+### 易混点
+
+| 问题 | 说明 |
+| --- | --- |
+| 选中双通道 | `store.selectElements(ids)` 只写 MST；改画布选区用 `objectsHandler.select(...)` |
+| 缩放双通道 | `store.setScale` 是 UI 数字；真实视口用 `zoomHandler.*` |
+| 空 stub | 不要用 `store.clear()` / `setElementZIndex` → 用对应 Handler |
+| 新增 API | 已有 Handler 就不要再在 Store 空包一层 |
+
+更完整的决策表与 Handler 清单见 [`.agents/skills/react-editor/api-reference.md`](../../.agents/skills/react-editor/api-reference.md) 与 [mobx-state-architecture.md](../../docs/architecture/mobx-state-architecture.md)。
+
+---
+
 ## Store API
 
 ### 画布与工作区
 
 | 方法 | 说明 |
 | --- | --- |
-| `setSize({ width, height })` | 设置画板尺寸（px） |
-| `setUnit({ unit, dpi })` | 设置显示单位（`px` / `mm` / `cm` / `in`） |
-| `setBackgroundColor(color, isHistory?)` | 设置背景色，支持渐变对象 |
-| `setScale(scale)` | 设置画布缩放比例 |
+| `setSize({ width, height })` | 画板尺寸（px）→ `workareaHandler` |
+| `setUnit({ unit, dpi })` | 显示单位（`px` / `mm` / `cm` / `in`），**仅 Store** |
+| `setBackgroundColor(color, isHistory?)` | 背景色 / 渐变 → workarea + UI 镜像 |
+| `setScale(scale)` | 缩放**显示值**；真实缩放用 `zoomHandler` |
+| `width` / `height` / `scale` | UI 镜像字段 |
 
 ### 元素操作
 
 | 方法 | 说明 |
 | --- | --- |
-| `addElement(json, isHistory?, autoSelect?)` | 添加元素（textbox / image / path / rect …） |
-| `set(options, element?)` | 修改元素属性 |
-| `deleteElements(ids)` | 删除元素 |
-| `clone()` | 复制选中元素 |
-| `selectElements(ids)` | 设置选中 |
+| `addElement(json, isHistory?, autoSelect?)` | 添加元素 → `objectsHandler.addJson` |
+| `set(options, element?)` | 改属性 → `objectsHandler.update` |
+| `deleteElements(ids)` | 删除 |
+| `clone()` | 复制选中 |
+| `selectElements(ids)` | 写 MST 选中 ids（见易混点） |
+| `getElementById` / `selectedElements` / `selectedShapes` | 查询 |
 
 ### 图层
 
 | 方法 | 说明 |
 | --- | --- |
-| `moveElementsUp(ids)` / `moveElementsDown(ids)` | 上移 / 下移一层 |
-| `moveElementsTop(ids)` / `moveElementsBottom(ids)` | 置顶 / 置底 |
-| `canMoveElementsUp(ids)` 等 | 判断是否可移动 |
+| `moveElementsUp/Down/Top/Bottom(ids)` | 简单图层移动（优先用这些） |
+| `canMoveElementsUp(ids)` 等 | 是否可移动 |
+| 更细排序 | `store.editor?.layerHandler` |
 
 ### UI 状态
 
 | 属性 / 方法 | 说明 |
 | --- | --- |
-| `openedSidePanel` | 当前打开的侧边栏名称 |
-| `openSidePanel(name)` | 打开/切换侧边栏（传 `''` 关闭） |
-| `scale` / `scaleToFit` | 缩放相关 |
+| `openedSidePanel` | 当前侧栏 |
+| `openSidePanel(name)` | 打开/切换（`''` 关闭） |
 | `rulesVisible` | 标尺是否可见 |
-| `on('change', callback)` | 监听 `objects` 数据变化（用于自动保存） |
+| `on('change', callback)` | `objects` 快照变化（自动保存） |
 
 ### 字体
-
-Store 提供 `addFont` / `removeFont` / `loadFont`；字体库（`globalFonts`）、CSS 注入、加载检测等底层实现在 `@ydesign/editor-store`。
-
-**完整架构说明**见 [editor-store 字体处理架构](../editor-store/README.md#字体处理架构)。
 
 ```ts
 store.addFont({ fontFamily: 'MyFont', url: 'https://.../font.woff2', name: '我的字体' });
 await store.loadFont('MyFont');
 ```
 
-从团队 API 拉取字体、在 `loadJSON` 前初始化字体库等**业务逻辑**，请参考 demo 的 `project.getGlobalFont()`。
+完整说明见 [editor-store 字体处理架构](../editor-store/README.md#字体处理架构)。团队字体拉取参考 demo `project.getGlobalFont()`。
 
-### 直接访问 Editor Handler
+### Editor Handler（低层）
 
 ```ts
-store.editor?.objectsHandler.addJson(...)
-store.editor?.historyHandler.undo()
-store.editor?.imageCropHandler.cropCancel()
-store.editor?.rendererHandler.toDataURL(...)
+store.editor?.historyHandler.undo();
+store.editor?.zoomHandler.zoomToFit();
+store.editor?.objectsHandler.group();
+store.editor?.imageCropHandler.cropCancel();
+store.editor?.rendererHandler.toDataURL(...);
 ```
 
 ---
