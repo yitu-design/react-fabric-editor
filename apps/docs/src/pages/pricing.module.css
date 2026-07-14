@@ -22,14 +22,14 @@
 
 .kicker {
   color: var(--ifm-color-primary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 3px;
   margin-bottom: 12px;
 }
 
 .title {
-  font-size: 36px;
+  font-size: 2.25rem;
   font-weight: 700;
   margin-bottom: 16px;
   color: var(--ifm-heading-color);
@@ -37,7 +37,7 @@
 
 .subtitle {
   color: var(--ifm-color-emphasis-700);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.7;
   margin-bottom: 28px;
 }
@@ -50,7 +50,7 @@
   background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
   color: var(--ifm-color-primary);
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-decoration: none;
   transition: background-color 0.2s;
 }
@@ -128,7 +128,7 @@
   transform: translateX(-50%);
   background: var(--ifm-color-primary);
   color: var(--ydesign-on-primary);
-  font-size: 12px;
+  font-size: 0.75rem;
   padding: 4px 16px;
   border-radius: 999px;
   letter-spacing: 2px;
@@ -142,7 +142,7 @@
   right: 14px;
   background: linear-gradient(135deg, #ff4d4f 0%, #f5222d 100%);
   color: #fff;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 1px;
   padding: 4px 10px;
@@ -156,7 +156,7 @@
 /* ===== 卡片头部 ===== */
 .planName {
   text-align: center;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   color: var(--ifm-heading-color);
   margin: 0 0 6px;
@@ -164,7 +164,7 @@
 
 .planMeta {
   text-align: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ifm-color-emphasis-600);
   margin-bottom: 20px;
 }
@@ -172,7 +172,7 @@
 .planDesc {
   text-align: center;
   color: var(--ifm-color-emphasis-700);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.7;
   margin-bottom: 32px;
   min-height: 44px;
@@ -192,19 +192,19 @@
 
 .priceStrike {
   color: var(--ifm-color-emphasis-500);
-  font-size: 18px;
+  font-size: 1.125rem;
   text-decoration: line-through;
 }
 
 .priceNow {
   color: var(--ifm-color-primary);
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 700;
 }
 
 .priceCustom {
   color: var(--ifm-color-primary);
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 700;
 }
 
@@ -217,7 +217,7 @@
   color: var(--ydesign-on-primary);
   text-align: center;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
   transition: background-color 0.2s;
@@ -258,7 +258,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--ifm-color-emphasis-800);
 }
@@ -284,7 +284,7 @@
 }
 
 .bottomCtaTitle {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
   margin-bottom: 8px;
   color: var(--ifm-heading-color);
@@ -292,6 +292,6 @@
 
 .bottomCtaText {
   color: var(--ifm-color-emphasis-700);
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-bottom: 20px;
 }

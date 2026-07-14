@@ -23,14 +23,14 @@
 
 .kicker {
   color: var(--ifm-color-primary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 3px;
   margin-bottom: 12px;
 }
 
 .title {
-  font-size: 36px;
+  font-size: 2.25rem;
   font-weight: 700;
   margin-bottom: 16px;
   color: var(--ifm-heading-color);
@@ -38,7 +38,7 @@
 
 .subtitle {
   color: var(--ifm-color-emphasis-700);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.75;
   margin-bottom: 28px;
 }
@@ -58,7 +58,7 @@
   gap: 8px;
   padding: 10px 22px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
   transition: all 0.2s;
@@ -105,12 +105,12 @@
   align-items: center;
   gap: 6px;
   color: var(--ifm-color-emphasis-700);
-  font-size: 13px;
+  font-size: 0.8125rem;
   padding-top: 16px;
 }
 
 .legendEmoji {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 /* ===== 四列看板 ===== */
@@ -160,11 +160,11 @@
 }
 
 .columnEmoji {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .columnTitle {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   margin: 0;
   color: var(--ifm-heading-color);
@@ -174,7 +174,7 @@
   margin-left: auto;
   background: var(--ifm-color-emphasis-100);
   color: var(--ifm-color-emphasis-700);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   padding: 2px 10px;
   border-radius: 999px;
@@ -190,7 +190,7 @@
 .columnEmpty {
   text-align: center;
   color: var(--ifm-color-emphasis-500);
-  font-size: 13px;
+  font-size: 0.8125rem;
   padding: 24px 0;
 }
 
@@ -224,7 +224,7 @@
 }
 
 .cardTitle {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   margin: 0 0 4px;
   color: var(--ifm-heading-color);
@@ -233,7 +233,7 @@
 
 .cardDesc {
   color: var(--ifm-color-emphasis-700);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.55;
   margin: 0 0 10px;
 }
@@ -257,7 +257,7 @@
   align-items: center;
   gap: 4px;
   color: var(--ifm-color-emphasis-500);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 /* ===== 投票按钮 ===== */
@@ -275,7 +275,7 @@
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 6px;
   color: var(--ifm-color-emphasis-700);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
@@ -303,7 +303,7 @@
 .tag {
   display: inline-block;
   padding: 1px 7px;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
   border-radius: 4px;
   letter-spacing: 0.3px;
@@ -356,7 +356,7 @@
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 12px;
   color: var(--ifm-color-emphasis-700);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.75;
 }
 
