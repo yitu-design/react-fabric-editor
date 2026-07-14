@@ -1,164 +1,239 @@
-# 产品边界与分层职责 (RFC)
+# 产品边界与整体架构 (RFC)
 
-> 状态：**Accepted（方向已确认，分阶段落地）**
-> 关联文档：[v0.2-architecture.md](./v0.2-architecture.md)、[mobx-state-architecture.md](./mobx-state-architecture.md)
-
----
-
-## 1. 核心结论（一句话）
-
-**Ydesign 卖的是「画布能力 + 可组装的编辑器骨架」，不是「带自家模板库 / 素材库 / 业务工作流的成品 SaaS」。**
-
-数据源、模板中心、图库对接、证件照排版等业务面板，应由**集成方**按自己的产品实现；`@ydesign/react-editor` 提供 Section 机制、画布 Store API 与少量**参考实现**即可。
+> 状态：**Accepted（边界已确认；组装层仍在收敛）**  
+> 关联：[v0.2-architecture.md](./v0.2-architecture.md)（包拆分与迁移阶段）、[mobx-state-architecture.md](./mobx-state-architecture.md)（Store 内部）
 
 ---
 
-## 2. 分层职责
+## 1. 一句话定位
 
+**Ydesign 卖的是「画布引擎 + 可组装的编辑器骨架」，不是「带自家模板库 / 素材库 / 业务工作流的成品 SaaS」。**
+
+集成方负责数据源、产品工作流、品牌 UI；SDK 负责画布正确性、Section 扩展机制，以及少量可替换的参考实现。
+
+---
+
+## 2. 当前产品架构总览
+
+### 2.1 运行时分层（集成方视角）
+
+```mermaid
+flowchart TB
+  subgraph Biz["业务方 App · 你的产品"]
+    DATA["数据源<br/>模板 / 素材 / 图床 / AI"]
+    WF["工作流<br/>自动保存 · 权限 · 计费 · 路由"]
+    TOP["业务壳 UI<br/>Topbar · FileMenu · Download…"]
+    SEC["自定义 SidePanel Section"]
+  end
+
+  subgraph SDK["@ydesign/react-editor · 组装层"]
+    WS["Workspace"]
+    TB["Toolbar（可 extend）"]
+    SP["SidePanel 壳 + Section 机制"]
+    CORE_UI["核心面板<br/>图层 · 尺寸 · 背景 · 形状 · 文字"]
+    REF["参考面板（可替换）<br/>templates · photos · upload…"]
+  end
+
+  subgraph Engine["引擎层 · 无业务 HTTP"]
+    STORE["@ydesign/editor-store<br/>Store + 选区/页/UI 状态"]
+    CORE["@ydesign/core<br/>Editor + Handlers + Fabric"]
+  end
+
+  subgraph Infra["基础设施"]
+    UI["@ydesign/ui-react"]
+    TOK["@ydesign/ui-tokens"]
+  end
+
+  TOP --> WS
+  TOP --> STORE
+  SEC --> SP
+  DATA --> SEC
+  WF --> STORE
+
+  WS --> STORE
+  TB --> STORE
+  SP --> CORE_UI
+  SP --> REF
+  CORE_UI --> STORE
+  REF --> STORE
+
+  STORE --> CORE
+  WS -.-> UI
+  TB -.-> UI
+  SP -.-> UI
+  UI --> TOK
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  业务方（你的 App）                                           │
-│  · 模板库 / 素材库 / 图床 / AI 接口                           │
-│  · 自定义 SidePanel Section（Templates、Photos、Brand…）      │
-│  · Project：自动保存、路由、权限、计费                          │
-└───────────────────────────┬─────────────────────────────────┘
-                            │ 自定义 Section + store API
-┌───────────────────────────▼─────────────────────────────────┐
-│  @ydesign/react-editor（组装层 · 可裁剪）                      │
-│  · Workspace / Toolbar / SidePanel 壳子                       │
-│  · 画布级通用面板：图层、尺寸、背景（偏编辑器能力）              │
-│  · 参考 Section：templates / photos / upload 等（可替换/移除） │
-└───────────────────────────┬─────────────────────────────────┘
-                            │
-┌───────────────────────────▼─────────────────────────────────┐
-│  @ydesign/editor-store + @ydesign/core                      │
-│  · 画布状态、元素 CRUD、历史、导出、Handler 能力               │
-│  · **不含**任何远端数据源约定                                  │
-└─────────────────────────────────────────────────────────────┘
+
+**读图要点：**
+
+1. 箭头向下 = 依赖方向：业务用 SDK，SDK 用引擎，引擎不回调业务。
+2. `Topbar` / `Project` **不属于** SDK 契约（0.5.0 起已移出包出口）；示例在 `apps/demo` 与 `create-ydesign` 模板。
+3. SidePanel 里「参考面板」与「核心面板」同仓，但**产品契约只保证 Section 机制 + 画布 API**，不保证默认模板数据源长期稳定。
+
+### 2.2 仓库包依赖（技术视角）
+
+```mermaid
+flowchart TB
+  CORE["@ydesign/core"]
+  ESTORE["@ydesign/editor-store"]
+  TOK["@ydesign/ui-tokens"]
+  UIR["@ydesign/ui-react"]
+  RE["@ydesign/react-editor"]
+  NODE["@ydesign/node<br/>规划中"]
+  VE["@ydesign/vue-editor<br/>规划中"]
+  BUNDLE["react-editor-bundle<br/>规划中"]
+  DEMO["apps/demo · create-ydesign 模板<br/>业务参考实现"]
+
+  CORE --> ESTORE
+  ESTORE --> RE
+  CORE --> RE
+  TOK --> UIR
+  UIR --> RE
+  TOK --> RE
+  CORE -.-> NODE
+  ESTORE -.-> VE
+  UIR -.-> VE
+  RE -.-> BUNDLE
+  RE --> DEMO
+  ESTORE --> DEMO
 ```
 
-| 层级 | 应该专注什么 | 不应该做什么 |
-|------|-------------|-------------|
-| **core** | Fabric 封装、Handler、渲染与交互算法 | UI、业务接口、模板列表 |
-| **editor-store** | 通用 Store：`addElement` / `set` / `loadJSON` / `toJSON`… | 自动保存、OSS 上传、模板 API |
-| **react-editor** | 编辑器 UI 骨架 + 画布操作入口 + Section 扩展点 | 绑定特定后端、维护「唯一正确」的业务面板 |
-| **业务方** | 数据源、工作流、品牌 UI、权限 | 重复实现撤销重做、图层、吸附等画布底层 |
+目标包清单与阶段规划见 [v0.2 §3–§5](./v0.2-architecture.md)。
+
+### 2.3 Store vs Handler（调用心智）
+
+```mermaid
+flowchart LR
+  UI["业务 / Toolbar / Section"]
+  S["store.*"]
+  H["store.editor?*Handler"]
+  F["Fabric Canvas"]
+
+  UI --> S
+  UI --> H
+  S -->|"高频薄封装<br/>addElement / set / loadJSON"| H
+  H --> F
+```
+
+| 层 | 职责 | 典型 API |
+|----|------|----------|
+| **Store** | UI/会话状态 + JSON I/O + 少量便利写入 | `activePage`、`selectedElements`、`loadJSON`、`addElement`、`set`、`setScale` |
+| **Handler** | 画布算法真实来源 | `zoomHandler`、`historyHandler`、`layerHandler`、`guidelineHandler`、`inpaintHandler` |
+| **禁止** | 业务 HTTP / OSS / 自动保存写进 Store 或 Handler | — |
+
+详细决策表：[react-editor README · Store vs Handler](../../packages/react-editor/README.md#store-vs-handler)、[mobx-state-architecture.md §4.1](./mobx-state-architecture.md)。
 
 ---
 
-## 3. SidePanel：核心 Section vs 业务 Section
+## 3. 各层「应该 / 不应该」
 
-当前 `DEFAULT_SECTIONS` 里的 10 个面板，按**产品边界**划分如下：
-
-| Section | 分类 | 说明 | 长期方向 |
-|---------|------|------|----------|
-| `layers` | **核心** | 图层顺序、显隐、锁定 — 画布结构操作 | 保留在 SDK |
-| `size` | **核心** | 画布尺寸 — 编辑器基础能力 | 保留在 SDK |
-| `background` | **核心** | 画布背景色/渐变 — 画布级属性 | 保留在 SDK |
-| `shapes` | **核心** | 基础形状注入 — 依赖 core 图形能力 | 保留（清单可配置） |
-| `text` | **半核心** | 文字注入与样式 — 强依赖画布文字能力 | 保留 UI，字体源可替换 |
-| `upload` | **参考实现** | 默认 base64，生产应接自家 OSS | 文档引导自建 Section |
-| `templates` | **参考实现** | 默认接 Ydesign 模板 API 示例 | **业务方自建**，SDK 提供示例 |
-| `photos` | **参考实现** | 默认素材列表示例 | **业务方自建** |
-| `idphoto` | **参考实现** | 证件照垂直场景 Demo | 移出默认包或独立 optional 包 |
-| `inpaint` | **半核心** | 依赖 `InpaintHandler` 的画布能力 | 保留能力；面板 UI 可替换 |
-
-**判断标准**：这个面板主要是在**操作画布对象/画布属性**，还是在**拉取/展示业务侧数据**？
-
-- 前者 → SDK 核心或半核心
-- 后者 → 参考实现，集成方用 [自定义 Section](../../apps/docs/docs/side-panel/custom-section.md) 替换
+| 层级 | 应该专注 | 不应该做 |
+|------|----------|----------|
+| **core** | Fabric 封装、Handler、渲染与交互 | UI、远端接口、模板列表 |
+| **editor-store** | 通用 Store、JSON、便利写入、桥接 Handler | 自动保存、OSS、路由、计费 |
+| **react-editor** | Workspace / Toolbar / SidePanel 壳、Section 扩展、核心画布面板 | 绑定唯一后端；把 Topbar/Project 当稳定契约 |
+| **ui-react / ui-tokens** | 无业务语义的控件与主题 | 编辑器领域逻辑 |
+| **业务方 / demo / 模板** | 数据源、工作流、品牌 Topbar、垂直场景 | 重写撤销/图层/吸附等画布底层 |
 
 ---
 
-## 4. 对发版策略的影响
+## 4. SidePanel：核心 vs 参考
 
-### 4.1 只改 `ui-react`（如 `Input.allowClear`）
+判断标准：**主要在操作画布对象/属性，还是在拉取业务数据？**
 
-- **可以只发 `@ydesign/ui-react` patch**，不必 bump `react-editor`
-- 已发布 `react-editor` 的 `"@ydesign/ui-react": "^0.1.x"` 会在**新安装**时解析到最新 patch
-
-### 4.2 只改参考 Section（如 `templates-panel.tsx`）
-
-- **严格来说也可以不发 `react-editor`** — 该文件属于参考实现，不是 SDK 契约
-- 只有当你的**下游用户直接依赖**内置 `TemplatesSection` 的默认行为时，才需要发 `react-editor` 告知变更
-- **推荐做法**：业务改动写在集成方仓库；SDK 内参考实现更新频率可以降低
-
-### 4.3 改了 Store API / Handler / Workspace 行为
-
-- **必须**发 `core` / `editor-store` / `react-editor` 中受影响的包，并写 changeset
-
----
-
-## 5. 集成方推荐做法
-
-### 5.1 不要依赖默认 `TemplatesSection`
+| Section | 分类 | 长期方向 |
+|---------|------|----------|
+| `layers` / `size` / `background` / `shapes` | **核心** | 留在 SDK |
+| `text` | **半核心** | 留 UI；字体源可替换 |
+| `inpaint` | **半核心** | 能力在 Handler；面板可替换 |
+| `upload` / `templates` / `photos` | **参考实现** | 集成方自建；SDK 仅作示例 |
+| `idphoto` 等垂直场景 | **参考 / 可选包** | 不宜长期占默认入口 |
 
 ```tsx
-import { SidePanel, TextSection, ShapesSection, LayersSection } from '@ydesign/react-editor/side-panel';
-
-const MyTemplatesSection: Section = {
-  name: 'templates',
-  Tab: /* 你的 Tab */,
-  Panel: observer(({ store }) => (
-    <MyTemplateGrid
-      onSelect={json => store.loadJSON(json)}
-    />
-  )),
-};
-
+// 推荐：只组装核心 + 自家业务面板
 <SidePanel
   store={store}
   sections={[MyTemplatesSection, TextSection, ShapesSection, LayersSection]}
-  defaultSection="templates"
-/>;
+/>
 ```
-
-### 5.2 画布操作只走 Store / Handler
-
-| 需求 | 推荐 API |
-|------|----------|
-| 加载模板/设计稿 | `store.loadJSON(data)` |
-| 插入图片 | `store.addElement({ type: 'image', src, ... })` |
-| 改元素属性 | `store.set({ fill: '#f00' }, element)` |
-| 简单图层排序 | `store.moveElementsUp/Down/Top/Bottom(ids)` |
-| 高级图层 | `store.editor?.layerHandler` |
-| 撤销重做 | `store.editor?.historyHandler` |
-| 真实缩放 | `store.editor?.zoomHandler` |
-| AI 消除笔 | `store.editor?.inpaintHandler` + 自建推理接口 |
-
-完整决策表见 [react-editor README · Store vs Handler](../../packages/react-editor/README.md#store-vs-handler)。
-
-### 5.3 可复用的 UI 积木（非业务）
-
-- `<ImagesGrid />`：懒加载网格布局，**不负责**拉数据
-- `Section` / `SectionTab`：侧栏 Tab 壳子
-- `@ydesign/ui-react`：Button、Input、Modal 等通用组件
 
 ---
 
-## 6. 路线图（与 v0.2 对齐）
+## 5. 发版与依赖边界
+
+| 改动类型 | 是否必须发 `react-editor` |
+|----------|---------------------------|
+| 只改 `ui-react` patch | 否（semver 范围内自动解析） |
+| 只改参考 Section 默认数据行为 | 严格可不发；若下游依赖默认行为则应发并写明 |
+| Store / Handler / Workspace 行为 | 是（对应包 + changeset） |
+| `apps/demo` / 脚手架模板业务代码 | 跟各自发版/模板版本，**不是** SDK 契约变更 |
+
+---
+
+## 6. 现状与不合理处（意见）
+
+以下按「会误导集成方 / 拖累演进」优先级排列，供后续收敛参考。
+
+### 6.1 高优先级（建议尽快对齐文档与默认行为）
+
+| 问题 | 为何不合理 | 建议 |
+|------|------------|------|
+| **默认仍导出完整 `DEFAULT_SECTIONS`（含 templates/photos 等）** | 与「SDK 不做成品 SaaS」的定位冲突；新人会把默认模板 API 当官方能力 | `DEFAULT_SECTIONS` 收缩为核心面板；业务面板挪到 `examples/` 或 `/side-panel/examples`；脚手架生成「核心 + 空 MyTemplates」 |
+| **文档/skill 已写清边界，运行时默认仍偏「全家桶」** | 边界只停留在 RFC，默认路径教人做错抽象 | 公开 docs 的 Quick Start 以「最小核心组装」为主路径；全家桶降为「完整演示」 |
+| **Store 上 convenience 与 Handler 能力重叠且不一致** | `setScale`≠真实 zoom；`selectElements`≠画布选区；部分 stub 空实现 | 新 API 尽量只挂 Handler；Store 便利方法要么完整委托 Handler，要么标 `@deprecated` / 文档禁止；禁止再加空 stub |
+
+### 6.2 中优先级（架构债，可分期）
+
+| 问题 | 为何不合理 | 建议 |
+|------|------------|------|
+| **参考实现与核心 UI 同目录、同包入口** | 边界在文档里，代码结构看不出「可删」 | 目录物理拆分：`side-panel/core/*` vs `side-panel/examples/*`；examples 可不打进默认主入口 |
+| **`createStore` 仍在 `react-editor`，目标在 `editor-store`** | 跨框架复用与「引擎无 React」叙事不完整 | 按 v0.2 Phase 1 完成抽离；`react-editor` 只 re-export |
+| **v0.2 目标图与仓库现状有时间差**（vue-editor / node / bundle 未落地） | 读者把目标图当已交付 | 目标图标注「已交付 / 进行中 / 规划」；对外 README 只写已发布包 |
+| **`react-editor` 契约表仍常写「含 Topbar / project」** | 与 0.5.0 已下沉事实矛盾 | 一切对内 RFC / skill 统一改为「Topbar 属业务层」 |
+
+### 6.3 低优先级（可接受的过渡态）
+
+| 问题 | 说明 |
+|------|------|
+| demo 里仍有完整业务 Topbar | **正确**：产品演示就应该在 app 层，不是架构错误 |
+| upload 默认 base64 | 参考实现可接受，但必须在 UI/文档标明「生产请换 OSS」 |
+| inpaint 面板依赖外部推理 | 面板可留作半核心示例，推理 URL 必须由集成方注入 |
+
+### 6.4 设计原则（后续改动的准入）
+
+1. **画布正确性 > 面板齐全**：宁可默认面板少，也不要默认绑死业务 API。  
+2. **扩展点稳定，示例易变**：`Section` 类型、`store`/`handler` API 走 semver；示例面板可破坏性更新。  
+3. **业务不回流 SDK**：自动保存、COS、计费、证件照排版策略不得进 `core` / `editor-store`。  
+4. **一条调用路径**：同一能力不要长期并存两套「半真半假」的 Store / Handler API。
+
+---
+
+## 7. 路线图（与实现状态）
 
 | 阶段 | 内容 | 状态 |
 |------|------|------|
-| **Now** | 文档明确「核心 vs 参考 Section」；集成指南强调自建模板/素材面板 | 本文档 |
-| **Next** | `DEFAULT_SECTIONS` 默认集收缩为「核心面板」；业务 Section 迁至 `examples/` 或 optional 入口 | 规划中 |
-| **Later** | `create-ydesign` 模板生成「仅核心 Section + 空白 MyTemplatesSection 占位」 | 规划中 |
-| **Later** | `idphoto` / 重度垂直场景独立为 `@ydesign/react-editor-idphoto` 等 optional 包 | 可选 |
+| **Done** | 文档明确核心 vs 参考；Topbar/Project/业务面板从 SDK 出口下沉（0.5.0） | ✅ |
+| **Now** | 本文档固化分层图 + Store/Handler 心智；收敛对外表述 | 进行中 |
+| **Next** | `DEFAULT_SECTIONS` 默认集 = 核心面板；示例面板物理拆分 | 规划 |
+| **Next** | `createStore` → `@ydesign/editor-store`；脚手架「核心 + 空模板占位」 | 规划（对齐 v0.2） |
+| **Later** | `@ydesign/node` 服务端导出；`vue-editor`；可选 `idphoto` 独立包 | 规划 |
 
 ---
 
-## 7. 非目标（明确不做）
+## 8. 非目标
 
-- ❌ 在 SDK 内维护「官方模板库 / 素材库」作为产品能力
-- ❌ 把特定客户的 OSS / AI 接口写进 `core` 或 `editor-store`
-- ❌ 强迫所有集成方使用 `setAPI('templateList', …)` 默认后端
-- ❌ 为每个垂直行业（证件照、电商、印刷）在核心包内堆面板
+- ❌ SDK 内维护「官方模板库 / 素材库」作为产品能力  
+- ❌ 把特定客户的 OSS / AI 写进 `core` 或 `editor-store`  
+- ❌ 强迫所有人使用 `setAPI('templateList', …)` 式默认后端  
+- ❌ 在核心包装满垂直行业面板  
+- ❌ 把 demo Topbar 再 recouple 进 `@ydesign/react-editor` 主入口  
 
 ---
 
-## 8. 相关阅读
+## 9. 相关阅读
 
 - 公开文档：[产品边界（集成方）](../../apps/docs/docs/architecture/product-boundaries.md)
-- [侧面板概览](../../apps/docs/docs/side-panel/overview.md)
-- [自定义 Section](../../apps/docs/docs/side-panel/custom-section.md)
-- [v0.2 架构重构](./v0.2-architecture.md) §5 各包契约
+- [侧面板 · 自定义 Section](../../apps/docs/docs/side-panel/custom-section.md)
+- [Store vs Handler（对外）](../../packages/react-editor/README.md#store-vs-handler)
+- [v0.2 架构重构](./v0.2-architecture.md)
+- [MobX 状态架构](./mobx-state-architecture.md)

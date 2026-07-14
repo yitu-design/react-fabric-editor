@@ -14,11 +14,12 @@ function HomepageHeader() {
   const { siteConfig } = useDocusaurusContext();
   return (
     <header className={clsx('hero hero--primary', styles.heroBanner)}>
+      <div className={styles.heroBackdrop} aria-hidden />
       <div className="container">
         <Heading as="h1" className="hero__title">
           {siteConfig.title}
         </Heading>
-        <div className="hero__subtitle" style={{ fontSize: '1.3em', fontWeight: 300, padding: '30px 30px 30px 30px' }}>
+        <div className={styles.heroSubtitle}>
           <Translate id="page.home.hero.tagline" description="The tagline shown on the homepage hero banner">
             可定制的画布编辑器 SDK，帮助你快速搭建属于自己的设计工具。
           </Translate>
@@ -59,28 +60,9 @@ export default function Home() {
       })}
     >
       <HomepageHeader />
-      <main>
-        <div className={styles.featuresTitle} style={{ fontSize: 24, fontWeight: 600 }}>
-          <Translate id="page.home.section1.title" description="Homepage section title: where to use">
-            Ydesign 可以用在哪些场景？
-          </Translate>
-        </div>
+      <main className={styles.main}>
         <HomepageFeatures1 />
-      </main>
-      <main>
-        <div className={styles.featuresTitle} style={{ fontSize: 24, fontWeight: 600 }}>
-          <Translate id="page.home.section2.title" description="Homepage section title: why use">
-            为什么选择 Ydesign？
-          </Translate>
-        </div>
         <HomepageFeatures2 />
-      </main>
-      <main>
-        <div className={styles.featuresTitle} style={{ fontSize: 24, fontWeight: 600 }}>
-          <Translate id="page.home.section3.title" description="Homepage section title: good for developers">
-            为开发者而生
-          </Translate>
-        </div>
         <HomepageFeatures3 />
       </main>
     </Layout>

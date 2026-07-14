@@ -8,15 +8,41 @@ sidebar_position: 2
 
 Ydesign 的定位是 **画布编辑器 SDK**，不是带官方模板库 / 素材库的成品 SaaS。
 
-你可以把它理解成三层：
+```mermaid
+flowchart TB
+  subgraph Biz["你的业务 App"]
+    DATA["模板 / 素材 / 图床 / AI"]
+    WF["自动保存 · 权限 · 计费"]
+    TOP["Topbar · Project（业务壳）"]
+    SEC["自定义 SidePanel Section"]
+  end
 
+  subgraph SDK["@ydesign/react-editor"]
+    WS["Workspace · Toolbar · SidePanel 壳"]
+    CORE_UI["核心面板：图层 / 尺寸 / 背景 / 形状…"]
+    REF["参考面板：templates / photos / upload（可替换）"]
+  end
+
+  subgraph Engine["引擎（无业务 HTTP）"]
+    STORE["@ydesign/editor-store"]
+    CORE["@ydesign/core · Handlers"]
+  end
+
+  TOP --> WS
+  SEC --> SDK
+  DATA --> SEC
+  WF --> STORE
+  WS --> STORE
+  CORE_UI --> STORE
+  REF --> STORE
+  STORE --> CORE
 ```
-你的业务 App（模板库、图床、AI、权限、计费）
-        ↓  自定义 Section + store API
-@ydesign/react-editor（编辑器 UI 骨架，可裁剪）
-        ↓
-@ydesign/core + editor-store（画布能力与状态，零业务接口）
-```
+
+**要点：** Topbar / 自动保存 / 模板数据源属于业务层（`apps/demo`、脚手架模板可参考）；SDK 契约是画布 API + Section 扩展机制。
+
+:::info Store vs Handler
+日常写入优先 `store.addElement` / `store.set` / `store.loadJSON`；真实缩放、历史、对齐、裁剪、消除笔等走 `store.editor?.xxxHandler`。详见包 README 的 Store vs Handler 一节。
+:::
 
 ---
 
@@ -115,17 +141,18 @@ const MyTemplatesSection = {
 />;
 ```
 
-### 2. 画布操作统一走 Store
+### 2. 画布操作：Store 便利 + Handler 引擎
 
 ```ts
-// 加载设计稿
+// 加载设计稿 / 插入素材 / 改属性 —— Store
 await store.loadJSON(templateJson);
-
-// 插入素材
 store.addElement({ type: 'image', src: url, left: 0, top: 0, width: 800, height: 600 });
-
-// 修改选中元素
 store.set({ fill: '#171717' }, store.selectedElements[0]);
+
+// 真实缩放 / 历史 / 高级图层 —— Handler
+store.editor?.zoomHandler.zoomIn();
+store.editor?.historyHandler.undo();
+store.editor?.layerHandler.alignLeft();
 ```
 
 ### 3. 复用 UI 积木，不复用业务数据源

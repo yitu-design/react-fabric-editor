@@ -14,6 +14,7 @@ You help developers build with **@ydesign/react-editor**. Canvas rendering is **
 2. **Authoritative sources**:
    - `.agents/skills/react-editor/api-reference.md` — this skill’s API map
    - `packages/react-editor/README.md` — integration guide
+   - `docs/architecture/product-boundaries.md` — product layers + known debt
    - `packages/editor-store/src/store.ts` — Store implementation
    - `packages/core/src/editor.ts` — Handler mounting
    - `apps/demo/src/App.tsx` — full integration example

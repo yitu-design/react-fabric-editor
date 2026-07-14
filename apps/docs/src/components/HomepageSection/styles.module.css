@@ -1,0 +1,102 @@
+.section {
+  position: relative;
+  overflow: hidden;
+  padding: 4.5rem 0 5rem;
+}
+
+.backdrop {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--ifm-color-primary) 7%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 20%, transparent 75%);
+}
+
+.default {
+  background: var(--ifm-background-color);
+}
+
+.muted {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ifm-color-primary) 4%, var(--ifm-background-surface-color)) 0%,
+    var(--ifm-background-surface-color) 55%,
+    var(--ifm-background-surface-color) 100%
+  );
+  border-block: 1px solid var(--ifm-color-emphasis-100);
+}
+
+[data-theme='dark'] .muted {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ifm-color-primary) 6%, var(--ifm-background-color)) 0%,
+    var(--ifm-background-color) 100%
+  );
+  border-block-color: var(--ifm-color-emphasis-200);
+}
+
+.developer {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--ifm-color-primary) 8%, var(--ifm-background-surface-color)) 0%,
+    var(--ifm-background-surface-color) 45%,
+    var(--ifm-background-color) 100%
+  );
+}
+
+[data-theme='dark'] .developer {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--ifm-color-primary) 10%, #0a0a0a) 0%,
+    var(--ifm-background-color) 100%
+  );
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto 2.75rem;
+  text-align: center;
+}
+
+.kicker {
+  margin: 0 0 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.title {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ifm-heading-color);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--ifm-color-emphasis-700);
+}
+
+@media screen and (max-width: 996px) {
+  .section {
+    padding: 3rem 0 3.5rem;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+  }
+}
