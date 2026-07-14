@@ -23,13 +23,37 @@
     "message": "Where to use Ydesign?",
     "description": "Homepage section title: where to use"
   },
+  "page.home.section1.kicker": {
+    "message": "Use Cases",
+    "description": "Homepage section kicker: where to use"
+  },
+  "page.home.section1.subtitle": {
+    "message": "From content creation to print and custom e-commerce — one canvas engine that plugs into your workflow.",
+    "description": "Homepage section subtitle: where to use"
+  },
   "page.home.section2.title": {
     "message": "Why use Ydesign?",
     "description": "Homepage section title: why use"
   },
+  "page.home.section2.kicker": {
+    "message": "Why Ydesign",
+    "description": "Homepage section kicker: why use"
+  },
+  "page.home.section2.subtitle": {
+    "message": "We handle canvas complexity — your team focuses on product differentiation and growth.",
+    "description": "Homepage section subtitle: why use"
+  },
   "page.home.section3.title": {
     "message": "Great for developers",
     "description": "Homepage section title: good for developers"
+  },
+  "page.home.section3.kicker": {
+    "message": "For Developers",
+    "description": "Homepage section kicker: good for developers"
+  },
+  "page.home.section3.subtitle": {
+    "message": "Composable, trimmable, and extensible — from a minimal Workspace to a full editor, integrate at your pace.",
+    "description": "Homepage section subtitle: good for developers"
   },
   "home.features1.design.title": {
     "message": "Design apps"
