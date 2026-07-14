@@ -1,6 +1,5 @@
 .section {
   position: relative;
-  overflow: hidden;
   padding: 3.5rem 0 3.75rem;
 }
 
@@ -8,7 +7,9 @@
   pointer-events: none;
   position: absolute;
   inset: 0;
+  z-index: 0;
   opacity: 0.4;
+  overflow: hidden;
   background-image: radial-gradient(
     circle at 1px 1px,
     color-mix(in srgb, var(--ifm-color-primary) 7%, transparent) 1px,

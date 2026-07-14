@@ -29,10 +29,6 @@
   padding: 1.15rem 1rem 1.75rem;
 }
 
-.main {
-  overflow: hidden;
-}
-
 @media screen and (max-width: 996px) {
   .heroBanner {
     padding: 2.25rem 0 1.75rem;

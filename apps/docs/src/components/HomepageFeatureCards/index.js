@@ -24,7 +24,6 @@ export default function HomepageFeatureCards({ items, className, style }) {
           <article
             key={titleId}
             className={clsx(styles.card, styles[`accent_${accent}`])}
-            style={{ animationDelay: `${index * 70}ms` }}
           >
             <span className={styles.index} aria-hidden>
               {String(index + 1).padStart(2, '0')}

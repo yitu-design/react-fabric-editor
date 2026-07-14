@@ -60,7 +60,7 @@ export default function Home() {
       })}
     >
       <HomepageHeader />
-      <main className={styles.main}>
+      <main>
         <HomepageFeatures1 />
         <HomepageFeatures2 />
         <HomepageFeatures3 />
