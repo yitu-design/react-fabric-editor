@@ -26,7 +26,7 @@ html {
   --ifm-code-font-size: 90%;
   --ifm-line-height-base: 1.65;
   --ifm-heading-line-height: 1.25;
-  --ifm-container-width-xl: 1080px;
+  --ifm-container-width-xl: 960px;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 }
 

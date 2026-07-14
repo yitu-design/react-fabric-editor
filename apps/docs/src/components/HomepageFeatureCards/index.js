@@ -30,12 +30,14 @@ export default function HomepageFeatureCards({ items, className, style }) {
               {String(index + 1).padStart(2, '0')}
             </span>
             <div className={styles.cardGlow} aria-hidden />
-            <div className={styles.iconWell} aria-hidden>
-              <Icon size={24} strokeWidth={1.65} />
+            <div className={styles.head}>
+              <div className={styles.iconWell} aria-hidden>
+                <Icon size={20} strokeWidth={1.7} />
+              </div>
+              <Heading as="h3" className={styles.title}>
+                <Translate id={titleId}>{titleDefault}</Translate>
+              </Heading>
             </div>
-            <Heading as="h3" className={styles.title}>
-              <Translate id={titleId}>{titleDefault}</Translate>
-            </Heading>
             <p className={styles.desc}>
               <Translate id={descId}>{descDefault}</Translate>
             </p>
