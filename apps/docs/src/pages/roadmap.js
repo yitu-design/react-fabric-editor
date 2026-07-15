@@ -183,6 +183,33 @@ const ITEMS = [
     votes: 29,
     comments: 6,
   },
+  {
+    id: 'ai-docs-demos',
+    status: 'planned',
+    title: 'AI 接入文档 + 官方 Demo',
+    desc: '公开「提示词→JSON→画布 / 文案改写 / 消除笔自备 endpoint」文档与可复制示例；模型由集成方接入。',
+    tags: ['ai', 'docs'],
+    votes: 56,
+    comments: 8,
+  },
+  {
+    id: 'ai-provider-contract',
+    status: 'planned',
+    title: 'AiProvider 薄契约（示例层）',
+    desc: '定义 rewriteText / generateLayoutJSON / removeBackground / inpaint 接口形状；不绑定单一 LLM，不进 core。',
+    tags: ['ai', 'react'],
+    votes: 41,
+    comments: 5,
+  },
+  {
+    id: 'ai-agent-layout-poc',
+    status: 'ideas',
+    title: '自然语言 → 简版 Layout JSON PoC',
+    desc: '限定几种版面结构,让 Agent 生成可 loadJSON 的设计稿;用于演示而非通用自动排版。',
+    tags: ['ai', 'core'],
+    votes: 73,
+    comments: 11,
+  },
 
   /* ===== 开发中 ===== */
   {

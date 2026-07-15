@@ -167,9 +167,10 @@ store.editor?.layerHandler.alignLeft();
 
 | 阶段 | 内容 |
 |------|------|
-| **当前** | 文档明确边界；参考 Section 保留在包内便于 Demo |
+| **当前** | 文档明确边界；参考 Section 保留在包内便于 Demo；打磨接入体验 |
 | **近期** | 默认 `DEFAULT_SECTIONS` 收缩为「核心面板」；模板/素材示例迁至 examples |
-| **后续** | `create-ydesign` 脚手架默认生成「核心 Section + 空白模板 Section 占位」 |
+| **近期（AI）** | 公开「AI 接入」文档 + 可复制 Demo（改文 / 消除-抠图 / 简版 layout JSON）；扩展点保持模型无关 |
+| **后续** | `create-ydesign` 默认「核心 Section + 空白模板占位」；可选无头导出服务 AI 批处理流水线 |
 
 有想法？欢迎 [GitHub Discussions](https://github.com/yitu-design/react-fabric-editor/discussions)。
 

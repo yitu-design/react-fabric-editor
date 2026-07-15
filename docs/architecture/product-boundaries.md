@@ -74,12 +74,11 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  CORE["@ydesign/core"]
+  CORE["@ydesign/core<br/>含规划中的 /node 无头导出"]
   ESTORE["@ydesign/editor-store"]
   TOK["@ydesign/ui-tokens"]
   UIR["@ydesign/ui-react"]
   RE["@ydesign/react-editor"]
-  NODE["@ydesign/node<br/>规划中"]
   VE["@ydesign/vue-editor<br/>规划中"]
   BUNDLE["react-editor-bundle<br/>规划中"]
   DEMO["apps/demo · create-ydesign 模板<br/>业务参考实现"]
@@ -90,7 +89,6 @@ flowchart TB
   TOK --> UIR
   UIR --> RE
   TOK --> RE
-  CORE -.-> NODE
   ESTORE -.-> VE
   UIR -.-> VE
   RE -.-> BUNDLE
@@ -210,13 +208,67 @@ flowchart LR
 
 ## 7. 路线图（与实现状态）
 
+### 7.1 产品 / SDK 主线
+
 | 阶段 | 内容 | 状态 |
 |------|------|------|
 | **Done** | 文档明确核心 vs 参考；Topbar/Project/业务面板从 SDK 出口下沉（0.5.0） | ✅ |
-| **Now** | 本文档固化分层图 + Store/Handler 心智；收敛对外表述 | 进行中 |
+| **Now** | 分层图 + Store/Handler 心智；对外表述收敛；文档站可用性打磨 | 进行中 |
 | **Next** | `DEFAULT_SECTIONS` 默认集 = 核心面板；示例面板物理拆分 | 规划 |
 | **Next** | `createStore` → `@ydesign/editor-store`；脚手架「核心 + 空模板占位」 | 规划（对齐 v0.2） |
-| **Later** | `@ydesign/node` 服务端导出；`vue-editor`；可选 `idphoto` 独立包 | 规划 |
+| **Later** | `@ydesign/core/node` 无头导出；信号驱动的 `vue-editor`；可选 `idphoto` 包 | 规划 |
+
+### 7.2 AI 结合轨道（日常排期）
+
+> 原则：**SDK 提供「可被 AI 驱动」的画布 API 与扩展点；模型 / Key / 推理部署留在集成方。**  
+> 不把某一家大模型或官方 SaaS 聊天做成产品核心。
+
+| 优先级 | 主题 | 交付物 | 估时体感 | 状态 |
+|--------|------|--------|----------|------|
+| **P0 · Now** | AI 友好文档 + Agent Skill 外露 | 公开 docs 增加「AI 接入」页（提示词→JSON→`loadJSON`、文案改写→`store.set`、消除笔→mask API）；保证 `.agents/skills/react-editor` 与 README 同步可被 Cursor 等直接用 | 3–5 天 | 规划 |
+| **P0 · Now** | 可复制的 AI Demo | `apps/demo` 或 docs demo：① Text AI 改写 ② AI 抠图/消除（mock + 自备 endpoint）③ 「自然语言生成简单版面」最小 PoC | 1–2 周 | 规划 |
+| **P1 · Next** | AI 契约薄层（可选包或文档协议） | 定义 `AiProvider` 形状：`rewriteText` / `generateLayoutJSON` / `removeBackground` / `inpaint`；demo 里给 OpenAI-兼容 HTTP 示例；**不**进 `core` | 1–2 周 | 规划 |
+| **P1 · Next** | 画布工具对 Agent 更友好 | JSON schema / TypeScript 类型导出写清；错误信息可机读；`toJSON`/`loadJSON` 稳定性承诺写进 semver 说明 | 持续 | 规划 |
+| **P2 · Later** | 服务端导出服务 AI 流水线 | `@ydesign/core/node`：Agent 生成 JSON → Node 出 PNG/PDF（批处理、无头） | 对齐 v0.2 Phase 5 | 规划 |
+| **P2 · Later** | 社区与分发 | npm 关键词 / README「AI」段落；Cursor skill 或规则包公开；Discussions「AI Ideas」分区；英文 Quick Start（AI builders） | 持续 | 规划 |
+
+**非目标（AI）：**
+
+- ❌ SDK 内置并强依赖某一 LLM SDK  
+- ❌ 在 `editor-store` / `core` 写死 prompt 与计费逻辑  
+- ❌ 先做完整「对话式 Canva」——优先「可编程画布 + 插件式 AI」
+
+### 7.3 要让 AI 圈更多人用：该做什么（分析）
+
+AI 圈开发者 / 创业团队关心三件事：**能不能接自家模型、一天能不能跑通、能不能进生产流水线。**  
+因此获客顺序应是「看得见的 PoC → 可复制的接入契约 → 无头导出 → 社区存在感」，而不是先堆聊天 UI。
+
+```mermaid
+flowchart LR
+  A["发现：README / Skill / Demo"] --> B["5 分钟：create-ydesign + AI 示例"]
+  B --> C["接自家 API：AiProvider 契约"]
+  C --> D["生产：JSON ↔ 画布 ↔ 导出"]
+  D --> E["口碑：Showcase / Discussions"]
+```
+
+| 环节 | 你需要交付什么 | 为什么 AI 圈会关心 |
+|------|----------------|-------------------|
+| **定位话术** | 「Canvas SDK for AI products」：Agent / Copilot 出稿后可进可编辑画布，不是又一个 ChatGPT 皮肤 | 与竞品（纯聊天、纯图像 API）错位 |
+| **最小故事 3 条** | 改文、抠图/消除、生成简版 JSON 版面 | 覆盖 Text / Image / Layout 三类常见 Agent 动作 |
+| **扩展点稳定** | Section / Toolbar / `setAPI` / Handler 文档化 | 他们要嵌进自家前端，不能绑死你的后端 |
+| **机器可读契约** | TS 类型、JSON schema、Skill | Cursor / Claude Code / 自建 Agent 才能可靠调用 |
+| **无头导出** | `@ydesign/core/node` 或云渲染 | Agent 批量出图、不需要浏览器 |
+| **分发渠道** | 英文 docs、npm、GitHub Discussions、Showcase 征稿 | AI 工具作者多数先搜英文 + GitHub |
+| **信任** | 开源边界清晰、semver、不锁模型 | AI 创业团队怕被供应商绑架 |
+
+**建议排期节奏（可按月滚动）：**
+
+| 月份重心 | 做完就算「这一圈够用」 |
+|----------|------------------------|
+| **M1** | AI 文档页 + Skill 外链 + 1 个 Text AI demo | Cursor 用户能按 skill 生成接入代码 |
+| **M2** | 抠图/消除 self-host 示例 + AiProvider 接口草约 | 集成方可换模型而不改画布代码 |
+| **M3** | 自然语言→简单 JSON layout PoC（可限几种模板结构） | 有「Agent → 画布」可传播 Demo |
+| **M4+** | node 无头链路；Showcase 收 1～2 个 AI 产品案例 | 进入「被别人挂官方案例」阶段 |
 
 ---
 

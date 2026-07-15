@@ -5,9 +5,11 @@ title: 服务端图像生成（Node.js）
 
 # 服务端图像生成（Node.js）
 
-> 🚧 **本文介绍的 `@ydesign/node` 是规划中的包**，尚未发布。下文代码按照我们确定的 API 设计草稿来写，发布后的真实接口会保持一致。
+> 🚧 **决策更新（2026-07）**：不再发布独立的 `@ydesign/node`。无头导出落在 **`@ydesign/core/node`**（规划中），与浏览器共用同一套设计 JSON。下文示例若仍写 `@ydesign/node`，请视为旧名，以 `import { createRenderer } from '@ydesign/core/node'` 为准。
 >
-> 想立刻投入生产的朋友，推荐先用[云渲染 API](../cloud-render) —— **底层引擎和 `@ydesign/node` 完全一致**，后续可以随时迁移。
+> 想立刻投入生产：可先用[云渲染 API](../cloud-render)；自建时等 `@ydesign/core/node` 就绪后迁移。
+>
+> 架构依据：[v0.2 §6.4](https://github.com/yitu-design/react-fabric-editor/blob/master/docs/architecture/v0.2-architecture.md)（对内 RFC）。
 
 ---
 

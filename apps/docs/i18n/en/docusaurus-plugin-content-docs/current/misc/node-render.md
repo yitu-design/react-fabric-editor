@@ -5,9 +5,9 @@ title: Server-side Image Generation (Node.js)
 
 # Server-side Image Generation (Node.js)
 
-> 🚧 **The `@ydesign/node` package described here is planned and not yet published.** The code below follows our confirmed API design draft. Once released, the real interface will be consistent with this.
+> 🚧 **Decision update (2026-07):** There will be **no** standalone `@ydesign/node` package. Headless export lands in **`@ydesign/core/node`** (planned), sharing the same design JSON as the browser. If examples below still mention `@ydesign/node`, treat it as the old name: `import { createRenderer } from '@ydesign/core/node'`.
 >
-> If you need to ship today, use the [Cloud Render API](../cloud-render) first — **the underlying engine is identical to `@ydesign/node`**, so you can migrate later with no code rewrites.
+> Need production today? Use the [Cloud Render API](../cloud-render) first; migrate when `@ydesign/core/node` ships.
 
 ---
 
