@@ -216,7 +216,8 @@ flowchart LR
 | **Now** | 分层图 + Store/Handler 心智；对外表述收敛；文档站可用性打磨 | 进行中 |
 | **Next** | `DEFAULT_SECTIONS` 默认集 = 核心面板；示例面板物理拆分 | 规划 |
 | **Next** | `createStore` → `@ydesign/editor-store`；脚手架「核心 + 空模板占位」 | 规划（对齐 v0.2） |
-| **Later** | `@ydesign/core/node` 无头导出；信号驱动的 `vue-editor`；可选 `idphoto` 包 | 规划 |
+| **Next** | 多页模式 M1–M3：`SceneHandler` 切页 + `store.scenes` + `<Pages />`（见 [multi-page-scenes.md](./multi-page-scenes.md)） | 规划 |
+| **Later** | `@ydesign/core/node` 无头导出；信号驱动的 `vue-editor`；可选 `idphoto` 包；多页 PDF（M5） | 规划 |
 
 ### 7.2 AI 结合轨道（日常排期）
 
@@ -289,3 +290,4 @@ flowchart LR
 - [Store vs Handler（对外）](../../packages/react-editor/README.md#store-vs-handler)
 - [v0.2 架构重构](./v0.2-architecture.md)
 - [MobX 状态架构](./mobx-state-architecture.md)
+- [多页模式规划](./multi-page-scenes.md)

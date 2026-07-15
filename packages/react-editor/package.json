@@ -92,6 +92,10 @@
       "import": "./dist/side-panel/*.js",
       "types": "./dist/side-panel/*.d.ts"
     },
+    "./pages": {
+      "import": "./dist/pages/index.js",
+      "types": "./dist/pages/index.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "author": "junhaoliao",

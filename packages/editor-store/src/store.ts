@@ -1,6 +1,6 @@
 import type { FabricObject, ITemplate } from '@ydesign/core';
 
-import { Editor } from '@ydesign/core';
+import { Editor, generateObjectId } from '@ydesign/core';
 
 import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
 import { downloadFile } from './utils/download';
@@ -8,6 +8,17 @@ import * as fonts from './utils/fonts';
 import { observable, toJS, reaction } from 'mobx';
 import { isEqual } from 'es-toolkit/compat';
 import { getJSONFontFamily } from './utils/index';
+import {
+  YDESIGN_DOCUMENT_KIND,
+  YDESIGN_DOCUMENT_VERSION,
+  isYdesignDocument,
+  normalizeSceneSnapshot,
+  type SceneSnapshot,
+  type YdesignDocument,
+} from './scenes';
+
+export type { SceneSnapshot, YdesignDocument };
+export { isYdesignDocument, YDESIGN_DOCUMENT_KIND, YDESIGN_DOCUMENT_VERSION };
 
 export interface ExportOptions {
   multiplier: number;
@@ -66,6 +77,17 @@ export const Font = types
   })
   .preProcessSnapshot(e => Object.assign(Object.assign({}, e), { fontFamily: e.fontFamily || e.name }));
 
+export const Scene = types
+  .model('Scene', {
+    id: types.identifier,
+    name: types.optional(types.string, 'Page'),
+    width: types.number,
+    height: types.number,
+    thumbnail: types.optional(types.string, ''),
+    data: types.maybeNull(types.frozen<ITemplate>()),
+  })
+  .preProcessSnapshot(snapshot => normalizeSceneSnapshot(snapshot as SceneSnapshot));
+
 /**
  * 三个对象要搞清楚关系
  *  1. selectedElementsIds: 选中的元素id数组
@@ -97,6 +119,8 @@ export const Store = types
     _key: '',
     _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
     _updateFontSize: 0, // 用于强制触发字体大小更新
+    scenes: types.array(Scene),
+    activeSceneId: types.optional(types.string, ''),
   })
   .views(self => ({
     // 当前选中的元素，会根据ids返回元素实例
@@ -104,6 +128,9 @@ export const Store = types
       const _trigger = self._updateTrigger;
       console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
+    },
+    get activeScene() {
+      return self.scenes.find(scene => scene.id === self.activeSceneId) ?? null;
     },
   }))
   .views(self => ({
@@ -349,8 +376,163 @@ export const Store = types
     // 指定元素层级
     setElementZIndex() {},
   }))
+  // 多页场景
+  .actions(self => ({
+    ensureScenesInitialized() {
+      if (!self.editor || self.scenes.length > 0) return;
+      const id = `scene-${generateObjectId()}`;
+      const data = self.editor.sceneHandler.exportToJSON();
+      self.scenes.push({
+        id,
+        name: 'Page 1',
+        width: self.width,
+        height: self.height,
+        thumbnail: '',
+        data,
+      });
+      self.activeSceneId = id;
+    },
+    _commitActiveScene() {
+      if (!self.editor || !self.activeSceneId) return;
+      const scene = self.scenes.find(item => item.id === self.activeSceneId);
+      if (!scene) return;
+      scene.data = self.editor.sceneHandler.exportToJSON();
+      scene.width = self.width;
+      scene.height = self.height;
+    },
+    refreshSceneThumbnail: flow(function* (sceneId?: string) {
+      const id = sceneId ?? self.activeSceneId;
+      if (!self.editor || !id || id !== self.activeSceneId) return;
+      const scene = self.scenes.find(item => item.id === id);
+      if (!scene) return;
+      const thumbnail = yield self.editor.sceneHandler.toThumbnail({ multiplier: 0.2 });
+      if (thumbnail) {
+        scene.thumbnail = thumbnail;
+      }
+    }),
+    renameScene(id: string, name: string) {
+      const scene = self.scenes.find(item => item.id === id);
+      if (scene) {
+        scene.name = name;
+      }
+    },
+    moveScene(fromIndex: number, toIndex: number) {
+      if (fromIndex < 0 || toIndex < 0 || fromIndex >= self.scenes.length || toIndex >= self.scenes.length) {
+        return;
+      }
+      const [scene] = self.scenes.splice(fromIndex, 1);
+      self.scenes.splice(toIndex, 0, scene);
+    },
+  }))
+  .actions(self => ({
+    setActiveScene: flow(function* (id: string) {
+      if (!self.editor || id === self.activeSceneId) return;
+      const target = self.scenes.find(item => item.id === id);
+      if (!target?.data) return;
+
+      self.ensureScenesInitialized();
+      self._commitActiveScene();
+      yield self.refreshSceneThumbnail();
+
+      const fromId = self.activeSceneId;
+      self.selectElements([]);
+      const workarea = yield self.editor.sceneHandler.switchScene(target.data, { fromId, toId: id });
+      self.activeSceneId = id;
+
+      if (workarea) {
+        self.width = workarea.width;
+        self.height = workarea.height;
+        self.backgroundColor = workarea.fill;
+      }
+
+      yield self.refreshSceneThumbnail(id);
+    }),
+  }))
+  .actions(self => ({
+    deleteScene: flow(function* (id: string) {
+      if (self.scenes.length <= 1) return;
+      const index = self.scenes.findIndex(item => item.id === id);
+      if (index < 0) return;
+      if (self.activeSceneId === id) {
+        const nextScene = self.scenes[index + 1] ?? self.scenes[index - 1];
+        if (nextScene) {
+          yield self.setActiveScene(nextScene.id);
+        }
+      }
+      const removeIndex = self.scenes.findIndex(item => item.id === id);
+      if (removeIndex >= 0) {
+        destroy(self.scenes[removeIndex]);
+      }
+    }),
+    cloneScene: flow(function* (id?: string) {
+      if (!self.editor) return;
+      self.ensureScenesInitialized();
+      self._commitActiveScene();
+      const sourceId = id ?? self.activeSceneId;
+      const source = self.scenes.find(item => item.id === sourceId);
+      if (!source?.data) return;
+      const newId = `scene-${generateObjectId()}`;
+      self.scenes.push({
+        id: newId,
+        name: `${source.name} copy`,
+        width: source.width,
+        height: source.height,
+        thumbnail: source.thumbnail,
+        data: JSON.parse(JSON.stringify(source.data)),
+      });
+      yield self.setActiveScene(newId);
+      return newId;
+    }),
+    addScene: flow(function* (partial?: { name?: string; width?: number; height?: number }) {
+      if (!self.editor) return;
+      self.ensureScenesInitialized();
+      self._commitActiveScene();
+      yield self.refreshSceneThumbnail();
+
+      const id = `scene-${generateObjectId()}`;
+      const width = partial?.width ?? self.width;
+      const height = partial?.height ?? self.height;
+      const name = partial?.name ?? `Page ${self.scenes.length + 1}`;
+      const data = self.editor.sceneHandler.createBlankScene({
+        width,
+        height,
+        background: self.backgroundColor,
+      });
+
+      self.scenes.push({
+        id,
+        name,
+        width,
+        height,
+        thumbnail: '',
+        data,
+      });
+      yield self.setActiveScene(id);
+      return id;
+    }),
+  }))
   // 导入导出
   .actions(self => ({
+    _loadTemplateData: flow(function* (data: ITemplate) {
+      if (!self.editor) return null;
+
+      const globalFonts = fonts.globalFonts;
+      const fontFamilies = getJSONFontFamily(data.objects);
+      const intersection = globalFonts.filter(bItem => fontFamilies.some(aItem => aItem.fontFamily === bItem.fontFamily));
+
+      if (!intersection.length) {
+        console.warn('没有从全局字体库匹配到对应字体，看是否是已经录入到字体库中', intersection);
+      }
+
+      const workarea = yield self.editor.sceneHandler.importFromJSON(data);
+      if (workarea) {
+        self.width = workarea.width;
+        self.height = workarea.height;
+        self.backgroundColor = workarea.fill;
+        self.fonts = cast(intersection.length ? intersection : fontFamilies);
+      }
+      return workarea;
+    }),
     async toDataURL(options?: ExportOptions) {
       return self.editor?.rendererHandler.toDataURL(options);
     },
@@ -373,33 +555,46 @@ export const Store = types
     toJSON() {
       return self.editor?.rendererHandler.toJSON();
     },
+    toDocumentJSON(): YdesignDocument | null {
+      if (!self.editor || self.scenes.length === 0) return null;
+      self._commitActiveScene();
+      return {
+        version: YDESIGN_DOCUMENT_VERSION,
+        kind: YDESIGN_DOCUMENT_KIND,
+        activeSceneId: self.activeSceneId,
+        scenes: getSnapshot(self.scenes) as SceneSnapshot[],
+        fonts: getSnapshot(self.fonts),
+      };
+    },
     toObject() {
       return self.editor?.rendererHandler.toObject();
     },
-    loadJSON: flow(function* (data: ITemplate) {
-      if (!self.editor) return;
-      /**
-       * 字体的处理
-       */
-      const globalFonts = fonts.globalFonts; // 获取全局的字体
-      const fontFamilies = getJSONFontFamily(data.objects); // 看看模板中有没有用到全局字体
-      const intersection = globalFonts.filter(bItem => fontFamilies.some(aItem => aItem.fontFamily === bItem.fontFamily));
-      console.log('intersection', intersection);
-
-      if (!intersection.length) {
-        console.warn('没有从全局字体库匹配到对应字体，看是否是已经录入到字体库中', intersection);
-      }
-
-      const workarea = yield self.editor.sceneHandler.importFromJSON(data);
-      // UI的宽高状态也要跟着变化
-      if (workarea) {
-        self.width = workarea.width;
-        self.height = workarea.height;
-        self.backgroundColor = workarea.fill;
-        self.fonts = cast(intersection.length ? intersection : fontFamilies);
-      }
-    }),
     clear() {},
+  }))
+  .actions(self => ({
+    loadJSON: flow(function* (data: ITemplate | YdesignDocument) {
+      if (!self.editor) return;
+
+      if (isYdesignDocument(data)) {
+        self.scenes.clear();
+        data.scenes.forEach(scene => {
+          self.scenes.push(normalizeSceneSnapshot(scene));
+        });
+        self.activeSceneId = data.activeSceneId || self.scenes[0]?.id || '';
+
+        const activeScene = self.scenes.find(scene => scene.id === self.activeSceneId) ?? self.scenes[0];
+        if (!activeScene?.data) return;
+
+        self.activeSceneId = activeScene.id;
+        yield self._loadTemplateData(activeScene.data);
+        return;
+      }
+
+      yield self._loadTemplateData(data);
+      self.scenes.clear();
+      self.activeSceneId = '';
+      self.ensureScenesInitialized();
+    }),
   }))
   // 字体这块的处理
   .actions(self => ({

@@ -168,8 +168,8 @@ const ITEMS = [
   {
     id: 'multi-scene',
     status: 'planned',
-    title: '多页设计(Multi-Scene)',
-    desc: '一个 store 持有多份 Scene JSON,支持页面切换、复制、重排。',
+    title: '多页设计(Multi-Scene / Pages)',
+    desc: 'core SceneHandler 切页事务 + store.scenes API + 底部 Pages 缩略图条。单 canvas 多份 JSON，非多画布。详见 docs/architecture/multi-page-scenes.md。',
     tags: ['core', 'react'],
     votes: 95,
     comments: 26,

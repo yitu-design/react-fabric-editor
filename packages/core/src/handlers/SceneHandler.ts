@@ -1,11 +1,66 @@
 import { Rect, Point } from 'fabric';
 import Base from './Base';
 import { ITemplate } from '../common';
+import type { ExportOptions } from './RendererHandler';
+
+export interface SceneChangePayload {
+  fromId?: string;
+  toId?: string;
+  workarea?: Rect | null;
+}
+
+export interface BlankSceneOptions {
+  width: number;
+  height: number;
+  background?: string | Record<string, unknown> | null;
+}
 
 /**
  * 多页面处理器
  */
 class SceneHandler extends Base {
+  exportToJSON(): ITemplate {
+    return this.editor.rendererHandler.toJSON() as ITemplate;
+  }
+
+  createBlankScene({ width, height, background }: BlankSceneOptions): ITemplate {
+    const json = this.exportToJSON() as ITemplate & { objects?: any[] };
+    const workarea = (json.objects || []).find((obj: any) => obj.id === 'workarea');
+    const fill = (background ?? workarea?.fill ?? '#ffffff') as any;
+
+    if (!workarea) {
+      return json;
+    }
+
+    return {
+      ...json,
+      objects: [
+        {
+          ...workarea,
+          width,
+          height,
+          fill,
+        },
+      ] as ITemplate['objects'],
+    };
+  }
+
+  async toThumbnail(options?: Pick<ExportOptions, 'multiplier' | 'format' | 'quality'>) {
+    return this.editor.rendererHandler.toDataURL({
+      multiplier: options?.multiplier ?? 0.2,
+      format: options?.format ?? 'png',
+      quality: options?.quality,
+    });
+  }
+
+  async switchScene(template: ITemplate, payload: SceneChangePayload = {}) {
+    this.editor.emit('scene:willChange', payload);
+    this.canvas.discardActiveObject();
+    const workarea = await this.importFromJSON(template);
+    this.editor.emit('scene:changed', { ...payload, workarea });
+    return workarea;
+  }
+
   async importFromJSON(template: ITemplate) {
     this.editor.objectsHandler.clear();
 
@@ -25,8 +80,6 @@ class SceneHandler extends Base {
       // 格式化 template 数据：统一 origin 为 left/top + id 转字符串 + workarea 补全锁定属性
       template.objects = this.formatObjects(template.objects);
     }
-
-    console.log('template.objects ---> ', template.objects);
 
     // 这是一种最快的加载方式（所有对象都以 originX:left, originY:top 加载）
     await this.canvas.loadFromJSON(template);

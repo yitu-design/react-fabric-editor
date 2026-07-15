@@ -3,7 +3,7 @@
     "target": "es2020",
     "module": "esnext",
     "lib": ["es2020", "dom", "dom.iterable"],
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "declaration": true,
     "outDir": "./dist",
     "rootDir": "./src",

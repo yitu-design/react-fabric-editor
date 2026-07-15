@@ -5,6 +5,7 @@ import type { StoreType } from '@ydesign/react-editor/model/store';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
+import { Pages } from '@ydesign/react-editor/pages';
 import { useProject } from './project';
 import { Topbar } from './topbar/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
@@ -159,6 +160,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           <WorkspaceWrap>
             <Toolbar store={store} downloadButtonEnabled components={toolbarComponents} />
             <Workspace store={store} />
+            <Pages store={store} />
             <ZoomButtons store={store} />
             <RulerButton store={store} />
           </WorkspaceWrap>

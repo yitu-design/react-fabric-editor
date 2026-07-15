@@ -152,6 +152,7 @@ const translations = observable({
     size: 'Size',
   },
   workspace: {
+    pages: 'Pages',
     noPages: 'There are no pages yet...',
     addPage: 'Add page',
     removePage: 'Remove page',
