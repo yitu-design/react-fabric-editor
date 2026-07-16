@@ -783,6 +783,7 @@ export const Store = types
       if (!self.editor) return;
 
       const parsed = parseDocumentInput(data);
+      console.log('parsed', parsed);
       if (parsed?.kind === 'document') {
         const doc = parsed.doc;
         self.pages.clear();

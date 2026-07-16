@@ -49,5 +49,3 @@ createRoot(document.getElementById('root')!).render(
     <App store={store} params={params} />
   </ProjectContext.Provider>
 );
-// 图片编辑器
-// createRoot(document.getElementById('root')!).render(<Photo />);

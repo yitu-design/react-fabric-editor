@@ -71,6 +71,9 @@ class Project {
 
     // 画布对象树变化 → 本地草稿 + 远程防抖保存
     store.on('change', () => {
+      console.log('change ---> this.isOne ---> ', this.isOne);
+      // 加载阶段不要写草稿：只在真正编辑后（status !== 'loading'）落盘
+      if (this.status === 'loading') return;
       // 记住这里第一次的变化是不记录的（如果说加载数据异常，没有变化，那第一次添加文本也不会被记录，要第二次才可以）
       if (!this.isOne) {
         this.isOne = true;
@@ -86,16 +89,11 @@ class Project {
       this.requestSave();
     });
 
-    // 切页 / 增删页不一定改 objects，单独订阅 pages 元数据写草稿
+    // 当外部把 status 切出 loading 时，允许第一次画布变更参与落盘
     mobx.reaction(
-      () => ({
-        pageCount: store.pages.length,
-        activePageId: store.activePageId,
-      }),
-      () => {
-        if (store.pages.length > 0) {
-          this.schedulePersistDraft();
-        }
+      () => this.status,
+      status => {
+        if (status !== 'loading') this.isOne = true;
       }
     );
   }
@@ -105,6 +103,7 @@ class Project {
    * 无线上 token 时也能保住多页编辑结果。
    */
   schedulePersistDraft() {
+    if (this.status === 'loading') return;
     if (this.draftTimeout) return;
     this.draftTimeout = setTimeout(() => {
       this.draftTimeout = null;
@@ -114,10 +113,14 @@ class Project {
 
   /** 立刻把 toDocumentJSON() 写入 localStorage */
   persistDraft() {
+    if (this.status === 'loading') return;
     try {
       const doc = this.store.toDocumentJSON();
       if (doc) {
+        console.log('persistDraft ---> doc ---> ', doc);
+        console.log('persistDraft ---> DRAFT_STORAGE_KEY ---> ', DRAFT_STORAGE_KEY);
         setToStorage(DRAFT_STORAGE_KEY, JSON.stringify(doc));
+        console.log('persistDraft ---> 写入成功');
       }
     } catch (error) {
       console.warn('persistDraft failed', error);
@@ -135,9 +138,10 @@ class Project {
   }
 
   /**
-   * 防抖请求远程保存（5s）。无 token 时 save() 会直接标 saved。
+   * 防抖请求远程保存（5s）。无 token 时 save() 仅写本地草稿。
    */
   requestSave() {
+    if (this.status === 'loading') return;
     this.status = 'has-changes';
     if (this.saveTimeout) {
       return;
@@ -194,36 +198,15 @@ class Project {
    * - 无 id → 读 ydesign-demo-draft（多页 DesignDocument）
    */
   async loadById(id?: string, type?: string) {
+    console.log('loadById ---> id ---> ', id);
+    console.log('loadById ---> type ---> ', type);
     await new Promise(resolve => setTimeout(resolve, 2000)); // 模拟的
     if (id) {
-      // 个人资产
-      if (type === 'me') {
-        const post = resourcesDetail(id);
-        const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<{ content: any; name: string }>;
-        const { content, name } = res.result;
-        runInAction(() => {
-          this.name = name;
-        });
-        await this.store.loadJSON(content);
-        return;
-      }
-
-      // 作图记录
-      if (type === 'record') {
-        const post = recordDetail(id);
-        const res = (await axios.get(post.url)) as unknown as ApiResponse<{ content: any; name: string }>;
-        const { content, name } = res.result;
-        runInAction(() => {
-          this.name = name;
-        });
-        await this.store.loadJSON(content);
-        return;
-      }
-
-      console.log('没有匹配到的来源');
+      console.log('获取远程数据 ---> ', id, type);
     } else {
       // 无远程工程：优先恢复本地多页草稿
       const draft = getFromStorage(DRAFT_STORAGE_KEY);
+      console.log('draft ---> ', draft);
       if (draft) {
         try {
           await this.store.loadJSON(JSON.parse(draft));
@@ -250,20 +233,25 @@ class Project {
     window.history.replaceState({}, '', `${this.urls.editorUrl}?${params.toString()}`);
   }
 
+  /** 保存结束：更新 status，并处理保存期间的积压请求 */
+  private finishSave() {
+    runInAction(() => {
+      this.status = 'saved';
+      this.saving = false;
+      if (this.pendingSave) {
+        this.pendingSave = false;
+        this.requestSave();
+      }
+    });
+  }
+
   /**
-   * 远程保存：content 优先 toDocumentJSON（多页），封面图仍用当前页 toBlob。
-   * 无 token 时跳过上传，仅更新 status。
+   * 保存入口：有 token 走远程；无 token 仅写本地草稿（ydesign-demo-draft）。
+   * content 优先 toDocumentJSON（多页），封面图仍用当前页 toBlob。
    */
   async save() {
     if (this.skipSaving) {
       console.warn('skipSaving is true, skip save');
-      return;
-    }
-    if (!this.store.token) {
-      console.warn('没有传入token无法远程存储数据');
-      runInAction(() => {
-        this.status = 'saved';
-      });
       return;
     }
 
@@ -277,92 +265,30 @@ class Project {
       this.saving = true;
       this.status = 'saving';
     });
-    const storeJSON = this.store.toDocumentJSON() ?? this.store.toJSON();
-    console.log('保存的数据 ---> ', storeJSON);
+    const storeJSONMultiple = this.store.toDocumentJSON();
+    const storeJSONSingle = this.store.toJSON();
+    console.log('保存的多页数据 ---> ', storeJSONMultiple);
+    console.log('保存的单页数据 ---> ', storeJSONSingle);
     console.log('保存的文件名 ---> ', this.name);
+
+    if (!this.store.token) {
+      this.persistDraft();
+      this.finishSave();
+      return;
+    }
 
     try {
       // 渲染封面图并上传到 COS
       const blob = await this.store.toBlob({ multiplier: 1, format: 'jpeg', quality: 0.8 });
       if (blob) {
-        console.log('blob', blob);
-        const { url, width, height } = await this.uploadFileToCos(blob);
-
-        const content = { ...storeJSON, ...{ width, height, thumb: url } };
-
-        if (this.createEmptyPoster) {
-          // 空白画布 → 创建作图记录
-          const post = createRecord({
-            thumbnailUrl: url,
-            width,
-            height,
-            content,
-            name: this.name,
-            filename: this.name,
-            sourceResourcesId: uuidv4(),
-          });
-          const recordRes = (await axios.post(post.url, post.data)) as ApiResponse<{ id: string }>;
-          console.log('空白画布 ---> ', recordRes.result);
-          if (recordRes.result) {
-            const record = recordRes.result;
-            runInAction(() => {
-              this.id = record.id;
-              this.type = 'record';
-              this.createEmptyPoster = false;
-            });
-            this.updateUrlWithProjectId(record.id, 'record');
-          }
-        } else if (this.type === 'record') {
-          // 已有作图记录 → 更新
-          const post = updateRecord(this.id, {
-            thumbnailUrl: url,
-            width,
-            height,
-            content,
-            name: this.name,
-          });
-          await axios.patch(post.url, post.data);
-        } else if (this.type === 'me') {
-          // 是我的资源
-          const post = createRecord({
-            thumbnailUrl: url,
-            width,
-            height,
-            content,
-            name: this.name,
-            filename: this.name,
-            sourceResourcesId: uuidv4(),
-          });
-          const recordRes = (await axios.post(post.url, post.data)) as ApiResponse<{ id: string }>;
-          console.log('我的资源 ---> ', recordRes.result);
-          if (recordRes.result) {
-            const record = recordRes.result;
-            runInAction(() => {
-              this.id = record.id;
-              this.type = 'record';
-              this.createEmptyPoster = false;
-            });
-            this.updateUrlWithProjectId(record.id, 'record');
-          }
-        } else {
-          console.log('没有任何来源，无法远程存储');
-        }
+        console.log('保存的封面图 ---> 接着处理保存到远程服务器上', blob);
       }
     } catch (error) {
       console.error('save error', error);
       const message = error instanceof Error ? error.message : String(error);
       alert(`保存失败：${message}`);
     }
-    runInAction(() => {
-      this.status = 'saved';
-      this.saving = false;
-
-      // 保存期间有新的变更请求，自动再次保存
-      if (this.pendingSave) {
-        this.pendingSave = false;
-        this.requestSave();
-      }
-    });
+    this.finishSave();
   }
 
   // 设置全局字体列表
