@@ -152,7 +152,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         <ThemeSwitcher />
       </div>
       <Topbar store={store} logo={null} />
-      <div style={{ height: 'calc(100% - 120px)', width: '100vw' }}>
+      <div style={{ height: 'calc(100% - 116px)', width: '100vw' }}>
         <DesignEditorContainer className="design-app-container">
           <SidePanelWrap>
             <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={resolveSections(params.sections ?? undefined)} />
@@ -160,9 +160,9 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
           <WorkspaceWrap>
             <Toolbar store={store} downloadButtonEnabled components={toolbarComponents} />
             <Workspace store={store} />
-            <Pages store={store} />
             <ZoomButtons store={store} />
             <RulerButton store={store} />
+            <Pages store={store} />
           </WorkspaceWrap>
         </DesignEditorContainer>
       </div>

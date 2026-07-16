@@ -1,194 +1,312 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
-import { Plus, Copy, Trash2 } from 'lucide-react';
-import { Button, Tooltip } from '@ydesign/ui-react';
+import { Plus, Ellipsis } from 'lucide-react';
+import { Button, Dropdown, Tooltip, type DropdownMenuItem } from '@ydesign/ui-react';
 import { mobileStyle } from '@/utils/screen';
 import { translate } from '@/utils/l10n';
 import type { StoreType } from '../model/store';
 
-const Container = styled.div`
+const PAGE_HEIGHT = 60;
+const THUMB_DEBOUNCE_MS = 300;
+/** 与 ZoomButtons / RulerButton 一致 */
+const FLOAT_BOTTOM = 20;
+
+/**
+ * 与 Polotno PagesTimeline / ZoomButtons 同款：
+ * height:0 + position:relative 壳插在 flex 流里（画布底 / 条顶之间），
+ * 内部 absolute 的 bottom 相对这个壳，因此天然和 Zoom 水平对齐。
+ */
+const ToggleWrap = styled.div`
   position: relative;
   height: 0;
   pointer-events: none;
-`;
-
-const Bar = styled.div`
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  z-index: 10;
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: min(520px, calc(100vw - 280px));
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--ydl-color-border);
-  background: var(--ydl-color-bg-elevated);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
   ${mobileStyle('display: none;')}
 `;
 
-const Title = styled.div`
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ydl-color-text-secondary);
-  white-space: nowrap;
-  padding-right: 4px;
+const ToggleInner = styled.div`
+  position: absolute;
+  bottom: ${FLOAT_BOTTOM}px;
+  left: 35px;
+  z-index: 12;
+  pointer-events: auto;
+  overflow: hidden;
+  border-radius: 5px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.12);
+  background: var(--ydl-color-bg-elevated);
+`;
+
+const Panel = styled.div`
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  padding: 5px 0;
+  background: var(--ydl-color-bg-elevated);
+  border-top: 1px solid var(--ydl-color-border);
+  ${mobileStyle('display: none;')}
+`;
+
+const Scroll = styled.div`
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  padding: 0 24px;
+  width: 100%;
 `;
 
 const SceneList = styled.div`
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  max-width: 360px;
-  padding-bottom: 2px;
+  height: ${PAGE_HEIGHT}px;
 `;
 
-const SceneButton = styled.button<{ $active?: boolean }>`
+const PageCard = styled.div<{ $width: number }>`
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-width: 72px;
-  padding: 4px;
-  border-radius: 6px;
-  border: 2px solid ${props => (props.$active ? 'var(--ydl-color-primary)' : 'transparent')};
-  background: transparent;
-  cursor: pointer;
-  color: inherit;
+  flex-shrink: 0;
+  width: ${props => props.$width}px;
+  height: ${PAGE_HEIGHT}px;
+  margin-right: 10px;
+  border-radius: 15px;
 
-  &:hover {
-    background: var(--ydl-color-fill-secondary);
+  &:hover .yd-page-menu {
+    opacity: 1;
+    pointer-events: auto;
   }
 `;
 
-const Thumbnail = styled.div`
-  width: 56px;
-  height: 56px;
-  border-radius: 4px;
-  border: 1px solid var(--ydl-color-border);
-  background: var(--ydl-color-bg-layout);
-  background-size: cover;
+const PageThumb = styled.div`
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  background-color: #fff;
+  background-repeat: no-repeat;
   background-position: center;
+  background-size: cover;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  cursor: pointer;
   color: var(--ydl-color-text-tertiary);
+  font-size: 12px;
 `;
 
-const SceneName = styled.span`
-  font-size: 11px;
-  max-width: 68px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+const PageBorder = styled.div<{ $active?: boolean }>`
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  border: 2px solid ${props => (props.$active ? 'color-mix(in srgb, var(--ydl-color-primary) 90%, transparent)' : 'lightgrey')};
+  z-index: 1;
+  pointer-events: none;
 `;
 
-const Actions = styled.div`
-  display: inline-flex;
+const PageMenu = styled.div`
+  position: absolute;
+  z-index: 20;
+  top: 5px;
+  right: 5px;
+  opacity: 0;
+  pointer-events: none;
+`;
+
+const AddSlot = styled.div`
+  display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 4px;
+  justify-content: center;
+  width: ${PAGE_HEIGHT}px;
+  height: ${PAGE_HEIGHT}px;
+  margin-left: 12px;
+  flex-shrink: 0;
 `;
 
-export const Pages = observer(({ store }: { store: StoreType }) => {
+function pagePreviewWidth(width: number, height: number) {
+  if (!height) return PAGE_HEIGHT;
+  return Math.max(40, (PAGE_HEIGHT / height) * width);
+}
+
+const SceneItem = observer(({ store, sceneId }: { store: StoreType; sceneId: string }) => {
+  const scene = store.scenes.find(item => item.id === sceneId);
+  if (!scene) return null;
+
+  const active = scene.id === store.activeSceneId;
+  const width = pagePreviewWidth(scene.width || store.width, scene.height || store.height);
+  const canDelete = store.scenes.length > 1;
+
+  const menuItems: DropdownMenuItem[] = [
+    {
+      key: 'duplicate',
+      label: translate('workspace.duplicatePage'),
+      onClick: () => {
+        void store.cloneScene(scene.id);
+      },
+    },
+    {
+      key: 'add',
+      label: translate('workspace.addPage'),
+      onClick: () => {
+        void store.addScene();
+      },
+    },
+  ];
+
+  if (canDelete) {
+    menuItems.push({
+      key: 'remove',
+      label: translate('workspace.removePage'),
+      onClick: () => {
+        void store.deleteScene(scene.id);
+      },
+    });
+  }
+
+  return (
+    <PageCard $width={width} className={active ? 'yd-page-selected' : undefined}>
+      <PageThumb
+        style={scene.thumbnail ? { backgroundImage: `url("${scene.thumbnail}")` } : undefined}
+        onClick={() => {
+          if (!active) {
+            void store.setActiveScene(scene.id);
+          }
+        }}
+        title={scene.name}
+      >
+        {!scene.thumbnail ? scene.name : null}
+      </PageThumb>
+      <PageBorder $active={active} />
+      {active && (
+        <PageMenu className="yd-page-menu" onClick={e => e.stopPropagation()}>
+          <Dropdown placement="top-end" menu={{ items: menuItems }}>
+            <span style={{ display: 'inline-flex' }}>
+              <Button variant="solid" tone="neutral" iconOnly size="sm" style={{ minHeight: 20, borderRadius: 10, padding: '0 6px' }}>
+                <Ellipsis size={14} />
+              </Button>
+            </span>
+          </Dropdown>
+        </PageMenu>
+      )}
+    </PageCard>
+  );
+});
+
+export type PagesProps = {
+  store: StoreType;
+  /** 默认是否展开多页条 */
+  defaultOpened?: boolean;
+};
+
+/**
+ * 多页条（用法对齐 Polotno `<PagesTimeline store={store} />`）：
+ *
+ * ```tsx
+ * <WorkspaceWrap>
+ *   <Toolbar store={store} />
+ *   <Workspace store={store} />
+ *   <ZoomButtons store={store} />
+ *   <Pages store={store} />
+ * </WorkspaceWrap>
+ * ```
+ */
+export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
+  const [opened, setOpened] = useState(defaultOpened);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const scheduleThumbnailRefresh = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      debounceRef.current = null;
+      void store.refreshSceneThumbnail();
+    }, THUMB_DEBOUNCE_MS);
+  };
+
   useEffect(() => {
     if (!store.editor) return;
     store.ensureScenesInitialized();
-  }, [store, store.editor, store.scenes.length]);
+    void store.refreshSceneThumbnail();
+  }, [store, store.editor]);
 
-  const scenes = store.scenes;
-  const activeSceneId = store.activeSceneId;
+  useEffect(() => {
+    const editor = store.editor;
+    if (!editor) return;
+
+    const canvas = editor.customCanvas.canvas;
+    const onCanvasChange = () => scheduleThumbnailRefresh();
+
+    canvas.on('object:modified', onCanvasChange);
+    canvas.on('object:added', onCanvasChange);
+    canvas.on('object:removed', onCanvasChange);
+
+    const onEditorChange = () => scheduleThumbnailRefresh();
+    editor.on('object:modified', onEditorChange);
+    editor.on('history:changed', onEditorChange);
+    editor.on('scene:changed', onEditorChange);
+    editor.on('workarea:changed', onEditorChange);
+
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      canvas.off('object:modified', onCanvasChange);
+      canvas.off('object:added', onCanvasChange);
+      canvas.off('object:removed', onCanvasChange);
+      editor.off('object:modified', onEditorChange);
+      editor.off('history:changed', onEditorChange);
+      editor.off('scene:changed', onEditorChange);
+      editor.off('workarea:changed', onEditorChange);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store, store.editor]);
+
+  useEffect(() => {
+    if (!store.editor || !store.activeSceneId) return;
+    scheduleThumbnailRefresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store.backgroundColor]);
 
   if (!store.editor) {
     return null;
   }
 
+  const scenes = store.scenes;
+
   return (
-    <Container>
-      <Bar>
-        <Title>{translate('workspace.pages') || 'Pages'}</Title>
-        <SceneList>
-          {scenes.length === 0 ? (
-            <span style={{ fontSize: 12, color: 'var(--ydl-color-text-tertiary)' }}>{translate('workspace.noPages')}</span>
-          ) : (
-            scenes.map(scene => (
-              <SceneButton
-                key={scene.id}
-                type="button"
-                $active={scene.id === activeSceneId}
-                onClick={() => {
-                  void store.setActiveScene(scene.id);
-                }}
-                title={scene.name}
-              >
-                <Thumbnail
-                  style={
-                    scene.thumbnail
-                      ? {
-                          backgroundImage: `url(${scene.thumbnail})`,
-                        }
-                      : undefined
-                  }
-                >
-                  {!scene.thumbnail ? scene.name.slice(0, 1) : null}
-                </Thumbnail>
-                <SceneName>{scene.name}</SceneName>
-              </SceneButton>
-            ))
-          )}
-        </SceneList>
-        <Actions>
-          <Tooltip title={translate('workspace.addPage')} placement="top">
-            <Button
-              variant="outline"
-              tone="neutral"
-              iconOnly
-              onClick={() => {
-                void store.addScene();
-              }}
-            >
-              <Plus size={16} />
-            </Button>
-          </Tooltip>
-          {activeSceneId && (
-            <>
-              <Tooltip title={translate('workspace.duplicatePage')} placement="top">
-                <Button
-                  variant="outline"
-                  tone="neutral"
-                  iconOnly
-                  onClick={() => {
-                    void store.cloneScene(activeSceneId);
-                  }}
-                >
-                  <Copy size={16} />
-                </Button>
-              </Tooltip>
-              {scenes.length > 1 && (
-                <Tooltip title={translate('workspace.removePage')} placement="top">
+    <>
+      {/* height:0 壳：插在 flex 流的画布底边，与 ZoomButtons 同一参照 */}
+      <ToggleWrap>
+        <ToggleInner>
+          <Button variant="ghost" tone="neutral" size="sm" style={{ height: 35, padding: '0 10px' }} onClick={() => setOpened(v => !v)}>
+            {translate('workspace.pages') || 'Pages'}
+          </Button>
+        </ToggleInner>
+      </ToggleWrap>
+
+      {opened && (
+        <Panel>
+          <Scroll>
+            <SceneList>
+              {scenes.length === 0 ? (
+                <span style={{ fontSize: 12, color: 'var(--ydl-color-text-tertiary)', alignSelf: 'center' }}>{translate('workspace.noPages')}</span>
+              ) : (
+                scenes.map(scene => <SceneItem key={scene.id} store={store} sceneId={scene.id} />)
+              )}
+              <AddSlot>
+                <Tooltip title={translate('workspace.addPage')} placement="top">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     tone="neutral"
                     iconOnly
+                    style={{ width: PAGE_HEIGHT, height: PAGE_HEIGHT }}
                     onClick={() => {
-                      void store.deleteScene(activeSceneId);
+                      void store.addScene();
                     }}
                   >
-                    <Trash2 size={16} />
+                    <Plus size={18} />
                   </Button>
                 </Tooltip>
-              )}
-            </>
-          )}
-        </Actions>
-      </Bar>
-    </Container>
+              </AddSlot>
+            </SceneList>
+          </Scroll>
+        </Panel>
+      )}
+    </>
   );
 });
 
