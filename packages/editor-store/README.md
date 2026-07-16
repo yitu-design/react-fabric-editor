@@ -31,7 +31,7 @@
 
 | 导出 | 说明 |
 |---|---|
-| `createStore({ key, token?, workspaceId? })` | 创建 store 实例 |
+| `createStore({ key, token? })` | 创建 store 实例 |
 | `Store` / `StoreType` | MST 模型类型 |
 | `setNotify(fn)` | 注入 toast 实现（默认仅 console.log） |
 | `getNotify()` | 读取当前 notify |

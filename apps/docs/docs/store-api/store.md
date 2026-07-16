@@ -30,7 +30,6 @@ import { createStore } from '@ydesign/react-editor';
 const store = createStore({
   key: 'YOUR_API_KEY', // 调用后端能力（字体、模板、AI）的凭据
   token: 'user-token', // 可选：业务登录态
-  workspaceId: 'ws-001', // 可选：多租户隔离
 });
 ```
 

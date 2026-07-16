@@ -7,7 +7,11 @@ import { translate } from '@ydesign/react-editor/utils/l10n';
 
 type DownloadFormat = 'png' | 'jpeg' | 'json';
 
-/** 业务层下载按钮：PNG / JPEG / JSON */
+/**
+ * Demo Topbar 下载：
+ * - PNG / JPEG → saveAsImage（当前页）
+ * - JSON → saveAsJSON（多页 DesignDocument，便于排查 pages 结构）
+ */
 export const DownloadButton = observer(({ store }: { store: StoreType }) => {
   const [type, setType] = useState<DownloadFormat>('png');
   const [quality, setQuality] = useState(1);

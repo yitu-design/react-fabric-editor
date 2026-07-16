@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+
+/* Demo 业务层自定义组件（topbar / toolbar 等）的 Tailwind utility。
+   与 @ydesign/react-editor/style.css 分开编译：包内样式由 react-editor 构建，demo 只扫自己的 src。 */
+@source "../**/*.{ts,tsx}";

@@ -292,7 +292,7 @@ await store.saveAsImage({ multiplier: 1, format: 'jpeg', fileName: 'design' });
 | `scale` / `setScale` | 缩放**显示值**（非真实视口） |
 | `on('change')` / `objects` | 对象快照变更 |
 | `saveAsImage` | `toBlob` + 下载（Store 独有便利） |
-| `token` / `workspaceId` / `custom` | 会话与扩展 |
+| `token` / `custom` | 会话与扩展 |
 
 ### B. 优先 Store（薄封装 → Handler）
 

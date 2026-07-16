@@ -19,8 +19,7 @@ import { observer } from 'mobx-react-lite';
 import { unitToPx } from '@ydesign/react-editor/utils/unit';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 
-// 需要引入样式文件 —— react-editor 是自包含产物，一行 import 就够。
-import '@ydesign/react-editor/style.css';
+// 样式在 main.tsx 引入（react-editor + demo Tailwind）
 // 语言包
 import zhCh from './translations/zh-ch.json';
 import enUs from './translations/en.json';
@@ -35,10 +34,11 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
 
   const loadData = async () => {
     /**
-     * 加载模板数据
-     *  如果是 createEmptyPoster 模式表示创建空白页面，不要去加载数据了
-     *  type=record 表示记录记录模式
-     *  :id 默认是模板模式
+     * Demo 启动加载：
+     * 1) createEmptyPoster → 空白画布（尺寸/背景/默认文案或 open 图）
+     * 2) 否则 → project.firstLoad（远程 id 或本地多页草稿）
+     * 3) 拉全局字体
+     * 4) ensurePagesInitialized：把当前画布登记为至少 1 页（供 Pages UI / toDocumentJSON）
      */
     if (params.createEmptyPoster) {
       console.log('params.createEmptyPoster', params.createEmptyPoster);
@@ -114,6 +114,7 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
     // 加载全局字体（直接使用从主入口导入的 replaceGlobalFonts）
     project.getGlobalFont();
 
+    // 空白/远程加载完成后，确保多页列表已有当前画布这一页
     if (store.editor) {
       store.ensurePagesInitialized();
     }

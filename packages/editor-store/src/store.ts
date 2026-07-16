@@ -83,6 +83,11 @@ export const Font = types
   })
   .preProcessSnapshot(e => Object.assign(Object.assign({}, e), { fontFamily: e.fontFamily || e.name }));
 
+/**
+ * 多页中的一页（MST）。
+ * - data：该页完整 ITemplate（持久化真相，切页时热加载）
+ * - thumbnail / name：仅 UI，导出 DesignDocument 时会去掉
+ */
 export const Page = types
   .model('Page', {
     id: types.identifier,
@@ -98,37 +103,91 @@ export const Page = types
 export const Scene = Page;
 
 /**
- * 三个对象要搞清楚关系
- *  1. selectedElementsIds: 选中的元素id数组
- *  2. selectedElements: 会根据ids返回元素实例
- *  3. selectElements: 设置 ids 的
- *  4. selectedShapes:
+ * 编辑器 Store（MST）
+ *
+ * ## 多页相关数据怎么分
+ * | 字段 | 含义 |
+ * |------|------|
+ * | `pages[].data` | 每一页的完整 JSON（真相）；非当前页只存在这里 |
+ * | `activePageId` | 当前画布对应哪一页 |
+ * | `objects` | **当前页**画布上元素的 JSON 镜像（由图层面板 / change 订阅用）；随画布实时更新，**不是**多页归档 |
+ * | `width` / `height` / `backgroundColor` | **当前页** workarea 的 UI 镜像 |
+ *
+ * ## 选区相关
+ * 1. `selectedElementsIds` — 选中元素 id
+ * 2. `selectedElements` — 按 id 从 canvas 取 Fabric 实例（依赖 `_updateTrigger`）
+ * 3. `selectElements(ids)` — 只写 MST ids；真正画布选区需 objectsHandler
+ * 4. `selectedShapes` — 展开 group 后的叶子节点
+ *
+ * 详见 docs/architecture/multi-page-scenes.md
  */
 export const Store = types
   .model('Store', {
+    // —— 工程 / 会话 ——
+    /** 设计稿显示名（demo Topbar 可改） */
     name: 'yitu-design',
+    /** 业务鉴权 token（远程保存等）；空则跳过上传 */
     token: '',
-    workspaceId: '',
-    width: 1080,
-    height: 1080,
-    scale: 1,
-    scaleToFit: 1,
-    unit: 'px',
-    dpi: 72,
-    bleed: 0,
-    bleedVisible: false,
-    rulesVisible: false,
-    openedSidePanel: '',
-    selectedElementsIds: types.array(types.string),
-    backgroundColor: types.optional(types.union(types.string, types.frozen<Record<string, any>>()), '#fff'),
-    fonts: types.array(Font),
-    editor: types.frozen<Editor | null>(null),
-    custom: types.frozen(),
-    objects: types.array(types.frozen()), // 这里还是不行存fabric的实例，所有的数据都是响应式的
+    /** 创建 store 时传入的 license / 标识 key */
     _key: '',
-    _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
-    _updateFontSize: 0, // 用于强制触发字体大小更新
+
+    // —— 当前页画布尺寸与显示（镜像 active page 的 workarea） ——
+    /** 当前页宽（px） */
+    width: 1080,
+    /** 当前页高（px） */
+    height: 1080,
+    /** 当前视口缩放比（UI 数字；真实缩放走 zoomHandler） */
+    scale: 1,
+    /** 「适合屏幕」时的缩放比 */
+    scaleToFit: 1,
+    /** 显示单位：px / mm / cm / in 等 */
+    unit: 'px',
+    /** 与 unit 换算相关的 DPI */
+    dpi: 72,
+    /** 出血（业务扩展用，引擎侧可选） */
+    bleed: 0,
+    /** 是否显示出血线 */
+    bleedVisible: false,
+    /** 是否显示标尺（与 RulerHandler / 业务开关配合） */
+    rulesVisible: false,
+
+    // —— 当前页内容镜像 ——
+    /**
+     * 当前画布（= active page）上对象的 JSON 列表。
+     * 由 ObjectsHandler.updateContextObjects → setObjects 写入；存的是 toJSON 快照，不是 Fabric 实例。
+     * 用途：图层面板、字体列表扫描、store.on('change') 自动保存。
+     * 多页归档请看 pages[].data，不要把 objects 当成全文档。
+     */
+    objects: types.array(types.frozen()),
+    /** 当前页背景（字符串色或渐变对象） */
+    backgroundColor: types.optional(types.union(types.string, types.frozen<Record<string, any>>()), '#fff'),
+
+    // —— 选区 / UI 壳 ——
+    /** 当前选中元素 id（MST）；与 canvas ActiveSelection 需配合 objectsHandler */
+    selectedElementsIds: types.array(types.string),
+    /** 当前打开的侧栏 Section 名 */
+    openedSidePanel: '',
+
+    // —— 字体 ——
+    /** 本设计用到的自定义 / 已登记字体 */
+    fonts: types.array(Font),
+
+    // —— 引擎挂载 ——
+    /** Fabric Editor 实例；Workspace 挂载后才有值 */
+    editor: types.frozen<Editor | null>(null),
+    /** 业务自定义扩展字段（原样进出 toDocumentJSON） */
+    custom: types.frozen(),
+
+    // —— 内部刷新触发器 ——
+    /** 递增以强制 observer 重读 selectedElements 等 */
+    _updateTrigger: 0,
+    /** 文字字号变更时递增，驱动工具栏刷新 */
+    _updateFontSize: 0,
+
+    // —— 多页 ——
+    /** 全部页；非当前页的完整内容只在 pages[i].data */
     pages: types.array(Page),
+    /** 当前画布绑定的页 id；切换用 setActivePage */
     activePageId: types.optional(types.string, ''),
   })
   .views(self => ({
@@ -140,12 +199,16 @@ export const Store = types
     get activeSceneId() {
       return self.activePageId;
     },
-    // 当前选中的元素，会根据ids返回元素实例
+    /**
+     * 当前选中元素的 Fabric 实例数组（按 selectedElementsIds 查找）。
+     * 依赖 _updateTrigger，对象修改后需 _triggerUpdate。
+     */
     get selectedElements(): FabricObject[] {
       const _trigger = self._updateTrigger;
       console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
+    /** 当前活动页 MST 节点 */
     get activePage() {
       return self.pages.find(page => page.id === self.activePageId) ?? null;
     },
@@ -155,7 +218,7 @@ export const Store = types
     },
   }))
   .views(self => ({
-    // 递归获取选中的元素
+    /** 选区内展开 group 后的叶子形状（排除 group 自身） */
     get selectedShapes() {
       const t: FabricObject[] = [];
       forEveryChild({ objects: self.selectedElements }, (e: FabricObject) => {
@@ -163,6 +226,7 @@ export const Store = types
       });
       return t;
     },
+    /** 在当前画布对象树中按回调查找第一个匹配元素 */
     find(callback: (e: any) => boolean) {
       let i: any;
       const objects = self.editor?.customCanvas.canvas.getObjects();
@@ -176,86 +240,96 @@ export const Store = types
         return i;
       }
     },
+    /** 按 id 取当前画布上的 Fabric 对象 */
     getElementById(id: string) {
       return self.editor?.objectsHandler.findOneById(id);
     },
   }))
-  // UI层的
+  // —— 内部同步（一般仅由 Workspace / Handler 调用） ——
   .actions(self => ({
+    /** Workspace 创建 Editor 后挂到 store */
     _setEditor(editor: Editor) {
       self.editor = editor;
     },
+    /** 强制刷新依赖 selectedElements 的 UI */
     _triggerUpdate() {
       self._updateTrigger = self._updateTrigger + 1;
     },
+    /** 强制刷新字号相关 UI */
     _fontSizeUpdate() {
       self._updateFontSize = self._updateFontSize + 1;
     },
-    // 仅更新 store 中的背景色（不触发画布更新，用于撤销重做同步）
+    /** 撤销/重做时只同步背景色到 store，不写回画布 */
     _syncBackgroundColor(color: any) {
       self.backgroundColor = color;
     },
+    /** workarea:changed 时同步当前页宽高到 store */
     _workareaSizeChanged(width: number, height: number) {
       self.width = width || self.width;
       self.height = height || self.height;
     },
   }))
-  // UI层的
+  // —— 当前页编辑便捷 API ——
   .actions(self => ({
+    /** 设置当前页背景（store + workarea） */
     setBackgroundColor(color: string | Record<string, any>, isHistory?: boolean) {
-      // UI层的更新
       self.backgroundColor = color;
-      // 画布层的更新
       self.editor?.workareaHandler.setWorkareaBgColor(color, isHistory);
     },
-    // 修改属性
+    /** 更新元素属性；未传 element 则改当前选中 */
     set(options: any, element?: FabricObject) {
       self.editor?.objectsHandler.update(options, element?.id);
     },
-    // 设置单位
+    /** 设置显示单位与 DPI */
     setUnit({ unit, dpi }: { unit: any; dpi?: any }) {
       self.unit = unit || self.unit;
       self.dpi = dpi || self.dpi;
     },
+    /**
+     * 写入当前页 objects 镜像（通常由 core ObjectsHandler.updateContextObjects 调用）。
+     * 切页后会随新页 canvas 内容被整体替换。
+     */
     setObjects(objects: any) {
       self.objects = objects;
     },
+    /** 只更新 MST 选中 ids；画布选区请另调 objectsHandler.select */
     selectElements(ids: string[]) {
       self.selectedElementsIds = cast(ids);
     },
+    /** 打开侧栏某一 Section */
     openSidePanel(t: string) {
       if (self.openedSidePanel !== t) {
         self.openedSidePanel = t;
       }
     },
+    /** 按 id 删除当前页上的元素 */
     deleteElements(ids: string[]) {
       ids.forEach(id => {
         self.editor?.objectsHandler.remove(id);
       });
     },
+    /** 写入 UI 缩放数字（真实视口请用 zoomHandler） */
     setScale(scale: number) {
       self.scale = scale;
     },
+    /** 复制当前选中元素 */
     clone() {
       self.editor?.objectsHandler.clone();
     },
     /**
-     * 添加jsons元素
-     * @param options 元素json数据
-     * @param isHistory 是否记录历史
+     * 向当前页画布添加元素（JSON → Fabric）
+     * @param isHistory 是否进历史
      * @param autoSelect 添加后是否选中，默认 true
-     * @returns
      */
     addElement(options: any, isHistory?: boolean, autoSelect?: boolean) {
       console.log('添加json数据', options);
       return self.editor?.objectsHandler.addJson(options, isHistory, autoSelect);
     },
-    // 设置画布的尺寸
+    /** 设置当前页 workarea 尺寸（px） */
     setSize({ width, height }: { width: number; height: number; useMagic?: boolean }) {
-      // 画布的设置
       self.editor?.workareaHandler.setSize({ width, height });
     },
-    // 订阅 editor 事件
+    /** 订阅 editor 事件，把画布变更同步到 store UI 状态 */
     setupEditorListeners() {
       if (!self.editor) return;
       self.editor.on('object:modified', () => {
@@ -264,7 +338,6 @@ export const Store = types
       self.editor.on('textbox:modified', () => {
         self._fontSizeUpdate();
       });
-      // 撤销重做时同步背景色到 UI
       self.editor.on('history:changed', (data: any) => {
         if (data?.backgroundColor !== undefined) {
           self._syncBackgroundColor(data.backgroundColor);
@@ -278,8 +351,9 @@ export const Store = types
       });
     },
   }))
-  // 图层管理
+  // —— 图层：内部遍历 ——
   .actions(self => ({
+    /** 对可上移的选中层执行 callback（内部） */
     _forEachElementUp(ids: Array<string>, callback: Function) {
       if (!self.editor) return;
       const children = self.editor.layerHandler.getEffectiveLayers();
@@ -295,6 +369,7 @@ export const Store = types
         o === children.length - 1 || r || callback(o);
       }
     },
+    /** 对可下移的选中层执行 callback（内部） */
     _forEachElementDown(ids: Array<string>, callback: Function) {
       if (!self.editor) return;
       const children = self.editor.layerHandler.getEffectiveLayers();
@@ -312,9 +387,9 @@ export const Store = types
       return !1;
     },
   }))
-  // 图层管理
+  // —— 图层：当前页 z-order ——
   .actions(self => ({
-    // 可否往上
+    /** 选中元素是否还能再上移一层 */
     canMoveElementsUp(ids: Array<string>) {
       let canMove = false;
       self._forEachElementUp(ids, () => {
@@ -322,35 +397,32 @@ export const Store = types
       });
       return canMove;
     },
-    // 往上移动
+    /** 上移一层（多选按索引从高到低） */
     moveElementsUp(ids: Array<string>) {
       if (!self.editor) return;
 
       const children = self.editor.layerHandler.getEffectiveLayers();
 
-      // 获取每个元素的索引，并按索引降序排列（从大到小）
       const sortedIds = [...ids]
         .map(id => ({
           id,
           index: children.findIndex(e => e.id === id),
         }))
         .filter(item => item.index !== -1)
-        .sort((a, b) => b.index - a.index) // 降序：索引大的先处理
+        .sort((a, b) => b.index - a.index)
         .map(item => item.id);
 
-      // 按降序执行 bringForward
       sortedIds.forEach(id => {
         self.editor?.layerHandler.bringForward(id);
       });
 
-      // 更新状态
       self._triggerUpdate();
     },
-    // 可否到最上面
+    /** 是否还能置顶（与 canMoveElementsUp 同义） */
     canMoveElementsTop(ids: Array<string>) {
       return this.canMoveElementsUp(ids);
     },
-    // 到最上面
+    /** 置顶 */
     moveElementsTop(ids: Array<string>) {
       if (!self.editor) return;
       ids.forEach(id => {
@@ -358,7 +430,7 @@ export const Store = types
       });
       self._triggerUpdate();
     },
-    // 可否往下
+    /** 选中元素是否还能再下移一层 */
     canMoveElementsDown(ids: Array<string>) {
       let canMove = false;
       self._forEachElementDown(ids, () => {
@@ -366,7 +438,7 @@ export const Store = types
       });
       return canMove;
     },
-    // 往下移动
+    /** 下移一层 */
     moveElementsDown(ids: Array<string>) {
       if (!self.editor) return;
       const children = self.editor.layerHandler.getEffectiveLayers();
@@ -374,7 +446,7 @@ export const Store = types
       const sortedIds = [...ids]
         .map(id => ({ id, index: children.findIndex(e => e.id === id) }))
         .filter(item => item.index !== -1)
-        .sort((a, b) => a.index - b.index) // 升序：索引小的先处理
+        .sort((a, b) => a.index - b.index)
         .map(item => item.id);
 
       sortedIds.forEach(id => {
@@ -382,11 +454,11 @@ export const Store = types
       });
       self._triggerUpdate();
     },
-    // 可否到最底部
+    /** 是否还能置底（与 canMoveElementsDown 同义） */
     canMoveElementsBottom(ids: Array<string>) {
       return this.canMoveElementsDown(ids);
     },
-    // 到最底部
+    /** 置底 */
     moveElementsBottom(ids: Array<string>) {
       if (!self.editor) return;
       ids.forEach(id => {
@@ -394,11 +466,15 @@ export const Store = types
       });
       self._triggerUpdate();
     },
-    // 指定元素层级
+    /** @deprecated 未实现；请用 layerHandler */
     setElementZIndex() {},
   }))
-  // 多页
+  // —— 多页：内存真相在 pages[].data；画布只渲染 activePageId ——
   .actions(self => ({
+    /**
+     * 把当前画布序列化回 pages[activePageId].data。
+     * 切页 / 导出文档 / ensurePagesInitialized 前必须调用，否则会丢未提交的编辑。
+     */
     _commitActivePage() {
       if (!self.editor || !self.activePageId) return;
       const page = self.pages.find(item => item.id === self.activePageId);
@@ -414,6 +490,10 @@ export const Store = types
         page.height = self.height;
       }
     },
+    /**
+     * 刷新缩略图（仅允许刷新当前活动页：缩略图来自当前 canvas 导出）。
+     * UI 侧会防抖调用；切页前后也会各刷一次。
+     */
     refreshPageThumbnail: flow(function* (pageId?: string) {
       const id = pageId ?? self.activePageId;
       if (!self.editor || !id || id !== self.activePageId) return;
@@ -424,12 +504,14 @@ export const Store = types
         page.thumbnail = thumbnail;
       }
     }),
+    /** 重命名页（仅 UI 元数据，不进导出 JSON） */
     renamePage(id: string, name: string) {
       const page = self.pages.find(item => item.id === id);
       if (page) {
         page.name = name;
       }
     },
+    /** 调整 pages 数组顺序（不切画布） */
     movePage(fromIndex: number, toIndex: number) {
       if (fromIndex < 0 || toIndex < 0 || fromIndex >= self.pages.length || toIndex >= self.pages.length) {
         return;
@@ -439,6 +521,12 @@ export const Store = types
     },
   }))
   .actions(self => ({
+    /**
+     * 保证至少有一页：
+     * - pages 为空：从当前画布导出作为 Page 1
+     * - 已有页：同步提交当前画布到 active 页
+     * Workspace 就绪后、Pages 挂载、空白创建流程结束时应调用。
+     */
     ensurePagesInitialized() {
       if (!self.editor) return;
       if (self.pages.length === 0) {
@@ -459,12 +547,18 @@ export const Store = types
     },
   }))
   .actions(self => ({
-    /** @deprecated */
+    /** @deprecated 使用 ensurePagesInitialized */
     ensureScenesInitialized() {
       self.ensurePagesInitialized();
     },
   }))
   .actions(self => ({
+    /**
+     * 切页事务：
+     * 1) 提交当前页 JSON + 刷新缩略图
+     * 2) 清选区 → switchScene(深拷贝目标 data)
+     * 3) 更新 activePageId / 宽高 / 背景 → 刷新新页缩略图
+     */
     setActivePage: flow(function* (id: string) {
       if (!self.editor || id === self.activePageId) return;
       const target = self.pages.find(item => item.id === id);
@@ -489,6 +583,10 @@ export const Store = types
     }),
   }))
   .actions(self => ({
+    /**
+     * 删除一页（至少保留 1 页）。
+     * 若删的是当前页：先切到上一页（无则下一页），再 destroy，避免画布悬空。
+     */
     deletePage: flow(function* (id: string) {
       if (self.pages.length <= 1) return;
       const index = self.pages.findIndex(item => item.id === id);
@@ -505,6 +603,10 @@ export const Store = types
         destroy(self.pages[removeIndex]);
       }
     }),
+    /**
+     * 复制一页：提交源页 → 深拷贝 data → 追加新页并切过去。
+     * 必须深拷贝，否则与源页共享引用，编辑会互相污染。
+     */
     clonePage: flow(function* (id?: string) {
       if (!self.editor) return;
       self.ensurePagesInitialized();
@@ -524,6 +626,9 @@ export const Store = types
       yield self.setActivePage(newId);
       return newId;
     }),
+    /**
+     * 新建空白页：继承当前尺寸与背景 → createBlankScene → 切过去。
+     */
     addPage: flow(function* (partial?: { name?: string; width?: number; height?: number }) {
       if (!self.editor) return;
       self.ensurePagesInitialized();
@@ -553,31 +658,41 @@ export const Store = types
     }),
   }))
   .actions(self => ({
-    /** @deprecated */
+    /** @deprecated 使用 setActivePage */
     setActiveScene: flow(function* (id: string) {
       yield self.setActivePage(id);
     }),
+    /** @deprecated */
     deleteScene: flow(function* (id: string) {
       yield self.deletePage(id);
     }),
+    /** @deprecated */
     cloneScene: flow(function* (id?: string) {
       yield self.clonePage(id);
     }),
+    /** @deprecated */
     addScene: flow(function* (partial?: { name?: string; width?: number; height?: number }) {
       yield self.addPage(partial);
     }),
+    /** @deprecated */
     renameScene(id: string, name: string) {
       self.renamePage(id, name);
     },
+    /** @deprecated */
     moveScene(fromIndex: number, toIndex: number) {
       self.movePage(fromIndex, toIndex);
     },
+    /** @deprecated */
     refreshSceneThumbnail: flow(function* (pageId?: string) {
       yield self.refreshPageThumbnail(pageId);
     }),
   }))
-  // 导入导出
+  // —— 导入导出 ——
   .actions(self => ({
+    /**
+     * 把单页 ITemplate 灌进当前 canvas，并同步 store 宽高 / 背景 / 字体。
+     * loadJSON 多页路径只对 active 页调用；单页路径直接调用。
+     */
     _loadTemplateData: flow(function* (data: ITemplate) {
       if (!self.editor) return null;
 
@@ -598,13 +713,15 @@ export const Store = types
       }
       return workarea;
     }),
+    /** 当前页导出为 dataURL */
     async toDataURL(options?: ExportOptions) {
       return self.editor?.rendererHandler.toDataURL(options);
     },
+    /** 当前页导出为 Blob */
     async toBlob(options?: ExportOptions) {
       return self.editor?.rendererHandler.toBlob(options);
     },
-    // 导出图到本地
+    /** 导出当前页为图片并下载到本地 */
     async saveAsImage(
       options?: ExportOptions & {
         fileName?: string;
@@ -614,12 +731,16 @@ export const Store = types
       const { fileName, ...exportProps } = options || { multiplier: 1 };
       const blob = await self.editor.rendererHandler.toBlob(exportProps);
       if (!blob) return;
-      // 下载到本地
       downloadFile(blob, fileName || 'yitu' + '.' + exportProps.format);
     },
+    /** 仅当前页画布 Fabric JSON（不含 pages 列表）；多页持久化用 toDocumentJSON */
     toJSON() {
       return self.editor?.rendererHandler.toJSON();
     },
+    /**
+     * 导出多页 DesignDocument：先 _commitActivePage，再 pageRecordForExport。
+     * 业务保存 / 本地草稿 / 下载 JSON 应优先走此方法。
+     */
     toDocumentJSON(): DesignDocument | null {
       if (!self.editor || self.pages.length === 0) return null;
       self._commitActivePage();
@@ -635,12 +756,15 @@ export const Store = types
         custom: self.custom ?? null,
       };
     },
+    /** 当前画布 toObject（与 toJSON 类似，走 rendererHandler） */
     toObject() {
       return self.editor?.rendererHandler.toObject();
     },
+    /** @deprecated 空实现；清画布请用 objectsHandler / 切页逻辑 */
     clear() {},
   }))
   .actions(self => ({
+    /** 下载多页工程 JSON（toDocumentJSON）；无 pages 时退回单页 toJSON */
     saveAsJSON(fileName?: string) {
       const doc = self.toDocumentJSON();
       const payload = doc ?? self.toJSON();
@@ -649,6 +773,12 @@ export const Store = types
     },
   }))
   .actions(self => ({
+    /**
+     * 加载设计稿：
+     * - 多页文档：填满 pages[]，只把 active 页 import 到画布
+     * - 单页 ITemplate：import 后 ensurePagesInitialized 包成 1 页
+     * 兼容旧 ydesign-document / scenes 信封（见 parseDocumentInput）。
+     */
     loadJSON: flow(function* (data: ITemplate | DesignDocument | LegacyYdesignDocument | Record<string, unknown>) {
       if (!self.editor) return;
 
@@ -694,8 +824,9 @@ export const Store = types
       }
     }),
   }))
-  // 字体这块的处理
+  // —— 字体 ——
   .actions(self => ({
+    /** 从 store.fonts 移除指定 fontFamily */
     removeFont(fontFamily: string) {
       self.fonts
         .filter(item => item.fontFamily === fontFamily)
@@ -703,6 +834,7 @@ export const Store = types
           destroy(e);
         });
     },
+    /** 登记并加载字体（先 remove 同名再 push） */
     addFont(font: fonts.FONT) {
       this.removeFont(font.fontFamily);
       self.fonts.push(font);
@@ -742,8 +874,8 @@ export const Store = types
       return Promise.all(stylesToLoad.map(style => fonts.loadFont(fontFamily, style.fontStyle, style.fontWeight)));
     },
   }))
-  // 监听 fonts 变化，新增字体时自动加载
   .actions(self => ({
+    /** MST 生命周期：fonts 新增时自动 loadFont */
     afterCreate() {
       reaction(
         () => self.fonts.map(f => f.fontFamily),
@@ -754,14 +886,17 @@ export const Store = types
       );
     },
   }))
-  // 监听数据变化
   .actions(self => ({
+    /**
+     * 订阅 store 变更。目前仅支持 eventName === 'change'：
+     * 监听 **当前页** `objects` 快照变化（深度对比），用于自动保存。
+     * 切页会整体替换 objects，也会触发一次 change。
+     */
     on(eventName: any, callback: any) {
       if (eventName === 'change') {
         let beforeObjects = getSnapshot(self.objects);
         return onSnapshot(self.objects, objects => {
           const afterObjects = objects;
-          // deepEqual 深度对比 有数据不一样才去做变化
           if (!isEqual(beforeObjects, afterObjects)) {
             beforeObjects = afterObjects;
             callback(afterObjects);
@@ -773,21 +908,23 @@ export const Store = types
 
 export type StoreType = Instance<typeof Store>;
 export interface StoreProps {
+  /** 创建标识 / license key，写入 store._key */
   key: string;
+  /** 业务鉴权 token（可选） */
   token?: string;
-  workspaceId?: string;
 }
 
-let TOKEN = observable({ token: '', workspaceId: '' });
+let TOKEN = observable({ token: '' });
 
+/** 读取创建 store 时注入的 token（业务请求用） */
 export const getToken = () => toJS(TOKEN);
 
-export function createStore({ key, token, workspaceId }: StoreProps) {
-  TOKEN = { token: token ?? '', workspaceId: workspaceId ?? '' };
+/** 创建编辑器 Store 实例 */
+export function createStore({ key, token }: StoreProps) {
+  TOKEN = { token: token ?? '' };
   return Store.create({
     _key: key,
     token: token ?? '',
-    workspaceId: workspaceId ?? '',
   });
 }
 

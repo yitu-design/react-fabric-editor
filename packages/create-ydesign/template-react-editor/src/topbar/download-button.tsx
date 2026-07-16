@@ -15,7 +15,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
     <Popover
       placement="bottom-end"
       content={
-        <div className="w-80">
+        <div style={{ width: 320 }}>
           <div className="mb-4">
             <div style={{ marginBottom: '8px' }} className="text-gray-500">
               {translate('toolbar.fileType')}

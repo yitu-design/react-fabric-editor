@@ -28,7 +28,6 @@ import { createStore } from '@ydesign/react-editor';
 const store = createStore({
   key: 'YOUR_API_KEY',     // credential for backend features (fonts, templates, AI)
   token: 'user-token',      // optional: your auth token
-  workspaceId: 'ws-001',    // optional: multi-tenant isolation
 });
 ```
 

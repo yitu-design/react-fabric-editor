@@ -1,7 +1,16 @@
+/**
+ * 多页设计文档：对外 JSON ↔ Store 内存 ↔ Fabric ITemplate 的转换层。
+ *
+ * 流程概览：
+ *   loadJSON  → parseDocumentInput → templateFromPageRecord → pages[].data → importFromJSON
+ *   切页/保存 → exportToJSON → pages[].data → pageRecordForExport → toDocumentJSON
+ *
+ * 详见 docs/architecture/multi-page-scenes.md
+ */
 import type { ITemplate } from '@ydesign/core';
 import { generateObjectId } from '@ydesign/core';
 
-/** 多页设计文档（对外 JSON，不含 schemaVersion / audios） */
+/** 对外 JSON 中的一页（持久化 / 下载用；不含 thumbnail、name） */
 export interface PageRecord {
   id: string;
   name?: string;
@@ -16,6 +25,7 @@ export interface PageRecord {
   thumbnail?: string;
 }
 
+/** 对外多页文档根结构（不含 schemaVersion / audios） */
 export interface DesignDocument {
   width: number;
   height: number;
@@ -27,7 +37,7 @@ export interface DesignDocument {
   custom?: unknown;
 }
 
-/** 内部 MST 页快照（含 Fabric 可导入的 data） */
+/** Store 内存中的一页：data 是 Fabric 可 import 的真相，thumbnail 可丢可重算 */
 export interface PageSnapshot {
   id: string;
   name: string;
@@ -58,26 +68,31 @@ export interface LegacyYdesignDocument {
   fonts?: unknown[];
 }
 
+/** 深拷贝：切页/import 会 mutate objects，多页必须隔离引用 */
 export function deepClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value));
 }
 
+/** 生成页面 id（两段 nanoid，降低碰撞） */
 export function createPageId(): string {
   return `${generateObjectId()}-${generateObjectId()}`;
 }
 
+/** 是否为带 pages[] 的多页文档 */
 export function isDesignDocument(data: unknown): data is DesignDocument {
   if (!data || typeof data !== 'object') return false;
   const doc = data as Record<string, unknown>;
   return Array.isArray(doc.pages) && doc.pages.length > 0 && typeof doc.width === 'number';
 }
 
+/** 是否为旧版 ydesign-document + scenes 信封 */
 export function isLegacyYdesignDocument(data: unknown): data is LegacyYdesignDocument {
   if (!data || typeof data !== 'object') return false;
   const doc = data as Record<string, unknown>;
   return doc.kind === YDESIGN_DOCUMENT_KIND && Array.isArray(doc.scenes);
 }
 
+/** 规范化 MST 页快照字段 */
 export function normalizePageSnapshot(snapshot: PageSnapshot): PageSnapshot {
   return {
     id: String(snapshot.id),
@@ -89,6 +104,7 @@ export function normalizePageSnapshot(snapshot: PageSnapshot): PageSnapshot {
   };
 }
 
+/** 空白页缺少 objects 时，补一个锁定的 workarea rect */
 function createWorkareaObject(
   background: string | Record<string, unknown> | undefined,
   width: number,
@@ -118,7 +134,10 @@ function createWorkareaObject(
   };
 }
 
-/** PageRecord → Fabric 可 import 的 ITemplate（始终返回新对象） */
+/**
+ * 对外 PageRecord → Fabric 可 import 的 ITemplate。
+ * 始终 deepClone，避免与 store / 磁盘 JSON 共享引用。
+ */
 export function templateFromPageRecord(
   page: PageRecord,
   fallbackWidth: number,
@@ -147,7 +166,10 @@ export function templateFromPageRecord(
   };
 }
 
-/** 内部页 + canvas JSON → 对外 PageRecord（含 UI 字段） */
+/**
+ * 内存 PageSnapshot → 对外 PageRecord（含 UI 字段 thumbnail / name）。
+ * 从 data.objects 里的 workarea 回填 width / height / background。
+ */
 export function pageRecordFromSnapshot(page: PageSnapshot): PageRecord {
   const template = page.data;
   const workarea = (template?.objects as any[] | undefined)?.find(obj => obj.id === 'workarea');
@@ -166,12 +188,13 @@ export function pageRecordFromSnapshot(page: PageSnapshot): PageRecord {
   };
 }
 
-/** 下载/持久化用：去掉 thumbnail、name 等 UI 字段 */
+/** 下载 / 持久化：去掉 thumbnail、name 等仅 UI 字段 */
 export function pageRecordForExport(page: PageSnapshot): PageRecord {
   const { thumbnail: _t, name: _n, ...rest } = pageRecordFromSnapshot(page);
   return rest;
 }
 
+/** 旧 scenes 条目 → 新 PageSnapshot */
 export function legacySceneToPageSnapshot(scene: LegacySceneSnapshot): PageSnapshot {
   return normalizePageSnapshot({
     id: scene.id,
@@ -183,7 +206,13 @@ export function legacySceneToPageSnapshot(scene: LegacySceneSnapshot): PageSnaps
   });
 }
 
-/** 统一解析入参：v2 文档 / 旧 scenes 信封 / 单页 ITemplate */
+/**
+ * 统一解析 loadJSON 入参：
+ * - DesignDocument（pages[]）
+ * - 旧 ydesign-document + scenes
+ * - 仅有 pages 数组的宽松对象
+ * - 单页 ITemplate（objects[]）
+ */
 export function parseDocumentInput(data: unknown):
   | { kind: 'document'; doc: DesignDocument }
   | { kind: 'template'; template: ITemplate }

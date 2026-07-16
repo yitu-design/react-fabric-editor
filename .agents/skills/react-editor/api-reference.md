@@ -47,7 +47,7 @@ UI 在 **`@ydesign/react-editor`**。业务层（Project / Topbar / 远端 API�
 | `openSidePanel(name)` / `openedSidePanel` | 侧栏 UI |
 | `setUnit({ unit, dpi })` / `unit` / `dpi` | 显示单位（**仅 Store**） |
 | `rulesVisible` / `bleed` / `bleedVisible` | 标尺/出血 UI 状态 |
-| `token` / `workspaceId` / `_key` / `custom` / `name` | 会话与扩展字段 |
+| `token` / `_key` / `custom` / `name` | 会话与扩展字段 |
 | `fonts` / `addFont` / `removeFont` / `loadFont` | 字体域（Store 管列表与加载） |
 | `selectedElementsIds` / `selectElements(ids)` | **选中 id 的 MST 状态**（见 §5 易混点） |
 | `scale` / `setScale` | **缩放显示值**（见 §5 易混点） |

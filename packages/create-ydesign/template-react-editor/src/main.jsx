@@ -8,7 +8,6 @@ import { createProject, ProjectContext } from './project';
 const store = createStore({
   key: 'YOUR_LICENSE_KEY',
   // token: 'YOUR_TOKEN',
-  // workspaceId: 'YOUR_WORKSPACE_ID',
 });
 
 const project = createProject({ store });

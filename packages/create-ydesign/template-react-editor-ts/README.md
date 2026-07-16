@@ -32,7 +32,7 @@ const store = createStore({
 
 ### 云端保存（可选）
 
-在 `createStore` 时传入 `token` 与 `workspaceId`，并在 `src/utils/api.ts` 配置后端地址：
+在 `createStore` 时传入 `token`，并在 `src/utils/api.ts` 配置后端地址：
 
 ```ts
 import { setBaseURL } from './utils/api';
