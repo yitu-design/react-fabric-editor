@@ -113,6 +113,10 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
 
     // 加载全局字体（直接使用从主入口导入的 replaceGlobalFonts）
     project.getGlobalFont();
+
+    if (store.editor) {
+      store.ensurePagesInitialized();
+    }
   };
 
   useEffect(() => {

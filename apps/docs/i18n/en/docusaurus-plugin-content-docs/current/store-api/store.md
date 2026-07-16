@@ -16,7 +16,7 @@ React / Vue components ──read──►  store  ◄──write──  user in
 
 Components only read and write `store`; every canvas operation flows through handlers under `store.editor`. Canvas-side events are synced back to the store automatically, so the UI re-renders itself.
 
-> 💡 Unlike Polotno's `Store`, Ydesign does **not** expose a `Page` or `Element` class. Objects are Fabric.js's native `FabricObject`. Multi-page support is planned on top of [`SceneHandler`](./scenes) — see that page.
+> 💡 Unlike Polotno's `Store`, Ydesign does **not** expose a separate `Page` / `Element` class — objects are Fabric.js `FabricObject`. Multi-page is still one canvas with multiple JSON snapshots; see [`Scenes · Multi-page`](./scenes#multi-page).
 
 ---
 
@@ -272,7 +272,7 @@ For just the canvas content (objects + workarea), `store.toJSON()` is simpler an
 A: Ydesign uses Fabric's `FabricObject` directly. Adding another class on top adds abstraction overhead without real benefit. Polotno's `Element` is basically an adapter layer we feel isn't necessary.
 
 **Q: My design needs multiple pages — what should I do?**
-A: Only single-page is supported today. Multi-page is planned on top of [`SceneHandler`](./scenes#multi-page-planned), where each page is its own canvas JSON and switching is done via `importFromJSON` hot-reloads.
+A: Supported. One store still owns one canvas; pages live in `store.pages` and switch via `setActivePage`. Use `<Pages store={store} />` for UI and `toDocumentJSON()` for persistence. See [Scenes · Multi-page](./scenes#multi-page).
 
 **Q: Can I mutate `store.width = 1000` directly?**
 A: No. MST top-level fields only accept action writes. Use `store.setSize({ width: 1000, height: ... })`.

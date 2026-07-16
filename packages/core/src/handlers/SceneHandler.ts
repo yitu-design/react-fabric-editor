@@ -20,7 +20,7 @@ export interface BlankSceneOptions {
  */
 class SceneHandler extends Base {
   exportToJSON(): ITemplate {
-    return this.editor.rendererHandler.toJSON() as ITemplate;
+    return JSON.parse(JSON.stringify(this.editor.rendererHandler.toJSON())) as ITemplate;
   }
 
   createBlankScene({ width, height, background }: BlankSceneOptions): ITemplate {
@@ -61,7 +61,9 @@ class SceneHandler extends Base {
     return workarea;
   }
 
-  async importFromJSON(template: ITemplate) {
+  async importFromJSON(templateInput: ITemplate) {
+    // 必须克隆：import 会 mutate objects，否则会污染 store 里缓存的页数据
+    const template = JSON.parse(JSON.stringify(templateInput)) as ITemplate;
     this.editor.objectsHandler.clear();
 
     // 记录当前画布尺寸（loadFromJSON 会覆盖 canvas 的 width/height）

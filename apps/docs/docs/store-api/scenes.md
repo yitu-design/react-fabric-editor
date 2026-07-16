@@ -14,7 +14,7 @@ sidebar_position: 3
 
 所有的**导入 / 导出 / 切换设计稿**都围绕 Scene 展开，由 `@ydesign/core` 的 [`SceneHandler`](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/core/src/handlers/SceneHandler.ts) 实现。
 
-> 💡 **关于"页"（Page）的说明**：Polotno 等同类 SDK 把设计稿拆成多个 `Page`，每个 Page 是一个独立画布。Ydesign **当前版本只支持单页** —— 一个 `store` 对应一张画布。**多页能力**会在后续通过扩展 `SceneHandler` 实现，详见本页末尾的 [多页场景（规划中）](#多页场景规划中)。
+> 💡 **关于"页"（Page）的说明**：Ydesign **已支持多页** —— 仍是一个 `store` / 一张 Fabric 画布；多页是多份页面 JSON 的编排与热切换。详见本页 [多页场景](#多页场景)。
 
 ---
 
@@ -214,93 +214,98 @@ const workarea = await store.editor!.sceneHandler.importFromJSON(scene);
 
 ---
 
-## 多页场景（规划中）
+## 多页场景
 
-当前版本**一个 `store` 对应一张画布**。对于名片 / 社媒封面 / 单页海报等场景，这已经完全够用。
+**多页 = 多份页面 JSON 的编排，不是多套 Fabric Canvas。**  
+切换页：提交当前画布 → 深拷贝热加载目标页。UI：`@ydesign/react-editor/pages` 底部缩略图条。
 
-但像 **PDF 多页文档、演示稿、小册子** 这类场景需要"多页切换"的能力。完整架构与排期见对内 RFC：
+完整实现说明（数据模型、深拷贝铁律、Demo 草稿等）：
 
-👉 **[multi-page-scenes.md](https://github.com/yitu-design/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)**
+👉 **[multi-page-scenes.md](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)**
 
-### 设计原则
-
-**多页 = 多份 Scene JSON 的编排，不是多套 Fabric Canvas。**  
-切换页时：序列化当前画布 → 热加载目标页 JSON。UI 参考底部 Pages 缩略图条（`@ydesign/react-editor/pages`，现为占位组件）。
+### 分层
 
 | 层 | 包 | 职责 |
 |----|-----|------|
-| 引擎 | `@ydesign/core` · `SceneHandler` | `exportToJSON` / 切页事务 / 缩略图 / 事件 |
-| 状态 | Store（`editor-store`） | `scenes` / `activeSceneId` / 增删改排 |
-| UI | `react-editor/pages` | 底部 Pages 时间轴 |
+| 引擎 | `@ydesign/core` · `SceneHandler` | `exportToJSON` / `importFromJSON` / `switchScene` / `toThumbnail` |
+| 状态 | `@ydesign/editor-store` | `pages` / `activePageId` / CRUD；`loadJSON` / `toDocumentJSON` |
+| UI | `@ydesign/react-editor/pages` | `<Pages store={store} />` |
 
-### 预期 API（设计稿）
+### Store API
 
 ```ts
-// 拿到所有场景
-store.scenes; // => Array<{ id: string; thumbnail: string; json: ITemplate }>
+store.pages;            // 页列表（含 thumbnail / name / data）
+store.activePageId;
 
-// 添加一页
-store.addScene({ width: 1080, height: 1080 });
+await store.addPage({ width: 1080, height: 1080 });
+await store.setActivePage(pageId);
+await store.clonePage(pageId);
+await store.deletePage(pageId); // 至少保留 1 页；删当前页会先切到上一页
+store.renamePage(id, name);
+store.movePage(fromIndex, toIndex);
 
-// 切换到指定页
-await store.setActiveScene(sceneId);
-
-// 删除页
-store.deleteScene(sceneId);
-
-// 复制当前页
-store.cloneScene();
-
-// 调整页顺序
-store.moveScene(fromIndex, toIndex);
+// 多页文档（推荐持久化）
+const doc = store.toDocumentJSON();
+store.saveAsJSON('design.json');
+await store.loadJSON(doc);
 ```
 
-每次切换 `activeScene`，内部会：
+兼容别名（deprecated）：`scenes` / `setActiveScene` / `addScene` 等仍可用。
 
-1. 对**当前页**调用 `sceneHandler.exportToJSON()` 把数据存入 `scenes[oldIndex].json`
-2. 对**目标页**调用 `sceneHandler.importFromJSON(scenes[newIndex].json)` 热加载
-3. 触发 `scene:changed` 事件，UI 自动更新
+### 挂载 UI
 
-### JSON 序列化格式（预期）
+```tsx
+import { Pages } from '@ydesign/react-editor/pages';
+
+<WorkspaceWrap>
+  <Toolbar store={store} />
+  <Workspace store={store} />
+  <ZoomButtons store={store} />
+  <Pages store={store} />
+</WorkspaceWrap>
+```
+
+### 对外 JSON（`toDocumentJSON`）
 
 ```json
 {
-  "version": "1.0",
-  "kind": "ydesign-document",
-  "activeSceneId": "scene-1",
-  "scenes": [
-    { "id": "scene-1", "name": "封面", "width": 1080, "height": 1080, "data": { "objects": [...] } },
-    { "id": "scene-2", "name": "内页-1", "width": 1080, "height": 1080, "data": { "objects": [...] } }
+  "width": 1080,
+  "height": 1080,
+  "fonts": [],
+  "pages": [
+    {
+      "id": "...",
+      "objects": [],
+      "width": 1080,
+      "height": 1080,
+      "background": "#ffffff",
+      "bleed": 0,
+      "clipPath": {},
+      "version": "6.9.1"
+    }
   ],
-  "fonts": [ /* ... */ ]
+  "activePageId": "...",
+  "unit": "px",
+  "dpi": 72,
+  "custom": null
 }
 ```
 
-单页 JSON 与多页 JSON 会保持**互相兼容**：
+- 不含 `schemaVersion` / `audios`；导出页不含 `thumbnail` / `name`
+- 单页旧 JSON（仅 `objects`）仍可 `loadJSON`，自动包成 1 页
+- 旧信封 `{ kind: 'ydesign-document', scenes }` 仍可读
 
-- 把单页 JSON 喂给多页编辑器，等价于只有一个 scene
-- 把多页 JSON 喂给单页编辑器，只加载 `activeSceneId` 对应那页（或拒绝并提示升级）
+### 切页内部步骤
 
-### 为什么不直接复用 Fabric 的 JSON？
-
-Fabric 原生 `canvas.toJSON()` 只知道"一张画布"。多页能力的核心是：
-
-- **场景级的元数据**（每页的尺寸、名称、缩略图、背景）
-- **场景之间的资源复用**（同一张图片、同一个字体，不要序列化多份）
-- **切换时的状态边界**（选区、历史栈策略）
-
-这些不是 Fabric 的职责。我们把它们抽象到 `SceneHandler` + Store，正好符合「画布 = Fabric、业务状态 = Store、Handler = 引擎能力」的分层（详见 [概览](../overview)、[产品边界](../architecture/product-boundaries)）。
+1. `_commitActivePage`：`sceneHandler.exportToJSON()` → 当前页 `data`
+2. `sceneHandler.switchScene(deepClone(目标页 data))`
+3. 发出 `scene:changed`；history 对本页 `init()`（每页独立撤回栈）
 
 ### 路线图
 
-- [x] **M0**：架构 RFC + 文档 / `Pages` 占位
-- [ ] **M1**：`SceneHandler.exportToJSON` + 切页事务 + 事件
-- [ ] **M2**：`store.scenes` / `setActiveScene` 等 API；多页信封 `loadJSON`/`toJSON`
-- [ ] **M3**：底部 `<Pages />` 缩略图时间轴（接入 demo）
-- [ ] **M4**：跨页剪贴板
+- [x] **M0–M3**：文档 + Core 切页 + Store `pages` + `<Pages />` + demo 草稿 / 下载 JSON
+- [ ] **M4**：跨页剪贴板、拖拽排序
 - [ ] **M5**：多页 PDF / 逐页导出（可对接 `@ydesign/core/node`）
-
-如果你有**真实多页场景需求**，欢迎到 [GitHub Discussions](https://github.com/yitu-design/react-fabric-editor/discussions) 提需求、或参加多页 Beta 测试。
 
 ---
 

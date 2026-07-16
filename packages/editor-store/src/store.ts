@@ -1,6 +1,6 @@
 import type { FabricObject, ITemplate } from '@ydesign/core';
 
-import { Editor, generateObjectId } from '@ydesign/core';
+import { Editor } from '@ydesign/core';
 
 import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
 import { downloadFile } from './utils/download';
@@ -9,16 +9,22 @@ import { observable, toJS, reaction } from 'mobx';
 import { isEqual } from 'es-toolkit/compat';
 import { getJSONFontFamily } from './utils/index';
 import {
-  YDESIGN_DOCUMENT_KIND,
-  YDESIGN_DOCUMENT_VERSION,
-  isYdesignDocument,
-  normalizeSceneSnapshot,
-  type SceneSnapshot,
-  type YdesignDocument,
-} from './scenes';
+  createPageId,
+  deepClone,
+  normalizePageSnapshot,
+  pageRecordForExport,
+  pageRecordFromSnapshot,
+  parseDocumentInput,
+  templateFromPageRecord,
+  isLegacyYdesignDocument,
+  type DesignDocument,
+  type LegacyYdesignDocument,
+  type PageSnapshot,
+} from './document';
 
-export type { SceneSnapshot, YdesignDocument };
-export { isYdesignDocument, YDESIGN_DOCUMENT_KIND, YDESIGN_DOCUMENT_VERSION };
+export type { DesignDocument, PageSnapshot, LegacyYdesignDocument as YdesignDocument };
+export { isLegacyYdesignDocument as isYdesignDocument };
+export { deepClone, createPageId, pageRecordFromSnapshot, pageRecordForExport, templateFromPageRecord };
 
 export interface ExportOptions {
   multiplier: number;
@@ -77,8 +83,8 @@ export const Font = types
   })
   .preProcessSnapshot(e => Object.assign(Object.assign({}, e), { fontFamily: e.fontFamily || e.name }));
 
-export const Scene = types
-  .model('Scene', {
+export const Page = types
+  .model('Page', {
     id: types.identifier,
     name: types.optional(types.string, 'Page'),
     width: types.number,
@@ -86,7 +92,10 @@ export const Scene = types
     thumbnail: types.optional(types.string, ''),
     data: types.maybeNull(types.frozen<ITemplate>()),
   })
-  .preProcessSnapshot(snapshot => normalizeSceneSnapshot(snapshot as SceneSnapshot));
+  .preProcessSnapshot(snapshot => normalizePageSnapshot(snapshot as PageSnapshot));
+
+/** @deprecated 使用 Page */
+export const Scene = Page;
 
 /**
  * 三个对象要搞清楚关系
@@ -119,18 +128,30 @@ export const Store = types
     _key: '',
     _updateTrigger: 0, // 用于强制触发更新（通过事件驱动）
     _updateFontSize: 0, // 用于强制触发字体大小更新
-    scenes: types.array(Scene),
-    activeSceneId: types.optional(types.string, ''),
+    pages: types.array(Page),
+    activePageId: types.optional(types.string, ''),
   })
   .views(self => ({
+    /** @deprecated 使用 pages */
+    get scenes() {
+      return self.pages;
+    },
+    /** @deprecated 使用 activePageId */
+    get activeSceneId() {
+      return self.activePageId;
+    },
     // 当前选中的元素，会根据ids返回元素实例
     get selectedElements(): FabricObject[] {
       const _trigger = self._updateTrigger;
       console.log('_trigger都变化是触发聚焦元素的刷新 ---> ', _trigger);
       return self.selectedElementsIds.map(id => self.editor?.objectsHandler.findOneById(id));
     },
+    get activePage() {
+      return self.pages.find(page => page.id === self.activePageId) ?? null;
+    },
+    /** @deprecated 使用 activePage */
     get activeScene() {
-      return self.scenes.find(scene => scene.id === self.activeSceneId) ?? null;
+      return self.pages.find(page => page.id === self.activePageId) ?? null;
     },
   }))
   .views(self => ({
@@ -376,68 +397,87 @@ export const Store = types
     // 指定元素层级
     setElementZIndex() {},
   }))
-  // 多页场景
+  // 多页
   .actions(self => ({
-    ensureScenesInitialized() {
-      if (!self.editor || self.scenes.length > 0) return;
-      const id = `scene-${generateObjectId()}`;
+    _commitActivePage() {
+      if (!self.editor || !self.activePageId) return;
+      const page = self.pages.find(item => item.id === self.activePageId);
+      if (!page) return;
       const data = self.editor.sceneHandler.exportToJSON();
-      self.scenes.push({
-        id,
-        name: 'Page 1',
-        width: self.width,
-        height: self.height,
-        thumbnail: '',
-        data,
-      });
-      self.activeSceneId = id;
+      page.data = data;
+      const workarea = (data.objects as any[] | undefined)?.find(obj => obj.id === 'workarea');
+      if (workarea) {
+        page.width = workarea.width;
+        page.height = workarea.height;
+      } else {
+        page.width = self.width;
+        page.height = self.height;
+      }
     },
-    _commitActiveScene() {
-      if (!self.editor || !self.activeSceneId) return;
-      const scene = self.scenes.find(item => item.id === self.activeSceneId);
-      if (!scene) return;
-      scene.data = self.editor.sceneHandler.exportToJSON();
-      scene.width = self.width;
-      scene.height = self.height;
-    },
-    refreshSceneThumbnail: flow(function* (sceneId?: string) {
-      const id = sceneId ?? self.activeSceneId;
-      if (!self.editor || !id || id !== self.activeSceneId) return;
-      const scene = self.scenes.find(item => item.id === id);
-      if (!scene) return;
+    refreshPageThumbnail: flow(function* (pageId?: string) {
+      const id = pageId ?? self.activePageId;
+      if (!self.editor || !id || id !== self.activePageId) return;
+      const page = self.pages.find(item => item.id === id);
+      if (!page) return;
       const thumbnail = yield self.editor.sceneHandler.toThumbnail({ multiplier: 0.2 });
       if (thumbnail) {
-        scene.thumbnail = thumbnail;
+        page.thumbnail = thumbnail;
       }
     }),
-    renameScene(id: string, name: string) {
-      const scene = self.scenes.find(item => item.id === id);
-      if (scene) {
-        scene.name = name;
+    renamePage(id: string, name: string) {
+      const page = self.pages.find(item => item.id === id);
+      if (page) {
+        page.name = name;
       }
     },
-    moveScene(fromIndex: number, toIndex: number) {
-      if (fromIndex < 0 || toIndex < 0 || fromIndex >= self.scenes.length || toIndex >= self.scenes.length) {
+    movePage(fromIndex: number, toIndex: number) {
+      if (fromIndex < 0 || toIndex < 0 || fromIndex >= self.pages.length || toIndex >= self.pages.length) {
         return;
       }
-      const [scene] = self.scenes.splice(fromIndex, 1);
-      self.scenes.splice(toIndex, 0, scene);
+      const [page] = self.pages.splice(fromIndex, 1);
+      self.pages.splice(toIndex, 0, page);
     },
   }))
   .actions(self => ({
-    setActiveScene: flow(function* (id: string) {
-      if (!self.editor || id === self.activeSceneId) return;
-      const target = self.scenes.find(item => item.id === id);
+    ensurePagesInitialized() {
+      if (!self.editor) return;
+      if (self.pages.length === 0) {
+        const id = createPageId();
+        const data = self.editor.sceneHandler.exportToJSON();
+        self.pages.push({
+          id,
+          name: 'Page 1',
+          width: self.width,
+          height: self.height,
+          thumbnail: '',
+          data,
+        });
+        self.activePageId = id;
+        return;
+      }
+      self._commitActivePage();
+    },
+  }))
+  .actions(self => ({
+    /** @deprecated */
+    ensureScenesInitialized() {
+      self.ensurePagesInitialized();
+    },
+  }))
+  .actions(self => ({
+    setActivePage: flow(function* (id: string) {
+      if (!self.editor || id === self.activePageId) return;
+      const target = self.pages.find(item => item.id === id);
       if (!target?.data) return;
 
-      self.ensureScenesInitialized();
-      self._commitActiveScene();
-      yield self.refreshSceneThumbnail();
+      self.ensurePagesInitialized();
+      self._commitActivePage();
+      yield self.refreshPageThumbnail();
 
-      const fromId = self.activeSceneId;
+      const fromId = self.activePageId;
       self.selectElements([]);
-      const workarea = yield self.editor.sceneHandler.switchScene(target.data, { fromId, toId: id });
-      self.activeSceneId = id;
+      const workarea = yield self.editor.sceneHandler.switchScene(deepClone(target.data), { fromId, toId: id });
+      self.activePageId = id;
 
       if (workarea) {
         self.width = workarea.width;
@@ -445,61 +485,62 @@ export const Store = types
         self.backgroundColor = workarea.fill;
       }
 
-      yield self.refreshSceneThumbnail(id);
+      yield self.refreshPageThumbnail(id);
     }),
   }))
   .actions(self => ({
-    deleteScene: flow(function* (id: string) {
-      if (self.scenes.length <= 1) return;
-      const index = self.scenes.findIndex(item => item.id === id);
+    deletePage: flow(function* (id: string) {
+      if (self.pages.length <= 1) return;
+      const index = self.pages.findIndex(item => item.id === id);
       if (index < 0) return;
-      if (self.activeSceneId === id) {
-        const nextScene = self.scenes[index + 1] ?? self.scenes[index - 1];
-        if (nextScene) {
-          yield self.setActiveScene(nextScene.id);
-        }
+
+      if (self.activePageId === id) {
+        const fallback = self.pages[index - 1] ?? self.pages[index + 1];
+        if (!fallback?.data) return;
+        yield self.setActivePage(fallback.id);
       }
-      const removeIndex = self.scenes.findIndex(item => item.id === id);
+
+      const removeIndex = self.pages.findIndex(item => item.id === id);
       if (removeIndex >= 0) {
-        destroy(self.scenes[removeIndex]);
+        destroy(self.pages[removeIndex]);
       }
     }),
-    cloneScene: flow(function* (id?: string) {
+    clonePage: flow(function* (id?: string) {
       if (!self.editor) return;
-      self.ensureScenesInitialized();
-      self._commitActiveScene();
-      const sourceId = id ?? self.activeSceneId;
-      const source = self.scenes.find(item => item.id === sourceId);
+      self.ensurePagesInitialized();
+      self._commitActivePage();
+      const sourceId = id ?? self.activePageId;
+      const source = self.pages.find(item => item.id === sourceId);
       if (!source?.data) return;
-      const newId = `scene-${generateObjectId()}`;
-      self.scenes.push({
+      const newId = createPageId();
+      self.pages.push({
         id: newId,
         name: `${source.name} copy`,
         width: source.width,
         height: source.height,
         thumbnail: source.thumbnail,
-        data: JSON.parse(JSON.stringify(source.data)),
+        data: deepClone(source.data),
       });
-      yield self.setActiveScene(newId);
+      yield self.setActivePage(newId);
       return newId;
     }),
-    addScene: flow(function* (partial?: { name?: string; width?: number; height?: number }) {
+    addPage: flow(function* (partial?: { name?: string; width?: number; height?: number }) {
       if (!self.editor) return;
-      self.ensureScenesInitialized();
-      self._commitActiveScene();
-      yield self.refreshSceneThumbnail();
+      self.ensurePagesInitialized();
+      self._commitActivePage();
+      yield self.refreshPageThumbnail();
 
-      const id = `scene-${generateObjectId()}`;
+      const id = createPageId();
       const width = partial?.width ?? self.width;
       const height = partial?.height ?? self.height;
-      const name = partial?.name ?? `Page ${self.scenes.length + 1}`;
+      const name = partial?.name ?? `Page ${self.pages.length + 1}`;
       const data = self.editor.sceneHandler.createBlankScene({
         width,
         height,
         background: self.backgroundColor,
       });
 
-      self.scenes.push({
+      self.pages.push({
         id,
         name,
         width,
@@ -507,8 +548,32 @@ export const Store = types
         thumbnail: '',
         data,
       });
-      yield self.setActiveScene(id);
+      yield self.setActivePage(id);
       return id;
+    }),
+  }))
+  .actions(self => ({
+    /** @deprecated */
+    setActiveScene: flow(function* (id: string) {
+      yield self.setActivePage(id);
+    }),
+    deleteScene: flow(function* (id: string) {
+      yield self.deletePage(id);
+    }),
+    cloneScene: flow(function* (id?: string) {
+      yield self.clonePage(id);
+    }),
+    addScene: flow(function* (partial?: { name?: string; width?: number; height?: number }) {
+      yield self.addPage(partial);
+    }),
+    renameScene(id: string, name: string) {
+      self.renamePage(id, name);
+    },
+    moveScene(fromIndex: number, toIndex: number) {
+      self.movePage(fromIndex, toIndex);
+    },
+    refreshSceneThumbnail: flow(function* (pageId?: string) {
+      yield self.refreshPageThumbnail(pageId);
     }),
   }))
   // 导入导出
@@ -555,15 +620,19 @@ export const Store = types
     toJSON() {
       return self.editor?.rendererHandler.toJSON();
     },
-    toDocumentJSON(): YdesignDocument | null {
-      if (!self.editor || self.scenes.length === 0) return null;
-      self._commitActiveScene();
+    toDocumentJSON(): DesignDocument | null {
+      if (!self.editor || self.pages.length === 0) return null;
+      self._commitActivePage();
+      const pages = getSnapshot(self.pages) as PageSnapshot[];
       return {
-        version: YDESIGN_DOCUMENT_VERSION,
-        kind: YDESIGN_DOCUMENT_KIND,
-        activeSceneId: self.activeSceneId,
-        scenes: getSnapshot(self.scenes) as SceneSnapshot[],
+        width: self.width,
+        height: self.height,
         fonts: getSnapshot(self.fonts),
+        pages: pages.map(pageRecordForExport),
+        activePageId: self.activePageId,
+        unit: self.unit,
+        dpi: self.dpi,
+        custom: self.custom ?? null,
       };
     },
     toObject() {
@@ -572,28 +641,57 @@ export const Store = types
     clear() {},
   }))
   .actions(self => ({
-    loadJSON: flow(function* (data: ITemplate | YdesignDocument) {
+    saveAsJSON(fileName?: string) {
+      const doc = self.toDocumentJSON();
+      const payload = doc ?? self.toJSON();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      downloadFile(blob, fileName || 'design.json');
+    },
+  }))
+  .actions(self => ({
+    loadJSON: flow(function* (data: ITemplate | DesignDocument | LegacyYdesignDocument | Record<string, unknown>) {
       if (!self.editor) return;
 
-      if (isYdesignDocument(data)) {
-        self.scenes.clear();
-        data.scenes.forEach(scene => {
-          self.scenes.push(normalizeSceneSnapshot(scene));
+      const parsed = parseDocumentInput(data);
+      if (parsed?.kind === 'document') {
+        const doc = parsed.doc;
+        self.pages.clear();
+        doc.pages.forEach(pageRecord => {
+          const template = templateFromPageRecord(pageRecord, doc.width, doc.height);
+          self.pages.push({
+            id: pageRecord.id,
+            name: pageRecord.name || `Page ${self.pages.length + 1}`,
+            width: typeof pageRecord.width === 'number' ? pageRecord.width : doc.width,
+            height: typeof pageRecord.height === 'number' ? pageRecord.height : doc.height,
+            thumbnail: pageRecord.thumbnail || '',
+            data: template,
+          });
         });
-        self.activeSceneId = data.activeSceneId || self.scenes[0]?.id || '';
+        self.activePageId = doc.activePageId || self.pages[0]?.id || '';
+        self.width = doc.width;
+        self.height = doc.height;
+        if (doc.unit) self.unit = doc.unit;
+        if (doc.dpi) self.dpi = doc.dpi;
+        if (doc.fonts?.length) {
+          self.fonts = cast(doc.fonts as any);
+        }
 
-        const activeScene = self.scenes.find(scene => scene.id === self.activeSceneId) ?? self.scenes[0];
-        if (!activeScene?.data) return;
+        const activePage = self.pages.find(page => page.id === self.activePageId) ?? self.pages[0];
+        if (!activePage?.data) return;
 
-        self.activeSceneId = activeScene.id;
-        yield self._loadTemplateData(activeScene.data);
+        self.activePageId = activePage.id;
+        yield self._loadTemplateData(activePage.data);
+        yield self.refreshPageThumbnail();
         return;
       }
 
-      yield self._loadTemplateData(data);
-      self.scenes.clear();
-      self.activeSceneId = '';
-      self.ensureScenesInitialized();
+      if (parsed?.kind === 'template') {
+        yield self._loadTemplateData(parsed.template);
+        self.pages.clear();
+        self.activePageId = '';
+        self.ensurePagesInitialized();
+        yield self.refreshPageThumbnail();
+      }
     }),
   }))
   // 字体这块的处理

@@ -150,6 +150,7 @@ const translations = observable({
     quality: 'Quality',
     multiplier: 'Multiplier',
     size: 'Size',
+    downloadJsonHint: 'JSON saves the editable project. Re-open it later to keep working.',
   },
   workspace: {
     pages: 'Pages',

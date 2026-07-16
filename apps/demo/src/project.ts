@@ -14,6 +14,8 @@ import { resourcesDetail, recordDetail, uploadImage, updateRecord, createRecord,
 import axios from './utils/use-axios';
 import { v4 as uuidv4 } from 'uuid';
 
+const DRAFT_STORAGE_KEY = 'ydesign-demo-draft';
+
 const getFromStorage = (key: string) => {
   try {
     return localStorage.getItem(key);
@@ -34,6 +36,7 @@ interface ProjectOptions {
 
 class Project {
   private saveTimeout: ReturnType<typeof setTimeout> | null = null;
+  private draftTimeout: ReturnType<typeof setTimeout> | null = null;
   private isOne: boolean = false; // 判断是否是第一次存储
   private saving = false; // 是否正在保存中（防止并发）
   private pendingSave = false; // 保存期间是否有新的变更请求
@@ -70,8 +73,45 @@ class Project {
         console.warn('skipSaving is true, skip save');
         return;
       }
+      this.schedulePersistDraft();
       this.requestSave();
     });
+
+    mobx.reaction(
+      () => ({
+        pageCount: store.pages.length,
+        activePageId: store.activePageId,
+      }),
+      () => {
+        if (store.pages.length > 0) {
+          this.schedulePersistDraft();
+        }
+      }
+    );
+  }
+
+  /** 本地草稿（无线上 id 时刷新不丢多页数据） */
+  schedulePersistDraft() {
+    if (this.draftTimeout) return;
+    this.draftTimeout = setTimeout(() => {
+      this.draftTimeout = null;
+      this.persistDraft();
+    }, 800);
+  }
+
+  persistDraft() {
+    try {
+      const doc = this.store.toDocumentJSON();
+      if (doc) {
+        setToStorage(DRAFT_STORAGE_KEY, JSON.stringify(doc));
+      }
+    } catch (error) {
+      console.warn('persistDraft failed', error);
+    }
+  }
+
+  clearDraft() {
+    setToStorage(DRAFT_STORAGE_KEY, '');
   }
 
   setLanguage(lang: string) {
@@ -164,6 +204,18 @@ class Project {
 
       console.log('没有匹配到的来源');
     } else {
+      const draft = getFromStorage(DRAFT_STORAGE_KEY);
+      if (draft) {
+        try {
+          await this.store.loadJSON(JSON.parse(draft));
+          runInAction(() => {
+            this.name = this.name || 'Untitled';
+          });
+          return;
+        } catch (error) {
+          console.warn('本地草稿加载失败，将创建空白画布', error);
+        }
+      }
       console.log('没有id无法获取远程数据');
     }
   }
@@ -206,7 +258,7 @@ class Project {
       this.saving = true;
       this.status = 'saving';
     });
-    const storeJSON = this.store.toJSON();
+    const storeJSON = this.store.toDocumentJSON() ?? this.store.toJSON();
     console.log('保存的数据 ---> ', storeJSON);
     console.log('保存的文件名 ---> ', this.name);
 

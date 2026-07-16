@@ -14,7 +14,7 @@ A **Scene** is Ydesign's abstraction for "a complete design". A scene contains:
 
 Every import, export, and design-switch flows through a scene, implemented by [`SceneHandler`](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/core/src/handlers/SceneHandler.ts) in `@ydesign/core`.
 
-> 💡 **A note about "pages"**: SDKs like Polotno split a design into multiple `Page` objects, each being an independent canvas. **Ydesign currently supports one page per store** — one canvas, one design. **Multi-page support** is planned as an extension of `SceneHandler`, see [Multi-page (planned)](#multi-page-planned) at the end of this page.
+> 💡 **A note about "pages"**: Ydesign **supports multi-page** — still one `store` / one Fabric canvas. Pages are multiple JSON snapshots hot-swapped onto the same canvas. See [Multi-page](#multi-page) below.
 
 ---
 
@@ -213,73 +213,89 @@ That glue is all centralized in `SceneHandler`. In practice, `store.loadJSON()` 
 
 ---
 
-## Multi-page (planned)
+## Multi-page
 
-At the moment, **one `store` owns one canvas**. For business cards, social covers, or single-page posters that's perfect.
+**Multi-page = orchestration of multiple page JSONs, not multiple Fabric canvases.**  
+Switching: commit the current canvas → deep-clone hot-load the target page. UI: `@ydesign/react-editor/pages`.
 
-For **multi-page PDFs, slide decks, booklets**, we need page switching. Full architecture & milestones:
+Full implementation notes:
 
-👉 **[multi-page-scenes.md](https://github.com/yitu-design/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)** (internal RFC)
+👉 **[multi-page-scenes.md](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)**
 
-### Design principle
-
-**Multi-page = orchestration of multiple Scene JSONs, not multiple Fabric canvases.**  
-Switching pages: serialize the current canvas → hot-reload the target JSON. UI: bottom Pages strip (`@ydesign/react-editor/pages`, currently a stub).
+### Layers
 
 | Layer | Package | Responsibility |
 |-------|---------|----------------|
-| Engine | `@ydesign/core` · `SceneHandler` | `exportToJSON` / switch transaction / thumbnails / events |
-| State | Store (`editor-store`) | `scenes` / `activeSceneId` / CRUD / reorder |
-| UI | `react-editor/pages` | Bottom Pages timeline |
+| Engine | `@ydesign/core` · `SceneHandler` | `exportToJSON` / `importFromJSON` / `switchScene` / `toThumbnail` |
+| State | `@ydesign/editor-store` | `pages` / `activePageId` / CRUD; `loadJSON` / `toDocumentJSON` |
+| UI | `@ydesign/react-editor/pages` | `<Pages store={store} />` |
 
-### Expected API (draft)
+### Store API
 
 ```ts
-store.scenes; // => Array<{ id: string; thumbnail: string; json: ITemplate }>
-store.addScene({ width: 1080, height: 1080 });
-await store.setActiveScene(sceneId);
-store.deleteScene(sceneId);
-store.cloneScene();
-store.moveScene(fromIndex, toIndex);
+store.pages;
+store.activePageId;
+
+await store.addPage({ width: 1080, height: 1080 });
+await store.setActivePage(pageId);
+await store.clonePage(pageId);
+await store.deletePage(pageId); // keeps ≥1 page; deleting active jumps to previous page
+store.renamePage(id, name);
+store.movePage(fromIndex, toIndex);
+
+const doc = store.toDocumentJSON();
+store.saveAsJSON('design.json');
+await store.loadJSON(doc);
 ```
 
-Each `setActiveScene` call will:
+Deprecated aliases still work: `scenes` / `setActiveScene` / `addScene`, etc.
 
-1. Call `sceneHandler.exportToJSON()` on the **current** page into `scenes[oldIndex]`
-2. Call `sceneHandler.importFromJSON(scenes[newIndex].json)` on the **target** page
-3. Emit `scene:changed` so the UI updates
+### Mount UI
 
-### Expected JSON (draft)
+```tsx
+import { Pages } from '@ydesign/react-editor/pages';
+
+<WorkspaceWrap>
+  <Toolbar store={store} />
+  <Workspace store={store} />
+  <ZoomButtons store={store} />
+  <Pages store={store} />
+</WorkspaceWrap>
+```
+
+### Document JSON (`toDocumentJSON`)
 
 ```json
 {
-  "version": "1.0",
-  "kind": "ydesign-document",
-  "activeSceneId": "scene-1",
-  "scenes": [
-    { "id": "scene-1", "name": "Cover", "width": 1080, "height": 1080, "data": { "objects": [...] } },
-    { "id": "scene-2", "name": "Page-1", "width": 1080, "height": 1080, "data": { "objects": [...] } }
+  "width": 1080,
+  "height": 1080,
+  "fonts": [],
+  "pages": [
+    {
+      "id": "...",
+      "objects": [],
+      "width": 1080,
+      "height": 1080,
+      "background": "#ffffff",
+      "bleed": 0,
+      "clipPath": {},
+      "version": "6.9.1"
+    }
   ],
-  "fonts": []
+  "activePageId": "...",
+  "unit": "px",
+  "dpi": 72,
+  "custom": null
 }
 ```
 
-Single-page and multi-page JSONs stay **compatible**: bare Fabric/workarea JSON → one scene; multi-page envelope loads `activeSceneId`.
-
-### Why not just reuse Fabric's JSON?
-
-Fabric's `canvas.toJSON()` knows one canvas. Multi-page needs scene metadata, resource reuse policy, and clear boundaries for selection / history — that belongs on `SceneHandler` + Store.
+No `schemaVersion` / `audios`. Exported pages omit `thumbnail` / `name`. Single-page Fabric JSON still loads (wrapped as one page). Legacy `{ kind: 'ydesign-document', scenes }` remains readable.
 
 ### Roadmap
 
-- [x] **M0** — Architecture RFC + docs / `Pages` stub
-- [ ] **M1** — `SceneHandler.exportToJSON` + switch transaction + events
-- [ ] **M2** — `store.scenes` / `setActiveScene`; multi-page envelope I/O
-- [ ] **M3** — Bottom `<Pages />` timeline (wire into demo)
-- [ ] **M4** — Cross-page clipboard
-- [ ] **M5** — Multi-page PDF / per-page export (optional `@ydesign/core/node`)
-
-If you have a concrete multi-page use case, open a [GitHub Discussion](https://github.com/yitu-design/react-fabric-editor/discussions) or ask about the beta.
+- [x] **M0–M3** — Docs + Core switch + Store `pages` + `<Pages />` + demo draft / download JSON
+- [ ] **M4** — Cross-page clipboard, drag reorder
+- [ ] **M5** — Multi-page PDF / per-page export (`@ydesign/core/node`)
 
 ---
 

@@ -141,7 +141,8 @@
     "fileType": "File type",
     "quality": "Quality",
     "multiplier": "Multiplier",
-    "size": "Size"
+    "size": "Size",
+    "downloadJsonHint": "JSON saves the editable project. Re-open it later to keep working."
   },
   "workspace": {
     "noPages": "There are no pages yet...",

@@ -125,27 +125,27 @@ function pagePreviewWidth(width: number, height: number) {
   return Math.max(40, (PAGE_HEIGHT / height) * width);
 }
 
-const SceneItem = observer(({ store, sceneId }: { store: StoreType; sceneId: string }) => {
-  const scene = store.scenes.find(item => item.id === sceneId);
-  if (!scene) return null;
+const SceneItem = observer(({ store, pageId }: { store: StoreType; pageId: string }) => {
+  const page = store.pages.find(item => item.id === pageId);
+  if (!page) return null;
 
-  const active = scene.id === store.activeSceneId;
-  const width = pagePreviewWidth(scene.width || store.width, scene.height || store.height);
-  const canDelete = store.scenes.length > 1;
+  const active = page.id === store.activePageId;
+  const width = pagePreviewWidth(page.width || store.width, page.height || store.height);
+  const canDelete = store.pages.length > 1;
 
   const menuItems: DropdownMenuItem[] = [
     {
       key: 'duplicate',
       label: translate('workspace.duplicatePage'),
       onClick: () => {
-        void store.cloneScene(scene.id);
+        void store.clonePage(page.id);
       },
     },
     {
       key: 'add',
       label: translate('workspace.addPage'),
       onClick: () => {
-        void store.addScene();
+        void store.addPage();
       },
     },
   ];
@@ -155,7 +155,7 @@ const SceneItem = observer(({ store, sceneId }: { store: StoreType; sceneId: str
       key: 'remove',
       label: translate('workspace.removePage'),
       onClick: () => {
-        void store.deleteScene(scene.id);
+        void store.deletePage(page.id);
       },
     });
   }
@@ -163,15 +163,15 @@ const SceneItem = observer(({ store, sceneId }: { store: StoreType; sceneId: str
   return (
     <PageCard $width={width} className={active ? 'yd-page-selected' : undefined}>
       <PageThumb
-        style={scene.thumbnail ? { backgroundImage: `url("${scene.thumbnail}")` } : undefined}
+        style={page.thumbnail ? { backgroundImage: `url("${page.thumbnail}")` } : undefined}
         onClick={() => {
           if (!active) {
-            void store.setActiveScene(scene.id);
+            void store.setActivePage(page.id);
           }
         }}
-        title={scene.name}
+        title={page.name}
       >
-        {!scene.thumbnail ? scene.name : null}
+        {!page.thumbnail ? page.name : null}
       </PageThumb>
       <PageBorder $active={active} />
       {active && (
@@ -215,14 +215,14 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       debounceRef.current = null;
-      void store.refreshSceneThumbnail();
+      void store.refreshPageThumbnail();
     }, THUMB_DEBOUNCE_MS);
   };
 
   useEffect(() => {
     if (!store.editor) return;
-    store.ensureScenesInitialized();
-    void store.refreshSceneThumbnail();
+    store.ensurePagesInitialized();
+    void store.refreshPageThumbnail();
   }, [store, store.editor]);
 
   useEffect(() => {
@@ -256,7 +256,7 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
   }, [store, store.editor]);
 
   useEffect(() => {
-    if (!store.editor || !store.activeSceneId) return;
+    if (!store.editor || !store.activePageId) return;
     scheduleThumbnailRefresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.backgroundColor]);
@@ -265,7 +265,7 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
     return null;
   }
 
-  const scenes = store.scenes;
+  const pages = store.pages;
 
   return (
     <>
@@ -282,10 +282,10 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
         <Panel>
           <Scroll>
             <SceneList>
-              {scenes.length === 0 ? (
+              {pages.length === 0 ? (
                 <span style={{ fontSize: 12, color: 'var(--ydl-color-text-tertiary)', alignSelf: 'center' }}>{translate('workspace.noPages')}</span>
               ) : (
-                scenes.map(scene => <SceneItem key={scene.id} store={store} sceneId={scene.id} />)
+                pages.map(page => <SceneItem key={page.id} store={store} pageId={page.id} />)
               )}
               <AddSlot>
                 <Tooltip title={translate('workspace.addPage')} placement="top">
@@ -295,7 +295,7 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
                     iconOnly
                     style={{ width: PAGE_HEIGHT, height: PAGE_HEIGHT }}
                     onClick={() => {
-                      void store.addScene();
+                      void store.addPage();
                     }}
                   >
                     <Plus size={18} />

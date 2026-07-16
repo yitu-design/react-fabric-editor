@@ -216,7 +216,7 @@ const SHOWCASE = [
       '📱 内置移动端断点，手机也能改 PPT',
     ],
     links: [
-      { label: '多页场景规划', to: '/docs/store-api/scenes' },
+      { label: '多页场景', to: '/docs/store-api/scenes' },
       { label: '路线图中的 PPTX 条目', to: '/roadmap' },
     ],
   },

@@ -169,9 +169,9 @@ store.editor?.layerHandler.alignLeft();
 |------|------|
 | **当前** | 文档明确边界；参考 Section 保留在包内便于 Demo；打磨接入体验 |
 | **近期** | 默认 `DEFAULT_SECTIONS` 收缩为「核心面板」；模板/素材示例迁至 examples |
-| **近期** | **多页模式**：`SceneHandler` 切页 + `store.scenes` + 底部 `<Pages />` 缩略图条（单画布多份 JSON） |
+| **近期** | **多页模式 M0–M3 已落地**：`pages` + `<Pages />` + `toDocumentJSON`（见仓库 `docs/architecture/multi-page-scenes.md`） |
 | **近期（AI）** | 公开「AI 接入」文档 + 可复制 Demo（改文 / 消除-抠图 / 简版 layout JSON）；扩展点保持模型无关 |
-| **后续** | `create-ydesign` 默认「核心 Section + 空白模板占位」；`@ydesign/core/node` 无头导出；多页 PDF |
+| **后续** | 跨页剪贴板 / 多页 PDF；`create-ydesign` 默认「核心 Section + 空白模板占位」；`@ydesign/core/node` 无头导出 |
 
 有想法？欢迎 [GitHub Discussions](https://github.com/yitu-design/react-fabric-editor/discussions)。
 

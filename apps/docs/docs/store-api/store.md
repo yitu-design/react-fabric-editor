@@ -18,7 +18,7 @@ React / Vue 组件 ──读──►  store  ◄──写──  用户交互
 
 组件只读 / 写 `store`，所有画布操作都通过 `store.editor` 下面的 Handler 下发；反过来，画布事件会自动同步回 `store`，视图自动更新。
 
-> 💡 与 Polotno 的 `Store` 不同，Ydesign 的数据模型里**没有 `Page`、没有 `Element` 类**。对象即 Fabric.js 的原生 `FabricObject`。多页能力后续通过 [`SceneHandler`](./scenes) 扩展，详见该页。
+> 💡 与 Polotno 的 `Store` 不同，Ydesign 的数据模型里**没有独立的 Page / Element 类**。对象即 Fabric.js 的原生 `FabricObject`。多页仍是一张画布 + 多份 JSON，见 [场景 · 多页](./scenes#多页场景)。
 
 ---
 
@@ -296,7 +296,7 @@ const snapshot = getSnapshot(store);
 A：Ydesign 底层直接用 Fabric.js 的 `FabricObject`，"元素"就是 Fabric 对象。好处是无额外抽象层、生态兼容性好、上手成本低。Polotno 的 `Element` 类更像一个适配层，Ydesign 认为多此一举。
 
 **Q：我的设计有多页，怎么办？**
-A：当前版本只支持单页。多页能力将通过 [`SceneHandler`](./scenes#多页场景规划中) 扩展，每一页对应一份独立的画布 JSON，切换时通过 `importFromJSON` 热加载。详见场景文档。
+A：已支持。一个 store 仍对应一张画布；多页通过 `store.pages` + `setActivePage` 切换。UI 用 `<Pages store={store} />`，持久化用 `toDocumentJSON()`。详见 [场景 · 多页](./scenes#多页场景)。
 
 **Q：能直接 mutate `store.width = 1000` 吗？**
 A：不能。MST 的顶层字段只接受 action 写入，请用 `store.setSize({ width: 1000, height: ... })`。

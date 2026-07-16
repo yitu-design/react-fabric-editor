@@ -141,7 +141,8 @@
     "fileType": "文件类型",
     "quality": "质量",
     "multiplier": "倍数",
-    "size": "尺寸"
+    "size": "尺寸",
+    "downloadJsonHint": "JSON 保存可继续编辑的工程文件，之后可重新打开继续设计。"
   },
   "workspace": {
     "noPages": "尚未创建任何页面",
