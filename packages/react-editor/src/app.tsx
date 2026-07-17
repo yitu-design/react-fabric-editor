@@ -22,7 +22,9 @@ import type { StoreType } from './model/store.js';
 
 import './styles/globals.css';
 
-export const DesignEditorContainer = styled.div`
+export const DesignEditorContainer = styled.div.attrs({
+  className: 'design-app-container',
+})`
   display: flex;
   height: 100%;
   width: 100%;

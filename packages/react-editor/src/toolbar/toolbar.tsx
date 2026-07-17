@@ -21,6 +21,9 @@ import { Button, Divider } from '@ydesign/ui-react';
 import { tokens } from '@ydesign/ui-tokens';
 import { Check, X } from 'lucide-react';
 
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { Undo2 } from 'lucide-react';
+
 import { mobileStyle } from '@/utils/screen';
 
 const NavbarContainer = styled.div`
@@ -135,6 +138,17 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
       style={{ backgroundColor: tokens.color.bgContainer.css, color: tokens.color.text.css, borderBottom: `1px solid ${tokens.color.border.css}` }}
     >
       <NavInner>
+        {/*  有主题色的按钮 */}
+        <ShadcnButton variant="default" size="sm">
+          主题色
+        </ShadcnButton>
+        <ShadcnButton variant="outline" size="sm">
+          保存
+        </ShadcnButton>
+        <ShadcnButton variant="ghost" size="icon">
+          <Undo2 />
+        </ShadcnButton>
+
         {/* 左侧公共 */}
         {!isCrop && <History store={store} />}
         {/* 默认的工具栏 */}

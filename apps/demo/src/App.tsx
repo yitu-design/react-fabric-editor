@@ -9,7 +9,7 @@ import { Pages } from '@ydesign/react-editor/pages';
 import { useProject } from './project';
 import { Topbar } from './topbar/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
-import { ThemeSwitcher } from '@ydesign/ui-react/theme';
+import { ThemeSwitcher } from '@ydesign/react-editor/theme';
 import { Spin } from '@ydesign/ui-react';
 
 import type { ParamsType } from './main';
@@ -32,7 +32,7 @@ console.log('mockData ---> ', mockData);
 function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();
   /**
-   * 接入 @ydesign/ui-react 的主题系统（明暗 + 主色预设由 ThemeSwitcher 控制）。
+   * 接入 @ydesign/react-editor/theme（明暗 + 主色预设，同时驱动 shadcn 与过渡期 ui-tokens）。
    */
 
   const loadData = async () => {

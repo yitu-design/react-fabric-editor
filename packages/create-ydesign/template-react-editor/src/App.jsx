@@ -11,7 +11,8 @@ import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import { setTranslations } from '@ydesign/react-editor/config';
 import { translate } from '@ydesign/react-editor/utils/l10n';
-import { Spin, ThemeSwitcher } from '@ydesign/ui-react';
+import { Spin } from '@ydesign/ui-react';
+import { ThemeSwitcher } from '@ydesign/react-editor/theme';
 
 import '@ydesign/react-editor/style.css';
 
