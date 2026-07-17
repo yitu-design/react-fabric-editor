@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- Add multi-page editor support:
+  - core: SceneHandler page switch / thumbnail; history init emits UI status
+  - editor-store: pages APIs, DesignDocument load/export, draft thumbnails
+  - react-editor: Pages timeline UI and history button sync on page change
+
 ## 0.3.1
 
 ### Patch Changes

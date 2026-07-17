@@ -1,5 +1,19 @@
 # @ydesign/editor-store
 
+## 0.2.0
+
+### Minor Changes
+
+- Add multi-page editor support:
+  - core: SceneHandler page switch / thumbnail; history init emits UI status
+  - editor-store: pages APIs, DesignDocument load/export, draft thumbnails
+  - react-editor: Pages timeline UI and history button sync on page change
+
+### Patch Changes
+
+- Updated dependencies
+  - @ydesign/core@0.4.0
+
 ## 0.1.0
 
 ### Minor Changes
