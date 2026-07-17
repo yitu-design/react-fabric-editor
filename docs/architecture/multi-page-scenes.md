@@ -1,9 +1,39 @@
 # 多页模式（Multi-Page / Pages）实现说明
 
-> 状态：**Implemented（M0–M3 MVP 已落地，2026-07-16 补全缩略图策略与踩坑记录）**  
-> 决策日期：2026-07-15 · 实现补全：2026-07-16  
+> 状态：**✅ Implemented（编辑器多页 MVP 已完成，可进入正常使用与后续迭代）**
+> 决策日期：2026-07-15 · 功能完成：2026-07-17
 > 关联：[product-boundaries.md](./product-boundaries.md)、公开文档 [scenes · 多页场景](../../apps/docs/docs/store-api/scenes.md)  
 > UI 参考：Polotno `PagesTimeline` **无动画多页条**样式（仅样式；渲染与数据模型独立，底层为 Fabric.js）
+
+---
+
+## 0. 完成状态与验证范围
+
+当前编辑器已经正式具备多页能力：
+
+- 多页文档加载与导出
+- 旧单页 JSON 自动包装成 Page 1
+- 新建、复制、删除、切换页面
+- 当前页数据提交与深拷贝隔离
+- 页面缩略图、远程 `thumb` / `thumbnail` 兼容
+- Demo 本地多页草稿恢复
+- 切页不触发自动保存
+- 切页重置撤销 / 重做栈，并同步工具栏禁用状态
+
+2026-07-17 收尾验证：
+
+- `@ydesign/core` build 通过
+- `@ydesign/editor-store` build 通过
+- `@ydesign/react-editor` typecheck + 两种产物 build 通过
+- `apps/demo` TypeScript + Vite build 通过
+- 主流程已人工验证：单页兼容、多页增删复制切换、缩略图、草稿、撤销 / 重做 UI
+
+目前没有专门的多页自动化测试，因此“功能完成”代表 **MVP 功能与构建验证完成**，不等于所有极端组合均已自动证明。后续重点回归：
+
+- 大量页面 / 大图下的加载与缩略图性能
+- 图片跨域失败时的缩略图降级
+- 快速连续切页与保存定时器竞争
+- 多页 PDF / ZIP、跨页剪贴板等后续能力
 
 ---
 
@@ -436,6 +466,24 @@ flowchart TD
 ### 8.7 删当前页画布悬空（已修）
 
 删 active 页时必须先 `setActivePage` 到邻页，再 `destroy`，否则 canvas 仍显示已删页内容。
+
+### 8.8 切页后撤销按钮假高亮（已修）
+
+**现象：** 切页后撤销按钮仍可点/高亮，但点了没效果。
+
+**原因：**
+
+1. 切页 → `importFromJSON` → `historyHandler.init()` 清空 `undos/redos`
+2. `init()` 原先**不发** `history:changed`
+3. `HistoryButtons` 只靠该事件更新 `disabled`，UI 卡在切页前的 `hasUndo=true`
+
+**修复：**
+
+- `historyHandler.init()` 末尾 `emitStatus()`
+- `HistoryButtons` 在 `activePageId` 变化时主动 `getStatus()` 兜底同步
+- 顺带修正 `getStatus().hasRedo` 误读 `undos` 的问题
+
+**当前多页 history 策略（MVP）：** 切页 = 以新页 Canvas 为基线重置栈；不跨页保留撤销。内容靠 `pages[].data` 持久，不靠 history。
 
 ---
 

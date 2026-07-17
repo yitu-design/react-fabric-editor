@@ -52,18 +52,23 @@ class HistoryHandler extends Base {
     this.init();
   }
 
+  /**
+   * 以当前画布为基线重置历史栈（切页 / loadJSON / 空白创建后应调用）。
+   * 必须 emitStatus，否则工具栏撤销/重做按钮会停在旧的 hasUndo/hasRedo。
+   */
   init() {
     const canvasJSON = this.canvas.toJSON();
     this.current = canvasJSON.objects;
     this.currentBgColor = this.editor.workareaHandler?.workarea?.fill || '';
     this.redos = [];
     this.undos = [];
+    this.emitStatus();
   }
 
   getStatus = () => {
     return {
       hasUndo: this.undos.length >= 1,
-      hasRedo: this.undos.length > 0,
+      hasRedo: this.redos.length > 0,
       undos: this.undos,
       redos: this.redos,
       state: this.current,

@@ -187,6 +187,8 @@ export const Store = types
     _updateFontSize: 0,
     /** 后台补齐缺失缩略图时为 true，业务层可据此跳过自动保存 */
     _hydratingThumbnails: false,
+    /** 切页事务进行中：objects 会被整页替换，不应触发自动保存 */
+    _switchingPage: false,
 
     // —— 多页 ——
     /** 全部页；非当前页的完整内容只在 pages[i].data */
@@ -609,22 +611,27 @@ export const Store = types
       const target = self.pages.find(item => item.id === id);
       if (!target?.data) return;
 
-      self.ensurePagesInitialized();
-      self._commitActivePage();
-      yield self.refreshPageThumbnail();
+      self._switchingPage = true;
+      try {
+        self.ensurePagesInitialized();
+        self._commitActivePage();
+        yield self.refreshPageThumbnail();
 
-      const fromId = self.activePageId;
-      self.selectElements([]);
-      const workarea = yield self.editor.sceneHandler.switchScene(deepClone(target.data), { fromId, toId: id });
-      self.activePageId = id;
+        const fromId = self.activePageId;
+        self.selectElements([]);
+        const workarea = yield self.editor.sceneHandler.switchScene(deepClone(target.data), { fromId, toId: id });
+        self.activePageId = id;
 
-      if (workarea) {
-        self.width = workarea.width;
-        self.height = workarea.height;
-        self.backgroundColor = workarea.fill;
+        if (workarea) {
+          self.width = workarea.width;
+          self.height = workarea.height;
+          self.backgroundColor = workarea.fill;
+        }
+
+        yield self.refreshPageThumbnail(id);
+      } finally {
+        self._switchingPage = false;
       }
-
-      yield self.refreshPageThumbnail(id);
     }),
   }))
   .actions(self => ({

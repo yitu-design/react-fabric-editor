@@ -19,6 +19,9 @@ export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
     };
     if (editor) {
       editor.on('history:changed', watcher);
+      // 挂载 / editor 就绪时主动同步一次，避免错过 init 事件
+      const current = editor.historyHandler.getStatus();
+      setStatus({ hasUndo: current.hasUndo, hasRedo: current.hasRedo });
     }
     return () => {
       if (editor) {
@@ -26,6 +29,15 @@ export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
       }
     };
   }, [store.editor]);
+
+  // 切页后 history 会 init；再同步一次 UI（emitStatus 是主路径，这里做兜底）
+  useEffect(() => {
+    const editor = store.editor;
+    if (!editor || !store.activePageId) return;
+    const current = editor.historyHandler.getStatus();
+    setStatus({ hasUndo: current.hasUndo, hasRedo: current.hasRedo });
+  }, [store.editor, store.activePageId]);
+
   return (
     <NavBarGroup style={{ float: 'left', paddingRight: 10 }}>
       <Tooltip title={translate('toolbar.undo')} placement="bottom">

@@ -3,7 +3,7 @@
  *
  * 主流程：
  * - 画布 change → schedulePersistDraft（本地）+ requestSave（远程，需 token）
- * - 页数 / activePageId 变化 → 同样写草稿（切页不一定触发 objects change）
+ * - 加载 / 切页 / 批量补缩略图期间跳过保存，避免把过渡态 Canvas 写回文档
  * - firstLoad / loadById → store.loadJSON（支持多页 DesignDocument）
  * - save → toDocumentJSON 作为 content 上传
  *
@@ -17,9 +17,8 @@ import { runInAction } from 'mobx';
 import { createContext, useContext } from 'react';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { replaceGlobalFonts } from '@ydesign/react-editor/utils/fonts';
-import { resourcesDetail, recordDetail, uploadImage, updateRecord, createRecord, teamFontList } from './utils/api';
+import { uploadImage, teamFontList } from './utils/api';
 import axios from './utils/use-axios';
-import { v4 as uuidv4 } from 'uuid';
 
 /** localStorage 多页工程草稿；线上接口就绪后仍可作离线兜底 */
 const DRAFT_STORAGE_KEY = 'ydesign-demo-draft';
@@ -65,6 +64,11 @@ class Project {
     editorUrl: '/design',
   };
 
+  /** Canvas 正在被切页 / 批量补缩略图临时替换，此时不能导出文档或保存。 */
+  private isCanvasTransitioning() {
+    return this.store._switchingPage || this.store._hydratingThumbnails;
+  }
+
   constructor({ store }: ProjectOptions) {
     mobx.makeAutoObservable(this);
     this.store = store;
@@ -81,7 +85,7 @@ class Project {
         return;
       }
       console.log('this.skipSaving', this.skipSaving);
-      if (this.skipSaving || this.store._hydratingThumbnails) {
+      if (this.skipSaving || this.isCanvasTransitioning()) {
         console.warn('skipSaving is true, skip save');
         return;
       }
@@ -114,6 +118,11 @@ class Project {
   /** 立刻把 toDraftJSON() 写入 localStorage（含 thumbnail 缓存；下载 JSON 仍走 toDocumentJSON） */
   persistDraft() {
     if (this.status === 'loading') return;
+    // 已有防抖定时器可能恰好撞上切页；延后到 Canvas 与 activePageId 再次一致时执行。
+    if (this.isCanvasTransitioning()) {
+      this.schedulePersistDraft();
+      return;
+    }
     try {
       const doc = this.store.toDraftJSON();
       if (doc) {
@@ -146,6 +155,11 @@ class Project {
     this.saveTimeout = setTimeout(() => {
       this.saveTimeout = null;
       runInAction(() => {
+        // 远程保存定时器也可能撞上切页，重新防抖，不能导出过渡态 Canvas。
+        if (this.isCanvasTransitioning()) {
+          this.requestSave();
+          return;
+        }
         // 如果正在保存中，标记需要再次保存，等本次 save 完成后自动重新触发
         if (this.saving) {
           this.pendingSave = true;
@@ -249,6 +263,10 @@ class Project {
   async save() {
     if (this.skipSaving) {
       console.warn('skipSaving is true, skip save');
+      return;
+    }
+    if (this.isCanvasTransitioning()) {
+      this.requestSave();
       return;
     }
 
