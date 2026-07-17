@@ -15,6 +15,8 @@ import {
   pageRecordForExport,
   pageRecordFromSnapshot,
   parseDocumentInput,
+  resolvePageThumbnail,
+  resolveTemplateThumbnail,
   templateFromPageRecord,
   isLegacyYdesignDocument,
   type DesignDocument,
@@ -24,7 +26,7 @@ import {
 
 export type { DesignDocument, PageSnapshot, LegacyYdesignDocument as YdesignDocument };
 export { isLegacyYdesignDocument as isYdesignDocument };
-export { deepClone, createPageId, pageRecordFromSnapshot, pageRecordForExport, templateFromPageRecord };
+export { deepClone, createPageId, pageRecordFromSnapshot, pageRecordForExport, resolvePageThumbnail, resolveTemplateThumbnail, templateFromPageRecord };
 
 export interface ExportOptions {
   multiplier: number;
@@ -183,6 +185,8 @@ export const Store = types
     _updateTrigger: 0,
     /** 文字字号变更时递增，驱动工具栏刷新 */
     _updateFontSize: 0,
+    /** 后台补齐缺失缩略图时为 true，业务层可据此跳过自动保存 */
+    _hydratingThumbnails: false,
 
     // —— 多页 ——
     /** 全部页；非当前页的完整内容只在 pages[i].data */
@@ -504,6 +508,47 @@ export const Store = types
         page.thumbnail = thumbnail;
       }
     }),
+    /**
+     * 为缺失 thumbnail 的页补齐缩略图（不改变 activePageId）。
+     * 逐页 switchScene → toThumbnail → 最后恢复当前活动页画布。
+     * 已有 thumbnail（含 API 远程 URL）的页会跳过。
+     */
+    hydrateMissingThumbnails: flow(function* () {
+      if (!self.editor || self.pages.length === 0) return;
+
+      const originalId = self.activePageId;
+      const originalPage = self.pages.find(item => item.id === originalId);
+      if (!originalPage?.data) return;
+
+      const missing = self.pages.filter(page => !page.thumbnail && page.data);
+      if (missing.length === 0) return;
+
+      self._hydratingThumbnails = true;
+      try {
+        for (const page of missing) {
+          if (page.thumbnail || !page.data) continue;
+          self.selectElements([]);
+          yield self.editor.sceneHandler.switchScene(deepClone(page.data), { toId: page.id });
+          const thumbnail = yield self.editor.sceneHandler.toThumbnail({ multiplier: 0.2 });
+          if (thumbnail) {
+            page.thumbnail = thumbnail;
+          }
+        }
+
+        self.selectElements([]);
+        const workarea = yield self.editor.sceneHandler.switchScene(deepClone(originalPage.data), {
+          fromId: originalId,
+          toId: originalId,
+        });
+        if (workarea) {
+          self.width = workarea.width;
+          self.height = workarea.height;
+          self.backgroundColor = workarea.fill;
+        }
+      } finally {
+        self._hydratingThumbnails = false;
+      }
+    }),
     /** 重命名页（仅 UI 元数据，不进导出 JSON） */
     renamePage(id: string, name: string) {
       const page = self.pages.find(item => item.id === id);
@@ -756,6 +801,25 @@ export const Store = types
         custom: self.custom ?? null,
       };
     },
+    /**
+     * 本地草稿 / 调试：在 toDocumentJSON 基础上保留 pages[].thumbnail / name。
+     * 业务下载 JSON 仍用 toDocumentJSON()。
+     */
+    toDraftJSON(): DesignDocument | null {
+      if (!self.editor || self.pages.length === 0) return null;
+      self._commitActivePage();
+      const pages = getSnapshot(self.pages) as PageSnapshot[];
+      return {
+        width: self.width,
+        height: self.height,
+        fonts: getSnapshot(self.fonts),
+        pages: pages.map(pageRecordFromSnapshot),
+        activePageId: self.activePageId,
+        unit: self.unit,
+        dpi: self.dpi,
+        custom: self.custom ?? null,
+      };
+    },
     /** 当前画布 toObject（与 toJSON 类似，走 rendererHandler） */
     toObject() {
       return self.editor?.rendererHandler.toObject();
@@ -783,7 +847,6 @@ export const Store = types
       if (!self.editor) return;
 
       const parsed = parseDocumentInput(data);
-      console.log('parsed', parsed);
       if (parsed?.kind === 'document') {
         const doc = parsed.doc;
         self.pages.clear();
@@ -794,7 +857,7 @@ export const Store = types
             name: pageRecord.name || `Page ${self.pages.length + 1}`,
             width: typeof pageRecord.width === 'number' ? pageRecord.width : doc.width,
             height: typeof pageRecord.height === 'number' ? pageRecord.height : doc.height,
-            thumbnail: pageRecord.thumbnail || '',
+            thumbnail: resolvePageThumbnail(pageRecord),
             data: template,
           });
         });
@@ -813,14 +876,19 @@ export const Store = types
         self.activePageId = activePage.id;
         yield self._loadTemplateData(activePage.data);
         yield self.refreshPageThumbnail();
+        yield self.hydrateMissingThumbnails();
         return;
       }
 
       if (parsed?.kind === 'template') {
+        const templateThumb = resolveTemplateThumbnail(parsed.template as unknown as Record<string, unknown>);
         yield self._loadTemplateData(parsed.template);
         self.pages.clear();
         self.activePageId = '';
         self.ensurePagesInitialized();
+        if (templateThumb && self.activePage) {
+          self.activePage.thumbnail = templateThumb;
+        }
         yield self.refreshPageThumbnail();
       }
     }),

@@ -291,9 +291,10 @@ import { Pages } from '@ydesign/react-editor/pages';
 }
 ```
 
-- 不含 `schemaVersion` / `audios`；导出页不含 `thumbnail` / `name`
-- 单页旧 JSON（仅 `objects`）仍可 `loadJSON`，自动包成 1 页
+- 不含 `schemaVersion` / `audios`；**`toDocumentJSON()` 导出页不含 `thumbnail` / `name`**
+- 单页旧 JSON（仅 `objects`）仍可 `loadJSON`，自动包成 1 页；根级 `thumb` 会写入第 1 页缩略图
 - 旧信封 `{ kind: 'ydesign-document', scenes }` 仍可读
+- **缩略图**：`thumbnail` / `thumb` 为 UI 缓存（dataURL 或远程 URL）。`loadJSON` 可读入；加载后 `hydrateMissingThumbnails()` 可补齐缺失项；Demo 本地草稿用 `toDraftJSON()` 保留 thumbnail
 
 ### 切页内部步骤
 

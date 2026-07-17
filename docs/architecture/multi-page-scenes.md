@@ -1,6 +1,6 @@
 # 多页模式（Multi-Page / Pages）实现说明
 
-> 状态：**Implemented（M0–M3 MVP 已落地）**  
+> 状态：**Implemented（M0–M3 MVP 已落地，2026-07-16 补全缩略图策略与踩坑记录）**  
 > 决策日期：2026-07-15 · 实现补全：2026-07-16  
 > 关联：[product-boundaries.md](./product-boundaries.md)、公开文档 [scenes · 多页场景](../../apps/docs/docs/store-api/scenes.md)  
 > UI 参考：Polotno `PagesTimeline` **无动画多页条**样式（仅样式；渲染与数据模型独立，底层为 Fabric.js）
@@ -14,42 +14,106 @@
 
 | 层 | 包 | 职责 |
 |----|-----|------|
-| **引擎** | `@ydesign/core` · `SceneHandler` | `exportToJSON` / `importFromJSON`（深拷贝）/ `switchScene` / `toThumbnail` / `createBlankScene`；事件 `scene:willChange` / `scene:changed` |
-| **状态** | `@ydesign/editor-store` | `pages[]` / `activePageId` / CRUD；`loadJSON` / `toDocumentJSON` / `saveAsJSON` |
+| **引擎** | `@ydesign/core` · `SceneHandler` | `exportToJSON` / `importFromJSON`（深拷贝）/ `switchScene` / `toThumbnail` / `createBlankScene` |
+| **状态** | `@ydesign/editor-store` | `pages[]` / `activePageId` / CRUD；`loadJSON` / `toDocumentJSON` / `toDraftJSON` / `saveAsJSON` |
 | **文档模型** | `editor-store/src/document.ts` | 对外 `DesignDocument` ↔ 内存 `PageSnapshot` ↔ Fabric `ITemplate` |
 | **UI** | `@ydesign/react-editor/pages` | `<Pages store={store} />`：显隐按钮 + 缩略图条 + 增删复制切页 |
 | **Demo** | `apps/demo` | 接入 Pages；本地草稿 `ydesign-demo-draft`；Download 支持 JSON |
 
 ---
 
-## 2. 产品形态
+## 2. 端到端处理流程
 
-### 2.1 UI（已实现）
+### 2.1 启动加载（Demo）
 
-布局约定（与 Polotno 扁平用法一致）：
+```mermaid
+sequenceDiagram
+  participant App as App.tsx
+  participant WS as WorkspaceCanvas
+  participant Proj as project.ts
+  participant Store as store.loadJSON
+  participant Pages as Pages UI
 
-```tsx
-<WorkspaceWrap>
-  <Toolbar store={store} />
-  <Workspace store={store} />
-  <ZoomButtons store={store} />
-  <RulerButton store={store} />
-  <Pages store={store} />   {/* height:0 壳 + 可选展开的缩略图条 */}
-</WorkspaceWrap>
+  App->>WS: mount → new Editor → _setEditor
+  App->>Proj: firstLoad() / loadById
+  Proj->>Store: loadJSON(draft | api | mock)
+  Store->>Store: parseDocumentInput
+  Store->>Store: 填 pages[]，import 当前页
+  Store->>Store: refreshPageThumbnail + hydrateMissingThumbnails
+  App->>Store: ensurePagesInitialized()
+  Proj->>Proj: status = save
+  Pages->>Store: 防抖刷新当前页缩略图
 ```
 
-行为：
+要点：
 
-- 左下角 **「Pages」** 按钮：与 Zoom / Ruler 同为 `height: 0` + `bottom: 20px` 浮层，水平对齐
-- 展开后底部横向缩略图条：高 60px、宽高比定宽、圆角 15、主色描边选中态
-- 末尾 **+** 新建页；当前页悬停 **⋯** → 复制 / 新建 / 删除
-- 画布变更后 **300ms 防抖**刷新当前页缩略图（Fabric `object:*` + editor 事件 + `backgroundColor`）
+1. `Workspace` 挂载后 `store.editor` 才有值；`loadJSON` 若过早调用会直接 return。
+2. Demo `loadData()` 在 `useEffect([])` 里只执行一次；**改代码后需硬刷新**，Fast Refresh 不一定重跑 effect。
+3. `ensurePagesInitialized()` 在加载末尾调用：若 `pages` 已有则 `_commitActivePage()`，把当前画布写回 active 页。
 
-### 2.2 非目标（首期未做）
+### 2.2 编辑与保存
 
-- 多 canvas 并行、时间轴 / 动画 / 音轨
-- 跨页剪贴板、拖拽排序
-- 多页 PDF / 逐页 zip（M5）
+```mermaid
+flowchart TD
+  A[用户改画布] --> B[objectsHandler.updateContextObjects]
+  B --> C[store.objects 变更]
+  C --> D[store.on change]
+  D --> E{status === loading?}
+  E -->|是| F[跳过]
+  E -->|否| G[schedulePersistDraft 800ms]
+  G --> H[toDraftJSON 含 thumbnail]
+  H --> I[localStorage ydesign-demo-draft]
+  D --> J[requestSave 5s]
+  J --> K{有 token?}
+  K -->|否| L[persistDraft 本地]
+  K -->|是| M[远程上传]
+```
+
+### 2.3 切页
+
+1. `_commitActivePage()` — 当前画布 → `pages[active].data`
+2. `refreshPageThumbnail()` — 离开页缩略图
+3. `switchScene(deepClone(target.data))` — 热加载目标页
+4. 更新 `activePageId` / `width` / `height` / `backgroundColor`
+5. 再 `refreshPageThumbnail()` — 进入页缩略图
+
+```mermaid
+sequenceDiagram
+  actor User as 用户
+  participant UI as Pages UI
+  participant Store as editor-store
+  participant Scene as SceneHandler
+  participant Canvas as Fabric Canvas
+
+  User->>UI: 点击目标页
+  UI->>Store: setActivePage(targetId)
+  Store->>Scene: exportToJSON()
+  Scene-->>Store: 当前页 ITemplate
+  Store->>Store: 写回 pages[activePageId].data
+  Store->>Scene: toThumbnail()
+  Scene-->>Store: 离开页 thumbnail
+  Store->>Store: 清空 selectedElementsIds
+  Store->>Scene: switchScene(deepClone(target.data))
+  Scene->>Canvas: clear + loadFromJSON
+  Canvas-->>Scene: 新 workarea
+  Scene-->>Store: workarea
+  Store->>Store: 更新 activePageId / width / height / background
+  Store->>Scene: toThumbnail()
+  Scene-->>Store: 进入页 thumbnail
+  Store-->>UI: MST 响应式刷新
+```
+
+> 顺序不能颠倒：如果先切页再 `_commitActivePage()`，导出的会是目标页 Canvas，
+> 原页面最后一次编辑将无法写回 `pages[].data`。
+
+### 2.4 导出
+
+| 方法 | 用途 | 含 `thumbnail`? |
+|------|------|----------------|
+| `toJSON()` | 仅当前画布 Fabric JSON | 否 |
+| `toDocumentJSON()` | 业务持久化 / 下载 JSON | **否**（`pageRecordForExport` 去掉 UI 字段） |
+| `toDraftJSON()` | Demo 本地草稿 | **是**（保留 `thumbnail` / `name` 缓存） |
+| `saveAsJSON()` | 浏览器下载 | 走 `toDocumentJSON()` |
 
 ---
 
@@ -59,10 +123,12 @@
 flowchart LR
   subgraph disk [磁盘 / 下载 / 接口]
     Doc["DesignDocument\npages[]"]
+    Draft["本地草稿\n+ thumbnail 缓存"]
   end
 
   subgraph store [editor-store 内存]
     Pages["pages[].data\nITemplate"]
+    Thumb["pages[].thumbnail\nUI 缓存"]
     Active["activePageId"]
   end
 
@@ -70,15 +136,19 @@ flowchart LR
     Canvas["单 canvas"]
   end
 
-  Doc -->|"loadJSON\ntemplateFromPageRecord"| Pages
-  Pages -->|"importFromJSON\n仅 active"| Canvas
+  Doc -->|"loadJSON"| Pages
+  Draft -->|"loadJSON"| Pages
+  Draft --> Thumb
+  Pages -->|"importFromJSON 仅 active"| Canvas
   Canvas -->|"exportToJSON\n_commitActivePage"| Pages
-  Pages -->|"toDocumentJSON\npageRecordForExport"| Doc
+  Pages -->|"toDocumentJSON"| Doc
+  Pages -->|"toDraftJSON"| Draft
+  Canvas -->|"toThumbnail"| Thumb
 ```
 
-### 3.1 对外 JSON：`DesignDocument`
+### 3.1 对外 JSON：`DesignDocument`（核心导出）
 
-由 `store.toDocumentJSON()` / `saveAsJSON()` 产出。**不含** `schemaVersion`、`audios`；页内 **不含** `thumbnail`、`name`（仅内存 UI）。
+由 `store.toDocumentJSON()` / `saveAsJSON()` 产出。**不含** `schemaVersion`、`audios`；页内 **不含** `thumbnail`、`name`。
 
 ```json
 {
@@ -88,7 +158,7 @@ flowchart LR
   "pages": [
     {
       "id": "NkMmT-bgA2-xxxx",
-      "objects": [/* Fabric 对象，含 id=workarea */],
+      "objects": [],
       "width": 1080,
       "height": 1080,
       "background": "#ffffff",
@@ -104,152 +174,283 @@ flowchart LR
 }
 ```
 
-类型定义：`packages/editor-store/src/document.ts` → `DesignDocument` / `PageRecord`。
-
 ### 3.2 Store 内存：`Page` MST 模型
 
 ```ts
 pages: Array<{
   id: string;
-  name: string;          // UI 用
+  name: string;           // UI
   width: number;
   height: number;
-  thumbnail: string;     // dataURL，可丢可重算
-  data: ITemplate | null; // Fabric 可 import 的真相
+  thumbnail: string;      // dataURL 或远程 URL；可丢可重算
+  data: ITemplate | null;   // 可编辑真相
 }>
 activePageId: string
+objects: frozen[]          // 仅当前页镜像，不是多页归档
 ```
 
-真相在 **`pages[].data`**，缩略图不是真相。
+### 3.3 缩略图策略（2026-07-16 定稿）
 
-### 3.3 Fabric 单页：`ITemplate`
+**原则：`thumbnail` 是 UI 缓存，不是文档真相。**
 
-```ts
-{ version: string; objects: ILayer[]; clipPath?: Rect }
+| 场景 | 行为 |
+|------|------|
+| 线上 API 返回 `thumbnail` / `thumb` | `loadJSON` 直接写入 `pages[].thumbnail`（支持远程 URL） |
+| 核心导出 `toDocumentJSON()` | **不导出** thumbnail |
+| 本地草稿 `toDraftJSON()` | **保留** thumbnail，刷新后非当前页仍有预览 |
+| 当前页编辑 | `Pages` 组件 300ms 防抖 → `refreshPageThumbnail()` |
+| 非当前页且无 thumbnail | `loadJSON` 结束后 `hydrateMissingThumbnails()` 后台逐页 switchScene 补齐 |
+| 用户切到某页 | `setActivePage` 前后各刷一次缩略图 |
+
+`refreshPageThumbnail` **只能刷当前活动页**（缩略图来自当前 canvas 导出）。  
+`hydrateMissingThumbnails` 在**不改变 `activePageId`** 的前提下临时 switchScene，补齐后恢复原页。
+
+#### 当前批量补图流程
+
+```mermaid
+flowchart TD
+  Start[loadJSON 已完成，Canvas 正显示 active 页] --> Remember[记录 originalId 和 originalPage.data]
+  Remember --> Missing[筛选没有 thumbnail 的页面]
+  Missing --> Empty{是否有缺图页面?}
+  Empty -->|否| Done[结束]
+  Empty -->|是| Flag[_hydratingThumbnails = true]
+  Flag --> Next[取下一张缺图页面]
+  Next --> Switch[临时 switchScene 到该页]
+  Switch --> Shot[toThumbnail 生成 dataURL]
+  Shot --> Cache[写入 page.thumbnail]
+  Cache --> More{还有缺图页面?}
+  More -->|是| Next
+  More -->|否| Restore[switchScene 恢复 originalPage.data]
+  Restore --> Sync[恢复当前页 width / height / background]
+  Sync --> Clear[_hydratingThumbnails = false]
+  Clear --> Done
 ```
 
-`SceneHandler.importFromJSON` / `exportToJSON` 只处理这一层。
+这里的“不改变 `activePageId`”只代表 Store 指针不变；**Fabric Canvas 实际上会逐页清空和加载**。
+因此会执行图片资源加载、history 初始化、`objects` 更新和场景事件。
+
+#### 当前实现与正式环境建议
+
+| 场景 | 当前可用方式 | 推荐策略 |
+|------|--------------|----------|
+| Demo 本地草稿 | `toDraftJSON()` 保存已生成的 base64 thumbnail | 保留；刷新后可直接恢复 |
+| 正式线上 | `loadJSON()` 可读取 API 的 `thumbnail` / `thumb` | API 优先返回远程 URL |
+| 页面没有缩略图 | 当前 `loadJSON()` 自动调用 `hydrateMissingThumbnails()` | 正式环境建议改为占位，切到该页后懒生成 |
+| 离线导入工具 | 可批量遍历 Canvas 截图 | 显式调用 `hydrateMissingThumbnails()` |
+
+当前代码为了保证 Demo 初次加载后立即看到完整缩略图条，会自动批量补图。正式环境页数或图片较多时，
+建议将它改为**显式能力**，不要在每次 `loadJSON()` 后自动调用：
+
+1. API 有远程 `thumb`：直接显示；
+2. 没有：先显示页名占位；
+3. 用户切到该页：通过 `setActivePage()` 生成；
+4. 如需持久化：上传图片并由 API 返回新的远程 URL。
+
+兼容字段：
+
+- 页级：`thumbnail` | `thumb`
+- 单页旧 JSON 根级：`thumb`（如 `old.data.json`）→ 包成 1 页时写入 active 页 thumbnail
 
 ---
 
-## 4. 加载流程：`store.loadJSON`
+## 4. 加载与兼容：`store.loadJSON`
 
 入口：`parseDocumentInput(data)`（`document.ts`）。
 
-| 入参形态 | 判定 | 结果 |
+| 入参形态 | 判定 | 处理 |
 |----------|------|------|
-| `{ pages: [...], width }` | `isDesignDocument` 或兜底 `pages[]` | 多页文档 |
-| `{ kind: 'ydesign-document', scenes }` | 旧信封 | 转成 `DesignDocument` 再加载 |
-| `{ objects: [...] }` | 单页 Fabric JSON | `_loadTemplateData` → `ensurePagesInitialized` 包成 1 页 |
+| `{ pages: [...], width }` | `isDesignDocument` 或宽松 `pages[]` | 多页文档 |
+| `{ kind: 'ydesign-document', scenes }` | 旧信封 | 转成 `DesignDocument` |
+| `{ objects: [...] }` | 单页 `ITemplate` | import → `ensurePagesInitialized` 包 1 页 |
+| 根级 `thumb` | 单页附带 | `resolveTemplateThumbnail` → active 页 thumbnail |
 
-多页路径：
+```mermaid
+flowchart TD
+  Input[store.loadJSON 输入] --> Parse[parseDocumentInput]
+  Parse --> Kind{识别结果}
 
-1. `pages.clear()`，对每个 `PageRecord` 调用 `templateFromPageRecord` → 写入 `pages[].data`（**深拷贝**）
-2. 设置 `activePageId`、文档级 `width/height/unit/dpi/fonts`
-3. 仅对 **当前页** `_loadTemplateData` → `sceneHandler.importFromJSON`
-4. `refreshPageThumbnail()`
+  Kind -->|pages 加 width| NewDoc[新 DesignDocument]
+  Kind -->|pages 宽松对象| LooseDoc[补默认文档字段]
+  Kind -->|kind=ydesign-document 加 scenes| Legacy[scenes 转 pages]
+  Kind -->|根级 objects| Template[旧单页 ITemplate]
+  Kind -->|都不匹配| Invalid[返回 null，不加载]
 
-`templateFromPageRecord`：把对外 `objects` / `background` / `clipPath` 转成 `ITemplate`；若无 workarea 则补默认 rect。
+  NewDoc --> Multi[多页加载路径]
+  LooseDoc --> Multi
+  Legacy --> Multi
+  Multi --> Fill[每页转 ITemplate 写入 pages.data]
+  Fill --> Active[仅 import active 页到 Canvas]
+
+  Template --> Import[先 import 单页到 Canvas]
+  Import --> Wrap[ensurePagesInitialized]
+  Wrap --> Page1[从 Canvas 导出并包装成 Page 1]
+  Page1 --> Thumb{根级有 thumb?}
+  Thumb -->|是| Keep[写入 Page 1 thumbnail]
+  Thumb -->|否| Generate[当前页截图生成]
+```
+
+### 4.1 单页 → 多页（自动包装）
+
+旧工程只有一份 Fabric JSON：
+
+```json
+{ "objects": [...], "version": "5.2.1", "width": 1920, "height": 1080, "thumb": "https://..." }
+```
+
+流程：
+
+1. `parseDocumentInput` → `kind: 'template'`
+2. `_loadTemplateData` → 灌进 canvas
+3. `pages.clear()` → `ensurePagesInitialized()` → 从当前画布 export 成 **Page 1**
+4. 若有 `thumb`，写入 `pages[0].thumbnail`
+
+**不需要业务方手工改格式**，打开即变 1 页多页文档。
+
+### 4.2 旧 `ydesign-document` 信封
+
+```json
+{
+  "kind": "ydesign-document",
+  "version": "1.0",
+  "activeSceneId": "...",
+  "scenes": [{ "id", "name", "width", "height", "data": ITemplate }]
+}
+```
+
+`parseDocumentInput` 将 `scenes` 映射为 `pages`（`legacySceneToPageSnapshot` → `pageRecordFromSnapshot`），`activeSceneId` → `activePageId`。
+
+### 4.3 多页文档加载
+
+1. `pages.clear()`，每页 `templateFromPageRecord`（**深拷贝**）→ `pages[].data`
+2. `resolvePageThumbnail(pageRecord)` 读 `thumbnail` / `thumb`
+3. 设置 `activePageId`、文档级元数据
+4. 仅 active 页 `_loadTemplateData` → `importFromJSON`
+5. `refreshPageThumbnail` + `hydrateMissingThumbnails`
 
 ---
 
-## 5. 切页 / 增删改
-
-### 5.1 `setActivePage(id)`
-
-1. `ensurePagesInitialized()`（空列表时从画布建第一页）
-2. `_commitActivePage()`：`exportToJSON()` 写入当前页 `data`，并从 workarea 同步宽高
-3. `refreshPageThumbnail()`（离开页）
-4. `selectElements([])` → `sceneHandler.switchScene(deepClone(target.data))`
-5. 更新 `activePageId`、store 的 `width/height/backgroundColor`
-6. 再刷新页缩略图
-
-### 5.2 其它 API
+## 5. 切页 / 增删改 API
 
 | API | 行为 |
 |-----|------|
-| `addPage(partial?)` | 提交当前页 → `createBlankScene` → push → `setActivePage` |
-| `clonePage(id?)` | 提交 → 深拷贝源 `data` → 新 id → 切过去 |
-| `deletePage(id)` | 至少保留 1 页；删当前页时**先切上一页**（无则下一页）再 `destroy` |
-| `renamePage` / `movePage` | 元数据 / 排序 |
-| `refreshPageThumbnail` | 仅刷新 **当前** active 页 |
+| `setActivePage(id)` | 提交 → 刷缩略图 → switchScene → 更新 active |
+| `addPage(partial?)` | 提交 → 空白页 → 切过去 |
+| `clonePage(id?)` | 提交 → **深拷贝**源 data → 新页 |
+| `deletePage(id)` | ≥1 页；删当前页先切邻页再 destroy |
+| `renamePage` / `movePage` | 仅 UI 元数据 |
+| `refreshPageThumbnail` | 仅当前 active 页 |
+| `hydrateMissingThumbnails` | 补齐所有缺失 thumbnail 的页 |
 
-**兼容别名（deprecated）：** `scenes` / `activeSceneId` / `setActiveScene` / `addScene` / `cloneScene` / `deleteScene` 等仍指向上述实现。
+**兼容别名（deprecated）：** `scenes` / `activeSceneId` / `setActiveScene` / `addScene` 等。
 
-### 5.3 深拷贝铁律（踩坑复盘）
+### 深拷贝铁律（踩坑 #1）
 
-`importFromJSON` 会 **mutate** `template.objects`。若多页共享同一引用，切页/复制会污染其它页。
+`importFromJSON` 会 **mutate** `template.objects`。多页若共享引用，切页/复制会互相污染。
 
-因此：
-
-- `SceneHandler.importFromJSON` 入口必 `JSON.parse(JSON.stringify(...))`
-- `exportToJSON` 返回深拷贝
-- `switchScene` / `clonePage` / `_commitActivePage` 全程独立快照
-
----
-
-## 6. Core · `SceneHandler` API
-
-文件：`packages/core/src/handlers/SceneHandler.ts`
-
-| 方法 | 说明 |
-|------|------|
-| `exportToJSON()` | 当前 canvas → `ITemplate`（深拷贝） |
-| `importFromJSON(template)` | 清空非 workarea → formatObjects → `loadFromJSON` → auto / history.init / 描边恢复 |
-| `switchScene(template, { fromId, toId })` | `scene:willChange` → discard 选区 → import → `scene:changed` |
-| `createBlankScene({ width, height, background })` | 仅保留 workarea 的空白页 JSON |
-| `toThumbnail({ multiplier })` | 低倍 `rendererHandler.toDataURL`（默认 0.2） |
-
-历史策略：切页时 `historyHandler.init()`，**每页独立撤回栈**（与 import 一致）。
+- `SceneHandler.importFromJSON` 入口必深拷贝
+- `switchScene` / `clonePage` / `templateFromPageRecord` 全程独立快照
 
 ---
 
-## 7. UI · `<Pages />`
+## 6. UI · `<Pages />`
 
-文件：`packages/react-editor/src/pages/pages.tsx`  
-导出：`@ydesign/react-editor/pages`
+文件：`packages/react-editor/src/pages/pages.tsx`
 
-```tsx
-import { Pages } from '@ydesign/react-editor/pages';
-
-<Pages store={store} defaultOpened />
-```
-
-实现要点：
-
-- `ToggleWrap`：`height: 0` + `bottom: 20px`（与 ZoomButtons 同款定位技巧）
-- 展开时 `Panel` 占文档流底部，不挡画布浮层控件
-- 缩略图：`store.pages[].thumbnail`；点击 → `setActivePage`
+- `height: 0` + `bottom: 20px` 与 Zoom 对齐
+- 缩略图：`page.thumbnail` 作 `background-image`；无则显示页名占位
+- 画布变更 300ms 防抖 → `refreshPageThumbnail`
 
 ---
 
-## 8. Demo 行为
+## 7. Demo 业务层 · `project.ts`
 
-### 8.1 本地草稿
+### 7.1 本地草稿
 
 - Key：`localStorage['ydesign-demo-draft']`
-- 无远程 `id` 时 `firstLoad` 优先读草稿 → `loadJSON`
-- 画布 `change` / 页数或 `activePageId` 变化 → 约 800ms `toDocumentJSON()` 写入
-- 线上接口就绪后可换远程持久化，草稿仅作本地兜底
+- 写入：`toDraftJSON()`（**含 thumbnail**）
+- 读取：`loadJSON(JSON.parse(draft))`
+- 触发：仅 `store.on('change')` 在 `status !== 'loading'` 后防抖写入
+- 无 token：`save()` 也走 `persistDraft()`
 
-### 8.2 下载 JSON
+### 7.2 加载阶段不写草稿
 
-`apps/demo/src/topbar/download-button.tsx`：文件类型可选 PNG / JPEG / **JSON**。  
-JSON → `store.saveAsJSON()`，便于排查多页结构。
+`status === 'loading'` 时跳过 `persistDraft` / `requestSave`。  
+已移除「监听 `pages.length` / `activePageId` 就写草稿」的 reaction，避免 loadJSON 阶段误写半成品。
+
+`isOne` 仍用于跳过 import 后第一次 `objects` 噪音；`status` 离开 loading 时置 `isOne = true`。
+
+补齐缩略图时 `store._hydratingThumbnails === true`，Project 跳过自动保存。
+
+---
+
+## 8. 开发过程中遇到的问题与结论
+
+### 8.1 双 dev server 占同一端口（排查干扰最大）
+
+**现象：** 改了 `App.tsx` 加 `console.log`，硬刷新也不打印；控制台仍显示旧的 `kind: 'template'` 路径。
+
+**原因：** 同时存在两个 `5173` 进程（`pnpm dev:demo` + 额外 `pnpm dev`），浏览器命中旧服务。
+
+**结论：** 不是 HMR 失效，是**连错进程**。开发时只保留一个 demo dev server。
+
+### 8.2 `useEffect([])` 与 Fast Refresh
+
+**现象：** 修改 `loadData()` / `firstLoad(mockData)` → `firstLoad()` 后，不刷新则行为不变。
+
+**原因：** `useEffect([])` 只在首次挂载执行；Fast Refresh 更新组件不一定重跑 effect。
+
+**结论：** 改启动加载逻辑后应**硬刷新**验证。
+
+### 8.3 `persistDraft` 在加载阶段频繁触发（已修）
+
+**现象：** `isOne=false` 已跳过 change，仍看到 `persistDraft` 写入。
+
+**原因：** 曾用 `mobx.reaction` 监听 `pages.length` / `activePageId`，loadJSON 填页也会触发。
+
+**修复：** 移除该 reaction；仅画布 `change` + `status !== 'loading'` 时写草稿。
+
+### 8.4 非当前页缩略图为空（已修）
+
+**现象：** 多页加载后，只有当前页有缩略图，其它页显示 `Page 1` 文字占位。
+
+**原因：** `refreshPageThumbnail` 只能导出当前 canvas；`toDocumentJSON` 又不带 thumbnail。
+
+**修复：**
+
+- `hydrateMissingThumbnails()` 加载后补齐
+- `toDraftJSON()` 本地草稿保留 thumbnail
+- API / 单页 `thumb` 字段兼容
+
+### 8.5 Demo 里 Tailwind 类名不生效
+
+**现象：** `w-80` 等类在 demo topbar 无效。
+
+**原因：** `@ydesign/react-editor/style.css` 只包含 react-editor 包内扫描到的 utility；demo 源码不在 `@source` 范围。
+
+**修复：** demo 单独安装 `@tailwindcss/vite` + `src/styles/globals.css` 扫描 demo 自己的 `src/**`。
+
+### 8.6 `workspaceId` 已移除
+
+`createStore` 现仅 `{ key, token? }`；`getToken()` 只返回 `{ token }`。
+
+### 8.7 删当前页画布悬空（已修）
+
+删 active 页时必须先 `setActivePage` 到邻页，再 `destroy`，否则 canvas 仍显示已删页内容。
 
 ---
 
 ## 9. 验收清单（MVP）
 
-- [x] 可添加 ≥2 页并来回切换，内容与背景不丢  
-- [x] `loadJSON(多页 DesignDocument)` 恢复页数与当前页  
-- [x] 单页旧 JSON 仍能打开（自动包成 1 页）  
-- [x] `<Pages />` 缩略图、高亮、新建、复制、删除  
-- [x] 切页不泄漏选区；history 按页重置  
-- [x] 深拷贝隔离，复制页不污染源页  
-- [x] 删当前页跳转到上一页并正确渲染  
-- [x] Demo 本地草稿刷新可恢复  
-- [x] 下载 JSON 无 `schemaVersion` / `audios`  
+- [x] 可添加 ≥2 页并来回切换，内容与背景不丢
+- [x] `loadJSON(多页 DesignDocument)` 恢复页数与当前页
+- [x] 单页旧 JSON / 根级 `thumb` 自动包成 1 页
+- [x] 旧 `ydesign-document` + `scenes` 可读
+- [x] `<Pages />` 缩略图、高亮、新建、复制、删除
+- [x] 非当前页可通过 API thumb / hydrate / 本地草稿恢复缩略图
+- [x] 切页不泄漏选区；history 按页重置
+- [x] 深拷贝隔离，复制页不污染源页
+- [x] Demo 本地草稿刷新可恢复（含 thumbnail 缓存）
+- [x] 下载 JSON 无 `schemaVersion` / `audios` / 页内 thumbnail
 
 ---
 
@@ -267,11 +468,12 @@ JSON → `store.saveAsJSON()`，便于排查多页结构。
 | 路径 | 说明 |
 |------|------|
 | `packages/core/src/handlers/SceneHandler.ts` | 引擎切页 / 导入导出 / 缩略图 |
-| `packages/editor-store/src/document.ts` | `DesignDocument`、parse / 转换 |
-| `packages/editor-store/src/store.ts` | `pages` API、`loadJSON` / `toDocumentJSON` / `saveAsJSON` |
+| `packages/editor-store/src/document.ts` | `DesignDocument`、parse / 转换 / thumb 兼容 |
+| `packages/editor-store/src/store.ts` | pages API、`hydrateMissingThumbnails`、`toDraftJSON` |
 | `packages/react-editor/src/pages/pages.tsx` | Pages UI |
-| `apps/demo/src/App.tsx` | 挂载 `<Pages />` |
-| `apps/demo/src/project.ts` | 本地草稿 |
+| `apps/demo/src/App.tsx` | 挂载 `<Pages />`、启动加载 |
+| `apps/demo/src/project.ts` | 本地草稿、自动保存闸门 |
+| `apps/demo/src/styles/globals.css` | Demo 独立 Tailwind |
 | `apps/demo/src/topbar/download-button.tsx` | 下载 JSON |
 | `apps/docs/docs/store-api/scenes.md` | 对外说明 |
 
@@ -279,8 +481,8 @@ JSON → `store.saveAsJSON()`，便于排查多页结构。
 
 ## 12. 包边界（必须遵守）
 
-1. **`core` 不感知 React UI** — 不 import `pages/`。  
-2. **缩略图不是真相** — 真相在 `pages[].data`。  
-3. **不要为多页克隆多份 Editor** — 单 canvas。  
-4. **业务持久化优先 `toDocumentJSON()`** — `toJSON()` 只导出当前画布。  
-5. **Polotno 只参考 UI 样式** — 不照搬其 Page 元素模型与时间轴。
+1. **`core` 不感知 React UI** — 不 import `pages/`。
+2. **真相在 `pages[].data`** — `thumbnail` 是缓存，可丢可重算。
+3. **不要为多页克隆多份 Editor** — 单 canvas。
+4. **业务持久化用 `toDocumentJSON()`** — 本地草稿可用 `toDraftJSON()`。
+5. **Polotno 只参考 UI 样式** — 不照搬 Page 元素模型与时间轴。

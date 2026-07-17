@@ -81,7 +81,7 @@ class Project {
         return;
       }
       console.log('this.skipSaving', this.skipSaving);
-      if (this.skipSaving) {
+      if (this.skipSaving || this.store._hydratingThumbnails) {
         console.warn('skipSaving is true, skip save');
         return;
       }
@@ -111,16 +111,13 @@ class Project {
     }, 800);
   }
 
-  /** 立刻把 toDocumentJSON() 写入 localStorage */
+  /** 立刻把 toDraftJSON() 写入 localStorage（含 thumbnail 缓存；下载 JSON 仍走 toDocumentJSON） */
   persistDraft() {
     if (this.status === 'loading') return;
     try {
-      const doc = this.store.toDocumentJSON();
+      const doc = this.store.toDraftJSON();
       if (doc) {
-        console.log('persistDraft ---> doc ---> ', doc);
-        console.log('persistDraft ---> DRAFT_STORAGE_KEY ---> ', DRAFT_STORAGE_KEY);
         setToStorage(DRAFT_STORAGE_KEY, JSON.stringify(doc));
-        console.log('persistDraft ---> 写入成功');
       }
     } catch (error) {
       console.warn('persistDraft failed', error);

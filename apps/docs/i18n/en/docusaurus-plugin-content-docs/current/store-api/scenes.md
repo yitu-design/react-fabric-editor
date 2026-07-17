@@ -289,7 +289,7 @@ import { Pages } from '@ydesign/react-editor/pages';
 }
 ```
 
-No `schemaVersion` / `audios`. Exported pages omit `thumbnail` / `name`. Single-page Fabric JSON still loads (wrapped as one page). Legacy `{ kind: 'ydesign-document', scenes }` remains readable.
+No `schemaVersion` / `audios`. **`toDocumentJSON()`** omits `thumbnail` / `name` on pages. Single-page Fabric JSON still loads (wrapped as one page); root-level `thumb` becomes page 1 thumbnail. Legacy `{ kind: 'ydesign-document', scenes }` remains readable. **Thumbnails** (`thumbnail` / `thumb`) are UI cache (data URL or remote URL). `loadJSON` accepts them; `hydrateMissingThumbnails()` fills missing ones after load. Demo local draft uses `toDraftJSON()` to keep thumbnails.
 
 ### Roadmap
 

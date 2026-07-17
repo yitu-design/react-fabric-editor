@@ -10,7 +10,7 @@
 import type { ITemplate } from '@ydesign/core';
 import { generateObjectId } from '@ydesign/core';
 
-/** 对外 JSON 中的一页（持久化 / 下载用；不含 thumbnail、name） */
+/** 对外 JSON 中的一页（持久化 / 下载用；核心导出不含 thumbnail、name） */
 export interface PageRecord {
   id: string;
   name?: string;
@@ -21,8 +21,10 @@ export interface PageRecord {
   bleed?: number;
   clipPath?: any;
   version?: string;
-  /** 仅 UI 缓存，导出 JSON 时会省略 */
+  /** UI 缓存：dataURL 或远程 URL；`toDocumentJSON` 会省略，`toDraftJSON` / API 可读可写 */
   thumbnail?: string;
+  /** 兼容旧单页模板 / 线上接口的缩略图字段别名 */
+  thumb?: string;
 }
 
 /** 对外多页文档根结构（不含 schemaVersion / audios） */
@@ -192,6 +194,17 @@ export function pageRecordFromSnapshot(page: PageSnapshot): PageRecord {
 export function pageRecordForExport(page: PageSnapshot): PageRecord {
   const { thumbnail: _t, name: _n, ...rest } = pageRecordFromSnapshot(page);
   return rest;
+}
+
+/** 读取页缩略图：兼容 `thumbnail` 与旧字段 `thumb`（远程 URL / base64 均可） */
+export function resolvePageThumbnail(page: Pick<PageRecord, 'thumbnail' | 'thumb'>): string {
+  return page.thumbnail || page.thumb || '';
+}
+
+/** 单页 ITemplate 上的缩略图字段（如 old.data.json 根级 `thumb`） */
+export function resolveTemplateThumbnail(template: Record<string, unknown>): string {
+  const thumb = template.thumb ?? template.thumbnail;
+  return typeof thumb === 'string' ? thumb : '';
 }
 
 /** 旧 scenes 条目 → 新 PageSnapshot */
