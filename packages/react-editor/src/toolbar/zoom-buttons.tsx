@@ -1,7 +1,10 @@
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { ZoomOut, ZoomIn, Shrink, Expand } from 'lucide-react';
-import { Button, ButtonGroup, Dropdown, Tooltip, type DropdownMenuItem } from '@ydesign/ui-react';
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { mobileStyle } from '@/utils/screen';
 
 import type { StoreType } from '../model/store';
@@ -35,41 +38,55 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
   const isMax = store.scale < maxScale;
   const isMin = store.scale > minScale;
 
-  const items: DropdownMenuItem[] = SCALE_VARIATIONS.map((item, index) => {
-    return {
-      key: index,
-      label: <div style={{ minWidth: 80, textAlign: 'center' }}>{`${Math.round(100 * item)}%`}</div>,
-      onClick: () => {
-        store.editor?.zoomHandler.zoomToRatio(item);
-      },
-    };
-  });
-
   return (
     <>
       <ButtonGroup>
-        <Button variant="outline" tone="neutral" iconOnly disabled={!isMin} onClick={() => store.editor?.zoomHandler.zoomIn()}>
+        <Button variant="outline" size="icon" disabled={!isMin} aria-label="缩小" onClick={() => store.editor?.zoomHandler.zoomIn()}>
           <ZoomOut size={16} />
         </Button>
-        <Dropdown menu={{ items }} placement="top">
-          <Button variant="outline" tone="neutral">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            className="inline-flex h-8 min-w-16 items-center justify-center border border-input bg-background px-2.5 text-sm font-medium outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            aria-label="选择缩放比例"
+          >
             {Math.round(100 * store.scale)}%
-          </Button>
-        </Dropdown>
-        <Button variant="outline" tone="neutral" iconOnly disabled={!isMax} onClick={() => store.editor?.zoomHandler.zoomOut()}>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="center" className="w-24 min-w-24">
+            <DropdownMenuGroup>
+              {SCALE_VARIATIONS.map(item => (
+                <DropdownMenuItem
+                  key={item}
+                  className="justify-center tabular-nums"
+                  onClick={() => {
+                    store.editor?.zoomHandler.zoomToRatio(item);
+                  }}
+                >
+                  {Math.round(100 * item)}%
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button variant="outline" size="icon" disabled={!isMax} aria-label="放大" onClick={() => store.editor?.zoomHandler.zoomOut()}>
           <ZoomIn size={16} />
         </Button>
       </ButtonGroup>
-      <div style={{ display: 'inline-flex', gap: 4, marginLeft: 10 }}>
-        <Tooltip title="适合屏幕" placement="top">
-          <Button variant="outline" tone="neutral" iconOnly onClick={() => store.editor?.workareaHandler.auto()}>
-            <Shrink size={16} />
-          </Button>
+      <div className="ml-2.5 inline-flex gap-1">
+        <Tooltip>
+          <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
+            <Button variant="outline" size="icon" aria-label="适合屏幕" onClick={() => store.editor?.workareaHandler.auto()}>
+              <Shrink size={16} />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top">适合屏幕</TooltipContent>
         </Tooltip>
-        <Tooltip title="实际尺寸（100%）" placement="top">
-          <Button variant="outline" tone="neutral" iconOnly onClick={() => store.editor?.workareaHandler.one()}>
-            <Expand size={16} />
-          </Button>
+        <Tooltip>
+          <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
+            <Button variant="outline" size="icon" aria-label="实际尺寸（100%）" onClick={() => store.editor?.workareaHandler.one()}>
+              <Expand size={16} />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top">实际尺寸（100%）</TooltipContent>
         </Tooltip>
       </div>
     </>
