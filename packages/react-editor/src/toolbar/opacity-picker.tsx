@@ -1,5 +1,8 @@
 import { Blend } from 'lucide-react';
-import { Popover, Tooltip, Button, InputNumber, Slider } from '@ydesign/ui-react';
+import { buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
+import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { observer } from 'mobx-react-lite';
 import { useState, useEffect } from 'react';
 
@@ -32,25 +35,46 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
   };
 
   return (
-    <Tooltip title={translate('toolbar.transparency')} placement="bottom">
-      <Popover
-        content={
-          <div>
-            <div style={{ textAlign: 'center', marginBottom: 10 }}>{translate('toolbar.transparency')}</div>
-            <div style={{ display: 'flex' }}>
-              <div style={{ width: 170, paddingRight: 20, display: 'flex', alignItems: 'center' }}>
-                <Slider min={0} max={100} onChange={onChange} value={opacity} />
-              </div>
-              <InputNumber min={0} max={100} value={opacity} onChange={onChange} size="sm" style={{ width: 65 }} />
-            </div>
-          </div>
-        }
-        trigger="click"
+    <Popover>
+      <PopoverTrigger
+        className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+        disabled={!hasElements}
+        aria-label={translate('toolbar.transparency')}
       >
-        <Button variant="ghost" tone="neutral" size="md" iconOnly disabled={!hasElements}>
-          <Blend size={16} />
-        </Button>
-      </Popover>
-    </Tooltip>
+        <Blend size={16} />
+      </PopoverTrigger>
+      <PopoverContent align="center" className="w-64">
+        <PopoverHeader>
+          <PopoverTitle>{translate('toolbar.transparency')}</PopoverTitle>
+        </PopoverHeader>
+        <div className="flex items-center gap-3">
+          <Slider
+            className="flex-1"
+            min={0}
+            max={100}
+            step={1}
+            value={opacity}
+            aria-label={translate('toolbar.transparency')}
+            onValueChange={value => {
+              onChange(Array.isArray(value) ? value[0] : value);
+            }}
+          />
+          <div className="flex items-center gap-1">
+            <Input
+              className="w-18 text-right tabular-nums"
+              type="number"
+              min={0}
+              max={100}
+              step={1}
+              value={opacity}
+              aria-label={`${translate('toolbar.transparency')} (%)`}
+              onChange={event => {
+                onChange(event.currentTarget.valueAsNumber);
+              }}
+            />
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 });

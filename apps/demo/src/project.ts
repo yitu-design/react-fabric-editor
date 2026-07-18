@@ -217,7 +217,7 @@ class Project {
     } else {
       // 无远程工程：优先恢复本地多页草稿
       const draft = getFromStorage(DRAFT_STORAGE_KEY);
-      console.log('draft ---> ', draft);
+      // console.log('draft ---> ', draft);
       if (draft) {
         try {
           await this.store.loadJSON(JSON.parse(draft));
