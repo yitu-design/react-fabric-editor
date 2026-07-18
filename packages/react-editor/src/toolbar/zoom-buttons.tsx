@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { ZoomOut, ZoomIn, Shrink, Expand } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -46,7 +46,10 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="inline-flex h-8 min-w-16 items-center justify-center border border-input bg-background px-2.5 text-sm font-medium outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className={buttonVariants({
+              variant: 'outline',
+              className: 'min-w-16 px-2.5 tabular-nums',
+            })}
             aria-label="选择缩放比例"
           >
             {Math.round(100 * store.scale)}%

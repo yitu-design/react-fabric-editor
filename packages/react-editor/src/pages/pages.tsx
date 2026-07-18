@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { Plus, Ellipsis } from 'lucide-react';
-import { Button, Dropdown, Tooltip, type DropdownMenuItem } from '@ydesign/ui-react';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { mobileStyle } from '@/utils/screen';
 import { translate } from '@/utils/l10n';
 import type { StoreType } from '../model/store';
@@ -33,7 +35,8 @@ const ToggleInner = styled.div`
   overflow: hidden;
   border-radius: 5px;
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.12);
-  background: var(--ydl-color-bg-elevated);
+  color: var(--popover-foreground);
+  background: var(--popover);
 `;
 
 const Panel = styled.div`
@@ -41,8 +44,8 @@ const Panel = styled.div`
   z-index: 5;
   flex-shrink: 0;
   padding: 5px 0;
-  background: var(--ydl-color-bg-elevated);
-  border-top: 1px solid var(--ydl-color-border);
+  background: var(--background);
+  border-top: 1px solid var(--border);
   ${mobileStyle('display: none;')}
 `;
 
@@ -88,7 +91,7 @@ const PageThumb = styled.div`
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--ydl-color-text-tertiary);
+  color: var(--muted-foreground);
   font-size: 12px;
 `;
 
@@ -96,7 +99,7 @@ const PageBorder = styled.div<{ $active?: boolean }>`
   position: absolute;
   inset: 0;
   border-radius: 15px;
-  border: 2px solid ${props => (props.$active ? 'color-mix(in srgb, var(--ydl-color-primary) 90%, transparent)' : 'lightgrey')};
+  border: 2px solid ${props => (props.$active ? 'var(--primary)' : 'var(--border)')};
   z-index: 1;
   pointer-events: none;
 `;
@@ -132,33 +135,6 @@ const SceneItem = observer(({ store, pageId }: { store: StoreType; pageId: strin
   const width = pagePreviewWidth(page.width || store.width, page.height || store.height);
   const canDelete = store.pages.length > 1;
 
-  const menuItems: DropdownMenuItem[] = [
-    {
-      key: 'duplicate',
-      label: translate('workspace.duplicatePage'),
-      onClick: () => {
-        void store.clonePage(page.id);
-      },
-    },
-    {
-      key: 'add',
-      label: translate('workspace.addPage'),
-      onClick: () => {
-        void store.addPage();
-      },
-    },
-  ];
-
-  if (canDelete) {
-    menuItems.push({
-      key: 'remove',
-      label: translate('workspace.removePage'),
-      onClick: () => {
-        void store.deletePage(page.id);
-      },
-    });
-  }
-
   return (
     <PageCard $width={width} className={active ? 'yd-page-selected' : undefined}>
       <PageThumb
@@ -175,13 +151,46 @@ const SceneItem = observer(({ store, pageId }: { store: StoreType; pageId: strin
       <PageBorder $active={active} />
       {active && (
         <PageMenu className="yd-page-menu" onClick={e => e.stopPropagation()}>
-          <Dropdown placement="top-end" menu={{ items: menuItems }}>
-            <span style={{ display: 'inline-flex' }}>
-              <Button variant="solid" tone="neutral" iconOnly size="sm" style={{ minHeight: 20, borderRadius: 10, padding: '0 6px' }}>
-                <Ellipsis size={14} />
-              </Button>
-            </span>
-          </Dropdown>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              className={buttonVariants({
+                variant: 'secondary',
+                size: 'icon-xs',
+                className: 'rounded-full',
+              })}
+              aria-label="页面操作"
+            >
+              <Ellipsis size={14} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end">
+              <DropdownMenuGroup>
+                <DropdownMenuItem
+                  onClick={() => {
+                    void store.clonePage(page.id);
+                  }}
+                >
+                  {translate('workspace.duplicatePage')}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    void store.addPage();
+                  }}
+                >
+                  {translate('workspace.addPage')}
+                </DropdownMenuItem>
+                {canDelete && (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => {
+                      void store.deletePage(page.id);
+                    }}
+                  >
+                    {translate('workspace.removePage')}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </PageMenu>
       )}
     </PageCard>
@@ -271,7 +280,7 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
       {/* height:0 壳：插在 flex 流的画布底边，与 ZoomButtons 同一参照 */}
       <ToggleWrap>
         <ToggleInner>
-          <Button variant="ghost" tone="neutral" size="sm" style={{ height: 35, padding: '0 10px' }} onClick={() => setOpened(v => !v)}>
+          <Button variant="ghost" size="sm" className="h-[35px]" onClick={() => setOpened(v => !v)}>
             {translate('workspace.pages') || 'Pages'}
           </Button>
         </ToggleInner>
@@ -282,23 +291,26 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
           <Scroll>
             <SceneList>
               {pages.length === 0 ? (
-                <span style={{ fontSize: 12, color: 'var(--ydl-color-text-tertiary)', alignSelf: 'center' }}>{translate('workspace.noPages')}</span>
+                <span className="self-center text-xs text-muted-foreground">{translate('workspace.noPages')}</span>
               ) : (
                 pages.map(page => <SceneItem key={page.id} store={store} pageId={page.id} />)
               )}
-              <AddSlot>
-                <Tooltip title={translate('workspace.addPage')} placement="top">
-                  <Button
-                    variant="ghost"
-                    tone="neutral"
-                    iconOnly
-                    style={{ width: PAGE_HEIGHT, height: PAGE_HEIGHT, border: '1px dashed var(--ydl-color-border)', borderRadius: 15 }}
-                    onClick={() => {
-                      void store.addPage();
-                    }}
-                  >
-                    <Plus size={18} />
-                  </Button>
+              <AddSlot style={{ border: '1px dashed var(--border)', borderRadius: 15 }}>
+                <Tooltip>
+                  <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-[60px]"
+                      aria-label={translate('workspace.addPage')}
+                      onClick={() => {
+                        void store.addPage();
+                      }}
+                    >
+                      <Plus size={18} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">{translate('workspace.addPage')}</TooltipContent>
                 </Tooltip>
               </AddSlot>
             </SceneList>
