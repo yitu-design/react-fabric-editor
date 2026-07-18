@@ -1,5 +1,6 @@
 import { NavBarGroup } from './toolbar';
-import { Tooltip, Button } from '@ydesign/ui-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
 import { Undo2, Redo2 } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '../model/store';
@@ -40,33 +41,37 @@ export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
 
   return (
     <NavBarGroup style={{ float: 'left', paddingRight: 10 }}>
-      <Tooltip title={translate('toolbar.undo')} placement="bottom">
-        <Button
-          variant="ghost"
-          tone="neutral"
-          size="md"
-          iconOnly
-          disabled={!status.hasUndo}
-          onClick={() => {
-            store.editor?.historyHandler.undo();
-          }}
-        >
-          <Undo2 size={16} />
-        </Button>
+      <Tooltip>
+        <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
+          <Button
+            variant="ghost"
+            size="icon"
+            disabled={!status.hasUndo}
+            aria-label={translate('toolbar.undo')}
+            onClick={() => {
+              store.editor?.historyHandler.undo();
+            }}
+          >
+            <Undo2 size={16} />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{translate('toolbar.undo')}</TooltipContent>
       </Tooltip>
-      <Tooltip title={translate('toolbar.redo')} placement="bottom">
-        <Button
-          variant="ghost"
-          tone="neutral"
-          size="md"
-          iconOnly
-          disabled={!status.hasRedo}
-          onClick={() => {
-            store.editor?.historyHandler.redo();
-          }}
-        >
-          <Redo2 size={16} />
-        </Button>
+      <Tooltip>
+        <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
+          <Button
+            variant="ghost"
+            size="icon"
+            disabled={!status.hasRedo}
+            aria-label={translate('toolbar.redo')}
+            onClick={() => {
+              store.editor?.historyHandler.redo();
+            }}
+          >
+            <Redo2 size={16} />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{translate('toolbar.redo')}</TooltipContent>
       </Tooltip>
     </NavBarGroup>
   );
