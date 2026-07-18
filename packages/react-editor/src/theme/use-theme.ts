@@ -17,7 +17,7 @@ export interface UseThemeReturn {
   mode: ThemeMode;
   resolvedMode: ResolvedThemeMode;
   preset: ThemePreset;
-  /** 当前预设在当前明暗下的主色 hex */
+  /** 当前预设在当前明暗下的 shadcn primary 色值 */
   color: string;
   presets: readonly PresetMeta[];
   setMode: (mode: ThemeMode) => void;
@@ -30,7 +30,7 @@ const subscribe = (cb: () => void) => subscribeTheme(cb);
 const getSnapshot = (): Readonly<ThemeState> => getTheme();
 const FALLBACK_SNAPSHOT: Readonly<ThemeState> = Object.freeze({
   mode: 'light' as const,
-  preset: 'default' as const,
+  preset: 'neutral' as const,
   resolvedMode: 'light' as const,
 });
 const getServerSnapshot = (): Readonly<ThemeState> => FALLBACK_SNAPSHOT;

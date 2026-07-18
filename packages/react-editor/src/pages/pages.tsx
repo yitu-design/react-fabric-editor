@@ -116,7 +116,6 @@ const AddSlot = styled.div`
   justify-content: center;
   width: ${PAGE_HEIGHT}px;
   height: ${PAGE_HEIGHT}px;
-  margin-left: 12px;
   flex-shrink: 0;
 `;
 
@@ -293,7 +292,7 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
                     variant="ghost"
                     tone="neutral"
                     iconOnly
-                    style={{ width: PAGE_HEIGHT, height: PAGE_HEIGHT }}
+                    style={{ width: PAGE_HEIGHT, height: PAGE_HEIGHT, border: '1px dashed var(--ydl-color-border)', borderRadius: 15 }}
                     onClick={() => {
                       void store.addPage();
                     }}

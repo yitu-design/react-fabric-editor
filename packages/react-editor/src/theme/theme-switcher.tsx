@@ -73,24 +73,10 @@ export const PresetPicker = ({ className, style }: { className?: string; style?:
   const { resolvedMode, preset, setPreset, presets } = useTheme();
 
   return (
-    <div
-      className={cn('inline-flex flex-wrap items-center gap-1.5 px-2 py-1', className)}
-      style={style}
-      role="radiogroup"
-      aria-label="Theme preset"
-    >
+    <div className={cn('inline-flex flex-wrap items-center gap-2.5 px-2 py-1', className)} style={style} role="radiogroup" aria-label="Theme preset">
       {presets.map(p => {
         const swatchColor = resolvedMode === 'dark' && p.colorDark ? p.colorDark : p.color;
-        return (
-          <PresetDot
-            key={p.id}
-            id={p.id}
-            label={p.label}
-            color={swatchColor}
-            active={p.id === preset}
-            onSelect={setPreset}
-          />
-        );
+        return <PresetDot key={p.id} id={p.id} label={p.label} color={swatchColor} active={p.id === preset} onSelect={setPreset} />;
       })}
     </div>
   );
@@ -123,11 +109,7 @@ const PresetDot = ({
       className="relative inline-flex size-[22px] cursor-pointer items-center justify-center rounded-full border-none transition-transform"
       style={{
         background: color,
-        boxShadow: active
-          ? `0 0 0 2px var(--background), 0 0 0 4px ${color}`
-          : hover
-            ? '0 0 0 2px var(--muted)'
-            : 'none',
+        boxShadow: active ? `0 0 0 2px var(--background), 0 0 0 4px ${color}` : hover ? '0 0 0 2px var(--muted)' : 'none',
         transform: hover && !active ? 'scale(1.08)' : 'scale(1)',
       }}
     >
@@ -139,13 +121,7 @@ const PresetDot = ({
 /** ModeToggle + PresetPicker */
 export const ThemeSwitcher = ({ className, style }: { className?: string; style?: CSSProperties }) => {
   return (
-    <div
-      className={cn(
-        'inline-flex items-center gap-2 rounded-lg bg-card px-2 py-1 text-card-foreground',
-        className
-      )}
-      style={style}
-    >
+    <div className={cn('inline-flex items-center gap-2 rounded-lg bg-card px-2 py-1 text-card-foreground', className)} style={style}>
       <ModeToggle />
       <span className="h-4 w-px bg-border" aria-hidden="true" />
       <PresetPicker className="p-0" />
