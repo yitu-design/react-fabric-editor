@@ -1,6 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type ComponentProps } from 'react';
 import { observer } from 'mobx-react-lite';
-import { Button, Switch, Tooltip, InputNumber, Select } from '@ydesign/ui-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Info, Instagram, Linkedin, Twitter, Video, Printer } from 'lucide-react';
 
 import type { StoreType } from '../model/store';
@@ -61,29 +65,38 @@ const SIZE_CATEGORIES = [
   },
 ];
 
-const NumericInputDelayed = (props: any) => {
-  const { value, onChange } = props;
-  const [val, setVal] = useState(value);
-  const valRef = useRef(value);
+type NumericInputDelayedProps = Omit<ComponentProps<typeof Input>, 'onChange' | 'value'> & {
+  value: number;
+  onChange: (value: number) => void;
+};
+
+const NumericInputDelayed = ({ value, onChange, min = 0, max, ...props }: NumericInputDelayedProps) => {
+  const [val, setVal] = useState(String(value));
+  const valRef = useRef(String(value));
   valRef.current = val;
   const setNum = () => {
-    onChange(Math.max(props.min || 0, parseFloat(valRef.current)));
+    const parsed = Number.parseFloat(valRef.current);
+    if (Number.isNaN(parsed)) {
+      setVal(String(value));
+      return;
+    }
+    const next = Math.min(typeof max === 'number' ? max : Number.POSITIVE_INFINITY, Math.max(Number(min), parsed));
+    setVal(String(next));
+    onChange(next);
   };
 
   useEffect(() => {
-    setVal(value);
+    setVal(String(value));
   }, [value]);
 
   return (
-    <InputNumber
+    <Input
       {...props}
+      type="number"
+      min={min}
+      max={max}
       value={val}
-      style={{ width: '100%', ...props.style }}
-      onChange={(n: number | null) => {
-        if (n != null && !Number.isNaN(n)) {
-          setVal(n);
-        }
-      }}
+      onChange={event => setVal(event.currentTarget.value)}
       onBlur={setNum}
       onKeyDown={e => {
         if (e.key === 'Enter') {
@@ -111,14 +124,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
   }, [H, store.unit, store.dpi]);
 
   return (
-    <div
-      className="no-scrollbar"
-      style={{
-        height: '100%',
-        overflow: 'auto',
-        paddingRight: '3px',
-      }}
-    >
+    <div className="no-scrollbar h-full overflow-auto pr-[3px]">
       <style>{`
         .no-scrollbar::-webkit-scrollbar {
           display: none;
@@ -128,33 +134,27 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
           scrollbar-width: none;
         }
       `}</style>
-      <div style={{ paddingBottom: '15px' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            marginTop: 8,
-            marginBottom: 25,
-            justifyContent: 'space-between',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+      <div className="pb-[15px]">
+        <div className="mt-2 mb-6 flex items-center justify-between">
+          <div className="flex items-center">
             <span>{translate('sidePanel.useMagicResize')}</span>
-            <Tooltip title={translate('sidePanel.magicResizeDescription')} placement="bottom">
-              <Button variant="ghost" tone="neutral" size="md" iconOnly style={{ padding: '0 7px' }}>
-                <Info size={16} />
-              </Button>
+            <Tooltip>
+              <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
+                <Button variant="ghost" size="icon-sm" aria-label={translate('sidePanel.magicResizeDescription')}>
+                  <Info size={16} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">{translate('sidePanel.magicResizeDescription')}</TooltipContent>
             </Tooltip>
           </div>
-          <Switch checked={isMagic} onChange={setIsMagic} />
+          <Switch checked={isMagic} onCheckedChange={setIsMagic} aria-label={translate('sidePanel.useMagicResize')} />
         </div>
-        <div style={{ width: '50%', display: 'inline-block' }}>{`${translate('sidePanel.width')} (${store.unit})`}</div>
-        <div style={{ width: '50%', display: 'inline-block' }}>
+        <div className="grid grid-cols-2 items-center gap-2">
+          <span>{`${translate('sidePanel.width')} (${store.unit})`}</span>
           <NumericInputDelayed
             min={unit}
             max={1e4}
             value={computedWidth}
-            style={{ width: '100%' }}
             onChange={(e: number) => {
               e || (e = computedWidth);
               setComputedWidth(e);
@@ -162,62 +162,56 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
           />
         </div>
       </div>
-      <div style={{ paddingBottom: '15px' }}>
-        <div style={{ width: '50%', display: 'inline-block' }}>{`${translate('sidePanel.height')} (${store.unit})`}</div>
-        <div style={{ width: '50%', display: 'inline-block' }}>
-          <NumericInputDelayed
-            min={unit}
-            max={1e4}
-            value={computedHeight}
-            style={{ width: '100%' }}
-            onChange={(e: number) => {
-              e || (e = computedHeight);
-              setComputedHeight(e);
-            }}
-          />
-        </div>
+      <div className="grid grid-cols-2 items-center gap-2 pb-[15px]">
+        <span>{`${translate('sidePanel.height')} (${store.unit})`}</span>
+        <NumericInputDelayed
+          min={unit}
+          max={1e4}
+          value={computedHeight}
+          onChange={(e: number) => {
+            e || (e = computedHeight);
+            setComputedHeight(e);
+          }}
+        />
       </div>
-      <div style={{ paddingBottom: '15px' }}>
-        <div style={{ width: '50%', display: 'inline-block' }}>{translate('sidePanel.units')}</div>
-        <div style={{ width: '50%', display: 'inline-block' }}>
-          <Select
-            value={store.unit}
-            style={{ width: '100%' }}
-            onChange={value => {
-              store.setUnit({
-                unit: value,
-                dpi: store.dpi,
-              });
-            }}
-            options={[
-              { label: 'px', value: 'px' },
-              { label: 'cm', value: 'cm' },
-              { label: 'mm', value: 'mm' },
-            ]}
-          />
-        </div>
+      <div className="grid grid-cols-2 items-center gap-2 pb-[15px]">
+        <span>{translate('sidePanel.units')}</span>
+        <Select
+          value={store.unit}
+          onValueChange={value => {
+            if (!value) return;
+            store.setUnit({
+              unit: value,
+              dpi: store.dpi,
+            });
+          }}
+        >
+          <SelectTrigger className="w-full" aria-label={translate('sidePanel.units')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="px">px</SelectItem>
+            <SelectItem value="cm">cm</SelectItem>
+            <SelectItem value="mm">mm</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
-      <div style={{ paddingBottom: '15px' }}>
-        <div style={{ width: '50%', display: 'inline-block' }}>{translate('sidePanel.dpi')}</div>
-        <div style={{ width: '50%', display: 'inline-block' }}>
-          <NumericInputDelayed
-            min={1}
-            max={1200}
-            value={store.dpi}
-            style={{ width: '100%' }}
-            onChange={(value: number) => {
-              if (value) {
-                store.setUnit({ unit: store.unit, dpi: value });
-              }
-            }}
-          />
-        </div>
+      <div className="grid grid-cols-2 items-center gap-2 pb-[15px]">
+        <span>{translate('sidePanel.dpi')}</span>
+        <NumericInputDelayed
+          min={1}
+          max={1200}
+          value={store.dpi}
+          onChange={(value: number) => {
+            if (value) {
+              store.setUnit({ unit: store.unit, dpi: value });
+            }
+          }}
+        />
       </div>
-      <div style={{ paddingBottom: '15px' }}>
+      <div className="pb-[15px]">
         <Button
-          variant="solid"
-          tone="primary"
-          block
+          className="w-full"
           onClick={() => {
             const newWidth = unitToPx({ unitVal: computedWidth, dpi: store.dpi, unit: store.unit });
             const newHeight = unitToPx({ unitVal: computedHeight, dpi: store.dpi, unit: store.unit });
@@ -232,37 +226,18 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
       {SIZE_CATEGORIES.map(item => {
         return (
           <div key={item.name}>
-            <div
-              style={{
-                paddingBottom: '15px',
-                paddingTop: '15px',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
+            <div className="flex items-center gap-1.5 py-[15px] font-semibold">
               {item.icon}
               {item.name}
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '10px' }}>
+            <div className="mb-2.5 grid grid-cols-3 gap-2">
               {item.sizes.map(size => {
                 const [name, width, height, unit, icon] = size;
                 return (
                   <Button
                     variant="ghost"
-                    tone="neutral"
                     key={name as string}
-                    style={{
-                      height: '80px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      textAlign: 'center',
-                      fontSize: '13px',
-                      maxWidth: 103,
-                    }}
+                    className="h-20 w-full max-w-[103px] flex-col items-center justify-center gap-1 text-center text-[13px] [&_svg]:size-6"
                     onClick={() => {
                       const newWidth = unitToPx({ unitVal: width, dpi: store.dpi, unit: unit });
                       const newHeight = unitToPx({ unitVal: height, dpi: store.dpi, unit: unit });
@@ -272,13 +247,11 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
                       store.editor?.historyHandler.save('update');
                     }}
                   >
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                      <div style={{ fontSize: '22px', marginBottom: '4px' }}>{icon}</div>
-                      <div style={{ fontSize: '12px' }}>{name}</div>
-                      <div style={{ fontSize: '0.7rem', opacity: 0.7 }}>
-                        {width}x{height} {unit}
-                      </div>
-                    </div>
+                    {icon}
+                    <span className="text-xs">{name}</span>
+                    <span className="text-[0.7rem] text-muted-foreground">
+                      {width}x{height} {unit}
+                    </span>
                   </Button>
                 );
               })}

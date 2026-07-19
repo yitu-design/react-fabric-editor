@@ -17,7 +17,8 @@ import { ImageToolbar } from './image-toolbar';
 import { ManyToolbar } from './many-toolbar';
 import { FigureToolbar } from './figure-toolbar';
 
-import { Button, Divider } from '@ydesign/ui-react';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import { tokens } from '@ydesign/ui-tokens';
 import { Check, X } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
@@ -53,24 +54,20 @@ const CropImageToolbar = ({ store }: { store: StoreType }) => {
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 50 }}>
       <Button
         variant="outline"
-        tone="neutral"
-        size="md"
-        iconLeft={<Check size={16} />}
         onClick={() => {
           store.editor?.imageCropHandler.cropImg.onDeselectEvent();
         }}
       >
+        <Check size={16} />
         完成
       </Button>
       <Button
         variant="outline"
-        tone="neutral"
-        size="md"
-        iconLeft={<X size={16} />}
         onClick={() => {
           store.editor?.imageCropHandler.cropCancel();
         }}
       >
+        <X size={16} />
         取消
       </Button>
     </div>
@@ -154,7 +151,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
               <Remove store={store} />
               {ActionControls && (
                 <>
-                  <Divider orientation="vertical" style={{ margin: '0 15px' }} />
+                  <Separator orientation="vertical" className="mx-[15px] h-5 self-center" />
                   <ActionControls store={store} />
                 </>
               )}
