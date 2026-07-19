@@ -8,9 +8,18 @@
 import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
-import { Button, Dropdown, type DropdownMenuItem } from '@ydesign/ui-react';
-import { Ruler, Check } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Ruler } from 'lucide-react';
 import type { StoreType } from '../model/store';
+import { cn } from '@/lib/utils';
 import { mobileStyle } from '@/utils/screen';
 import { translate } from '@/utils/l10n';
 
@@ -85,35 +94,37 @@ export const RulerButton = observer(({ store }: { store: StoreType }) => {
     setHasGuides(false);
   };
 
-  const items: DropdownMenuItem[] = [
-    {
-      key: 'toggle',
-      label: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minWidth: 180 }}>
-          <span>{translate('toolbar.rulerShow')}</span>
-          {enabled && <Check size={16} color="var(--ydl-color-primary)" />}
-        </div>
-      ),
-      onClick: toggleEnabled,
-    },
-    {
-      key: 'clear',
-      disabled: !hasGuides,
-      label: translate('toolbar.rulerClear'),
-      onClick: clearGuides,
-    },
-  ];
-
   return (
     <Container>
       <ContainerInner>
-        <Dropdown placement="top-end" menu={{ items }}>
-          <span style={{ display: 'inline-flex' }}>
-            <Button variant="outline" tone="neutral" size="md" iconLeft={<Ruler size={16} />}>
-              {translate('toolbar.ruler')}
-            </Button>
-          </span>
-        </Dropdown>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            className={cn(
+              buttonVariants({
+                variant: 'outline',
+                className: 'gap-1.5',
+              })
+            )}
+            aria-label={translate('toolbar.ruler')}
+          >
+            <Ruler size={16} />
+            {translate('toolbar.ruler')}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="end" className="w-56">
+            <DropdownMenuCheckboxItem
+              checked={enabled}
+              onCheckedChange={checked => {
+                if (checked !== enabled) toggleEnabled();
+              }}
+            >
+              {translate('toolbar.rulerShow')}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled={!hasGuides} onClick={clearGuides}>
+              {translate('toolbar.rulerClear')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </ContainerInner>
     </Container>
   );
