@@ -1,7 +1,7 @@
 /**
  * react-editor dev —— 稳定本地开发环境
  *
- * 策略（对齐 ui-react#dev）：
+ * 策略：
  *   1. 等待上游 workspace 包首次产出 dist
  *   2. 首次完整 vite build —— 确保 dist/ 含完整 .js + .d.ts + style.css
  *   3. vite build --watch —— 增量构建 JS/CSS（watch 模式不清空 dist，保留类型声明）
@@ -24,16 +24,12 @@ const globalsCss = resolve(root, 'src/styles/globals.css');
 
 const UPSTREAM_MARKERS = [
   { label: '@ydesign/ui-tokens', path: resolve(packagesDir, 'ui-tokens/dist/themes.js') },
-  { label: '@ydesign/ui-react', path: resolve(packagesDir, 'ui-react/dist/index.js') },
   { label: '@ydesign/core', path: resolve(packagesDir, 'core/dist/index.js') },
   { label: '@ydesign/editor-store', path: resolve(packagesDir, 'editor-store/dist/index.js') },
 ];
 
 /** 上游 CSS 变更时 touch 本文件，让 vite watch 通过 src/** 路径触发重建 */
-const UPSTREAM_CSS = [
-  resolve(packagesDir, 'ui-tokens/dist/style.css'),
-  resolve(packagesDir, 'ui-react/dist/style.css'),
-];
+const UPSTREAM_CSS = [resolve(packagesDir, 'ui-tokens/dist/style.css')];
 
 /** 上游 themes.js 变更时同样 touch，确保合并进 style.css 的 token 规则与运行时一致 */
 const UPSTREAM_JS = [resolve(packagesDir, 'ui-tokens/dist/themes.js')];

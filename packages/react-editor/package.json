@@ -114,15 +114,16 @@
     "styled-components": "^6.1.19"
   },
   "dependencies": {
+    "@ant-design/fast-color": "^3.0.1",
     "@base-ui/react": "^1.6.0",
     "@ydesign/core": "workspace:^",
     "@ydesign/editor-store": "workspace:^",
-    "@ydesign/ui-react": "workspace:^",
     "@ydesign/ui-tokens": "workspace:^",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "es-toolkit": "^1.44.0",
     "lucide-react": "^0.553.0",
+    "react-colorful": "^5.8.0",
     "react-overflow-list": "^0.5.0",
     "react-sortablejs": "^6.1.4",
     "react-window": "^1.8.11",

@@ -8,7 +8,7 @@ import { convertFillToPickerValue } from '@/utils';
 import { FiltersPicker } from '../toolbar/filters-picker';
 
 import { useState, useRef, useMemo } from 'react';
-import { ColorPicker, type ColorGenInput } from '@ydesign/ui-react';
+import { ColorPicker, type ColorGenInput } from '@/components/ui/color-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';

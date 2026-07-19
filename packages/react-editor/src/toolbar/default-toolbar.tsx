@@ -1,5 +1,5 @@
 import { StoreType } from '../model/store';
-import { ColorPicker, type ColorGenInput } from '@ydesign/ui-react';
+import { ColorPicker, type ColorGenInput } from '@/components/ui/color-picker';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';

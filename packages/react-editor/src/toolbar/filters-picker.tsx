@@ -3,7 +3,7 @@
 // 形状
 // 他们会共用这个组件
 
-import { ColorPicker } from '@ydesign/ui-react';
+import { ColorPicker } from '@/components/ui/color-picker';
 import { observer } from 'mobx-react-lite';
 import { Sparkles } from 'lucide-react';
 import type { StoreType } from '../model/store';

@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useState, useCallback, useRef, useMemo, type ReactNode } from 'react';
 import type { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ColorPicker, type ColorGenInput } from '@ydesign/ui-react';
+import { ColorPicker, type ColorGenInput } from '@/components/ui/color-picker';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { Input } from '@/components/ui/input';
