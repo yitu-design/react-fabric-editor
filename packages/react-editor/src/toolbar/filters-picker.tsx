@@ -3,19 +3,56 @@
 // 形状
 // 他们会共用这个组件
 
-import { ColorPicker, Popover, Button, Switch, Slider, InputNumber } from '@ydesign/ui-react';
+import { ColorPicker } from '@ydesign/ui-react';
 import { observer } from 'mobx-react-lite';
 import { Sparkles } from 'lucide-react';
-import { StoreType } from '../model/store';
+import type { StoreType } from '../model/store';
 import type { FabricObject, Textbox, FabricImage } from '@ydesign/core';
 // import { isVectorShape } from '../utils';
 import { useEffect, useState } from 'react';
 
+import { buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
 
 const p = (e: number, t: number, n: number) => Math.max(t, Math.min(n, e));
-const style1 = { display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: 6 };
-const style2 = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 6 };
+const getSliderValue = (value: number | readonly number[]) => (Array.isArray(value) ? value[0] : value);
+
+const NumericInput = ({
+  value,
+  min,
+  max,
+  step,
+  label,
+  onValueChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  label: string;
+  onValueChange: (value: number) => void;
+}) => (
+  <Input
+    type="number"
+    className="w-16 text-right tabular-nums"
+    value={value}
+    min={min}
+    max={max}
+    step={step}
+    aria-label={label}
+    onChange={event => {
+      const nextValue = event.currentTarget.valueAsNumber;
+      if (!Number.isNaN(nextValue)) {
+        onValueChange(p(nextValue, min, max));
+      }
+    }}
+  />
+);
 type FilterProps = {
   label?: string;
   enabled?: boolean;
@@ -29,41 +66,26 @@ type FilterProps = {
 };
 const ImageFilters = ({ label, enabled, visible = true, onEnabledChange, numberValue, min, max, onNumberValueChange, step }: FilterProps) => {
   return visible ? (
-    <>
-      <div style={{ display: 'inline-flex', justifyContent: 'space-between', width: '100%', padding: '6px' }}>
-        <span>{label}</span>
-        <Switch
-          checked={enabled}
-          onChange={e => {
-            onEnabledChange(e);
-          }}
-        ></Switch>
+    <div className="space-y-2 px-1.5 py-2">
+      <div className="flex w-full items-center justify-between">
+        <span className="text-sm font-medium">{label}</span>
+        <Switch checked={!!enabled} aria-label={label} onCheckedChange={onEnabledChange} />
       </div>
       {enabled ? (
-        <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', marginTop: 10, marginBottom: 10 }}>
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
-            <Slider
-              value={numberValue}
-              onChange={e => {
-                onNumberValueChange(e);
-              }}
-              min={min}
-              max={max}
-              step={step}
-            ></Slider>
-          </div>
-          <InputNumber
-            size="sm"
-            style={{ width: 60, marginLeft: 10 }}
-            value={numberValue}
+        <div className="flex w-full items-center gap-2.5">
+          <Slider
+            className="flex-1"
+            value={numberValue ?? min}
+            aria-label={label}
+            onValueChange={value => onNumberValueChange(getSliderValue(value))}
+            min={min}
+            max={max}
             step={step}
-            onChange={e => {
-              onNumberValueChange(p(e!, min, max));
-            }}
-          ></InputNumber>
+          />
+          <NumericInput value={numberValue ?? min} min={min} max={max} step={step} label={label || ''} onValueChange={onNumberValueChange} />
         </div>
       ) : null}
-    </>
+    </div>
   ) : null;
 };
 
@@ -177,10 +199,13 @@ export const FiltersPicker = observer(
     };
 
     return (
-      <Popover
-        trigger="click"
-        content={
-          <div style={{ width: '280px', maxHeight: 'calc(100vh - 150px)', overflow: 'auto' }}>
+      <Popover>
+        <PopoverTrigger className={cn(buttonVariants({ variant: 'ghost' }), 'gap-2')} aria-label={translate('toolbar.effects')}>
+          <Sparkles size={16} />
+          {translate('toolbar.effects')}
+        </PopoverTrigger>
+        <PopoverContent align="center" className="max-h-[calc(100vh-150px)] w-72 overflow-y-auto p-3">
+          <div>
             {/* Blur */}
             <ImageFilters
               label={translate('toolbar.blur')}
@@ -392,14 +417,15 @@ export const FiltersPicker = observer(
 
             {/* 图片轮廓描边 */}
             {isImage && (
-              <>
-                <div style={style1}>
-                  <span>{translate('toolbar.imageStroke')}</span>
+              <div className="space-y-2 px-1.5 py-2">
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-sm font-medium">{translate('toolbar.imageStroke')}</span>
                   <Switch
                     checked={imgStrokeEnabled}
-                    onChange={e => {
+                    aria-label={translate('toolbar.imageStroke')}
+                    onCheckedChange={checked => {
                       const fabricImg = currentElement as FabricImage;
-                      if (e) {
+                      if (checked) {
                         editor?.imageStrokeHandler.applyStroke({ color: imgStrokeColor, width: imgStrokeWidth }, fabricImg);
                         setImgStrokeEnabled(true);
                       } else {
@@ -410,8 +436,8 @@ export const FiltersPicker = observer(
                   />
                 </div>
                 {imgStrokeEnabled && (
-                  <>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px' }}>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
                       <ColorPicker
                         placement="top-start"
                         value={imgStrokeColor}
@@ -422,54 +448,53 @@ export const FiltersPicker = observer(
                           setImgStrokeColor(colors);
                         }}
                       />
-                      <InputNumber
+                      <NumericInput
                         value={imgStrokeWidth}
-                        onChange={e => {
-                          const val = p(e!, 1, 50);
-                          const fabricImg = currentElement as FabricImage;
-                          editor?.imageStrokeHandler.updateStrokeWidth(val, fabricImg);
-                          setImgStrokeWidth(val);
-                        }}
-                        style={{ width: 60 }}
                         min={1}
                         max={50}
-                        controls={false}
-                      />
-                    </div>
-                    <div style={{ padding: '6px 0' }}>
-                      <Slider
-                        value={imgStrokeWidth}
-                        onChange={e => {
+                        label={translate('toolbar.imageStroke')}
+                        onValueChange={value => {
                           const fabricImg = currentElement as FabricImage;
-                          editor?.imageStrokeHandler.updateStrokeWidth(e, fabricImg);
-                          setImgStrokeWidth(e);
+                          editor?.imageStrokeHandler.updateStrokeWidth(value, fabricImg);
+                          setImgStrokeWidth(value);
                         }}
-                        min={1}
-                        max={50}
-                        step={1}
                       />
                     </div>
-                  </>
+                    <Slider
+                      value={imgStrokeWidth}
+                      aria-label={translate('toolbar.imageStroke')}
+                      onValueChange={value => {
+                        const nextValue = getSliderValue(value);
+                        const fabricImg = currentElement as FabricImage;
+                        editor?.imageStrokeHandler.updateStrokeWidth(nextValue, fabricImg);
+                        setImgStrokeWidth(nextValue);
+                      }}
+                      min={1}
+                      max={50}
+                      step={1}
+                    />
+                  </div>
                 )}
-              </>
+              </div>
             )}
 
             {/* 文字描边 */}
             {isText && (
-              <>
-                <div style={style1}>
-                  <span>{translate('toolbar.textStroke')}</span>
+              <div className="space-y-2 px-1.5 py-2">
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-sm font-medium">{translate('toolbar.textStroke')}</span>
                   <Switch
                     checked={!!strokeWidth}
-                    onChange={e => {
-                      set({ strokeWidth: e ? 10 : 0, stroke: e ? 'red' : null });
-                      setStrokeWidth(e ? 10 : 0);
-                      setStroke(e ? 'red' : null);
+                    aria-label={translate('toolbar.textStroke')}
+                    onCheckedChange={checked => {
+                      set({ strokeWidth: checked ? 10 : 0, stroke: checked ? 'red' : null });
+                      setStrokeWidth(checked ? 10 : 0);
+                      setStroke(checked ? 'red' : null);
                     }}
                   />
                 </div>
                 {!!strokeWidth && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px' }}>
+                  <div className="flex items-center justify-between">
                     <ColorPicker
                       placement="top-start"
                       value={stroke as string}
@@ -479,82 +504,93 @@ export const FiltersPicker = observer(
                         setStroke(colors);
                       }}
                     />
-                    <InputNumber
-                      value={strokeWidth}
-                      onChange={e => {
-                        set({ strokeWidth: p(e!, 1, 30) });
-                        setStrokeWidth(p(e!, 1, 30));
-                      }}
-                      style={{ width: 60 }}
+                    <NumericInput
+                      value={strokeWidth || 1}
                       min={1}
                       max={Math.round((currentElement as Textbox).fontSize / 2)}
+                      label={translate('toolbar.textStroke')}
+                      onValueChange={value => {
+                        set({ strokeWidth: value });
+                        setStrokeWidth(value);
+                      }}
                     />
                   </div>
                 )}
-              </>
+              </div>
             )}
             {/* shadow 图片or文字or形状 */}
-            <div style={style1}>
-              <span>{translate('toolbar.shadow')}</span>
+            <div className="flex w-full items-center justify-between px-1.5 py-2">
+              <span className="text-sm font-medium">{translate('toolbar.shadow')}</span>
               <Switch
                 checked={!!shadowOptions.enabled}
-                onChange={e => {
-                  shadowHandleChange('enabled', e);
-                }}
+                aria-label={translate('toolbar.shadow')}
+                onCheckedChange={checked => shadowHandleChange('enabled', checked)}
               />
             </div>
             {shadowOptions.enabled && (
-              <>
-                <div style={style2}>
-                  <div>{translate('toolbar.blur')}</div>
-                  <div>
-                    <InputNumber
+              <div className="space-y-4 px-1.5 pb-2">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm">{translate('toolbar.blur')}</span>
+                    <NumericInput
                       value={shadowOptions.blur}
-                      style={{ width: 60 }}
                       min={0}
                       max={50}
-                      onChange={e => {
-                        shadowHandleChange('blur', e);
-                      }}
-                      controls={false}
+                      label={translate('toolbar.blur')}
+                      onValueChange={value => shadowHandleChange('blur', value)}
                     />
                   </div>
+                  <Slider
+                    value={shadowOptions.blur}
+                    min={0}
+                    max={50}
+                    aria-label={translate('toolbar.blur')}
+                    onValueChange={value => shadowHandleChange('blur', getSliderValue(value))}
+                  />
                 </div>
-                <Slider value={shadowOptions.blur} onChange={e => shadowHandleChange('blur', e)} min={0} max={50} />
-                <div style={style2}>
-                  <div>{translate('toolbar.offsetX')}</div>
-                  <div>
-                    <InputNumber
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm">{translate('toolbar.offsetX')}</span>
+                    <NumericInput
                       value={shadowOptions.offsetX}
-                      style={{ width: 60 }}
                       min={-50}
                       max={50}
-                      onChange={e => {
-                        shadowHandleChange('offsetX', p(e!, -50, 50));
-                      }}
-                      controls={false}
+                      label={translate('toolbar.offsetX')}
+                      onValueChange={value => shadowHandleChange('offsetX', value)}
                     />
                   </div>
+                  <Slider
+                    value={shadowOptions.offsetX}
+                    min={-50}
+                    max={50}
+                    aria-label={translate('toolbar.offsetX')}
+                    onValueChange={value => shadowHandleChange('offsetX', getSliderValue(value))}
+                  />
                 </div>
-                <Slider value={shadowOptions.offsetX} onChange={e => shadowHandleChange('offsetX', e)} min={-50} max={50} />
-                <div style={style2}>
-                  <div>{translate('toolbar.offsetY')}</div>
-                  <div>
-                    <InputNumber
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm">{translate('toolbar.offsetY')}</span>
+                    <NumericInput
                       value={shadowOptions.offsetY}
-                      style={{ width: 60 }}
                       min={-50}
                       max={50}
-                      onChange={e => {
-                        shadowHandleChange('offsetY', p(e!, -50, 50));
-                      }}
-                      controls={false}
+                      label={translate('toolbar.offsetY')}
+                      onValueChange={value => shadowHandleChange('offsetY', value)}
                     />
                   </div>
+                  <Slider
+                    value={shadowOptions.offsetY}
+                    min={-50}
+                    max={50}
+                    aria-label={translate('toolbar.offsetY')}
+                    onValueChange={value => shadowHandleChange('offsetY', getSliderValue(value))}
+                  />
                 </div>
-                <Slider value={shadowOptions.offsetY} onChange={e => shadowHandleChange('offsetY', e)} min={-50} max={50} />
-                <div style={style2}>
-                  <div>{translate('toolbar.color')}</div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-sm">{translate('toolbar.color')}</span>
                   <ColorPicker
                     placement="top-start"
                     defaultFormat="rgb"
@@ -564,14 +600,10 @@ export const FiltersPicker = observer(
                     }}
                   />
                 </div>
-              </>
+              </div>
             )}
           </div>
-        }
-      >
-        <Button variant="ghost" tone="neutral" size="md" iconLeft={<Sparkles size={16} />}>
-          {translate('toolbar.effects')}
-        </Button>
+        </PopoverContent>
       </Popover>
     );
   }

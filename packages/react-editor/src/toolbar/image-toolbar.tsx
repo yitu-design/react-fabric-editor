@@ -3,7 +3,9 @@ import type { PathPoolItem } from '@/config';
 import type { StoreType } from '../model/store';
 
 import { observer } from 'mobx-react-lite';
-import { Button, Tooltip, Popover } from '@ydesign/ui-react';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Crop } from 'lucide-react';
 import styled from 'styled-components';
 
@@ -48,8 +50,6 @@ export const ImageFitToBackground = observer(({ element, store }: { element: Fab
   return (
     <Button
       variant="ghost"
-      tone="neutral"
-      size="md"
       onClick={async () => {
         const targetWidth = store.width + 2 * store.bleed;
         const targetHeight = store.height + 2 * store.bleed;
@@ -94,19 +94,21 @@ export const ImageFitToBackground = observer(({ element, store }: { element: Fab
 });
 export const ImageCrop = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
   return (
-    <Tooltip title={translate('toolbar.crop')}>
-      <Button
-        variant="ghost"
-        tone="neutral"
-        size="md"
-        iconOnly
-        onClick={() => {
-          const index = store.editor?.layerHandler.getLayer();
-          store.editor?.imageCropHandler.cropStart(element, index, element.getSrc());
-        }}
-      >
-        <Crop size={16} />
-      </Button>
+    <Tooltip>
+      <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={translate('toolbar.crop')}
+          onClick={() => {
+            const index = store.editor?.layerHandler.getLayer();
+            store.editor?.imageCropHandler.cropStart(element, index, element.getSrc());
+          }}
+        >
+          <Crop size={16} />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{translate('toolbar.crop')}</TooltipContent>
     </Tooltip>
   );
 });
@@ -117,8 +119,6 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
   return element.clipPath ? (
     <Button
       variant="ghost"
-      tone="neutral"
-      size="md"
       onClick={() => {
         element.set({ clipPath: null });
         store.editor?.customCanvas?.canvas?.requestRenderAll();
@@ -129,40 +129,48 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
       {translate('toolbar.removeClip')}
     </Button>
   ) : (
-    <Popover
-      content={
-        <div style={{ maxHeight: 313, overflowY: 'auto' }}>
+    <Popover>
+      <PopoverTrigger
+        className={cn(
+          buttonVariants({
+            variant: 'ghost',
+          })
+        )}
+        aria-label={translate('toolbar.clip')}
+      >
+        {translate('toolbar.clip')}
+      </PopoverTrigger>
+      <PopoverContent align="center" className="w-[316px] p-2">
+        <div className="max-h-[313px] overflow-y-auto">
           <ShapesContainer style={{ height: 80 * ceilHeight, width: 300 }}>
-            <div className={cn('shape-list', 'flex flex-wrap content-start mb-2')}>
+            <div className="shape-list mb-2 flex flex-wrap content-start">
               {shapes.map((shape, index) => {
                 return (
-                  <div
-                    className={cn('shape-item', 'w-[25%] h-0 pb-[25%] relative cursor-pointer shrink-0 mb-[1.2%]')}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="shape-item relative aspect-square h-auto w-1/4 shrink-0 p-0"
                     key={index}
+                    aria-label={`选择裁剪形状 ${index + 1}`}
                     onClick={() => {
                       store.editor?.objectsHandler.createMaskElement(element, shape);
                       store._triggerUpdate();
                     }}
                   >
-                    <div className={cn('shape-content', 'absolute inset-0 flex justify-center items-center')}>
+                    <span className="shape-content absolute inset-0 flex items-center justify-center">
                       <svg overflow="visible" width="50" height="50">
                         <g transform={`scale(${50 / shape.viewBox[0]}, ${50 / shape.viewBox[1]}) translate(0,0) matrix(1,0,0,1,0,0)`}>
                           <path className="shape-path" d={shape.path} fill={'#ccc'} strokeMiterlimit={8} strokeLinecap="butt" />
                         </g>
                       </svg>
-                    </div>
-                  </div>
+                    </span>
+                  </Button>
                 );
               })}
             </div>
           </ShapesContainer>
         </div>
-      }
-      trigger="click"
-    >
-      <Button variant="ghost" tone="neutral" size="md">
-        {translate('toolbar.clip')}
-      </Button>
+      </PopoverContent>
     </Popover>
   );
 });

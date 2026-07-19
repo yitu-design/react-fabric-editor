@@ -121,7 +121,7 @@ const PresetDot = ({
 /** ModeToggle + PresetPicker */
 export const ThemeSwitcher = ({ className, style }: { className?: string; style?: CSSProperties }) => {
   return (
-    <div className={cn('inline-flex items-center gap-2 rounded-lg bg-card px-2 py-1 text-card-foreground', className)} style={style}>
+    <div className={cn('inline-flex items-center gap-2 rounded-lg px-2 py-1 text-card-foreground', className)} style={style}>
       <ModeToggle />
       <span className="h-4 w-px bg-border" aria-hidden="true" />
       <PresetPicker className="p-0" />
