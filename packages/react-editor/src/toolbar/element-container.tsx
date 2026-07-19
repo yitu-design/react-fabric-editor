@@ -3,7 +3,9 @@ import styled from 'styled-components';
 import { mobileStyle } from '../utils/screen';
 import { OverflowList } from 'react-overflow-list';
 import { Ellipsis } from 'lucide-react';
-import { Popover, Button, PopoverNestProvider } from '@ydesign/ui-react';
+import { buttonVariants } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
 
 const Container = styled.div`
   display: flex;
@@ -106,41 +108,35 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
   //   console.log('containerWidth ---> ', containerWidth);
 
   return (
-    <Container
-      ref={containerRef}
-      style={{ width: containerWidth ?? 'auto' }}
-      className="bp5-navbar-group bp5-align-left overflow-hidden flex-shrink-0"
-    >
+    <Container ref={containerRef} style={{ width: containerWidth ?? 'auto' }} className="flex-shrink-0 overflow-hidden">
       {containerWidth !== null && (
         <OverflowList
           key={containerWidth} // ✅ 宽度变化时强制重新渲染
-          className="gap-2 items-center w-full"
+          className="flex w-full items-center gap-2"
           collapseFrom="end"
           items={items}
           minVisibleItems={0}
           itemRenderer={itemRender}
           overflowRenderer={(items: string[]) => {
             return (
-              <Popover
-                content={
-                  <PopoverNestProvider level={1}>
-                    <div style={{ display: 'flex', gap: 6 }}>{items.map(item => itemRender(item))}</div>
-                  </PopoverNestProvider>
-                }
-                trigger="click"
-                placement="bottom"
-              >
-                <Button
-                  variant="ghost"
-                  tone="neutral"
-                  size="md"
-                  iconOnly
+              <Popover>
+                <PopoverTrigger
+                  className={cn(
+                    buttonVariants({
+                      variant: 'ghost',
+                      size: 'icon',
+                    })
+                  )}
+                  aria-label="更多工具"
                   onMouseDownCapture={event => {
                     event.preventDefault();
                   }}
                 >
                   <Ellipsis />
-                </Button>
+                </PopoverTrigger>
+                <PopoverContent side="bottom" align="center" className="w-auto p-2">
+                  <div className="flex gap-1.5">{items.map(item => itemRender(item))}</div>
+                </PopoverContent>
               </Popover>
             );
           }}
