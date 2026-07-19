@@ -60,7 +60,7 @@ useEffect(() => {
 import '@ydesign/react-editor/style.css';
 ```
 
-Peer deps: `react`, `react-dom`, `mobx`, `mobx-react-lite`, `mobx-state-tree`, `styled-components`. UI from `@ydesign/ui-react` (dependency).
+Peer deps: `react`, `react-dom`, `mobx`, `mobx-react-lite`, `mobx-state-tree`, `styled-components`. UI uses shadcn components built into `@ydesign/react-editor`, styled by semantic CSS variables from its bundled stylesheet; no separate UI package is required.
 
 ### Confusing dual APIs
 

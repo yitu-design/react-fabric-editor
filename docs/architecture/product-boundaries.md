@@ -39,9 +39,9 @@ flowchart TB
     CORE["@ydesign/core<br/>Editor + Handlers + Fabric"]
   end
 
-  subgraph Infra["基础设施"]
-    UI["@ydesign/ui-react"]
-    TOK["@ydesign/ui-tokens"]
+  subgraph Infra["react-editor 内置 UI 基础设施"]
+    UI["shadcn 组件"]
+    TOK["语义 CSS 变量"]
   end
 
   TOP --> WS
@@ -76,8 +76,7 @@ flowchart TB
 flowchart TB
   CORE["@ydesign/core<br/>含规划中的 /node 无头导出"]
   ESTORE["@ydesign/editor-store"]
-  TOK["@ydesign/ui-tokens"]
-  UIR["@ydesign/ui-react"]
+  UI["内置 shadcn 组件<br/>+ 语义 CSS 变量"]
   RE["@ydesign/react-editor"]
   VE["@ydesign/vue-editor<br/>规划中"]
   BUNDLE["react-editor-bundle<br/>规划中"]
@@ -86,11 +85,8 @@ flowchart TB
   CORE --> ESTORE
   ESTORE --> RE
   CORE --> RE
-  TOK --> UIR
-  UIR --> RE
-  TOK --> RE
+  UI --> RE
   ESTORE -.-> VE
-  UIR -.-> VE
   RE -.-> BUNDLE
   RE --> DEMO
   ESTORE --> DEMO
@@ -130,7 +126,7 @@ flowchart LR
 | **core** | Fabric 封装、Handler、渲染与交互 | UI、远端接口、模板列表 |
 | **editor-store** | 通用 Store、JSON、便利写入、桥接 Handler | 自动保存、OSS、路由、计费 |
 | **react-editor** | Workspace / Toolbar / SidePanel 壳、Section 扩展、核心画布面板 | 绑定唯一后端；把 Topbar/Project 当稳定契约 |
-| **ui-react / ui-tokens** | 无业务语义的控件与主题 | 编辑器领域逻辑 |
+| **react-editor 内置 UI** | shadcn 组件、无业务语义的控件与语义 CSS 变量 | 编辑器领域逻辑 |
 | **业务方 / demo / 模板** | 数据源、工作流、品牌 Topbar、垂直场景 | 重写撤销/图层/吸附等画布底层 |
 
 ---
@@ -161,7 +157,7 @@ flowchart LR
 
 | 改动类型 | 是否必须发 `react-editor` |
 |----------|---------------------------|
-| 只改 `ui-react` patch | 否（semver 范围内自动解析） |
+| 只改内置 shadcn 组件或语义 CSS 变量 | 是（它们随 `react-editor` 一同发布） |
 | 只改参考 Section 默认数据行为 | 严格可不发；若下游依赖默认行为则应发并写明 |
 | Store / Handler / Workspace 行为 | 是（对应包 + changeset） |
 | `apps/demo` / 脚手架模板业务代码 | 跟各自发版/模板版本，**不是** SDK 契约变更 |
@@ -213,6 +209,7 @@ flowchart LR
 | 阶段 | 内容 | 状态 |
 |------|------|------|
 | **Done** | 文档明确核心 vs 参考；Topbar/Project/业务面板从 SDK 出口下沉（0.5.0） | ✅ |
+| **Done** | `react-editor`、demo、`create-ydesign` 迁移至内置 shadcn 组件与语义 CSS 变量；旧 UI 包下线 | ✅ 2026-07-19 |
 | **Now** | 分层图 + Store/Handler 心智；对外表述收敛；文档站可用性打磨 | 进行中 |
 | **Next** | `DEFAULT_SECTIONS` 默认集 = 核心面板；示例面板物理拆分 | 规划 |
 | **Next** | `createStore` → `@ydesign/editor-store`；脚手架「核心 + 空模板占位」 | 规划（对齐 v0.2） |

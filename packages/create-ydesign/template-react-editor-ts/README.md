@@ -7,7 +7,7 @@
 - 顶栏（文件操作 / 创建设计）
 - 侧边栏（模板 / 文本 / 图片 / 形状 / 上传 / 背景 / 图层 / 尺寸）
 - 工具栏 + 画布工作区 + 缩放 + 标尺
-- 明暗主题与主色切换（`@ydesign/ui-react`）
+- 明暗主题与主色切换（`react-editor` 内置 shadcn 组件 + 语义 CSS 变量）
 - 中英文多语言
 
 ## 开始
@@ -57,6 +57,6 @@ src/
 
 ## 依赖说明
 
-`react`、`mobx`、`styled-components` 等是 `@ydesign/react-editor` 的 **peer 依赖**，需由项目显式安装。`@ydesign/ui-react` / `@ydesign/ui-tokens` 用于主题与业务层 UI 组件。`@ydesign/core` 会随 UI 库作为传递依赖自动安装。
+`react`、`mobx`、`styled-components` 等是 `@ydesign/react-editor` 的 **peer 依赖**，需由项目显式安装。主题与业务层 UI 使用 `react-editor` 内置的 shadcn 组件和语义 CSS 变量，无需额外 UI 包。`@ydesign/core` 会随 `react-editor` 作为传递依赖自动安装。
 
 详见 [create-ydesign · 依赖说明](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/create-ydesign/README.md#依赖说明)。

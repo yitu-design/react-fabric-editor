@@ -215,14 +215,14 @@ Store 模型本身只需要 **mobx + MST**。
 
 ---
 
-## 7. 与 Ark UI / Zag 状态的关系（不要混淆）
+## 7. 与内置 shadcn 组件状态的关系（不要混淆）
 
 | 层级 | 管什么 | 例子 |
 |---|---|---|
-| Ark UI / Zag 状态机 | **单个 UI 组件内部**交互 | Popover open/close、ColorPicker 面板拖拽 |
+| 内置 shadcn 组件状态 | **单个 UI 组件内部**交互 | Popover open/close、ColorPicker 面板拖拽 |
 | MST Store | **整个编辑器应用**业务状态 | 选中元素、缩放、侧栏、背景色 |
 
-两者正交：换 `@ydesign/ui-react` 组件库不影响 `editor-store`；做 `vue-editor` 时同样只换 UI 绑定层。
+两者正交：调整 `react-editor` 内置 shadcn 组件不影响 `editor-store`；做 `vue-editor` 时同样只换 UI 绑定层。
 
 ---
 

@@ -12,12 +12,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   /**
    * workspace 包走 dist 实时更新；若被 optimizeDeps 预打包进 .vite/deps，
-   * 修改 ui-tokens/themes.js 等不会生效，需排除。
+   * 修改编辑器 workspace 包不会生效，需排除。
    */
   optimizeDeps: {
     exclude: [
-      '@ydesign/ui-tokens',
-      '@ydesign/ui-react',
       '@ydesign/react-editor',
       '@ydesign/core',
       '@ydesign/editor-store',
@@ -28,7 +26,7 @@ export default defineConfig({
     watch: {
       ignored: [
         '**/node_modules/**',
-        '!**/packages/{ui-tokens,ui-react,core,editor-store,react-editor}/**',
+        '!**/packages/{core,editor-store,react-editor}/**',
       ],
     },
   },

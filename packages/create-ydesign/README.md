@@ -75,8 +75,8 @@ pnpm create ydesign my-editor --template react-photo-ts
 | --- | --- | --- | --- |
 | `react` / `react-dom` | peer | ✅ 显式声明 | peer 依赖需由宿主项目提供 |
 | `mobx` / `mobx-react-lite` / `mobx-state-tree` / `styled-components` | peer | ✅ 显式声明 | 同上 |
-| `@ydesign/ui-react` / `@ydesign/ui-tokens` | dependencies（react-editor 传递） | ✅ 显式声明 | 主题系统与业务层 UI（顶栏、弹窗等） |
-| `@ydesign/react-editor` | — | ✅ 显式声明 | UI 库本体 |
+| shadcn 组件 / 语义 CSS 变量 | react-editor 内置 | ❌ 无独立包 | 主题与业务层 UI 随编辑器样式一同提供 |
+| `@ydesign/react-editor` | — | ✅ 显式声明 | 编辑器 UI 库本体 |
 | `@ydesign/core` | dependencies（传递依赖） | ❌ 不声明 | 安装 UI 库时自动带入 |
 
 ### 为什么 `@ydesign/core` 不在模板里？

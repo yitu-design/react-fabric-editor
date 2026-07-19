@@ -1,9 +1,7 @@
 /**
  * 主题切换 API（framework-agnostic）
  *
- * 驱动两套变量，方便从 ui-tokens / ui-react 迁到 shadcn：
- * - shadcn：`.dark` + `--primary` / `--primary-foreground`
- * - 过渡期：`data-theme` / `data-preset` + `--ydl-color-primary*`（旧组件仍可用）
+ * 使用 shadcn 的 `.dark` 和语义 CSS 变量驱动主题。
  *
  * 状态持久化到 localStorage。
  */
@@ -280,6 +278,18 @@ const STORAGE_KEY = 'ydl-theme';
 const DEFAULT_STATE: ThemeState = { mode: 'light', preset: 'neutral', resolvedMode: 'light' };
 const VALID_MODES: ReadonlySet<ThemeMode> = new Set(['light', 'dark', 'system']);
 const VALID_PRESETS: ReadonlySet<ThemePreset> = new Set(PRESETS.map(p => p.id));
+const LEGACY_PRESET_MAP: Record<string, ThemePreset> = {
+  default: 'neutral',
+  lavender: 'violet',
+  mint: 'emerald',
+  netflix: 'red',
+  spotify: 'green',
+  coinbase: 'blue',
+  airbnb: 'rose',
+  discord: 'indigo',
+  rabbit: 'amber',
+  uber: 'neutral',
+};
 
 const isBrowser = typeof document !== 'undefined' && typeof window !== 'undefined';
 
@@ -301,7 +311,9 @@ const readStorage = (): Partial<ThemeState> | null => {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<ThemeState>;
     const mode = parsed.mode && VALID_MODES.has(parsed.mode) ? parsed.mode : undefined;
-    const preset = parsed.preset && VALID_PRESETS.has(parsed.preset) ? parsed.preset : undefined;
+    const storedPreset = typeof parsed.preset === 'string' ? parsed.preset : undefined;
+    const migratedPreset = storedPreset ? LEGACY_PRESET_MAP[storedPreset] : undefined;
+    const preset = storedPreset && VALID_PRESETS.has(storedPreset as ThemePreset) ? (storedPreset as ThemePreset) : migratedPreset;
     return mode || preset ? { mode, preset } : null;
   } catch {
     return null;
@@ -327,18 +339,11 @@ const applyToDOM = (state: ThemeState): void => {
   const sidebarPrimary = isDark ? preset.sidebarColorDark : preset.sidebarColor;
   const sidebarPrimaryForeground = isDark ? preset.sidebarForegroundDark : preset.sidebarForeground;
 
-  // shadcn
   html.classList.toggle('dark', isDark);
   html.style.setProperty('--primary', primary);
   html.style.setProperty('--primary-foreground', foreground);
   html.style.setProperty('--sidebar-primary', sidebarPrimary);
   html.style.setProperty('--sidebar-primary-foreground', sidebarPrimaryForeground);
-
-  // 过渡期：旧 ui-tokens / ui-react
-  html.dataset.theme = state.resolvedMode;
-  html.dataset.preset = state.preset;
-  html.style.setProperty('--ydl-color-primary', primary);
-  html.style.setProperty('--ydl-color-primary-fg', foreground);
 };
 
 let _state: Readonly<ThemeState> = (() => {

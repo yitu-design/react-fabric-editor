@@ -11,7 +11,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { observer } from 'mobx-react-lite';
 import { reaction } from 'mobx';
-import { Button, Slider, Spin, Tooltip, message } from '@ydesign/ui-react';
+import { Button } from '@ydesign/react-editor/components/ui/button';
+import { Slider } from '@ydesign/react-editor/components/ui/slider';
+import { Spinner } from '@ydesign/react-editor/components/ui/spinner';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ydesign/react-editor/components/ui/tooltip';
+import { toast } from '@ydesign/react-editor/components/ui/sonner';
 import { Plus, Minus, Trash2, Pointer, SquareDashed, CircleDashed, Eraser, Undo2, Redo2 } from 'lucide-react';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import type { InpaintMode } from '@ydesign/core';
@@ -129,7 +133,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
         maskName: 'mask.png',
       });
       if (!files) {
-        message.error(translate('sidePanel.inpaintExportFailed'));
+        toast.error(translate('sidePanel.inpaintExportFailed'));
         return;
       }
 
@@ -187,7 +191,7 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
       // 显式失败：state 为负
       if (typeof state === 'number' && state < 0) {
         const mapped = STATE_ERROR_MAP[state] || `处理失败（state=${state}）`;
-        message.error(errMessage ? `${mapped}：${errMessage}` : mapped);
+        toast.error(errMessage ? `${mapped}：${errMessage}` : mapped);
         // 失败后重置画布的画笔涂抹，方便用户重新涂抹
         handler.clearAllMasks();
         return;
@@ -195,22 +199,22 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
 
       // 成功但没拿到图片链接（理论上不会发生，防御一下）
       if (!resultImage) {
-        message.warning(state !== undefined && state >= 0 && state !== 1 ? '处理中，请稍后重试' : '处理完成，但未返回结果图片');
+        toast.warning(state !== undefined && state >= 0 && state !== 1 ? '处理中，请稍后重试' : '处理完成，但未返回结果图片');
         return;
       }
 
       // 正常成功：替换画布原图（内部会同时清空 mask 并重置 undo/redo 栈）
       try {
         await handler.replaceTargetImageSrc(resultImage);
-        message.success(translate('sidePanel.inpaintSuccess'));
+        toast.success(translate('sidePanel.inpaintSuccess'));
       } catch (e: any) {
         console.error('[inpaint] 替换图片失败', e);
-        message.error(e?.message || '结果图加载失败');
+        toast.error(e?.message || '结果图加载失败');
         // 替换失败也重置画笔
         handler.clearAllMasks();
       }
     } catch (err: any) {
-      message.error(err?.message || '请求失败');
+      toast.error(err?.message || '请求失败');
       // 网络异常/请求失败也重置画笔
       handler?.clearAllMasks();
     } finally {
@@ -222,10 +226,8 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
   if (!isActivated) {
     return (
       <div style={{ padding: '12px 8px', textAlign: 'center' }}>
-        <Spin />
-        <span style={{ display: 'block', marginTop: 8, color: 'var(--ydl-color-text-secondary)' }}>
-          {translate('sidePanel.inpaintInitializing')}
-        </span>
+        <Spinner className="mx-auto" />
+        <span style={{ display: 'block', marginTop: 8, color: 'var(--muted-foreground)' }}>{translate('sidePanel.inpaintInitializing')}</span>
       </div>
     );
   }
@@ -234,20 +236,15 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
 
   return (
     <div style={{ padding: '12px 8px' }}>
-      <h5 style={{ marginTop: 0, marginBottom: 4, fontSize: 16, fontWeight: 600 }}>
-        {translate('sidePanel.inpaintTitle')}
-      </h5>
-      <span style={{ fontSize: 12, display: 'block', marginBottom: 16, color: 'var(--ydl-color-text-secondary)' }}>
-        {translate('sidePanel.inpaintDesc')}
-      </span>
+      <h5 style={{ marginTop: 0, marginBottom: 4, fontSize: 16, fontWeight: 600 }}>{translate('sidePanel.inpaintTitle')}</h5>
+      <span style={{ fontSize: 12, display: 'block', marginBottom: 16, color: 'var(--muted-foreground)' }}>{translate('sidePanel.inpaintDesc')}</span>
 
       {/* 四种模式切换 */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 16 }}>
         {MODES.map(m => (
           <Button
             key={m.key}
-            variant={mode === m.key ? 'solid' : 'outline'}
-            tone={mode === m.key ? 'primary' : 'neutral'}
+            variant={mode === m.key ? 'default' : 'outline'}
             disabled={loading}
             onClick={() => handleModeChange(m.key)}
             style={{
@@ -269,13 +266,9 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
       {showBrushSize && (
         <div style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Button
-              size="sm"
-              iconOnly
-              iconLeft={<Minus size={14} />}
-              disabled={loading}
-              onClick={() => handleBrushSizeChange(Math.max(brushRange.min, brushSize - brushRange.step))}
-            />
+            <Button size="icon-sm" disabled={loading} onClick={() => handleBrushSizeChange(Math.max(brushRange.min, brushSize - brushRange.step))}>
+              <Minus size={14} />
+            </Button>
             <div style={{ flex: 1, margin: '0 4px' }}>
               <Slider
                 min={brushRange.min}
@@ -283,16 +276,12 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
                 step={brushRange.step}
                 value={brushSize}
                 disabled={loading}
-                onChange={handleBrushSizeChange}
+                onValueChange={value => handleBrushSizeChange(Array.isArray(value) ? value[0] : value)}
               />
             </div>
-            <Button
-              size="sm"
-              iconOnly
-              iconLeft={<Plus size={14} />}
-              disabled={loading}
-              onClick={() => handleBrushSizeChange(Math.min(brushRange.max, brushSize + brushRange.step))}
-            />
+            <Button size="icon-sm" disabled={loading} onClick={() => handleBrushSizeChange(Math.min(brushRange.max, brushSize + brushRange.step))}>
+              <Plus size={14} />
+            </Button>
             <span style={{ fontSize: 12, minWidth: 42, textAlign: 'right' }}>{brushSize}px</span>
           </div>
         </div>
@@ -300,24 +289,30 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
 
       {/* 撤销 / 重做 / 清空 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-        <Tooltip title="撤销">
-          <Button iconLeft={<Undo2 size={14} />} disabled={!canUndo || loading} onClick={handleUndo} style={{ flex: 1 }}>
+        <Tooltip>
+          <TooltipTrigger render={<Button disabled={!canUndo || loading} onClick={handleUndo} style={{ flex: 1 }} />}>
+            <Undo2 size={14} />
             {translate('sidePanel.inpaintUndo')}
-          </Button>
+          </TooltipTrigger>
+          <TooltipContent>撤销</TooltipContent>
         </Tooltip>
-        <Tooltip title="重做">
-          <Button iconLeft={<Redo2 size={14} />} disabled={!canRedo || loading} onClick={handleRedo} style={{ flex: 1 }}>
+        <Tooltip>
+          <TooltipTrigger render={<Button disabled={!canRedo || loading} onClick={handleRedo} style={{ flex: 1 }} />}>
+            <Redo2 size={14} />
             {translate('sidePanel.inpaintRedo')}
-          </Button>
+          </TooltipTrigger>
+          <TooltipContent>重做</TooltipContent>
         </Tooltip>
-        <Button iconLeft={<Trash2 size={14} />} tone="danger" variant="outline" disabled={loading} onClick={handleClearAll} style={{ flex: 1 }}>
+        <Button variant="destructive" disabled={loading} onClick={handleClearAll} style={{ flex: 1 }}>
+          <Trash2 size={14} />
           {translate('sidePanel.inpaintClear')}
         </Button>
       </div>
 
       {/* 导出按钮 */}
-      <Button block loading={loading} onClick={handleExport}>
-        {translate('sidePanel.inpaintConfirm')}
+      <Button className="w-full" disabled={loading} onClick={handleExport}>
+        {loading && <Spinner />}
+        {loading ? translate('sidePanel.inpaintProcessing') : translate('sidePanel.inpaintConfirm')}
       </Button>
     </div>
   );

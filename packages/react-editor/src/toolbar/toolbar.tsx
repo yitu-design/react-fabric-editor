@@ -19,7 +19,6 @@ import { FigureToolbar } from './figure-toolbar';
 
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { tokens } from '@ydesign/ui-tokens';
 import { Check, X } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
 
@@ -129,10 +128,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
 
   return (
     <>
-      <NavbarContainer
-        className="ydl-navbar design-toolbar"
-        style={{ backgroundColor: tokens.color.bgContainer.css, color: tokens.color.text.css, borderBottom: `1px solid ${tokens.color.border.css}` }}
-      >
+      <NavbarContainer className="design-toolbar border-b border-border bg-background text-foreground">
         <NavInner>
           {/* 左侧公共 */}
           {!isCrop && <History store={store} />}

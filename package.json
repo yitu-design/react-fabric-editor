@@ -7,8 +7,8 @@
   "packageManager": "pnpm@10.13.1",
   "scripts": {
     "dev:docs": "turbo dev --filter=docs",
-    "dev:demo": "turbo dev --filter=demo --filter=@ydesign/ui-tokens --filter=@ydesign/ui-react --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
-    "build:libs": "turbo build --filter=@ydesign/ui-tokens --filter=@ydesign/ui-react --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
+    "dev:demo": "turbo dev --filter=demo --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
+    "build:libs": "turbo build --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
     "changeset": "changeset",
     "version": "changeset version && pnpm sync-changelog && pnpm install --lockfile-only",
     "release": "pnpm build:libs && changeset publish",

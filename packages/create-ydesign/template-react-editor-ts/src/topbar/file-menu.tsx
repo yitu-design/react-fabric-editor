@@ -1,97 +1,93 @@
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import type { ProjectType } from '../project';
-import { Dropdown, Button, Modal } from '@ydesign/ui-react';
+import { Button } from '@ydesign/react-editor/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@ydesign/react-editor/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@ydesign/react-editor/components/ui/dropdown-menu';
 import { Menu, Plus, Languages, Check } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 
 import { CreateDesign } from './create-design';
 
-const { confirm } = Modal;
-
 export const FileMenu = observer(({ store, project }: { store: StoreType; project: ProjectType }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const items = [
-    {
-      label: translate('topbar.newDesign'),
-      key: 'new_design',
-      icon: <Plus size={16} />,
-    },
-    {
-      label: translate('topbar.language'),
-      key: 'language',
-      icon: (
-        <div style={{ height: 22, display: 'flex', alignItems: 'center' }}>
-          <Languages size={16} />
-        </div>
-      ),
-      children: [
-        {
-          key: 'en',
-          label: 'English',
-          onClick: () => {
-            project.setLanguage('en');
-          },
-          extra: project.language === 'en' ? <Check size={16} /> : null,
-        },
-        {
-          key: 'zh',
-          label: '中文',
-          onClick: () => {
-            project.setLanguage('zh');
-          },
-          extra: project.language === 'zh' ? <Check size={16} /> : null,
-        },
-      ],
-    },
-  ];
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const pendingSizeRef = useRef<unknown>(null);
 
   return (
     <>
-      <Dropdown
-        placement="bottom-start"
-        menu={{
-          items,
-          onClick: ({ key }) => {
-            if (key === 'new_design') {
-              setIsModalOpen(true);
-            }
-          },
-        }}
-        style={{ width: 188 }}
-      >
-        <Button variant="ghost" tone="neutral" iconOnly>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={translate('topbar.fileMenu')} />}>
           <Menu size={16} />
-        </Button>
-      </Dropdown>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-48">
+          <DropdownMenuItem onClick={() => setIsModalOpen(true)}>
+            <Plus size={16} />
+            {translate('topbar.newDesign')}
+          </DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <Languages size={16} />
+              {translate('topbar.language')}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem onClick={() => project.setLanguage('en')}>
+                English
+                {project.language === 'en' && <Check className="ml-auto" size={16} />}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => project.setLanguage('zh')}>
+                中文
+                {project.language === 'zh' && <Check className="ml-auto" size={16} />}
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <CreateDesign
         visible={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onConfirm={size => {
-          confirm({
-            title: '创建设计后，将新建画布，当前海报内容可在作图记录中查看。',
-            okText: '确定',
-            cancelText: '取消',
-            onOk() {
-              console.log(size);
-              // const createInfo = JSON.stringify({ bg: { backgroundColor: size.bgColor } });
-              // const params = new URLSearchParams({
-              //   create: '',
-              //   createEmptyPoster: 'true',
-              //   createInfo,
-              //   height: String(size.height),
-              //   unit: size.unit,
-              //   width: String(size.width),
-              // });
-              // window.open(`${project.urls.editorUrl}?${params.toString()}`, '_blank');
-            },
-          });
+          pendingSizeRef.current = size;
+          setConfirmOpen(true);
         }}
         store={store}
         project={project}
       />
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>确认创建设计</DialogTitle>
+            <DialogDescription>创建设计后，将新建画布，当前海报内容可在作图记录中查看。</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOpen(false)}>取消</Button>
+            <Button
+              onClick={() => {
+                console.log(pendingSizeRef.current);
+                setConfirmOpen(false);
+              }}
+            >
+              确定
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 });

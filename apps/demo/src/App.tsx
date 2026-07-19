@@ -10,7 +10,8 @@ import { useProject } from './project';
 import { Topbar } from './topbar/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
 import { ThemeSwitcher } from '@ydesign/react-editor/theme';
-import { Spin } from '@ydesign/ui-react';
+import { Spinner } from '@ydesign/react-editor/components/ui/spinner';
+import { Toaster } from '@ydesign/react-editor/components/ui/sonner';
 
 import type { ParamsType } from './main';
 
@@ -143,15 +144,15 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
         height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        background: 'var(--ydl-color-bg-layout)',
+        background: 'var(--background)',
       }}
     >
       {/* 演示用主题切换器：明暗 + 11 个主色预设。固定到右上角，仅在 demo 中出现。 */}
 
       <div
         style={{
-          background: 'var(--ydl-color-bg-elevated)',
-          borderBottom: '1px solid var(--ydl-color-border)',
+          background: 'var(--popover)',
+          borderBottom: '1px solid var(--border)',
           display: 'flex',
           justifyContent: 'flex-start',
           padding: '10px 15px',
@@ -195,10 +196,14 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
               color: 'white',
             }}
           >
-            <Spin tip={translate('topbar.statusLoading')} />
+            <div className="flex items-center gap-2">
+              <Spinner className="size-5" />
+              <span>{translate('topbar.statusLoading')}</span>
+            </div>
           </div>
         </div>
       )}
+      <Toaster richColors position="top-center" />
     </div>
   );
 }

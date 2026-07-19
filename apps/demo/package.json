@@ -12,8 +12,6 @@
   "dependencies": {
     "@ydesign/core": "workspace:*",
     "@ydesign/react-editor": "workspace:*",
-    "@ydesign/ui-react": "workspace:*",
-    "@ydesign/ui-tokens": "workspace:*",
     "axios": "^1.13.6",
     "clsx": "^2.1.1",
     "lucide-react": "^0.553.0",

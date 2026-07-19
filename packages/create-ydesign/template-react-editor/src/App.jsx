@@ -11,8 +11,9 @@ import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import { setTranslations } from '@ydesign/react-editor/config';
 import { translate } from '@ydesign/react-editor/utils/l10n';
-import { Spin } from '@ydesign/ui-react';
 import { ThemeSwitcher } from '@ydesign/react-editor/theme';
+import { Spinner } from '@ydesign/react-editor/components/ui/spinner';
+import { Toaster } from '@ydesign/react-editor/components/ui/sonner';
 
 import '@ydesign/react-editor/style.css';
 
@@ -66,13 +67,13 @@ function App({ store }) {
         height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        background: 'var(--ydl-color-bg-layout)',
+        background: 'var(--background)',
       }}
     >
       <div
         style={{
-          background: 'var(--ydl-color-bg-elevated)',
-          borderBottom: '1px solid var(--ydl-color-border)',
+          background: 'var(--card)',
+          borderBottom: '1px solid var(--border)',
           display: 'flex',
           justifyContent: 'flex-start',
           padding: '10px 15px',
@@ -107,9 +108,13 @@ function App({ store }) {
             justifyContent: 'center',
           }}
         >
-          <Spin tip={translate('topbar.statusLoading')} />
+          <div className="flex items-center gap-2 text-white">
+            <Spinner className="size-5" />
+            <span>{translate('topbar.statusLoading')}</span>
+          </div>
         </div>
       )}
+      <Toaster richColors position="top-center" />
     </div>
   );
 }

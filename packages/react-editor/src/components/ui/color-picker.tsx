@@ -112,6 +112,7 @@ const SingleColorPanel = ({
   const color = useMemo(() => new Color(value), [value]);
   const [hexDraft, setHexDraft] = useState(color.toHexString().toUpperCase());
   const [editingHex, setEditingHex] = useState(false);
+  const completeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const eyeDropper =
     typeof window === 'undefined'
       ? undefined
@@ -125,6 +126,29 @@ const SingleColorPanel = ({
     if (!editingHex) setHexDraft(color.toHexString().toUpperCase());
   }, [color, editingHex]);
 
+  useEffect(
+    () => () => {
+      if (completeTimerRef.current) clearTimeout(completeTimerRef.current);
+    },
+    []
+  );
+
+  const scheduleChangeComplete = (nextColor: string) => {
+    if (completeTimerRef.current) clearTimeout(completeTimerRef.current);
+    completeTimerRef.current = setTimeout(() => {
+      completeTimerRef.current = null;
+      onChangeComplete(nextColor);
+    }, 100);
+  };
+
+  const completePickerChange = (nextColor: string) => {
+    if (completeTimerRef.current) {
+      clearTimeout(completeTimerRef.current);
+      completeTimerRef.current = null;
+    }
+    onChangeComplete(nextColor);
+  };
+
   const withAlpha = (hex: string, alpha: number) => {
     const rgb = new Color(hex).toRgb();
     return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
@@ -135,12 +159,20 @@ const SingleColorPanel = ({
       setHexDraft(color.toHexString().toUpperCase());
       return;
     }
-    onChangeComplete(withAlpha(hexDraft, color.getAlpha()));
+    completePickerChange(withAlpha(hexDraft, color.getAlpha()));
   };
 
   return (
     <div className="space-y-3">
-      <RgbaStringColorPicker className="editor-color-picker" color={color.toRgbString()} onChange={onChange} onChangeEnd={onChangeComplete} />
+      <RgbaStringColorPicker
+        className="editor-color-picker"
+        color={color.toRgbString()}
+        onChange={nextColor => {
+          onChange(nextColor);
+          scheduleChangeComplete(nextColor);
+        }}
+        onChangeEnd={completePickerChange}
+      />
       <div className="grid grid-cols-[auto_minmax(0,1fr)_96px] items-center gap-2">
         {eyeDropper && (
           <Button
@@ -153,7 +185,7 @@ const SingleColorPanel = ({
                 const result = await new eyeDropper().open();
                 const nextColor = withAlpha(result.sRGBHex, color.getAlpha());
                 onChange(nextColor);
-                onChangeComplete(nextColor);
+                completePickerChange(nextColor);
               } catch {
                 // The browser rejects when the user cancels the eyedropper.
               }
@@ -171,7 +203,9 @@ const SingleColorPanel = ({
             const nextValue = event.target.value.startsWith('#') ? event.target.value : `#${event.target.value}`;
             setHexDraft(nextValue);
             if (/^#[0-9a-f]{6}$/i.test(nextValue)) {
-              onChange(withAlpha(nextValue, color.getAlpha()));
+              const nextColor = withAlpha(nextValue, color.getAlpha());
+              onChange(nextColor);
+              scheduleChangeComplete(nextColor);
             }
           }}
           onBlur={() => {
@@ -193,12 +227,14 @@ const SingleColorPanel = ({
             onChange={event => {
               const alpha = event.currentTarget.valueAsNumber;
               if (Number.isNaN(alpha)) return;
-              onChange(withAlpha(color.toHexString(), clamp(alpha, 0, 100) / 100));
+              const nextColor = withAlpha(color.toHexString(), clamp(alpha, 0, 100) / 100);
+              onChange(nextColor);
+              scheduleChangeComplete(nextColor);
             }}
             onBlur={event => {
               const alpha = event.currentTarget.valueAsNumber;
               if (Number.isNaN(alpha)) return;
-              onChangeComplete(withAlpha(color.toHexString(), clamp(alpha, 0, 100) / 100));
+              completePickerChange(withAlpha(color.toHexString(), clamp(alpha, 0, 100) / 100));
             }}
           />
           <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xs text-muted-foreground">%</span>

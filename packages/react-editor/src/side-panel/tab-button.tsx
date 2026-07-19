@@ -1,5 +1,4 @@
 import styled from 'styled-components';
-import { tokens } from '@ydesign/ui-tokens';
 import { mobileStyle } from '@/utils/screen';
 
 const SidePanelTab = styled.div`
@@ -14,9 +13,14 @@ const SidePanelTab = styled.div`
   cursor: pointer;
   white-space: pre;
 
-  &:hover,
+  &:hover {
+    background-color: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+
   &.active {
-    background-color: var(--side-panel-tab-active-bg);
+    background-color: color-mix(in srgb, var(--sidebar-primary) 12%, var(--sidebar));
+    color: var(--sidebar-primary);
   }
   ${mobileStyle('\n    height: 62px;\n    padding-top: 9px;\n    min-width: 78px;\n    width: min-content;\n  ')}
 `;
@@ -30,11 +34,7 @@ interface SectionTabProps {
 }
 export const SectionTab = ({ children, name, iconSize, onClick, active }: SectionTabProps) => {
   return (
-    <SidePanelTab
-      className={`design-side-panel-tab ${active ? 'active' : ''}`}
-      onClick={onClick}
-      style={{ '--side-panel-tab-active-bg': tokens.color.primaryBg.css } as React.CSSProperties}
-    >
+    <SidePanelTab className={`design-side-panel-tab ${active ? 'active' : ''}`} onClick={onClick}>
       <div style={{ fontSize: iconSize || 14 }}>{children}</div>
       <div style={{ paddingTop: 3, userSelect: 'none' }}>{name}</div>
     </SidePanelTab>

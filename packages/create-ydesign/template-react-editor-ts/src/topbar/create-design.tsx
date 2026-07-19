@@ -2,8 +2,20 @@
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import type { ProjectType } from '../project';
 import type { ApiResponse } from '../utils/use-axios';
-import { ColorPicker, Modal, Button, InputNumber, Select, Tooltip, message, type Color } from '@ydesign/ui-react';
-import { tokens } from '@ydesign/ui-tokens';
+import { Button } from '@ydesign/react-editor/components/ui/button';
+import { ColorPicker, type Color } from '@ydesign/react-editor/components/ui/color-picker';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@ydesign/react-editor/components/ui/dialog';
+import { Input } from '@ydesign/react-editor/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ydesign/react-editor/components/ui/select';
+import { toast } from '@ydesign/react-editor/components/ui/sonner';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ydesign/react-editor/components/ui/tooltip';
 import {
   Grid2X2,
   Star,
@@ -548,6 +560,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
   const [bgColor, setBgColor] = useState<string>('#ffffff');
 
   const [psdVisible, setPsdVisible] = useState(false);
+  const [popupHelpOpen, setPopupHelpOpen] = useState(false);
 
   // 将当前输入值转换为 px
   const widthInPx = useMemo(
@@ -655,47 +668,27 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
 
   return (
     <>
-      <Modal
-        title="创建设计"
+      <Dialog
         open={visible}
-        onCancel={onClose}
-        footer={null}
-        width={880}
-        maskClosable={false}
-        styles={{
-          body: {
-            display: 'flex',
-            flex: 1,
-            padding: '20px',
-            height: '100%',
-            overflow: 'hidden',
-          },
-          container: {
-            height: 550,
-            display: 'flex',
-            flexDirection: 'column',
-          },
+        onOpenChange={open => {
+          if (!open) onClose();
         }}
       >
-        <div
-          className="createrSideBar"
-          style={
-            {
-              width: 140,
-              '--sidebar-active-bg': tokens.color.primaryBg.css,
-              '--sidebar-hover-bg': tokens.color.primaryBgHover.css,
-            } as React.CSSProperties
-          }
-        >
+        <DialogContent className="flex h-[550px] max-w-[880px] flex-col overflow-hidden p-0">
+          <DialogHeader className="border-b px-5 py-4">
+            <DialogTitle>创建设计</DialogTitle>
+          </DialogHeader>
+          <div className="flex min-h-0 flex-1 overflow-hidden p-5">
+        <div className="createrSideBar" style={{ width: 140 }}>
           {categories.map(item => (
             <div
               key={item.key}
               data-active={item.key === activeCategory}
               className={cn(
                 'createrSideBarItem',
-                `flex h-[40px] px-2 mb-2 cursor-pointer rounded-md items-center hover:bg-[var(--sidebar-hover-bg)]`,
+                'flex h-[40px] px-2 mb-2 cursor-pointer rounded-md items-center hover:bg-accent',
                 {
-                  'bg-[var(--sidebar-active-bg)] hover:bg-[var(--sidebar-active-bg)]': item.key === activeCategory,
+                  'bg-primary/10 text-primary hover:bg-primary/15': item.key === activeCategory,
                 }
               )}
               onClick={() => handleCategoryClick(item.key)}
@@ -720,7 +713,7 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                         const file = input.files?.[0];
                         if (!file) return;
                         try {
-                          message.loading('正在上传...', 0);
+                          toast.loading('正在上传...');
                           const post = uploadImage();
                           const formData = new FormData();
                           formData.append('file', file);
@@ -737,59 +730,33 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                             height: String(height),
                             unit: 'px',
                           });
-                          message.destroy();
+                          toast.dismiss();
                           const targetUrl = `${project.urls.editorUrl}/?${params.toString()}&open=${encodedUrl}`;
                           const newWindow = window.open(targetUrl, '_blank');
                           if (!newWindow || newWindow.closed) {
-                            Modal.info({
-                              title: '允许显示弹出窗口',
-                              width: 480,
-                              content: (
-                                <div style={{ padding: '16px 0' }}>
-                                  <p style={{ marginBottom: 8, color: '#666' }}>你需要授权本站在浏览器打开多个窗口。</p>
-                                  <div style={{ marginBottom: 12 }}>
-                                    <p>
-                                      <b>第1步</b>
-                                    </p>
-                                    <p>点击浏览器右侧顶部弹出的阻止程序图标。</p>
-                                  </div>
-                                  <div style={{ marginBottom: 12 }}>
-                                    <p>
-                                      <b>第2步</b>
-                                    </p>
-                                    <p>点击始终允许显示弹出式窗口和进行重定向。</p>
-                                  </div>
-                                  <div style={{ marginBottom: 12 }}>
-                                    <p>
-                                      <b>第3步</b>
-                                    </p>
-                                    <p>点击完成按钮，即可正常使用功能啦~</p>
-                                  </div>
-                                </div>
-                              ),
-                              okText: '我知道啦',
-                            });
+                            setPopupHelpOpen(true);
                           }
                         } catch (err: any) {
-                          message.destroy();
+                          toast.dismiss();
                           const errMsg = err?.message || '上传失败，请重试';
-                          message.error(errMsg);
+                          toast.error(errMsg);
                           console.error('上传失败:', errMsg, err);
                         }
                       };
                       input.click();
                     }}
                   >
-                    <ImagePlus style={{ color: tokens.color.primary.css }} />
+                    <ImagePlus className="text-primary" />
                     <span>打开图片</span>
                   </OpenBtn>
-                  <Tooltip title="仅支持psd格式文件">
-                    <span style={{ marginLeft: 12, flex: 1, display: 'flex' }}>
+                  <Tooltip>
+                    <TooltipTrigger render={<span style={{ marginLeft: 12, flex: 1, display: 'flex' }} />}>
                       <OpenBtn style={{ flex: 1, width: '100%' }} onClick={() => setPsdVisible(true)}>
-                        <FolderPlus style={{ color: tokens.color.primary.css }} />
+                        <FolderPlus className="text-primary" />
                         <span>打开PSD</span>
                       </OpenBtn>
-                    </span>
+                    </TooltipTrigger>
+                    <TooltipContent>仅支持psd格式文件</TooltipContent>
                   </Tooltip>
                 </div>
                 {presetSizes.map(item => (
@@ -815,44 +782,50 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                         <div className="customCreateRow">
                           <div className="Widget sizeInpueBox">
                             <div className="sizeInput">
-                              <InputNumber
-                                prefix="宽"
-                                value={customWidth}
+                              <div className="relative">
+                              <span className="pointer-events-none absolute left-2.5 top-1/2 z-10 -translate-y-1/2 text-xs text-muted-foreground">宽</span>
+                              <Input
+                                type="number"
+                                value={customWidth ?? ''}
                                 min={0}
                                 step={1}
-                                status={isTooLarge || isTooSmall ? 'error' : undefined}
-                                onChange={handleWidthChange}
+                                aria-invalid={isTooLarge || isTooSmall}
+                                onChange={event => handleWidthChange(event.target.value === '' ? null : event.target.valueAsNumber)}
+                                className="pl-8"
                                 style={{ width: '100%' }}
                               />
-                            </div>
-                            <Tooltip title={isLocked ? '解锁比例' : '锁定比例'}>
-                              <div className="linkIcon" style={{ cursor: 'pointer' }} onClick={toggleLock}>
-                                {isLocked ? <LockKeyhole size={16} /> : <LockKeyholeOpen size={16} />}
                               </div>
+                            </div>
+                            <Tooltip>
+                              <TooltipTrigger render={<div className="linkIcon" style={{ cursor: 'pointer' }} onClick={toggleLock} />}>
+                                {isLocked ? <LockKeyhole size={16} /> : <LockKeyholeOpen size={16} />}
+                              </TooltipTrigger>
+                              <TooltipContent>{isLocked ? '解锁比例' : '锁定比例'}</TooltipContent>
                             </Tooltip>
                             <div className="sizeInput">
-                              <InputNumber
-                                prefix="高"
-                                value={customHeight}
+                              <div className="relative">
+                              <span className="pointer-events-none absolute left-2.5 top-1/2 z-10 -translate-y-1/2 text-xs text-muted-foreground">高</span>
+                              <Input
+                                type="number"
+                                value={customHeight ?? ''}
                                 min={0}
                                 step={1}
-                                status={isTooLarge || isTooSmall ? 'error' : undefined}
-                                onChange={handleHeightChange}
+                                aria-invalid={isTooLarge || isTooSmall}
+                                onChange={event => handleHeightChange(event.target.value === '' ? null : event.target.valueAsNumber)}
+                                className="pl-8"
                                 style={{ width: '100%' }}
                               />
+                              </div>
                             </div>
                             <div className="sizeUnitSelect" style={{ width: 98, marginLeft: 12, flexShrink: 0 }}>
-                              <Select
-                                className="ydl-select--compact"
-                                value={customUnit}
-                                style={{ width: 98 }}
-                                onChange={handleUnitChange}
-                                options={[
-                                  { label: 'px 像素', value: 'px' },
-                                  { label: 'cm 厘米', value: 'cm' },
-                                  { label: 'mm 毫米', value: 'mm' },
-                                ]}
-                              />
+                              <Select value={customUnit} onValueChange={value => handleUnitChange(value as string)}>
+                                <SelectTrigger className="w-[98px]"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="px">px 像素</SelectItem>
+                                  <SelectItem value="cm">cm 厘米</SelectItem>
+                                  <SelectItem value="mm">mm 毫米</SelectItem>
+                                </SelectContent>
+                              </Select>
                             </div>
                           </div>
                           <div className="widgets-color-picker" style={{ width: 98, marginLeft: 12 }}>
@@ -873,8 +846,6 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
                             />
                           </div>
                           <Button
-                            variant="solid"
-                            tone="primary"
                             disabled={isInvalid}
                             style={{ width: 98, marginLeft: 12, flexShrink: 0 }}
                             onClick={handleCreate}
@@ -911,7 +882,25 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
             </div>
           </div>
         </CreaterContent>
-      </Modal>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={popupHelpOpen} onOpenChange={setPopupHelpOpen}>
+        <DialogContent className="max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle>允许显示弹出窗口</DialogTitle>
+            <DialogDescription>你需要授权本站在浏览器打开多个窗口。</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p><b>第1步</b>：点击浏览器右侧顶部弹出的阻止程序图标。</p>
+            <p><b>第2步</b>：点击始终允许显示弹出式窗口和进行重定向。</p>
+            <p><b>第3步</b>：点击完成按钮，即可正常使用功能。</p>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setPopupHelpOpen(false)}>我知道啦</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <PSDParser visible={psdVisible && visible} onClose={() => setPsdVisible(false)} />
     </>
   );

@@ -14,7 +14,8 @@
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { reaction } from 'mobx';
-import { Button, message } from '@ydesign/ui-react';
+import { Button } from '@ydesign/react-editor/components/ui/button';
+import { toast } from '@ydesign/react-editor/components/ui/sonner';
 import { Loader2 } from 'lucide-react';
 import { Rect, FabricObject, Group, generateObjectId } from '@ydesign/core';
 import type { StoreType } from '@ydesign/react-editor/model/store';
@@ -69,7 +70,7 @@ function getSourcePhotos(canvas: any): FabricObject[] {
 async function layoutIdPhoto(store: StoreType, paper: (typeof PAPER_SIZES)[number]) {
   const editor = store.editor;
   if (!editor) {
-    message.error('编辑器未初始化');
+    toast.error('编辑器未初始化');
     return;
   }
 
@@ -80,14 +81,14 @@ async function layoutIdPhoto(store: StoreType, paper: (typeof PAPER_SIZES)[numbe
   if (!cachedData) {
     const photoObjects = getSourcePhotos(canvas);
     if (photoObjects.length === 0) {
-      message.warning('画布中没有证件照，请先添加一张证件照');
+      toast.warning('画布中没有证件照，请先添加一张证件照');
       return;
     }
     const photo = photoObjects[0];
     const photoWidth = (photo.width || 0) * (photo.scaleX || 1);
     const photoHeight = (photo.height || 0) * (photo.scaleY || 1);
     if (photoWidth <= 0 || photoHeight <= 0) {
-      message.warning('证件照尺寸异常');
+      toast.warning('证件照尺寸异常');
       return;
     }
     cachedData = {
@@ -125,7 +126,7 @@ async function layoutIdPhoto(store: StoreType, paper: (typeof PAPER_SIZES)[numbe
   const rows = Math.floor((paperHeightPx + CELL_GAP) / (photoHeight + CELL_GAP));
 
   if (cols <= 0 || rows <= 0) {
-    message.warning('证件照尺寸超过相纸尺寸，无法排版');
+    toast.warning('证件照尺寸超过相纸尺寸，无法排版');
     editor.workareaHandler.auto();
     editor.emit('workarea:changed', { target: workarea, action: 'workarea:resize' });
     return;
@@ -235,17 +236,14 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
   return (
     <div style={{ padding: '12px 8px' }}>
       <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-      <h5 style={{ marginTop: 0, marginBottom: 16, fontSize: 16, fontWeight: 600 }}>
-        {translate('sidePanel.idphotoTitle')}
-      </h5>
+      <h5 style={{ marginTop: 0, marginBottom: 16, fontSize: 16, fontWeight: 600 }}>{translate('sidePanel.idphotoTitle')}</h5>
 
       <div style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 10 }}>
         {PAPER_SIZES.map((paper, index) => (
           <Button
             key={index}
-            variant={activePaper === index ? 'solid' : 'outline'}
-            tone={activePaper === index ? 'primary' : 'neutral'}
-            block
+            variant={activePaper === index ? 'default' : 'outline'}
+            className="w-full"
             size="lg"
             disabled={loading}
             onClick={() => handleLayout(index)}
@@ -277,7 +275,7 @@ export const IdphotoPanel: React.FC<{ store: StoreType }> = observer(({ store })
 
       {activePaper !== null && (
         <div style={{ marginTop: 16, textAlign: 'right' }}>
-          <span style={{ fontSize: 12, color: 'var(--ydl-color-text-secondary)' }}>
+          <span style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>
             {translate('sidePanel.idphotoTip').replace('{size}', PAPER_SIZES[activePaper].label)}
           </span>
         </div>

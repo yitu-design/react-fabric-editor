@@ -10,8 +10,6 @@
   },
   "dependencies": {
     "@ydesign/react-editor": "latest",
-    "@ydesign/ui-react": "latest",
-    "@ydesign/ui-tokens": "latest",
     "axios": "^1.13.6",
     "clsx": "^2.1.1",
     "lucide-react": "^0.553.0",

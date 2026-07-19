@@ -200,7 +200,7 @@ function App() {
 
 ### 主题
 
-SDK 使用 `@ydesign/ui-tokens` 与 shadcn 语义 CSS 变量。demo 中通过 SDK 自带的 `ThemeSwitcher` 切换明暗与主色，业务项目可按需接入。
+SDK 内置 shadcn 组件，主题由 `@ydesign/react-editor/style.css` 中的语义 CSS 变量驱动。demo 中通过 SDK 自带的 `ThemeSwitcher` 切换明暗与主色，业务项目可按需接入，无需额外安装 UI 或 token 包。
 
 ---
 
@@ -630,7 +630,7 @@ import { useLock } from '@ydesign/react-editor/hooks/use-lock';
 
 ### 传递依赖（自动安装）
 
-`@ydesign/core`、`@ydesign/ui-tokens`、`@ydesign/editor-store` 列在本包 `dependencies` 中，标准集成**无需**在业务 `package.json` 中重复声明。
+`@ydesign/core`、`@ydesign/editor-store` 列在本包 `dependencies` 中，标准集成**无需**在业务 `package.json` 中重复声明。shadcn 组件与语义 CSS 变量已直接内置在 `react-editor` 中，不存在需要额外安装的独立 UI 包。
 
 **需要手动安装的情况：** 业务代码直接 `import from '@ydesign/core'`（如自定义 Handler、`ITemplate` 类型）。pnpm 严格模式下传递依赖不可直接 import：
 

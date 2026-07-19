@@ -1,7 +1,10 @@
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { Download, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
-import { Button, Popover, Slider, Select } from '@ydesign/ui-react';
+import { Button } from '@ydesign/react-editor/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@ydesign/react-editor/components/ui/popover';
+import { Slider } from '@ydesign/react-editor/components/ui/slider';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ydesign/react-editor/components/ui/select';
 import { observer } from 'mobx-react-lite';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 
@@ -20,23 +23,28 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
   const isImage = type === 'png' || type === 'jpeg';
 
   return (
-    <Popover
-      placement="bottom-end"
-      content={
-        <div className="w-80">
+    <Popover>
+      <PopoverTrigger render={<Button className="w-[155px]" />}>
+        <Download size={16} />
+        {translate('toolbar.download')}
+        <ChevronDown size={14} />
+      </PopoverTrigger>
+      <PopoverContent align="end" side="bottom" className="w-80">
+        <div>
           <div className="mb-4">
             <div style={{ marginBottom: '8px' }} className="text-gray-500">
               {translate('toolbar.fileType')}
             </div>
-            <Select
-              value={type}
-              onChange={value => setType(value as DownloadFormat)}
-              options={[
-                { value: 'png', label: 'PNG' },
-                { value: 'jpeg', label: 'JPEG' },
-                { value: 'json', label: 'JSON' },
-              ]}
-            />
+            <Select value={type} onValueChange={value => setType(value as DownloadFormat)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="png">PNG</SelectItem>
+                <SelectItem value="jpeg">JPEG</SelectItem>
+                <SelectItem value="json">JSON</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           {isImage ? (
@@ -51,15 +59,12 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
                     max={1}
                     value={quality}
                     step={0.2}
-                    onChange={setQuality}
-                    marks={{
-                      0.2: '20%',
-                      0.4: '40%',
-                      0.6: '60%',
-                      0.8: '80%',
-                      1: '100%',
-                    }}
+                    onValueChange={value => setQuality(Array.isArray(value) ? value[0] : value)}
                   />
+                  <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+                    <span>20%</span>
+                    <span>100%</span>
+                  </div>
                 </div>
               </div>
               <div className="mb-4">
@@ -72,8 +77,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
                     max={3}
                     value={multiplier}
                     step={0.5}
-                    onChange={setMultiplier}
-                    marks={{ 0.5: 0.5, 1: 1, 1.5: 1.5, 2: 2, 2.5: 2.5, 3: 3 }}
+                    onValueChange={value => setMultiplier(Array.isArray(value) ? value[0] : value)}
                   />
                 </div>
                 <div className="text-sm text-gray-500 py-1">
@@ -89,10 +93,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
 
           <div>
             <Button
-              variant="solid"
-              tone="primary"
-              block
-              iconLeft={<Download size={16} />}
+              className="w-full"
               onClick={() => {
                 if (type === 'json') {
                   store.saveAsJSON(`${store.name || 'design'}.json`);
@@ -101,16 +102,12 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
                 store.saveAsImage({ format: type, quality, multiplier });
               }}
             >
+              <Download size={16} />
               {translate('toolbar.download')} {type.toUpperCase()}
             </Button>
           </div>
         </div>
-      }
-      trigger="click"
-    >
-      <Button variant="solid" tone="primary" iconLeft={<Download size={16} />} iconRight={<ChevronDown size={14} />} style={{ width: 155 }}>
-        {translate('toolbar.download')}
-      </Button>
+      </PopoverContent>
     </Popover>
   );
 });

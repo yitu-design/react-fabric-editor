@@ -14,14 +14,6 @@
       "cache": false,
       "persistent": true
     },
-    "@ydesign/ui-tokens#dev": {
-      "cache": false,
-      "persistent": true
-    },
-    "@ydesign/ui-react#dev": {
-      "cache": false,
-      "persistent": true
-    },
     "@ydesign/react-editor#dev": {
       "cache": false,
       "persistent": true

@@ -21,20 +21,6 @@ const TARGET = path.join(ROOT, 'apps/docs/src/pages/changelog.md');
 /** 待同步的发布包，按依赖层级从底到顶排列 */
 const PACKAGES = [
   {
-    name: '@ydesign/ui-tokens',
-    npm: '@ydesign/ui-tokens',
-    description: '跨框架共享的设计 tokens：CSS variables + Tailwind preset + TS 常量。',
-    changelogPath: path.join(ROOT, 'packages/ui-tokens/CHANGELOG.md'),
-    pkgJsonPath: path.join(ROOT, 'packages/ui-tokens/package.json'),
-  },
-  {
-    name: '@ydesign/ui-react',
-    npm: '@ydesign/ui-react',
-    description: 'React UI 组件库，基于 Ark UI 状态机 + @ydesign/ui-tokens。',
-    changelogPath: path.join(ROOT, 'packages/ui-react/CHANGELOG.md'),
-    pkgJsonPath: path.join(ROOT, 'packages/ui-react/package.json'),
-  },
-  {
     name: '@ydesign/core',
     npm: '@ydesign/core',
     description: '画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。',
@@ -51,7 +37,7 @@ const PACKAGES = [
   {
     name: '@ydesign/react-editor',
     npm: '@ydesign/react-editor',
-    description: '官方 React 编辑器 UI 层，基于 @ydesign/ui-react + MobX + mobx-state-tree。',
+    description: '官方 React 编辑器 UI 层，内置 shadcn 组件并基于 MobX + mobx-state-tree。',
     changelogPath: path.join(ROOT, 'packages/react-editor/CHANGELOG.md'),
     pkgJsonPath: path.join(ROOT, 'packages/react-editor/package.json'),
   },
@@ -162,17 +148,7 @@ function buildPackageSection(pkg) {
   }
   const raw = fs.readFileSync(pkg.changelogPath, 'utf8');
   const body = stripCrossPackageChangelogLinks(downgradeHeadings(extractBody(raw)));
-  return [
-    '',
-    `## \`${pkg.name}\``,
-    '',
-    pkg.description,
-    '',
-    body,
-    '',
-    '---',
-    '',
-  ].join('\n');
+  return ['', `## \`${pkg.name}\``, '', pkg.description, '', body, '', '---', ''].join('\n');
 }
 
 function buildFooter() {
@@ -211,12 +187,7 @@ function buildFooter() {
 }
 
 function main() {
-  const out = [
-    buildHeader(),
-    buildSummaryTable(),
-    ...PACKAGES.map(buildPackageSection),
-    buildFooter(),
-  ].join('');
+  const out = [buildHeader(), buildSummaryTable(), ...PACKAGES.map(buildPackageSection), buildFooter()].join('');
 
   fs.mkdirSync(path.dirname(TARGET), { recursive: true });
   fs.writeFileSync(TARGET, out, 'utf8');

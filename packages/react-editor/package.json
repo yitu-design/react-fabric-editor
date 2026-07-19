@@ -60,6 +60,10 @@
       "import": "./dist/canvas/*.js",
       "types": "./dist/canvas/*.d.ts"
     },
+    "./components/*": {
+      "import": "./dist/components/*.js",
+      "types": "./dist/components/*.d.ts"
+    },
     "./model/*": {
       "import": "./dist/model/*.js",
       "types": "./dist/model/*.d.ts"
@@ -118,7 +122,6 @@
     "@base-ui/react": "^1.6.0",
     "@ydesign/core": "workspace:^",
     "@ydesign/editor-store": "workspace:^",
-    "@ydesign/ui-tokens": "workspace:^",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "es-toolkit": "^1.44.0",

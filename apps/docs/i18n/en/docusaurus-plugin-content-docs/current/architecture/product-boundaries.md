@@ -27,7 +27,7 @@ Your business app (templates, CDN, AI, auth, billing)
 | Canvas rendering & interaction | `@ydesign/core` | Selection, snapping, rulers, history, crop, filters, inpaint Handler |
 | Editor state | `@ydesign/editor-store` | `addElement`, `set`, `loadJSON`, `toJSON` |
 | Composable UI shell | `@ydesign/react-editor` | Workspace, Toolbar, SidePanel, Section extension mechanism |
-| Generic UI components | `@ydesign/ui-react` | Button, Input, Modal, ColorPicker… |
+| Built-in UI infrastructure | `@ydesign/react-editor` | shadcn components, Button, Input, Modal, ColorPicker, and semantic CSS variables |
 
 **Goal**: Whether you build a poster tool, T-shirt customizer, ID-photo app, or enterprise template system, you adapt through the same **canvas APIs** — not through SDK-owned business panels.
 
@@ -74,7 +74,7 @@ Typical approach: write a custom `Section`, fetch your API inside `Panel`, then 
 | `inpaint` | Inpaint workflow UI; canvas logic lives in `InpaintHandler`; panel is replaceable |
 
 :::tip Releases & dependencies
-If you only ship `@ydesign/ui-react` (e.g. `Input.allowClear`), you **do not** need to publish `react-editor` — published `react-editor` depends on `^0.1.x` and fresh installs will resolve the latest ui-react patch.
+shadcn components and semantic CSS variables are built into `react-editor`. Changes to this UI infrastructure ship with `react-editor`; no separate UI package needs to be installed or published.
 
 If you only change reference panels like `templates-panel`, you likewise **do not** need a `react-editor` release for SDK contract reasons; put business code in your own Section.
 :::
@@ -132,7 +132,7 @@ store.set({ fill: '#171717' }, store.selectedElements[0]);
 
 - [`<ImagesGrid />`](../side-panel/utils-api): grid + lazy layout — **you supply data**
 - [`SectionTab`](../side-panel/custom-section#about-sectiontab): matches built-in tab styling
-- `@ydesign/ui-react`: generic form & feedback components
+- Built-in `@ydesign/react-editor` shadcn components: generic form and feedback capabilities styled with semantic CSS variables
 
 ---
 
@@ -140,6 +140,7 @@ store.set({ fill: '#171717' }, store.selectedElements[0]);
 
 | Phase | Content |
 |-------|---------|
+| **Done (2026-07-19)** | `react-editor`, the demo, and `create-ydesign` migrated to built-in shadcn components and semantic CSS variables; the legacy UI packages were retired |
 | **Now** | Document boundaries; keep reference Sections in-package for demos |
 | **Near term** | Shrink default `DEFAULT_SECTIONS` to core panels; move template/asset samples to `examples/` |
 | **Later** | `create-ydesign` scaffolds "core Sections + empty template Section placeholder" by default |

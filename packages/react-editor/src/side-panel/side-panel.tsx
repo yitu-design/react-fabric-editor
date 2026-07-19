@@ -18,8 +18,6 @@ import { BackgroundPanel } from './background-panel';
 import { LayersPanel } from './layers-panel';
 import { SizePanel } from './size-panel';
 
-import { tokens } from '@ydesign/ui-tokens';
-
 interface SectionTabProps {
   onClick: any;
   active: boolean;
@@ -300,11 +298,8 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
   const tabsRef = useRef<HTMLDivElement>(null);
   const isNonClosable = currentSection?.nonClosable === true;
   return (
-    <SidePanelContainer
-      className={`bp5-navbar design-side-panel ${store.openedSidePanel ? '' : 'collapsed'}`}
-      style={{ backgroundColor: tokens.color.bgContainer.css, color: tokens.color.text.css }}
-    >
-      <SideTabsContainer className="design-side-tabs-container" ref={tabsRef} style={{ borderRight: `1px solid ${tokens.color.border.css}` }}>
+    <SidePanelContainer className={`bp5-navbar design-side-panel bg-background text-foreground ${store.openedSidePanel ? '' : 'collapsed'}`}>
+      <SideTabsContainer className="design-side-tabs-container border-r border-border" ref={tabsRef}>
         <SideTabsInner className="design-side-tabs-inner">
           {renderSections.map(({ name, Tab }) => {
             return (
@@ -327,8 +322,8 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
       </SideTabsContainer>
       {Panel && (
         <PanelContainer
-          className={clsx('bp5-navbar design-panel-container')}
-          style={{ borderRight: `1px solid ${tokens.color.border.css}`, backgroundColor: tokens.color.bgContainer.css, overflow: 'hidden' }}
+          className={clsx('bp5-navbar design-panel-container border-r border-border bg-background')}
+          style={{ overflow: 'hidden' }}
           onClick={e => {
             // 特殊模式下不允许关闭 panel
             if (isNonClosable) return;

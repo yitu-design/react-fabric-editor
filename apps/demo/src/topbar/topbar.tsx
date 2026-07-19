@@ -7,8 +7,9 @@ import { FileMenu } from './file-menu';
 import type { ProjectType } from '../project';
 import { useProject } from '../project';
 
-import { Input, Tooltip, Button } from '@ydesign/ui-react';
-import { tokens } from '@ydesign/ui-tokens';
+import { Input } from '@ydesign/react-editor/components/ui/input';
+import { Button } from '@ydesign/react-editor/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ydesign/react-editor/components/ui/tooltip';
 import { CloudUpload, Loader, Check } from 'lucide-react';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 import { pxToUnitRounded } from '@ydesign/react-editor/utils/unit';
@@ -76,20 +77,24 @@ const statusConfig: Record<string, { icon: React.ReactNode; textKey: string; col
 const Status = observer(({ project }: { project: ProjectType }) => {
   const config = statusConfig[project.status] || statusConfig.saved;
   return (
-    <Tooltip title={translate(config.textKey)}>
-      <Button
-        variant="ghost"
-        tone="neutral"
-        iconLeft={config.icon}
-        style={{ marginLeft: 14, color: config.color }}
-        onClick={() => {
-          if (project.status === 'save' || project.status === 'saved') {
-            project.save();
-          }
-        }}
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            style={{ marginLeft: 14, color: config.color }}
+            onClick={() => {
+              if (project.status === 'save' || project.status === 'saved') {
+                project.save();
+              }
+            }}
+          />
+        }
       >
+        {config.icon}
         {translate(config.textKey)}
-      </Button>
+      </TooltipTrigger>
+      <TooltipContent>{translate(config.textKey)}</TooltipContent>
     </Tooltip>
   );
 });
@@ -126,9 +131,9 @@ export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
     <NavbarContainer
       className="topbar"
       style={{
-        backgroundColor: tokens.color.bgContainer.css,
-        color: tokens.color.text.css,
-        borderBottom: `1px solid ${tokens.color.border.css}`,
+        backgroundColor: 'var(--background)',
+        color: 'var(--foreground)',
+        borderBottom: '1px solid var(--border)',
       }}
     >
       <NavInner>

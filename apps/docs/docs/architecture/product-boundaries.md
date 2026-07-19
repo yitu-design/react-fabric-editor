@@ -53,7 +53,7 @@ flowchart TB
 | 画布渲染与交互 | `@ydesign/core` | 选中、吸附、标尺、历史、裁剪、滤镜、消除笔 Handler |
 | 编辑器状态 | `@ydesign/editor-store` | `addElement`、`set`、`loadJSON`、`toJSON` |
 | 可组装的 UI 壳子 | `@ydesign/react-editor` | Workspace、Toolbar、SidePanel、Section 扩展机制 |
-| 通用 UI 组件 | `@ydesign/ui-react` | Button、Input、Modal、ColorPicker… |
+| 内置 UI 基础设施 | `@ydesign/react-editor` | shadcn 组件、Button、Input、Modal、ColorPicker 与语义 CSS 变量 |
 
 **目标**：无论你做海报工具、T 恤定制、证件照还是企业内部物料系统，都能通过同一套 **画布 API** 适配，而不是被 SDK 内置的业务面板绑死。
 
@@ -100,7 +100,7 @@ flowchart TB
 | `inpaint` | 消除笔工作流 UI；画布能力在 `InpaintHandler`，面板可替换 |
 
 :::tip 发版与依赖
-只升级 `@ydesign/ui-react`（例如 `Input.allowClear`）时，**不必**发布 `react-editor`——已发布的 `react-editor` 通过 `^0.1.x` 会在新安装时拉到最新 ui-react。
+shadcn 组件与语义 CSS 变量内置在 `react-editor` 中；修改这些 UI 基础设施时，随 `react-editor` 一同发布，无需安装或发布独立 UI 包。
 
 只改 `templates-panel` 等参考实现时，同样**不必**为了 SDK 契约而发 `react-editor`；你的业务代码应放在自己的 Section 里。
 :::
@@ -159,7 +159,7 @@ store.editor?.layerHandler.alignLeft();
 
 - [`<ImagesGrid />`](../side-panel/utils-api)：网格 + 懒加载布局，**数据由你传入**
 - [`SectionTab`](../side-panel/custom-section#sectiontab-说明)：与内置 Tab 风格一致
-- `@ydesign/ui-react`：通用表单与反馈组件
+- `@ydesign/react-editor` 内置 shadcn 组件：通用表单与反馈能力，样式由语义 CSS 变量驱动
 
 ---
 
@@ -167,6 +167,7 @@ store.editor?.layerHandler.alignLeft();
 
 | 阶段 | 内容 |
 |------|------|
+| **已完成（2026-07-19）** | `react-editor`、demo、`create-ydesign` 已迁移至内置 shadcn 组件与语义 CSS 变量；旧 UI 包下线 |
 | **当前** | 文档明确边界；参考 Section 保留在包内便于 Demo；打磨接入体验 |
 | **近期** | 默认 `DEFAULT_SECTIONS` 收缩为「核心面板」；模板/素材示例迁至 examples |
 | **近期** | **多页模式 M0–M3 已落地**：`pages` + `<Pages />` + `toDocumentJSON`（见仓库 `docs/architecture/multi-page-scenes.md`） |

@@ -17,8 +17,6 @@ import { globSync } from 'glob';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-/** dev.mjs 开启：vite watch 仅监听 src/**（上游 CSS 由 dev.mjs 间接触发） */
-const watchUpstream = process.env.REACT_EDITOR_WATCH_UPSTREAM === '1';
 /** vite build --watch：不清空 dist，防止 .d.ts 在 CSS 触发的重建中被删掉 */
 const isWatch = argv.includes('--watch');
 
@@ -44,10 +42,7 @@ const external = [
   /^mobx-state-tree($|\/)/,
   /^styled-components($|\/)/,
   /^@ydesign\/core($|\/)/,
-  /^@ydesign\/ui-tokens($|\/)/,
   /^@ydesign\/editor-store($|\/)/,
-  /^@ydesign\/ui-react($|\/)/,
-  /^@ark-ui\/react($|\/)/,
 ];
 
 export default defineConfig({
@@ -73,14 +68,6 @@ export default defineConfig({
     sourcemap: false,
     cssCodeSplit: false,
     minify: 'esbuild',
-    ...(watchUpstream && isWatch
-      ? {
-          watch: {
-            // 仅监听本包源码；上游 CSS 由 dev.mjs touch globals.css 间接触发重建
-            include: [resolve(__dirname, 'src/**')],
-          },
-        }
-      : {}),
     lib: {
       entry: getEntries(),
       formats: ['es'],
@@ -117,7 +104,9 @@ export default defineConfig({
             const m = nodeModulesId.match(/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?((?:@[^/]+\/)?[^/]+)/);
             if (m) {
               const pkg = m[1].replace('/', '__');
-              return `vendor/${pkg}.js`;
+              // 同一包可能被拆成多个共享 chunk；哈希可避免固定文件名冲突后
+              // Rollup 自动追加序号导致 chunk 间引用错位。
+              return `vendor/${pkg}-[hash].js`;
             }
           }
           // workspace 包（如 @ydesign/core）也提取到 vendor/ 目录

@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import type { Textbox } from '@ydesign/core';
 import type { StoreType } from '@ydesign/react-editor/model/store';
-import { Popover, Button, Input, message } from '@ydesign/ui-react';
+import { Button } from '@ydesign/react-editor/components/ui/button';
+import { Input } from '@ydesign/react-editor/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@ydesign/react-editor/components/ui/popover';
+import { toast } from '@ydesign/react-editor/components/ui/sonner';
 import { Pencil } from 'lucide-react';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 
@@ -20,7 +23,7 @@ export const TextAiWrite = observer(({ store, element }: TextAiWriteProps) => {
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
-      message.warning('请输入写作提示');
+      toast.warning('请输入写作提示');
       return;
     }
 
@@ -31,25 +34,25 @@ export const TextAiWrite = observer(({ store, element }: TextAiWriteProps) => {
       const generated = `【AI】${prompt.trim()}`;
 
       store.set({ text: generated }, element);
-      message.success('已生成文案');
+      toast.success('已生成文案');
       setOpen(false);
       setPrompt('');
     } catch (e) {
-      message.error(e instanceof Error ? e.message : '生成失败');
+      toast.error(e instanceof Error ? e.message : '生成失败');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
-      trigger="click"
-      placement="bottom-start"
-      content={
-        <div style={{ width: 280, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 13, color: 'var(--ydl-color-text-secondary)' }}>描述你想要的文案，AI 将替换当前文字内容</div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button variant="ghost" />}>
+        <Pencil size={16} />
+        {translate('toolbar.aiText.aiWrite')}
+      </PopoverTrigger>
+      <PopoverContent align="start" side="bottom" className="w-[280px]">
+        <div className="flex flex-col gap-3">
+          <div style={{ fontSize: 13, color: 'var(--muted-foreground)' }}>描述你想要的文案，AI 将替换当前文字内容</div>
           <Input
             value={prompt}
             placeholder="例如：写一句夏日促销标语"
@@ -61,15 +64,11 @@ export const TextAiWrite = observer(({ store, element }: TextAiWriteProps) => {
               }
             }}
           />
-          <Button variant="solid" tone="primary" block loading={loading} onClick={handleGenerate}>
-            生成
+          <Button className="w-full" disabled={loading} onClick={handleGenerate}>
+            {loading ? '生成中...' : '生成'}
           </Button>
         </div>
-      }
-    >
-      <Button variant="ghost" tone="neutral" size="md" iconLeft={<Pencil size={16} />}>
-        {translate('toolbar.aiText.aiWrite')}
-      </Button>
+      </PopoverContent>
     </Popover>
   );
 });

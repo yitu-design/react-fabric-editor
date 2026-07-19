@@ -1,8 +1,7 @@
 /**
  * ThemeSwitcher — 明暗 + 主色预设切换（demo / 脚手架参考实现）
  *
- * 样式走 shadcn 语义变量（--background / --muted / --border / --foreground），
- * 逐步替换 ui-react 后仍可继续使用。
+ * 样式统一使用 shadcn 语义变量（--background / --muted / --border / --foreground）。
  */
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';

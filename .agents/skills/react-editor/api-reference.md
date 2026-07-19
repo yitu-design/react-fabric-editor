@@ -371,7 +371,6 @@ import { unitToPx, pxToUnitRounded } from '@ydesign/react-editor/utils/unit';
 packages/
   core/            # Editor + Handlers（Fabric）
   editor-store/    # createStore 实现
-  react-editor/    # UI；model/store 为 re-export
-  ui-react/        # 组件库
+  react-editor/    # UI + 内置 shadcn 组件；model/store 为 re-export
 apps/demo/         # 业务参考实现
 ```
