@@ -1,10 +1,12 @@
-import { FabricObject } from '@ydesign/core';
-import { StoreType } from '@/model/store';
-import { Button, Popover } from '@ydesign/ui-react';
+import type { FabricObject } from '@ydesign/core';
+import type { StoreType } from '@/model/store';
+import { buttonVariants } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Rotate3d, FlipHorizontal, FlipVertical } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 
 import { observer } from 'mobx-react-lite';
+import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
 
 export const FlipButton = observer(({ element, store }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
@@ -30,38 +32,29 @@ export const FlipButton = observer(({ element, store }: { elements?: Array<Fabri
   }, [element]);
 
   return (
-    <Popover
-      trigger="click"
-      content={
-        <div style={{ width: 165, display: 'flex', flexDirection: 'column' }}>
-          <Button
-            variant="ghost"
-            tone="neutral"
-            size="md"
-            block
-            style={{ justifyContent: 'flex-start' }}
-            iconLeft={<FlipHorizontal size={16} />}
-            onClick={flipHorizontally}
-          >
-            {translate('toolbar.flipHorizontally')}
-          </Button>
-          <Button
-            variant="ghost"
-            tone="neutral"
-            size="md"
-            block
-            style={{ justifyContent: 'flex-start' }}
-            iconLeft={<FlipVertical size={16} />}
-            onClick={flipVertically}
-          >
-            {translate('toolbar.flipVertically')}
-          </Button>
-        </div>
-      }
-    >
-      <Button variant="ghost" tone="neutral" size="md" iconLeft={<Rotate3d size={16} />}>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          buttonVariants({
+            variant: 'ghost',
+            className: 'gap-1.5',
+          })
+        )}
+        aria-label={translate('toolbar.flip')}
+      >
+        <Rotate3d size={16} />
         {translate('toolbar.flip')}
-      </Button>
-    </Popover>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" className="w-fit">
+        <DropdownMenuCheckboxItem checked={state.flipX} onCheckedChange={flipHorizontally}>
+          <FlipHorizontal size={16} />
+          {translate('toolbar.flipHorizontally')}
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={state.flipY} onCheckedChange={flipVertically}>
+          <FlipVertical size={16} />
+          {translate('toolbar.flipVertically')}
+        </DropdownMenuCheckboxItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 });

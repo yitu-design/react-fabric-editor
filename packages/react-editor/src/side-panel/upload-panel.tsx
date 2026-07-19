@@ -1,6 +1,7 @@
 import type { StoreType } from '../model/store';
 
-import { Button } from '@ydesign/ui-react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { useRef, useState } from 'react';
 import { Plus, Trash } from 'lucide-react';
 
@@ -34,52 +35,38 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
   const fileRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ height: '45px', paddingTop: '5px' }}>{translate('sidePanel.uploadTip')}</div>
-      <div style={{ marginBottom: '15px' }}>
-        <label htmlFor="input-file">
-          <Button
-            loading={loading}
-            block
-            variant="solid"
-            tone="primary"
-            iconLeft={<Plus size={16} />}
-            onClick={() => {
-              if (fileRef.current) {
-                fileRef.current.click();
-              }
-            }}
-          >
-            {translate('sidePanel.uploadImage')}
-          </Button>
-          <input
-            type="file"
-            ref={fileRef}
-            style={{ display: 'none' }}
-            onChange={async e => {
-              const { target } = e;
-              console.log(target);
-              setLoading(!0);
-              try {
-                if (target.files) {
-                  for (const file of target.files) {
-                    const url = await uploadFunc(file);
-                    const type = getType(file);
-                    let preview = url;
-                    setList(prev =>
-                      prev.concat([{ url: url, type: type, preview: preview, id: String(Math.random() * 1000) }])
-                    );
-                  }
+    <div className="flex h-full flex-col">
+      <div className="h-[45px] pt-1.5">{translate('sidePanel.uploadTip')}</div>
+      <div className="mb-[15px]">
+        <Button className="w-full" disabled={loading} onClick={() => fileRef.current?.click()}>
+          {loading ? <Spinner /> : <Plus size={16} />}
+          {translate('sidePanel.uploadImage')}
+        </Button>
+        <input
+          type="file"
+          ref={fileRef}
+          className="hidden"
+          onChange={async e => {
+            const { target } = e;
+            console.log(target);
+            setLoading(true);
+            try {
+              if (target.files) {
+                for (const file of target.files) {
+                  const url = await uploadFunc(file);
+                  const type = getType(file);
+                  const preview = url;
+                  setList(prev => prev.concat([{ url, type, preview, id: String(Math.random() * 1000) }]));
                 }
-              } catch (e) {
-                console.error(e);
               }
-              setLoading(!1);
-              target.value = '';
-            }}
-            multiple
-          />
-        </label>
+            } catch (e) {
+              console.error(e);
+            }
+            setLoading(false);
+            target.value = '';
+          }}
+          multiple
+        />
       </div>
       <ImagesGrid
         images={list}
@@ -94,10 +81,9 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
             <div>
               <Button
                 variant="ghost"
-                tone="neutral"
-                size="sm"
-                iconOnly
-                style={{ color: 'white' }}
+                size="icon-sm"
+                className="text-white hover:bg-white/10 hover:text-white"
+                aria-label="删除上传文件"
                 onClick={e => {
                   e.stopPropagation();
                   setList(prev => prev.filter(e => e.id !== item.id));

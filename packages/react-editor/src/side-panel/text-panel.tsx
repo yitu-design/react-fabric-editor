@@ -2,7 +2,9 @@ import type { StoreType } from '../model/store';
 import type { FONT } from '@/utils/fonts';
 
 import { useEffect, useState } from 'react';
-import { Tabs, Button, message } from '@ydesign/ui-react';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from 'sonner';
 import styled from 'styled-components';
 import { ImagesGrid } from './images-grid';
 import { Upload, Trash } from 'lucide-react';
@@ -21,7 +23,7 @@ const TextContainer = styled.div`
   display: flex;
   flex-direction: column;
 
-  .bp5-dark & .polotno-text-preview-plain {
+  .dark & .polotno-text-preview-plain {
     filter: invert(1);
   }
 `;
@@ -63,15 +65,15 @@ const FontItem = observer(({ font, onSelect, onRemove }: { font: FONT; onRemove:
       {font.fontFamily + ' text'}
       <Button
         variant="ghost"
-        tone="neutral"
-        iconOnly
-        style={{ position: 'absolute', right: 0, bottom: 0 }}
+        size="icon"
+        className="absolute right-0 bottom-0 text-white hover:bg-white/10 hover:text-white"
+        aria-label="删除字体"
         onClick={e => {
           e.stopPropagation();
           onRemove();
         }}
       >
-        <Trash size={16} style={{ color: 'white' }} />
+        <Trash size={16} />
       </Button>
     </FontContainer>
   );
@@ -82,9 +84,7 @@ const TextButton = (props: any) => {
   return (
     <Button
       variant="ghost"
-      tone="neutral"
-      block
-      className="polotno-close-panel"
+      className="polotno-close-panel w-full"
       onClick={() => {
         if (onSelect) {
           onSelect();
@@ -188,8 +188,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
         <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 50px)' }}>
           <label htmlFor="polotno-font-upload">
             <Button
-              block
-              iconLeft={<Upload size={16} />}
+              className="w-full"
               onClick={() => {
                 const uploadFontInput = document.querySelector('#polotno-font-upload') as HTMLInputElement;
                 if (uploadFontInput) {
@@ -197,6 +196,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
                 }
               }}
             >
+              <Upload size={16} />
               {translate('sidePanel.uploadFont')}
             </Button>
             <input
@@ -208,12 +208,17 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
                 const { target } = e;
                 const file = target.files?.[0];
                 if (file) {
-                  message.loading('Uploading font...', 0);
-                  const base64 = await toBase64(file);
-                  const fontName = file.name.split('.')[0];
-                  store.addFont({ fontFamily: fontName, name: fontName, url: base64 as string });
-                  message.destroy();
-                  message.success('Font uploaded successfully!');
+                  const toastId = toast.loading('Uploading font...');
+                  try {
+                    const base64 = await toBase64(file);
+                    const fontName = file.name.split('.')[0];
+                    store.addFont({ fontFamily: fontName, name: fontName, url: base64 as string });
+                    toast.success('Font uploaded successfully!', { id: toastId });
+                  } catch {
+                    toast.error('Font upload failed.', { id: toastId });
+                  } finally {
+                    target.value = '';
+                  }
                 }
               }}
             />
@@ -244,8 +249,21 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
   ];
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Tabs defaultActiveKey="text" activeKey={mode} items={items} onChange={onChange} styles={{ content: { height: '100%' } }} />
+    <div className="flex h-full flex-col">
+      <Tabs value={mode} onValueChange={onChange} className="min-h-0 flex-1">
+        <TabsList className="grid w-full grid-cols-2">
+          {items.map(item => (
+            <TabsTrigger key={item.key} value={item.key}>
+              {item.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {items.map(item => (
+          <TabsContent key={item.key} value={item.key} className="min-h-0 overflow-hidden">
+            {item.children}
+          </TabsContent>
+        ))}
+      </Tabs>
     </div>
   );
 });
