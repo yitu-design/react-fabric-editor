@@ -35,8 +35,6 @@ const ToggleInner = styled.div`
   overflow: hidden;
   border-radius: 5px;
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.12);
-  color: var(--popover-foreground);
-  background: var(--popover);
 `;
 
 const Panel = styled.div`
@@ -280,7 +278,7 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
       {/* height:0 壳：插在 flex 流的画布底边，与 ZoomButtons 同一参照 */}
       <ToggleWrap>
         <ToggleInner>
-          <Button variant="ghost" size="sm" className="h-[35px]" onClick={() => setOpened(v => !v)}>
+          <Button variant="outline" size="sm" className="h-[35px]" onClick={() => setOpened(v => !v)}>
             {translate('workspace.pages') || 'Pages'}
           </Button>
         </ToggleInner>

@@ -5,6 +5,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { mobileStyle } from '@/utils/screen';
 
 import type { StoreType } from '../model/store';
@@ -46,10 +47,12 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger
-            className={buttonVariants({
-              variant: 'outline',
-              className: 'min-w-16 px-2.5 tabular-nums',
-            })}
+            className={cn(
+              buttonVariants({
+                variant: 'outline',
+                className: 'min-w-16 px-2.5 tabular-nums',
+              })
+            )}
             aria-label="选择缩放比例"
           >
             {Math.round(100 * store.scale)}%

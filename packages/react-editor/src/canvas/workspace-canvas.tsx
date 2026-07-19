@@ -110,7 +110,7 @@ export const WorkspaceCanvas = observer(({ store }: WorkspaceProps) => {
       id="canvas_container"
       ref={containerRef}
       style={{ flex: 1, position: 'relative', overflow: 'hidden' }}
-      className="bg-[#ecf0f1] dark:bg-[#92969d]"
+      className="bg-[#ecf0f1] dark:bg-[#1c1c1c]"
     >
       {/* 透明背景棋盘格 - 仅覆盖 workarea 区域，在 canvas 下层 */}
       {showCheckerboard && workareaRect && (
