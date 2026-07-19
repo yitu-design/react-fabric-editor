@@ -7,7 +7,6 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Crop } from 'lucide-react';
-import styled from 'styled-components';
 
 import { FiltersPicker } from '../toolbar/filters-picker';
 import { extendToolbar, ElementContainer } from './element-container';
@@ -35,10 +34,6 @@ subTypes.forEach(e => {
 FIGURES.forEach((e: any) => {
   e.url = svgToURL(figureToSvg(e));
 });
-
-const ShapesContainer = styled.div`
-  height: 220px;
-`;
 
 type Props = {
   store: StoreType;
@@ -114,7 +109,6 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
 });
 export const ImageClip = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
   const shapes = PathShapeLibs.reduce<PathPoolItem[]>((acc, item) => acc.concat(item.children), []);
-  const ceilHeight = Math.ceil(shapes.length / 4) || 1;
 
   return element.clipPath ? (
     <Button
@@ -141,34 +135,31 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
         {translate('toolbar.clip')}
       </PopoverTrigger>
       <PopoverContent align="center" className="w-[316px] p-2">
-        <div className="max-h-[313px] overflow-y-auto">
-          <ShapesContainer style={{ height: 80 * ceilHeight, width: 300 }}>
-            <div className="shape-list mb-2 flex flex-wrap content-start">
-              {shapes.map((shape, index) => {
-                return (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="shape-item relative aspect-square h-auto w-1/4 shrink-0 p-0"
-                    key={index}
-                    aria-label={`选择裁剪形状 ${index + 1}`}
-                    onClick={() => {
-                      store.editor?.objectsHandler.createMaskElement(element, shape);
-                      store._triggerUpdate();
-                    }}
-                  >
-                    <span className="shape-content absolute inset-0 flex items-center justify-center">
-                      <svg overflow="visible" width="50" height="50">
-                        <g transform={`scale(${50 / shape.viewBox[0]}, ${50 / shape.viewBox[1]}) translate(0,0) matrix(1,0,0,1,0,0)`}>
-                          <path className="shape-path" d={shape.path} fill={'#ccc'} strokeMiterlimit={8} strokeLinecap="butt" />
-                        </g>
-                      </svg>
-                    </span>
-                  </Button>
-                );
-              })}
-            </div>
-          </ShapesContainer>
+        <div className="grid max-h-[313px] grid-cols-4 gap-1 overflow-y-auto">
+          {shapes.map((shape, index) => {
+            return (
+              <Button
+                type="button"
+                variant="ghost"
+                className="aspect-square h-auto w-full p-2"
+                key={index}
+                aria-label={`选择裁剪形状 ${index + 1}`}
+                onClick={() => {
+                  store.editor?.objectsHandler.createMaskElement(element, shape);
+                  store._triggerUpdate();
+                }}
+              >
+                <svg
+                  className="size-12 overflow-visible"
+                  viewBox={`0 0 ${shape.viewBox[0]} ${shape.viewBox[1]}`}
+                  preserveAspectRatio="xMidYMid meet"
+                  aria-hidden="true"
+                >
+                  <path d={shape.path} className="fill-muted-foreground/40" strokeMiterlimit={8} strokeLinecap="butt" />
+                </svg>
+              </Button>
+            );
+          })}
         </div>
       </PopoverContent>
     </Popover>

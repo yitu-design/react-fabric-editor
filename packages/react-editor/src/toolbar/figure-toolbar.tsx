@@ -8,7 +8,11 @@ import { convertFillToPickerValue } from '@/utils';
 import { FiltersPicker } from '../toolbar/filters-picker';
 
 import { useState, useRef, useMemo } from 'react';
-import { Popover, Button, InputNumber, Slider, ColorPicker, type ColorGenInput } from '@ydesign/ui-react';
+import { ColorPicker, type ColorGenInput } from '@ydesign/ui-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Slider } from '@/components/ui/slider';
 import { Logs, Ban } from 'lucide-react';
 import { translate } from '@/utils/l10n';
 
@@ -22,6 +26,8 @@ type ButtonProps = {
   store: StoreType;
   elements: FabricObject[];
 };
+
+const getSliderValue = (value: number | readonly number[]) => (Array.isArray(value) ? value[0] : value);
 
 // 获取 fill 的唯一 key，用于比较是否真正变化
 export const getFillKey = (fill: any): string => {
@@ -85,156 +91,140 @@ export const FigureFill = observer(({ store, elements }: ButtonProps) => {
 export const FigureSettings = observer(({ store, element }: ButtonProps) => {
   const strokeBtn = (active: boolean) =>
     ({
-      variant: active ? ('subtle' as const) : ('ghost' as const),
-      tone: active ? ('primary' as const) : ('neutral' as const),
-      size: 'md' as const,
-      iconOnly: true,
+      variant: active ? ('secondary' as const) : ('ghost' as const),
+      size: 'icon' as const,
+      'aria-pressed': active,
     }) as const;
 
+  const maxValue = Math.round(Math.min(element?.width ?? 0, element?.height ?? 0) / 2);
+  const strokeOptions = [
+    { value: null, label: 'No stroke', preview: null },
+    { value: [], label: 'Solid stroke', preview: undefined },
+    { value: [4, 1], label: 'Long dashed stroke', preview: '12 2' },
+    { value: [2, 1], label: 'Dashed stroke', preview: '6 2' },
+    { value: [1, 1], label: 'Dotted stroke', preview: '2 2' },
+  ] as const;
+
+  const isStrokeOptionActive = (value: (typeof strokeOptions)[number]['value']) => {
+    if (value === null) return element?.strokeWidth === 0;
+    if (!element?.strokeWidth) return false;
+    return value.length === 0 ? element.strokeDashArray?.length === 0 : element.strokeDashArray?.[0] === value[0];
+  };
+
   return (
-    <Popover
-      trigger="click"
-      content={
-        <div style={{ width: 270 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 15 }}>
-            <Button
-              {...strokeBtn(element?.strokeWidth === 0)}
-              onClick={() => {
-                store.editor?.objectsHandler.update({ strokeWidth: 0 });
-                store._triggerUpdate();
-              }}
-            >
-              <Ban size={16} />
-            </Button>
-            <Button
-              {...strokeBtn(!!(element?.strokeWidth && element?.strokeDashArray?.length === 0))}
-              onClick={() => {
-                store.editor?.objectsHandler.update({
-                  strokeDashArray: [],
-                  strokeWidth: element?.strokeWidth || 10,
-                  stroke: element?.stroke || '#000000',
-                });
-                store._triggerUpdate();
-              }}
-            >
-              <svg width={16} height={16} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <line x2={24} y1="50%" y2="50%" stroke="currentColor" strokeWidth="2" />
-              </svg>
-            </Button>
-            <Button
-              {...strokeBtn(!!(element?.strokeWidth && Array.isArray(element.strokeDashArray) && 4 === element.strokeDashArray[0]))}
-              onClick={() => {
-                store.editor?.objectsHandler.update({
-                  strokeDashArray: [4, 1],
-                  strokeWidth: element?.strokeWidth || 10,
-                  stroke: element?.stroke || '#000000',
-                });
-                store._triggerUpdate();
-              }}
-            >
-              <svg width={16} height={16} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <line x1="-1" x2="25" y1="50%" y2="50%" stroke="currentColor" strokeDasharray="12 2" strokeWidth="2" />
-              </svg>
-            </Button>
-            <Button
-              {...strokeBtn(!!(element?.strokeWidth && Array.isArray(element.strokeDashArray) && 2 === element.strokeDashArray[0]))}
-              onClick={() => {
-                store.editor?.objectsHandler.update({
-                  strokeDashArray: [2, 1],
-                  strokeWidth: element?.strokeWidth || 10,
-                  stroke: element?.stroke || '#000000',
-                });
-                store._triggerUpdate();
-              }}
-            >
-              <svg width={16} height={16} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <line x1="1" x2="23" y1="50%" y2="50%" stroke="currentColor" strokeDasharray="6 2" strokeWidth="2" />
-              </svg>
-            </Button>
-            <Button
-              {...strokeBtn(!!(element?.strokeWidth && Array.isArray(element.strokeDashArray) && 1 === element.strokeDashArray[0]))}
-              onClick={() => {
-                store.editor?.objectsHandler.update({
-                  strokeDashArray: [1, 1],
-                  strokeWidth: element?.strokeWidth || 10,
-                  stroke: element?.stroke || '#000000',
-                });
-                store._triggerUpdate();
-              }}
-            >
-              <svg width={16} height={16} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <line x1="1" x2="23" y1="50%" y2="50%" stroke="currentColor" strokeDasharray="2 2" strokeWidth="2" />
-              </svg>
-            </Button>
+    <Popover>
+      <PopoverTrigger render={<Button variant="ghost" className="px-2" />}>
+        <Logs size={16} />
+        {translate('toolbar.strokeSettings')}
+      </PopoverTrigger>
+      <PopoverContent align="center" className="w-[294px]">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            {strokeOptions.map(option => (
+              <Button
+                key={option.label}
+                {...strokeBtn(isStrokeOptionActive(option.value))}
+                aria-label={option.label}
+                onClick={() => {
+                  if (option.value === null) {
+                    store.editor?.objectsHandler.update({ strokeWidth: 0 });
+                  } else {
+                    store.editor?.objectsHandler.update({
+                      strokeDashArray: [...option.value],
+                      strokeWidth: element?.strokeWidth || 10,
+                      stroke: element?.stroke || '#000000',
+                    });
+                  }
+                  store._triggerUpdate();
+                }}
+              >
+                {option.value === null ? (
+                  <Ban size={16} />
+                ) : (
+                  <svg width={16} height={16} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <line
+                      x1={option.value.length ? 1 : undefined}
+                      x2={option.value.length ? 23 : 24}
+                      y1="50%"
+                      y2="50%"
+                      stroke="currentColor"
+                      strokeDasharray={option.preview}
+                      strokeWidth="2"
+                    />
+                  </svg>
+                )}
+              </Button>
+            ))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 5 }}>
-            <div>{translate('toolbar.strokeWidth')}</div>
-            <div>
-              <InputNumber
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium" htmlFor="figure-stroke-width">
+                {translate('toolbar.strokeWidth')}
+              </label>
+              <Input
+                id="figure-stroke-width"
+                type="number"
+                className="w-16 text-right tabular-nums"
                 value={element?.strokeWidth ?? 0}
-                style={{ width: 60 }}
                 min={0}
-                max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
-                onChange={value => {
-                  if (value == null) return;
+                max={maxValue}
+                onChange={event => {
+                  const value = event.currentTarget.valueAsNumber;
+                  if (Number.isNaN(value)) return;
                   store.editor?.objectsHandler.update({ strokeWidth: value });
                   store._triggerUpdate();
                 }}
               />
             </div>
+            <Slider
+              value={element?.strokeWidth ?? 0}
+              min={0}
+              max={maxValue}
+              aria-label={translate('toolbar.strokeWidth')}
+              onValueChange={value => {
+                store.editor?.objectsHandler.update({ strokeWidth: getSliderValue(value) });
+                store._triggerUpdate();
+              }}
+            />
           </div>
-          <Slider
-            value={element?.strokeWidth ?? 0}
-            onChange={value => {
-              store.editor?.objectsHandler.update({ strokeWidth: value });
-              store._triggerUpdate();
-            }}
-            min={0}
-            max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
-          />
+
           {element?.type === 'rect' && (
-            <>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingTop: 15,
-                  paddingBottom: 5,
-                }}
-              >
-                <div>{translate('toolbar.cornerRadius')}</div>
-                <div>
-                  <InputNumber
-                    value={(element as Rect)?.rx}
-                    style={{ width: 60 }}
-                    min={0}
-                    max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
-                    onChange={value => {
-                      if (value == null) return;
-                      store.editor?.objectsHandler.update({ rx: value, ry: value });
-                      store._triggerUpdate();
-                    }}
-                  />
-                </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium" htmlFor="figure-corner-radius">
+                  {translate('toolbar.cornerRadius')}
+                </label>
+                <Input
+                  id="figure-corner-radius"
+                  type="number"
+                  className="w-16 text-right tabular-nums"
+                  value={(element as Rect)?.rx ?? 0}
+                  min={0}
+                  max={maxValue}
+                  onChange={event => {
+                    const value = event.currentTarget.valueAsNumber;
+                    if (Number.isNaN(value)) return;
+                    store.editor?.objectsHandler.update({ rx: value, ry: value });
+                    store._triggerUpdate();
+                  }}
+                />
               </div>
               <Slider
-                value={(element as Rect)?.rx}
-                onChange={value => {
-                  store.editor?.objectsHandler.update({ rx: value, ry: value });
+                value={(element as Rect)?.rx ?? 0}
+                min={0}
+                max={maxValue}
+                aria-label={translate('toolbar.cornerRadius')}
+                onValueChange={value => {
+                  const nextValue = getSliderValue(value);
+                  store.editor?.objectsHandler.update({ rx: nextValue, ry: nextValue });
                   store._triggerUpdate();
                 }}
-                min={0}
-                max={Math.round(Math.min(element?.width!, element?.height!) / 2)}
               />
-            </>
+            </div>
           )}
         </div>
-      }
-    >
-      <Button variant="ghost" tone="neutral" size="md" iconLeft={<Logs size={16} />} style={{ padding: '0 7px' }}>
-        {translate('toolbar.strokeSettings')}
-      </Button>
+      </PopoverContent>
     </Popover>
   );
 });
