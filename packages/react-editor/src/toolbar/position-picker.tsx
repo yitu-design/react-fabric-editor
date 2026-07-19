@@ -1,8 +1,15 @@
-import { Layers } from 'lucide-react';
-import { Popover, Button, Divider } from '@ydesign/ui-react';
+import type { ReactNode } from 'react';
+import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Separator } from '@/components/ui/separator';
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '@/model/store';
 import {
+  Layers,
   ChevronUp,
   ChevronsUp,
   ChevronDown,
@@ -17,14 +24,40 @@ import {
   AlignHorizontalSpaceAround,
 } from 'lucide-react';
 
+import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
 
-const menuButtonProps = {
-  variant: 'ghost' as const,
-  tone: 'neutral' as const,
-  size: 'md' as const,
-  block: true,
-  style: { justifyContent: 'flex-start' as const },
+const SectionTitle = ({ children }: { children: ReactNode }) => (
+  <div className="flex items-center gap-2 py-1">
+    <Separator className="flex-1" />
+    <span className="text-xs font-medium text-muted-foreground">{children}</span>
+    <Separator className="flex-1" />
+  </div>
+);
+
+const ActionButton = ({
+  icon,
+  label,
+  disabled,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) => {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="w-full justify-start gap-2"
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {icon}
+      <span className="truncate text-left text-xs">{label}</span>
+    </Button>
+  );
 };
 
 export const PositionPicker = observer(({ store }: { store: StoreType }) => {
@@ -34,158 +67,111 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
   const isMultiLocked = !allLocked && store.selectedElements.length > 1;
 
   return (
-    <Popover
-      trigger="click"
-      placement="bottom"
-      content={
-        <div style={{ width: 280 }}>
-          <Divider size="sm">{translate('toolbar.layering')}</Divider>
-          <div style={{ display: 'flex' }}>
-            <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
-              <Button
-                {...menuButtonProps}
-                iconLeft={<ChevronUp size={16} />}
-                disabled={!store.canMoveElementsUp(selectedIds)}
-                onClick={() => {
-                  store.moveElementsUp(selectedIds);
-                }}
-              >
-                <span className="w-[70px] text-left text-xs">{translate('toolbar.up')}</span>
-              </Button>
-              <Button
-                {...menuButtonProps}
-                iconLeft={<ChevronsUp size={16} />}
-                disabled={!store.canMoveElementsTop(selectedIds)}
-                onClick={() => {
-                  store.moveElementsTop(selectedIds);
-                }}
-              >
-                <span className="w-[70px] text-left text-xs">{translate('toolbar.toForward')}</span>
-              </Button>
-            </div>
-            <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
-              <Button
-                {...menuButtonProps}
-                iconLeft={<ChevronDown size={16} />}
-                disabled={!store.canMoveElementsDown(selectedIds)}
-                onClick={() => {
-                  store.moveElementsDown(selectedIds);
-                }}
-              >
-                <span className="w-[70px] text-left text-xs">{translate('toolbar.down')}</span>
-              </Button>
-              <Button
-                {...menuButtonProps}
-                iconLeft={<ChevronsDown size={16} />}
-                disabled={!store.canMoveElementsBottom(selectedIds)}
-                onClick={() => {
-                  store.moveElementsBottom(selectedIds);
-                }}
-              >
-                <span className="w-[70px] text-left text-xs">{translate('toolbar.toBottom')}</span>
-              </Button>
-            </div>
-          </div>
-          {!allLocked && (
-            <>
-              <Divider size="sm">{translate('toolbar.position')}</Divider>
-              <div style={{ display: 'flex' }}>
-                <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
-                  <Button
-                    {...menuButtonProps}
-                    iconLeft={<AlignStartVertical size={16} />}
-                    onClick={() => {
-                      store.editor?.alignmentHandler.alignLeft();
-                    }}
-                  >
-                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignLeft')}</span>
-                  </Button>
-                  <Button
-                    {...menuButtonProps}
-                    iconLeft={<AlignCenterVertical size={16} />}
-                    onClick={() => {
-                      store.editor?.alignmentHandler.alignCenter();
-                    }}
-                  >
-                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignCenter')}</span>
-                  </Button>
-                  <Button
-                    {...menuButtonProps}
-                    iconLeft={<AlignEndVertical size={16} />}
-                    onClick={() => {
-                      store.editor?.alignmentHandler.alignRight();
-                    }}
-                  >
-                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignRight')}</span>
-                  </Button>
-                </div>
-                <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
-                  <Button
-                    {...menuButtonProps}
-                    iconLeft={<AlignStartHorizontal size={16} />}
-                    onClick={() => {
-                      store.editor?.alignmentHandler.alignTop();
-                    }}
-                  >
-                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignTop')}</span>
-                  </Button>
-                  <Button
-                    {...menuButtonProps}
-                    iconLeft={<AlignCenterHorizontal size={16} />}
-                    onClick={() => {
-                      store.editor?.alignmentHandler.alignMiddle();
-                    }}
-                  >
-                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignMiddle')}</span>
-                  </Button>
-                  <Button
-                    {...menuButtonProps}
-                    iconLeft={<AlignEndHorizontal size={16} />}
-                    onClick={() => {
-                      store.editor?.alignmentHandler.alignBottom();
-                    }}
-                  >
-                    <span className="w-[70px] text-left text-xs">{translate('toolbar.alignBottom')}</span>
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
-          {isMultiLocked && (
-            <>
-              <Divider size="sm">{translate('toolbar.spaceEvenly')}</Divider>
-              <div style={{ display: 'flex' }}>
-                <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
-                  <Button
-                    {...menuButtonProps}
-                    iconLeft={<AlignVerticalSpaceAround size={16} />}
-                    onClick={() => {
-                      store.editor?.alignmentHandler.yequation();
-                    }}
-                  >
-                    <span className="w-[70px] text-left text-xs">{translate('toolbar.verticalDistribution')}</span>
-                  </Button>
-                </div>
-                <div style={{ width: '50%', display: 'inline-flex', flexDirection: 'column' }}>
-                  <Button
-                    {...menuButtonProps}
-                    iconLeft={<AlignHorizontalSpaceAround size={16} />}
-                    onClick={() => {
-                      store.editor?.alignmentHandler.xequation();
-                    }}
-                  >
-                    <span className="w-[70px] text-left text-xs">{translate('toolbar.horizontalDistribution')}</span>
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-      }
-    >
-      <Button variant="ghost" tone="neutral" size="md" iconLeft={<Layers size={16} />} disabled={!hasSelection}>
+    <Popover>
+      <PopoverTrigger
+        className={cn(
+          buttonVariants({
+            variant: 'ghost',
+            className: 'gap-1.5',
+          })
+        )}
+        disabled={!hasSelection}
+        aria-label={translate('toolbar.position')}
+      >
+        <Layers size={16} />
         {translate('toolbar.position')}
-      </Button>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="center" className="w-[280px] p-2">
+        <SectionTitle>{translate('toolbar.layering')}</SectionTitle>
+        <div className="grid grid-cols-2 gap-x-1">
+          <div className="flex flex-col">
+            <ActionButton
+              icon={<ChevronUp size={16} />}
+              label={translate('toolbar.up')}
+              disabled={!store.canMoveElementsUp(selectedIds)}
+              onClick={() => store.moveElementsUp(selectedIds)}
+            />
+            <ActionButton
+              icon={<ChevronsUp size={16} />}
+              label={translate('toolbar.toForward')}
+              disabled={!store.canMoveElementsTop(selectedIds)}
+              onClick={() => store.moveElementsTop(selectedIds)}
+            />
+          </div>
+          <div className="flex flex-col">
+            <ActionButton
+              icon={<ChevronDown size={16} />}
+              label={translate('toolbar.down')}
+              disabled={!store.canMoveElementsDown(selectedIds)}
+              onClick={() => store.moveElementsDown(selectedIds)}
+            />
+            <ActionButton
+              icon={<ChevronsDown size={16} />}
+              label={translate('toolbar.toBottom')}
+              disabled={!store.canMoveElementsBottom(selectedIds)}
+              onClick={() => store.moveElementsBottom(selectedIds)}
+            />
+          </div>
+        </div>
+        {!allLocked && (
+          <>
+            <SectionTitle>{translate('toolbar.position')}</SectionTitle>
+            <div className="grid grid-cols-2 gap-x-1">
+              <div className="flex flex-col">
+                <ActionButton
+                  icon={<AlignStartVertical size={16} />}
+                  label={translate('toolbar.alignLeft')}
+                  onClick={() => store.editor?.alignmentHandler.alignLeft()}
+                />
+                <ActionButton
+                  icon={<AlignCenterVertical size={16} />}
+                  label={translate('toolbar.alignCenter')}
+                  onClick={() => store.editor?.alignmentHandler.alignCenter()}
+                />
+                <ActionButton
+                  icon={<AlignEndVertical size={16} />}
+                  label={translate('toolbar.alignRight')}
+                  onClick={() => store.editor?.alignmentHandler.alignRight()}
+                />
+              </div>
+              <div className="flex flex-col">
+                <ActionButton
+                  icon={<AlignStartHorizontal size={16} />}
+                  label={translate('toolbar.alignTop')}
+                  onClick={() => store.editor?.alignmentHandler.alignTop()}
+                />
+                <ActionButton
+                  icon={<AlignCenterHorizontal size={16} />}
+                  label={translate('toolbar.alignMiddle')}
+                  onClick={() => store.editor?.alignmentHandler.alignMiddle()}
+                />
+                <ActionButton
+                  icon={<AlignEndHorizontal size={16} />}
+                  label={translate('toolbar.alignBottom')}
+                  onClick={() => store.editor?.alignmentHandler.alignBottom()}
+                />
+              </div>
+            </div>
+          </>
+        )}
+        {isMultiLocked && (
+          <>
+            <SectionTitle>{translate('toolbar.spaceEvenly')}</SectionTitle>
+            <div className="grid grid-cols-2 gap-x-1">
+              <ActionButton
+                icon={<AlignVerticalSpaceAround size={16} />}
+                label={translate('toolbar.verticalDistribution')}
+                onClick={() => store.editor?.alignmentHandler.yequation()}
+              />
+              <ActionButton
+                icon={<AlignHorizontalSpaceAround size={16} />}
+                label={translate('toolbar.horizontalDistribution')}
+                onClick={() => store.editor?.alignmentHandler.xequation()}
+              />
+            </div>
+          </>
+        )}
+      </PopoverContent>
     </Popover>
   );
 });

@@ -1,7 +1,7 @@
 import type { FabricObject } from '@ydesign/core';
 import styled from 'styled-components';
 import { useRef, useEffect } from 'react';
-import { Spin } from '@ydesign/ui-react';
+import { Spinner } from '@/components/ui/spinner';
 import { observer } from 'mobx-react-lite';
 
 import { mobileStyle } from '../utils/screen';
@@ -181,8 +181,8 @@ export const ImagesGrid = observer(
                 );
               })}
               {isLoading && (
-                <div style={{ padding: 30 }}>
-                  <Spin></Spin>
+                <div className="flex justify-center p-8">
+                  <Spinner className="size-5 text-muted-foreground" />
                 </div>
               )}
             </ImagesRow>

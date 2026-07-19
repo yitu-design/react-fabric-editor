@@ -4,11 +4,10 @@ import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { BackgroundPicker } from '@/toolbar/default-toolbar';
 import { ImagesGrid } from '@/side-panel/images-grid';
-import { Input } from '@ydesign/ui-react';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
 
 import { translate } from '@/utils/l10n';
-
-const { Search } = Input;
 
 // 背景的 mock 数据 TODO：待删除
 // const data = [
@@ -83,15 +82,21 @@ export const setBackgroundColorsPreset = (newColors: string[]) => {
 
 export const BackgroundPanel = observer(({ store }: { store: StoreType }) => {
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div className="flex h-full flex-col">
       <div style={{ display: 'flex', justifyContent: 'space-around', paddingBottom: 10, alignItems: 'center' }}>
         <BackgroundPicker store={store} />
         {colors.map(color => (
           <Colored key={color} color={color} onClick={() => store.setBackgroundColor(color)}></Colored>
         ))}
       </div>
-      <div style={{ padding: '0 4px', marginBottom: 10 }}>
-        <Search placeholder={translate('sidePanel.searchPlaceholder')}></Search>
+      <div className="relative mx-1 mb-2.5">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Input
+          type="search"
+          className="pl-8"
+          placeholder={translate('sidePanel.searchPlaceholder')}
+          aria-label={translate('sidePanel.searchPlaceholder')}
+        />
       </div>
       <ImagesGrid
         images={data}

@@ -20,6 +20,7 @@ import { FigureToolbar } from './figure-toolbar';
 import { Button, Divider } from '@ydesign/ui-react';
 import { tokens } from '@ydesign/ui-tokens';
 import { Check, X } from 'lucide-react';
+import { Toaster } from '@/components/ui/sonner';
 
 import { mobileStyle } from '@/utils/screen';
 
@@ -130,36 +131,39 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const Group = (null == jsComponents ? void 0 : jsComponents.Group) || GroupButton;
 
   return (
-    <NavbarContainer
-      className="ydl-navbar design-toolbar"
-      style={{ backgroundColor: tokens.color.bgContainer.css, color: tokens.color.text.css, borderBottom: `1px solid ${tokens.color.border.css}` }}
-    >
-      <NavInner>
-        {/* 左侧公共 */}
-        {!isCrop && <History store={store} />}
-        {/* 默认的工具栏 */}
-        {!currentElement && !isInpaintMode && <DefaultToolbar store={store} components={jsComponents} />}
-        {/* 当前选中的元素的工具栏 */}
-        {CurrentToolbar && !isLocked && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
-        {/* 右侧公共 */}
-        {!isCrop && (
-          <NavBarGroup style={{ float: 'right' }}>
-            <Group store={store} />
-            <Position store={store} />
-            {!isLocked && <Opacity store={store} />}
-            <Lock store={store} />
-            <Duplicate store={store} />
-            <Remove store={store} />
-            {ActionControls && (
-              <>
-                <Divider orientation="vertical" style={{ margin: '0 15px' }} />
-                <ActionControls store={store} />
-              </>
-            )}
-          </NavBarGroup>
-        )}
-      </NavInner>
-    </NavbarContainer>
+    <>
+      <NavbarContainer
+        className="ydl-navbar design-toolbar"
+        style={{ backgroundColor: tokens.color.bgContainer.css, color: tokens.color.text.css, borderBottom: `1px solid ${tokens.color.border.css}` }}
+      >
+        <NavInner>
+          {/* 左侧公共 */}
+          {!isCrop && <History store={store} />}
+          {/* 默认的工具栏 */}
+          {!currentElement && !isInpaintMode && <DefaultToolbar store={store} components={jsComponents} />}
+          {/* 当前选中的元素的工具栏 */}
+          {CurrentToolbar && !isLocked && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
+          {/* 右侧公共 */}
+          {!isCrop && (
+            <NavBarGroup style={{ float: 'right' }}>
+              <Group store={store} />
+              <Position store={store} />
+              {!isLocked && <Opacity store={store} />}
+              <Lock store={store} />
+              <Duplicate store={store} />
+              <Remove store={store} />
+              {ActionControls && (
+                <>
+                  <Divider orientation="vertical" style={{ margin: '0 15px' }} />
+                  <ActionControls store={store} />
+                </>
+              )}
+            </NavBarGroup>
+          )}
+        </NavInner>
+      </NavbarContainer>
+      <Toaster position="top-center" />
+    </>
   );
 });
 

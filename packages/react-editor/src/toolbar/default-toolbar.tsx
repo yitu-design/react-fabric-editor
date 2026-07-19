@@ -1,6 +1,8 @@
 import { StoreType } from '../model/store';
 import { ColorPicker, type ColorGenInput } from '@ydesign/ui-react';
-import { Button, Tooltip, message } from '@ydesign/ui-react';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { toast } from 'sonner';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ChangeEvent, useState, useRef, useMemo } from 'react';
@@ -46,8 +48,8 @@ export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
   const pickerValue = useMemo(() => localColor, [getFillKey(localColor)]);
 
   return (
-    <Tooltip title={translate('toolbar.backgroundColor')}>
-      <div style={{ height: 32 }}>
+    <Tooltip>
+      <TooltipTrigger delay={0} render={<div className="h-8" />}>
         <ColorPicker
           value={pickerValue}
           mode={['single', 'gradient']}
@@ -70,7 +72,8 @@ export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
             }
           }}
         />
-      </div>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{translate('toolbar.backgroundColor')}</TooltipContent>
     </Tooltip>
   );
 });
@@ -81,33 +84,35 @@ const AddImage = observer(({ store }: { store: StoreType }) => {
     const { target } = e;
     if (!target.files || target.files.length === 0) return;
 
-    message.loading('图片上传中...', 0);
-    for (const file of target.files) {
-      const url = (await uploadFunc(file)) as string;
-      const options = {
-        type: 'image',
-        src: url,
-      };
-      store.editor?.objectsHandler.add(options);
+    const toastId = toast.loading('图片上传中...');
+    try {
+      for (const file of target.files) {
+        const url = (await uploadFunc(file)) as string;
+        const options = {
+          type: 'image',
+          src: url,
+        };
+        store.editor?.objectsHandler.add(options);
+      }
+      toast.success('图片上传成功', { id: toastId });
+    } catch {
+      toast.error('图片上传失败', { id: toastId });
+    } finally {
+      target.value = '';
     }
-
-    target.value = '';
-    message.destroy();
-    message.success('图片上传成功');
   };
   return (
     <div>
       <label htmlFor="input-file">
         <Button
           variant="ghost"
-          tone="neutral"
-          size="md"
-          style={{ padding: '0 8px' }}
+          className="px-2"
+          aria-label={translate('toolbar.addImage')}
           onClick={() => {
             (document.querySelector('#input-file') as HTMLInputElement)?.click();
           }}
-          iconLeft={<CirclePlus size={16} />}
         >
+          <CirclePlus size={16} />
           {translate('toolbar.addImage')}
         </Button>
         <input type="file" id="input-file" style={{ display: 'none' }} onChange={handleFileInput} multiple accept="image/*" />
@@ -122,10 +127,8 @@ const AddText = observer(({ store }: { store: StoreType }) => {
     <div>
       <Button
         variant="ghost"
-        tone="neutral"
-        size="md"
-        style={{ padding: '0 8px' }}
-        iconLeft={<CirclePlus size={16} />}
+        className="px-2"
+        aria-label={translate('toolbar.addText')}
         onClick={() => {
           store.editor?.objectsHandler.add({
             originX: 'left',
@@ -140,6 +143,7 @@ const AddText = observer(({ store }: { store: StoreType }) => {
           });
         }}
       >
+        <CirclePlus size={16} />
         {translate('toolbar.addText')}
       </Button>
     </div>
