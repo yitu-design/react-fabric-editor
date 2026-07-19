@@ -1,5 +1,12 @@
 // 消除笔
-import { Button, Modal } from '@ydesign/ui-react';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Eraser } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { FabricImage } from '@ydesign/core';
@@ -14,29 +21,31 @@ const EraserPenDialog = observer(
       setSrc(element.getSrc());
     }, [element.id]);
     return (
-      <Modal
-        title={translate('toolbar.eraserPenTitle')}
+      <Dialog
         open={isOpen}
-        onOk={onClose}
-        onCancel={onClose}
-        width={{
-          xs: '90%',
-          sm: '80%',
-          md: '70%',
-          lg: '60%',
-          xl: '50%',
-          xxl: '40%',
+        onOpenChange={open => {
+          if (!open) onClose();
         }}
-        styles={{
-          body: {
-            padding: '35px 0',
-          },
-        }}
-        okText={translate('toolbar.confirmEraserPen')}
-        cancelText={translate('toolbar.cancelEraserPen')}
       >
-        <img src={src} style={{ width: '100%', maxHeight: '400px', objectFit: 'contain' }} />
-      </Modal>
+        <DialogContent className="w-[90vw] sm:max-w-2xl lg:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{translate('toolbar.eraserPenTitle')}</DialogTitle>
+          </DialogHeader>
+          <div className="flex min-h-40 items-center justify-center py-6">
+            <img
+              src={src}
+              alt={translate('toolbar.eraserPenTitle')}
+              className="max-h-[400px] w-full object-contain"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={onClose}>
+              {translate('toolbar.cancelEraserPen')}
+            </Button>
+            <Button onClick={onClose}>{translate('toolbar.confirmEraserPen')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     );
   }
 );
@@ -48,11 +57,9 @@ export const ImageEraserPen = observer(({ element }: { element: FabricImage }) =
     <>
       <Button
         variant="ghost"
-        tone="neutral"
-        size="md"
-        iconLeft={<Eraser size={16} />}
         onClick={() => setIsModalOpen(true)}
       >
+        <Eraser size={16} />
         {translate('toolbar.eraserPen')}
       </Button>
       <EraserPenDialog isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} element={element} />

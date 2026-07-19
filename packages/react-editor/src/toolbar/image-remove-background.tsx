@@ -1,4 +1,11 @@
-import { Button, Modal } from '@ydesign/ui-react';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { useState, useEffect } from 'react';
 import { FabricImage } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
@@ -12,29 +19,33 @@ const RemoveBackgroundDialog = observer(
       setSrc(element.getSrc());
     }, [element.id]);
     return (
-      <Modal
-        title={translate('toolbar.removeBackgroundTitle')}
+      <Dialog
         open={isOpen}
-        onOk={onClose}
-        onCancel={onClose}
-        width={{
-          xs: '90%',
-          sm: '80%',
-          md: '70%',
-          lg: '60%',
-          xl: '50%',
-          xxl: '40%',
+        onOpenChange={open => {
+          if (!open) onClose();
         }}
-        styles={{
-          body: {
-            padding: '35px 0',
-          },
-        }}
-        okText={translate('toolbar.confirmRemoveBackground')}
-        cancelText={translate('toolbar.cancelRemoveBackground')}
       >
-        <img src={src} style={{ width: '100%', maxHeight: '400px', objectFit: 'contain' }} />
-      </Modal>
+        <DialogContent className="w-[90vw] sm:max-w-2xl lg:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{translate('toolbar.removeBackgroundTitle')}</DialogTitle>
+          </DialogHeader>
+          <div className="flex min-h-40 items-center justify-center py-6">
+            <img
+              src={src}
+              alt={translate('toolbar.removeBackgroundTitle')}
+              className="max-h-[400px] w-full object-contain"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={onClose}>
+              {translate('toolbar.cancelRemoveBackground')}
+            </Button>
+            <Button onClick={onClose}>
+              {translate('toolbar.confirmRemoveBackground')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     );
   }
 );
@@ -44,7 +55,7 @@ export const ImageRemoveBackground = observer(({ element }: { element: FabricIma
 
   return (
     <>
-      <Button variant="ghost" tone="neutral" size="md" onClick={() => setIsModalOpen(true)}>
+      <Button variant="ghost" onClick={() => setIsModalOpen(true)}>
         {translate('toolbar.removeBackground')}
       </Button>
       <RemoveBackgroundDialog isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} element={element} />
