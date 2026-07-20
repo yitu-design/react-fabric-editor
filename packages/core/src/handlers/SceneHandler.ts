@@ -55,6 +55,7 @@ class SceneHandler extends Base {
 
   async switchScene(template: ITemplate, payload: SceneChangePayload = {}) {
     this.editor.emit('scene:willChange', payload);
+    this.editor.imageCropHandler.reset();
     this.canvas.discardActiveObject();
     const workarea = await this.importFromJSON(template);
     this.editor.emit('scene:changed', { ...payload, workarea });

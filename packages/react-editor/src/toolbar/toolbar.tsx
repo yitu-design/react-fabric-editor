@@ -54,7 +54,7 @@ const CropImageToolbar = ({ store }: { store: StoreType }) => {
       <Button
         variant="outline"
         onClick={() => {
-          store.editor?.imageCropHandler.cropImg.onDeselectEvent();
+          store.editor?.imageCropHandler.cropImg?.onDeselectEvent?.();
         }}
       >
         <Check size={16} />

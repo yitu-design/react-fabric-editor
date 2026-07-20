@@ -485,6 +485,10 @@ export const Store = types
       if (!self.editor || !self.activePageId) return;
       const page = self.pages.find(item => item.id === self.activePageId);
       if (!page) return;
+      // 裁剪中途序列化会写入 CropImage 且丢失原图，切页前必须先取消
+      if (self.editor.imageCropHandler.isCroping()) {
+        self.editor.imageCropHandler.cropCancel();
+      }
       const data = self.editor.sceneHandler.exportToJSON();
       page.data = data;
       const workarea = (data.objects as any[] | undefined)?.find(obj => obj.id === 'workarea');

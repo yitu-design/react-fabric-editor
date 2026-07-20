@@ -11,6 +11,7 @@ class ImageCropHandler extends Base {
   private originIndex: number = 0; // 原图层的索引
   private originSrc: string; // 原图的src
   private isCropping: boolean = false; // 给UI层用的判断是否在裁剪
+  private cropStartToken = 0; // 用于丢弃切页/重置后仍在途的 cropStart 异步回调
   public originImg: FabricImage; // 原图
   public cropImg: CropImage; // 裁剪元素
 
@@ -21,6 +22,7 @@ class ImageCropHandler extends Base {
    * @param orginSrc
    */
   cropStart(imgElement: FabricImage, index = 0, orginSrc: string) {
+    const token = ++this.cropStartToken;
     this.isCropping = true;
     this.editor.guidelinesHandler.disable();
 
@@ -31,6 +33,7 @@ class ImageCropHandler extends Base {
     imgElement
       .clone()
       .then((img: FabricImage) => {
+        if (token !== this.cropStartToken || !this.isCropping) return;
         let options = img.toJSON();
         delete options.type;
         // 裁剪对时候暂时删除一些效果
@@ -117,17 +120,46 @@ class ImageCropHandler extends Base {
    * 取消裁剪
    */
   cropCancel() {
+    this.cropStartToken++;
     this.isCropping = false;
     this.editor.guidelinesHandler.enable();
 
-    this.canvas.add(this.originImg);
-    // this.originImg.moveTo(this.originIndex);
-    this.canvas.moveObjectTo(this.originImg, this.originIndex);
-    this.cropImg.onDeselectEvent(true);
+    const canvasObjects = this.canvas?.getObjects() ?? [];
+    const originOnCanvas = this.originImg && canvasObjects.includes(this.originImg);
+    const cropOnCanvas = this.cropImg && canvasObjects.includes(this.cropImg);
 
-    this.canvas.setActiveObject(this.originImg);
-    this.canvas.renderAll();
-    this.canvas.remove(this.cropImg);
+    if (this.originImg && !originOnCanvas) {
+      this.canvas.add(this.originImg);
+      this.canvas.moveObjectTo(this.originImg, this.originIndex);
+    } else if (this.originImg && originOnCanvas) {
+      this.canvas.moveObjectTo(this.originImg, this.originIndex);
+    }
+
+    if (this.cropImg && cropOnCanvas) {
+      this.cropImg.onDeselectEvent?.(true);
+      this.canvas.remove(this.cropImg);
+    }
+
+    if (this.originImg && canvasObjects.includes(this.originImg)) {
+      this.canvas.setActiveObject(this.originImg);
+    } else {
+      this.canvas.discardActiveObject();
+    }
+
+    this.canvas?.renderAll();
+    this.originImg = undefined as unknown as FabricImage;
+    this.cropImg = undefined as unknown as CropImage;
+  }
+
+  /**
+   * 切页 / 清空画布后强制复位裁剪状态（不操作已销毁的对象）
+   */
+  reset() {
+    this.cropStartToken++;
+    this.isCropping = false;
+    this.editor.guidelinesHandler.enable();
+    this.originImg = undefined as unknown as FabricImage;
+    this.cropImg = undefined as unknown as CropImage;
   }
 
   /**
