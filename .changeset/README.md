@@ -27,8 +27,10 @@ CLI 会按顺序问：
 ### 2. 准备发布
 
 ```bash
-pnpm version
+pnpm run version
 ```
+
+> ⚠️ 请使用 `pnpm run version`，不要用 `pnpm version`（后者会触发 pnpm 内置的 Node 版本查询）。
 
 会自动：
 

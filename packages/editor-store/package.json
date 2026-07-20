@@ -1,6 +1,6 @@
 {
   "name": "@ydesign/editor-store",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "framework-agnostic 的编辑器业务状态：MobX-State-Tree store + Project 业务层（被 react-editor / vue-editor 共享消费）",
   "main": "./dist/index.js",

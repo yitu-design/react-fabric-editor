@@ -37,7 +37,7 @@ function App() {
     <div style={{ height: '100vh', width: '100vw', background: 'var(--background)' }}>
       <DesignEditorContainer className="design-app-container">
         <WorkspaceWrap>
-          <Toolbar store={store} />
+          <Toolbar store={store} downloadButtonEnabled />
           <Workspace store={store} />
           <ZoomButtons store={store} />
         </WorkspaceWrap>

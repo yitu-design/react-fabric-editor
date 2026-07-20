@@ -209,11 +209,13 @@ flowchart LR
 | 阶段 | 内容 | 状态 |
 |------|------|------|
 | **Done** | 文档明确核心 vs 参考；Topbar/Project/业务面板从 SDK 出口下沉（0.5.0） | ✅ |
-| **Done** | `react-editor`、demo、`create-ydesign` 迁移至内置 shadcn 组件与语义 CSS 变量；旧 UI 包下线 | ✅ 2026-07-19 |
+| **Done** | 编辑器多页模式 **M0–M3 MVP 已完成**（见 [multi-page-scenes.md](./multi-page-scenes.md)）：加载/导出、旧单页兼容、CRUD、缩略图、草稿与切页历史状态 | ✅ 2026-07-17 · npm `0.6.0` |
+| **Done** | 多页切页时裁剪状态泄漏修复 | ✅ 2026-07-20 · 待发 `0.4.1` / `0.2.1` / `0.7.0` |
+| **Done** | `react-editor`、demo、`create-ydesign` 迁移至内置 shadcn 组件与语义 CSS 变量；旧 UI 包下线 | ✅ 2026-07-19 · 待发 `0.7.0` |
+| **Now** | **0.7.0 发版**：版本已 bump，待 `pnpm release` + git tag | 进行中 |
 | **Now** | 分层图 + Store/Handler 心智；对外表述收敛；文档站可用性打磨 | 进行中 |
 | **Next** | `DEFAULT_SECTIONS` 默认集 = 核心面板；示例面板物理拆分 | 规划 |
 | **Next** | `createStore` → `@ydesign/editor-store`；脚手架「核心 + 空模板占位」 | 规划（对齐 v0.2） |
-| **Done** | 编辑器多页模式 **M0–M3 MVP 已完成**（见 [multi-page-scenes.md](./multi-page-scenes.md)）：加载/导出、旧单页兼容、CRUD、缩略图、草稿与切页历史状态 | ✅ 2026-07-17 |
 | **Next** | 多页 M4/M5：跨页剪贴板、拖拽排序、多页 PDF / PNG ZIP | 规划 |
 | **Later** | `@ydesign/core/node` 无头导出；信号驱动的 `vue-editor`；可选 `idphoto` 包 | 规划 |
 
@@ -287,5 +289,6 @@ flowchart LR
 - [侧面板 · 自定义 Section](../../apps/docs/docs/side-panel/custom-section.md)
 - [Store vs Handler（对外）](../../packages/react-editor/README.md#store-vs-handler)
 - [v0.2 架构重构](./v0.2-architecture.md)
+- [项目进度与发版状态](./project-status.md)
 - [MobX 状态架构](./mobx-state-architecture.md)
 - [多页模式实现说明](./multi-page-scenes.md)

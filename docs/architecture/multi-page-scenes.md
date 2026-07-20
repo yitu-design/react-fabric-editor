@@ -496,6 +496,7 @@ flowchart TD
 - [x] `<Pages />` 缩略图、高亮、新建、复制、删除
 - [x] 非当前页可通过 API thumb / hydrate / 本地草稿恢复缩略图
 - [x] 切页不泄漏选区；history 按页重置
+- [x] 切页时若正在裁剪图片，自动取消裁剪并恢复源图（`@ydesign/core@0.4.1`+）
 - [x] 深拷贝隔离，复制页不污染源页
 - [x] Demo 本地草稿刷新可恢复（含 thumbnail 缓存）
 - [x] 下载 JSON 无 `schemaVersion` / `audios` / 页内 thumbnail
@@ -519,6 +520,7 @@ flowchart TD
 | `packages/editor-store/src/document.ts` | `DesignDocument`、parse / 转换 / thumb 兼容 |
 | `packages/editor-store/src/store.ts` | pages API、`hydrateMissingThumbnails`、`toDraftJSON` |
 | `packages/react-editor/src/pages/pages.tsx` | Pages UI |
+| `docs/architecture/project-status.md` | 项目进度、npm 版本、发版流程 |
 | `apps/demo/src/App.tsx` | 挂载 `<Pages />`、启动加载 |
 | `apps/demo/src/project.ts` | 本地草稿、自动保存闸门 |
 | `apps/demo/src/styles/globals.css` | Demo 独立 Tailwind |
