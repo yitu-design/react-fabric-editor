@@ -226,6 +226,61 @@ await store.saveAsImage({ multiplier: 1, format: 'jpeg', fileName: 'design' });
 const dataUrl = await store.toDataURL({ multiplier: 2 });
 ```
 
+多页模式下，`loadJSON` 不再只有“整体替换”一种语义：
+
+```ts
+await store.loadJSON(data);                          // mode: 'replace'（默认）
+await store.loadJSON(data, { mode: 'append' });     // 追加页 / 追加整个文档
+await store.loadJSON(data, { mode: 'replace-page' });// 替换当前或指定页
+
+await store.importPage(templateData);               // 语法糖：append
+await store.replacePage(templateData);              // 语法糖：replace-page
+```
+
+`LoadJSONOptions` 关键字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `mode` | `'replace' \| 'append' \| 'replace-page'` |
+| `pageId` | `replace-page` 目标页 id |
+| `insertAt` | `append` 插入位置，默认 `'end'` |
+| `activate` | 追加/替换后是否切到受影响页 |
+| `mergeFonts` | 非 replace 模式下是否合并字体并集 |
+
+### 4.5.1 很重要：模板面板 != 工程导入
+
+如果是**模板卡点击**这类 UI 场景，优先把远端 JSON 收敛成**单页模板**再调用：
+
+```ts
+const parsed = parseDocumentInput(content);
+const template = singleTemplateFromParsedInput(parsed) ?? content;
+
+await store.importPage(template);   // 在末尾添加此模板页
+await store.replacePage(template);  // 替换当前页
+```
+
+原因：
+
+1. 底层 `append` 的通用语义是“多页 JSON 就追加全部 pages”
+2. 模板卡通常只代表“当前展示的这一页”
+3. 若模板面板直接 `loadJSON(content, { mode: 'append' })`，多页模板里的隐藏页也会被一起带进来
+
+只有在“导入另一份完整工程”时，才应直接对原始多页 JSON 使用 `loadJSON(..., { mode: 'append' })`。
+
+### 4.5.2 历史与缩略图注意点
+
+- `replacePage` / `loadJSON(replace)` 最终会走 `sceneHandler.importFromJSON`
+- `importFromJSON` 内部会 `historyHandler.init()`
+- 因此**当前不支持**通过 Undo 回到“模板替换前的整页内容”
+
+另一个容易踩坑点：
+
+- `pages[].data` 是页内容真相
+- `page.thumbnail` 是从**当前 canvas** 导出的 UI 缓存
+- `append` 切页前必须先刷新旧页缩略图，否则切到新页后旧页 thumbnail 可能为空
+
+当前 `store.importPage()` 已在内部处理这条时序。
+
 ### 4.6 UI 状态
 
 ```ts

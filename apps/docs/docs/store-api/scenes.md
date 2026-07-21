@@ -265,6 +265,8 @@ await store.loadJSON(multiPageDoc, { mode: 'append' }); // 追加另一文档的
 
 语法糖：`importPage` ≡ `append`；`replacePage` ≡ `replace-page`。详见 [multi-page-scenes.md §4.0](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)。
 
+> 模板面板这类“点一张卡”的 UI 场景，建议先把远端 JSON 收敛成**单页模板**再调用 `importPage` / `replacePage`，不要直接把原始多页 JSON 丢给 `append`，否则会把隐藏页一并追加进来。
+
 兼容别名（deprecated）：`scenes` / `setActiveScene` / `addScene` 等仍可用。
 
 ### 挂载 UI

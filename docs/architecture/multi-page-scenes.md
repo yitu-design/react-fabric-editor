@@ -394,6 +394,43 @@ flowchart TD
 4. 仅 active 页 `_loadTemplateData` → `importFromJSON`
 5. `refreshPageThumbnail` + `hydrateMissingThumbnails`
 
+### 4.4 `append` 的通用语义 vs 模板面板语义
+
+这里是 2026-07-21 这轮改动里**最重要的语义边界**：
+
+| 场景 | 输入 | 期望 | 实际调用 |
+|------|------|------|----------|
+| 业务代码直接导入另一份工程 | 多页 `DesignDocument` | 把对方 `pages[]` **全部追加**进当前工程 | `store.loadJSON(doc, { mode: 'append' })` |
+| 左侧模板面板点一张模板卡 | 可能是单页 JSON，也可能底层其实是多页 JSON | 用户只想“用这张卡对应的一页” | `parseDocumentInput` → `singleTemplateFromParsedInput` → `store.importPage(template)` |
+
+也就是说：
+
+- **底层 `append` 是通用工程能力**：多页 JSON 进来，默认就是“追加全部 pages”
+- **模板面板不是工程导入器**：它应当先把内容收敛成“单页模板”，再决定是追加还是替换
+
+这一层如果不拆开，就会出现 UI 心智和 Store 语义打架的问题：
+
+1. 模板卡本质上只展示了一张图；
+2. 但若底层 `contentUrl` 实际返回的是多页 JSON；
+3. 直接 `loadJSON(content, { mode: 'append' })` 就会把隐藏页也一并追加；
+4. 用户会以为“加一页”坏了，实际上是**语义选错了**。
+
+因此当前模板面板实现改为：
+
+```ts
+const parsed = parseDocumentInput(content);
+const template = singleTemplateFromParsedInput(parsed) ?? content;
+
+await store.importPage(template);    // 在末尾添加此模板页
+await store.replacePage(template);   // 替换当前页
+```
+
+只有“整体替换整个工程”才保留原始多页文档语义：
+
+```ts
+await store.loadJSON(content, { mode: 'replace' });
+```
+
 ---
 
 ## 5. 切页 / 增删改 API
@@ -522,6 +559,80 @@ flowchart TD
 
 **当前多页 history 策略（MVP）：** 切页 = 以新页 Canvas 为基线重置栈；不跨页保留撤销。内容靠 `pages[].data` 持久，不靠 history。
 
+### 8.9 模板面板需要“落点确认”而不是直接 loadJSON（已修）
+
+**现象：** 左侧模板卡点击后，如果直接按旧单页时代逻辑 `store.loadJSON(content)`，多页工程里会出现“到底是整体替换、加一页、还是覆盖当前页”的歧义。
+
+**原因：**
+
+1. 单页时代 `loadJSON` 默认就是“整张画布替换”
+2. 多页时代同一份 JSON 可能有三种合法落点：`replace` / `append` / `replace-page`
+3. 用户从模板面板点击一张卡时，通常并不是在导入一个完整工程，而是在“使用这张模板页”
+
+**修复：**
+
+- 模板面板点击后改为弹窗确认落点
+- 文案收敛为：
+  - `替换当前页（推荐）`
+  - `在末尾添加此模板页`
+  - `整体替换整个工程`
+- 说明文字明确：模板卡按**单页模板**消费，不带入模板内其他页
+
+**设计结论：**
+
+- `loadJSON(..., { mode })` 是底层通用文档加载 API
+- `TemplatesPanel` 是具体 UI 场景，需要先做“模板页抽取”和“落点选择”
+- 不应把“模板卡点击”直接等同于“导入整份工程”
+
+### 8.10 模板替换后不能靠 Undo 回到替换前页面（当前已知限制）
+
+**现象：** 用户参考稿定，希望“替换当前页”后还能直接 Undo 回到替换前整页。
+
+**当前不支持，原因是底层历史模型不同：**
+
+1. `replacePage` / `loadJSON(replace)` 最终都会走 `sceneHandler.importFromJSON`
+2. `importFromJSON` 内部会 `historyHandler.init()`
+3. 这会把当前页历史栈重置为“新页面导入后的基线”
+
+所以当前语义是：
+
+- **能撤销页面内后续编辑**
+- **不能撤销“整页模板替换”本身**
+
+如果未来要支持稿定式体验，应单独做“业务级页面快照回退”，而不是指望 `historyHandler.undo()`。
+
+### 8.11 `append` 后旧页缩略图空白（已修）
+
+**现象：** 选择“在末尾添加此模板页”后，切到新页成功，但前一页缩略图偶发变成空白。
+
+**原因链：**
+
+1. `append` 流程会先 `_commitActivePage()`，把当前画布写回旧页 `data`
+2. 然后把新页插入 `pages[]`
+3. 再 `setActivePage(newId)` 切到新页
+4. 旧页缩略图若没在切走前稳定刷新，就可能保留空值或旧值
+
+关键点在于：**页内容真相在 `pages[].data`，缩略图真相在当前 canvas 导出。**  
+一旦 `switchScene` 完成，旧页对应的 canvas 现场就没了，因此必须在切页前先把旧页 thumbnail 锁定下来。
+
+**修复：**
+
+在 `_loadJSONAppend` 里、`setActivePage(targetId)` 之前，显式补一轮：
+
+```ts
+yield self.refreshPageThumbnail();
+```
+
+这样时序就变成：
+
+1. 提交旧页 `data`
+2. 刷旧页 `thumbnail`
+3. 追加新页
+4. 切到新页
+5. 刷新新页 `thumbnail`
+
+**结论：** `data` 提交和 `thumbnail` 刷新是两条并行但不能混淆的链路；只写回 `pages[].data` 并不等于缩略图已更新。
+
 ---
 
 ## 9. 验收清单（MVP）
@@ -555,8 +666,9 @@ flowchart TD
 |------|------|
 | `packages/core/src/handlers/SceneHandler.ts` | 引擎切页 / 导入导出 / 缩略图 |
 | `packages/editor-store/src/document.ts` | `DesignDocument`、parse / 转换 / thumb 兼容 |
-| `packages/editor-store/src/store.ts` | pages API、`hydrateMissingThumbnails`、`toDraftJSON` |
+| `packages/editor-store/src/store.ts` | pages API、`loadJSON` 三种 mode、`importPage` / `replacePage`、缩略图时序 |
 | `packages/react-editor/src/pages/pages.tsx` | Pages UI |
+| `packages/react-editor/src/side-panel/templates-panel.tsx` | 模板落点弹窗、单页模板抽取、文案约束 |
 | `docs/architecture/project-status.md` | 项目进度、npm 版本、发版流程 |
 | `apps/demo/src/App.tsx` | 挂载 `<Pages />`、启动加载 |
 | `apps/demo/src/project.ts` | 本地草稿、自动保存闸门 |
