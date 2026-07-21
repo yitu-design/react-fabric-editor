@@ -287,37 +287,74 @@ flowchart TD
 
 入口：`parseDocumentInput(data)`（`document.ts`）。
 
-| 入参形态 | 判定 | 处理 |
-|----------|------|------|
-| `{ pages: [...], width }` | `isDesignDocument` 或宽松 `pages[]` | 多页文档 |
-| `{ kind: 'ydesign-document', scenes }` | 旧信封 | 转成 `DesignDocument` |
-| `{ objects: [...] }` | 单页 `ITemplate` | import → `ensurePagesInitialized` 包 1 页 |
-| 根级 `thumb` | 单页附带 | `resolveTemplateThumbnail` → active 页 thumbnail |
+### 4.0 核心问题：这份 JSON 落到哪里？
+
+单页时代只有一份画布 JSON（`old_data.json`：`{ objects[], width, height, thumb }`）。  
+多页时代对外结构变为 `DesignDocument`（`new_data.json`：`{ pages[], activePageId, fonts, ... }`）。
+
+**同一份入参，加载策略不同，落点就不同。** 通过第二参数 `options.mode` 表达：
+
+| mode | 旧单页 JSON | 新多页 JSON | 典型场景 |
+|------|------------|------------|---------|
+| **`replace`（默认）** | 清空 → import → 包装 Page 1 | 清空 → 填满 pages[] | 打开工程 / 恢复草稿 |
+| **`append`** | 保留现有页，**追加 1 页**到末尾 | 保留现有页，**追加全部 pages** | 模板库「加一页」 |
+| **`replace-page`** | **替换目标页**内容 | 取 JSON 的 active 页替换目标页 | 模板库「覆盖当前页」 |
+
+```ts
+// 打开整个多页工程（默认，与旧调用完全兼容）
+await store.loadJSON(new_data);
+
+// 打开旧单页模板作为新项目
+await store.loadJSON(old_data);
+
+// 当前 3 页工程，末尾再加一页旧模板
+await store.loadJSON(old_data, { mode: 'append' });
+// 或语法糖
+await store.importPage(old_data);
+
+// 用旧模板覆盖当前活动页
+await store.loadJSON(old_data, { mode: 'replace-page' });
+await store.replacePage(old_data);
+
+// 把另一份多页 JSON 的全部页追加进来
+await store.loadJSON(otherMultiPageDoc, { mode: 'append' });
+
+// 后台替换某页、不切画布
+await store.replacePage(old_data, { pageId: 'xxx', activate: false });
+```
+
+**`LoadJSONOptions` 字段：**
+
+| 字段 | 默认 | 说明 |
+|------|------|------|
+| `mode` | `'replace'` | 加载策略 |
+| `pageId` | `activePageId` | replace-page 目标页 |
+| `insertAt` | `'end'` | append 插入位置 |
+| `activate` | `true` | append / replace-page 是否切到受影响页 |
+| `mergeFonts` | `true`（非 replace） | 合并 fonts 并集，不丢已有页字体 |
+
+**数据流（三种 mode 共用 parse，策略在 store 分发）：**
 
 ```mermaid
 flowchart TD
-  Input[store.loadJSON 输入] --> Parse[parseDocumentInput]
-  Parse --> Kind{识别结果}
+  Input[loadJSON 输入 + options.mode] --> Parse[parseDocumentInput]
+  Parse --> Mode{mode}
 
-  Kind -->|pages 加 width| NewDoc[新 DesignDocument]
-  Kind -->|pages 宽松对象| LooseDoc[补默认文档字段]
-  Kind -->|kind=ydesign-document 加 scenes| Legacy[scenes 转 pages]
-  Kind -->|根级 objects| Template[旧单页 ITemplate]
-  Kind -->|都不匹配| Invalid[返回 null，不加载]
+  Mode -->|replace| R[pages.clear → 填满 → import active]
+  Mode -->|append| A[_commitActivePage → 追加 PageSnapshot → setActivePage?]
+  Mode -->|replace-page| P[提取单页 template → 写回 target.data → import?]
 
-  NewDoc --> Multi[多页加载路径]
-  LooseDoc --> Multi
-  Legacy --> Multi
-  Multi --> Fill[每页转 ITemplate 写入 pages.data]
-  Fill --> Active[仅 import active 页到 Canvas]
-
-  Template --> Import[先 import 单页到 Canvas]
-  Import --> Wrap[ensurePagesInitialized]
-  Wrap --> Page1[从 Canvas 导出并包装成 Page 1]
-  Page1 --> Thumb{根级有 thumb?}
-  Thumb -->|是| Keep[写入 Page 1 thumbnail]
-  Thumb -->|否| Generate[当前页截图生成]
+  R --> Done[refresh + hydrate]
+  A --> Done2[refresh / hydrate 新页]
+  P --> Done3[refresh 若 activate]
 ```
+
+| 入参形态 | 判定 | replace | append | replace-page |
+|----------|------|---------|--------|--------------|
+| `{ pages: [...], width }` | 多页文档 | 整文档替换 | 追加全部 pages | 取 active 页替换目标 |
+| `{ kind: 'ydesign-document', scenes }` | 旧信封 | 转成 pages 后替换 | 追加全部 scenes | 取 active scene |
+| `{ objects: [...] }` | 单页 ITemplate | 包装 Page 1 | 追加 1 页 | 替换目标页 |
+| 根级 `thumb` | 单页附带 | → active 页 thumbnail | → 新页 thumbnail | → 目标页 thumbnail |
 
 ### 4.1 单页 → 多页（自动包装）
 

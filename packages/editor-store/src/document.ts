@@ -207,6 +207,129 @@ export function resolveTemplateThumbnail(template: Record<string, unknown>): str
   return typeof thumb === 'string' ? thumb : '';
 }
 
+/**
+ * loadJSON 加载策略：决定「这份 JSON 落到 pages[] 的哪里」。
+ *
+ * | mode | 旧单页 JSON | 新多页 JSON | 典型场景 |
+ * |------|------------|------------|---------|
+ * | replace（默认） | 整包替换 → 包装成 Page 1 | 整文档替换 | 打开工程 / 恢复草稿 |
+ * | append | 追加 1 页到末尾 | 追加全部 pages | 模板库「加一页」 |
+ * | replace-page | 替换目标页内容 | 取 active 页替换目标页 | 模板库「覆盖当前页」 |
+ */
+export type LoadJSONMode = 'replace' | 'append' | 'replace-page';
+
+export interface LoadJSONOptions {
+  /** @default 'replace' */
+  mode?: LoadJSONMode;
+  /** replace-page 目标页 id；默认 activePageId */
+  pageId?: string;
+  /** append 插入位置；默认 'end' */
+  insertAt?: number | 'end';
+  /** append / replace-page 是否切到受影响页；默认 true */
+  activate?: boolean;
+  /** 非 replace 模式是否合并 fonts（并集）；默认 true */
+  mergeFonts?: boolean;
+}
+
+export type ParsedDocumentInput = NonNullable<ReturnType<typeof parseDocumentInput>>;
+
+function dimensionsFromTemplate(template: ITemplate): { width: number; height: number } {
+  const workarea = (template.objects as any[] | undefined)?.find(obj => obj.id === 'workarea');
+  const raw = template as unknown as Record<string, unknown>;
+  return {
+    width: workarea?.width ?? (typeof raw.width === 'number' ? raw.width : 1080),
+    height: workarea?.height ?? (typeof raw.height === 'number' ? raw.height : 1080),
+  };
+}
+
+/** 单页 ITemplate → PageSnapshot（深拷贝 data） */
+export function pageSnapshotFromTemplate(
+  template: ITemplate,
+  partial?: { id?: string; name?: string; thumbnail?: string }
+): PageSnapshot {
+  const cloned = deepClone(template);
+  const { width, height } = dimensionsFromTemplate(cloned);
+  const raw = template as unknown as Record<string, unknown>;
+  const name =
+    partial?.name ?? (typeof raw.name === 'string' && raw.name ? raw.name : 'Page');
+  return normalizePageSnapshot({
+    id: partial?.id ?? createPageId(),
+    name,
+    width,
+    height,
+    thumbnail: partial?.thumbnail ?? resolveTemplateThumbnail(raw),
+    data: cloned,
+  });
+}
+
+/** DesignDocument → PageSnapshot[] */
+export function pageSnapshotsFromDocument(
+  doc: DesignDocument,
+  options?: { regenerateIds?: boolean }
+): PageSnapshot[] {
+  return doc.pages.map((pageRecord, index) => {
+    const template = templateFromPageRecord(pageRecord, doc.width, doc.height);
+    return normalizePageSnapshot({
+      id: options?.regenerateIds ? createPageId() : pageRecord.id,
+      name: pageRecord.name || `Page ${index + 1}`,
+      width: typeof pageRecord.width === 'number' ? pageRecord.width : doc.width,
+      height: typeof pageRecord.height === 'number' ? pageRecord.height : doc.height,
+      thumbnail: resolvePageThumbnail(pageRecord),
+      data: template,
+    });
+  });
+}
+
+/**
+ * 从 parseDocumentInput 结果提取要写入 pages[] 的快照列表。
+ * append 模式应 regenerateIds: true，避免与已有页 id 冲突。
+ */
+export function pagesFromParsedInput(
+  parsed: ParsedDocumentInput,
+  options?: { regenerateIds?: boolean; startNameIndex?: number }
+): PageSnapshot[] {
+  if (parsed.kind === 'template') {
+    const startIndex = options?.startNameIndex ?? 1;
+    const snapshot = pageSnapshotFromTemplate(parsed.template);
+    if (!snapshot.name || snapshot.name === 'Page') {
+      snapshot.name = `Page ${startIndex}`;
+    }
+    if (options?.regenerateIds !== false) {
+      snapshot.id = createPageId();
+    }
+    return [snapshot];
+  }
+
+  const startIndex = options?.startNameIndex ?? 1;
+  return pageSnapshotsFromDocument(parsed.doc, { regenerateIds: options?.regenerateIds ?? true }).map(
+    (snapshot, index) => ({
+      ...snapshot,
+      name: snapshot.name === `Page ${index + 1}` ? `Page ${startIndex + index}` : snapshot.name,
+    })
+  );
+}
+
+/** replace-page：从任意入参提取「单页」ITemplate（document 取 active 页或第一页） */
+export function singleTemplateFromParsedInput(parsed: ParsedDocumentInput): ITemplate | null {
+  if (parsed.kind === 'template') {
+    return deepClone(parsed.template);
+  }
+
+  const doc = parsed.doc;
+  const activeId = doc.activePageId || doc.pages[0]?.id;
+  const pageRecord = doc.pages.find(page => page.id === activeId) ?? doc.pages[0];
+  if (!pageRecord) return null;
+  return templateFromPageRecord(pageRecord, doc.width, doc.height);
+}
+
+/** 从 parsed 提取文档级 fonts（单页 template 返回 []） */
+export function fontsFromParsedInput(parsed: ParsedDocumentInput): unknown[] {
+  if (parsed.kind === 'document') {
+    return parsed.doc.fonts ?? [];
+  }
+  return [];
+}
+
 /** 旧 scenes 条目 → 新 PageSnapshot */
 export function legacySceneToPageSnapshot(scene: LegacySceneSnapshot): PageSnapshot {
   return normalizePageSnapshot({

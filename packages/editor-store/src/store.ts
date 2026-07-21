@@ -11,22 +11,41 @@ import { getJSONFontFamily } from './utils/index';
 import {
   createPageId,
   deepClone,
+  fontsFromParsedInput,
   normalizePageSnapshot,
   pageRecordForExport,
   pageRecordFromSnapshot,
+  pageSnapshotFromTemplate,
+  pagesFromParsedInput,
   parseDocumentInput,
   resolvePageThumbnail,
   resolveTemplateThumbnail,
+  singleTemplateFromParsedInput,
   templateFromPageRecord,
   isLegacyYdesignDocument,
   type DesignDocument,
   type LegacyYdesignDocument,
+  type LoadJSONOptions,
   type PageSnapshot,
+  type ParsedDocumentInput,
 } from './document';
 
-export type { DesignDocument, PageSnapshot, LegacyYdesignDocument as YdesignDocument };
+export type { DesignDocument, PageSnapshot, LegacyYdesignDocument as YdesignDocument, LoadJSONMode, LoadJSONOptions } from './document';
 export { isLegacyYdesignDocument as isYdesignDocument };
-export { deepClone, createPageId, pageRecordFromSnapshot, pageRecordForExport, resolvePageThumbnail, resolveTemplateThumbnail, templateFromPageRecord };
+export {
+  deepClone,
+  createPageId,
+  pageRecordFromSnapshot,
+  pageRecordForExport,
+  parseDocumentInput,
+  resolvePageThumbnail,
+  resolveTemplateThumbnail,
+  templateFromPageRecord,
+  pageSnapshotFromTemplate,
+  pagesFromParsedInput,
+  singleTemplateFromParsedInput,
+  fontsFromParsedInput,
+};
 
 export interface ExportOptions {
   multiplier: number;
@@ -555,6 +574,47 @@ export const Store = types
         self._hydratingThumbnails = false;
       }
     }),
+    /** 根据 template objects 更新 store.fonts */
+    _applyFontsFromTemplate(data: ITemplate, merge = false) {
+      const globalFonts = fonts.globalFonts;
+      const fontFamilies = getJSONFontFamily(data.objects);
+      const intersection = globalFonts.filter(bItem => fontFamilies.some(aItem => aItem.fontFamily === bItem.fontFamily));
+
+      if (!intersection.length) {
+        console.warn('没有从全局字体库匹配到对应字体，看是否是已经录入到字体库中', intersection);
+      }
+
+      const incoming = intersection.length ? intersection : fontFamilies;
+      if (merge) {
+        const existing = getSnapshot(self.fonts) as Array<{ fontFamily: string }>;
+        const byFamily = new Map(existing.map(font => [font.fontFamily, font]));
+        incoming.forEach(font => {
+          if (font?.fontFamily) {
+            byFamily.set(font.fontFamily, font);
+          }
+        });
+        self.fonts = cast(Array.from(byFamily.values()));
+      } else {
+        self.fonts = cast(incoming);
+      }
+    },
+    /** 合并文档级 fonts（append / replace-page 用） */
+    _mergeDocumentFonts(incomingFonts: unknown[], merge: boolean) {
+      if (!incomingFonts.length) return;
+      if (!merge) {
+        self.fonts = cast(incomingFonts as any);
+        return;
+      }
+      const existing = getSnapshot(self.fonts) as Array<{ fontFamily: string }>;
+      const byFamily = new Map(existing.map(font => [font.fontFamily, font]));
+      incomingFonts.forEach(font => {
+        const entry = font as { fontFamily?: string };
+        if (entry?.fontFamily && !byFamily.has(entry.fontFamily)) {
+          byFamily.set(entry.fontFamily, font as { fontFamily: string });
+        }
+      });
+      self.fonts = cast(Array.from(byFamily.values()));
+    },
     /** 重命名页（仅 UI 元数据，不进导出 JSON） */
     renamePage(id: string, name: string) {
       const page = self.pages.find(item => item.id === id);
@@ -749,23 +809,16 @@ export const Store = types
      * 把单页 ITemplate 灌进当前 canvas，并同步 store 宽高 / 背景 / 字体。
      * loadJSON 多页路径只对 active 页调用；单页路径直接调用。
      */
-    _loadTemplateData: flow(function* (data: ITemplate) {
+    _loadTemplateData: flow(function* (data: ITemplate, options?: { mergeFonts?: boolean }) {
       if (!self.editor) return null;
 
-      const globalFonts = fonts.globalFonts;
-      const fontFamilies = getJSONFontFamily(data.objects);
-      const intersection = globalFonts.filter(bItem => fontFamilies.some(aItem => aItem.fontFamily === bItem.fontFamily));
-
-      if (!intersection.length) {
-        console.warn('没有从全局字体库匹配到对应字体，看是否是已经录入到字体库中', intersection);
-      }
+      self._applyFontsFromTemplate(data, options?.mergeFonts ?? false);
 
       const workarea = yield self.editor.sceneHandler.importFromJSON(data);
       if (workarea) {
         self.width = workarea.width;
         self.height = workarea.height;
         self.backgroundColor = workarea.fill;
-        self.fonts = cast(intersection.length ? intersection : fontFamilies);
       }
       return workarea;
     }),
@@ -848,17 +901,9 @@ export const Store = types
     },
   }))
   .actions(self => ({
-    /**
-     * 加载设计稿：
-     * - 多页文档：填满 pages[]，只把 active 页 import 到画布
-     * - 单页 ITemplate：import 后 ensurePagesInitialized 包成 1 页
-     * 兼容旧 ydesign-document / scenes 信封（见 parseDocumentInput）。
-     */
-    loadJSON: flow(function* (data: ITemplate | DesignDocument | LegacyYdesignDocument | Record<string, unknown>) {
-      if (!self.editor) return;
-
-      const parsed = parseDocumentInput(data);
-      if (parsed?.kind === 'document') {
+    /** 整文档替换（loadJSON mode: replace 的内部实现） */
+    _loadJSONReplace: flow(function* (parsed: ParsedDocumentInput) {
+      if (parsed.kind === 'document') {
         const doc = parsed.doc;
         self.pages.clear();
         doc.pages.forEach(pageRecord => {
@@ -891,17 +936,157 @@ export const Store = types
         return;
       }
 
-      if (parsed?.kind === 'template') {
-        const templateThumb = resolveTemplateThumbnail(parsed.template as unknown as Record<string, unknown>);
-        yield self._loadTemplateData(parsed.template);
-        self.pages.clear();
-        self.activePageId = '';
-        self.ensurePagesInitialized();
-        if (templateThumb && self.activePage) {
-          self.activePage.thumbnail = templateThumb;
+      const templateThumb = resolveTemplateThumbnail(parsed.template as unknown as Record<string, unknown>);
+      yield self._loadTemplateData(parsed.template);
+      self.pages.clear();
+      self.activePageId = '';
+      self.ensurePagesInitialized();
+      if (templateThumb && self.activePage) {
+        self.activePage.thumbnail = templateThumb;
+      }
+      yield self.refreshPageThumbnail();
+    }),
+    /** 追加页到 pages[] 末尾或指定位置（loadJSON mode: append） */
+    _loadJSONAppend: flow(function* (parsed: ParsedDocumentInput, options?: LoadJSONOptions) {
+      const snapshots = pagesFromParsedInput(parsed, {
+        regenerateIds: true,
+        startNameIndex: self.pages.length + 1,
+      });
+      if (!snapshots.length) return;
+
+      const insertAt = options?.insertAt ?? 'end';
+      let insertIndex = insertAt === 'end' ? self.pages.length : insertAt;
+      if (insertIndex < 0) insertIndex = 0;
+      if (insertIndex > self.pages.length) insertIndex = self.pages.length;
+
+      const addedIds: string[] = [];
+      snapshots.forEach(snapshot => {
+        self.pages.splice(insertIndex, 0, {
+          id: snapshot.id,
+          name: snapshot.name,
+          width: snapshot.width,
+          height: snapshot.height,
+          thumbnail: snapshot.thumbnail || '',
+          data: snapshot.data,
+        });
+        addedIds.push(snapshot.id);
+        insertIndex += 1;
+      });
+
+      self._mergeDocumentFonts(fontsFromParsedInput(parsed), options?.mergeFonts ?? true);
+
+      // 追加新页前，先把当前页缩略图刷一次（画布此时仍是旧页内容）
+      // 必须在 setActivePage 之前刷，否则 switchScene 后旧页缩略图就无从获取
+      yield self.refreshPageThumbnail();
+
+      const activate = options?.activate ?? true;
+      const targetId = addedIds[addedIds.length - 1];
+      if (activate && targetId) {
+        yield self.setActivePage(targetId);
+        const target = self.pages.find(page => page.id === targetId);
+        if (target?.data) {
+          self._applyFontsFromTemplate(target.data, options?.mergeFonts ?? true);
         }
+      } else {
+        yield self.hydrateMissingThumbnails();
+      }
+      return addedIds;
+    }),
+    /** 替换指定页内容（loadJSON mode: replace-page） */
+    _loadJSONReplacePage: flow(function* (parsed: ParsedDocumentInput, options?: LoadJSONOptions) {
+      const template = singleTemplateFromParsedInput(parsed);
+      if (!template) return;
+
+      const targetId = options?.pageId ?? self.activePageId;
+      const page = self.pages.find(item => item.id === targetId);
+      if (!page) {
+        console.warn('[ydesign] loadJSON replace-page: 找不到目标页', targetId);
+        return;
+      }
+
+      const raw = template as unknown as Record<string, unknown>;
+      const snapshot = pageSnapshotFromTemplate(template, {
+        id: page.id,
+        name: typeof raw.name === 'string' && raw.name ? raw.name : page.name,
+      });
+
+      page.data = snapshot.data;
+      page.width = snapshot.width;
+      page.height = snapshot.height;
+      if (snapshot.thumbnail) {
+        page.thumbnail = snapshot.thumbnail;
+      }
+      if (typeof raw.name === 'string' && raw.name) {
+        page.name = raw.name;
+      }
+
+      self._mergeDocumentFonts(fontsFromParsedInput(parsed), options?.mergeFonts ?? true);
+
+      const activate = options?.activate ?? targetId === self.activePageId;
+      if (activate) {
+        yield self._loadTemplateData(template, { mergeFonts: options?.mergeFonts ?? true });
         yield self.refreshPageThumbnail();
       }
+      return page.id;
+    }),
+  }))
+  .actions(self => ({
+    /**
+     * 加载设计稿（第二参数决定「数据落点」）：
+     *
+     * | mode | 行为 |
+     * |------|------|
+     * | replace（默认） | 整包替换 pages[]；旧单页 JSON 包装成 Page 1 |
+     * | append | 保留现有页，追加 1 页（旧 JSON）或全部 pages（新 JSON） |
+     * | replace-page | 替换指定页内容；多页 JSON 只取其 active 页 |
+     *
+     * 语法糖：`importPage` ≡ append；`replacePage` ≡ replace-page。
+     * 兼容旧 ydesign-document / scenes 信封（见 parseDocumentInput）。
+     */
+    loadJSON: flow(function* (
+      data: ITemplate | DesignDocument | LegacyYdesignDocument | Record<string, unknown>,
+      options?: LoadJSONOptions
+    ) {
+      if (!self.editor) return;
+
+      const parsed = parseDocumentInput(data);
+      if (!parsed) {
+        console.warn('[ydesign] loadJSON: 无法识别的 JSON 格式');
+        return;
+      }
+
+      const mode = options?.mode ?? 'replace';
+      if (mode === 'replace') {
+        yield self._loadJSONReplace(parsed);
+        return;
+      }
+
+      self.ensurePagesInitialized();
+      self._commitActivePage();
+
+      if (mode === 'append') {
+        return yield self._loadJSONAppend(parsed, options);
+      }
+
+      if (mode === 'replace-page') {
+        return yield self._loadJSONReplacePage(parsed, options);
+      }
+    }),
+  }))
+  .actions(self => ({
+    /** 追加页：旧单页 / 新多页 JSON 均可；默认切到新增的最后一页 */
+    importPage: flow(function* (
+      data: ITemplate | DesignDocument | LegacyYdesignDocument | Record<string, unknown>,
+      options?: Omit<LoadJSONOptions, 'mode'>
+    ) {
+      return yield self.loadJSON(data, { ...options, mode: 'append' });
+    }),
+    /** 替换页：默认替换当前活动页并刷新画布 */
+    replacePage: flow(function* (
+      data: ITemplate | DesignDocument | LegacyYdesignDocument | Record<string, unknown>,
+      options?: Omit<LoadJSONOptions, 'mode'>
+    ) {
+      return yield self.loadJSON(data, { ...options, mode: 'replace-page' });
     }),
   }))
   // —— 字体 ——

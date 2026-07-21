@@ -247,8 +247,23 @@ store.movePage(fromIndex, toIndex);
 // 多页文档（推荐持久化）
 const doc = store.toDocumentJSON();
 store.saveAsJSON('design.json');
-await store.loadJSON(doc);
+await store.loadJSON(doc); // 默认 mode: replace，整包替换
+
+// 追加页 / 替换页（第二参数决定「数据落点」）
+await store.importPage(singlePageTemplate);           // 末尾加一页
+await store.replacePage(singlePageTemplate);          // 覆盖当前页
+await store.loadJSON(multiPageDoc, { mode: 'append' }); // 追加另一文档的全部页
 ```
+
+**`loadJSON` 三种 mode：**
+
+| mode | 行为 |
+|------|------|
+| `replace`（默认） | 整包替换；旧单页 JSON 自动包装成 Page 1 |
+| `append` | 保留现有页，追加 1 页（旧 JSON）或全部 pages（新 JSON） |
+| `replace-page` | 替换指定页；多页 JSON 只取其 active 页 |
+
+语法糖：`importPage` ≡ `append`；`replacePage` ≡ `replace-page`。详见 [multi-page-scenes.md §4.0](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)。
 
 兼容别名（deprecated）：`scenes` / `setActiveScene` / `addScene` 等仍可用。
 
