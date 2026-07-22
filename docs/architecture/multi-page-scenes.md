@@ -157,6 +157,74 @@ store.undo()
 | `HistoryHandler` | `_historyUndos` | 页内真实栈 vs 跨页统一时间线（canvas 项只是指针） |
 | `_pageHistoryCache` | 切页 | 离开时存、进入时还；让「删页再恢复」仍能撤页内操作 |
 | 工具栏撤销 | `historyHandler.undo` | **禁止直连**；必须 `store.undo()` |
+| `pages[].data` | `pages[].thumbnail` | **内容真相** vs **UI 预览**；两条独立管线（见 §J） |
+| `refreshPageThumbnail` | `toThumbnail()` | 只能从**当前 canvas**导出；且 canvas 必须正在显示 active 页 |
+
+### J. 页内容 · 缩略图 · 保存（三条线，别混）
+
+多页里最容易混的是这三件事——其实各管各的，只有**切页**时有时序要求：
+
+```text
+                    ┌─────────────────────────────────────┐
+  用户改画布 ────────►│ pages[active].data  ← 内容真相      │◄── _commitActivePage / exportToJSON
+                    └─────────────────────────────────────┘
+                                        ▲
+                    切页前必须先 commit │
+                                        │
+                    ┌─────────────────────────────────────┐
+  当前 canvas ─────►│ pages[i].thumbnail ← UI 缓存         │◄── toThumbnail（仅 active 页）
+                    └─────────────────────────────────────┘
+                                        ▲
+              必须在 switchScene 之前刷 │  过渡态禁止刷（见下）
+                                        │
+                    ┌─────────────────────────────────────┐
+  store 变更 ──────►│ toDraftJSON / 远程 save             │◄── Demo project.ts
+                    └─────────────────────────────────────┘
+                          切页进行中不写；结束后写 activePageId
+```
+
+**三条铁律：**
+
+1. **内容**：`pages[].data` 只在 `_commitActivePage()` 时从 canvas 写入；切页 / 增删页 / 落盘前都要先 commit 当前 active 页。  
+2. **缩略图**：`pages[].thumbnail` 只能从**此刻 canvas 上正在显示的那一页**导出；`refreshPageThumbnail()` 要求 `pageId === activePageId`。  
+3. **保存**：Demo 在 `_switchingPage` / `_hydratingThumbnails` 期间跳过草稿；**切页结束后**再落盘（保住新 `activePageId`）。
+
+**为什么「末尾加模板」会清空上一页缩略图？（已修）**
+
+根因不是 append 本身，而是 **canvas 与 activePageId 短暂不一致**：
+
+| 阶段 | canvas 显示 | activePageId | 若此时 toThumbnail → |
+|------|-------------|--------------|----------------------|
+| 切页前 | 离开页 ✅ | 离开页 ✅ | 正确写入离开页 thumb |
+| switchScene 中 | 清空 / 加载中 ❌ | 仍是离开页 | **空白图写进离开页** ← bug |
+| 切页后 | 新页 ✅ | 新页 ✅ | 正确写入新页 thumb |
+
+**防护（三处一起才稳）：**
+
+| 位置 | 规则 |
+|------|------|
+| `store.refreshPageThumbnail` | `_switchingPage` / `_hydratingThumbnails` 时默认 **no-op**（内部 `force: true` 除外） |
+| `store.setActivePage` / `_loadJSONAppend` | **switch 前**刷离开页 + **备份** thumb；切完后若被清空则恢复 |
+| `Pages` 防抖 | 过渡态不调度；**不监听** `scene:changed`（切页由 store 负责） |
+
+**典型操作时序（importPage / 末尾加模板）：**
+
+```text
+importPage
+  → _commitActivePage()           // 内容进 pages[active].data
+  → 插入新页到 pages[]
+  → refreshPageThumbnail()        // canvas 仍是旧页 → 刷旧页 thumb
+  → 备份 leavingThumb
+  → setActivePage(新页)
+       → refreshPageThumbnail()   // 仍在新页 switch 前
+       → _switchingPage = true
+       → switchScene(新页)
+       → refreshPageThumbnail(force)  // 刷新页 thumb
+       → 若 leavingThumb 被误清空 → 恢复备份
+  → _switchingPage = false
+```
+
+**一句话记：** 内容靠 commit，缩略图靠「canvas 与 active 对齐时」导出，保存靠「切页事务结束后再写」。
 
 ### I. 包边界（改代码红线）
 
@@ -382,21 +450,25 @@ activePageId: string
 objects: frozen[]          // 仅当前页镜像，不是多页归档
 ```
 
-### 3.3 缩略图策略（2026-07-16 定稿）
+### 3.3 缩略图策略（定稿 + 切页防护 2026-07-22）
 
-**原则：`thumbnail` 是 UI 缓存，不是文档真相。**
+**原则：`thumbnail` 是 UI 缓存，不是文档真相。** 完整三条线关系见 **§逻辑关系总览 · J**。
 
 | 场景 | 行为 |
 |------|------|
 | 线上 API 返回 `thumbnail` / `thumb` | `loadJSON` 直接写入 `pages[].thumbnail`（支持远程 URL） |
 | 核心导出 `toDocumentJSON()` | **不导出** thumbnail |
 | 本地草稿 `toDraftJSON()` | **保留** thumbnail，刷新后非当前页仍有预览 |
-| 当前页编辑 | `Pages` 组件 300ms 防抖 → `refreshPageThumbnail()` |
-| 非当前页且无 thumbnail | `loadJSON` 结束后 `hydrateMissingThumbnails()` 后台逐页 switchScene 补齐 |
-| 用户切到某页 | `setActivePage` 前后各刷一次缩略图 |
+| 当前页编辑 | `Pages` 300ms 防抖 → `refreshPageThumbnail()`（**非**切页 / hydrate 中） |
+| 切页 / importPage / append | store 在 **switchScene 前**刷离开页；过渡态 UI 防抖不写 |
+| 非当前页且无 thumbnail | `hydrateMissingThumbnails()`（`_hydratingThumbnails` 期间 UI 也不防抖刷） |
+| 用户切到某页 | `setActivePage`：离开页 thumb → switch → 进入页 thumb |
 
-`refreshPageThumbnail` **只能刷当前活动页**（缩略图来自当前 canvas 导出）。  
-`hydrateMissingThumbnails` 在**不改变 `activePageId`** 的前提下临时 switchScene，补齐后恢复原页。
+**硬约束：**
+
+- `refreshPageThumbnail` **只能刷 `pageId === activePageId`**，且 canvas 必须正在显示该页。  
+- `_switchingPage` / `_hydratingThumbnails` 为 true 时，外部调用一律 no-op。  
+- **禁止**在 `scene:changed` 上防抖刷缩略图（切页已由 `setActivePage` / `_loadJSONAppend` 负责）。
 
 #### 当前批量补图流程
 

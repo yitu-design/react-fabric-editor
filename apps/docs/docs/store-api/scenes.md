@@ -282,6 +282,8 @@ await store.loadJSON(multiPageDoc, { mode: 'append' }); // 追加另一文档的
 **撤销：** 使用 `store.undo()` / `store.redo()`（不要直接 `historyHandler.undo`）。  
 按**时间线倒序**交错撤销页结构与页内编辑；页内栈按页缓存，故「改字 → 删页 → Undo 恢复页」后仍可继续撤改字。仅切页不进历史。详见 [multi-page-scenes.md §9](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)。
 
+**页内容 vs 缩略图 vs 保存：** 三条独立管线（`data` / `thumbnail` / 草稿落盘），切页时序见 [multi-page-scenes.md §J](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)。
+
 兼容别名（deprecated）：`scenes` / `setActiveScene` / `addScene` 等仍可用。
 
 ### 挂载 UI

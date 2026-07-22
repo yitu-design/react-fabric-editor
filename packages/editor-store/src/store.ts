@@ -626,8 +626,9 @@ export const Store = types
   // —— 多页：内存真相在 pages[].data；画布只渲染 activePageId ——
   .actions(self => ({
     /**
-     * 把当前画布序列化回 pages[activePageId].data。
-     * 切页 / 导出文档 / ensurePagesInitialized 前必须调用，否则会丢未提交的编辑。
+     * 把当前 canvas 写入 pages[activePageId].data（内容真相）。
+     * 与 refreshPageThumbnail（UI 缓存）是两条独立管线，见 multi-page-scenes.md §J。
+     * 切页 / 导出 / ensurePagesInitialized 前必须调用。
      */
     _commitActivePage() {
       if (!self.editor || !self.activePageId) return;
@@ -651,8 +652,12 @@ export const Store = types
     /**
      * 刷新缩略图（仅允许刷新当前活动页：缩略图来自当前 canvas 导出）。
      * UI 侧会防抖调用；切页前后也会各刷一次。
+     * 切页 / hydrate 进行中默认跳过，避免 canvas 与 activePageId 不一致时把空白图写进离开页。
      */
-    refreshPageThumbnail: flow(function* (pageId?: string) {
+    refreshPageThumbnail: flow(function* (pageId?: string, options?: { force?: boolean }) {
+      if (!options?.force && (self._switchingPage || self._hydratingThumbnails)) {
+        return;
+      }
       const id = pageId ?? self.activePageId;
       if (!self.editor || !id || id !== self.activePageId) return;
       const page = self.pages.find(item => item.id === id);
@@ -823,7 +828,7 @@ export const Store = types
           self.height = workarea.height;
           self.backgroundColor = workarea.fill;
         }
-        yield self.refreshPageThumbnail(target.id);
+        yield self.refreshPageThumbnail(target.id, { force: true });
         // switchScene → history.init 后还原该页离开前的画布栈
         self._restorePageHistoryCache(target.id);
       } finally {
@@ -888,14 +893,15 @@ export const Store = types
       const target = self.pages.find(item => item.id === id);
       if (!target?.data) return;
 
+      self.ensurePagesInitialized();
+      self._commitActivePage();
+      // 必须在 _switchingPage 之前刷离开页，且备份，防止切页期间防抖刷新写入空白图
+      yield self.refreshPageThumbnail();
+      const fromId = self.activePageId;
+      const leavingThumbBackup = self.pages.find(item => item.id === fromId)?.thumbnail || '';
+
       self._switchingPage = true;
       try {
-        self.ensurePagesInitialized();
-        self._commitActivePage();
-        yield self.refreshPageThumbnail();
-
-        const fromId = self.activePageId;
-        // 离开前缓存画布栈，切回 / 文档恢复删页后才能继续 Undo 页内操作
         if (fromId) {
           self._savePageHistoryCache(fromId);
         }
@@ -910,9 +916,15 @@ export const Store = types
           self.backgroundColor = workarea.fill;
         }
 
-        yield self.refreshPageThumbnail(id);
-        // history.init 之后还原目标页缓存（若无则保持空栈）
+        yield self.refreshPageThumbnail(id, { force: true });
         self._restorePageHistoryCache(id);
+
+        if (fromId && leavingThumbBackup) {
+          const left = self.pages.find(item => item.id === fromId);
+          if (left && !left.thumbnail) {
+            left.thumbnail = leavingThumbBackup;
+          }
+        }
       } finally {
         self._switchingPage = false;
       }
@@ -1309,14 +1321,23 @@ export const Store = types
 
       self._mergeDocumentFonts(fontsFromParsedInput(parsed), options?.mergeFonts ?? true);
 
+      const leavingId = self.activePageId;
+      const leavingPage = self.pages.find(item => item.id === leavingId);
       // 追加新页前，先把当前页缩略图刷一次（画布此时仍是旧页内容）
       // 必须在 setActivePage 之前刷，否则 switchScene 后旧页缩略图就无从获取
       yield self.refreshPageThumbnail();
+      const leavingThumbBackup = leavingPage?.thumbnail || '';
 
       const activate = options?.activate ?? true;
       const targetId = addedIds[addedIds.length - 1];
       if (activate && targetId) {
         yield self.setActivePage(targetId);
+        if (leavingId && leavingThumbBackup) {
+          const left = self.pages.find(item => item.id === leavingId);
+          if (left && !left.thumbnail) {
+            left.thumbnail = leavingThumbBackup;
+          }
+        }
         const target = self.pages.find(page => page.id === targetId);
         if (target?.data) {
           self._applyFontsFromTemplate(target.data, options?.mergeFonts ?? true);

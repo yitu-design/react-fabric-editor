@@ -10,6 +10,11 @@ import { translate } from '@/utils/l10n';
 import type { StoreType } from '../model/store';
 
 const PAGE_HEIGHT = 60;
+/** 竖图 / 方图缩略图槽最大 1:1 */
+const THUMB_MAX_SQUARE = PAGE_HEIGHT;
+/** 横图缩略图最大宽度（稿定式：超宽画布不撑满整条） */
+const THUMB_MAX_WIDTH = 120;
+const THUMB_MIN_WIDTH = 40;
 const THUMB_DEBOUNCE_MS = 300;
 /** 与 ZoomButtons / RulerButton 一致 */
 const FLOAT_BOTTOM = 20;
@@ -81,17 +86,37 @@ const PageThumb = styled.div`
   width: 100%;
   height: 100%;
   border-radius: 15px;
-  background-color: #fff;
+  background-color: var(--muted);
   background-repeat: no-repeat;
   background-position: center;
-  background-size: cover;
+  background-size: contain;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   color: var(--muted-foreground);
   font-size: 12px;
+  overflow: hidden;
 `;
+
+/**
+ * 多页缩略图槽尺寸（稿定式）：
+ * - 竖图 / 方图：槽位不超过 1:1，图在方框内 contain
+ * - 横图：按宽高比拉宽，但不超过 THUMB_MAX_WIDTH
+ */
+export function pagePreviewDimensions(pageWidth: number, pageHeight: number) {
+  const w = pageWidth > 0 ? pageWidth : THUMB_MAX_SQUARE;
+  const h = pageHeight > 0 ? pageHeight : THUMB_MAX_SQUARE;
+  const aspect = w / h;
+
+  if (aspect <= 1) {
+    return { width: THUMB_MAX_SQUARE, height: PAGE_HEIGHT };
+  }
+
+  const naturalWidth = PAGE_HEIGHT * aspect;
+  const width = Math.min(THUMB_MAX_WIDTH, Math.max(THUMB_MIN_WIDTH, naturalWidth));
+  return { width, height: PAGE_HEIGHT };
+}
 
 const PageBorder = styled.div<{ $active?: boolean }>`
   position: absolute;
@@ -120,17 +145,12 @@ const AddSlot = styled.div`
   flex-shrink: 0;
 `;
 
-function pagePreviewWidth(width: number, height: number) {
-  if (!height) return PAGE_HEIGHT;
-  return Math.max(40, (PAGE_HEIGHT / height) * width);
-}
-
 const SceneItem = observer(({ store, pageId }: { store: StoreType; pageId: string }) => {
   const page = store.pages.find(item => item.id === pageId);
   if (!page) return null;
 
   const active = page.id === store.activePageId;
-  const width = pagePreviewWidth(page.width || store.width, page.height || store.height);
+  const { width } = pagePreviewDimensions(page.width || store.width, page.height || store.height);
   const canDelete = store.pages.length > 1;
 
   return (
@@ -202,25 +222,25 @@ export type PagesProps = {
 };
 
 /**
- * 多页条（用法对齐 Polotno `<PagesTimeline store={store} />`）：
+ * 多页缩略图条。
  *
- * ```tsx
- * <WorkspaceWrap>
- *   <Toolbar store={store} />
- *   <Workspace store={store} />
- *   <ZoomButtons store={store} />
- *   <Pages store={store} />
- * </WorkspaceWrap>
- * ```
+ * 缩略图刷新规则（勿与 pages[].data 混淆，详见 multi-page-scenes.md §J）：
+ * - 仅通过 store.refreshPageThumbnail()，且只在「canvas 正在显示 active 页」时有效
+ * - 编辑态：object/history/workarea 变更 → 300ms 防抖
+ * - 切页 / hydrate：不调度（store 已在 switchScene 前后负责）
+ * - 不监听 scene:changed，避免 switch 后误把空白 canvas 写入离开页
  */
 export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
   const [opened, setOpened] = useState(defaultOpened);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const scheduleThumbnailRefresh = () => {
+    // 切页 / 批量补图期间 canvas 与 activePageId 可能短暂不一致，禁止防抖写入
+    if (store._switchingPage || store._hydratingThumbnails) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       debounceRef.current = null;
+      if (store._switchingPage || store._hydratingThumbnails) return;
       void store.refreshPageThumbnail();
     }, THUMB_DEBOUNCE_MS);
   };
@@ -245,8 +265,8 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
     const onEditorChange = () => scheduleThumbnailRefresh();
     editor.on('object:modified', onEditorChange);
     editor.on('history:changed', onEditorChange);
-    editor.on('scene:changed', onEditorChange);
     editor.on('workarea:changed', onEditorChange);
+    // 不在 scene:changed 上刷缩略图：切页由 setActivePage 负责，此处 Debounce 易在 switch 后误写离开页
 
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -255,7 +275,6 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
       canvas.off('object:removed', onCanvasChange);
       editor.off('object:modified', onEditorChange);
       editor.off('history:changed', onEditorChange);
-      editor.off('scene:changed', onEditorChange);
       editor.off('workarea:changed', onEditorChange);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

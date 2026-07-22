@@ -4,14 +4,7 @@ import type { StoreType } from '../model/store';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Search } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { ImagesGrid } from './images-grid';
@@ -36,6 +29,28 @@ type TemplateApplyMode = 'replace-page' | 'append' | 'replace';
  */
 // mock data — 演示用；生产请接业务模板 API
 const templates = [
+  {
+    id: '6a606b30924288b661900a18',
+    title: '清明节节日实景风海报',
+    categoryId: '6a461f9a029aa4bd6acb0090',
+    categoryName: '推荐模板',
+    categorySlug: 'recommend',
+    creator: {
+      displayName: null,
+      avatarUrl: null,
+    },
+    thumbnailUrl: 'https://static.yitu-design.com/templates/20260722/6a447948657ec5c30d466e25/assets/c1bd237b-d2c7-41ab-925f-e2e6bf8fbb33.png',
+    width: 1242,
+    height: 2208,
+    viewCount: 0,
+    likeCount: 0,
+    createdAt: '2026-07-22T07:03:12.373Z',
+    contentUrl: 'https://static.yitu-design.com/templates/20260722/6a447948657ec5c30d466e25/json/1aea22d6-79d1-4331-8fc1-32d5d632cf68.json',
+    scope: 'common',
+    status: 'published',
+    updatedAt: '2026-07-22T07:03:12.373Z',
+    sourcePsdUrl: 'https://static.yitu-design.com/templates/20260722/6a447948657ec5c30d466e25/source/b23fc91c-ec1b-4397-acca-92c251bc27ca.psd',
+  },
   {
     id: '6a47271ed9728deeac26bb10',
     title: '1',
@@ -199,9 +214,7 @@ export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
             <Button variant="destructive" disabled={isApplying} onClick={() => applyTemplate('replace')}>
               整体替换整个工程
             </Button>
-            <p className="text-xs text-muted-foreground">
-              页级替换 / 添加可用撤销回退；页内编辑的撤销仍按当前页历史。
-            </p>
+            <p className="text-xs text-muted-foreground">页级替换 / 添加可用撤销回退；页内编辑的撤销仍按当前页历史。</p>
           </div>
           <DialogFooter>
             <Button variant="ghost" disabled={isApplying} onClick={closeDialog}>
