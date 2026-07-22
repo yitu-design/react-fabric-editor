@@ -68,6 +68,29 @@ Peer deps: `react`, `react-dom`, `mobx`, `mobx-react-lite`, `mobx-state-tree`, `
 - **Zoom**: `store.setScale` is UI number; real viewport uses `zoomHandler.*`
 - **Stubs**: do not use `store.clear()` / `store.setElementZIndex` — use Handlers
 
+### Multi-page / template placement（产品边界）
+
+加载要分两层，不要混用：
+
+| 场景 | 怎么做 |
+| --- | --- |
+| 打开 / 恢复工程 | `store.loadJSON(doc)`（默认 `replace`） |
+| 合并另一份多页工程 | `store.loadJSON(doc, { mode: 'append' })` → **追加全部 pages** |
+| 模板卡「用这一页」 | 先 `singleTemplateFromParsedInput` → `replacePage` / `importPage` |
+| 模板卡「整工程顶替」 | `loadJSON(原文档)`，保留多页结构 |
+
+**口令：`append` = 工程合并；模板「加一页」= 先抽单页再 `importPage`。**
+
+数据与历史：
+
+- 上游（PSD 等）可以是单页 JSON；**落盘永远是多页 `DesignDocument`**
+- 切页**进行中**不保存；**结束后**要落盘（含 `activePageId`）
+- **统一撤销**：`store.undo()` / `store.redo()`（**时间线倒序**；页内栈按 `pageId` 缓存，删页恢复后仍可撤改字）
+- 页增删复制 / importPage / replacePage → `document` 快照；页内编辑 → `canvas` + `pageId` + `HistoryHandler`
+- 不要直接调 `historyHandler.undo()`（会漏掉页级撤销，也绕过时间线）
+
+详情见 `api-reference.md` §4.5 与 `docs/architecture/multi-page-scenes.md` §4.0 / §9。
+
 ### Business layer
 
 Project / Topbar / cloud APIs → copy from `apps/demo`. Do not import `@ydesign/react-editor/project` or `/topbar` (removed in 0.5.0).
@@ -91,5 +114,6 @@ packages/editor-store/src/store.ts
 packages/core/src/editor.ts
 packages/react-editor/README.md
 apps/demo/src/App.tsx
+docs/architecture/multi-page-scenes.md   # 多页 + loadJSON 落点产品模型
 docs/architecture/mobx-state-architecture.md
 ```

@@ -29,8 +29,18 @@ import {
   type PageSnapshot,
   type ParsedDocumentInput,
 } from './document';
+import {
+  createDocumentHistoryEntry,
+  pushUnifiedHistory,
+  stripCanvasHistoryMarkersForPage,
+  type DocumentHistoryEntry,
+  type DocumentHistoryType,
+  type PageCanvasHistoryCache,
+  type UnifiedHistoryItem,
+} from './document-history';
 
 export type { DesignDocument, PageSnapshot, LegacyYdesignDocument as YdesignDocument, LoadJSONMode, LoadJSONOptions } from './document';
+export type { DocumentHistoryEntry, DocumentHistoryType, UnifiedHistoryItem } from './document-history';
 export { isLegacyYdesignDocument as isYdesignDocument };
 export {
   deepClone,
@@ -242,6 +252,33 @@ export const Store = types
       return self.pages.find(page => page.id === self.activePageId) ?? null;
     },
   }))
+  .volatile(() => ({
+    /**
+     * 统一时间线撤销/重做栈（按操作发生顺序）。
+     * document = 页结构快照；canvas = 页内编辑标记（pageId + 真实栈在 Handler / 按页缓存）。
+     */
+    _historyUndos: [] as UnifiedHistoryItem[],
+    _historyRedos: [] as UnifiedHistoryItem[],
+    /** 离开某页时缓存的 HistoryHandler 栈，切回或文档恢复后还原 */
+    _pageHistoryCache: {} as Record<string, PageCanvasHistoryCache>,
+    /** 正在应用历史（文档恢复 / 统一 undo），避免事件回调重复压栈 */
+    _applyingDocumentHistory: false,
+    /** 画布 HistoryHandler.undos.length 镜像，用于检测新增了几条页内记录 */
+    _lastCanvasUndoCount: 0,
+    /** 画布栈状态镜像（调试 / 兼容）；统一 hasUndo 以时间线为准 */
+    _canvasHasUndo: false,
+    _canvasHasRedo: false,
+  }))
+  .views(self => ({
+    /** 统一撤销：按时间线，后发生的先撤 */
+    get hasUndo() {
+      return self._historyUndos.length > 0;
+    },
+    /** 统一重做 */
+    get hasRedo() {
+      return self._historyRedos.length > 0;
+    },
+  }))
   .views(self => ({
     /** 选区内展开 group 后的叶子形状（排除 group 自身） */
     get selectedShapes() {
@@ -292,6 +329,76 @@ export const Store = types
     _workareaSizeChanged(width: number, height: number) {
       self.width = width || self.width;
       self.height = height || self.height;
+    },
+    /** 镜像画布 HistoryHandler，并把新增的页内记录压入统一时间线 */
+    _syncCanvasHistoryStatus(status: { hasUndo?: boolean; hasRedo?: boolean }) {
+      if (typeof status.hasUndo === 'boolean') {
+        self._canvasHasUndo = status.hasUndo;
+      }
+      if (typeof status.hasRedo === 'boolean') {
+        self._canvasHasRedo = status.hasRedo;
+      }
+
+      const undoCount = self.editor?.historyHandler.getStatus().undos.length ?? 0;
+
+      // 切页 / 恢复文档 / hydrate：只对齐计数，不剥其它页的 canvas 标记
+      if (self._applyingDocumentHistory || self._switchingPage || self._hydratingThumbnails) {
+        self._lastCanvasUndoCount = undoCount;
+        return;
+      }
+
+      if (undoCount > self._lastCanvasUndoCount) {
+        const added = undoCount - self._lastCanvasUndoCount;
+        const pageId = self.activePageId;
+        let undos = self._historyUndos;
+        let redos: UnifiedHistoryItem[] = [];
+        for (let i = 0; i < added; i++) {
+          const next = pushUnifiedHistory(undos, redos, { kind: 'canvas', pageId });
+          undos = next.undos;
+          redos = next.redos;
+        }
+        self._historyUndos = undos;
+        self._historyRedos = redos;
+      } else if (undoCount === 0 && self._lastCanvasUndoCount !== 0 && self.activePageId) {
+        // 当前页画布栈被意外清空（非切页）：只剥该页标记
+        self._historyUndos = stripCanvasHistoryMarkersForPage(self._historyUndos, self.activePageId);
+        self._historyRedos = stripCanvasHistoryMarkersForPage(self._historyRedos, self.activePageId);
+        delete self._pageHistoryCache[self.activePageId];
+      }
+
+      self._lastCanvasUndoCount = undoCount;
+    },
+    /** 离开某页前：把 HistoryHandler 栈深拷贝进按页缓存 */
+    _savePageHistoryCache(pageId: string) {
+      if (!pageId || !self.editor) return;
+      const stacks = self.editor.historyHandler.exportStacks();
+      self._pageHistoryCache = {
+        ...self._pageHistoryCache,
+        [pageId]: deepClone({
+          undos: stacks.undos,
+          redos: stacks.redos,
+          current: stacks.current,
+          currentBgColor: stacks.currentBgColor,
+        }),
+      };
+    },
+    /** 进入某页且 history.init 之后：还原该页缓存的画布栈（若有） */
+    _restorePageHistoryCache(pageId: string) {
+      if (!pageId || !self.editor) return;
+      const cached = self._pageHistoryCache[pageId];
+      if (!cached) {
+        self._lastCanvasUndoCount = self.editor.historyHandler.getStatus().undos.length ?? 0;
+        return;
+      }
+      self.editor.historyHandler.importStacks({
+        undos: deepClone(cached.undos),
+        redos: deepClone(cached.redos),
+        current: deepClone(cached.current),
+        currentBgColor: deepClone(cached.currentBgColor),
+      });
+      self._lastCanvasUndoCount = cached.undos.length;
+      self._canvasHasUndo = cached.undos.length >= 1;
+      self._canvasHasRedo = cached.redos.length > 0;
     },
   }))
   // —— 当前页编辑便捷 API ——
@@ -367,12 +474,34 @@ export const Store = types
         if (data?.backgroundColor !== undefined) {
           self._syncBackgroundColor(data.backgroundColor);
         }
+        // 必须走 action：事件回调不在 MST action 上下文里
+        self._syncCanvasHistoryStatus({
+          hasUndo: data?.hasUndo,
+          hasRedo: data?.hasRedo,
+        });
       });
       self.editor.on('workarea:changed', ({ target }: { target: { width: number; height: number } }) => {
         self._workareaSizeChanged(target.width, target.height);
       });
       self.editor.on('workarea:max-size', (target: { maxWidth: number; maxHeight: number }) => {
         _notify('info', `最大宽度：${target.maxWidth}，最大高度：${target.maxHeight}`);
+      });
+      // 快捷键走统一 undo/redo（按时间线倒序）
+      self.editor.hotkeyHandler.register({
+        hotkey: 'ctrl+z, command+z',
+        handler: event => {
+          event.preventDefault();
+          (self as any).undo();
+        },
+        description: '撤销',
+      });
+      self.editor.hotkeyHandler.register({
+        hotkey: 'ctrl+shift+z, command+shift+z',
+        handler: event => {
+          event.preventDefault();
+          (self as any).redo();
+        },
+        description: '重做',
       });
     },
   }))
@@ -622,11 +751,95 @@ export const Store = types
         page.name = name;
       }
     },
+  }))
+  .actions(self => ({
+    /** 压入文档级历史（操作前调用；会先 commit 当前画布） */
+    _pushDocumentHistory(type: DocumentHistoryType) {
+      if (self._applyingDocumentHistory || !self.editor) return;
+      if (self.pages.length > 0) {
+        self._commitActivePage();
+      }
+      const entry = createDocumentHistoryEntry(type, {
+        pages: getSnapshot(self.pages) as PageSnapshot[],
+        activePageId: self.activePageId,
+        width: self.width,
+        height: self.height,
+      });
+      const next = pushUnifiedHistory(self._historyUndos, self._historyRedos, {
+        kind: 'document',
+        entry,
+      });
+      self._historyUndos = next.undos;
+      self._historyRedos = next.redos;
+    },
+    /** 清空统一历史（整包 loadJSON replace 时） */
+    _clearDocumentHistory() {
+      self._historyUndos = [];
+      self._historyRedos = [];
+      self._pageHistoryCache = {};
+      self._lastCanvasUndoCount = 0;
+      self._canvasHasUndo = false;
+      self._canvasHasRedo = false;
+    },
+    /** 用文档快照整表替换 pages，并热加载 active 页（不走 setActivePage，避免二次 commit） */
+    _restoreDocumentSnapshot: flow(function* (entry: DocumentHistoryEntry) {
+      if (!self.editor) return;
+      self._applyingDocumentHistory = true;
+      self._switchingPage = true;
+      try {
+        const leavingId = self.activePageId;
+        if (leavingId) {
+          self._savePageHistoryCache(leavingId);
+        }
+
+        self.pages.clear();
+        entry.pages.forEach(page => {
+          self.pages.push({
+            id: page.id,
+            name: page.name,
+            width: page.width,
+            height: page.height,
+            thumbnail: page.thumbnail || '',
+            data: page.data ? deepClone(page.data) : null,
+          });
+        });
+        self.width = entry.width;
+        self.height = entry.height;
+
+        const targetId = entry.activePageId || self.pages[0]?.id || '';
+        const target = self.pages.find(page => page.id === targetId) ?? self.pages[0];
+        if (!target?.data) {
+          self.activePageId = targetId;
+          return;
+        }
+
+        self.selectElements([]);
+        const workarea = yield self.editor.sceneHandler.switchScene(deepClone(target.data), {
+          toId: target.id,
+        });
+        self.activePageId = target.id;
+        if (workarea) {
+          self.width = workarea.width;
+          self.height = workarea.height;
+          self.backgroundColor = workarea.fill;
+        }
+        yield self.refreshPageThumbnail(target.id);
+        // switchScene → history.init 后还原该页离开前的画布栈
+        self._restorePageHistoryCache(target.id);
+      } finally {
+        self._switchingPage = false;
+        self._applyingDocumentHistory = false;
+      }
+    }),
+  }))
+  .actions(self => ({
     /** 调整 pages 数组顺序（不切画布） */
     movePage(fromIndex: number, toIndex: number) {
       if (fromIndex < 0 || toIndex < 0 || fromIndex >= self.pages.length || toIndex >= self.pages.length) {
         return;
       }
+      if (fromIndex === toIndex) return;
+      self._pushDocumentHistory('move-page');
       const [page] = self.pages.splice(fromIndex, 1);
       self.pages.splice(toIndex, 0, page);
     },
@@ -682,6 +895,11 @@ export const Store = types
         yield self.refreshPageThumbnail();
 
         const fromId = self.activePageId;
+        // 离开前缓存画布栈，切回 / 文档恢复删页后才能继续 Undo 页内操作
+        if (fromId) {
+          self._savePageHistoryCache(fromId);
+        }
+
         self.selectElements([]);
         const workarea = yield self.editor.sceneHandler.switchScene(deepClone(target.data), { fromId, toId: id });
         self.activePageId = id;
@@ -693,6 +911,8 @@ export const Store = types
         }
 
         yield self.refreshPageThumbnail(id);
+        // history.init 之后还原目标页缓存（若无则保持空栈）
+        self._restorePageHistoryCache(id);
       } finally {
         self._switchingPage = false;
       }
@@ -711,7 +931,10 @@ export const Store = types
       if (self.activePageId === id) {
         const fallback = self.pages[index - 1] ?? self.pages[index + 1];
         if (!fallback?.data) return;
+        self._pushDocumentHistory('delete-page');
         yield self.setActivePage(fallback.id);
+      } else {
+        self._pushDocumentHistory('delete-page');
       }
 
       const removeIndex = self.pages.findIndex(item => item.id === id);
@@ -730,6 +953,9 @@ export const Store = types
       const sourceId = id ?? self.activePageId;
       const source = self.pages.find(item => item.id === sourceId);
       if (!source?.data) return;
+
+      self._pushDocumentHistory('clone-page');
+
       const newId = createPageId();
       self.pages.push({
         id: newId,
@@ -751,6 +977,8 @@ export const Store = types
       self._commitActivePage();
       yield self.refreshPageThumbnail();
 
+      self._pushDocumentHistory('add-page');
+
       const id = createPageId();
       const width = partial?.width ?? self.width;
       const height = partial?.height ?? self.height;
@@ -771,6 +999,110 @@ export const Store = types
       });
       yield self.setActivePage(id);
       return id;
+    }),
+  }))
+  .actions(self => ({
+    /** 文档级撤销：恢复 pages[] + activePageId */
+    undoDocument: flow(function* () {
+      const last = self._historyUndos[self._historyUndos.length - 1];
+      if (!self.editor || last?.kind !== 'document') return;
+      self._commitActivePage();
+      const current = createDocumentHistoryEntry('add-page', {
+        pages: getSnapshot(self.pages) as PageSnapshot[],
+        activePageId: self.activePageId,
+        width: self.width,
+        height: self.height,
+      });
+      self._historyUndos = self._historyUndos.slice(0, -1);
+      self._historyRedos = [...self._historyRedos, { kind: 'document', entry: current }];
+      yield self._restoreDocumentSnapshot(last.entry);
+    }),
+    /** 文档级重做 */
+    redoDocument: flow(function* () {
+      const last = self._historyRedos[self._historyRedos.length - 1];
+      if (!self.editor || last?.kind !== 'document') return;
+      self._commitActivePage();
+      const current = createDocumentHistoryEntry('add-page', {
+        pages: getSnapshot(self.pages) as PageSnapshot[],
+        activePageId: self.activePageId,
+        width: self.width,
+        height: self.height,
+      });
+      self._historyRedos = self._historyRedos.slice(0, -1);
+      self._historyUndos = [...self._historyUndos, { kind: 'document', entry: current }];
+      yield self._restoreDocumentSnapshot(last.entry);
+    }),
+  }))
+  .actions(self => ({
+    /**
+     * 统一撤销：按时间线倒序（后发生的先撤）。
+     * 删页后再编辑当前页 → 先撤编辑，再撤删页。
+     * 改字后再删页 → 先恢复页，再继续撤改字（按页画布栈缓存）。
+     */
+    undo: flow(function* () {
+      const last = self._historyUndos[self._historyUndos.length - 1];
+      if (!last) return;
+
+      if (last.kind === 'document') {
+        yield self.undoDocument();
+        return;
+      }
+
+      self._applyingDocumentHistory = true;
+      try {
+        // 跨页：先切回标记所属页（会还原该页画布栈缓存）
+        if (last.pageId && last.pageId !== self.activePageId) {
+          const exists = self.pages.some(page => page.id === last.pageId);
+          if (!exists) return;
+          yield self.setActivePage(last.pageId);
+        }
+
+        self._historyUndos = self._historyUndos.slice(0, -1);
+        self._historyRedos = [...self._historyRedos, { kind: 'canvas', pageId: last.pageId }];
+        self.editor?.historyHandler.undo();
+        // 同步缓存，便于再次切走后仍能继续 redo/undo
+        if (last.pageId) {
+          self._savePageHistoryCache(last.pageId);
+        }
+        const status = self.editor?.historyHandler.getStatus();
+        self._lastCanvasUndoCount = status?.undos.length ?? 0;
+        self._canvasHasUndo = status?.hasUndo ?? false;
+        self._canvasHasRedo = status?.hasRedo ?? false;
+      } finally {
+        self._applyingDocumentHistory = false;
+      }
+    }),
+    /** 统一重做：与 undo 对称 */
+    redo: flow(function* () {
+      const last = self._historyRedos[self._historyRedos.length - 1];
+      if (!last) return;
+
+      if (last.kind === 'document') {
+        yield self.redoDocument();
+        return;
+      }
+
+      self._applyingDocumentHistory = true;
+      try {
+        if (last.pageId && last.pageId !== self.activePageId) {
+          const exists = self.pages.some(page => page.id === last.pageId);
+          if (!exists) return;
+          yield self.setActivePage(last.pageId);
+        }
+
+        self._historyRedos = self._historyRedos.slice(0, -1);
+        self._historyUndos = [...self._historyUndos, { kind: 'canvas', pageId: last.pageId }];
+        self.editor?.historyHandler.redo();
+        if (last.pageId) {
+          self._savePageHistoryCache(last.pageId);
+        }
+        const status = self.editor?.historyHandler.getStatus();
+        self._lastCanvasUndoCount = status?.undos.length ?? 0;
+        self._canvasHasUndo = status?.hasUndo ?? false;
+        self._canvasHasRedo = status?.hasRedo ?? false;
+      } finally {
+        self._applyingDocumentHistory = false;
+      }
     }),
   }))
   .actions(self => ({
@@ -954,6 +1286,8 @@ export const Store = types
       });
       if (!snapshots.length) return;
 
+      self._pushDocumentHistory('import-page');
+
       const insertAt = options?.insertAt ?? 'end';
       let insertIndex = insertAt === 'end' ? self.pages.length : insertAt;
       if (insertIndex < 0) insertIndex = 0;
@@ -1003,6 +1337,8 @@ export const Store = types
         console.warn('[ydesign] loadJSON replace-page: 找不到目标页', targetId);
         return;
       }
+
+      self._pushDocumentHistory('replace-page');
 
       const raw = template as unknown as Record<string, unknown>;
       const snapshot = pageSnapshotFromTemplate(template, {
@@ -1057,6 +1393,7 @@ export const Store = types
 
       const mode = options?.mode ?? 'replace';
       if (mode === 'replace') {
+        self._clearDocumentHistory();
         yield self._loadJSONReplace(parsed);
         return;
       }

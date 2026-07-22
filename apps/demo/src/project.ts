@@ -3,11 +3,14 @@
  *
  * 主流程：
  * - 画布 change → schedulePersistDraft（本地）+ requestSave（远程，需 token）
- * - 加载 / 切页 / 批量补缩略图期间跳过保存，避免把过渡态 Canvas 写回文档
+ * - 加载 / 切页进行中 / 批量补缩略图：跳过保存（Canvas 过渡态不可信）
+ * - 切页事务结束（_switchingPage true→false）→ 显式落盘（写入新的 activePageId）
  * - firstLoad / loadById → store.loadJSON（支持多页 DesignDocument）
  * - save → toDocumentJSON 作为 content 上传
  *
  * 本地草稿 key：ydesign-demo-draft（无线上 id 时刷新可恢复多页）
+ *
+ * 产品约定见 docs/architecture/multi-page-scenes.md §9
  */
 import type { FONT } from '@ydesign/react-editor/utils/fonts';
 import type { ApiResponse } from './utils/use-axios';
@@ -98,6 +101,30 @@ class Project {
       () => this.status,
       status => {
         if (status !== 'loading') this.isOne = true;
+      }
+    );
+
+    // 切页进行中不写；事务结束后再写完整 DesignDocument（含新的 activePageId）。
+    // 不能只靠 store.on('change')：切页改 objects 是噪音，且过渡态被挡住后不会补写。
+    // 另：删非当前页不走 setActivePage，需监听 pageCount。
+    mobx.reaction(
+      () => ({
+        switching: this.store._switchingPage,
+        pageCount: this.store.pages.length,
+        activePageId: this.store.activePageId,
+      }),
+      (curr, prev) => {
+        if (this.status === 'loading' || !prev) return;
+        if (curr.switching) return;
+
+        const finishedSwitch = prev.switching === true && curr.switching === false;
+        const structureChanged =
+          prev.pageCount !== curr.pageCount || prev.activePageId !== curr.activePageId;
+
+        if (finishedSwitch || structureChanged) {
+          this.schedulePersistDraft();
+          this.requestSave();
+        }
       }
     );
   }

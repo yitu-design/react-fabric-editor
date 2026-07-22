@@ -4,40 +4,25 @@ import { Button } from '@/components/ui/button';
 import { Undo2, Redo2 } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { StoreType } from '../model/store';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import { translate } from '@/utils/l10n';
 
+/**
+ * 撤销 / 重做：走 store.undo / store.redo（统一时间线，按发生顺序倒序）。
+ * 按钮状态读 store.hasUndo / hasRedo。
+ */
 export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
-  const [status, setStatus] = useState({
-    hasUndo: false,
-    hasRedo: false,
-  });
+  // editor / 切页后同步一次画布栈镜像（必须走 store action，不能在组件里改 MST）
   useEffect(() => {
     const editor = store.editor;
-    const watcher = (data: { hasUndo: boolean; hasRedo: boolean }) => {
-      setStatus(data);
-    };
-    if (editor) {
-      editor.on('history:changed', watcher);
-      // 挂载 / editor 就绪时主动同步一次，避免错过 init 事件
-      const current = editor.historyHandler.getStatus();
-      setStatus({ hasUndo: current.hasUndo, hasRedo: current.hasRedo });
-    }
-    return () => {
-      if (editor) {
-        editor.off('history:changed', watcher);
-      }
-    };
-  }, [store.editor]);
-
-  // 切页后 history 会 init；再同步一次 UI（emitStatus 是主路径，这里做兜底）
-  useEffect(() => {
-    const editor = store.editor;
-    if (!editor || !store.activePageId) return;
+    if (!editor) return;
     const current = editor.historyHandler.getStatus();
-    setStatus({ hasUndo: current.hasUndo, hasRedo: current.hasRedo });
-  }, [store.editor, store.activePageId]);
+    store._syncCanvasHistoryStatus({
+      hasUndo: current.hasUndo,
+      hasRedo: current.hasRedo,
+    });
+  }, [store, store.editor, store.activePageId]);
 
   return (
     <NavBarGroup style={{ float: 'left', paddingRight: 10 }}>
@@ -46,10 +31,10 @@ export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
           <Button
             variant="ghost"
             size="icon"
-            disabled={!status.hasUndo}
+            disabled={!store.hasUndo}
             aria-label={translate('toolbar.undo')}
             onClick={() => {
-              store.editor?.historyHandler.undo();
+              store.undo();
             }}
           >
             <Undo2 size={16} />
@@ -62,10 +47,10 @@ export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
           <Button
             variant="ghost"
             size="icon"
-            disabled={!status.hasRedo}
+            disabled={!store.hasRedo}
             aria-label={translate('toolbar.redo')}
             onClick={() => {
-              store.editor?.historyHandler.redo();
+              store.redo();
             }}
           >
             <Redo2 size={16} />

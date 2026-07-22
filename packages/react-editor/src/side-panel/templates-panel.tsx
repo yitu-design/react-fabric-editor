@@ -23,7 +23,18 @@ interface TemplateItem {
   content?: any;
 }
 
-// mock data
+type TemplateApplyMode = 'replace-page' | 'append' | 'replace';
+
+/**
+ * 模板面板产品语义（参考实现，业务方可整段替换）：
+ *
+ * - 模板卡 =「这一页」，不是「整份工程」
+ * - 替换当前页 / 末尾加一页：先抽单页，再 replacePage / importPage
+ * - 整体替换工程：保留远端原文档结构，走 loadJSON(replace)
+ *
+ * 详见 docs/architecture/multi-page-scenes.md §4.0
+ */
+// mock data — 演示用；生产请接业务模板 API
 const templates = [
   {
     id: '6a47271ed9728deeac26bb10',
@@ -93,8 +104,15 @@ const templates = [
   },
 ];
 
+/** 模板卡只消费「这一页」；整体替换工程才保留原文档多页结构 */
+function asTemplatePage(content: Record<string, unknown>): Record<string, unknown> | ITemplate {
+  const parsed = parseDocumentInput(content);
+  if (!parsed) return content;
+  return singleTemplateFromParsedInput(parsed) ?? content;
+}
+
 export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
-  const [selectedTemplate, setSelectedTemplate] = useState<any | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<(typeof templates)[number] | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
 
@@ -104,20 +122,12 @@ export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
     setSelectedTemplate(null);
   };
 
-  const openDialog = (template: any) => {
+  const openDialog = (template: (typeof templates)[number]) => {
     setSelectedTemplate(template);
     setDialogOpen(true);
   };
 
-  const pickSingleTemplate = (content: Record<string, unknown>): Record<string, unknown> | ITemplate => {
-    const parsed = parseDocumentInput(content);
-    if (!parsed) {
-      return content;
-    }
-    return singleTemplateFromParsedInput(parsed) ?? content;
-  };
-
-  const applyTemplate = async (mode: 'replace-page' | 'append' | 'replace') => {
+  const applyTemplate = async (mode: TemplateApplyMode) => {
     if (!selectedTemplate?.contentUrl || isApplying) return;
 
     setIsApplying(true);
@@ -129,11 +139,11 @@ export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
 
       const content = await response.json();
       if (mode === 'append') {
-        await store.importPage(pickSingleTemplate(content));
+        await store.importPage(asTemplatePage(content));
       } else if (mode === 'replace-page') {
-        await store.replacePage(pickSingleTemplate(content));
+        await store.replacePage(asTemplatePage(content));
       } else {
-        await store.loadJSON(content, { mode });
+        await store.loadJSON(content, { mode: 'replace' });
       }
       closeDialog();
     } catch (error) {
@@ -175,8 +185,8 @@ export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
             <DialogTitle>使用模板</DialogTitle>
             <DialogDescription>
               {selectedTemplate?.title
-                ? `「${selectedTemplate.title}」将按单页模板插入，不会带入模板内的其他页。`
-                : '将按单页模板插入，不会带入模板内的其他页。'}
+                ? `「${selectedTemplate.title}」按单页模板使用；前两项不会带入模板内其他页。`
+                : '按单页模板使用；前两项不会带入模板内其他页。'}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
@@ -190,7 +200,7 @@ export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
               整体替换整个工程
             </Button>
             <p className="text-xs text-muted-foreground">
-              替换或添加模板后，当前页无法通过撤销恢复为替换前的内容。
+              页级替换 / 添加可用撤销回退；页内编辑的撤销仍按当前页历史。
             </p>
           </div>
           <DialogFooter>

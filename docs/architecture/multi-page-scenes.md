@@ -287,74 +287,78 @@ flowchart TD
 
 入口：`parseDocumentInput(data)`（`document.ts`）。
 
-### 4.0 核心问题：这份 JSON 落到哪里？
+### 4.0 产品心智：先分「格式」，再分「场景」
 
-单页时代只有一份画布 JSON（`old_data.json`：`{ objects[], width, height, thumb }`）。  
-多页时代对外结构变为 `DesignDocument`（`new_data.json`：`{ pages[], activePageId, fonts, ... }`）。
+多页之后，加载逻辑必须拆成两层，不能混谈：
 
-**同一份入参，加载策略不同，落点就不同。** 通过第二参数 `options.mode` 表达：
+```text
+格式层（JSON 是什么）
+  单页 ITemplate          →  { objects[], width, height, thumb? }
+  多页 DesignDocument     →  { pages[], activePageId, fonts, ... }
 
-| mode | 旧单页 JSON | 新多页 JSON | 典型场景 |
-|------|------------|------------|---------|
-| **`replace`（默认）** | 清空 → import → 包装 Page 1 | 清空 → 填满 pages[] | 打开工程 / 恢复草稿 |
-| **`append`** | 保留现有页，**追加 1 页**到末尾 | 保留现有页，**追加全部 pages** | 模板库「加一页」 |
-| **`replace-page`** | **替换目标页**内容 | 取 JSON 的 active 页替换目标页 | 模板库「覆盖当前页」 |
-
-```ts
-// 打开整个多页工程（默认，与旧调用完全兼容）
-await store.loadJSON(new_data);
-
-// 打开旧单页模板作为新项目
-await store.loadJSON(old_data);
-
-// 当前 3 页工程，末尾再加一页旧模板
-await store.loadJSON(old_data, { mode: 'append' });
-// 或语法糖
-await store.importPage(old_data);
-
-// 用旧模板覆盖当前活动页
-await store.loadJSON(old_data, { mode: 'replace-page' });
-await store.replacePage(old_data);
-
-// 把另一份多页 JSON 的全部页追加进来
-await store.loadJSON(otherMultiPageDoc, { mode: 'append' });
-
-// 后台替换某页、不切画布
-await store.replacePage(old_data, { pageId: 'xxx', activate: false });
+场景层（这份数据要干什么）
+  工程级：打开 / 恢复 / 导入另一份工程
+  模板级：用户点了左侧一张模板卡，要用「这一页」
 ```
 
-**`LoadJSONOptions` 字段：**
+#### 工程级：直接用 `loadJSON(mode)`
+
+| 用户意图 | 调用 | 单页 JSON | 多页 JSON |
+|----------|------|-----------|-----------|
+| 打开 / 恢复整个工程 | `loadJSON(data)`（默认 `replace`） | 包装成 Page 1 | 整包替换 `pages[]` |
+| 把另一份工程的页并进来 | `loadJSON(data, { mode: 'append' })` | 追加 1 页 | **追加全部 pages** |
+| 用一份内容覆盖某页 | `loadJSON(data, { mode: 'replace-page' })` | 替换目标页 | 只取对方 active 页替换 |
+
+```ts
+await store.loadJSON(doc);                              // 打开工程
+await store.loadJSON(otherDoc, { mode: 'append' });     // 导入另一份工程的全部页
+await store.replacePage(pageJson, { pageId });          // 覆盖指定页
+```
+
+#### 模板级：先抽「单页模板」，再选落点
+
+模板卡只代表用户看到的那一张图。即使 `contentUrl` 返回的是多页 JSON，模板面板也应先收敛成一页：
+
+```ts
+const template = singleTemplateFromParsedInput(parseDocumentInput(content)!) ?? content;
+
+await store.replacePage(template); // 替换当前页（推荐）
+await store.importPage(template);  // 末尾加这一页
+await store.loadJSON(content);     // 整体替换工程（保留原文档全部 pages）
+```
+
+| 弹窗选项 | 产品语义 | Store 调用 |
+|----------|----------|------------|
+| 替换当前页（推荐） | 用这张模板覆盖当前活动页 | `replacePage(单页)` |
+| 在末尾添加此模板页 | 只加「这张卡」对应的一页 | `importPage(单页)` |
+| 整体替换整个工程 | 用整份 JSON 顶替当前工程 | `loadJSON(原文档, replace)` |
+
+**边界一句话：**  
+`append` 的底层语义是「工程合并」；模板面板的「加一页」必须先变成单页，再走 `importPage`。两者不能直接等同。
+
+#### `LoadJSONOptions`
 
 | 字段 | 默认 | 说明 |
 |------|------|------|
-| `mode` | `'replace'` | 加载策略 |
+| `mode` | `'replace'` | `replace` / `append` / `replace-page` |
 | `pageId` | `activePageId` | replace-page 目标页 |
 | `insertAt` | `'end'` | append 插入位置 |
-| `activate` | `true` | append / replace-page 是否切到受影响页 |
-| `mergeFonts` | `true`（非 replace） | 合并 fonts 并集，不丢已有页字体 |
-
-**数据流（三种 mode 共用 parse，策略在 store 分发）：**
+| `activate` | `true` | 追加 / 替换后是否切到受影响页 |
+| `mergeFonts` | `true`（非 replace） | 合并 fonts 并集 |
 
 ```mermaid
 flowchart TD
-  Input[loadJSON 输入 + options.mode] --> Parse[parseDocumentInput]
-  Parse --> Mode{mode}
+  Input[JSON 输入] --> Parse[parseDocumentInput]
+  Parse --> Scene{产品场景}
 
-  Mode -->|replace| R[pages.clear → 填满 → import active]
-  Mode -->|append| A[_commitActivePage → 追加 PageSnapshot → setActivePage?]
-  Mode -->|replace-page| P[提取单页 template → 写回 target.data → import?]
-
-  R --> Done[refresh + hydrate]
-  A --> Done2[refresh / hydrate 新页]
-  P --> Done3[refresh 若 activate]
+  Scene -->|工程：打开/恢复| R[mode=replace]
+  Scene -->|工程：合并另一份文档| A[mode=append 原文档]
+  Scene -->|模板：用这一页| Pick[singleTemplateFromParsedInput]
+  Pick --> Choice{落点}
+  Choice -->|覆盖当前页| RP[replacePage]
+  Choice -->|末尾加一页| IP[importPage]
+  Choice -->|整工程顶替| R2[mode=replace 原文档]
 ```
-
-| 入参形态 | 判定 | replace | append | replace-page |
-|----------|------|---------|--------|--------------|
-| `{ pages: [...], width }` | 多页文档 | 整文档替换 | 追加全部 pages | 取 active 页替换目标 |
-| `{ kind: 'ydesign-document', scenes }` | 旧信封 | 转成 pages 后替换 | 追加全部 scenes | 取 active scene |
-| `{ objects: [...] }` | 单页 ITemplate | 包装 Page 1 | 追加 1 页 | 替换目标页 |
-| 根级 `thumb` | 单页附带 | → active 页 thumbnail | → 新页 thumbnail | → 目标页 thumbnail |
 
 ### 4.1 单页 → 多页（自动包装）
 
@@ -386,7 +390,7 @@ flowchart TD
 
 `parseDocumentInput` 将 `scenes` 映射为 `pages`（`legacySceneToPageSnapshot` → `pageRecordFromSnapshot`），`activeSceneId` → `activePageId`。
 
-### 4.3 多页文档加载
+### 4.3 多页文档加载（`mode: replace`）
 
 1. `pages.clear()`，每页 `templateFromPageRecord`（**深拷贝**）→ `pages[].data`
 2. `resolvePageThumbnail(pageRecord)` 读 `thumbnail` / `thumb`
@@ -394,43 +398,13 @@ flowchart TD
 4. 仅 active 页 `_loadTemplateData` → `importFromJSON`
 5. `refreshPageThumbnail` + `hydrateMissingThumbnails`
 
-### 4.4 `append` 的通用语义 vs 模板面板语义
+### 4.4 真相字段与副作用
 
-这里是 2026-07-21 这轮改动里**最重要的语义边界**：
-
-| 场景 | 输入 | 期望 | 实际调用 |
-|------|------|------|----------|
-| 业务代码直接导入另一份工程 | 多页 `DesignDocument` | 把对方 `pages[]` **全部追加**进当前工程 | `store.loadJSON(doc, { mode: 'append' })` |
-| 左侧模板面板点一张模板卡 | 可能是单页 JSON，也可能底层其实是多页 JSON | 用户只想“用这张卡对应的一页” | `parseDocumentInput` → `singleTemplateFromParsedInput` → `store.importPage(template)` |
-
-也就是说：
-
-- **底层 `append` 是通用工程能力**：多页 JSON 进来，默认就是“追加全部 pages”
-- **模板面板不是工程导入器**：它应当先把内容收敛成“单页模板”，再决定是追加还是替换
-
-这一层如果不拆开，就会出现 UI 心智和 Store 语义打架的问题：
-
-1. 模板卡本质上只展示了一张图；
-2. 但若底层 `contentUrl` 实际返回的是多页 JSON；
-3. 直接 `loadJSON(content, { mode: 'append' })` 就会把隐藏页也一并追加；
-4. 用户会以为“加一页”坏了，实际上是**语义选错了**。
-
-因此当前模板面板实现改为：
-
-```ts
-const parsed = parseDocumentInput(content);
-const template = singleTemplateFromParsedInput(parsed) ?? content;
-
-await store.importPage(template);    // 在末尾添加此模板页
-await store.replacePage(template);   // 替换当前页
-```
-
-只有“整体替换整个工程”才保留原始多页文档语义：
-
-```ts
-await store.loadJSON(content, { mode: 'replace' });
-```
-
+| 概念 | 真相位置 | 注意 |
+|------|----------|------|
+| 页内容 | `pages[].data` | 切页前必须 `_commitActivePage()` |
+| 缩略图 | `pages[].thumbnail` | 只能从**当前 canvas** 导出；`append` 切页前先 `refreshPageThumbnail()` |
+| 撤销栈 | `historyHandler` | 每页独立；`importFromJSON` 会 `init()`，**不能 Undo 回模板替换前整页** |
 ---
 
 ## 5. 切页 / 增删改 API
@@ -635,7 +609,94 @@ yield self.refreshPageThumbnail();
 
 ---
 
-## 9. 验收清单（MVP）
+## 9. 数据形态演进 · 切页保存 · 历史分层（产品定稿）
+
+### 9.1 数据只会有两种「入口形态」，持久化只有一种
+
+| 阶段 | 形态 | 例子 |
+|------|------|------|
+| 上游导入 | 常为**单页** `ITemplate` | PSD 解析结果、旧模板 JSON |
+| 编辑器内 / 落盘 | **永远是多页** `DesignDocument` | `toDocumentJSON()` / `toDraftJSON()` |
+
+```text
+PSD / 旧模板 JSON（单页 objects[]）
+        │ loadJSON / importPage / replacePage
+        ▼
+store.pages[] + activePageId（内存真相）
+        │ toDocumentJSON / toDraftJSON
+        ▼
+多页 DesignDocument（唯一持久化格式）
+```
+
+产品含义：
+
+- **解析侧**可以继续吐单页；不必在 PSD 管线里硬造 `pages[]`
+- **编辑器侧**打开后立刻包成至少 1 页；之后增删页都在 `pages[]` 上操作
+- **保存 / 草稿 / 下载**只认多页文档；不要再把 `toJSON()`（仅当前画布）当工程文件
+
+### 9.2 切页应不应该「保存」？——分两层答
+
+| 时机 | 答案 | 实现 |
+|------|------|------|
+| 切页**进行中** | **不保存** | `_switchingPage` / `_hydratingThumbnails` 挡住 `store.on('change')` |
+| 切页**结束后** | **要落盘** | Demo `project.ts` reaction：切页结束或 `pageCount` 变化 → `schedulePersistDraft` + `requestSave` |
+
+内容侧：旧页在切走前已经 `_commitActivePage()`，页内容不会丢。  
+元数据侧：结束后落盘才能保住新的 `activePageId`（刷新后停在正确页）。
+
+### 9.3 撤销 / 重做：统一时间线（已实现）
+
+**核心原则：按操作发生顺序交错压栈，撤销按时间倒序（后发生的先撤）。**  
+禁止「文档栈永远优先于画布栈」——那会把「删页后再改字」撤成「先恢复删页」。
+
+```text
+store.undo() / store.redo()          ← 工具栏、快捷键只走这里
+        │
+        └─ 弹 _historyUndos 栈顶（时间线）
+              ├─ kind: 'canvas' + pageId
+              │     若非当前页 → 先 setActivePage（还原该页画布栈缓存）
+              │     → HistoryHandler.undo（页内 objects）
+              └─ kind: 'document' → 恢复 pages[] + activePageId 快照
+                    → 再还原 active 页的画布栈缓存
+```
+
+| 操作 | 进时间线？ | Undo 行为 |
+|------|------------|-----------|
+| 拖文字、改颜色、删图层 | ✅ `canvas` + `pageId` | 回退该页 objects（可跨页切回） |
+| 新增 / 复制 / 删除 / 移动页 | ✅ `document` 快照 | 整表换回操作前 `pages[]`；恢复页后**保留**删页前的页内 Undo |
+| 模板 importPage / replacePage | ✅ `document` | 同上 |
+| 仅切页（setActivePage） | ❌ 不压栈；**缓存**离开页的画布栈，**不剥**其它页的 canvas 标记 | 目标页 `history.init` 后尝试还原缓存 |
+| loadJSON(replace) 打开工程 | 清空整条时间线 + 按页缓存 | 不当作可撤销操作 |
+
+**经典用例：**
+
+1. 删页 → 在上一页改字 → Undo **先撤改字**，再 Undo 才恢复被删页。  
+2. 当前页改字/删图 → 删当前页 → Undo 恢复该页 → **仍可继续 Undo** 恢复删图前的内容。
+
+**统一按钮状态：** `store.hasUndo` / `store.hasRedo` = 时间线 undos / redos 非空。
+
+**代码锚点：**
+
+| 路径 | 职责 |
+|------|------|
+| `editor-store/src/document-history.ts` | `UnifiedHistoryItem`、压栈、按页剥标记、上限 50 |
+| `editor-store/src/store.ts` | `_pageHistoryCache`、`_pushDocumentHistory`、`undo` |
+| `react-editor/.../history-buttons.tsx` | `store.undo()` + `store.hasUndo` |
+| `core/.../HistoryHandler.ts` | `exportStacks` / `importStacks`；页内真实数据 |
+
+### 9.4 落地顺序
+
+| 优先级 | 项 | 状态 |
+|--------|----|------|
+| P0 | 切页结束后显式落盘草稿（含 `activePageId`） | ✅ Demo Project |
+| P0 | 文档写清：单页入口 → 多页落盘；切页中不写、切完再写 | ✅ §9 |
+| P1 | Document History：add / clone / delete / move / import / replace | ✅ |
+| P1 | Undo 统一时间线（按发生顺序，非文档优先） | ✅ |
+| P1 | 按页缓存画布栈：删页恢复后仍可撤页内操作 | ✅ |
+
+---
+
+## 10. 验收清单（MVP）
 
 - [x] 可添加 ≥2 页并来回切换，内容与背景不丢
 - [x] `loadJSON(多页 DesignDocument)` 恢复页数与当前页
@@ -648,10 +709,12 @@ yield self.refreshPageThumbnail();
 - [x] 深拷贝隔离，复制页不污染源页
 - [x] Demo 本地草稿刷新可恢复（含 thumbnail 缓存）
 - [x] 下载 JSON 无 `schemaVersion` / `audios` / 页内 thumbnail
+- [x] 切页结束后落盘 `activePageId`（P0）
+- [x] 按页缓存画布栈：改字后删页 → Undo 恢复页后仍可继续 Undo 页内操作（P1）
 
 ---
 
-## 10. 后续（未做）
+## 11. 后续（未做）
 
 | 阶段 | 内容 |
 |------|------|
@@ -660,28 +723,32 @@ yield self.refreshPageThumbnail();
 
 ---
 
-## 11. 相关代码锚点
+## 12. 相关代码锚点
 
 | 路径 | 说明 |
 |------|------|
 | `packages/core/src/handlers/SceneHandler.ts` | 引擎切页 / 导入导出 / 缩略图 |
+| `packages/core/src/handlers/HistoryHandler.ts` | **页内**画布历史（非文档结构） |
 | `packages/editor-store/src/document.ts` | `DesignDocument`、parse / 转换 / thumb 兼容 |
-| `packages/editor-store/src/store.ts` | pages API、`loadJSON` 三种 mode、`importPage` / `replacePage`、缩略图时序 |
+| `packages/editor-store/src/document-history.ts` | 文档级历史快照与压栈 |
+| `packages/editor-store/src/store.ts` | pages API、`loadJSON` mode、`undo`/`redo` 统一入口 |
 | `packages/react-editor/src/pages/pages.tsx` | Pages UI |
-| `packages/react-editor/src/side-panel/templates-panel.tsx` | 模板落点弹窗、单页模板抽取、文案约束 |
+| `packages/react-editor/src/toolbar/history-buttons.tsx` | 统一撤销按钮 |
+| `packages/react-editor/src/side-panel/templates-panel.tsx` | 模板落点弹窗、单页模板抽取 |
 | `docs/architecture/project-status.md` | 项目进度、npm 版本、发版流程 |
 | `apps/demo/src/App.tsx` | 挂载 `<Pages />`、启动加载 |
-| `apps/demo/src/project.ts` | 本地草稿、自动保存闸门 |
+| `apps/demo/src/project.ts` | 本地草稿、切页结束后落盘 |
 | `apps/demo/src/styles/globals.css` | Demo 独立 Tailwind |
 | `apps/demo/src/topbar/download-button.tsx` | 下载 JSON |
 | `apps/docs/docs/store-api/scenes.md` | 对外说明 |
 
 ---
 
-## 12. 包边界（必须遵守）
+## 13. 包边界（必须遵守）
 
 1. **`core` 不感知 React UI** — 不 import `pages/`。
 2. **真相在 `pages[].data`** — `thumbnail` 是缓存，可丢可重算。
 3. **不要为多页克隆多份 Editor** — 单 canvas。
 4. **业务持久化用 `toDocumentJSON()`** — 本地草稿可用 `toDraftJSON()`。
 5. **Polotno 只参考 UI 样式** — 不照搬 Page 元素模型与时间轴。
+6. **页内历史在 core；页结构历史在 store** — 统一入口 `store.undo` / `store.redo`。

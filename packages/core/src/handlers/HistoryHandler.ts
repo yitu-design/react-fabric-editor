@@ -37,6 +37,14 @@ export interface HistoryProps {
   index?: number;
 }
 
+/** 可序列化的画布历史栈快照（切页时按 pageId 缓存，切回后还原） */
+export interface HistoryStacksSnapshot {
+  undos: HistoryProps[];
+  redos: HistoryProps[];
+  current: any[];
+  currentBgColor: any;
+}
+
 class HistoryHandler extends Base {
   private current: FabricObject[] = [];
   private currentBgColor: any = '';
@@ -73,6 +81,30 @@ class HistoryHandler extends Base {
       redos: this.redos,
       state: this.current,
     };
+  };
+
+  /**
+   * 导出当前画布历史栈（浅拷贝数组；条目为 JSON，可再 deepClone 后按页缓存）。
+   * 切页前调用，切回目标页并 history.init 后用 importStacks 还原。
+   */
+  exportStacks = (): HistoryStacksSnapshot => {
+    return {
+      undos: this.undos.slice(),
+      redos: this.redos.slice(),
+      current: this.current,
+      currentBgColor: this.currentBgColor,
+    };
+  };
+
+  /**
+   * 还原画布历史栈。调用方须保证画布内容已与 snapshot.current 对齐（通常先 switchScene + init）。
+   */
+  importStacks = (snapshot: HistoryStacksSnapshot) => {
+    this.undos = snapshot.undos.slice();
+    this.redos = snapshot.redos.slice();
+    this.current = snapshot.current;
+    this.currentBgColor = snapshot.currentBgColor;
+    this.emitStatus();
   };
 
   save = (type: TransactionType) => {

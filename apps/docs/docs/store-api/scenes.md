@@ -260,12 +260,15 @@ await store.loadJSON(multiPageDoc, { mode: 'append' }); // 追加另一文档的
 | mode | 行为 |
 |------|------|
 | `replace`（默认） | 整包替换；旧单页 JSON 自动包装成 Page 1 |
-| `append` | 保留现有页，追加 1 页（旧 JSON）或全部 pages（新 JSON） |
+| `append` | **工程合并**：单页追加 1 页；多页追加全部 pages |
 | `replace-page` | 替换指定页；多页 JSON 只取其 active 页 |
 
-语法糖：`importPage` ≡ `append`；`replacePage` ≡ `replace-page`。详见 [multi-page-scenes.md §4.0](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)。
+语法糖：`importPage` ≡ 追加单页；`replacePage` ≡ `replace-page`。详见 [multi-page-scenes.md §4.0](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)。
 
-> 模板面板这类“点一张卡”的 UI 场景，建议先把远端 JSON 收敛成**单页模板**再调用 `importPage` / `replacePage`，不要直接把原始多页 JSON 丢给 `append`，否则会把隐藏页一并追加进来。
+> **模板卡 ≠ 工程导入。** 点模板卡时：先抽成单页再 `importPage` / `replacePage`；只有「整体替换工程」才对原文档直接 `loadJSON(replace)`。
+
+**撤销：** 使用 `store.undo()` / `store.redo()`（不要直接 `historyHandler.undo`）。  
+按**时间线倒序**交错撤销页结构与页内编辑；页内栈按页缓存，故「改字 → 删页 → Undo 恢复页」后仍可继续撤改字。仅切页不进历史。详见 [multi-page-scenes.md §9](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)。
 
 兼容别名（deprecated）：`scenes` / `setActiveScene` / `addScene` 等仍可用。
 
