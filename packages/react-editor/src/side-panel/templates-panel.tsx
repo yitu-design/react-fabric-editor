@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 import { Search } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { ImagesGrid } from './images-grid';
@@ -119,6 +121,56 @@ const templates = [
   },
 ];
 
+function TemplateOption({
+  title,
+  description,
+  badge,
+  selected = false,
+  disabled,
+  onSelect,
+}: {
+  title: string;
+  description: string;
+  badge?: string;
+  selected?: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      disabled={disabled}
+      onClick={onSelect}
+      className={cn(
+        'flex w-full gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors',
+        'disabled:pointer-events-none disabled:opacity-50',
+        selected ? 'border-primary bg-primary/5 ring-1 ring-primary/25' : 'border-border bg-card hover:bg-muted/50',
+      )}
+    >
+      <span
+        className={cn(
+          'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2',
+          selected ? 'border-primary' : 'border-muted-foreground/40',
+        )}
+        aria-hidden="true"
+      >
+        {selected ? <span className="size-2 rounded-full bg-primary" /> : null}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-center gap-2">
+          <span className="text-sm font-medium">{title}</span>
+          {badge ? (
+            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">{badge}</span>
+          ) : null}
+        </span>
+        <span className="text-xs leading-relaxed text-muted-foreground">{description}</span>
+      </span>
+    </button>
+  );
+}
+
 /** 模板卡只消费「这一页」；整体替换工程才保留原文档多页结构 */
 function asTemplatePage(content: Record<string, unknown>): Record<string, unknown> | ITemplate {
   const parsed = parseDocumentInput(content);
@@ -129,16 +181,19 @@ function asTemplatePage(content: Record<string, unknown>): Record<string, unknow
 export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
   const [selectedTemplate, setSelectedTemplate] = useState<(typeof templates)[number] | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedMode, setSelectedMode] = useState<TemplateApplyMode>('replace-page');
   const [isApplying, setIsApplying] = useState(false);
 
   const closeDialog = () => {
     if (isApplying) return;
     setDialogOpen(false);
     setSelectedTemplate(null);
+    setSelectedMode('replace-page');
   };
 
   const openDialog = (template: (typeof templates)[number]) => {
     setSelectedTemplate(template);
+    setSelectedMode('replace-page');
     setDialogOpen(true);
   };
 
@@ -194,31 +249,51 @@ export const TemplatesPanel = observer(({ store }: { store: StoreType }) => {
           }}
         />
       </div>
-      <Dialog open={dialogOpen} onOpenChange={open => (!isApplying ? setDialogOpen(open) : undefined)}>
-        <DialogContent showCloseButton={!isApplying}>
+      <Dialog open={dialogOpen} onOpenChange={open => (!isApplying ? (open ? setDialogOpen(true) : closeDialog()) : undefined)}>
+        <DialogContent className="sm:max-w-md" showCloseButton={!isApplying}>
           <DialogHeader>
             <DialogTitle>使用模板</DialogTitle>
             <DialogDescription>
               {selectedTemplate?.title
-                ? `「${selectedTemplate.title}」按单页模板使用；前两项不会带入模板内其他页。`
-                : '按单页模板使用；前两项不会带入模板内其他页。'}
+                ? `「${selectedTemplate.title}」默认按单页模板使用；前两项不会带入模板内其他页。`
+                : '默认按单页模板使用；前两项不会带入模板内其他页。'}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-2">
-            <Button disabled={isApplying} onClick={() => applyTemplate('replace-page')}>
-              替换当前页（推荐）
-            </Button>
-            <Button variant="outline" disabled={isApplying} onClick={() => applyTemplate('append')}>
-              在末尾添加此模板页
-            </Button>
-            <Button variant="destructive" disabled={isApplying} onClick={() => applyTemplate('replace')}>
-              整体替换整个工程
-            </Button>
-            <p className="text-xs text-muted-foreground">页级替换 / 添加可用撤销回退；页内编辑的撤销仍按当前页历史。</p>
+          <div className="flex flex-col gap-2" role="radiogroup" aria-label="模板使用方式">
+            <TemplateOption
+              badge="推荐"
+              title="替换当前页"
+              description="只改当前活动页，可撤销。"
+              selected={selectedMode === 'replace-page'}
+              disabled={isApplying}
+              onSelect={() => setSelectedMode('replace-page')}
+            />
+            <TemplateOption
+              title="在末尾添加此模板页"
+              description="保留现有页面，末尾加一页，可撤销。"
+              selected={selectedMode === 'append'}
+              disabled={isApplying}
+              onSelect={() => setSelectedMode('append')}
+            />
+            <Separator className="my-1" />
+            <TemplateOption
+              title="整体替换整个工程"
+              description="整包覆盖全部页面，并清空所有撤销 / 重做历史（不可恢复）。"
+              selected={selectedMode === 'replace'}
+              disabled={isApplying}
+              onSelect={() => setSelectedMode('replace')}
+            />
           </div>
           <DialogFooter>
-            <Button variant="ghost" disabled={isApplying} onClick={closeDialog}>
+            <Button variant="outline" disabled={isApplying} onClick={closeDialog}>
               取消
+            </Button>
+            <Button
+              variant={selectedMode === 'replace' ? 'destructive' : 'default'}
+              disabled={isApplying}
+              onClick={() => applyTemplate(selectedMode)}
+            >
+              确定
             </Button>
           </DialogFooter>
         </DialogContent>
