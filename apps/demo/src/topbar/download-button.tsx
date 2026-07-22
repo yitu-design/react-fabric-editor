@@ -3,12 +3,15 @@ import { Download, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@ydesign/react-editor/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@ydesign/react-editor/components/ui/popover';
-import { Slider } from '@ydesign/react-editor/components/ui/slider';
+import { DiscreteSlider } from '@ydesign/react-editor/components/ui/discrete-slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ydesign/react-editor/components/ui/select';
 import { observer } from 'mobx-react-lite';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 
 type DownloadFormat = 'png' | 'jpeg' | 'json';
+
+const QUALITY_VALUES = [0.2, 0.4, 0.6, 0.8, 1] as const;
+const MULTIPLIER_VALUES = [0.5, 1, 1.5, 2, 2.5, 3] as const;
 
 /**
  * Demo Topbar 下载：
@@ -29,7 +32,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
         {translate('toolbar.download')}
         <ChevronDown size={14} />
       </PopoverTrigger>
-      <PopoverContent align="end" side="bottom" className="w-80">
+      <PopoverContent align="end" side="bottom" className="w-[22rem]">
         <div>
           <div className="mb-4">
             <div style={{ marginBottom: '8px' }} className="text-gray-500">
@@ -50,37 +53,25 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
           {isImage ? (
             <>
               <div className="mb-4">
-                <div style={{ marginBottom: '8px' }} className="text-gray-500">
+                <div className="mb-2 text-muted-foreground">
                   {translate('toolbar.quality')} ({Math.round(quality * 100)}%)
                 </div>
-                <div style={{ padding: '0 10px' }}>
-                  <Slider
-                    min={0.2}
-                    max={1}
-                    value={quality}
-                    step={0.2}
-                    onValueChange={value => setQuality(Array.isArray(value) ? value[0] : value)}
-                  />
-                  <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-                    <span>20%</span>
-                    <span>100%</span>
-                  </div>
-                </div>
+                <DiscreteSlider
+                  value={quality}
+                  values={QUALITY_VALUES}
+                  formatLabel={(item: number) => `${Math.round(item * 100)}%`}
+                  onValueChange={setQuality}
+                />
               </div>
               <div className="mb-4">
-                <div style={{ marginBottom: '8px' }} className="text-gray-500">
-                  {translate('toolbar.multiplier')}
-                </div>
-                <div style={{ padding: '0 10px' }}>
-                  <Slider
-                    min={0.5}
-                    max={3}
-                    value={multiplier}
-                    step={0.5}
-                    onValueChange={value => setMultiplier(Array.isArray(value) ? value[0] : value)}
-                  />
-                </div>
-                <div className="text-sm text-gray-500 py-1">
+                <div className="mb-2 text-muted-foreground">{translate('toolbar.multiplier')}</div>
+                <DiscreteSlider
+                  value={multiplier}
+                  values={MULTIPLIER_VALUES}
+                  formatLabel={(item: number) => `${item}x`}
+                  onValueChange={setMultiplier}
+                />
+                <div className="py-1 text-sm text-muted-foreground">
                   {translate('toolbar.size')}：{Math.round(store.width * multiplier)} x {Math.round(store.height * multiplier)} px
                 </div>
               </div>
