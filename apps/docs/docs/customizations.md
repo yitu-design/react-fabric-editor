@@ -397,44 +397,35 @@ const blob = await store.toBlob({ multiplier: 2 });
 
 ## 7. 主题与样式
 
-`@ydesign/react-editor` 使用 **Ant Design v6** + **styled-components** + **Tailwind v4** 构建 UI。
+`@ydesign/react-editor` 使用 **内置 shadcn 组件 + 语义 CSS 变量 + Tailwind v4（已打进 style.css）**。完整说明见 [主题与 UI 样式](./theme)。
 
-### 7.1 Antd 主题（色板、圆角、字体）
-
-把整个编辑器包在 `<ConfigProvider />` 里：
+### 7.1 内置主题切换
 
 ```tsx
-import { ConfigProvider, theme } from 'antd';
-import { DesignEditorApp } from '@ydesign/react-editor';
+import '@ydesign/react-editor/style.css';
+import { ThemeSwitcher, setTheme } from '@ydesign/react-editor/theme';
 
-<ConfigProvider
-  theme={{
-    algorithm: theme.darkAlgorithm, // 暗色主题
-    token: {
-      colorPrimary: '#ff6a00',
-      borderRadius: 6,
-      fontFamily: 'Inter, -apple-system, sans-serif',
-    },
-  }}
->
-  <DesignEditorApp store={store} />
-</ConfigProvider>;
+// Topbar 里挂上明暗 + 主色预设
+<ThemeSwitcher />
+
+// 或启动时指定
+setTheme({ mode: 'dark', preset: 'blue' });
 ```
 
-### 7.2 覆盖局部样式
-
-编辑器的容器类名是稳定的，直接在全局 CSS 里覆盖即可：
+### 7.2 覆盖品牌色
 
 ```css
-.polotno-app-container {
-  font-family: 'Inter', sans-serif;
+:root {
+  --primary: oklch(0.55 0.18 40);
+  --radius: 0.5rem;
 }
+```
 
-.polotno-side-panel-tab {
-  color: #999;
-}
+局部细节可用稳定容器类名（部分历史类名仍为 `polotno-*`），优先用语义变量：
+
+```css
 .polotno-side-panel-tab.active {
-  color: #ff6a00;
+  color: var(--primary);
 }
 ```
 

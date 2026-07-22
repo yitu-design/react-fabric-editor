@@ -1,254 +1,230 @@
 ---
 id: theme
-title: Theming & UI Styles
-sidebar_position: 5
+title: Theme & UI styling
+sidebar_position: 4
 ---
 
-# Theming & UI Styles
+# Theme & UI styling
 
-Matching `@ydesign/react-editor` to your own brand is one of the most common integration needs. This page covers the styling stack, how to tweak theme colors, how to switch on dark mode, and how to override individual component styles.
+`@ydesign/react-editor` UI is driven by **built-in shadcn components + semantic CSS variables**. Import one stylesheet, then use the built-in theme API for light/dark and accent presets—or override CSS variables for brand styling.
 
-## Styling stack at a glance
+## Styling stack
 
-`@ydesign/react-editor` doesn't lock you into a single UI framework — it combines several proven tools and lets each do what it's best at:
+| Layer | Stack | Role |
+| ----- | ----- | ---- |
+| Components | **Built-in shadcn** (Button, Dialog, Select, Tooltip…) | All editor form / feedback UI |
+| Tokens | **Semantic CSS variables** (`--primary`, `--background`…) | Color, radius, borders; light/dark and presets write here |
+| Utilities | **Tailwind CSS v4** (compiled into `style.css`) | Layout, spacing, `dark:` variants |
+| Layout shells | **styled-components** | `DesignEditorContainer` / `SidePanelWrap` / `WorkspaceWrap` |
+| Theme API | `@ydesign/react-editor/theme` | `useTheme` / `setTheme` / `ThemeSwitcher` |
+| Canvas engine | `@ydesign/core` | **No UI stylesheet** |
 
-| Layer | Technology | Purpose |
-| --- | --- | --- |
-| Component library | **Ant Design v6** | Buttons, dropdowns, modals, inputs, etc. |
-| Design tokens | **Antd Design Token** (`theme.useToken()`) | Runtime-readable design variables: color, radius, font, spacing |
-| Atomic classes | **Tailwind CSS v4** | Layout, spacing, flex utilities |
-| Layout containers | **styled-components** | `DesignEditorContainer`, `SidePanelWrap`, `WorkspaceWrap`, etc. |
-| Canvas core | Style-free | `@ydesign/core` ships no CSS at all |
-
-In practice, you have three independent levers when theming: **Antd `ConfigProvider`**, **Tailwind dark mode**, and **raw CSS overrides**.
-
-## 1. Configure theme colors via `ConfigProvider`
-
-This is the **recommended starting point**. Wrap the editor in Antd's `<ConfigProvider />` — every component inside will follow the new tokens automatically:
-
-```tsx
-import { ConfigProvider, theme } from 'antd';
-import { DesignEditorApp } from '@ydesign/react-editor';
-
-export default function App() {
-  return (
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: '#ff6a00',     // brand primary
-          colorInfo: '#ff6a00',
-          borderRadius: 6,              // global corner radius
-          fontFamily: 'Inter, -apple-system, sans-serif',
-        },
-      }}
-    >
-      <DesignEditorApp store={store} />
-    </ConfigProvider>
-  );
-}
-```
-
-Internally, most components read theme tokens like this:
-
-```tsx
-import { theme } from 'antd';
-
-const { token } = theme.useToken();
-// token.colorPrimary, token.colorBgContainer, token.borderRadius, ...
-```
-
-So whenever you adjust tokens via `ConfigProvider`, the side panels, toolbar, and top bar pick up the change — no extra CSS required.
-
-## 2. Enabling dark mode
-
-Dark mode in `@ydesign/react-editor` is driven by **two coordinated switches**: Antd's dark algorithm and Tailwind's dark variant.
-
-### 2.1 Antd dark algorithm
-
-```tsx
-import { ConfigProvider, theme } from 'antd';
-
-<ConfigProvider
-  theme={{
-    algorithm: theme.darkAlgorithm,  // 👈 the key bit
-    token: {
-      colorPrimary: '#ff6a00',
-    },
-  }}
->
-  <DesignEditorApp store={store} />
-</ConfigProvider>;
-```
-
-### 2.2 Tailwind dark mode
-
-Tailwind is configured with `darkMode: ['class', '[data-theme="dark"]']`, meaning **any ancestor with `data-theme="dark"` (or the `.dark` class)** will activate Tailwind's `dark:` variants.
-
-The simplest approach is to set an attribute on `<html>` or `<body>`:
-
-```html
-<html data-theme="dark">
-  <!-- ... -->
-</html>
-```
-
-Or toggle at runtime:
+You do **not** need to install Tailwind, shadcn, or a separate token package:
 
 ```ts
-document.documentElement.setAttribute('data-theme', 'dark');
-// Back to light
-document.documentElement.removeAttribute('data-theme');
+import '@ydesign/react-editor/style.css';
 ```
 
-### 2.3 Dark / light toggle example
+---
 
-A full theme toggle you can copy:
+## 1. Quick start: built-in theme switcher
 
 ```tsx
-import { useState } from 'react';
-import { ConfigProvider, theme, Button } from 'antd';
-import { DesignEditorApp } from '@ydesign/react-editor';
+import '@ydesign/react-editor/style.css';
+import { ThemeSwitcher } from '@ydesign/react-editor/theme';
 
-export default function App({ store }) {
-  const [isDark, setIsDark] = useState(false);
-
-  const toggle = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
-  };
-
+export function Topbar() {
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        token: { colorPrimary: '#ff6a00' },
-      }}
-    >
-      <Button onClick={toggle}>Toggle theme</Button>
-      <DesignEditorApp store={store} />
-    </ConfigProvider>
+    <header>
+      <ThemeSwitcher />
+    </header>
   );
 }
 ```
 
-## 3. Override local component styles
+Or split the controls:
 
-For details that Antd tokens can't reach (the side panel tab's active background, a specific button's hover color, etc.), plain CSS overrides work well. Every internal component carries a **stable class name** you can target safely.
+```tsx
+import { ModeToggle, PresetPicker } from '@ydesign/react-editor/theme';
 
-### 3.1 Stable class names
+<ModeToggle />
+<PresetPicker />
+```
 
-| Class | Component |
-| --- | --- |
-| `.polotno-app-container` | Outermost editor container (`DesignEditorApp`) |
-| `.polotno-side-tabs-container` | Side tab container (vertical icon column) |
-| `.polotno-side-panel-tab` | Every side tab button |
-| `.polotno-side-panel-tab.active` | Active tab |
-| `.polotno-font-item` | Font item in the Text panel |
-| `.polotno-close-panel` | Close button at the top-right of a side panel |
+Theme state is a **module singleton**, persisted in `localStorage` (`ydl-theme`). `ThemeProvider` is **optional**—only for default values on mount:
 
-> ℹ️ The `polotno-` prefix above is a historical naming from an earlier iteration. It will be migrated to `ydesign-` over time, with aliases to preserve backwards compatibility.
+```tsx
+import { ThemeProvider } from '@ydesign/react-editor/theme';
 
-### 3.2 Examples
+<ThemeProvider defaultMode="system" defaultPreset="blue">
+  <App />
+</ThemeProvider>
+```
+
+---
+
+## 2. How theming works
+
+```text
+setTheme({ mode, preset })
+        │
+        ▼
+  document.documentElement
+        ├─ classList.toggle('dark', isDark)
+        └─ style.setProperty('--primary', …)
+           style.setProperty('--primary-foreground', …)
+           style.setProperty('--sidebar-primary', …)
+           …
+```
+
+| Axis | Values | Effect |
+|------|--------|--------|
+| `mode` | `'light'` \| `'dark'` \| `'system'` | Toggles `.dark` on `<html>`; `system` follows `prefers-color-scheme` |
+| `preset` | `'neutral'` \| `'blue'` \| `'orange'` \| … | Writes `--primary` / `--sidebar-primary` (separate light/dark values) |
+| `resolvedMode` | `'light'` \| `'dark'` | Resolved mode when `system` is selected (read-only) |
+
+Presets are listed in `PRESETS` (neutral, amber, blue, cyan, emerald, fuchsia, green, indigo, lime, orange, pink, purple, red, rose, sky, teal, violet, yellow, …). Defaults: `mode: 'light'`, `preset: 'neutral'`.
+
+Base tokens live in package `globals.css` (`:root` / `.dark`). Tailwind dark mode uses `@custom-variant dark (&:is(.dark *))`.
+
+---
+
+## 3. Programmatic control
+
+### 3.1 React: `useTheme`
+
+```tsx
+import { useTheme } from '@ydesign/react-editor/theme';
+
+function BrandBar() {
+  const { mode, resolvedMode, preset, color, setMode, setPreset, toggleMode } = useTheme();
+
+  return (
+    <div>
+      <span>
+        {resolvedMode} / {preset}
+      </span>
+      <button type="button" onClick={() => setMode('dark')}>
+        Dark
+      </button>
+      <button type="button" onClick={() => setPreset('orange')}>
+        Orange brand
+      </button>
+      <button type="button" onClick={toggleMode}>
+        Cycle light → dark → system
+      </button>
+      <span style={{ color }}>Accent</span>
+    </div>
+  );
+}
+```
+
+### 3.2 Non-React / boot: `setTheme`
+
+```ts
+import { setTheme, getTheme, subscribeTheme } from '@ydesign/react-editor/theme';
+
+setTheme({ mode: 'system', preset: 'blue' });
+
+const current = getTheme();
+
+const unsub = subscribeTheme(state => {
+  console.log('theme changed', state);
+});
+```
+
+---
+
+## 4. Brand customization via CSS variables
 
 ```css
-/* Custom hover / active styles for side tabs */
-.polotno-side-tabs-container .polotno-side-panel-tab:hover,
-.polotno-side-tabs-container .polotno-side-panel-tab.active {
-  background-color: #ff6a00;
-  color: #fff;
+:root {
+  --primary: oklch(0.55 0.18 40);
+  --primary-foreground: oklch(0.99 0 0);
+  --radius: 0.5rem;
+  --font-sans: 'Inter', system-ui, sans-serif;
 }
 
-/* Active tab highlight under dark mode */
-[data-theme='dark'] .polotno-side-panel-tab.active {
-  background-color: #ff8a3d;
+.dark {
+  --primary: oklch(0.72 0.14 40);
+  --primary-foreground: oklch(0.2 0 0);
 }
+```
 
-/* Editor background */
+| Variable | Role |
+|----------|------|
+| `--background` / `--foreground` | Page surface / body text |
+| `--card` / `--popover` | Cards, popovers |
+| `--primary` / `--primary-foreground` | Primary actions, highlights |
+| `--muted` / `--muted-foreground` | Subtle surfaces / secondary text |
+| `--border` / `--input` / `--ring` | Borders, inputs, focus ring |
+| `--destructive` | Dangerous actions |
+| `--sidebar*` | Sidebar tokens |
+| `--radius` | Global radius base |
+
+Tailwind semantic colors map to the same tokens: `bg-background`, `text-foreground`, `bg-primary`, `border-border`, …
+
+> If you also use `ThemeSwitcher` / `setTheme({ preset })`, presets will overwrite `--primary` at runtime. Lock a preset, or apply your own `setProperty` without fighting the picker.
+
+---
+
+## 5. Local style overrides
+
+```css
 .polotno-app-container {
-  background: #1e1e1e;
+  background: var(--background);
+  color: var(--foreground);
 }
 
-/* Workspace with a radial-gradient backdrop */
-.polotno-app-container .polotno-workspace-container {
-  background: radial-gradient(circle, #2a2a2a, #181818);
+.polotno-side-panel-tab.active {
+  color: var(--primary);
 }
-```
 
-### 3.3 Finding class names
-
-When you need to tweak something specific but can't locate the class, just open DevTools → inspect the element. `@ydesign/react-editor` uses styled-components heavily, so generated class names include hashes — but the stable parent classes listed above are enough to build a precise selector.
-
-## 4. Font theming
-
-The **UI font** follows Antd's `fontFamily` token. The fonts of **elements on the canvas** are independent and managed via `store.fonts` and global fonts (see [Editor Configuration · Font Management](./config#how-to-manage-fonts)).
-
-```tsx
-<ConfigProvider
-  theme={{
-    token: {
-      fontFamily: '"PingFang SC", "Helvetica Neue", sans-serif',
-    },
-  }}
->
-  <DesignEditorApp store={store} />
-</ConfigProvider>
-```
-
-## 5. Follow the system color scheme
-
-To mirror the user's OS setting:
-
-```tsx
-import { useEffect, useState } from 'react';
-
-function useSystemTheme() {
-  const [isDark, setIsDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e: MediaQueryListEvent) => setIsDark(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  }, [isDark]);
-
-  return isDark;
+.polotno-workspace-container {
+  background: var(--muted);
 }
 ```
 
-Use it from your top-level component:
+Some legacy class names still use the `polotno-` prefix. Prefer semantic variables and Tailwind in new code.
 
 ```tsx
-const isDark = useSystemTheme();
-
-<ConfigProvider
-  theme={{
-    algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
-    token: { colorPrimary: '#ff6a00' },
-  }}
->
-  <DesignEditorApp store={store} />
-</ConfigProvider>;
+<div className="flex h-screen bg-background text-foreground">
+  <aside className="w-64 border-r border-border bg-sidebar text-sidebar-foreground">…</aside>
+  <main className="flex-1">…</main>
+</div>
 ```
 
-## 6. Things to keep in mind
+---
 
-1. **Don't override `.ant-*` internals directly.** Those class names are implementation details and can change between Antd versions. Stick to `ConfigProvider` for theming.
-2. **Tailwind utilities require Tailwind in the host project.** If your project doesn't use Tailwind, `@ydesign/react-editor` still works — the editor's own styles are pre-bundled.
-3. **You must import the style sheet** once at your app entry:
-   ```ts
-   import '@ydesign/react-editor/style.css';
-   ```
-   Otherwise components will render unstyled.
-4. **SSR**: set `data-theme` on the server before hydration to avoid a light→dark flash on first paint.
+## 6. Fonts
+
+| Scope | How |
+|-------|-----|
+| **UI font** | Override `--font-sans` / `--font-heading`, or set `font-family` on a shell |
+| **Canvas text fonts** | Independent; use `store.fonts` — see [Configuration · Fonts](./config#字体管理) |
+
+```css
+:root {
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+```
+
+---
+
+## 7. Notes
+
+1. Always `import '@ydesign/react-editor/style.css'`.
+2. Consumers need not install Tailwind; `style.css` already includes compiled utilities. If your app also uses Tailwind v4, avoid clashing semantic color definitions.
+3. Dark mode is activated via `<html class="dark">`. Prefer `setTheme` / `ThemeSwitcher` over ad-hoc class toggles.
+4. SSR: set `.dark` (and critical variables) before paint to avoid a flash; `useTheme` has a light/neutral server snapshot.
+5. `@ydesign/core` canvas is unthemed; page background is design data (`workarea` fill), not UI `--background`.
+
+---
 
 ## Further reading
 
-- [Editor Configuration](./config) — runtime configuration (uploads, i18n, fonts, backend)
-- [Customizations](./customizations) — replace / extend UI components
-- [Ant Design theming](https://ant.design/docs/react/customize-theme)
-- [Tailwind CSS v4 dark mode](https://tailwindcss.com/docs/dark-mode)
+- [Customizations](./customizations) — replace / extend panels and toolbar
+- [Product boundaries](./architecture/product-boundaries) — shadcn ships inside react-editor
+- [Editor configuration](./config) — uploads, i18n, fonts, backend
+- [shadcn/ui Theming](https://ui.shadcn.com/docs/theming)
+- [Tailwind CSS v4 Dark mode](https://tailwindcss.com/docs/dark-mode)

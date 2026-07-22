@@ -139,7 +139,7 @@ Each scenario template ships in both **TypeScript** and **JavaScript**:
 
 Every template is a standard **Vite + React 18** project that includes:
 
-- `@ydesign/react-editor` and the required peer dependencies (antd, mobx, styled-components, etc.) preconfigured
+- `@ydesign/react-editor` and the required peer dependencies (react, mobx, mobx-react-lite, mobx-state-tree, styled-components, etc.) preconfigured
 - The editor stylesheet import: `import '@ydesign/react-editor/style.css'`
 - A ready-to-run `src/App.tsx` (or `src/App.jsx`) example
 

@@ -20,7 +20,7 @@ React UI layer         Vue UI layer (planned)
 ```
 
 - **`@ydesign/core`** — canvas rendering core based on fabric.js v6. Every capability is exposed as a Handler. UI-framework agnostic.
-- **`@ydesign/react-editor`** — the official React UI (currently published as `@ydesign/react-editor`), built on React 18 + Ant Design v6 + MobX + MST.
+- **`@ydesign/react-editor`** — the official React UI, built on React 18 + built-in shadcn + MobX + MST. Theming: [Theme & UI styling](../theme).
 - **`@ydesign/vue-editor`** — the official Vue 3 UI. **Planned** — will be released after core and React versions stabilize.
 - **Your own UI** — if you don't use React or Vue, you can build your own interface directly on top of `@ydesign/core`.
 

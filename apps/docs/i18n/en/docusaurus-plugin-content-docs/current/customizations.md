@@ -397,44 +397,33 @@ const blob = await store.toBlob({ multiplier: 2 });
 
 ## 7. Theming & styling
 
-`@ydesign/react-editor` is built with **Ant Design v6** + **styled-components** + **Tailwind v4**.
+`@ydesign/react-editor` uses **built-in shadcn components + semantic CSS variables + Tailwind v4 (bundled in style.css)**. Full guide: [Theme & UI styling](./theme).
 
-### 7.1 Ant Design theme (palette, radius, typography)
-
-Wrap the editor in `<ConfigProvider />`:
+### 7.1 Built-in theme switcher
 
 ```tsx
-import { ConfigProvider, theme } from 'antd';
-import { DesignEditorApp } from '@ydesign/react-editor';
+import '@ydesign/react-editor/style.css';
+import { ThemeSwitcher, setTheme } from '@ydesign/react-editor/theme';
 
-<ConfigProvider
-  theme={{
-    algorithm: theme.darkAlgorithm, // dark theme
-    token: {
-      colorPrimary: '#ff6a00',
-      borderRadius: 6,
-      fontFamily: 'Inter, -apple-system, sans-serif',
-    },
-  }}
->
-  <DesignEditorApp store={store} />
-</ConfigProvider>;
+<ThemeSwitcher />
+
+setTheme({ mode: 'dark', preset: 'blue' });
 ```
 
-### 7.2 Override local styles
-
-Container class names are stable, so plain global CSS gets you quite far:
+### 7.2 Brand overrides
 
 ```css
-.polotno-app-container {
-  font-family: 'Inter', sans-serif;
+:root {
+  --primary: oklch(0.55 0.18 40);
+  --radius: 0.5rem;
 }
+```
 
-.polotno-side-panel-tab {
-  color: #999;
-}
+For local details, prefer semantic variables (some legacy containers still use `polotno-*` classes):
+
+```css
 .polotno-side-panel-tab.active {
-  color: #ff6a00;
+  color: var(--primary);
 }
 ```
 

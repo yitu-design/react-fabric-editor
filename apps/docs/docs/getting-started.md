@@ -139,7 +139,7 @@ yarn create ydesign my-editor --template react-photo-ts
 
 每个模板都是一个标准的 **Vite + React 18** 工程，开箱包含：
 
-- 已配置好的 `@ydesign/react-editor` 与必要的 peer 依赖（antd、mobx、styled-components 等）
+- 已配置好的 `@ydesign/react-editor` 与必要的 peer 依赖（react、mobx、mobx-react-lite、mobx-state-tree、styled-components 等）
 - 引入编辑器样式的 `import '@ydesign/react-editor/style.css'`
 - 一个可直接运行的 `src/App.tsx`（或 `src/App.jsx`）示例
 

@@ -46,7 +46,7 @@ Ydesign is a **pnpm + turborepo monorepo** split into three independently publis
      ┌───────────▼───────────┐           ┌───────────▼───────────┐
      │ @ydesign/react-editor │           │  @ydesign/vue-editor   │
      │ React UI layer        │           │  Vue UI (planned)      │
-     │ React 18 + Antd v6    │           │  Vue 3 + Ant Design V  │
+     │ React 18 + shadcn     │           │  Vue 3 (planned)       │
      └───────────────────────┘           └───────────────────────┘
 ```
 
@@ -72,7 +72,7 @@ Good for **canvas-only scenarios** (you build your own UI) or for extending with
 
 > **React UI layer (shipped)**
 
-Built on **React 18 + Ant Design v6 + MobX + mobx-state-tree**. This is Ydesign's **most mature and recommended UI layer today**. Internally it follows the "**single-source MST store + observer reactive rendering**" pattern, so writing components feels declarative even though Fabric underneath is imperative.
+Built on **React 18 + built-in shadcn + MobX + mobx-state-tree**. This is Ydesign's **most mature and recommended UI layer today**. Internally it follows the "**single-source MST store + observer reactive rendering**" pattern, so writing components feels declarative even though Fabric underneath is imperative. Theming uses semantic CSS variables — see [Theme & UI styling](./theme).
 
 Includes:
 
@@ -226,16 +226,16 @@ editor.hotkeyHandler.bind({
 
 ## Tech stack
 
-|           | `@ydesign/core`            | `@ydesign/react-editor`         | `@ydesign/vue-editor`    |
-| --------- | -------------------------- | ------------------------------- | ------------------------ |
-| Canvas    | fabric.js v6               | (shares core)                   | (shares core)            |
-| Framework | Pure TS, zero deps         | React 18                        | Vue 3                    |
-| UI kit    | —                          | Ant Design v6                   | Ant Design Vue (planned) |
-| State     | Internal `State`           | MobX + mobx-state-tree          | Pinia (planned)          |
-| Styling   | —                          | styled-components + Tailwind v4 | planned                  |
-| Icons     | —                          | lucide-react + Antd Icons       | planned                  |
-| Language  | TypeScript 5               | TypeScript 5                    | TypeScript 5             |
-| Status    | **Public preview (0.1.x)** | **Public preview (0.2.x)**      | 🚧 **Planned**           |
+|           | `@ydesign/core`            | `@ydesign/react-editor`                         | `@ydesign/vue-editor`    |
+| --------- | -------------------------- | ----------------------------------------------- | ------------------------ |
+| Canvas    | fabric.js v6               | (shares core)                                   | (shares core)            |
+| Framework | Pure TS, zero deps         | React 18                                        | Vue 3                    |
+| UI kit    | —                          | Built-in shadcn (semantic CSS variables)        | planned                  |
+| State     | Internal `State`           | MobX + mobx-state-tree                          | Pinia (planned)          |
+| Styling   | —                          | Tailwind v4 (in style.css) + styled-components  | planned                  |
+| Icons     | —                          | lucide-react                                    | planned                  |
+| Language  | TypeScript 5               | TypeScript 5                                    | TypeScript 5             |
+| Status    | **Public preview**         | **Public preview**                              | 🚧 **Planned**           |
 
 Toolchain: **pnpm workspace + turborepo + tsup + tsc**.
 
@@ -247,7 +247,7 @@ Toolchain: **pnpm workspace + turborepo + tsup + tsc**.
 | -------------------- | ----------------------------------- | ---------------- | -------------------------------- | ------------------ |
 | Renderer             | fabric.js v6                        | ✓                | custom                           | custom (closed)    |
 | Business layer       | ✅ 20+ Handlers                     | ✗                | ✗                                | ✅                 |
-| Ready-to-use UI      | ✅ Antd                             | ✗                | ✗                                | ✅ Blueprint       |
+| Ready-to-use UI      | ✅ Built-in shadcn                  | ✗                | ✗                                | ✅ Blueprint       |
 | Supported frameworks | **React ✅ + Vue 🚧 + headless ✅** | Plain JS         | JS + `react-konva` / `vue-konva` | React only         |
 | Reactive data flow   | ✅ MobX + MST                       | ✗                | ✗                                | ✅ MST             |
 | Core / UI split      | ✅ 3 packages                       | —                | —                                | ❌ (single bundle) |

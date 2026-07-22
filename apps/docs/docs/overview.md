@@ -46,7 +46,7 @@ Ydesign 仓库是一个 **pnpm + turborepo 的 Monorepo**，按职责拆为三�
      ┌───────────▼───────────┐           ┌───────────▼───────────┐
      │  @ydesign/react-editor │           │   @ydesign/vue-editor  │
      │  React 版 UI 层        │           │   Vue 版 UI 层（规划）  │
-     │  React 18 + Antd v6    │           │   Vue 3 + Ant Design V │
+     │  React 18 + shadcn     │           │   Vue 3（规划）         │
      └───────────────────────┘           └───────────────────────┘
 ```
 
@@ -72,7 +72,7 @@ Ydesign 仓库是一个 **pnpm + turborepo 的 Monorepo**，按职责拆为三�
 
 > **React 版 UI 层（已发布）**
 
-基于 **React 18 + Ant Design v6 + MobX + mobx-state-tree** 构建，是 Ydesign **目前最成熟、推荐首选**的 UI 层。内部遵循「**MST store 单一数据源 + observer 响应式渲染**」模式，让开发者写组件几乎不用关心 fabric 的命令式事件流。
+基于 **React 18 + 内置 shadcn + MobX + mobx-state-tree** 构建，是 Ydesign **目前最成熟、推荐首选**的 UI 层。内部遵循「**MST store 单一数据源 + observer 响应式渲染**」模式，让开发者写组件几乎不用关心 fabric 的命令式事件流。主题由语义 CSS 变量驱动，详见 [主题与 UI 样式](./theme)。
 
 提供：
 
@@ -228,16 +228,16 @@ editor.hotkeyHandler.bind({
 
 ## 技术栈
 
-|          | `@ydesign/core`       | `@ydesign/react-editor`         | `@ydesign/vue-editor`  |
-| -------- | --------------------- | ------------------------------- | ---------------------- |
-| 画布底层 | fabric.js v6          | 共用 core                       | 共用 core              |
-| 框架     | 纯 TS，零依赖         | React 18                        | Vue 3                  |
-| 组件库   | —                     | Ant Design v6                   | Ant Design Vue（规划） |
-| 状态管理 | 内部 `State`          | MobX + mobx-state-tree          | Pinia（规划）          |
-| 样式     | —                     | styled-components + Tailwind v4 | 规划中                 |
-| 图标     | —                     | lucide-react + Antd Icons       | 规划中                 |
-| 语言     | TypeScript 5          | TypeScript 5                    | TypeScript 5           |
-| 状态     | **公开预览（0.1.x）** | **公开预览（0.2.x）**           | 🚧 **规划中**          |
+|          | `@ydesign/core`       | `@ydesign/react-editor`                    | `@ydesign/vue-editor`  |
+| -------- | --------------------- | ------------------------------------------ | ---------------------- |
+| 画布底层 | fabric.js v6          | 共用 core                                  | 共用 core              |
+| 框架     | 纯 TS，零依赖         | React 18                                   | Vue 3                  |
+| 组件库   | —                     | 内置 shadcn（语义 CSS 变量）               | 规划中                 |
+| 状态管理 | 内部 `State`          | MobX + mobx-state-tree                     | Pinia（规划）          |
+| 样式     | —                     | Tailwind v4（打进 style.css）+ styled-components | 规划中          |
+| 图标     | —                     | lucide-react                               | 规划中                 |
+| 语言     | TypeScript 5          | TypeScript 5                               | TypeScript 5           |
+| 状态     | **公开预览**          | **公开预览**                               | 🚧 **规划中**          |
 
 工具链：**pnpm workspace + turborepo + tsup + tsc**。
 
@@ -249,7 +249,7 @@ editor.hotkeyHandler.bind({
 | -------------- | ----------------------------------- | ------------ | ----------------------------------- | -------------- |
 | 渲染层         | fabric.js v6                        | ✓            | 自研                                | 自研（闭源）   |
 | 上层业务封装   | ✅ 20+ Handler                      | ✗            | ✗                                   | ✅             |
-| 开箱即用 UI    | ✅ Antd 组件                        | ✗            | ✗                                   | ✅ Blueprint   |
+| 开箱即用 UI    | ✅ 内置 shadcn                      | ✗            | ✗                                   | ✅ Blueprint   |
 | 支持框架       | **React ✅ + Vue 🚧 + Headless ✅** | 纯 JS        | 纯 JS + `react-konva` / `vue-konva` | 仅 React       |
 | 响应式数据流   | ✅ MobX + MST                       | ✗            | ✗                                   | ✅ MST         |
 | Core / UI 分包 | ✅ 3 包分发                         | —            | —                                   | ❌（单包）     |

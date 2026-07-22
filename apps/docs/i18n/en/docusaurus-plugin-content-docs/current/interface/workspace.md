@@ -249,7 +249,7 @@ Override the background via global CSS:
 }
 ```
 
-To change the Tailwind class itself, override with `[data-theme="dark"]` or wrap Workspace in your own shell.
+To change the Tailwind class itself, override with `.dark` / semantic CSS variables, or wrap Workspace in your own shell. See [Theme](../theme).
 
 ---
 
