@@ -4,6 +4,7 @@ import { Editor } from '@ydesign/core';
 
 import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
 import { downloadFile } from './utils/download';
+import JSZip from 'jszip';
 import * as fonts from './utils/fonts';
 import { observable, toJS, reaction } from 'mobx';
 import { isEqual } from 'es-toolkit/compat';
@@ -1174,18 +1175,84 @@ export const Store = types
     async toBlob(options?: ExportOptions) {
       return self.editor?.rendererHandler.toBlob(options);
     },
-    /** 导出当前页为图片并下载到本地 */
-    async saveAsImage(
-      options?: ExportOptions & {
+    /** 导出指定页为图片并下载；多页时逐页 switchScene 后恢复活动页 */
+    saveAsImages: flow(function* (
+      options: ExportOptions & {
         fileName?: string;
+        pageIds: string[];
       }
     ) {
       if (!self.editor) return;
-      const { fileName, ...exportProps } = options || { multiplier: 1 };
-      const blob = await self.editor.rendererHandler.toBlob(exportProps);
-      if (!blob) return;
-      downloadFile(blob, fileName || 'yitu' + '.' + exportProps.format);
-    },
+
+      const { fileName, pageIds, ...exportProps } = options;
+      const format = exportProps.format || 'png';
+      const baseName = (fileName || 'yitu').replace(/\.(png|jpe?g|webp)$/i, '');
+
+      self._commitActivePage();
+      const originalId = self.activePageId;
+      const originalPage = self.pages.find(item => item.id === originalId);
+      if (!originalPage?.data) return;
+
+      const exportIds = pageIds.filter(id => {
+        const page = self.pages.find(item => item.id === id);
+        return Boolean(page?.data);
+      });
+      if (exportIds.length === 0) return;
+
+      self._switchingPage = true;
+      let currentSceneId = originalId;
+      const files: Array<{ name: string; blob: Blob }> = [];
+      try {
+        for (const id of exportIds) {
+          const page = self.pages.find(item => item.id === id);
+          if (!page?.data) continue;
+          const pageNumber = self.pages.findIndex(item => item.id === id) + 1;
+
+          self.selectElements([]);
+          const workarea = yield self.editor.sceneHandler.switchScene(deepClone(page.data), {
+            fromId: currentSceneId,
+            toId: id,
+          });
+          currentSceneId = id;
+          if (workarea) {
+            self.width = workarea.width;
+            self.height = workarea.height;
+            self.backgroundColor = workarea.fill;
+          }
+
+          const blob = yield self.editor.rendererHandler.toBlob(exportProps);
+          if (!blob) continue;
+
+          const entryName =
+            exportIds.length > 1 ? `${baseName}-page-${pageNumber}.${format}` : `${baseName}.${format}`;
+          files.push({ name: entryName, blob });
+        }
+
+        if (files.length === 1) {
+          downloadFile(files[0].blob, files[0].name);
+        } else if (files.length > 1) {
+          const zip = new JSZip();
+          files.forEach(file => {
+            zip.file(file.name, file.blob);
+          });
+          const zipBlob = yield zip.generateAsync({ type: 'blob' });
+          downloadFile(zipBlob, `${baseName}.zip`);
+        }
+      } finally {
+        self.selectElements([]);
+        const workarea = yield self.editor.sceneHandler.switchScene(deepClone(originalPage.data), {
+          fromId: currentSceneId,
+          toId: originalId,
+        });
+        self.activePageId = originalId;
+        if (workarea) {
+          self.width = workarea.width;
+          self.height = workarea.height;
+          self.backgroundColor = workarea.fill;
+        }
+        self._switchingPage = false;
+      }
+    }),
     /** 仅当前页画布 Fabric JSON（不含 pages 列表）；多页持久化用 toDocumentJSON */
     toJSON() {
       return self.editor?.rendererHandler.toJSON();
@@ -1234,6 +1301,41 @@ export const Store = types
     },
     /** @deprecated 空实现；清画布请用 objectsHandler / 切页逻辑 */
     clear() {},
+  }))
+  .actions(self => ({
+    /** 导出当前页或指定页为图片并下载到本地 */
+    async saveAsImage(
+      options?: ExportOptions & {
+        fileName?: string;
+        pageIds?: string[];
+      }
+    ) {
+      if (!self.editor) return;
+
+      const { fileName, pageIds, ...exportProps } = options || { multiplier: 1 };
+      const format = exportProps.format || 'png';
+      const baseName = (fileName || 'yitu').replace(/\.(png|jpe?g|webp)$/i, '');
+
+      self._commitActivePage();
+
+      const exportIds =
+        pageIds?.filter(id => self.pages.some(page => page.id === id && page.data)) ??
+        (self.activePageId ? [self.activePageId] : []);
+
+      if (exportIds.length === 0) return;
+
+      const needsMultiPageExport =
+        exportIds.length > 1 || (exportIds.length === 1 && exportIds[0] !== self.activePageId);
+
+      if (needsMultiPageExport) {
+        await self.saveAsImages({ fileName, pageIds: exportIds, ...exportProps });
+        return;
+      }
+
+      const blob = await self.editor.rendererHandler.toBlob(exportProps);
+      if (!blob) return;
+      downloadFile(blob, `${baseName}.${format}`);
+    },
   }))
   .actions(self => ({
     /** 下载多页工程 JSON（toDocumentJSON）；无 pages 时退回单页 toJSON */

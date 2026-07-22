@@ -142,7 +142,15 @@
     "quality": "Quality",
     "multiplier": "Multiplier",
     "size": "Size",
-    "downloadJsonHint": "JSON saves the editable project. Re-open it later to keep working."
+    "downloadJsonHint": "JSON saves the editable project. Re-open it later to keep working.",
+    "selectPages": "Select pages",
+    "allPages": "All pages ({from}-{to})",
+    "currentPage": "Current page (page {page})",
+    "selectedPagesCount": "{count} pages selected",
+    "selectAllPages": "Select all",
+    "pageNumber": "Page {page}",
+    "selectPagesDone": "Done",
+    "selectPagesRequired": "To download your design, select at least one page."
   },
   "workspace": {
     "noPages": "There are no pages yet...",

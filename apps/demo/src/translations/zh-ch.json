@@ -142,7 +142,15 @@
     "quality": "质量",
     "multiplier": "倍数",
     "size": "尺寸",
-    "downloadJsonHint": "JSON 保存可继续编辑的工程文件，之后可重新打开继续设计。"
+    "downloadJsonHint": "JSON 保存可继续编辑的工程文件，之后可重新打开继续设计。",
+    "selectPages": "选择页面",
+    "allPages": "所有页面（{from}-{to}）",
+    "currentPage": "当前页（第 {page} 页）",
+    "selectedPagesCount": "已选 {count} 页",
+    "selectAllPages": "全选",
+    "pageNumber": "第 {page} 页",
+    "selectPagesDone": "完成",
+    "selectPagesRequired": "要下载你的设计，至少需要选择一个页面。"
   },
   "workspace": {
     "noPages": "尚未创建任何页面",

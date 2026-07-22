@@ -7,6 +7,7 @@ import { DiscreteSlider } from '@ydesign/react-editor/components/ui/discrete-sli
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ydesign/react-editor/components/ui/select';
 import { observer } from 'mobx-react-lite';
 import { translate } from '@ydesign/react-editor/utils/l10n';
+import { DownloadPageSelector, useDownloadPageSelection } from './download-page-selector';
 
 type DownloadFormat = 'png' | 'jpeg' | 'json';
 
@@ -22,11 +23,27 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
   const [type, setType] = useState<DownloadFormat>('png');
   const [quality, setQuality] = useState(1);
   const [multiplier, setMultiplier] = useState(1);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const { selectedPageIds, setSelectedPageIds, syncSelectionWithPages } = useDownloadPageSelection(store);
 
   const isImage = type === 'png' || type === 'jpeg';
+  const isMultiPage = store.pages.length > 1;
+  const canDownloadImage = !isMultiPage || selectedPageIds.length > 0;
+
+  const handlePopoverOpenChange = (open: boolean) => {
+    setPopoverOpen(open);
+    if (open) {
+      syncSelectionWithPages({ selectAll: true });
+    }
+  };
+
+  const downloadLabel =
+    isImage && isMultiPage && selectedPageIds.length > 1
+      ? `${translate('toolbar.download')} ZIP`
+      : `${translate('toolbar.download')} ${type.toUpperCase()}`;
 
   return (
-    <Popover>
+    <Popover open={popoverOpen} onOpenChange={handlePopoverOpenChange}>
       <PopoverTrigger render={<Button className="w-[155px]" />}>
         <Download size={16} />
         {translate('toolbar.download')}
@@ -49,6 +66,14 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
               </SelectContent>
             </Select>
           </div>
+
+          {isImage && isMultiPage ? (
+            <DownloadPageSelector
+              store={store}
+              selectedIds={selectedPageIds}
+              onChange={setSelectedPageIds}
+            />
+          ) : null}
 
           {isImage ? (
             <>
@@ -85,16 +110,23 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
           <div>
             <Button
               className="w-full"
+              disabled={isImage && !canDownloadImage}
               onClick={() => {
                 if (type === 'json') {
                   store.saveAsJSON(`${store.name || 'design'}.json`);
                   return;
                 }
-                store.saveAsImage({ format: type, quality, multiplier });
+                store.saveAsImage({
+                  format: type,
+                  quality,
+                  multiplier,
+                  fileName: store.name || 'design',
+                  pageIds: isMultiPage ? selectedPageIds : undefined,
+                });
               }}
             >
               <Download size={16} />
-              {translate('toolbar.download')} {type.toUpperCase()}
+              {downloadLabel}
             </Button>
           </div>
         </div>
