@@ -89,7 +89,7 @@ Peer deps: `react`, `react-dom`, `mobx`, `mobx-react-lite`, `mobx-state-tree`, `
 - 页增删复制 / importPage / replacePage → `document` 快照；页内编辑 → `canvas` + `pageId` + `HistoryHandler`
 - 不要直接调 `historyHandler.undo()`（会漏掉页级撤销，也绕过时间线）
 
-详情见 `api-reference.md` §4.5 与 `docs/architecture/multi-page-scenes.md` §4.0 / §9。
+详情见 `api-reference.md` §4.5 与 `docs/architecture/multi-page-scenes.md`（文首 **逻辑关系总览** + §4.0 / §9）。
 
 ### Business layer
 
@@ -114,6 +114,6 @@ packages/editor-store/src/store.ts
 packages/core/src/editor.ts
 packages/react-editor/README.md
 apps/demo/src/App.tsx
-docs/architecture/multi-page-scenes.md   # 多页 + loadJSON 落点产品模型
+docs/architecture/multi-page-scenes.md   # 多页必读：文首「逻辑关系总览」
 docs/architecture/mobx-state-architecture.md
 ```

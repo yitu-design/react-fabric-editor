@@ -217,19 +217,28 @@ const workarea = await store.editor!.sceneHandler.importFromJSON(scene);
 ## 多页场景
 
 **多页 = 多份页面 JSON 的编排，不是多套 Fabric Canvas。**  
-切换页：提交当前画布 → 深拷贝热加载目标页。UI：`@ydesign/react-editor/pages` 底部缩略图条。
+切换页：提交当前画布 → 缓存页内历史 → 深拷贝热加载目标页。UI：`@ydesign/react-editor/pages` 底部缩略图条。
 
-完整实现说明（数据模型、深拷贝铁律、Demo 草稿等）：
+协作必读（心智模型 + 数据流 + 加载落点 + 切页保存 + 统一时间线）：
 
-👉 **[multi-page-scenes.md](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)**
+👉 **[multi-page-scenes.md · 逻辑关系总览](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)**
 
 ### 分层
 
 | 层 | 包 | 职责 |
 |----|-----|------|
-| 引擎 | `@ydesign/core` · `SceneHandler` | `exportToJSON` / `importFromJSON` / `switchScene` / `toThumbnail` |
-| 状态 | `@ydesign/editor-store` | `pages` / `activePageId` / CRUD；`loadJSON` / `toDocumentJSON` |
+| 引擎 | `@ydesign/core` | `SceneHandler` 切页；`HistoryHandler` 页内栈（可按页缓存） |
+| 状态 | `@ydesign/editor-store` | `pages` / `loadJSON` / 统一时间线 `undo`·`redo` |
 | UI | `@ydesign/react-editor/pages` | `<Pages store={store} />` |
+
+### 几条硬规则
+
+| 规则 | 说明 |
+|------|------|
+| 落盘永远是多页 | 上游可给单页 JSON；`toDocumentJSON()` 才是工程文件 |
+| 模板 ≠ 工程导入 | 模板先抽单页再 `replacePage` / `importPage`；`append` 是工程合并 |
+| 切页中不写盘，切完再写 | 内容靠 `_commitActivePage`；`activePageId` 靠结束后落盘 |
+| 撤销只走 `store.undo()` | 页结构与页内编辑按**时间顺序**交错；不要直连 `historyHandler.undo` |
 
 ### Store API
 
@@ -243,6 +252,9 @@ await store.clonePage(pageId);
 await store.deletePage(pageId); // 至少保留 1 页；删当前页会先切到上一页
 store.renamePage(id, name);
 store.movePage(fromIndex, toIndex);
+
+await store.undo();
+await store.redo();
 
 // 多页文档（推荐持久化）
 const doc = store.toDocumentJSON();

@@ -1,9 +1,170 @@
 # 多页模式（Multi-Page / Pages）实现说明
 
-> 状态：**✅ Implemented（编辑器多页 MVP 已完成，可进入正常使用与后续迭代）**
-> 决策日期：2026-07-15 · 功能完成：2026-07-17
+> 状态：**✅ Implemented（多页 MVP + 统一时间线历史已完成）**  
+> 决策日期：2026-07-15 · 功能完成：2026-07-17 · 历史定稿：2026-07-22  
 > 关联：[product-boundaries.md](./product-boundaries.md)、公开文档 [scenes · 多页场景](../../apps/docs/docs/store-api/scenes.md)  
 > UI 参考：Polotno `PagesTimeline` **无动画多页条**样式（仅样式；渲染与数据模型独立，底层为 Fabric.js）
+
+---
+
+## 逻辑关系总览（必读）
+
+这一节是整份文档的**心智模型**。后面章节都是对这里的展开。新人 / 协作者先读完本节再改代码。
+
+### A. 一句话
+
+**多页 = 多份页面 JSON 的编排，不是多套 Fabric Canvas。**  
+一个 `store`、一个 `Editor`、一张画布；切页 = 提交当前页 → 深拷贝热加载目标页。
+
+### B. 四层职责（谁管什么）
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│  UI（react-editor）                                          │
+│  <Pages /> 缩略图条 · TemplatesPanel 落点弹窗 · HistoryButtons │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ 只调 store API
+┌───────────────────────────▼─────────────────────────────────┐
+│  状态（editor-store）                                        │
+│  pages[] + activePageId     ← 多页内容真相                    │
+│  loadJSON / importPage / replacePage / setActivePage …       │
+│  统一时间线 _historyUndos    ← store.undo / redo 唯一入口      │
+│  _pageHistoryCache[pageId]  ← 离开页时缓存的画布栈             │
+└───────────────────────────┬─────────────────────────────────┘
+                            │
+┌───────────────────────────▼─────────────────────────────────┐
+│  文档模型（document.ts / document-history.ts）                 │
+│  DesignDocument ↔ PageSnapshot ↔ ITemplate                   │
+│  UnifiedHistoryItem = document 快照 | canvas+pageId 标记       │
+└───────────────────────────┬─────────────────────────────────┘
+                            │
+┌───────────────────────────▼─────────────────────────────────┐
+│  引擎（core）                                                 │
+│  SceneHandler：export / import / switchScene / thumbnail       │
+│  HistoryHandler：页内 undos/redos（exportStacks/importStacks） │
+└─────────────────────────────────────────────────────────────┘
+```
+
+| 问题 | 答案 |
+|------|------|
+| 页内容存在哪？ | `store.pages[i].data`（ITemplate），**不是** `store.objects`（objects 只是当前页镜像） |
+| 缩略图是真相吗？ | **否**，`pages[i].thumbnail` 是 UI 缓存，可丢可重算 |
+| 工程文件长什么样？ | 永远是多页 `DesignDocument`（`toDocumentJSON`）；上游可先给单页 JSON |
+| 谁负责撤销？ | **只走 `store.undo()` / `store.redo()`**，不要直接 `historyHandler.undo()` |
+
+### C. 数据流：入口可以是单页，落盘永远是多页
+
+```text
+PSD / 旧模板 / 单页 objects[]          多页 DesignDocument
+              \                        /
+               \                      /
+                ▼                    ▼
+            parseDocumentInput → pages[] + activePageId
+                        │
+          ┌─────────────┼─────────────┐
+          ▼             ▼             ▼
+     当前画布      pages[].data    pages[].thumbnail
+   (仅 active)    （可编辑真相）      （UI 缓存）
+          │             ▲
+          └─ commit ────┘
+                        │
+                        ▼
+              toDocumentJSON() / toDraftJSON()
+              （业务落盘 / Demo 草稿）
+```
+
+### D. 加载要分两层：格式 × 场景
+
+不要把「JSON 长什么样」和「用户想干什么」混成一次 `loadJSON`。
+
+| 格式 | 含义 |
+|------|------|
+| 单页 `ITemplate` | `{ objects[], width, height, thumb? }` |
+| 多页 `DesignDocument` | `{ pages[], activePageId, fonts, … }` |
+
+| 场景 | 正确做法 |
+|------|----------|
+| 打开 / 恢复工程 | `loadJSON(doc)` 默认 `replace` |
+| 合并另一份多页工程 | `loadJSON(doc, { mode: 'append' })` → **追加全部 pages** |
+| 模板卡「用这一页」 | 先 `singleTemplateFromParsedInput` → `replacePage` / `importPage` |
+| 模板卡「整工程顶替」 | `loadJSON(原文档)`，保留其全部 pages |
+
+**口令：`append` = 工程合并；模板「加一页」= 先抽单页再 `importPage`。两者不能直接等同。**
+
+### E. 切页事务（顺序不能乱）
+
+```text
+setActivePage(targetId)
+  1. _commitActivePage()          // 当前画布 → pages[active].data
+  2. refreshPageThumbnail()       // 离开页缩略图（必须在 switch 前）
+  3. _savePageHistoryCache(from)  // 缓存离开页的画布撤销栈
+  4. switchScene(deepClone(data)) // 热加载；内部 history.init()
+  5. 更新 activePageId / 尺寸 / 背景
+  6. refreshPageThumbnail()       // 进入页缩略图
+  7. _restorePageHistoryCache(to) // 还原目标页曾缓存的栈（若有）
+```
+
+若先切页再 commit，导出的是目标页 Canvas，**上一页最后一次编辑会丢**。
+
+### F. 「保存」也分两层
+
+| 时机 | 要不要写磁盘/草稿 | 原因 |
+|------|-------------------|------|
+| 切页**进行中** | **不写** | `_switchingPage` / `_hydratingThumbnails` 挡住 `change`，避免半成品 |
+| 切页**结束后** | **要写** | 落盘新的 `activePageId`；内容侧靠步骤 1 的 commit 已进内存 |
+
+Demo：`apps/demo/src/project.ts` 在切页结束 / `pageCount` 变化后 `schedulePersistDraft` + `requestSave`。
+
+### G. 撤销：统一时间线（不是「文档优先」）
+
+历史上踩过两个坑，定稿语义如下：
+
+1. **不能**「文档栈永远优先于画布栈」→ 否则：删页 → 改字 → Undo 会先恢复删页。  
+2. **不能**在切页时把时间线上的 `canvas` 标记全剥掉且不缓存栈 → 否则：改字 → 删页 → Undo 恢复页后，页内操作无法再撤。
+
+```text
+时间线（后发生的在栈顶，Undo 先弹栈顶）
+
+  [ canvas@页A, canvas@页A, document(删页), canvas@页B, … ]
+       │              │            │              │
+     改字/删图      再改字        页结构操作      另一页编辑
+
+store.undo()
+  ├─ 栈顶 canvas  → 若 pageId≠当前页则先切页并还原缓存 → HistoryHandler.undo
+  └─ 栈顶 document → 整表恢复 pages[] + activePageId → 再还原该页画布缓存
+```
+
+| 操作 | 进时间线？ | 说明 |
+|------|-----------|------|
+| 拖移 / 改字 / 删图层 | ✅ `{ kind:'canvas', pageId }` | 真实 undos 在 HistoryHandler；离开页时进 `_pageHistoryCache` |
+| 增/删/复制/移动页、importPage、replacePage | ✅ `{ kind:'document', entry }` | entry 含操作前整表 `pages[]` 快照 |
+| 仅切页 | ❌ | 只做缓存交换，不压栈 |
+| `loadJSON(replace)` 打开工程 | 清空时间线 + 缓存 | 不当作可撤销操作 |
+
+**经典验收路径：**
+
+1. 删页 → 在上一页改字 → Undo 先撤改字，再 Undo 才恢复被删页。  
+2. 当前页改字/删图 → 删当前页 → Undo 恢复该页 → **仍可继续 Undo** 回到改之前。
+
+### H. 关系对照表（怕混淆时看这里）
+
+| 概念 A | 概念 B | 关系 |
+|--------|--------|------|
+| `pages[].data` | Fabric Canvas | 一对多归档 vs 当前唯一热页；靠 commit / switchScene 同步 |
+| `toJSON()` | `toDocumentJSON()` | 仅当前画布 vs **整份多页工程**（业务请用后者） |
+| `toDocumentJSON()` | `toDraftJSON()` | 正式导出无 thumbnail vs Demo 草稿保留 thumbnail |
+| `loadJSON append` | `importPage` | 工程合并（可多页）vs 模板加**一**页（先抽单页） |
+| `HistoryHandler` | `_historyUndos` | 页内真实栈 vs 跨页统一时间线（canvas 项只是指针） |
+| `_pageHistoryCache` | 切页 | 离开时存、进入时还；让「删页再恢复」仍能撤页内操作 |
+| 工具栏撤销 | `historyHandler.undo` | **禁止直连**；必须 `store.undo()` |
+
+### I. 包边界（改代码红线）
+
+1. `core` 不感知 React / Pages UI。  
+2. 不要为多页克隆多份 `Editor`。  
+3. 深拷贝铁律：`importFromJSON` 会 mutate objects；页与页之间禁止共享引用。  
+4. 业务持久化用 `toDocumentJSON()`；草稿可用 `toDraftJSON()`。  
+5. 页内历史在 core，页结构 + 时间线在 store；对外统一 `store.undo` / `redo`。
 
 ---
 
@@ -11,24 +172,18 @@
 
 当前编辑器已经正式具备多页能力：
 
-- 多页文档加载与导出
-- 旧单页 JSON 自动包装成 Page 1
-- 新建、复制、删除、切换页面
-- 当前页数据提交与深拷贝隔离
-- 页面缩略图、远程 `thumb` / `thumbnail` 兼容
-- Demo 本地多页草稿恢复
-- 切页不触发自动保存
-- 切页重置撤销 / 重做栈，并同步工具栏禁用状态
+- 多页文档加载与导出；旧单页 JSON 自动包装成 Page 1
+- 新建、复制、删除、切换页面；当前页提交与深拷贝隔离
+- 页面缩略图、远程 `thumb` / `thumbnail` 兼容；Demo 本地多页草稿
+- 切页进行中不自动保存，结束后落盘（含 `activePageId`）
+- **统一时间线撤销**：页结构与页内编辑按发生顺序交错；按页缓存画布栈
 
-2026-07-17 收尾验证：
+2026-07-17 / 07-22 验证：
 
-- `@ydesign/core` build 通过
-- `@ydesign/editor-store` build 通过
-- `@ydesign/react-editor` typecheck + 两种产物 build 通过
-- `apps/demo` TypeScript + Vite build 通过
-- 主流程已人工验证：单页兼容、多页增删复制切换、缩略图、草稿、撤销 / 重做 UI
+- `@ydesign/core` / `editor-store` / `react-editor` / `apps/demo` 构建与主流程人工验收通过
+- 历史相关：删页后再编辑、改字后删页再恢复，两条路径均可继续 Undo
 
-目前没有专门的多页自动化测试，因此“功能完成”代表 **MVP 功能与构建验证完成**，不等于所有极端组合均已自动证明。后续重点回归：
+目前没有专门的多页自动化测试，“功能完成”代表 **MVP + 历史定稿与构建验证完成**，不等于所有极端组合均已自动证明。后续重点回归：
 
 - 大量页面 / 大图下的加载与缩略图性能
 - 图片跨域失败时的缩略图降级
@@ -39,16 +194,15 @@
 
 ## 1. 一句话结论
 
-**多页 = 多份页面 JSON 的编排，不是多套 Fabric Canvas。**  
-一个 `store` / 一个 `Editor` / 一张画布；切页 = 序列化当前页 → 深拷贝热加载目标页。
+见上文 **§逻辑关系总览 · A/B**。分层职责表：
 
 | 层 | 包 | 职责 |
 |----|-----|------|
-| **引擎** | `@ydesign/core` · `SceneHandler` | `exportToJSON` / `importFromJSON`（深拷贝）/ `switchScene` / `toThumbnail` / `createBlankScene` |
-| **状态** | `@ydesign/editor-store` | `pages[]` / `activePageId` / CRUD；`loadJSON` / `toDocumentJSON` / `toDraftJSON` / `saveAsJSON` |
-| **文档模型** | `editor-store/src/document.ts` | 对外 `DesignDocument` ↔ 内存 `PageSnapshot` ↔ Fabric `ITemplate` |
-| **UI** | `@ydesign/react-editor/pages` | `<Pages store={store} />`：显隐按钮 + 缩略图条 + 增删复制切页 |
-| **Demo** | `apps/demo` | 接入 Pages；本地草稿 `ydesign-demo-draft`；Download 支持 JSON |
+| **引擎** | `@ydesign/core` · `SceneHandler` / `HistoryHandler` | 切页导入导出、缩略图、页内历史栈 |
+| **状态** | `@ydesign/editor-store` | `pages[]` / CRUD / `loadJSON` / 统一时间线 / 按页缓存 |
+| **文档模型** | `editor-store/src/document.ts` | `DesignDocument` ↔ 内存快照 ↔ Fabric `ITemplate` |
+| **UI** | `@ydesign/react-editor/pages` 等 | `<Pages />`、模板落点、HistoryButtons |
+| **Demo** | `apps/demo` | 草稿、切页结束后落盘、Download |
 
 ---
 
@@ -101,11 +255,15 @@ flowchart TD
 
 ### 2.3 切页
 
+完整顺序见 **§逻辑关系总览 · E**。摘要：
+
 1. `_commitActivePage()` — 当前画布 → `pages[active].data`
-2. `refreshPageThumbnail()` — 离开页缩略图
-3. `switchScene(deepClone(target.data))` — 热加载目标页
-4. 更新 `activePageId` / `width` / `height` / `backgroundColor`
-5. 再 `refreshPageThumbnail()` — 进入页缩略图
+2. `refreshPageThumbnail()` — 离开页缩略图（必须在 switch 前）
+3. `_savePageHistoryCache(fromId)` — 缓存离开页画布撤销栈
+4. `switchScene(deepClone(target.data))` — 热加载目标页（内部 `history.init`）
+5. 更新 `activePageId` / `width` / `height` / `backgroundColor`
+6. `refreshPageThumbnail()` — 进入页缩略图
+7. `_restorePageHistoryCache(toId)` — 还原目标页曾缓存的栈（若有）
 
 ```mermaid
 sequenceDiagram
@@ -113,6 +271,7 @@ sequenceDiagram
   participant UI as Pages UI
   participant Store as editor-store
   participant Scene as SceneHandler
+  participant Hist as HistoryHandler
   participant Canvas as Fabric Canvas
 
   User->>UI: 点击目标页
@@ -122,14 +281,18 @@ sequenceDiagram
   Store->>Store: 写回 pages[activePageId].data
   Store->>Scene: toThumbnail()
   Scene-->>Store: 离开页 thumbnail
+  Store->>Hist: exportStacks()
+  Store->>Store: _pageHistoryCache[fromId]
   Store->>Store: 清空 selectedElementsIds
   Store->>Scene: switchScene(deepClone(target.data))
   Scene->>Canvas: clear + loadFromJSON
+  Scene->>Hist: init()
   Canvas-->>Scene: 新 workarea
   Scene-->>Store: workarea
   Store->>Store: 更新 activePageId / width / height / background
   Store->>Scene: toThumbnail()
   Scene-->>Store: 进入页 thumbnail
+  Store->>Hist: importStacks(cache[toId]?)
   Store-->>UI: MST 响应式刷新
 ```
 
@@ -404,18 +567,21 @@ flowchart TD
 |------|----------|------|
 | 页内容 | `pages[].data` | 切页前必须 `_commitActivePage()` |
 | 缩略图 | `pages[].thumbnail` | 只能从**当前 canvas** 导出；`append` 切页前先 `refreshPageThumbnail()` |
-| 撤销栈 | `historyHandler` | 每页独立；`importFromJSON` 会 `init()`，**不能 Undo 回模板替换前整页** |
+| 统一撤销 | `_historyUndos` + `_pageHistoryCache` | 工具栏走 `store.undo()`；详见 §逻辑关系总览 · G / §9.3 |
+| 页内栈 | `HistoryHandler` | `switchScene` → `init()`；离开页前 `exportStacks` 进按页缓存 |
 ---
 
 ## 5. 切页 / 增删改 API
 
 | API | 行为 |
 |-----|------|
-| `setActivePage(id)` | 提交 → 刷缩略图 → switchScene → 更新 active |
-| `addPage(partial?)` | 提交 → 空白页 → 切过去 |
-| `clonePage(id?)` | 提交 → **深拷贝**源 data → 新页 |
-| `deletePage(id)` | ≥1 页；删当前页先切邻页再 destroy |
-| `renamePage` / `movePage` | 仅 UI 元数据 |
+| `setActivePage(id)` | commit → 刷离开页缩略图 → 缓存画布栈 → switchScene → 更新 active → 刷进入页缩略图 → 还原目标页栈 |
+| `addPage(partial?)` | 压 document 历史 → 空白页 → 切过去 |
+| `clonePage(id?)` | 压 document 历史 → **深拷贝**源 data → 新页 |
+| `deletePage(id)` | 压 document 历史；≥1 页；删当前页先切邻页再 destroy |
+| `renamePage` / `movePage` | 元数据；`movePage` 进 document 历史 |
+| `importPage` / `replacePage` | 压 document 历史；模板落点见 §4.0 |
+| `undo` / `redo` | 统一时间线入口（§9.3） |
 | `refreshPageThumbnail` | 仅当前 active 页 |
 | `hydrateMissingThumbnails` | 补齐所有缺失 thumbnail 的页 |
 
@@ -515,23 +681,20 @@ flowchart TD
 
 删 active 页时必须先 `setActivePage` 到邻页，再 `destroy`，否则 canvas 仍显示已删页内容。
 
-### 8.8 切页后撤销按钮假高亮（已修）
+### 8.8 切页后撤销按钮假高亮（已修）→ 现已演进为按页缓存
 
-**现象：** 切页后撤销按钮仍可点/高亮，但点了没效果。
+**原现象：** 切页后撤销按钮仍可点/高亮，但点了没效果。
 
-**原因：**
+**原原因：** `historyHandler.init()` 不清空 UI 镜像；且早期 MVP「切页即丢弃页内栈」。
 
-1. 切页 → `importFromJSON` → `historyHandler.init()` 清空 `undos/redos`
-2. `init()` 原先**不发** `history:changed`
-3. `HistoryButtons` 只靠该事件更新 `disabled`，UI 卡在切页前的 `hasUndo=true`
+**演进后的定稿（2026-07-22）：**
 
-**修复：**
+- `init()` 末尾 `emitStatus()`；`HistoryButtons` 切页时兜底同步
+- **离开页**时 `_savePageHistoryCache`；**进入页**时 `_restorePageHistoryCache`
+- 统一时间线保留带 `pageId` 的 `canvas` 标记，切页**不再**整表剥掉
+- 工具栏只读 `store.hasUndo` / 只调 `store.undo()`
 
-- `historyHandler.init()` 末尾 `emitStatus()`
-- `HistoryButtons` 在 `activePageId` 变化时主动 `getStatus()` 兜底同步
-- 顺带修正 `getStatus().hasRedo` 误读 `undos` 的问题
-
-**当前多页 history 策略（MVP）：** 切页 = 以新页 Canvas 为基线重置栈；不跨页保留撤销。内容靠 `pages[].data` 持久，不靠 history。
+详见 §逻辑关系总览 · G。
 
 ### 8.9 模板面板需要“落点确认”而不是直接 loadJSON（已修）
 
@@ -558,22 +721,20 @@ flowchart TD
 - `TemplatesPanel` 是具体 UI 场景，需要先做“模板页抽取”和“落点选择”
 - 不应把“模板卡点击”直接等同于“导入整份工程”
 
-### 8.10 模板替换后不能靠 Undo 回到替换前页面（当前已知限制）
+### 8.10 模板替换 / 删页与 Undo（已用 Document History 解决）
 
-**现象：** 用户参考稿定，希望“替换当前页”后还能直接 Undo 回到替换前整页。
+**原限制：** 早期只靠 `HistoryHandler`，`importFromJSON` → `init()` 后无法撤「整页替换」。
 
-**当前不支持，原因是底层历史模型不同：**
+**现行为（2026-07-22）：**
 
-1. `replacePage` / `loadJSON(replace)` 最终都会走 `sceneHandler.importFromJSON`
-2. `importFromJSON` 内部会 `historyHandler.init()`
-3. 这会把当前页历史栈重置为“新页面导入后的基线”
+- `replacePage` / `importPage` / `deletePage` / `addPage` / `clonePage` / `movePage` 在操作前 `_pushDocumentHistory`，压入整表 `pages[]` 快照
+- `store.undo()` 按时间线可恢复替换前 / 删除前的页面结构
+- 若替换/删页前还有页内编辑，时间线上的 `canvas` 标记 + `_pageHistoryCache` 使恢复页后仍可继续撤改字
 
-所以当前语义是：
+仍须注意：
 
-- **能撤销页面内后续编辑**
-- **不能撤销“整页模板替换”本身**
-
-如果未来要支持稿定式体验，应单独做“业务级页面快照回退”，而不是指望 `historyHandler.undo()`。
+- 打开工程的 `loadJSON(replace)` **清空**时间线，不当作可撤销操作
+- 不要绕过 `store.undo` 直接调 `historyHandler.undo`
 
 ### 8.11 `append` 后旧页缩略图空白（已修）
 
@@ -646,53 +807,38 @@ store.pages[] + activePageId（内存真相）
 
 ### 9.3 撤销 / 重做：统一时间线（已实现）
 
-**核心原则：按操作发生顺序交错压栈，撤销按时间倒序（后发生的先撤）。**  
-禁止「文档栈永远优先于画布栈」——那会把「删页后再改字」撤成「先恢复删页」。
+完整心智模型见文首 **§逻辑关系总览 · G / H**。此处只保留实现锚点与验收用例。
+
+**核心原则：按操作发生顺序交错压栈，撤销按时间倒序。**  
+禁止「文档栈永远优先」；切页须缓存画布栈，不能剥光其它页的 `canvas` 标记。
 
 ```text
-store.undo() / store.redo()          ← 工具栏、快捷键只走这里
-        │
-        └─ 弹 _historyUndos 栈顶（时间线）
-              ├─ kind: 'canvas' + pageId
-              │     若非当前页 → 先 setActivePage（还原该页画布栈缓存）
-              │     → HistoryHandler.undo（页内 objects）
-              └─ kind: 'document' → 恢复 pages[] + activePageId 快照
-                    → 再还原 active 页的画布栈缓存
+store.undo() / store.redo()
+  └─ 弹 _historyUndos / _historyRedos 栈顶
+        ├─ canvas + pageId →（必要时切页并还原缓存）→ HistoryHandler.undo/redo
+        └─ document        → 恢复 pages[] 快照 → 还原 active 页缓存
 ```
 
-| 操作 | 进时间线？ | Undo 行为 |
-|------|------------|-----------|
-| 拖文字、改颜色、删图层 | ✅ `canvas` + `pageId` | 回退该页 objects（可跨页切回） |
-| 新增 / 复制 / 删除 / 移动页 | ✅ `document` 快照 | 整表换回操作前 `pages[]`；恢复页后**保留**删页前的页内 Undo |
-| 模板 importPage / replacePage | ✅ `document` | 同上 |
-| 仅切页（setActivePage） | ❌ 不压栈；**缓存**离开页的画布栈，**不剥**其它页的 canvas 标记 | 目标页 `history.init` 后尝试还原缓存 |
-| loadJSON(replace) 打开工程 | 清空整条时间线 + 按页缓存 | 不当作可撤销操作 |
+**经典验收：**
 
-**经典用例：**
-
-1. 删页 → 在上一页改字 → Undo **先撤改字**，再 Undo 才恢复被删页。  
-2. 当前页改字/删图 → 删当前页 → Undo 恢复该页 → **仍可继续 Undo** 恢复删图前的内容。
-
-**统一按钮状态：** `store.hasUndo` / `store.hasRedo` = 时间线 undos / redos 非空。
-
-**代码锚点：**
+1. 删页 → 上一页改字 → Undo 先撤改字，再 Undo 恢复删页。  
+2. 当前页改字 → 删当前页 → Undo 恢复页 → 仍可 Undo 改字。
 
 | 路径 | 职责 |
 |------|------|
-| `editor-store/src/document-history.ts` | `UnifiedHistoryItem`、压栈、按页剥标记、上限 50 |
-| `editor-store/src/store.ts` | `_pageHistoryCache`、`_pushDocumentHistory`、`undo` |
-| `react-editor/.../history-buttons.tsx` | `store.undo()` + `store.hasUndo` |
-| `core/.../HistoryHandler.ts` | `exportStacks` / `importStacks`；页内真实数据 |
+| `editor-store/src/document-history.ts` | `UnifiedHistoryItem`、压栈、按页剥标记 |
+| `editor-store/src/store.ts` | `_pageHistoryCache`、`undo` / `redo` |
+| `react-editor/.../history-buttons.tsx` | 只调 `store.undo` |
+| `core/.../HistoryHandler.ts` | `exportStacks` / `importStacks` |
 
 ### 9.4 落地顺序
 
 | 优先级 | 项 | 状态 |
 |--------|----|------|
-| P0 | 切页结束后显式落盘草稿（含 `activePageId`） | ✅ Demo Project |
-| P0 | 文档写清：单页入口 → 多页落盘；切页中不写、切完再写 | ✅ §9 |
-| P1 | Document History：add / clone / delete / move / import / replace | ✅ |
-| P1 | Undo 统一时间线（按发生顺序，非文档优先） | ✅ |
-| P1 | 按页缓存画布栈：删页恢复后仍可撤页内操作 | ✅ |
+| P0 | 切页结束后显式落盘草稿（含 `activePageId`） | ✅ |
+| P0 | 单页入口 → 多页落盘；切页中不写、切完再写 | ✅ |
+| P1 | Document History + 统一时间线 + 按页画布栈缓存 | ✅ |
+| — | 文首「逻辑关系总览」作为协作必读 | ✅ |
 
 ---
 
@@ -704,13 +850,14 @@ store.undo() / store.redo()          ← 工具栏、快捷键只走这里
 - [x] 旧 `ydesign-document` + `scenes` 可读
 - [x] `<Pages />` 缩略图、高亮、新建、复制、删除
 - [x] 非当前页可通过 API thumb / hydrate / 本地草稿恢复缩略图
-- [x] 切页不泄漏选区；history 按页重置
+- [x] 切页不泄漏选区；离开页缓存画布栈、进入页还原（统一时间线）
 - [x] 切页时若正在裁剪图片，自动取消裁剪并恢复源图（`@ydesign/core@0.4.1`+）
 - [x] 深拷贝隔离，复制页不污染源页
 - [x] Demo 本地草稿刷新可恢复（含 thumbnail 缓存）
 - [x] 下载 JSON 无 `schemaVersion` / `audios` / 页内 thumbnail
 - [x] 切页结束后落盘 `activePageId`（P0）
-- [x] 按页缓存画布栈：改字后删页 → Undo 恢复页后仍可继续 Undo 页内操作（P1）
+- [x] 统一时间线 + 按页缓存：删页/改字交错 Undo；改字后删页恢复后仍可撤页内操作
+- [x] 文首「逻辑关系总览」可供协作阅读
 
 ---
 

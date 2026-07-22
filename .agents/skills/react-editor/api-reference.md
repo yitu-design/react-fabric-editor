@@ -218,6 +218,8 @@ store.canMoveElementsUp(ids);
 
 ### 4.5 导入 / 导出 / 多页落点
 
+> 多页心智模型（数据流 / 加载落点 / 切页保存 / 统一时间线）：`docs/architecture/multi-page-scenes.md` 文首 **逻辑关系总览**。
+
 ```ts
 await store.loadJSON(templateData);   // 含字体交集逻辑；默认 mode: 'replace'
 const json = store.toJSON();          // 仅当前画布

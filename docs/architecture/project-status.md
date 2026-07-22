@@ -12,7 +12,7 @@
 |------|------|
 | **SDK 核心** | `@ydesign/core` + `@ydesign/editor-store` + `@ydesign/react-editor` 可生产使用（0.x 预览） |
 | **UI 技术栈** | ✅ 内置 shadcn + 语义 CSS 变量（2026-07-19 完成）；`ui-react` / `ui-tokens` / `antd` 已下线 |
-| **多页** | ✅ MVP 完成（2026-07-17）；切页裁剪状态泄漏已修（待发 **0.4.1 / 0.2.1 / 0.7.0**） |
+| **多页** | ✅ MVP + 统一时间线历史（2026-07-22）；心智模型见 [multi-page-scenes.md · 逻辑关系总览](./multi-page-scenes.md) |
 | **npm 最新** | 见下表；**本地已 bump 至 0.7.0 线，待 `pnpm release` 推送 npm** |
 
 ---
@@ -93,7 +93,8 @@ flowchart LR
 | 阶段 | 内容 | 状态 |
 |------|------|------|
 | SDK 业务边界 | Topbar/Project 下沉 | ✅ 0.5.0 |
-| 多页 M0–M3 | 加载/导出/CRUD/缩略图/切页历史 | ✅ 0.6.0 · [multi-page-scenes.md](./multi-page-scenes.md) |
+| 多页 M0–M3 | 加载/导出/CRUD/缩略图/切页 | ✅ · [multi-page-scenes.md](./multi-page-scenes.md) |
+| 多页历史 | 统一时间线 + 按页画布栈缓存 | ✅ 2026-07-22 · 文首「逻辑关系总览」 |
 | UI → shadcn 内置 | 移除 antd / ui-react / ui-tokens | ✅ 代码 2026-07-19 · npm **0.7.0 待发** |
 | 多页 + 裁剪 | 切页时裁剪状态泄漏 | ✅ 代码 2026-07-20 · npm **patch 待发** |
 | 文档站 | Docusaurus → Fumadocs | ⬜ 规划 |
@@ -189,7 +190,7 @@ import { ThemeSwitcher } from '@ydesign/react-editor/theme';
 |------|------|
 | [product-boundaries.md](./product-boundaries.md) | 产品分层与 SDK 边界 |
 | [v0.2-architecture.md](./v0.2-architecture.md) | 历史 RFC + Phase 进度 |
-| [multi-page-scenes.md](./multi-page-scenes.md) | 多页实现细节 |
+| [multi-page-scenes.md](./multi-page-scenes.md) | 多页必读：文首逻辑关系总览 + 实现细节 |
 | [mobx-state-architecture.md](./mobx-state-architecture.md) | Store / Handler 心智 |
 | [RELEASING.md](../../RELEASING.md) | Monorepo 完整发版手册（含 `--follow-tags`） |
 | [`.changeset/README.md`](../../.changeset/README.md) | Changesets 操作说明 |
