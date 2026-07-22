@@ -73,8 +73,8 @@ function downgradeHeadings(body) {
       if (versionMatch) {
         const version = versionMatch[1];
         const date = versionMatch[2];
-        if (version.toLowerCase() === 'unreleased') {
-          return ''; // 汇总页不展示 Unreleased
+        if (version.toLowerCase() === 'unreleased' || version === '未发布') {
+          return ''; // 汇总页不展示未发布区块
         }
         return date ? `### ${version} _（${date}）_` : `### ${version}`;
       }
