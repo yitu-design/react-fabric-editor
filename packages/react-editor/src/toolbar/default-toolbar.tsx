@@ -1,15 +1,17 @@
 import { StoreType } from '../model/store';
 import { ColorPicker, type ColorGenInput } from '@/components/ui/color-picker';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ChangeEvent, useState, useRef, useMemo } from 'react';
+import { ChangeEvent, useEffect, useState, useRef, useMemo } from 'react';
 import { cssGradient2FabricGradient } from '@ydesign/core';
 import { localFileToURL } from '@/utils/file';
-import { convertFillToPickerValue, getRandomColor } from '@/utils';
+import { convertFillToPickerValue } from '@/utils';
 import { observer } from 'mobx-react-lite';
+import { cn } from '@/lib/utils';
 
 import { translate } from '@/utils/l10n';
 
@@ -121,32 +123,87 @@ const AddImage = observer(({ store }: { store: StoreType }) => {
   );
 });
 
+const TEXT_PRESETS = [
+  {
+    labelKey: 'sidePanel.createHeader',
+    textKey: 'sidePanel.headerText',
+    fontSize: 76,
+    menuStyle: { fontSize: '25px', fontFamily: 'Roboto' },
+  },
+  {
+    labelKey: 'sidePanel.createSubHeader',
+    textKey: 'sidePanel.subHeaderText',
+    fontSize: 44,
+    menuStyle: { fontSize: '18px', fontFamily: 'Roboto' },
+  },
+  {
+    labelKey: 'sidePanel.createBody',
+    textKey: 'sidePanel.bodyText',
+    fontSize: 30,
+    menuStyle: { fontSize: '14px', fontFamily: 'Roboto' },
+  },
+] as const;
+
 // 添加文字
 const AddText = observer(({ store }: { store: StoreType }) => {
+  useEffect(() => {
+    store.loadFont('Roboto');
+  }, [store]);
+
+  const addText = (options: { text: string; fontSize: number; fontFamily: string; width?: number; left?: number; top?: number }) => {
+    const size = (store.width + store.height) / 2160;
+    const minSide = Math.min(store.width, store.height);
+    const scaledFontSize = Math.min(options.fontSize * size, minSide / 3);
+    const textWidth = options.width || store.width / 2;
+    const x = options.left ?? store.width / 2 - textWidth / 2;
+    const y = options.top ?? store.height / 2 - scaledFontSize / 2;
+
+    store.addElement(
+      Object.assign(Object.assign({ type: 'textbox', fontFamily: 'Roboto' }, options), {
+        left: x,
+        top: y,
+        width: textWidth,
+        fontSize: scaledFontSize,
+        splitByGrapheme: true,
+      })
+    );
+  };
+
   return (
-    <div>
-      <Button
-        variant="ghost"
-        className="px-2"
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          buttonVariants({
+            variant: 'ghost',
+            className: 'gap-1.5 px-2',
+          })
+        )}
         aria-label={translate('toolbar.addText')}
-        onClick={() => {
-          store.editor?.objectsHandler.add({
-            originX: 'left',
-            originY: 'top',
-            // left: 0,
-            // top: 0,
-            fontSize: 100,
-            textAlign: 'left',
-            fill: getRandomColor(), // 使用随机颜色
-            text: 'Hello World',
-            type: 'textbox',
-          });
-        }}
       >
         <CirclePlus size={16} />
         {translate('toolbar.addText')}
-      </Button>
-    </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="min-w-52">
+        <DropdownMenuGroup>
+          {TEXT_PRESETS.map(preset => (
+            <DropdownMenuItem
+              key={preset.labelKey}
+              className="py-2.5"
+              style={preset.menuStyle}
+              onClick={() =>
+                addText({
+                  text: translate(preset.textKey),
+                  fontSize: preset.fontSize,
+                  fontFamily: 'Roboto',
+                })
+              }
+            >
+              {translate(preset.labelKey)}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 });
 
