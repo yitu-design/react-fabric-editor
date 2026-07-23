@@ -1,114 +1,146 @@
 ---
-title: Polotno Button
-sidebar_position: 3
+title: Ydesign Button
+sidebar_position: 4
 ---
 
-`Polotno Button` is a dedicated script that enables easy and efficient embedding of the Polotno Editor to any website. With just a simple button, you can give your app a new dimension of customization of any design. Like this:
+# Ydesign Button
 
-import Button from '@site/button';
+Embed the full editor into any website with a single script tag — it opens as a modal iframe.
 
-<Button />
+```jsx live
+function Demo() {
+  const [preview, setPreview] = React.useState(null);
 
-## Why Use Polotno Button?
+  const open = () => {
+    openYdesignEditor({
+      key: 'DEMO_API_KEY',
+      sections: ['templates', 'photos', 'text', 'shapes', 'upload', 'background', 'layers', 'size'],
+      defaultSection: 'photos',
+      publishLabel: 'Done',
+      onPublish: ({ dataURL, json }) => {
+        setPreview(dataURL);
+        console.log('[ydesign] json', json);
+      },
+    });
+  };
 
-There are several key reasons why implementing a Polotno button can significantly benefit your website and eventually your business.
-
-1. **User-Friendly Designing:** Online design tools, such as Polotno, push the boundaries of creativity with a precise and user-friendly UI, enabling even non-professionals users to create compelling designs. By incorporating the Polotno button into your application, you give your users the tools they need to go beyond traditional design boundaries.
-
-2. **Seamless Integration:** The Polotno button can be seamlessly incorporated into your website, without the need for heavy coding or complex functionalities.
-
-3. **Save Time and Resources:** With the Polotno button, users can effortlessly craft designs right within your platform. This could reduce the need for external design platforms or software, thereby saving time and resources.
-
-4. **Boost Engagement:** Providing users with the ability to create and customize designs can lead to increased user engagement on your platform.
-
-## How to integrate Polotno Button?
-
-1. Add the Polotno Button script to your website.
-
-```html
-<script src="https://embed.polotno.com/button-v1.js"></script>
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <button className="button button--primary" onClick={open}>
+        Open Ydesign Editor
+      </button>
+      {preview && (
+        <img
+          src={preview}
+          alt="export preview"
+          style={{ display: 'block', margin: '16px auto 0', maxHeight: 200 }}
+        />
+      )}
+    </div>
+  );
+}
 ```
 
-2. Create button somewhere on your page.
+> The playground above is editable — change `sections` / `publishLabel` and click the button to try it.  
+> Default Studio URL: `https://yitu-design.com/studio`. For local testing, run `demo-iframe` then `demo-button`, and pass `url: 'http://localhost:5174/studio/'`.
+
+## Why Use Ydesign Button?
+
+1. **Zero-build integration:** One `<script>` tag — no React, Vue, or bundler required
+2. **Style isolation:** The editor runs in an iframe and won't affect your host CSS
+3. **Lazy load:** Nothing loads until the user clicks the button
+4. **Result callback:** On "Done", `onPublish` returns the image and JSON to your app
+
+## How to integrate?
+
+1. Add the script:
 
 ```html
-<button id="polotno-button">Open Editor</button>
+<script src="https://static.yitu-design.com/button-v1.js"></script>
 ```
 
-3. Initialize Polotno Button with your API key.
+2. Add a button:
+
+```html
+<button id="open-ydesign">Open Editor</button>
+```
+
+3. Wire the click handler:
 
 ```js
-const button = document.getElementById('polotno-button');
-button.addEventListener('click', () => {
-  window.createPolotnoEditor({
-    key: 'my-api-key',
+document.getElementById('open-ydesign').addEventListener('click', () => {
+  window.createYdesignEditor({
+    key: 'YOUR_API_KEY',
     onPublish: ({ dataURL, json }) => {
-      // do something with generated image
-      // also you can save json somewhere and load it later
+      // dataURL: exported PNG (use as <img src>)
+      // json: design data — save it and reload later
     },
   });
 });
 ```
 
-## Demo
+## Options
 
-<Button showResult />
-
-## Polotno Button Options
-
-The Polotno Button can be customized to fit your needs.
+Edit the Live Playground above to try options. Full reference:
 
 ```js
 function inchesToPx(inches) {
-  var dpi = 72; // dots per inch
+  const dpi = 72;
   return inches * dpi;
 }
 
-window.createPolotnoEditor({
-  key: 'my-api-key',
-  // select sections you want to show
-  sections: ['templates', 'photos', 'text', 'elements', 'upload', 'background', 'layers', 'size'],
-  defaultSection: 'photos', // what section open by default
-  // initial size of the canvas
+window.createYdesignEditor({
+  key: 'YOUR_API_KEY',
+
+  // Initial canvas size
   width: inchesToPx(20),
   height: inchesToPx(10),
-  // load template from json file
-  jsonUrl: 'https://api.polotno.com/templates/2021-10-25-instagram-post-sunday-reminder.json',
-  // load template from json object
-  json: {
-    // json object of the design
-  },
-  // change default text of the publish button
+
+  // Side panels (omit to show all)
+  sections: ['templates', 'photos', 'text', 'shapes', 'upload', 'background', 'layers', 'size'],
+  defaultSection: 'photos',
+
+  // Initial data: jsonUrl or json
+  // jsonUrl: 'https://example.com/template.json',
+  // json: { /* design JSON */ },
+
   publishLabel: 'Save',
+
   onPublish: ({ dataURL, json }) => {
     document.getElementById('result').src = dataURL;
-    console.log('json', json);
   },
-  // optionally you can react to any change in the editor
-  // for example temporary save design somewhere to restore it later via jsonUrl
-  // you may need to save JSON manually to your server
+  // Fires on every edit (useful for autosave)
   onChange: ({ json }) => {
-    console.log('json', json);
+    console.log(json);
   },
-  // you can pass initial uploads to the editor
-  // they will be shown in the upload section
+
+  // Seed assets for the Upload panel
   uploads: [
     {
       url: 'https://example.com/image.jpg',
-      preview: 'https://example.com/image.jpg',
+      preview: 'https://example.com/image-thumb.jpg',
     },
   ],
-  // you can enable or disable animations
-  // by default animations are disabled
-  // warning - editor can't export into video or gif yet
-  // you have to use Cloud API or your own server for that
-  animationsEnabled: true,
 
-  // also you can translate full UI, ask us for the list of keys
+  // i18n
   translations: {
     sidePanel: {
-      templates: 'Шаблоны',
+      templates: 'Templates',
+      photos: 'Photos',
+      text: 'Text',
+      shapes: 'Shapes',
     },
   },
 });
 ```
+
+React / Vue usage is the same: load the script once in `useEffect` / `onMounted`, then call `window.createYdesignEditor`.
+
+## Compared to other integrations
+
+| Integration | Learning curve | Customization | Host framework |
+| --- | --- | --- | --- |
+| [Ydesign Button](./button) (this page) | Low | Medium (config) | None |
+| [Frameworkless](./frameworkless) | Medium | Medium–high | None |
+| [`@ydesign/react-editor`](../overview#quick-start) | Medium | Highest | React |
+| [`@ydesign/vue-editor`](./vue) | Medium | Highest | Vue 3 |

@@ -53,6 +53,8 @@ const config = {
     },
   },
 
+  themes: ['@docusaurus/theme-live-codeblock'],
+
   presets: [
     [
       'classic',
@@ -91,6 +93,10 @@ const config = {
     ({
       // Replace with your project's social card
       image: 'img/docusaurus-social-card.jpg',
+      liveCodeBlock: {
+        // 预览在上方，方便直接点按钮；下方改配置即可热更新
+        playgroundPosition: 'top',
+      },
       colorMode: {
         respectPrefersColorScheme: true,
       },
