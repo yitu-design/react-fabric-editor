@@ -111,7 +111,7 @@ As of today, Ydesign is still an **independent project maintained by a small tea
 
 From the very first line of code, it took roughly three months to reach a "proof of concept"; another six months or so to round out the core capabilities, ship the first public release, and put the website live; and a lot of time after that iterating on real customer feedback. Through this process we've developed an increasingly clear answer to "what kind of design SDK developers actually want".
 
-Beyond SDK licensing itself, Ydesign also offers **customization, on-premise deployment, and full source-code licensing** as commercial services — but these naturally don't scale the same way a standard product does, so we won't put our main focus on them. **Making the SDK itself great, and improving the developer experience**, is always our top priority.
+Beyond polishing the SDK itself, Ydesign keeps the commercial layer intentionally lean: **Community** open-sources the universal canvas; differentiated capabilities ship as **plugin source licenses**; AI and cloud render are **usage-based**; customization and private deployment cover enterprise rollout. We do not center the business on "cheap whole-repo source dumps." **Making the SDK great and improving the developer experience** remains the top priority.
 
 If your team is evaluating a similar solution, feel free to reach out — we'd love to chat.
 

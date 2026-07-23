@@ -8,6 +8,8 @@
   "scripts": {
     "dev:docs": "turbo dev --filter=docs",
     "dev:demo": "turbo dev --filter=demo --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
+    "dev:demo-iframe": "turbo dev --filter=demo-iframe --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
+    "dev:demo-button": "turbo dev --filter=demo-button",
     "build:libs": "turbo build --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
     "changeset": "changeset",
     "version": "changeset version && pnpm sync-changelog && pnpm install --lockfile-only",

@@ -114,7 +114,7 @@
     "description": "The meta title of the pricing page"
   },
   "page.pricing.meta.description": {
-    "message": "Explore Ydesign pricing plans and licensing options.",
+    "message": "Ydesign: open-source canvas SDK, plugin source licenses, usage-based Cloud & AI, plus enterprise customization and private deployment.",
     "description": "The meta description of the pricing page"
   },
   "page.pricing.heading": {
@@ -122,130 +122,166 @@
     "description": "The heading of the pricing page"
   },
   "page.pricing.subtitle": {
-    "message": "Pricing varies depending on services, features and deployment model."
+    "message": "Free open-source canvas core; advanced capabilities as plugin source; AI & cloud render billed by usage; enterprises get customization and private deployment."
   },
   "page.pricing.feedback": {
     "message": "Feedback"
   },
+  "page.pricing.modelNote": {
+    "message": "Principle: Community open-sources everything needed to build an editor. Already-open handlers (ruler / guides / basic crop) stay as samples in Community. New differentiation ships as Plugins; compute-heavy work as Cloud & AI; business rollout as Enterprise."
+  },
+  "page.pricing.link.docs": {
+    "message": "Getting started"
+  },
+  "page.pricing.link.roadmap": {
+    "message": "Roadmap"
+  },
+  "page.pricing.link.cloud": {
+    "message": "Cloud render"
+  },
   "pricing.badge.recommend": {
-    "message": "POPULAR"
+    "message": "FEATURED"
   },
-  "pricing.badge.earlyBird": {
-    "message": "EARLY BIRD"
+  "pricing.community.badge": {
+    "message": "OSS"
   },
-  "pricing.common.buyNow": {
-    "message": "Buy Now"
+  "pricing.community.name": {
+    "message": "Community"
   },
-  "pricing.basic.name": {
-    "message": "PRO Basic"
+  "pricing.community.meta": {
+    "message": "Universal canvas SDK"
   },
-  "pricing.basic.meta": {
-    "message": "(For indie developers)"
+  "pricing.community.desc": {
+    "message": "Free open-source editor core: business handlers on Fabric + composable UI for any product surface."
   },
-  "pricing.basic.desc": {
-    "message": "Baseline online design modules — perfect for indie developers and small projects."
+  "pricing.community.price": {
+    "message": "¥ 0"
   },
-  "pricing.basic.strike": {
-    "message": "¥ 1980"
+  "pricing.community.priceNote": {
+    "message": "Forever free"
   },
-  "pricing.basic.now": {
-    "message": "¥ 299"
+  "pricing.community.button": {
+    "message": "View on GitHub"
   },
-  "pricing.basic.f1": {
-    "message": "Perpetual license"
+  "pricing.community.f1": {
+    "message": "`@ydesign/core` canvas engine (OSS)"
   },
-  "pricing.basic.f2": {
-    "message": "Desktop editor"
+  "pricing.community.f2": {
+    "message": "`@ydesign/react-editor` composable UI / Sections"
   },
-  "pricing.basic.f3": {
-    "message": "Mobile editor"
+  "pricing.community.f3": {
+    "message": "Ruler, guides, basic crop as sample capabilities"
   },
-  "pricing.basic.f4": {
-    "message": "Admin dashboard"
+  "pricing.community.f4": {
+    "message": "Docs, demos, and scaffolding"
   },
-  "pricing.basic.f5": {
-    "message": "Server-side code"
+  "pricing.community.f5": {
+    "message": "Bring your own AI model keys"
   },
-  "pricing.basic.f6": {
-    "message": "Full source code delivery"
+  "pricing.plugins.badge": {
+    "message": "Plugin source"
   },
-  "pricing.pro.name": {
-    "message": "PRO Complete"
+  "pricing.plugins.name": {
+    "message": "Plugins"
   },
-  "pricing.pro.meta": {
-    "message": "(Recommended for teams & studios)"
+  "pricing.plugins.meta": {
+    "message": "Advanced capabilities on demand"
   },
-  "pricing.pro.desc": {
-    "message": "Professional online design solution — rapid deployment, continuous updates."
+  "pricing.plugins.desc": {
+    "message": "Hard-to-build Fabric gaps licensed as plugins with source — without locking the open core."
   },
-  "pricing.pro.strike": {
-    "message": "¥ 4980"
+  "pricing.plugins.price": {
+    "message": "Coming soon"
   },
-  "pricing.pro.now": {
-    "message": "¥ 999"
+  "pricing.plugins.button": {
+    "message": "Ask about plugins"
   },
-  "pricing.pro.f1": {
-    "message": "Perpetual license"
+  "pricing.plugins.f1": {
+    "message": "In-canvas clip-mask editing"
   },
-  "pricing.pro.f2": {
-    "message": "Desktop editor"
+  "pricing.plugins.f2": {
+    "message": "PSD / AI / PPT import & export"
   },
-  "pricing.pro.f3": {
-    "message": "Mobile editor"
+  "pricing.plugins.f3": {
+    "message": "Batch templating / Excel-driven render"
   },
-  "pricing.pro.f4": {
-    "message": "Admin dashboard"
+  "pricing.plugins.f4": {
+    "message": "CMYK / print pipeline capabilities"
   },
-  "pricing.pro.f5": {
-    "message": "Server-side code"
+  "pricing.plugins.f5": {
+    "message": "Per-plugin or pack licenses (with source)"
   },
-  "pricing.pro.f6": {
-    "message": "Full source code delivery"
+  "pricing.cloud.badge": {
+    "message": "Usage"
   },
-  "pricing.pro.f7": {
-    "message": "File parsing (PSD, PDF, AI, PPTX)"
+  "pricing.cloud.name": {
+    "message": "Cloud & AI"
   },
-  "pricing.pro.f8": {
-    "message": "File export (PSD, PDF, GIF, SVG, MP4)"
+  "pricing.cloud.meta": {
+    "message": "Costly features billed separately"
   },
-  "pricing.pro.f9": {
-    "message": "Technical support"
+  "pricing.cloud.desc": {
+    "message": "Cloud render and AI imaging have real compute cost — not bundled into perpetual source deals. Hosted quotas or BYO backends."
   },
-  "pricing.pro.f10": {
-    "message": "Upgrade service"
+  "pricing.cloud.price": {
+    "message": "Usage-based"
+  },
+  "pricing.cloud.button": {
+    "message": "Enable Cloud / AI"
+  },
+  "pricing.cloud.f1": {
+    "message": "`@ydesign/node` cloud render / HD export"
+  },
+  "pricing.cloud.f2": {
+    "message": "AI cutout, inpaint, outpaint, background gen"
+  },
+  "pricing.cloud.f3": {
+    "message": "Per-call or monthly quotas"
+  },
+  "pricing.cloud.f4": {
+    "message": "Bring-your-own inference endpoint"
+  },
+  "pricing.cloud.f5": {
+    "message": "Same design JSON as the open SDK"
+  },
+  "pricing.enterprise.badge": {
+    "message": "Enterprise"
   },
   "pricing.enterprise.name": {
-    "message": "PRO Enterprise Custom"
+    "message": "Enterprise"
   },
   "pricing.enterprise.meta": {
-    "message": "(Industry veterans)"
+    "message": "Custom · Private · Commercial"
   },
   "pricing.enterprise.desc": {
-    "message": "Online design solution tailored to enterprise needs with custom development services."
+    "message": "Wire into your stack, private deploy, or need a commercial license — delivered per project, not a cheap whole-repo dump."
   },
-  "pricing.enterprise.custom": {
+  "pricing.enterprise.price": {
     "message": "Custom plan"
   },
   "pricing.enterprise.button": {
-    "message": "Request a Quote"
+    "message": "Talk to us"
   },
   "pricing.enterprise.f1": {
-    "message": "One-stop design platform for enterprises of any size"
+    "message": "Custom development (industry panels / workflows)"
   },
   "pricing.enterprise.f2": {
-    "message": "Meet more personalized enterprise needs"
+    "message": "Private deployment (incl. on-prem render)"
   },
   "pricing.enterprise.f3": {
-    "message": "10+ years of team expertise and technical support"
+    "message": "Commercial license and priority support"
   },
   "pricing.enterprise.f4": {
-    "message": "Project delivery & implementation plan"
+    "message": "Optional plugin source and delivery plan"
+  },
+  "pricing.enterprise.f5": {
+    "message": "SLA / on-site support as needed"
   },
   "page.pricing.cta.title": {
-    "message": "Didn't find a plan that fits?"
+    "message": "Not sure which tier fits?"
   },
   "page.pricing.cta.text": {
-    "message": "Tell us about your use case and we'll tailor the best solution for you."
+    "message": "Tell us your case (embed a canvas, need plugin source, batch export, or private deploy) — we'll map you to the right layer."
   },
   "page.pricing.cta.button": {
     "message": "Contact us"

@@ -25,6 +25,11 @@
     "noFallthroughCasesInSwitch": true
   },
   "exclude": [
+    // 各 app/package 有独立 tsconfig，勿纳入根项目（否则 IDE 从仓库根解析依赖，pnpm 子包 node_modules 会报找不到模块）
+    "apps",
+    "packages",
+    "node_modules",
+    "dist",
     // 脚手架模板目录仅为模板文件，不在此真实安装依赖，排除以避免类型检查报错
     "packages/create-ydesign/template-*"
   ]

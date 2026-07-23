@@ -4,13 +4,13 @@ const Button = ({ showResult }) => {
   const [result, setResult] = React.useState(null);
 
   React.useEffect(() => {
-    // 脚本只加载一次（避免文档里多个 <Button /> 实例重复注入）
     if (document.getElementById('ydesign-button')) {
       return;
     }
     const script = document.createElement('script');
     script.id = 'ydesign-button';
-    script.src = 'https://embed.ydesign.com/button-v1.js';
+    // 生产 CDN；文档站本地预览也可改为 /studio/button-v1.js（需同域托管）
+    script.src = 'https://static.yitu-design.com/button-v1.js';
     script.async = true;
     document.body.appendChild(script);
   }, []);
@@ -23,15 +23,12 @@ const Button = ({ showResult }) => {
 
     window.createYdesignEditor({
       key: 'DEMO_API_KEY',
-      // 可选：从 URL 加载一份初始模板
-      jsonUrl: 'https://demo.ydesign.com/templates/demo-cover.json',
-      // 只展示最常用的 5 个面板，保证弹窗里 UI 简洁
+      // 默认打开 https://yitu-design.com/studio ；本地可覆盖：
+      // url: 'http://localhost:5174/studio/',
       sections: ['templates', 'photos', 'text', 'shapes', 'background'],
       publishLabel: '完成',
-      // 用户点击"完成"后触发
       onPublish: ({ dataURL, json }) => {
         setResult(dataURL);
-        // 业务侧可以把 json 存到自己的服务器，下次用 jsonUrl 恢复
         console.log('[ydesign] exported json', json);
       },
     });

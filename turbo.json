@@ -21,6 +21,14 @@
     "demo#dev": {
       "cache": false,
       "persistent": true
+    },
+    "demo-iframe#dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "demo-button#dev": {
+      "cache": false,
+      "persistent": true
     }
   },
   "ui": "tui",

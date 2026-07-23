@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ydesign Button · Host Demo</title>
+    <style>
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        max-width: 720px;
+        margin: 48px auto;
+        padding: 0 20px;
+        color: #171717;
+        line-height: 1.6;
+      }
+      button {
+        appearance: none;
+        border: none;
+        background: #171717;
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #333;
+      }
+      #preview {
+        margin-top: 24px;
+        max-width: 100%;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+      }
+      code {
+        background: #f4f4f5;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Ydesign Button · 宿主页 Demo</h1>
+    <p>
+      本页模拟第三方网站。点击按钮后，会以 iframe 打开 Studio（默认
+      <code>https://yitu-design.com/studio</code>；本地开发可改
+      <code>url</code>）。
+    </p>
+    <button id="open">打开编辑器</button>
+    <div>
+      <img id="preview" alt="export preview" hidden />
+    </div>
+
+    <!-- 生产：https://static.yitu-design.com/button-v1.js ；本地可与 studio 同域托管 -->
+    <script src="./button-v1.js"></script>
+    <script>
+      const preview = document.getElementById('preview');
+      document.getElementById('open').addEventListener('click', () => {
+        window.createYdesignEditor({
+          key: 'DEMO_API_KEY',
+          // 本地联调示例（先 pnpm --filter demo-iframe dev）：
+          // url: 'http://localhost:5174/studio/',
+          width: 1080,
+          height: 1080,
+          sections: ['templates', 'photos', 'text', 'shapes', 'upload', 'background', 'layers', 'size'],
+          publishLabel: '完成设计',
+          onPublish: ({ dataURL, json }) => {
+            preview.hidden = false;
+            preview.src = dataURL;
+            console.log('[host] json', json);
+          },
+          onChange: ({ json }) => {
+            console.log('[host] change', json);
+          },
+        });
+      });
+    </script>
+  </body>
+</html>

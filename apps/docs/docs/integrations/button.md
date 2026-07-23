@@ -37,8 +37,10 @@ import Button from '@site/button';
 放在 HTML 任意位置（推荐 `<body>` 末尾）：
 
 ```html
-<script src="https://embed.ydesign.com/button-v1.js"></script>
+<script src="https://static.yitu-design.com/button-v1.js"></script>
 ```
+
+> Studio 默认地址为 `https://yitu-design.com/studio`（由 `button-v1.js` 以 iframe 加载）。本地联调：先起 `demo-iframe`，再起 `demo-button`，并传 `url: 'http://localhost:5174/studio/'`。
 
 ### 2. 在页面里放一个按钮
 
@@ -162,7 +164,7 @@ window.createYdesignEditor({
     <img id="preview" style="width: 300px" />
     <button id="customize">自定义我的 T 恤设计</button>
 
-    <script src="https://embed.ydesign.com/button-v1.js"></script>
+    <script src="https://static.yitu-design.com/button-v1.js"></script>
     <script>
       const btn = document.getElementById('customize');
       const preview = document.getElementById('preview');
@@ -204,7 +206,7 @@ onMounted(() => {
   if (!document.getElementById('ydesign-btn')) {
     const s = document.createElement('script');
     s.id = 'ydesign-btn';
-    s.src = 'https://embed.ydesign.com/button-v1.js';
+    s.src = 'https://static.yitu-design.com/button-v1.js';
     document.body.appendChild(s);
   }
 });

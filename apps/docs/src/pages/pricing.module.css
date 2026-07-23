@@ -66,6 +66,33 @@
   height: 14px;
 }
 
+/* ===== 模型说明 ===== */
+.modelNote {
+  max-width: 880px;
+  margin: -28px auto 48px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ifm-color-primary) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ifm-color-primary) 12%, transparent);
+  text-align: center;
+}
+
+.modelNote p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.modelNoteLinks {
+  margin-top: 12px !important;
+  font-size: 0.8125rem !important;
+}
+
+.modelNoteLinks a {
+  font-weight: 600;
+}
+
 /* ===== 卡片栅格 ===== */
 .grid {
   display: grid;
@@ -75,10 +102,16 @@
   margin: 0 auto;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 768px) {
   .grid {
-    grid-template-columns: repeat(3, 1fr);
-    align-items: start;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
@@ -87,10 +120,11 @@
   background: var(--ifm-card-background-color, #fff);
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 16px;
-  padding: 40px 30px;
+  padding: 36px 24px 28px;
   position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%;
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease;
@@ -112,7 +146,7 @@
   box-shadow: 0 16px 40px -14px color-mix(in srgb, var(--ifm-color-primary) 30%, transparent);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .cardFeatured {
     transform: translateY(-8px);
   }
@@ -135,19 +169,18 @@
   white-space: nowrap;
 }
 
-/* "早鸟优惠"红色小药丸标签，挂在卡片右上角 */
-.earlyBirdBadge {
+/* 层级小标签（开源 / 插件 / 按量 / 企业） */
+.tierBadge {
   position: absolute;
   top: 14px;
   right: 14px;
-  background: linear-gradient(135deg, #ff4d4f 0%, #f5222d 100%);
-  color: #fff;
+  background: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+  color: var(--ifm-color-primary);
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 1px;
   padding: 4px 10px;
   border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(245, 34, 45, 0.25);
   white-space: nowrap;
   pointer-events: none;
   z-index: 1;
@@ -156,17 +189,17 @@
 /* ===== 卡片头部 ===== */
 .planName {
   text-align: center;
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--ifm-heading-color);
-  margin: 0 0 6px;
+  margin: 8px 0 6px;
 }
 
 .planMeta {
   text-align: center;
   font-size: 0.8125rem;
   color: var(--ifm-color-emphasis-600);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .planDesc {
@@ -174,37 +207,36 @@
   color: var(--ifm-color-emphasis-700);
   font-size: 0.8125rem;
   line-height: 1.7;
-  margin-bottom: 32px;
-  min-height: 44px;
+  margin-bottom: 24px;
+  min-height: 68px;
 }
 
 /* ===== 价格 ===== */
 .priceRow {
   text-align: center;
-  margin-bottom: 28px;
-  min-height: 48px;
+  margin-bottom: 24px;
+  min-height: 52px;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-}
-
-.priceStrike {
-  color: var(--ifm-color-emphasis-500);
-  font-size: 1.125rem;
-  text-decoration: line-through;
 }
 
 .priceNow {
   color: var(--ifm-color-primary);
-  font-size: 2rem;
+  font-size: 1.875rem;
   font-weight: 700;
+}
+
+.priceNote {
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.8125rem;
 }
 
 .priceCustom {
   color: var(--ifm-color-primary);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
 }
 

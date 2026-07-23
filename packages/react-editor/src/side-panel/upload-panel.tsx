@@ -2,7 +2,7 @@ import type { StoreType } from '../model/store';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash } from 'lucide-react';
 
 import { localFileToURL } from '@/utils/file';
@@ -10,11 +10,36 @@ import { ImagesGrid } from './images-grid';
 import { translate } from '@/utils/l10n';
 import { observer } from 'mobx-react-lite';
 
+export type UploadAsset = {
+  url: string;
+  preview?: string;
+  type?: string;
+  id?: string;
+};
+
 let uploadFunc = async (e: File) => localFileToURL(e);
 export function setUploadFunc(func: any) {
   uploadFunc = func;
 }
-let assetsList: any[] = [];
+
+let assetsList: UploadAsset[] = [];
+const assetsListeners = new Set<(list: UploadAsset[]) => void>();
+
+/** iframe / 宿主可通过此 API 预置上传面板素材（如 Button 的 uploads） */
+export function setUploadAssets(list: UploadAsset[]) {
+  assetsList = (list || []).map((item, index) => ({
+    url: item.url,
+    preview: item.preview || item.url,
+    type: item.type || 'image',
+    id: item.id || `upload-${index}-${Math.random().toString(36).slice(2, 8)}`,
+  }));
+  assetsListeners.forEach(listener => listener([...assetsList]));
+}
+
+export function getUploadAssets() {
+  return [...assetsList];
+}
+
 function getType(e: File) {
   const { type } = e;
   return type.indexOf('svg') >= 0
@@ -31,8 +56,17 @@ function getType(e: File) {
 }
 export const UploadPanel = observer(({ store }: { store: StoreType }) => {
   const [list, setList] = useState(assetsList);
-  const [loading, setLoading] = useState(!1);
+  const [loading, setLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onAssets = (next: UploadAsset[]) => setList(next);
+    assetsListeners.add(onAssets);
+    setList([...assetsList]);
+    return () => {
+      assetsListeners.delete(onAssets);
+    };
+  }, []);
 
   return (
     <div className="flex h-full flex-col">
@@ -48,7 +82,6 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
           className="hidden"
           onChange={async e => {
             const { target } = e;
-            console.log(target);
             setLoading(true);
             try {
               if (target.files) {
@@ -56,11 +89,16 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
                   const url = await uploadFunc(file);
                   const type = getType(file);
                   const preview = url;
-                  setList(prev => prev.concat([{ url, type, preview, id: String(Math.random() * 1000) }]));
+                  const item = { url, type, preview, id: String(Math.random() * 1000) };
+                  setList(prev => {
+                    const next = prev.concat([item]);
+                    assetsList = next;
+                    return next;
+                  });
                 }
               }
-            } catch (e) {
-              console.error(e);
+            } catch (err) {
+              console.error(err);
             }
             setLoading(false);
             target.value = '';
@@ -73,8 +111,16 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
         isLoading={loading}
         getPreview={e => e.preview}
         loadMore={false}
-        onSelect={item => {
-          console.log('item ---> ', store, item);
+        onSelect={async item => {
+          if (!item?.url) return;
+          await store.addElement({
+            type: 'image',
+            src: item.url,
+            left: 0,
+            top: 0,
+            width: 400,
+            height: 400,
+          });
         }}
         getCredit={item => {
           return (
@@ -86,7 +132,11 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
                 aria-label="删除上传文件"
                 onClick={e => {
                   e.stopPropagation();
-                  setList(prev => prev.filter(e => e.id !== item.id));
+                  setList(prev => {
+                    const next = prev.filter(e => e.id !== item.id);
+                    assetsList = next;
+                    return next;
+                  });
                 }}
               >
                 <Trash size={16} />
