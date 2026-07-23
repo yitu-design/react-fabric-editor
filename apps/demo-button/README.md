@@ -23,7 +23,7 @@ pnpm --filter demo-button dev
 本地文件在 **`public/button-v1.js`**（Vite 映射为 `/button-v1.js`）。  
 上线时把同一份文件上传到 `https://static.yitu-design.com/button-v1.js`。
 
-改脚本时请直接改 `apps/demo-button/public/button-v1.js`，并同步到仓库根 `button-v1.js` / `demo-iframe/public`（若仍在用）。
+改脚本时只维护本目录 `public/button-v1.js` 这一份即可。
 
 
 生产宿主页只需：

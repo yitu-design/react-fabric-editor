@@ -1,6 +1,6 @@
 # demo-iframe · Ydesign Studio
 
-iframe 嵌入用的精简编辑器（部署目标：`https://yitu-design.com/studio`），配合根目录 / `public/button-v1.js` 实现 [Ydesign Button](../../docs/docs/integrations/button.md) 文档中的一键接入。
+iframe 嵌入用的精简编辑器（部署目标：`https://yitu-design.com/studio`），由 [Ydesign Button](../demo-button) 宿主页以 iframe 加载。接入说明见 [文档](../../docs/docs/integrations/button.md)。
 
 ## 本地开发
 
@@ -12,7 +12,7 @@ pnpm --filter demo-iframe dev
 ```
 
 - Studio：<http://localhost:5174/studio/>
-- 宿主 Demo：<http://localhost:5174/studio/host-demo.html>（把 `createYdesignEditor({ url: 'http://localhost:5174/studio/' })` 打开）
+- 宿主页联调见 [`demo-button`](../demo-button)（`:5175`，需同时起本服务）
 
 ## 构建与部署
 

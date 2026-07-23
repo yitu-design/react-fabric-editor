@@ -9,7 +9,7 @@ const Button = ({ showResult }) => {
     }
     const script = document.createElement('script');
     script.id = 'ydesign-button';
-    // 生产 CDN；文档站本地预览也可改为 /studio/button-v1.js（需同域托管）
+    // 生产 CDN；本地联调见 apps/demo-button
     script.src = 'https://static.yitu-design.com/button-v1.js';
     script.async = true;
     document.body.appendChild(script);
