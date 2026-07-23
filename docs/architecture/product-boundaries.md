@@ -285,7 +285,6 @@ flowchart LR
 
 ## 9. 相关阅读
 
-- 公开文档：[产品边界（集成方）](../../apps/docs/docs/architecture/product-boundaries.md)
 - [侧面板 · 自定义 Section](../../apps/docs/docs/side-panel/custom-section.md)
 - [Store vs Handler（对外）](../../packages/react-editor/README.md#store-vs-handler)
 - [v0.2 架构重构](./v0.2-architecture.md)

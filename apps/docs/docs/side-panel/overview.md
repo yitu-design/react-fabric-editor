@@ -11,7 +11,7 @@ sidebar_position: 1
 
 和 [Toolbar](../interface/toolbar) 的关系：Toolbar 是**选中元素后**调整它的属性；SidePanel 更偏**从零往画布注入东西**，以及画布级（尺寸、背景、图层顺序）的全局调整。
 
-> 📌 **产品边界**：模板中心、素材库、上传对接等**强业务面板**在 SDK 内仅为参考实现，生产环境应由集成方自建 Section。画布级面板（图层、尺寸、背景等）属于 SDK 核心能力。详见 [产品边界](../architecture/product-boundaries)。
+> 📌 **产品边界**：模板中心、素材库、上传对接等**强业务面板**在 SDK 内仅为参考实现，生产环境应由集成方自建 Section。画布级面板（图层、尺寸、背景等）属于 SDK 核心能力。
 
 ---
 
@@ -61,7 +61,7 @@ type SidePanelProps = {
 
 所有 Section 都从 `@ydesign/react-editor/side-panel` 单独导出，也都打包在 `DEFAULT_SECTIONS` 中。
 
-> **核心 vs 参考**：下表中标注 🔧 的为**画布核心能力**；标注 📦 的为**参考实现**（接后端、接图床），生产环境建议用 [自定义 Section](./custom-section) 替换。详见 [产品边界](../architecture/product-boundaries)。
+> **核心 vs 参考**：下表中标注 🔧 的为**画布核心能力**；标注 📦 的为**参考实现**（接后端、接图床），生产环境建议用 [自定义 Section](./custom-section) 替换。
 
 | Section             | `name`       | 类型 | 默认组件          | 大致用途                                            |
 | ------------------- | ------------ | ---- | ----------------- | --------------------------------------------------- |

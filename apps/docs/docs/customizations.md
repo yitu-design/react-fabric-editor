@@ -8,7 +8,7 @@ sidebar_position: 3
 
 `@ydesign/react-editor` 从第一天起就是为"二次开发"而设计的：你可以把它当作一个完整的、开箱即用的设计编辑器直接接入业务，也可以逐层下钻，替换、删除、新增任意一块 UI 或画布能力，最终得到一个完全属于你自己产品的编辑器。
 
-> 📌 **产品边界**：SDK 专注画布操作与可组装的 UI 骨架；模板中心、素材库、上传存储等强业务面板请以 [自定义 Section](./side-panel/custom-section) 自建。内置 `templates` / `photos` / `upload` 等为参考实现。详见 [产品边界](./architecture/product-boundaries)。
+> 📌 **产品边界**：SDK 专注画布操作与可组装的 UI 骨架；模板中心、素材库、上传存储等强业务面板请以 [自定义 Section](./side-panel/custom-section) 自建。内置 `templates` / `photos` / `upload` 等为参考实现。
 
 本文介绍开发中最常见的 8 类定制场景，以及对应的真实 API。
 

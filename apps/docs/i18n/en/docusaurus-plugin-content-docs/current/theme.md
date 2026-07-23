@@ -224,7 +224,6 @@ Some legacy class names still use the `polotno-` prefix. Prefer semantic variabl
 ## Further reading
 
 - [Customizations](./customizations) — replace / extend panels and toolbar
-- [Product boundaries](./architecture/product-boundaries) — shadcn ships inside react-editor
 - [Editor configuration](./config) — uploads, i18n, fonts, backend
 - [shadcn/ui Theming](https://ui.shadcn.com/docs/theming)
 - [Tailwind CSS v4 Dark mode](https://tailwindcss.com/docs/dark-mode)

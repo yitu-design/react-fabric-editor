@@ -230,7 +230,6 @@ const unsub = subscribeTheme(state => {
 ## 延伸阅读
 
 - [定制化](./customizations) —— 替换 / 扩展面板与工具栏
-- [产品边界](./architecture/product-boundaries) —— shadcn 内置于 react-editor、无独立 UI 包
 - [编辑器配置](./config) —— 上传、i18n、字体、后端
 - [shadcn/ui Theming](https://ui.shadcn.com/docs/theming)
 - [Tailwind CSS v4 Dark mode](https://tailwindcss.com/docs/dark-mode)

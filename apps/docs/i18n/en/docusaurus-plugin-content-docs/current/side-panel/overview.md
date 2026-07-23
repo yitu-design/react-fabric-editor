@@ -10,7 +10,7 @@ sidebar_position: 1
 
 How it relates to [Toolbar](../interface/toolbar): the toolbar tunes **the selected element's properties**; the side panel is more about **bringing new things onto the canvas** and canvas-level adjustments (size, background, layer ordering).
 
-> 📌 **Product boundaries**: Strongly business-oriented panels (template gallery, asset library, upload backends) ship as **reference implementations** only — integrators should build their own Sections in production. Canvas-level panels (layers, size, background, etc.) are SDK core capabilities. See [Product Boundaries](../architecture/product-boundaries).
+> 📌 **Product boundaries**: Strongly business-oriented panels (template gallery, asset library, upload backends) ship as **reference implementations** only — integrators should build their own Sections in production. Canvas-level panels (layers, size, background, etc.) are SDK core capabilities.
 
 ---
 
@@ -60,7 +60,7 @@ type SidePanelProps = {
 
 Every section is exported individually from `@ydesign/react-editor/side-panel` and bundled in `DEFAULT_SECTIONS`.
 
-> **Core vs. reference**: 🔧 marks **canvas core** capabilities; 📦 marks **reference implementations** (backend / CDN wiring). In production, replace 📦 panels with [custom Sections](./custom-section). See [Product Boundaries](../architecture/product-boundaries).
+> **Core vs. reference**: 🔧 marks **canvas core** capabilities; 📦 marks **reference implementations** (backend / CDN wiring). In production, replace 📦 panels with [custom Sections](./custom-section).
 
 | Section | `name` | Type | Default component | Purpose |
 | --- | --- | --- | --- | --- |

@@ -26,7 +26,7 @@ sidebar_position: 1
 - ✅ 保持**架构清晰、分层明确**，上层 UI 完全可替换、可裁剪
 - ✅ 用 **MobX + MST** 做数据层，让 React / Vue 写起来像"声明式"的 fabric
 - ✅ 以 **Monorepo + 多包** 形式分发，React / Vue / Headless 各取所需
-- ✅ **画布能力**与**业务面板**边界清晰：模板库、素材库、图床等由集成方实现，SDK 提供 Section 扩展点与 `store` API（详见 [产品边界](./architecture/product-boundaries)）
+- ✅ **画布能力**与**业务面板**边界清晰：模板库、素材库、图床等由集成方实现，SDK 提供 Section 扩展点与 `store` API
 
 ---
 
