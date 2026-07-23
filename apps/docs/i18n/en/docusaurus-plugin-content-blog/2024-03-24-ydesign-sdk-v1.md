@@ -111,7 +111,7 @@ As of today, Ydesign is still an **independent project maintained by a small tea
 
 From the very first line of code, it took roughly three months to reach a "proof of concept"; another six months or so to round out the core capabilities, ship the first public release, and put the website live; and a lot of time after that iterating on real customer feedback. Through this process we've developed an increasingly clear answer to "what kind of design SDK developers actually want".
 
-Beyond SDK licensing itself, Ydesign also offers **customization, on-premise deployment, and full source-code licensing** as commercial services — but these naturally don't scale the same way a standard product does, so we won't put our main focus on them. **Making the SDK itself great, and improving its DX**, is always our top priority.
+Beyond SDK licensing itself, Ydesign also offers **customization, on-premise deployment, and full source-code licensing** as commercial services — but these naturally don't scale the same way a standard product does, so we won't put our main focus on them. **Making the SDK itself great, and improving the developer experience**, is always our top priority.
 
 If your team is evaluating a similar solution, feel free to reach out — we'd love to chat.
 
@@ -120,12 +120,11 @@ If your team is evaluating a similar solution, feel free to reach out — we'd l
 We believe demand in this space will keep growing, and we've already seen new competitors entering. There's still plenty on our backlog worth doing, mainly in these directions:
 
 1. **Official release of `@ydesign/vue-editor`** — so the Vue 3 ecosystem gets full parity with the React version, with JSON fully interoperable between the two.
-2. **Animation / video export** — static image, PDF, and SVG export are already supported; animation and video export are on the roadmap.
-3. **More export formats** — print-ready PDF, HTML, high-resolution SVG, etc.
-4. **Extending the [cloud rendering API](/docs/cloud-render)** — solving performance and consistency for large files, high-resolution output, and batch rendering.
-5. **Continuously expanding AI capabilities** — smart background removal, one-click layout, AI image generation, one-click variations, and more.
-6. **Collaborative editing** — CRDT-based real-time multi-user collaboration.
-7. **PPTX presentation editing** — import `.pptx` files, edit page by page, export back to `.pptx`, turning Ydesign into "PowerPoint in the browser". Built on top of the multi-page scene (`SceneHandler`) capability.
+2. **More export formats** — print-ready PDF, HTML, high-resolution SVG, etc.
+3. **Extending the [cloud rendering API](/docs/cloud-render)** — solving performance and consistency for large files, high-resolution output, and batch rendering.
+4. **Continuously expanding AI capabilities** — smart background removal, one-click layout, AI image generation, one-click variations, and more.
+5. **Collaborative editing** — CRDT-based real-time multi-user collaboration.
+6. **PPTX presentation editing** — import `.pptx` files, edit page by page, export back to `.pptx`, turning Ydesign into "PowerPoint in the browser". Built on top of the multi-page scene (`SceneHandler`) capability.
 
 For the full roadmap, see the [Roadmap page](/roadmap). You're also welcome to vote and discuss on GitHub Discussions.
 

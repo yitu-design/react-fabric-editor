@@ -63,22 +63,27 @@ function extractBody(raw) {
   return lines.slice(startIdx, endIdx).join('\n').trimEnd();
 }
 
-/** 把单包的 `## [x.y.z] - date` 标题从 `##` 降级为 `###`，匹配 docs 风格 */
+/** 把单包的版本标题从 `##` 降级为 `###`，匹配 docs 风格 */
 function downgradeHeadings(body) {
   return body
     .split('\n')
     .map(line => {
       // ## [Unreleased] / ## [0.3.0] - 2026-06-22 → ### 0.3.0
-      const versionMatch = line.match(/^##\s+\[([^\]]+)\](?:\s*-\s*(.+))?\s*$/);
-      if (versionMatch) {
-        const version = versionMatch[1];
-        const date = versionMatch[2];
+      const bracketMatch = line.match(/^##\s+\[([^\]]+)\](?:\s*-\s*(.+))?\s*$/);
+      if (bracketMatch) {
+        const version = bracketMatch[1];
+        const date = bracketMatch[2];
         if (version.toLowerCase() === 'unreleased' || version === '未发布') {
           return ''; // 汇总页不展示未发布区块
         }
         return date ? `### ${version} _（${date}）_` : `### ${version}`;
       }
-      // 二级章节 ### Added / ### Changed → 加粗段
+      // ## 0.4.2 / ## 0.1.x / ## 0.3.0 _（2026-06-22）_ → ### …
+      const plainMatch = line.match(/^##\s+(\d+\.\d+(?:\.\d+|\.x)(?:\s+_.+_)?)\s*$/);
+      if (plainMatch) {
+        return `### ${plainMatch[1]}`;
+      }
+      // 二级章节 ### 新增 / ### 变更 → 加粗段
       const sectionMatch = line.match(/^###\s+(.+)$/);
       if (sectionMatch) {
         return `**${sectionMatch[1]}**`;
@@ -115,9 +120,9 @@ function buildHeader() {
     '',
     '# 更新日志',
     '',
-    'Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代。本页汇总它们各自的版本历史。',
+    'Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代。本页只汇总**主要能力变更**，琐碎修复与依赖 bump 见各包 Git 历史。',
     '',
-    '> 📦 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)（SemVer）。从 **v1.0** 开始，我们保证公共 API 的破坏性变更都会通过主版本号体现。',
+    '> 📦 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)（SemVer）。从 **v1.0** 开始，公共 API 的破坏性变更会通过主版本号体现。',
     '',
   ].join('\n');
 }
@@ -162,22 +167,6 @@ function buildFooter() {
     '- 与 `@ydesign/react-editor` API 对齐',
     '- 共享 `@ydesign/core`，JSON 数据格式完全互通',
     '- 详细路线图见 [Vue 集成](/docs/integrations/vue)',
-    '',
-    '---',
-    '',
-    '## v1.0 发布计划',
-    '',
-    'v1.0 会同时发布以下包：',
-    '',
-    '- `@ydesign/core@1.0.0`',
-    '- `@ydesign/react-editor@1.0.0`',
-    '- `@ydesign/vue-editor@1.0.0-beta.1`',
-    '',
-    '进入 v1.0 后：',
-    '',
-    '- ✅ 公共 API 进入稳定期，破坏性变更会走主版本号',
-    '- ✅ `@ydesign/core` 与 `@ydesign/react-editor` 的 JSON schema 进入锁定，未来所有版本向后兼容',
-    '- ✅ 发布公告、升级指南会同步发布在 [博客](/blog) 中',
     '',
     '---',
     '',
