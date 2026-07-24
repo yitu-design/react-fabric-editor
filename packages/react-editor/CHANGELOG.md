@@ -2,6 +2,12 @@
 
 > 仅记录主要能力变更；琐碎修复、旧 UI 包迁移细节与依赖 bump 不收录。完整提交历史见 Git。
 
+## 0.8.1
+
+### Patch Changes
+
+- Fix missing main entry type declarations (`app.d.ts` not emitted).
+
 ## 0.8.0
 
 - 多页体验：模板落点弹窗（单选 + 确认）；
