@@ -17,8 +17,11 @@ export type UploadAsset = {
   id?: string;
 };
 
-let uploadFunc = async (e: File) => localFileToURL(e);
-export function setUploadFunc(func: any) {
+let uploadFunc: (file: File) => Promise<string> = async file => {
+  const url = await localFileToURL(file);
+  return String(url);
+};
+export function setUploadFunc(func: (file: File) => Promise<string>) {
   uploadFunc = func;
 }
 
@@ -109,7 +112,7 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
       <ImagesGrid
         images={list}
         isLoading={loading}
-        getPreview={e => e.preview}
+        getPreview={e => e.preview || e.url}
         loadMore={false}
         onSelect={async item => {
           if (!item?.url) return;
@@ -118,8 +121,6 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
             src: item.url,
             left: 0,
             top: 0,
-            width: 400,
-            height: 400,
           });
         }}
         getCredit={item => {
