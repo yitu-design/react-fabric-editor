@@ -27,9 +27,6 @@ import enUs from './translations/en.json';
 import { resolveSections } from './sections';
 import { toolbarComponents } from './toolbar';
 
-// mock数据
-import mockData from './old.data.json';
-console.log('mockData ---> ', mockData);
 function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();
   /**

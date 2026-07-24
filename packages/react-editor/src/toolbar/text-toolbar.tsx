@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import { useEffect, useState, useCallback, useRef, useMemo, type ReactNode } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo, type CSSProperties, type ReactNode } from 'react';
 import type { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ColorPicker, type ColorGenInput } from '@/components/ui/color-picker';
@@ -158,7 +158,16 @@ const FontMenu = ({ store, fonts, activeFont, activeFontLabel, onFontSelect }: F
               {({ index, style }) => {
                 const item = filteredFonts[index];
                 return (
-                  <div style={{ ...style, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div
+                    style={
+                      {
+                        ...style,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      } as CSSProperties
+                    }
+                  >
                     <FontItem
                       key={item.fontFamily}
                       fontFamily={item.fontFamily}

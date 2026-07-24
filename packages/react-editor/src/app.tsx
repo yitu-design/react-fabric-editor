@@ -10,6 +10,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import ReactDOMClient from 'react-dom/client';
+import type { Root } from 'react-dom/client';
 import Workspace from './canvas/workspace.js';
 import Toolbar from './toolbar/toolbar.js';
 import SidePanel, { DEFAULT_SECTIONS } from './side-panel/side-panel.js';
@@ -111,7 +112,11 @@ interface CreateDesignEditorAppOptions {
 /**
  * 创建并挂载编辑器实例
  */
-export function createDesignEditorApp({ container, key, sections }: CreateDesignEditorAppOptions) {
+export function createDesignEditorApp({
+  container,
+  key,
+  sections,
+}: CreateDesignEditorAppOptions): { store: StoreType; root: Root } {
   const store = createStore({ key });
   const root = ReactDOMClient.createRoot(container);
 
