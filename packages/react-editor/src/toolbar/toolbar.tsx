@@ -8,6 +8,7 @@ import { observer } from 'mobx-react-lite';
 import DownloadButton from './download-button';
 import { PositionPicker } from './position-picker';
 import { OpacityPicker } from './opacity-picker';
+import { AnglePicker } from './angle-picker';
 import { LockButton } from './lock-button';
 import { DuplicateButton } from './duplicate-button';
 import { RemoveButton } from './remove-button';
@@ -120,6 +121,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const ActionControls = (null == jsComponents ? void 0 : jsComponents.ActionControls) || (downloadButtonEnabled ? DownloadButton : null);
   const Position = (null == jsComponents ? void 0 : jsComponents.Position) || PositionPicker;
   const Opacity = (null == jsComponents ? void 0 : jsComponents.Opacity) || OpacityPicker;
+  const Angle = (null == jsComponents ? void 0 : jsComponents.Angle) || AnglePicker;
   const Lock = (null == jsComponents ? void 0 : jsComponents.Lock) || LockButton;
   const Duplicate = (null == jsComponents ? void 0 : jsComponents.Duplicate) || DuplicateButton;
   const Remove = (null == jsComponents ? void 0 : jsComponents.Remove) || RemoveButton;
@@ -140,6 +142,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
           {!isCrop && (
             <NavBarGroup style={{ float: 'right' }}>
               <Group store={store} />
+              {!isLocked && <Angle store={store} />}
               <Position store={store} />
               {!isLocked && <Opacity store={store} />}
               <Lock store={store} />

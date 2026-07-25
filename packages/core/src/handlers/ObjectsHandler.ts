@@ -182,6 +182,22 @@ class ObjectsHandler extends Base {
   }
 
   /**
+   * 设置当前选中对象（含多选 ActiveSelection）的旋转角。
+   * 必须用 Fabric 的 rotate()：对象默认 origin 为 left/top，直接 set({ angle })
+   * 会绕左上角转；rotate() 在 centeredRotation 下会固定中心点。
+   */
+  setAngle = (angle: number) => {
+    const refObject = this.canvas.getActiveObject();
+    if (!refObject || refObject.lockRotation) return;
+
+    const normalized = ((Math.round(angle) % 360) + 360) % 360;
+    refObject.rotate(normalized);
+    refObject.setCoords();
+    this.canvas.requestRenderAll();
+    this.editor.historyHandler.saveDebounced('update');
+  };
+
+  /**
    * 更新对象属性
    * @param options 属性配置选项
    * @param id 对象ID，可选
@@ -201,6 +217,8 @@ class ObjectsHandler extends Base {
         const objects = refObject.getObjects();
         objects.forEach(obj => {
           for (const property in options) {
+            // 多选旋转角只作用在 ActiveSelection 本身，避免把每个子元素 angle 都改成同一值
+            if (property === 'angle') continue;
             const key = property as keyof FabricObject;
             const value = options[key];
             if (value !== undefined) {
@@ -218,7 +236,10 @@ class ObjectsHandler extends Base {
           const key = property as keyof FabricObject;
           const value = options[key];
           // 只有某些属性适用于 ActiveSelection 本身
-          if (value !== undefined && (key === 'opacity' || key === 'visible')) {
+          if (value === undefined) continue;
+          if (key === 'angle' && typeof value === 'number') {
+            refObject.rotate(value);
+          } else if (key === 'opacity' || key === 'visible') {
             refObject.set(key, value);
           }
         }
@@ -228,8 +249,11 @@ class ObjectsHandler extends Base {
           const key = property as keyof FabricObject;
           const value = options[key];
           if (value !== undefined) {
-            // 判断是否为渐变色配置
-            if (this.isGradientConfig(value)) {
+            // 角度必须走 rotate()，否则会绕 left/top 原点转
+            if (key === 'angle' && typeof value === 'number') {
+              refObject.rotate(value);
+            } else if (this.isGradientConfig(value)) {
+              // 判断是否为渐变色配置
               refObject.set(key, new Gradient(value as any));
             } else {
               refObject.set(key, value);
