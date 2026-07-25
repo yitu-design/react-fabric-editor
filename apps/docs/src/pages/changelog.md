@@ -13,9 +13,9 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 | 包 | npm | 当前版本 | 状态 |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.4.2** | 公开预览 |
+| `@ydesign/core` | `@ydesign/core` | **0.4.3** | 公开预览 |
 | `@ydesign/editor-store` | `@ydesign/editor-store` | **0.3.0** | 公开预览 |
-| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.8.1** | 公开预览 |
+| `@ydesign/react-editor` | `@ydesign/react-editor` | **0.8.2** | 公开预览 |
 | `@ydesign/vue-editor` | —— | —— | 规划中 |
 
 目前所有公开包仍处于 **0.x 阶段**，部分接口可能随反馈调整。**v1.0 稳定版将与博客 [《Ydesign SDK v1.0 正式发布》](/blog/ydesign-sdk-v1) 一起发布。**
@@ -25,6 +25,16 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 ## `@ydesign/core`
 
 画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。
+
+### 0.4.3
+
+**Patch Changes**
+
+- cbaf0b1: 旋转交互与工具栏角度编辑：
+  - **@ydesign/core**：扩展默认 `mtr`，按住 Shift 旋转按 10° 吸附（走 Fabric `snapAngle` + `rotationWithSnapping`，避免锚点漂移）；拖转时在旋转柄旁显示角度浮层；新增 `objectsHandler.setAngle()`，输入改角统一走 `rotate()` 绕中心旋转。
+  - **@ydesign/react-editor**：顶栏新增可编辑角度输入（`AnglePicker`）；将占位的「移除背景 / 消除笔」移出内置图片工具栏，改由业务通过 `components` / `extendToolbar`（如 demo `custom-toolbar`）注入。
+
+> 仅记录主要能力变更；琐碎修复与依赖 bump 不收录。完整提交历史见 Git。
 
 ### 0.4.2
 
@@ -82,13 +92,24 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 官方 React 编辑器 UI 层，内置 shadcn 组件并基于 MobX + mobx-state-tree。
 
+### 0.8.2
+
+**Patch Changes**
+
+- cbaf0b1: 旋转交互与工具栏角度编辑：
+  - **@ydesign/core**：扩展默认 `mtr`，按住 Shift 旋转按 10° 吸附（走 Fabric `snapAngle` + `rotationWithSnapping`，避免锚点漂移）；拖转时在旋转柄旁显示角度浮层；新增 `objectsHandler.setAngle()`，输入改角统一走 `rotate()` 绕中心旋转。
+  - **@ydesign/react-editor**：顶栏新增可编辑角度输入（`AnglePicker`）；将占位的「移除背景 / 消除笔」移出内置图片工具栏，改由业务通过 `components` / `extendToolbar`（如 demo `custom-toolbar`）注入。
+
+- Updated dependencies [cbaf0b1]
+  - @ydesign/core@0.4.3
+
+> 仅记录主要能力变更；琐碎修复、旧 UI 包迁移细节与依赖 bump 不收录。完整提交历史见 Git。
+
 ### 0.8.1
 
 **Patch Changes**
 
 - Fix missing main entry type declarations (`app.d.ts` not emitted).
-
-> 仅记录主要能力变更；琐碎修复、旧 UI 包迁移细节与依赖 bump 不收录。完整提交历史见 Git。
 
 ### 0.8.0
 
