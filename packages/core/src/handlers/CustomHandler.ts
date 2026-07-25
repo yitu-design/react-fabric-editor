@@ -70,6 +70,24 @@ const ROTATE_ICON_SVG = `
   </g>
 </svg>`.trim();
 
+/**
+ * hover 光标：Lucide rotate-ccw（黑 + 白描边，略小于 24 便于辨认）
+ * @see https://lucide.dev/icons/rotate-ccw
+ */
+const ROTATE_CURSOR_SVG = `
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none">
+  <g stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
+  </g>
+  <g stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
+  </g>
+</svg>`.trim();
+
+const ROTATE_CURSOR = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(ROTATE_CURSOR_SVG)}") 7 7, crosshair`;
+
 let rotateIconImage: HTMLImageElement | null = null;
 let rotateIconReady = false;
 let rotateIconLoading = false;
@@ -141,6 +159,8 @@ function patchMtrControl(controls: Record<string, Control>) {
   mtr.sizeX = MTR_CONTROL_SIZE;
   mtr.sizeY = MTR_CONTROL_SIZE;
   mtr.render = renderRotateControl;
+  // hover / 拖转时显示旋转示意光标（rotationStyleHandler 会读 cursorStyle）
+  mtr.cursorStyle = ROTATE_CURSOR;
 }
 
 /** 扩展默认 mtr：Shift → 10° 吸附 + 稿定风格图标。须在创建对象之前调用。 */
