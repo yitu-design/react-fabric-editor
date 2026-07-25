@@ -1,5 +1,14 @@
 # 更新日志
 
+## 0.4.4
+
+### Patch Changes
+
+- 旋转控件样式优化：
+  - 旋转柄改为稿定风格白底圆钮 + Lucide `refresh-ccw` 图标，隐藏连接竖线
+  - hover / 拖转时显示 Lucide `rotate-ccw` 自定义光标
+  - 裁剪退出后恢复控件时走最新 `createControls`（带上上述补丁）
+
 ## 0.4.3
 
 ### Patch Changes

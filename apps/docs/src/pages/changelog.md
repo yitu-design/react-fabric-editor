@@ -13,7 +13,7 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 
 | 包 | npm | 当前版本 | 状态 |
 | --- | --- | --- | --- |
-| `@ydesign/core` | `@ydesign/core` | **0.4.3** | 公开预览 |
+| `@ydesign/core` | `@ydesign/core` | **0.4.4** | 公开预览 |
 | `@ydesign/editor-store` | `@ydesign/editor-store` | **0.3.0** | 公开预览 |
 | `@ydesign/react-editor` | `@ydesign/react-editor` | **0.8.2** | 公开预览 |
 | `@ydesign/vue-editor` | —— | —— | 规划中 |
@@ -25,6 +25,15 @@ Ydesign 由多个独立发布的包组成，每个包都按自己的节奏迭代
 ## `@ydesign/core`
 
 画布渲染核心，封装 Fabric.js v6，面向开发者的零 UI 依赖库。
+
+### 0.4.4
+
+**Patch Changes**
+
+- 旋转控件样式优化：
+  - 旋转柄改为稿定风格白底圆钮 + Lucide `refresh-ccw` 图标，隐藏连接竖线
+  - hover / 拖转时显示 Lucide `rotate-ccw` 自定义光标
+  - 裁剪退出后恢复控件时走最新 `createControls`（带上上述补丁）
 
 ### 0.4.3
 
