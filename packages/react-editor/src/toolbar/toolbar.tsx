@@ -147,7 +147,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
               <Remove store={store} />
               {ActionControls && (
                 <>
-                  <Separator orientation="vertical" className="mx-[15px] h-5 self-center" />
+                  <Separator orientation="vertical" className="mx-[15px] self-center" />
                   <ActionControls store={store} />
                 </>
               )}

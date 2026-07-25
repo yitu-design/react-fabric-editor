@@ -24,8 +24,9 @@ import { translate } from '@ydesign/react-editor/utils/l10n';
 // 语言包
 import zhCh from './translations/zh-ch.json';
 import enUs from './translations/en.json';
+
 import { resolveSections } from './sections';
-import { toolbarComponents } from './toolbar';
+import { toolbarComponents } from './custom-toolbar';
 
 function App({ store, params }: { store: StoreType; params: ParamsType }) {
   const project = useProject();

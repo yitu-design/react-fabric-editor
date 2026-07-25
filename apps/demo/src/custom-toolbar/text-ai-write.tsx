@@ -72,8 +72,3 @@ export const TextAiWrite = observer(({ store, element }: TextAiWriteProps) => {
     </Popover>
   );
 });
-
-/** 传给 <Toolbar components={...} /> 的业务工具栏扩展 */
-export const toolbarComponents = {
-  TextAiWrite,
-};

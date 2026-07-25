@@ -11,8 +11,6 @@ import { Crop } from 'lucide-react';
 import { FiltersPicker } from '../toolbar/filters-picker';
 import { extendToolbar, ElementContainer } from './element-container';
 import { FlipButton } from './flip-button';
-import { ImageRemoveBackground } from './image-remove-background';
-import { ImageEraserPen } from './image-eraser-pen';
 import { getCrop } from '../utils/image';
 import { TYPES, figureToSvg } from '../utils/figure-to-svg';
 import { svgToURL } from '../utils/svg';
@@ -172,12 +170,10 @@ const PROPS_MAP: { [key: string]: any } = {
   ImageFitToBackground,
   ImageCrop,
   ImageClip,
-  ImageRemoveBackground,
-  ImageEraserPen,
 };
 export const ImageToolbar = observer(({ store, components }: Props) => {
   const selectedElements = store.selectedElements;
-  const keys = ['ImageFlip', 'ImageFilters', 'ImageFitToBackground', 'ImageClip', 'ImageCrop', 'ImageRemoveBackground', 'ImageEraserPen'];
+  const keys = ['ImageFlip', 'ImageFilters', 'ImageFitToBackground', 'ImageClip', 'ImageCrop'];
   const currentToolbar = extendToolbar({ type: 'image', usedItems: keys, components: components });
 
   return (

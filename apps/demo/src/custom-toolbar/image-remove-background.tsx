@@ -1,16 +1,19 @@
-import { Button } from '@/components/ui/button';
+import { useState, useEffect } from 'react';
+import { observer } from 'mobx-react-lite';
+import type { FabricImage } from '@ydesign/core';
+import { Button } from '@ydesign/react-editor/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { useState, useEffect } from 'react';
-import { FabricImage } from '@ydesign/core';
-import { observer } from 'mobx-react-lite';
+} from '@ydesign/react-editor/components/ui/dialog';
+import { translate } from '@ydesign/react-editor/utils/l10n';
 
-import { translate } from '@/utils/l10n';
+type Props = {
+  element: FabricImage;
+};
 
 const RemoveBackgroundDialog = observer(
   ({ isOpen, onClose, element }: { isOpen: boolean; onClose: () => void; element: FabricImage }) => {
@@ -40,9 +43,7 @@ const RemoveBackgroundDialog = observer(
             <Button variant="outline" onClick={onClose}>
               {translate('toolbar.cancelRemoveBackground')}
             </Button>
-            <Button onClick={onClose}>
-              {translate('toolbar.confirmRemoveBackground')}
-            </Button>
+            <Button onClick={onClose}>{translate('toolbar.confirmRemoveBackground')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -50,7 +51,8 @@ const RemoveBackgroundDialog = observer(
   }
 );
 
-export const ImageRemoveBackground = observer(({ element }: { element: FabricImage }) => {
+/** 业务层：图片移除背景（Demo 占位，生产环境接入真实抠图 API） */
+export const ImageRemoveBackground = observer(({ element }: Props) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
