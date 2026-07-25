@@ -6,6 +6,7 @@ import {
   FabricObject,
   InteractiveFabricObject,
   controlsUtils,
+  type Control,
   type TPointerEvent,
   type Transform,
   type TransformActionHandler,
@@ -15,6 +16,11 @@ FabricObject.customProperties = PROPERTIES_TO_INCLUDE;
 
 /** Shift 旋转时的固定步进（度），走 Fabric 内置 snapAngle */
 const SHIFT_ROTATE_SNAP = 10;
+
+/** 旋转柄尺寸（稿定风格圆形按钮） */
+const MTR_CONTROL_SIZE = 22;
+/** 相对顶边的偏移：与顶边/中点控制留出间距，无连接竖线 */
+const MTR_OFFSET_Y = -34;
 
 /** 将 Fabric 0–360 角转为 -180–180，便于展示 */
 export function toSignedAngle(angle: number): number {
@@ -49,14 +55,95 @@ const rotationWithShiftSnap: TransformActionHandler = (eventData: TPointerEvent,
   }
 };
 
-function patchMtrControl(controls: Record<string, { actionHandler?: TransformActionHandler }>) {
-  const mtr = controls.mtr;
-  if (mtr) {
-    mtr.actionHandler = rotationWithShiftSnap;
-  }
+/**
+ * 旋转图标：白底圆钮 + Lucide refresh-ccw path
+ * @see https://lucide.dev/icons/refresh-ccw
+ */
+const ROTATE_ICON_SVG = `
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none">
+  <circle cx="12" cy="12" r="11.25" fill="#FFFFFF" stroke="rgba(0,0,0,0.12)" stroke-width="0.75"/>
+  <g transform="translate(12 12) scale(0.6) translate(-12 -12)" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
+    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+    <path d="M16 16h5v5"/>
+  </g>
+</svg>`.trim();
+
+let rotateIconImage: HTMLImageElement | null = null;
+let rotateIconReady = false;
+let rotateIconLoading = false;
+const rotateIconReadyCallbacks: Array<() => void> = [];
+
+function ensureRotateIcon(onReady?: () => void): HTMLImageElement | null {
+  if (typeof Image === 'undefined') return null;
+  if (rotateIconReady) return rotateIconImage;
+  if (onReady) rotateIconReadyCallbacks.push(onReady);
+  if (rotateIconImage || rotateIconLoading) return rotateIconImage;
+
+  rotateIconLoading = true;
+  const img = new Image();
+  img.decoding = 'sync';
+  img.onload = () => {
+    rotateIconReady = true;
+    rotateIconLoading = false;
+    const cbs = rotateIconReadyCallbacks.splice(0);
+    cbs.forEach((cb) => cb());
+  };
+  img.onerror = () => {
+    rotateIconLoading = false;
+  };
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ROTATE_ICON_SVG)}`;
+  rotateIconImage = img;
+  return img;
 }
 
-/** 扩展默认 mtr：Shift → 10° 吸附。须在创建对象之前调用。 */
+/**
+ * 稿定风格旋转控件：白底圆钮 + 双向弯曲箭头（上下文已是屏幕坐标，图标保持正向）
+ */
+function renderRotateControl(
+  this: Control,
+  ctx: CanvasRenderingContext2D,
+  left: number,
+  top: number,
+  _styleOverride: unknown,
+  fabricObject: FabricObject,
+) {
+  const size = this.sizeX || MTR_CONTROL_SIZE;
+  const img = ensureRotateIcon(() => {
+    fabricObject.canvas?.requestRenderAll();
+  });
+
+  if (img && rotateIconReady) {
+    ctx.drawImage(img, left - size / 2, top - size / 2, size, size);
+    return;
+  }
+
+  // SVG 未就绪时的轻量占位，避免闪一下空控件
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(left, top, size / 2 - 0.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function patchMtrControl(controls: Record<string, Control>) {
+  const mtr = controls.mtr;
+  if (!mtr) return;
+
+  mtr.actionHandler = rotationWithShiftSnap;
+  mtr.withConnection = false;
+  mtr.offsetY = MTR_OFFSET_Y;
+  mtr.sizeX = MTR_CONTROL_SIZE;
+  mtr.sizeY = MTR_CONTROL_SIZE;
+  mtr.render = renderRotateControl;
+}
+
+/** 扩展默认 mtr：Shift → 10° 吸附 + 稿定风格图标。须在创建对象之前调用。 */
 function patchRotationControls() {
   const origFabricCreate = FabricObject.createControls;
   FabricObject.createControls = () => {
@@ -176,15 +263,15 @@ class CustomHandler extends Base {
     if (!mtr) return;
 
     const text = `${toSignedAngle(target.angle ?? 0)}°`;
-    // 标签放在旋转柄右侧，贴近稿定交互
-    const x = mtr.x + 28;
-    const y = mtr.y;
+    // 标签放在旋转柄正下方，贴近稿定交互
+    const x = mtr.x;
+    const height = 22;
+    const y = mtr.y + MTR_CONTROL_SIZE / 2 + 4 + height / 2;
 
     ctx.save();
     ctx.font = '600 12px ui-sans-serif, system-ui, -apple-system, sans-serif';
     const textWidth = ctx.measureText(text).width;
     const padX = 8;
-    const height = 22;
     const width = textWidth + padX * 2;
     const left = x - width / 2;
     const top = y - height / 2;

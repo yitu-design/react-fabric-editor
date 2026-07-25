@@ -29,9 +29,6 @@ import { renderCropCorner, renderCropMiddle, renderWithShadows } from './croppin
 
 const { scaleCursorStyleHandler, renderCircleControl } = fabric.controlsUtils;
 
-// 创建标准 controls 的副本
-const standardControlSet = fabric.FabricImage.createControls().controls;
-
 const renderCropTL = renderWithShadows(2, 2, renderCropCorner);
 const renderCropTR = renderWithShadows(-2, 2, renderCropCorner);
 const renderCropBL = renderWithShadows(2, -2, renderCropCorner);
@@ -141,7 +138,8 @@ export const croppingControlSet = {
   }),
 };
 
-export const defaultControls = () => standardControlSet;
+/** 每次取最新 createControls（含 CustomHandler 对 mtr 的补丁） */
+export const defaultControls = () => fabric.FabricImage.createControls().controls;
 
 export const flipXCropControls = {
   tlS: new fabric.Control({
