@@ -1,7 +1,7 @@
 {
   "label": "Interface",
   "position": 7,
-  "collapsed": false,
+  "collapsed": true,
   "link": {
     "type": "generated-index",
     "title": "Interface Components",

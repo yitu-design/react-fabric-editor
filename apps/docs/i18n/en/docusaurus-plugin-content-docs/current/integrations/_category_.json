@@ -1,7 +1,7 @@
 {
   "label": "Integrations",
   "position": 4,
-  "collapsed": false,
+  "collapsed": true,
   "link": {
     "type": "doc",
     "id": "integrations/overview"

@@ -65,7 +65,7 @@ const config = {
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           // editUrl: 'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
-          sidebarCollapsed: false,
+          sidebarCollapsed: true,
         },
         blog: {
           showReadingTime: true,
@@ -115,11 +115,11 @@ const config = {
             label: '文档',
           },
           { to: '/pricing', label: '订阅', position: 'left' },
-
-          { to: '/showcase', label: '案例展示', position: 'left' },
-          { to: '/roadmap', label: '路线图', position: 'left' },
+          // { to: '/showcase', label: '案例展示', position: 'left' },
           { to: '/changelog', label: '更新日志', position: 'left' },
           { to: '/blog', label: '博客', position: 'left' },
+          { href: 'https://yitu.featurebase.app/roadmap', label: '路线图', position: 'left' },
+
           {
             type: 'localeDropdown',
             position: 'right',

@@ -1,7 +1,7 @@
 {
   "label": "集成方式",
   "position": 5,
-  "collapsed": false,
+  "collapsed": true,
   "link": {
     "type": "doc",
     "id": "integrations/overview"

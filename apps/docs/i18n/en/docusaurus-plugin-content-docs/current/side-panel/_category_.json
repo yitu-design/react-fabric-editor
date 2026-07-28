@@ -1,7 +1,7 @@
 {
   "label": "Side Panel",
   "position": 8,
-  "collapsed": false,
+  "collapsed": true,
   "link": {
     "type": "doc",
     "id": "side-panel/overview"
