@@ -1,6 +1,7 @@
 ---
 id: pdf-export
 title: PDF Export
+sidebar_position: 3
 ---
 
 # PDF Export
@@ -471,7 +472,7 @@ Check three things:
 
 - 👉 [Large Format & HD Exports](./hd-exports) — full discussion of `pixelRatio` and server-side selection
 - 👉 [Server-side image generation](./node-render) — full `@ydesign/node` deployment guide
-- 👉 [Cloud Render API](../cloud-render) — hosted server-side rendering
-- 👉 [Units & measurements](./units) — DPI / pixelRatio relationships
+- 👉 [Cloud Render API](./cloud-render) — hosted server-side rendering
+- 👉 [Units & measurements](../misc/units) — DPI / pixelRatio relationships
 - 👉 [Scenes & import/export](../store-api/scenes#export-as-image-png--jpeg--webp) — PNG / JPEG / WebP export
-- 👉 [Font consistency](./fonts-consistency) — server-side font configuration
+- 👉 [Font consistency](../misc/fonts-consistency) — server-side font configuration

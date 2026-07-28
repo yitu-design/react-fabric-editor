@@ -1,6 +1,7 @@
 ---
 id: hd-exports
 title: Large Format & HD Exports
+sidebar_position: 2
 ---
 
 # Large Format & HD Exports
@@ -10,7 +11,7 @@ Marketing posters, large-format prints, and print-ready files often run into thi
 - How big a canvas the browser can actually paint
 - The real limits of Ydesign's client-side export ([`store.toDataURL` / `toBlob` / `saveAsImage`](../store-api/scenes#export-as-image-png--jpeg--webp))
 - How canvas size, `multiplier`, and `dpi` work together
-- When to switch to server-side rendering — either the [Cloud Render API](../cloud-render) (hosted) or self-hosted [`@ydesign/node`](./node-render) (planned)
+- When to switch to server-side rendering — either the [Cloud Render API](./cloud-render) (hosted) or self-hosted [`@ydesign/node`](./node-render) (planned)
 - The "preview-small, export-large" asset swapping strategy
 
 ---
@@ -57,7 +58,7 @@ When you use Ydesign you'll run into three numbers at once. Knowing which does w
 | --------------- | ---------------------------------------------- | --------------------------------------- |
 | **Canvas size** | `store.width` / `store.height`                 | The "design size" you see in the editor, in pixels |
 | **`multiplier`** | Export option ([`ExportOptions`](../store-api/scenes#full-exportoptions)) | How many times bigger the output is than the canvas → decides **output pixels** |
-| **`dpi`**        | `store.dpi` (via [`store.setUnit`](./units#change-the-unit-shown-in-the-ui)) | Used **only for ruler / unit-input conversion**. **Does not affect export pixels.** |
+| **`dpi`**        | `store.dpi` (via [`store.setUnit`](../misc/units#change-the-unit-shown-in-the-ui)) | Used **only for ruler / unit-input conversion**. **Does not affect export pixels.** |
 
 ### Formulas
 
@@ -178,7 +179,7 @@ await store.saveAsImage({ multiplier: 1 / scale }); // → 23622 × 15748
 
 ### Approach C: Cloud Render API (hosted, no ceiling)
 
-When you're past the browser limit, or want rendering off users' devices without running your own infra, use the [Cloud Render API](../cloud-render):
+When you're past the browser limit, or want rendering off users' devices without running your own infra, use the [Cloud Render API](./cloud-render):
 
 ```ts
 const res = await fetch('https://api.ydesign.com/api/render/image', {
@@ -217,7 +218,7 @@ window.open(url, '_blank');
 - Background cron / message queue consumers
 - Quick-launch, no-ops priority
 
-Full reference: [Cloud Render API](../cloud-render).
+Full reference: [Cloud Render API](./cloud-render).
 
 ### Approach D: self-hosted `@ydesign/node` (planned)
 
@@ -251,7 +252,7 @@ await renderer.close();
 **Characteristics:**
 
 - 🏠 **Runs entirely on your own server**, data never leaves your network
-- 🧩 **Same engine** as the [Cloud Render API](../cloud-render) — pixel-identical output, smooth migration
+- 🧩 **Same engine** as the [Cloud Render API](./cloud-render) — pixel-identical output, smooth migration
 - 🎨 Supports `jsonToImage` / `jsonToPDF` (including vector PDF)
 - 💪 You handle deployment and ops (Docker image + Helm Chart will ship together)
 
@@ -517,7 +518,7 @@ Editor performance:
 
 - ✅ Always load previews in the editor; keep HD URLs on `keyValues.hdSrc`
 - ✅ Force thumbnail generation for images larger than 5MB
-- ✅ [Configure CORS](./cors) and serve HD assets via CDN
+- ✅ [Configure CORS](../misc/cors) and serve HD assets via CDN
 
 Export strategy:
 
@@ -526,7 +527,7 @@ Export strategy:
 - ✅ Anything over 8000px per side goes straight to server-side (cloud or self-hosted)
 - ✅ Batch / background jobs always go server-side
 - ✅ Data-sensitive or private deployments prefer self-hosted [`@ydesign/node`](./node-render)
-- ✅ Quick launch with no ops → [Cloud Render API](../cloud-render)
+- ✅ Quick launch with no ops → [Cloud Render API](./cloud-render)
 
 Asset management:
 
@@ -548,7 +549,7 @@ Almost always: **canvas exceeds the browser ceiling**.
 
 - Lower the `multiplier`, or
 - Shrink `store.width / height`, or
-- Go [cloud](../cloud-render)
+- Go [cloud](./cloud-render)
 
 ### Q2: Mobile Safari freezes after export
 
@@ -573,22 +574,22 @@ If your canvas is a 72dpi design and print needs 300 DPI, use at least `multipli
 
 ### Q4: `multiplier: 8` crashes the browser
 
-Client-side export is capped by browser memory. **Empirically 4× is the stable ceiling for most desktop devices.** For higher, use the [Cloud Render API](../cloud-render) (supports up to 8×).
+Client-side export is capped by browser memory. **Empirically 4× is the stable ceiling for most desktop devices.** For higher, use the [Cloud Render API](./cloud-render) (supports up to 8×).
 
 ### Q5: Cloud-rendered output doesn't match the client preview
 
 Check two things:
 
-1. **Were fonts sent?** The `fonts` array must cover every non-system font. See [fonts guide](./fonts-consistency).
-2. **Can the server reach your images?** No login-gated URLs. See [CORS guide](./cors).
+1. **Were fonts sent?** The `fonts` array must cover every non-system font. See [fonts guide](../misc/fonts-consistency).
+2. **Can the server reach your images?** No login-gated URLs. See [CORS guide](../misc/cors).
 
 ---
 
 ## Further reading
 
-- 👉 [Units & measurements](./units) — the full story on `dpi` / `multiplier` / unit conversion
-- 👉 [Cloud Render API](../cloud-render) — Approach C, Ydesign-hosted server-side rendering
+- 👉 [Units & measurements](../misc/units) — the full story on `dpi` / `multiplier` / unit conversion
+- 👉 [Cloud Render API](./cloud-render) — Approach C, Ydesign-hosted server-side rendering
 - 👉 [Server-side image generation (Node.js)](./node-render) — Approach D, full `@ydesign/node` deployment guide
 - 👉 [Scenes & import/export](../store-api/scenes#export-as-image-png--jpeg--webp) — `toDataURL` / `toBlob` / `saveAsImage` API
-- 👉 [Font consistency](./fonts-consistency) — keeping fonts consistent across client and server
-- 👉 [CORS](./cors) — CORS for remote images / fonts
+- 👉 [Font consistency](../misc/fonts-consistency) — keeping fonts consistent across client and server
+- 👉 [CORS](../misc/cors) — CORS for remote images / fonts

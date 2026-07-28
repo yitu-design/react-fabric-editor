@@ -83,7 +83,7 @@ const SHOWCASE = [
     ],
     links: [
       { label: '完整编辑器示例', to: '/docs/demos/demo-full-editor' },
-      { label: '云渲染 API', to: '/docs/cloud-render' },
+      { label: '云渲染 API', to: '/docs/export-import/cloud-render' },
     ],
   },
   {
@@ -160,7 +160,7 @@ const SHOWCASE = [
       '🔤 请求体 fonts 数组按 URL 声明字体',
       '⚡ 单次最多 8× multiplier，印刷 / 电商都够',
     ],
-    links: [{ label: '云渲染 API', to: '/docs/cloud-render' }],
+    links: [{ label: '云渲染 API', to: '/docs/export-import/cloud-render' }],
   },
   {
     id: 'marketing-landing',

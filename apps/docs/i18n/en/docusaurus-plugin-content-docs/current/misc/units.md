@@ -157,7 +157,7 @@ Two common strategies:
 
 ### Cloud render (`/api/render/image`)
 
-[Cloud Render API](../cloud-render) uses the same `multiplier` but supports **up to 8×** (client-side is typically capped at 4× by browser memory). For print:
+[Cloud Render API](../export-import/cloud-render) uses the same `multiplier` but supports **up to 8×** (client-side is typically capped at 4× by browser memory). For print:
 
 ```json
 {
@@ -198,5 +198,5 @@ Pick whichever fits your product.
 
 - 👉 [Utility Functions · unit conversion](../store-api/utils#unit-conversion-ydesignreact-editorutilsunit) — full API & signatures
 - 👉 [Size panel](../side-panel/size) — customize size presets & unit picker UI
-- 👉 [Cloud Render API](../cloud-render) — server-side high-res rendering
+- 👉 [Cloud Render API](../export-import/cloud-render) — server-side high-res rendering
 - 👉 [Scenes & import/export](../store-api/scenes#import--export) — client-side export options

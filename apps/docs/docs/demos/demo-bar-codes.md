@@ -106,7 +106,7 @@ const BarcodeEditor = observer(({ store }) => {
 
 - **错误输入容错**：`JsBarcode` 在输入不符合格式时会抛错，建议用 `try/catch` 包起来给用户提示
 - **扫码验证**：生产环境务必用真实扫码枪 / 手机扫码测过一遍，别只肉眼看
-- **高清导出**：SVG 本身无损，走 [云渲染 API](../cloud-render) 的 `multiplier: 4` 打印足够清晰
+- **高清导出**：SVG 本身无损，走 [云渲染 API](../export-import/cloud-render) 的 `multiplier: 4` 打印足够清晰
 
 ## 相关文档
 

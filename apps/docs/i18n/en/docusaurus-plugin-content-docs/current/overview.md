@@ -262,7 +262,7 @@ Toolchain: **pnpm workspace + turborepo + tsup + tsc**.
 - 👉 [Customizations](./customizations)
 - 👉 [Integrations overview](./integrations/overview) — compare React / Vue / frameworkless / iframe
 - 👉 [Side panel overview](./side-panel/overview)
-- 👉 [Cloud Render API](./cloud-render)
+- 👉 [Cloud Render API](./export-import/cloud-render)
 - 👉 [Showcase](/showcase)
 
 Hit an issue or have a feature idea? File on [GitHub Issues](https://github.com/liaojunhao/react-fabric-editor/issues). Want to vote on the roadmap? See [Roadmap](/roadmap).

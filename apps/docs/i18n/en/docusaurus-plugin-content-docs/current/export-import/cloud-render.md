@@ -1,6 +1,7 @@
 ---
+id: cloud-render
 title: Cloud Render API
-sidebar_position: 10
+sidebar_position: 4
 ---
 
 # Cloud Render API

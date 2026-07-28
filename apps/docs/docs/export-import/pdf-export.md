@@ -1,6 +1,7 @@
 ---
 id: pdf-export
 title: PDF 导出
+sidebar_position: 3
 ---
 
 # PDF 导出
@@ -471,7 +472,7 @@ await jsonToPDF(json, './foil-cover.pdf', {
 
 - 👉 [大尺寸 & 高清导出](./hd-exports) —— `pixelRatio` / 服务端方案选型完整讨论
 - 👉 [服务端图像生成](./node-render) —— `@ydesign/node` 的完整部署方案
-- 👉 [云渲染 API](../cloud-render) —— 托管的服务端渲染
-- 👉 [单位与度量](./units) —— DPI、pixelRatio 关系
+- 👉 [云渲染 API](./cloud-render) —— 托管的服务端渲染
+- 👉 [单位与度量](../misc/units) —— DPI、pixelRatio 关系
 - 👉 [场景 & 导入导出](../store-api/scenes#导出图片png--jpeg--webp) —— PNG / JPEG / WebP 导出
-- 👉 [字体一致性](./fonts-consistency) —— 服务端字体配置要点
+- 👉 [字体一致性](../misc/fonts-consistency) —— 服务端字体配置要点

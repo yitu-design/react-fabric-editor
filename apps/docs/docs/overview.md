@@ -264,7 +264,7 @@ editor.hotkeyHandler.bind({
 - 👉 [定制化](./customizations) —— 如何替换 / 扩展 UI
 - 👉 [集成方式总览](./integrations/overview) —— React / Vue / 无框架 / Iframe 四种方式对比
 - 👉 [侧边面板总览](./side-panel/overview) —— 10 个内置面板的用法
-- 👉 [云渲染 API](./cloud-render) —— 服务端批量生成 / 高清导出
+- 👉 [云渲染 API](./export-import/cloud-render) —— 服务端批量生成 / 高清导出
 - 👉 [案例展示](/showcase) —— 典型应用场景
 
 遇到问题或有功能建议？欢迎到 [GitHub Issues](https://github.com/liaojunhao/react-fabric-editor/issues) 提。想投票决定路线图？[路线图](/roadmap)页面见。

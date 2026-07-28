@@ -1,13 +1,14 @@
 ---
 id: node-render
 title: Server-side Image Generation (Node.js)
+sidebar_position: 5
 ---
 
 # Server-side Image Generation (Node.js)
 
 > 🚧 **Decision update (2026-07):** There will be **no** standalone `@ydesign/node` package. Headless export lands in **`@ydesign/core/node`** (planned), sharing the same design JSON as the browser. If examples below still mention `@ydesign/node`, treat it as the old name: `import { createRenderer } from '@ydesign/core/node'`.
 >
-> Need production today? Use the [Cloud Render API](../cloud-render) first; migrate when `@ydesign/core/node` ships.
+> Need production today? Use the [Cloud Render API](./cloud-render) first; migrate when `@ydesign/core/node` ships.
 
 ---
 
@@ -15,7 +16,7 @@ title: Server-side Image Generation (Node.js)
 
 Ydesign offers two paths. Pick based on your needs:
 
-| Dimension       | ☁️ [Cloud Render API](../cloud-render) | 🏠 `@ydesign/node` (this doc) |
+| Dimension       | ☁️ [Cloud Render API](./cloud-render) | 🏠 `@ydesign/node` (this doc) |
 | --------------- | -------------------------------------- | ----------------------------- |
 | Deployment      | Ydesign-hosted, call an API            | Your own Node service         |
 | Onboarding cost | 5 minutes                              | Set up env + production deploy |
@@ -164,7 +165,7 @@ Closes the browser process and releases all resources. **Always call this before
 
 ## Font handling
 
-The Node side has no access to "user local fonts", so **every non-system font must be declared explicitly**. The structure is identical to the [Cloud Render API's `fonts` field](../cloud-render#fonts--custom-fonts).
+The Node side has no access to "user local fonts", so **every non-system font must be declared explicitly**. The structure is identical to the [Cloud Render API's `fonts` field](./cloud-render#fonts--custom-fonts).
 
 ### Option A: pass URLs via `fonts` (recommended)
 
@@ -184,7 +185,7 @@ const png = await renderer.jsonToImage(json, {
 });
 ```
 
-If your front-end uses the recommended [`addGlobalFont({ styles })`](./fonts-consistency#declare-fonts-correctly-one-fontfamily-many-variants) style, flatten them on the server like so:
+If your front-end uses the recommended [`addGlobalFont({ styles })`](../misc/fonts-consistency#declare-fonts-correctly-one-fontfamily-many-variants) style, flatten them on the server like so:
 
 ```ts
 // Flatten store.fonts into the shape @ydesign/node expects
@@ -234,7 +235,7 @@ const renderer = await createRenderer({
 
 Fonts fetched from the origin on first render are cached by the proxy. Subsequent renders hit the cache and run much faster.
 
-> 📖 The complete font troubleshooting checklist lives in [Font consistency](./fonts-consistency).
+> 📖 The complete font troubleshooting checklist lives in [Font consistency](../misc/fonts-consistency).
 
 ---
 
@@ -496,7 +497,7 @@ await createRenderer({
 
 ### Q2: Rendered text doesn't align right
 
-Use the same approach as the client side: walk through the 6-step checklist in [Font consistency · debugging checklist](./fonts-consistency#debugging-checklist). Hits 90% of cases.
+Use the same approach as the client side: walk through the 6-step checklist in [Font consistency · debugging checklist](../misc/fonts-consistency#debugging-checklist). Hits 90% of cases.
 
 ### Q3: No image, just a broken icon
 
@@ -538,17 +539,17 @@ Chromium fragments memory over time. Simple fix:
 
 Recommended path:
 
-1. **Now**: launch with the [Cloud Render API](../cloud-render) (same engine, guaranteed consistency)
+1. **Now**: launch with the [Cloud Render API](./cloud-render) (same engine, guaranteed consistency)
 2. **Later**: migrate to `@ydesign/node` once it ships
 
 ---
 
 ## Further reading
 
-- 👉 [Cloud Render API](../cloud-render) — The hosted alternative when you don't want to self-host; same engine
+- 👉 [Cloud Render API](./cloud-render) — The hosted alternative when you don't want to self-host; same engine
 - 👉 [Large Format & HD Exports](./hd-exports) — Full discussion of client vs server selection
-- 👉 [Font consistency](./fonts-consistency) — Avoiding the server-side font pitfalls
-- 👉 [CORS](./cors) — CORS setup for fonts / images
+- 👉 [Font consistency](../misc/fonts-consistency) — Avoiding the server-side font pitfalls
+- 👉 [CORS](../misc/cors) — CORS setup for fonts / images
 - 👉 [Scenes & import/export](../store-api/scenes#export-as-image-png--jpeg--webp) — Where the client-side JSON comes from
 
 ---
