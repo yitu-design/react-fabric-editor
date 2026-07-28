@@ -17,6 +17,7 @@ sidebar_position: 1
 | 大尺寸 / 高清超出浏览器限制 | [大尺寸 & 高清导出](./hd-exports) |
 | 托管服务端出图（按量） | [云渲染 API](./cloud-render-api) |
 | 自建 Node 无头渲染 | [服务端图像生成](./node-render) |
+| Photoshop PSD → 可编辑稿（规划中） | [PSD 导入](./psd-import) |
 
 ## 两条路径
 
