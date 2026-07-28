@@ -5,8 +5,6 @@ sidebar_position: 2
 description: 用客户端与服务端方案，导出大幅面印刷（横幅、海报等）所需的高清成品，分辨率可达数万像素
 ---
 
-# 大尺寸 & 高清导出
-
 大幅面印刷需要很高的输出分辨率，往往超出浏览器 canvas 的能力。本文说明如何在 Ydesign（`@ydesign/react-editor` / `@ydesign/core`）里导出印刷级成品，适用于横幅、海报等大画幅场景。
 
 ## 快速上手
@@ -16,7 +14,7 @@ description: 用客户端与服务端方案，导出大幅面印刷（横幅、�
 - 印刷自检：源图每一边须满足「物理毫米 × 目标 DPI ÷ 25.4」。
 - 矢量输出选项：
   - **客户端**：导出 SVG / HTML（与分辨率无关，能力受功能支持影响）。
-  - **服务端**：通过 [云渲染 API](./cloud-render) 或规划中的 `@ydesign/pdf-export` 导出矢量 PDF。
+  - **服务端**：通过 [云渲染 API](./cloud-render-api) 或规划中的 `@ydesign/pdf-export` 导出矢量 PDF。
 - 导出前再换成高清素材；编辑器内继续用预览图。
 
 ## 挑战在哪
@@ -50,7 +48,7 @@ description: 用客户端与服务端方案，导出大幅面印刷（横幅、�
 ### 决策速查
 
 - **客户端（桌面，单边 ≤ 8k）**：实时、快；`multiplier` 取 2–4。
-- **服务端 / 矢量（> 8k、移动端或关键印刷）**：[云渲染 API](./cloud-render)、[`@ydesign/core/node`](./node-render)（规划中）、或 SVG / HTML（在支持的场景）。
+- **服务端 / 矢量（> 8k、移动端或关键印刷）**：[云渲染 API](./cloud-render-api)、[`@ydesign/core/node`](./node-render)（规划中）、或 SVG / HTML（在支持的场景）。
 - **混合**：按设备与设计复杂度探测，接近上限时回退到服务端 / 矢量。
 
 ### 客户端渲染
@@ -80,7 +78,7 @@ description: 用客户端与服务端方案，导出大幅面印刷（横幅、�
 
 **可选方案：**
 
-1. **[云渲染 API](./cloud-render)** — 托管服务，无需自建
+1. **[云渲染 API](./cloud-render-api)** — 托管服务，无需自建
 2. **[`@ydesign/core/node`](./node-render)（规划中）** — 自建 Node，数据不出内网
 
 ### 混合方案
@@ -302,7 +300,7 @@ const validateImageResolution = async (src: string, targetDPI: number, widthMm: 
 
 ### 云渲染 API
 
-当前托管接口以**栅格图**为主（`format: jpeg | png | webp` + `multiplier`）。完整请求见 [云渲染 API](./cloud-render)。
+当前托管接口以**栅格图**为主（`format: jpeg | png | webp` + `multiplier`）。完整请求见 [云渲染 API](./cloud-render-api)。
 
 ```ts
 const json = store.toJSON();
@@ -348,7 +346,7 @@ await jsonToPDF(json, './output.pdf');
 
 **推荐（服务端）：**
 
-- 用 `store.toJSON()` 提交 [云渲染 API](./cloud-render)，按需提高 `multiplier`。
+- 用 `store.toJSON()` 提交 [云渲染 API](./cloud-render-api)，按需提高 `multiplier`。
 - 源图每边约需 **23,622 px**（\(3000 \times 200 / 25.4\)）才能在 200 DPI 下保持锐利。
 
 **客户端试跑（仅强力桌面自测）：**
@@ -399,12 +397,12 @@ await jsonToPDF(json, './output.pdf');
 - 提高 HTTP 超时（超大任务 5 分钟+）
 - 用异步任务 + 轮询 / Webhook，而不是同步长连接
 - 降低设计复杂度
-- 使用 [云渲染 API](./cloud-render) 的托管队列能力
+- 使用 [云渲染 API](./cloud-render-api) 的托管队列能力
 
 ## 相关文档
 
 - [PDF 导出](./pdf-export) — 客户端栅格 PDF 与选型
-- [云渲染 API](./cloud-render) — 托管服务端出图
+- [云渲染 API](./cloud-render-api) — 托管服务端出图
 - [服务端图像生成](./node-render) — 自建 Node
 - [单位与度量](../misc/units) — DPI、`mm` 与 `multiplier`
 - [导出与导入总览](./overview)

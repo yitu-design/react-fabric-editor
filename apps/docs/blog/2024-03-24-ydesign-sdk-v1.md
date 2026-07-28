@@ -121,7 +121,7 @@ const { store } = createDesignEditorApp({
 
 1. **`@ydesign/vue-editor` 正式发布** —— 让 Vue 3 生态也能享受到和 React 版完全对齐的能力，且两边 JSON 完全互通。
 2. **更多导出格式** —— 印刷级 PDF、HTML、高分辨率 SVG 等。
-3. **[云端渲染 API](/docs/export-import/cloud-render) 扩展** —— 解决大文件、高分辨率、批量渲染的性能与一致性问题。
+3. **[云端渲染 API](/docs/export-import/cloud-render-api) 扩展** —— 解决大文件、高分辨率、批量渲染的性能与一致性问题。
 4. **AI 能力持续扩展** —— 智能抠图、一键排版、AI 生图、一键变体等。
 5. **协同编辑** —— 基于 CRDT 的多人实时协作。
 6. **PPTX 演示稿编辑** —— 支持导入 `.pptx` 文件、按页编辑、再导出回 `.pptx`，把 Ydesign 扩展为"浏览器里的 PowerPoint"。基于多页场景（`SceneHandler`）能力落地。

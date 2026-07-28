@@ -8,7 +8,7 @@ sidebar_position: 5
 
 > 🚧 **Decision update (2026-07):** There will be **no** standalone `@ydesign/node` package. Headless export lands in **`@ydesign/core/node`** (planned), sharing the same design JSON as the browser. If examples below still mention `@ydesign/node`, treat it as the old name: `import { createRenderer } from '@ydesign/core/node'`.
 >
-> Need production today? Use the [Cloud Render API](./cloud-render) first; migrate when `@ydesign/core/node` ships.
+> Need production today? Use the [Cloud Render API](./cloud-render-api) first; migrate when `@ydesign/core/node` ships.
 
 ---
 
@@ -16,7 +16,7 @@ sidebar_position: 5
 
 Ydesign offers two paths. Pick based on your needs:
 
-| Dimension       | ☁️ [Cloud Render API](./cloud-render) | 🏠 `@ydesign/node` (this doc) |
+| Dimension       | ☁️ [Cloud Render API](./cloud-render-api) | 🏠 `@ydesign/node` (this doc) |
 | --------------- | -------------------------------------- | ----------------------------- |
 | Deployment      | Ydesign-hosted, call an API            | Your own Node service         |
 | Onboarding cost | 5 minutes                              | Set up env + production deploy |
@@ -165,7 +165,7 @@ Closes the browser process and releases all resources. **Always call this before
 
 ## Font handling
 
-The Node side has no access to "user local fonts", so **every non-system font must be declared explicitly**. The structure is identical to the [Cloud Render API's `fonts` field](./cloud-render#fonts--custom-fonts).
+The Node side has no access to "user local fonts", so **every non-system font must be declared explicitly**. The structure is identical to the [Cloud Render API's `fonts` field](./cloud-render-api#fonts--custom-fonts).
 
 ### Option A: pass URLs via `fonts` (recommended)
 
@@ -539,14 +539,14 @@ Chromium fragments memory over time. Simple fix:
 
 Recommended path:
 
-1. **Now**: launch with the [Cloud Render API](./cloud-render) (same engine, guaranteed consistency)
+1. **Now**: launch with the [Cloud Render API](./cloud-render-api) (same engine, guaranteed consistency)
 2. **Later**: migrate to `@ydesign/node` once it ships
 
 ---
 
 ## Further reading
 
-- 👉 [Cloud Render API](./cloud-render) — The hosted alternative when you don't want to self-host; same engine
+- 👉 [Cloud Render API](./cloud-render-api) — The hosted alternative when you don't want to self-host; same engine
 - 👉 [Large Format & HD Exports](./hd-exports) — Full discussion of client vs server selection
 - 👉 [Font consistency](../misc/fonts-consistency) — Avoiding the server-side font pitfalls
 - 👉 [CORS](../misc/cors) — CORS setup for fonts / images

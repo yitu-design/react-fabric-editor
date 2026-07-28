@@ -140,5 +140,5 @@ store.addElement({
 ## 延伸阅读
 
 - 👉 [Upload 面板](../side-panel/upload) —— 把用户本地文件上传到自己的 OSS（带正确的 CORS）
-- 👉 [云渲染 API](../export-import/cloud-render) —— 服务端渲染时对图片 / 字体 URL 的 CORS 要求
+- 👉 [云渲染 API](../export-import/cloud-render-api) —— 服务端渲染时对图片 / 字体 URL 的 CORS 要求
 - 👉 [编辑器配置 · 自定义上传](../config#自定义图片上传) —— `setUploadFunc` 接入图床

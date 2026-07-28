@@ -104,7 +104,7 @@ Pick the wrong format and `JsBarcode` throws or produces an invalid code — con
 
 - **Input validation**: wrap the generation in `try/catch` and show the user a clear message on bad input
 - **Real-scan testing**: always test with a physical scanner or phone, don't trust visual inspection
-- **Hi-res export**: SVG is lossless, so [Cloud Render API](../export-import/cloud-render) with `multiplier: 4` prints cleanly
+- **Hi-res export**: SVG is lossless, so [Cloud Render API](../export-import/cloud-render-api) with `multiplier: 4` prints cleanly
 
 ## See also
 

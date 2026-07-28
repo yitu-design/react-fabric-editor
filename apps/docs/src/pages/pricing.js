@@ -256,7 +256,7 @@ export default function Pricing() {
               <Translate id="page.pricing.link.docs">文档</Translate>
             </Link>
             <span aria-hidden="true"> · </span>
-            <Link to="/docs/export-import/cloud-render">
+            <Link to="/docs/export-import/cloud-render-api">
               <Translate id="page.pricing.link.cloud">云渲染</Translate>
             </Link>
             <span aria-hidden="true"> · </span>

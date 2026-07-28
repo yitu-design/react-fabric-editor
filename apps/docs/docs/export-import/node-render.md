@@ -8,7 +8,7 @@ sidebar_position: 5
 
 > 🚧 **决策更新（2026-07）**：不再发布独立的 `@ydesign/node`。无头导出落在 **`@ydesign/core/node`**（规划中），与浏览器共用同一套设计 JSON。下文示例若仍写 `@ydesign/node`，请视为旧名，以 `import { createRenderer } from '@ydesign/core/node'` 为准。
 >
-> 想立刻投入生产：可先用[云渲染 API](./cloud-render)；自建时等 `@ydesign/core/node` 就绪后迁移。
+> 想立刻投入生产：可先用[云渲染 API](./cloud-render-api)；自建时等 `@ydesign/core/node` 就绪后迁移。
 >
 > 架构依据：[v0.2 §6.4](https://github.com/yitu-design/react-fabric-editor/blob/master/docs/architecture/v0.2-architecture.md)（对内 RFC）。
 
@@ -18,7 +18,7 @@ sidebar_position: 5
 
 Ydesign 提供两条路，你按需要选：
 
-| 维度     | ☁️ [云渲染 API](./cloud-render) | 🏠 `@ydesign/node`（本文） |
+| 维度     | ☁️ [云渲染 API](./cloud-render-api) | 🏠 `@ydesign/node`（本文） |
 | -------- | -------------------------------- | -------------------------- |
 | 部署方式 | Ydesign 托管，直接调 API         | 你自己的 Node 服务         |
 | 上手成本 | 5 分钟                           | 需搭建环境 + 生产部署      |
@@ -169,7 +169,7 @@ const pdf = await renderer.jsonToPDF(json, {
 
 ## 字体处理
 
-Node 端拿不到"用户本地字体"，所以**所有非系统字体必须显式声明**。和[云渲染 API](./cloud-render#fonts--自定义字体列表) 的 `fonts` 字段结构完全一致。
+Node 端拿不到"用户本地字体"，所以**所有非系统字体必须显式声明**。和[云渲染 API](./cloud-render-api#fonts--自定义字体列表) 的 `fonts` 字段结构完全一致。
 
 ### 方案 A：通过 `fonts` 参数传 URL（推荐）
 
@@ -540,14 +540,14 @@ Chromium 长时间运行会有内存碎片。简单做法：
 
 建议的迁移路径：
 
-1. **现在**：用[云渲染 API](./cloud-render) 跑起来（底层同一套内核，效果保证一致）
+1. **现在**：用[云渲染 API](./cloud-render-api) 跑起来（底层同一套内核，效果保证一致）
 2. **未来**：`@ydesign/node` 发布后再迁到自建
 
 ---
 
 ## 延伸阅读
 
-- 👉 [云渲染 API](./cloud-render) —— 不想自建时的托管方案，同一套内核
+- 👉 [云渲染 API](./cloud-render-api) —— 不想自建时的托管方案，同一套内核
 - 👉 [大尺寸 & 高清导出](./hd-exports) —— 客户端 / 服务端选型的完整讨论
 - 👉 [字体与文本一致性](../misc/fonts-consistency) —— 服务端字体的坑怎么避
 - 👉 [CORS 跨域](../misc/cors) —— 字体 / 图片的 CORS 配置

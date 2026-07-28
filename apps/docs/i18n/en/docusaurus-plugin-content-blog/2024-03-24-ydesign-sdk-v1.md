@@ -121,7 +121,7 @@ We believe demand in this space will keep growing, and we've already seen new co
 
 1. **Official release of `@ydesign/vue-editor`** — so the Vue 3 ecosystem gets full parity with the React version, with JSON fully interoperable between the two.
 2. **More export formats** — print-ready PDF, HTML, high-resolution SVG, etc.
-3. **Extending the [cloud rendering API](/docs/export-import/cloud-render)** — solving performance and consistency for large files, high-resolution output, and batch rendering.
+3. **Extending the [cloud rendering API](/docs/export-import/cloud-render-api)** — solving performance and consistency for large files, high-resolution output, and batch rendering.
 4. **Continuously expanding AI capabilities** — smart background removal, one-click layout, AI image generation, one-click variations, and more.
 5. **Collaborative editing** — CRDT-based real-time multi-user collaboration.
 6. **PPTX presentation editing** — import `.pptx` files, edit page by page, export back to `.pptx`, turning Ydesign into "PowerPoint in the browser". Built on top of the multi-page scene (`SceneHandler`) capability.

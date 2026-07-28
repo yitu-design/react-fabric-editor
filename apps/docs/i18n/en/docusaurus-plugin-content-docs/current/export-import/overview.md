@@ -15,7 +15,7 @@ Everything about reading/writing designs and producing deliverables lives here. 
 | Client PNG / JPEG / WebP | [Same · image export](../store-api/scenes) |
 | Client PDF | [PDF export](./pdf-export) |
 | Large / HD beyond browser limits | [Large format & HD](./hd-exports) |
-| Hosted server render (usage-based) | [Cloud Render API](./cloud-render) |
+| Hosted server render (usage-based) | [Cloud Render API](./cloud-render-api) |
 | Self-hosted Node headless render | [Server-side image generation](./node-render) |
 
 ## Two paths

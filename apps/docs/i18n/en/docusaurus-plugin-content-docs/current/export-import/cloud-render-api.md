@@ -1,5 +1,5 @@
 ---
-id: cloud-render
+id: cloud-render-api
 title: Cloud Render API
 sidebar_position: 4
 ---

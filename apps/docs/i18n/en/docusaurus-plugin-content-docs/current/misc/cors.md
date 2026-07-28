@@ -119,5 +119,5 @@ store.addElement({
 ## See also
 
 - 👉 [Upload panel](../side-panel/upload) — upload local files to your own OSS (with proper CORS)
-- 👉 [Cloud Render API](../export-import/cloud-render) — image / font URL CORS requirements
+- 👉 [Cloud Render API](../export-import/cloud-render-api) — image / font URL CORS requirements
 - 👉 [Editor Configuration · custom upload](../config#how-to-change-image-upload-behavior) — `setUploadFunc`

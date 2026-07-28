@@ -1,5 +1,5 @@
 ---
-id: cloud-render
+id: cloud-render-api
 title: 云渲染 API
 sidebar_position: 4
 ---

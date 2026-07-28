@@ -15,7 +15,7 @@ sidebar_position: 1
 | 客户端导出 PNG / JPEG / WebP | [同上 · 导出图片](../store-api/scenes#导出图片png--jpeg--webp) |
 | 客户端导出 PDF | [PDF 导出](./pdf-export) |
 | 大尺寸 / 高清超出浏览器限制 | [大尺寸 & 高清导出](./hd-exports) |
-| 托管服务端出图（按量） | [云渲染 API](./cloud-render) |
+| 托管服务端出图（按量） | [云渲染 API](./cloud-render-api) |
 | 自建 Node 无头渲染 | [服务端图像生成](./node-render) |
 
 ## 两条路径

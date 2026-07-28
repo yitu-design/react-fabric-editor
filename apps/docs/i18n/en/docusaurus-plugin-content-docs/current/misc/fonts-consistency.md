@@ -17,7 +17,7 @@ Typical symptoms:
 
 - 🍎 Line height looks fine on macOS, but on Windows the same paragraph is pushed down by 2–4 pixels per line
 - 🅱️ "Bold" looks thick in Chrome but thin in Safari
-- 🌐 The browser preview looks right, but the PNG exported by [Cloud Render API](../export-import/cloud-render) has its text **shifted down** or wrapping at a different position
+- 🌐 The browser preview looks right, but the PNG exported by [Cloud Render API](../export-import/cloud-render-api) has its text **shifted down** or wrapping at a different position
 - 🔤 A user uploads a custom font and the rendered weight is completely different from what they expected
 
 In almost every case, the root cause is one of three:
@@ -154,7 +154,7 @@ If you hit any of these, the font files themselves are broken and need a one-tim
 
 1. The same paragraph has different line heights on Mac vs Windows
 2. Switching weights "jumps"
-3. [Cloud Render API](../export-import/cloud-render) output doesn't match the client preview
+3. [Cloud Render API](../export-import/cloud-render-api) output doesn't match the client preview
 4. Third-party / user-uploaded fonts behave weirdly
 
 Common toolchains:
@@ -242,7 +242,7 @@ setFontLoadTimeoutCallback(msg => {
 
 ## A note specific to cloud rendering
 
-The Node side of [Cloud Render API](../export-import/cloud-render) **cannot access fonts installed on your machine**, so every non-system font used in the design must be declared in the request body's `fonts` array:
+The Node side of [Cloud Render API](../export-import/cloud-render-api) **cannot access fonts installed on your machine**, so every non-system font used in the design must be declared in the request body's `fonts` array:
 
 ```js
 fetch('https://api.ydesign.com/api/render/image', {
@@ -298,5 +298,5 @@ When a user reports "the text looks weird", walk this list — it catches ~90% o
 - 👉 [Editor Configuration · Font management](../config#how-to-manage-fonts) — full `addGlobalFont` / `removeGlobalFont` / `replaceGlobalFonts` API
 - 👉 [Store API · Fonts](../store-api/store#fonts) — `store.addFont` / `store.loadFont`
 - 👉 [Utility Functions · fonts](../store-api/utils#i18n--fonts--loaders) — `isFontLoaded` / `loadFont` / `injectCustomFont`
-- 👉 [Cloud Render API](../export-import/cloud-render) — declaring fonts for server-side rendering
+- 👉 [Cloud Render API](../export-import/cloud-render-api) — declaring fonts for server-side rendering
 - 👉 [CORS](./cors) — headers required for font files

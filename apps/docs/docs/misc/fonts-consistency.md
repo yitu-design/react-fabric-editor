@@ -17,7 +17,7 @@ title: 字体与文本一致性
 
 - 🍎 Mac 上行高看着正常，在 Windows 上每一行多出 2 ~ 4 像素，段落**整体下移**
 - 🅱️ "粗体"在 Chrome 上很粗，到 Safari 上细一半
-- 🌐 浏览器里字位正确，走 [云渲染 API](../export-import/cloud-render) 导出的 PNG 里字却**下沉了几像素**或**换行位置不一样**
+- 🌐 浏览器里字位正确，走 [云渲染 API](../export-import/cloud-render-api) 导出的 PNG 里字却**下沉了几像素**或**换行位置不一样**
 - 🔤 用户上传了一个字体文件，加载后文字渲染出来的粗细与用户预期完全不同
 
 绝大多数时候，根因有三类：
@@ -154,7 +154,7 @@ Regular、Bold、Italic 如果**升部（ascender）、降部（descender）、�
 
 1. Mac 与 Windows 下同一段文字行高不同
 2. 字重切换时"跳"一下
-3. [云渲染 API](../export-import/cloud-render) 产出的图和客户端预览对不上
+3. [云渲染 API](../export-import/cloud-render-api) 产出的图和客户端预览对不上
 4. 第三方 / 用户上传的字体表现怪异
 
 常用的修复工具链：
@@ -242,7 +242,7 @@ setFontLoadTimeoutCallback(msg => {
 
 ## 云端渲染场景的特别提醒
 
-[云渲染 API](../export-import/cloud-render) 的 Node 端**无法访问用户本地字体**，所以 JSON 里用到的所有非系统字体都必须通过请求体的 `fonts` 数组**显式声明 URL**：
+[云渲染 API](../export-import/cloud-render-api) 的 Node 端**无法访问用户本地字体**，所以 JSON 里用到的所有非系统字体都必须通过请求体的 `fonts` 数组**显式声明 URL**：
 
 ```js
 fetch('https://api.ydesign.com/api/render/image', {
@@ -298,5 +298,5 @@ fonts: store.fonts.flatMap(f =>
 - 👉 [编辑器配置 · 字体管理](../config#字体管理) —— `addGlobalFont` / `removeGlobalFont` / `replaceGlobalFonts` 等完整 API
 - 👉 [Store API · 字体](../store-api/store#字体) —— `store.addFont` / `store.loadFont`
 - 👉 [工具函数 · 字体](../store-api/utils#多语言--字体--加载器) —— `isFontLoaded` / `loadFont` / `injectCustomFont`
-- 👉 [云渲染 API](../export-import/cloud-render) —— 服务端渲染时的字体声明
+- 👉 [云渲染 API](../export-import/cloud-render-api) —— 服务端渲染时的字体声明
 - 👉 [CORS 跨域](./cors) —— 字体文件需要的 CORS 头

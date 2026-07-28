@@ -157,7 +157,7 @@ await store.saveAsImage({
 
 ### 云端渲染（`/api/render/image`）
 
-[云渲染 API](../export-import/cloud-render) 的 `multiplier` 参数行为一致，但**最高可到 8×**（客户端受浏览器内存限制通常 ≤ 4×）。印刷物料推荐：
+[云渲染 API](../export-import/cloud-render-api) 的 `multiplier` 参数行为一致，但**最高可到 8×**（客户端受浏览器内存限制通常 ≤ 4×）。印刷物料推荐：
 
 ```json
 {
@@ -198,5 +198,5 @@ await store.saveAsImage({
 
 - 👉 [工具函数 · 单位换算](../store-api/utils#单位换算ydesignreact-editorutilsunit) —— 完整 API 与签名
 - 👉 [Size 面板](../side-panel/size) —— 自定义尺寸预设 / 单位切换 UI
-- 👉 [云渲染 API](../export-import/cloud-render) —— 服务端高清渲染
+- 👉 [云渲染 API](../export-import/cloud-render-api) —— 服务端高清渲染
 - 👉 [场景 & 导入导出](../store-api/scenes#导入--导出) —— 客户端导出选项

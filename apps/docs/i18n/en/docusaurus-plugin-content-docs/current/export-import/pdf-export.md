@@ -472,7 +472,7 @@ Check three things:
 
 - 👉 [Large Format & HD Exports](./hd-exports) — full discussion of `pixelRatio` and server-side selection
 - 👉 [Server-side image generation](./node-render) — full `@ydesign/node` deployment guide
-- 👉 [Cloud Render API](./cloud-render) — hosted server-side rendering
+- 👉 [Cloud Render API](./cloud-render-api) — hosted server-side rendering
 - 👉 [Units & measurements](../misc/units) — DPI / pixelRatio relationships
 - 👉 [Scenes & import/export](../store-api/scenes#export-as-image-png--jpeg--webp) — PNG / JPEG / WebP export
 - 👉 [Font consistency](../misc/fonts-consistency) — server-side font configuration
