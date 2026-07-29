@@ -17,6 +17,7 @@ Everything about reading/writing designs and producing deliverables lives here. 
 | Large / HD beyond browser limits | [Large format & HD](./hd-exports) |
 | Hosted server render (usage-based) | [Cloud Render API](./cloud-render-api) |
 | Self-hosted Node headless render | [Server-side image generation](./node-render) |
+| Photoshop PSD → editable design (planned) | [PSD Import](./psd-import) |
 
 ## Two paths
 

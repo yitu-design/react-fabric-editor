@@ -216,24 +216,33 @@ That glue is all centralized in `SceneHandler`. In practice, `store.loadJSON()` 
 ## Multi-page
 
 **Multi-page = orchestration of multiple page JSONs, not multiple Fabric canvases.**  
-Switching: commit the current canvas → deep-clone hot-load the target page. UI: `@ydesign/react-editor/pages`.
+Switching pages: commit the current canvas → cache per-page history → deep-clone hot-load the target page. UI: bottom thumbnail strip via `@ydesign/react-editor/pages`.
 
-Full implementation notes:
+Required reading for collaborators (mental model + data flow + load landing + save-on-switch + unified timeline):
 
-👉 **[multi-page-scenes.md](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)**
+👉 **[multi-page-scenes.md · Logical overview](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md)**
 
 ### Layers
 
 | Layer | Package | Responsibility |
 |-------|---------|----------------|
-| Engine | `@ydesign/core` · `SceneHandler` | `exportToJSON` / `importFromJSON` / `switchScene` / `toThumbnail` |
-| State | `@ydesign/editor-store` | `pages` / `activePageId` / CRUD; `loadJSON` / `toDocumentJSON` |
+| Engine | `@ydesign/core` | `SceneHandler` page switch; `HistoryHandler` per-page stacks (cacheable by page) |
+| State | `@ydesign/editor-store` | `pages` / `loadJSON` / unified timeline `undo`·`redo` |
 | UI | `@ydesign/react-editor/pages` | `<Pages store={store} />` |
+
+### Hard rules
+
+| Rule | Notes |
+|------|-------|
+| Persist as multi-page always | Upstream may supply single-page JSON; `toDocumentJSON()` is the project file |
+| Template ≠ project import | Extract a single page first, then `replacePage` / `importPage`; `append` merges projects |
+| Don't write disk mid-switch; write after | Content via `_commitActivePage`; `activePageId` via post-switch persist |
+| Undo only via `store.undo()` | Page structure and in-page edits interleave in **time order**; don't call `historyHandler.undo` directly |
 
 ### Store API
 
 ```ts
-store.pages;
+store.pages;            // page list (thumbnail / name / data)
 store.activePageId;
 
 await store.addPage({ width: 1080, height: 1080 });
@@ -243,10 +252,36 @@ await store.deletePage(pageId); // keeps ≥1 page; deleting active jumps to pre
 store.renamePage(id, name);
 store.movePage(fromIndex, toIndex);
 
+await store.undo();
+await store.redo();
+
+// Multi-page document (recommended for persistence)
 const doc = store.toDocumentJSON();
 store.saveAsJSON('design.json');
-await store.loadJSON(doc);
+await store.loadJSON(doc); // default mode: replace — full document swap
+
+// Append / replace page (second arg controls where data lands)
+await store.importPage(singlePageTemplate);           // append one page at end
+await store.replacePage(singlePageTemplate);          // overwrite active page
+await store.loadJSON(multiPageDoc, { mode: 'append' }); // append all pages from another doc
 ```
+
+**`loadJSON` three modes:**
+
+| mode | Behavior |
+|------|----------|
+| `replace` (default) | Full document swap; legacy single-page JSON is auto-wrapped as Page 1 |
+| `append` | **Project merge**: single-page adds 1 page; multi-page appends all pages |
+| `replace-page` | Replace a given page; multi-page JSON uses only its active page |
+
+Sugar: `importPage` ≡ append one page; `replacePage` ≡ `replace-page`. See [multi-page-scenes.md §4.0](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md).
+
+> **Template card ≠ project import.** On a template card click: extract a single page first, then `importPage` / `replacePage`. Only “replace the whole project” should call `loadJSON(replace)` on the original document.
+
+**Undo:** use `store.undo()` / `store.redo()` (not `historyHandler.undo` directly).  
+Page structure and in-page edits undo in **timeline reverse order**; per-page stacks are cached by page, so after “edit text → delete page → Undo restores page” you can still undo the text edit. Page switches alone do not enter history. See [multi-page-scenes.md §9](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md).
+
+**Page content vs thumbnail vs save:** three independent pipelines (`data` / `thumbnail` / draft persist). Switch timing: [multi-page-scenes.md §J](https://github.com/liaojunhao/react-fabric-editor/blob/master/docs/architecture/multi-page-scenes.md).
 
 Deprecated aliases still work: `scenes` / `setActiveScene` / `addScene`, etc.
 
@@ -289,7 +324,16 @@ import { Pages } from '@ydesign/react-editor/pages';
 }
 ```
 
-No `schemaVersion` / `audios`. **`toDocumentJSON()`** omits `thumbnail` / `name` on pages. Single-page Fabric JSON still loads (wrapped as one page); root-level `thumb` becomes page 1 thumbnail. Legacy `{ kind: 'ydesign-document', scenes }` remains readable. **Thumbnails** (`thumbnail` / `thumb`) are UI cache (data URL or remote URL). `loadJSON` accepts them; `hydrateMissingThumbnails()` fills missing ones after load. Demo local draft uses `toDraftJSON()` to keep thumbnails.
+- No `schemaVersion` / `audios`; **`toDocumentJSON()` omits `thumbnail` / `name` on exported pages**
+- Legacy single-page JSON (objects only) still loads via `loadJSON`, auto-wrapped as 1 page; root-level `thumb` becomes page 1 thumbnail
+- Legacy envelope `{ kind: 'ydesign-document', scenes }` remains readable
+- **Thumbnails**: `thumbnail` / `thumb` are UI cache (data URL or remote URL). `loadJSON` can ingest them; after load, `hydrateMissingThumbnails()` fills missing ones; Demo local draft uses `toDraftJSON()` to keep thumbnails
+
+### Page-switch internal steps
+
+1. `_commitActivePage`: `sceneHandler.exportToJSON()` → current page `data`
+2. `sceneHandler.switchScene(deepClone(target page data))`
+3. Emit `scene:changed`; history `init()` for this page (independent undo stack per page)
 
 ### Roadmap
 

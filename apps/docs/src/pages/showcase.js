@@ -217,7 +217,7 @@ const SHOWCASE = [
     ],
     links: [
       { label: '多页场景', to: '/docs/store-api/scenes' },
-      { label: '路线图中的 PPTX 条目', to: '/roadmap' },
+      { label: '路线图中的 PPTX 条目', to: 'https://yitu.featurebase.app/roadmap' },
     ],
   },
 ];
@@ -238,28 +238,42 @@ function Card({ item }) {
     <article className={styles.card}>
       <div className={styles.cardHead}>
         <div className={styles.cardEmoji}>{item.emoji}</div>
-        <h3 className={styles.cardTitle}>{item.title}</h3>
+        <h3 className={styles.cardTitle}>
+          {translate({ id: `page.showcase.item.${item.id}.title`, message: item.title })}
+        </h3>
       </div>
 
       <div className={styles.cardSection}>
-        <div className={styles.cardLabel}>📖 场景</div>
-        <p className={styles.cardScenario}>{item.scenario}</p>
+        <div className={styles.cardLabel}>
+          {translate({ id: 'page.showcase.label.scenario', message: '📖 场景' })}
+        </div>
+        <p className={styles.cardScenario}>
+          {translate({ id: `page.showcase.item.${item.id}.scenario`, message: item.scenario })}
+        </p>
       </div>
 
       <div className={styles.cardSection}>
-        <div className={styles.cardLabel}>😣 痛点</div>
+        <div className={styles.cardLabel}>
+          {translate({ id: 'page.showcase.label.pain', message: '😣 痛点' })}
+        </div>
         <ul className={styles.cardList}>
           {item.pain.map((p, i) => (
-            <li key={i}>{p}</li>
+            <li key={i}>
+              {translate({ id: `page.showcase.item.${item.id}.pain.${i}`, message: p })}
+            </li>
           ))}
         </ul>
       </div>
 
       <div className={styles.cardSection}>
-        <div className={styles.cardLabel}>✨ Ydesign 如何解决</div>
+        <div className={styles.cardLabel}>
+          {translate({ id: 'page.showcase.label.helps', message: '✨ Ydesign 如何解决' })}
+        </div>
         <ul className={clsx(styles.cardList, styles.cardListPositive)}>
           {item.howYdesignHelps.map((h, i) => (
-            <li key={i}>{h}</li>
+            <li key={i}>
+              {translate({ id: `page.showcase.item.${item.id}.helps.${i}`, message: h })}
+            </li>
           ))}
         </ul>
       </div>
@@ -268,7 +282,7 @@ function Card({ item }) {
         <div className={styles.cardLinks}>
           {item.links.map((link, i) => (
             <Link key={i} className={styles.cardLink} to={link.to}>
-              {link.label}
+              {translate({ id: `page.showcase.item.${item.id}.link.${i}`, message: link.label })}
               <ExternalLink />
             </Link>
           ))}
@@ -349,7 +363,7 @@ export default function Showcase() {
         <div className={styles.filters}>
           {CATEGORIES.map(c => (
             <Pill key={c.id} active={activeCategory === c.id} count={countByCategory[c.id] || 0} onClick={() => setActiveCategory(c.id)}>
-              {c.title}
+              {translate({ id: `page.showcase.cat.${c.id}`, message: c.title })}
             </Pill>
           ))}
         </div>

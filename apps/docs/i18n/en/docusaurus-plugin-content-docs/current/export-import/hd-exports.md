@@ -1,187 +1,310 @@
 ---
 id: hd-exports
-title: Large Format & HD Exports
+title: Large format & high-resolution exports
 sidebar_position: 2
+description: Client and server strategies for print-grade banners and posters — outputs up to tens of thousands of pixels
 ---
 
-# Large Format & HD Exports
+Large-format printing needs resolutions browsers often cannot render. This guide covers print-grade output with Ydesign (`@ydesign/react-editor` / `@ydesign/core`) for banners, posters, and similar canvases.
 
-Marketing posters, large-format prints, and print-ready files often run into this: "The 1920×1080 preview looks fine, but the client wants a 5m × 3m deliverable at 300 DPI." The bottleneck in these cases isn't Ydesign itself — it's the **browser canvas size limit**. This page covers:
+## Quick start
 
-- How big a canvas the browser can actually paint
-- The real limits of Ydesign's client-side export ([`store.toDataURL` / `toBlob` / `saveAsImage`](../store-api/scenes#export-as-image-png--jpeg--webp))
-- How canvas size, `multiplier`, and `dpi` work together
-- When to switch to server-side rendering — either the [Cloud Render API](./cloud-render-api) (hosted) or self-hosted [`@ydesign/node`](./node-render) (planned)
-- The "preview-small, export-large" asset swapping strategy
+- Choose a path: **client** (desktop, max side ≤ 8k px) or **server / vector** (max side > 8k, or mobile).
+- Client path: set [`multiplier`](../store-api/scenes#export-as-image-png--jpeg--webp) to 2–4 and verify on the target device.
+- Print check: each source image edge must satisfy “physical mm × target DPI ÷ 25.4”.
+- Vector options:
+  - **Client:** export SVG / HTML (resolution-independent; feature support varies).
+  - **Server:** [Cloud Render API](./cloud-render-api) or the planned `@ydesign/pdf-export` for vector PDF.
+- Swap in high-res assets only right before export; keep previews in the editor.
 
----
+## The challenge
 
-## Why you can't scale forever
+Large designs often need pixels the browser cannot allocate. For example:
 
-In one line: **every side of a browser canvas has a hard limit. Go past it and rendering fails, or the tab crashes.**
+- **1.5 m × 3 m banner @ 200 DPI** (1500 × 3000 mm) ≈ **11,811 × 23,622** px
+- **3 m × 3 m banner @ 200 DPI** (3000 × 3000 mm) ≈ **23,622 × 23,622** px
 
-| Browser | Per-side limit | Notes |
-| ------- | -------------- | ----- |
-| Chrome  | 65535 px, but total area ≤ 2^28 (~268M px²) | Safe practical limit ≈ 16384 px |
-| Safari  | iOS < 16384 px, macOS a bit more lenient    | Mobile is very sensitive, often breaks under 8192 |
-| Firefox | Around 11180×11180                          | Over limit → returns a transparent image |
+Browsers cap canvas size by browser / OS / hardware — typically about **4,000–16,000 px** per side. Ydesign **does not add an artificial export ceiling**; failures come from the browser and hardware, not the SDK.
 
-When you exceed the limit you typically see:
+## Browser render limits
 
-- `store.toDataURL()` returns a **fully transparent** image, or only paints the top-left corner
-- Whole tab crashes (Aw, Snap!)
-- Console shows `Failed to execute 'toDataURL' on 'HTMLCanvasElement'`
-- Mobile browsers kill the process outright
+Factors include:
 
-> 💡 This isn't a Ydesign limitation — it's a hard physical ceiling set by the browser / OS / GPU. You'll hit it with any front-end canvas framework.
+- **Browser:** Chrome, Firefox, Safari differ
+- **OS:** macOS / Windows / Linux memory policies differ
+- **Hardware:** GPU VRAM and available RAM set the real ceiling
+- **Rule of thumb:** ~4,000–16,000 px per side
 
-### Ydesign's safe zone for client-side export
+Beyond that you may see:
 
-Empirical values:
+- Failed canvas renders
+- Tab / browser crashes
+- Incomplete, fully transparent, or corrupted exports
 
-| Environment        | Safe side limit | Recommended usage       |
-| ------------------ | --------------- | ------------------------|
-| Desktop Chrome     | 12000 px        | `multiplier: 2 ~ 4`     |
-| Desktop Safari     | 10000 px        | `multiplier: 2 ~ 3`     |
-| Mobile             | 4096 px         | Prefer the cloud        |
-| Low-end devices    | 2048 px         | Must go cloud           |
+## Choosing a strategy
 
-As long as your **longest output side ≤ 8000 px**, most modern desktop browsers work reliably. Past that line, you should start thinking about server-side.
+Pick by scenario, audience, and design complexity.
 
----
+### Decision cheat sheet
 
-## Three numbers, one relationship
+- **Client (desktop, max side ≤ 8k):** realtime and fast; `multiplier` 2–4.
+- **Server / vector (> 8k, mobile, or critical print):** [Cloud Render API](./cloud-render-api), [`@ydesign/core/node`](./node-render) (planned), or SVG / HTML where supported.
+- **Hybrid:** probe device + complexity; fall back to server / vector near the limit.
 
-When you use Ydesign you'll run into three numbers at once. Knowing which does what matters:
+### Client rendering
 
-| Name            | Belongs to                                     | Controls                                |
-| --------------- | ---------------------------------------------- | --------------------------------------- |
-| **Canvas size** | `store.width` / `store.height`                 | The "design size" you see in the editor, in pixels |
-| **`multiplier`** | Export option ([`ExportOptions`](../store-api/scenes#full-exportoptions)) | How many times bigger the output is than the canvas → decides **output pixels** |
-| **`dpi`**        | `store.dpi` (via [`store.setUnit`](../misc/units#change-the-unit-shown-in-the-ui)) | Used **only for ruler / unit-input conversion**. **Does not affect export pixels.** |
+**Good for:**
 
-### Formulas
+- Max side ~≤ 8,000 px
+- High-end desktops
+- Smaller print jobs (cards, flyers, A-series posters)
+- Live preview and instant export
 
-```
-output pixels (px) = canvas pixels × multiplier
-physical size (mm) = canvas pixels / dpi × 25.4
-effective DPI     = multiplier × (canvas pixels / physical size × 25.4)
-```
+**Limits:**
 
-### Example: A4 @ 300 DPI for print
+- Mobile / low-end devices fail easily
+- Huge exports use a lot of memory
+- Larger canvases take longer
 
-A4 is 210 × 297 mm. At 300 DPI that's **2480 × 3508** pixels.
+### Server rendering
 
-**Option 1: Canvas uses real print pixels** (recommended for print jobs)
+**Good for:**
+
+- Max side above ~8,000 px
+- Mobile / low-end users
+- Cross-device consistency
+- Batch / automation pipelines
+- Vector PDF (independent of pixel caps)
+
+**Options:**
+
+1. **[Cloud Render API](./cloud-render-api)** — hosted, no ops
+2. **[`@ydesign/core/node`](./node-render) (planned)** — self-hosted Node, data stays in your network
+
+### Hybrid
+
+Route exports by device capability:
 
 ```ts
-// Use real 300dpi pixels directly
-store.setSize({ width: 2480, height: 3508 });
-store.setUnit({ unit: 'mm', dpi: 300 });
+const isHighEndDevice =
+  (navigator.hardwareConcurrency ?? 0) >= 8 &&
+  // @ts-expect-error deviceMemory is not everywhere
+  (navigator.deviceMemory ?? 0) >= 8;
 
-// multiplier=1 is already print-grade 300 DPI
-await store.saveAsImage({
-  multiplier: 1,
-  format: 'png',
-  fileName: 'a4-print.png',
-});
+const exportDesign = async (store, multiplier = 2) => {
+  const maxSide = Math.max(store.width, store.height) * multiplier;
+
+  if (maxSide > 8000 || !isHighEndDevice) {
+    return await exportViaCloudAPI(store);
+  }
+
+  return await store.saveAsImage({ multiplier });
+};
 ```
 
-✅ Pros: Rulers, element positions are 1:1 with the print
-⚠️ Cost: Larger canvas → slower rendering, bigger JSON
+## Client HD export
 
-**Option 2: 72dpi canvas + `multiplier` upscaling**
+Use `multiplier` to scale export pixels without changing the editor canvas size. Higher values → larger, sharper output.
+
+### Understanding `multiplier`
+
+`multiplier` scales canvas width/height for the export:
 
 ```ts
-// Lightweight canvas at screen dpi
-store.setSize({ width: 595, height: 842 }); // A4 @ 72dpi
-store.setUnit({ unit: 'mm', dpi: 72 });
-
-// Upscale 4× at export → 2380×3368 ≈ 288 dpi
-await store.saveAsImage({
-  multiplier: 4,
-  format: 'png',
-});
+// Canvas: 1200 × 1200 px
+// multiplier: 2 → 2400 × 2400 px
+// multiplier: 4 → 4800 × 4800 px
+await store.saveAsImage({ multiplier: 2 });
 ```
 
-✅ Pros: Small canvas, snappy editor
-⚠️ Cost: Small type and thin strokes can drift 1-2px when scaled
+**Note:** `multiplier` controls **render pixels (sharpness)**; `dpi` / `unit` on `store` drive rulers and physical-size math. See [Units](../misc/units).
 
-**How to choose?** If print is a primary use case (covers, packaging, posters), use **Option 1**. If your product is mostly screen preview with occasional print exports, **Option 2** works fine.
+### Practical ceiling
 
----
-
-## Four ways to handle large canvases
-
-Before writing code, pick a lane using this table:
-
-| Scenario                                  | Recommended approach                                             | Runs on |
-| ----------------------------------------- | ---------------------------------------------------------------- | ------- |
-| Longest side ≤ 8000 px, desktop users     | 👉 [Approach A: scale up the canvas](#approach-a-scale-up-the-canvas--8000px-per-side) | Client |
-| Longest side ≤ 12000 px, smoother editing | 👉 [Approach B: scaled editing + multiplier](#approach-b-scaled-editing--multiplier--8000px-output) | Client |
-| Want server-side fast, no ops             | 👉 [Approach C: Cloud Render API](#approach-c-cloud-render-api-hosted-no-ceiling) | **Server** (Ydesign hosted) |
-| > 12000 px, data-sensitive, internal net  | 👉 [Approach D: self-host `@ydesign/node`](#approach-d-self-hosted-ydesignnode-planned) | **Server** (self-hosted) |
-| Mobile / low-end devices                  | 👉 Approach C or D (server)                                      | **Server** |
-| Unknown device capabilities               | 👉 [Hybrid: auto-pick strategy](#auto-pick-strategy-hybrid)      | Client + Server |
-
-> 💡 **Both server-side paths (C and D) share the same rendering core.** That means you can start with C for a quick launch and smoothly switch to D later when data sensitivity or cost becomes a concern — **the output is pixel-identical**.
-
----
-
-### Approach A: scale up the canvas (≤ 8000px per side)
-
-The most direct option. Suitable for banners and single-page posters that aren't too extreme.
+Start HD at `multiplier: 2`; for large format try `4` or `8`, and always measure on the target device:
 
 ```ts
-// 1.5m × 1m @ 150dpi banner
-// 1500 / 25.4 * 150 ≈ 8858 px → a bit over the limit
-// Drop to 120dpi: 1500 / 25.4 * 120 ≈ 7087 px ✅
-const targetDPI = 120;
-const widthMM = 1500;
-const heightMM = 1000;
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
 
-const widthPx = Math.round((widthMM / 25.4) * targetDPI);
-const heightPx = Math.round((heightMM / 25.4) * targetDPI);
+// Target ~1.2 m × 1.2 m @ 200 DPI ≈ 9,449 × 9,449 px
+// Keep the editor canvas interactive, e.g. 1,200 × 1,200
+store.setSize({ width: 1200, height: 1200 });
 
-store.setSize({ width: widthPx, height: heightPx });
-store.setUnit({ unit: 'mm', dpi: targetDPI });
+// Export at ~8× toward the target pixels
+await store.saveAsImage({ multiplier: 8 });
 ```
 
-**Fits:** Safe range (≤ 8000px), desktop users
-**Doesn't fit:** Mobile, very large formats
+**Warning:** Very high `multiplier` (e.g. 8+) can crash some devices. Prefer server rendering for critical flows.
 
-### Approach B: scaled editing + `multiplier` (≤ 8000px output)
-
-Edit with a small, responsive canvas; scale up at export time.
+### Full client example
 
 ```ts
-// Target: 3m × 2m @ 200dpi outdoor print
-// Real output pixels: 23622 × 15748 (way over the browser ceiling!)
-// Use 1/4 scale canvas: 5906 × 3937 (safe zone)
-const scale = 0.25;
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
+
+// Target: ~1.2 m × 1.2 m (1200 × 1200 mm) @ 200 DPI
+const widthMm = 1200;
+const heightMm = 1200;
 const targetDPI = 200;
-const widthMM = 3000;
-const heightMM = 2000;
+const editorDPI = 72; // common screen baseline in the editor
 
-store.setSize({
-  width: Math.round((widthMM / 25.4) * targetDPI * scale),
-  height: Math.round((heightMM / 25.4) * targetDPI * scale),
+// Editor pixels at 72 DPI for interactivity
+const editorWidth = unitToPx({ unitVal: widthMm, unit: 'mm', dpi: editorDPI });
+const editorHeight = unitToPx({ unitVal: heightMm, unit: 'mm', dpi: editorDPI });
+// ≈ 3402 × 3402 px
+
+store.setSize({ width: editorWidth, height: editorHeight });
+store.setUnit({ unit: 'mm', dpi: editorDPI });
+
+// Export sharpness: 200 / 72 ≈ 2.78
+const multiplier = targetDPI / editorDPI;
+
+await store.saveAsImage({
+  multiplier,
+  format: 'png',
+  fileName: 'banner.png',
 });
-// Keep the ruler showing the real physical size: 3000mm × 2000mm
-store.setUnit({ unit: 'mm', dpi: targetDPI * scale });
-
-// Export: multiplier = 1/scale produces the real target pixels
-await store.saveAsImage({ multiplier: 1 / scale }); // → 23622 × 15748
 ```
 
-**Fits:** Real pixels ≤ browser ceiling (roughly 160M pixels)
-**Doesn't fit:** Mobile, side > 12000 px
+## Scaled editing (rulers & DPI)
 
-### Approach C: Cloud Render API (hosted, no ceiling)
-
-When you're past the browser limit, or want rendering off users' devices without running your own infra, use the [Cloud Render API](./cloud-render-api):
+Keep a smaller canvas for fluidity while rulers still show real physical size (mm):
 
 ```ts
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
+
+// Target: 3 m × 3 m (3000 × 3000 mm), edit at 1:10
+const scale = 0.1;
+const targetMm = 3000;
+const editorDPI = 72;
+
+// Proxy canvas: 300 mm × 300 mm → ~850 × 850 px
+const editorPx = unitToPx({
+  unitVal: targetMm * scale,
+  unit: 'mm',
+  dpi: editorDPI,
+});
+
+store.setSize({ width: editorPx, height: editorPx });
+
+// Ruler reads 3000 mm (canvas is actually 300 mm)
+store.setUnit({
+  unit: 'mm',
+  dpi: editorDPI * scale, // 7.2; px × 25.4 / 7.2 ≈ 3000 mm
+});
+```
+
+On export, use the real target DPI (e.g. 200) with `multiplier`, or go server / vector. More in [Units](../misc/units).
+
+### Raster PDF: page size vs sharpness
+
+Client PDF (see [PDF export](./pdf-export)) is usually a **raster PDF** (each page is a bitmap embedded in PDF). Separate two ideas:
+
+- **Physical page size:** from canvas pixels and `dpi` (when UI uses `mm`: \( mm = px \times 25.4 / dpi \))
+- **Render sharpness:** from `multiplier` — effective DPI ≈ `dpi × multiplier` (conceptually)
+
+Image export example:
+
+```ts
+await store.saveAsImage({
+  fileName: 'design.png',
+  multiplier: 2,
+});
+```
+
+Full raster PDF options, bleed, and crop marks: [PDF export](./pdf-export). For large format at very high `multiplier`, prefer server or vector PDF.
+
+## Asset swap strategy
+
+Use low-res previews while editing; swap to high-res originals only before export.
+
+### Store high-res URLs in custom fields
+
+```ts
+// When adding an image, keep both preview and high-res
+element.set({
+  src: 'https://example.com/preview-800px.jpg',
+  // Fabric / Ydesign custom field — serializes with toJSON
+  // (name is up to you: keyValues / custom / …)
+  custom: {
+    highResSrc: 'https://example.com/original-5000px.jpg',
+  },
+});
+```
+
+### Swap before export
+
+```ts
+import type { StoreType } from '@ydesign/react-editor/model/store';
+
+const swapHighResAssets = async (store: StoreType) => {
+  const canvas = store.editor?.canvas;
+  if (!canvas) return () => {};
+
+  const originals: { obj: any; src: string }[] = [];
+
+  for (const obj of canvas.getObjects()) {
+    const highRes = obj.custom?.highResSrc;
+    if (obj.type === 'image' && highRes) {
+      originals.push({ obj, src: obj.getSrc?.() ?? obj.src });
+      await obj.setSrc(highRes);
+      obj.setCoords();
+    }
+  }
+  canvas.requestRenderAll();
+
+  return () => {
+    originals.forEach(({ obj, src }) => {
+      void obj.setSrc(src);
+    });
+    canvas.requestRenderAll();
+  };
+};
+
+const restore = await swapHighResAssets(store);
+try {
+  await store.saveAsImage({ multiplier: 4, format: 'png' });
+} finally {
+  restore();
+}
+```
+
+> In production, wrap swap/restore in a helper and wait for async `setSrc` loads before exporting.
+
+### Validate image resolution
+
+Use [`getImageSize`](https://github.com/yitu-design/react-fabric-editor/blob/master/packages/react-editor/src/utils/image.ts):
+
+```ts
+import { getImageSize } from '@ydesign/react-editor/utils/image';
+
+const validateImageResolution = async (src: string, targetDPI: number, widthMm: number, heightMm: number) => {
+  const requiredWidth = (widthMm * targetDPI) / 25.4;
+  const requiredHeight = (heightMm * targetDPI) / 25.4;
+  const { width, height } = await getImageSize(src);
+
+  const ok = width >= requiredWidth && height >= requiredHeight;
+  if (!ok) {
+    console.warn(
+      `Image (${width}×${height}) may be too small for ` +
+        `${widthMm}×${heightMm} mm @ ${targetDPI} DPI ` +
+        `(need ~${Math.ceil(requiredWidth)}×${Math.ceil(requiredHeight)} px)`
+    );
+  }
+  return ok;
+};
+```
+
+## Vector PDF export
+
+Vector PDF ignores pixel caps. Use hosted cloud render or a self-hosted Node package.
+
+### Cloud Render API
+
+Hosted endpoints today are mainly **raster** (`format: jpeg | png | webp` + `multiplier`). Full request shape: [Cloud Render API](./cloud-render-api).
+
+```ts
+const json = store.toJSON();
+
 const res = await fetch('https://api.ydesign.com/api/render/image', {
   method: 'POST',
   headers: {
@@ -189,407 +312,98 @@ const res = await fetch('https://api.ydesign.com/api/render/image', {
     Authorization: 'Bearer YOUR_API_KEY',
   },
   body: JSON.stringify({
-    json: store.toJSON(),
+    json,
     format: 'png',
-    multiplier: 8, // Cloud supports up to 8×, client typically ≤ 4
-    fonts: store.fonts.map(f => ({
-      fontFamily: f.fontFamily,
-      url: f.url,
-    })),
+    multiplier: 4,
+    fonts: [
+      /* custom font URLs used in the design */
+    ],
   }),
 });
 
 const { url } = await res.json();
-window.open(url, '_blank');
 ```
 
-**Characteristics:**
+Vector PDF (`format: 'pdf', vector: true`) is planned and will align with cloud render / `@ydesign/pdf-export`. Until then, prefer high-`multiplier` raster cloud render or self-hosted Node for large format.
 
-- ☁️ **Hosted service, 5 minutes to integrate** — just grab an API key
-- 🚀 Zero infrastructure, elastic scaling, maintained by Ydesign
-- 💰 Per-call billing (enterprise plan), see [pricing](/pricing)
-- ⚠️ JSON is uploaded to Ydesign servers. Evaluate for data-sensitive scenarios.
-
-**Fits:**
-
-- Real output > 12000 px per side
-- Mobile / low-end device users
-- Batch generation (1000 variant images)
-- Background cron / message queue consumers
-- Quick-launch, no-ops priority
-
-Full reference: [Cloud Render API](./cloud-render-api).
-
-### Approach D: self-hosted `@ydesign/node` (planned)
-
-If you **don't want to rely on an external cloud service** (data sensitivity, existing internal rendering cluster, cost pressure, air-gapped deployment), use our upcoming standalone Node package:
-
-```bash
-# 🚧 Planned — not yet published
-pnpm add @ydesign/node
-```
+### Node packages (`@ydesign/pdf-export` / `@ydesign/core/node`)
 
 ```ts
-// Planned API design (see node-render.md)
-import { createRenderer } from '@ydesign/node';
+// Planned vector PDF API shape
+import { jsonToPDF } from '@ydesign/pdf-export';
 
-const renderer = await createRenderer({ concurrency: 5 });
-
-const png = await renderer.jsonToImage(store.toJSON(), {
-  format: 'png',
-  multiplier: 8,
-  fonts: [
-    { fontFamily: 'AlibabaPuHuiTi_2_115_Black', url: 'https://cdn/.../.ttf' },
-  ],
-});
-
-// Vector PDF: resolution-independent, 3m × 5m prints in seconds
-const pdf = await renderer.jsonToPDF(store.toJSON(), { vector: true });
-
-await renderer.close();
+const json = store.toJSON();
+await jsonToPDF(json, './output.pdf');
 ```
 
-**Characteristics:**
+Self-hosted headless: [Server-side image generation](./node-render). Client raster PDF: [PDF export](./pdf-export).
 
-- 🏠 **Runs entirely on your own server**, data never leaves your network
-- 🧩 **Same engine** as the [Cloud Render API](./cloud-render-api) — pixel-identical output, smooth migration
-- 🎨 Supports `jsonToImage` / `jsonToPDF` (including vector PDF)
-- 💪 You handle deployment and ops (Docker image + Helm Chart will ship together)
+## SVG / HTML alternatives
 
-**Fits:**
+For resolution-independent intermediates, export SVG / HTML (element support varies; complex filters may not be 1:1). For pixel-perfect delivery, stick to PNG / JPEG or PDF. Overview: [Export & Import](./overview).
 
-- Data-sensitive (design JSON can't be sent to an external API)
-- Existing internal Node clusters, drop it in directly
-- Cost-sensitive at high call volumes (you only pay for your own servers)
-- Air-gapped / on-prem deployments
+## Example: 3 m × 3 m banner (3000 × 3000 mm @ 200 DPI)
 
-### Approach C vs D at a glance
+**Recommended (server):**
 
-| Dimension       | ☁️ C: Cloud Render API | 🏠 D: `@ydesign/node` (planned) |
-| --------------- | ---------------------- | ------------------------------- |
-| Deployment      | Ydesign hosted         | Your own Node service           |
-| Onboarding      | 5 minutes for API key  | Set up env + production deploy  |
-| Data leaves net | Yes, JSON uploaded     | No, stays internal              |
-| Rendering core  | **Same**               | **Same**                        |
-| Vector PDF      | Yes                    | Yes                             |
-| Scale-out       | Elastic, by plan       | You scale it                    |
-| Cost model      | Per-call billing       | Just your server costs          |
-| Best fit        | Fast launch, no ops    | Data sensitive, internal, cost  |
+- Submit `store.toJSON()` to the [Cloud Render API](./cloud-render-api) and raise `multiplier` as needed.
+- Source images need ~**23,622 px** per side (\(3000 \times 200 / 25.4\)) to stay sharp at 200 DPI.
 
-> 📖 **Full deployment guide**: [Server-side image generation (Node.js)](./node-render) — complete with API reference, font handling, Docker deployment, concurrency strategies, BullMQ queues, and more.
+**Client trial (powerful desktops only):**
 
-**Progress:** The rendering core is done (it's what powers the Cloud Render API today). We're splitting it into a publishable standalone package. Follow progress via [GitHub Discussions](https://github.com/liaojunhao/react-fabric-editor/discussions) or the [roadmap](/roadmap).
-
-**Recommended migration path:** Launch with C quickly → move to D once you're sure you need self-hosting.
-
----
-
-## Auto-pick strategy (hybrid)
-
-In a real product you often don't know the user's device — could be an M3 MacBook Pro, could be a mid-range Android. And you may run both "cloud" and "self-hosted" server paths. Factor it out:
-
-```ts
-// packages/editor/src/utils/export-strategy.ts
-import { isMobile } from './screen';
-
-/**
- * Render destination:
- * - 'client'      → client-side export (store.saveAsImage)
- * - 'cloud'       → Ydesign Cloud Render API (hosted)
- * - 'self-hosted' → your own @ydesign/node service
- */
-type Strategy = 'client' | 'cloud' | 'self-hosted';
-
-interface PickStrategyOptions {
-  /** Canvas width */
-  canvasWidth: number;
-  /** Canvas height */
-  canvasHeight: number;
-  /** Export multiplier */
-  multiplier: number;
-  /**
-   * Server preference:
-   * - 'cloud' (default) → use cloud when self-hosted isn't available
-   * - 'self-hosted' → prefer self-hosted when available
-   */
-  serverPreference?: 'cloud' | 'self-hosted';
-}
-
-export function pickExportStrategy({
-  canvasWidth,
-  canvasHeight,
-  multiplier,
-  serverPreference = 'cloud',
-}: PickStrategyOptions): Strategy {
-  const maxSide = Math.max(canvasWidth, canvasHeight) * multiplier;
-
-  // Mobile is very unfriendly to large canvases → always server
-  if (isMobile()) return serverPreference;
-
-  // @ts-expect-error navigator.deviceMemory isn't in the standard types but most browsers support it
-  const lowMemory = (navigator.deviceMemory ?? 8) < 4;
-  if (lowMemory) return serverPreference;
-
-  // Desktop ≤ 8000px goes client, else server
-  return maxSide <= 8000 ? 'client' : serverPreference;
-}
-```
-
-Then at the business layer:
-
-```tsx
-import { observer } from 'mobx-react-lite';
-import { Button, message } from 'antd';
-import { pickExportStrategy } from './utils/export-strategy';
-
-export const ExportButton = observer(({ store }) => {
-  const exportAt = async (multiplier: number) => {
-    const strategy = pickExportStrategy({
-      canvasWidth: store.width,
-      canvasHeight: store.height,
-      multiplier,
-      // If you've deployed @ydesign/node → set to 'self-hosted'
-      // Otherwise keep the default 'cloud'
-      serverPreference: 'cloud',
-    });
-
-    const key = 'export';
-    message.loading({ content: 'Exporting…', key });
-
-    const payload = {
-      json: store.toJSON(),
-      format: 'png',
-      multiplier,
-      fonts: store.fonts.map(f => ({ fontFamily: f.fontFamily, url: f.url })),
-    };
-
-    let url: string;
-    if (strategy === 'client') {
-      await store.saveAsImage({ multiplier, format: 'png' });
-      message.success({ content: 'Exported', key });
-      return;
-    } else if (strategy === 'cloud') {
-      // Approach C: Ydesign Cloud Render
-      const res = await fetch('https://api.ydesign.com/api/render/image', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${import.meta.env.VITE_YDESIGN_KEY}`,
-        },
-        body: JSON.stringify(payload),
-      });
-      ({ url } = await res.json());
-    } else {
-      // Approach D: self-hosted @ydesign/node
-      const res = await fetch('/api/internal/render', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      ({ url } = await res.json());
-    }
-
-    window.open(url, '_blank');
-    message.success({ content: 'Rendered', key });
-  };
-
-  return <Button onClick={() => exportAt(4)}>Export 4× HD</Button>;
-});
-```
-
-> 💡 If you deploy **both** (cloud as fallback, self-hosted as primary), you can build a **three-tier fallback**: self-hosted → cloud → client. Gives users the best success rate.
-
----
-
-## Asset swapping: edit with small, export with large
-
-This is the **single most important optimization** when doing large-format exports.
-
-Scenario: a user uploads an 8000×6000 original but it only occupies a small area on the A4 canvas. Loading the original in the editor causes:
-
-- Memory explosion (180MB per image once decoded)
-- Dragging lag
-- Huge JSON with base64 payloads
-
-The standard practice: **edit with a preview image (800px), swap to original just before export**.
-
-### 1. Keep both URLs at upload time
-
-`setUploadFunc` (see [custom image upload](../config#how-to-change-image-upload-behavior)) lets you return extended fields alongside the image. Store the high-resolution URL on the object's `keyValues`:
-
-```ts
-editor.setUploadFunc(async file => {
-  // Upload the original
-  const originalUrl = await uploadToOSS(file);
-  // Generate an 800px preview
-  const previewUrl = await generateThumb(file, 800);
-
-  return {
-    url: previewUrl, // What the editor loads
-    keyValues: {
-      hdSrc: originalUrl, // Remember the HD location
-    },
-  };
-});
-```
-
-> 💡 `keyValues` is Ydesign's custom-field layer on top of Fabric objects. It survives `toJSON` and won't get lost.
-
-### 2. Swap just before export
-
-```ts
-async function exportHD(store, multiplier = 4) {
-  // Collect images that need swapping
-  const images = store.editor!.customCanvas.canvas.getObjects()
-    .filter(o => o.type === 'image' && (o as any).keyValues?.hdSrc) as FabricImage[];
-
-  // Remember originals, swap in HD versions
-  const originals: { img: FabricImage; src: string }[] = [];
-  await Promise.all(
-    images.map(async img => {
-      originals.push({ img, src: img.getSrc() });
-      await img.setSrc((img as any).keyValues.hdSrc, { crossOrigin: 'anonymous' });
-    }),
-  );
-  store.editor!.customCanvas.canvas.requestRenderAll();
-
-  try {
-    await store.saveAsImage({ multiplier, format: 'png' });
-  } finally {
-    // Always restore previews so the editor stays snappy
-    await Promise.all(
-      originals.map(({ img, src }) => img.setSrc(src, { crossOrigin: 'anonymous' })),
-    );
-    store.editor!.customCanvas.canvas.requestRenderAll();
-  }
-}
-```
-
-### 3. Validate resolution up front
-
-Let the operations team / users know early: "This image will look blurry at 300 DPI":
-
-```ts
-/**
- * Check whether an image is sharp enough for the target print size.
- */
-export async function validateImageResolution(
-  src: string,
-  widthMM: number,
-  heightMM: number,
-  targetDPI = 300,
-): Promise<{ ok: boolean; actual: [number, number]; required: [number, number] }> {
-  const requiredW = Math.round((widthMM / 25.4) * targetDPI);
-  const requiredH = Math.round((heightMM / 25.4) * targetDPI);
-
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const i = new Image();
-    i.crossOrigin = 'anonymous';
-    i.onload = () => resolve(i);
-    i.onerror = reject;
-    i.src = src;
-  });
-
-  return {
-    ok: img.naturalWidth >= requiredW && img.naturalHeight >= requiredH,
-    actual: [img.naturalWidth, img.naturalHeight],
-    required: [requiredW, requiredH],
-  };
-}
-```
-
-Use in product code:
-
-```ts
-const r = await validateImageResolution(file.src, 210, 297, 300);
-if (!r.ok) {
-  Modal.warn({
-    title: 'Image resolution too low',
-    content: `Currently ${r.actual[0]}×${r.actual[1]}. Printing A4 @ 300dpi needs at least ${r.required[0]}×${r.required[1]}`,
-  });
-}
-```
-
----
+- Edit on a small canvas (e.g. 1,200 × 1,200) and export at a very high `multiplier`. Expect instability — production should use the server path.
 
 ## Best practices
 
-Editor performance:
+### Editor performance
 
-- ✅ Always load previews in the editor; keep HD URLs on `keyValues.hdSrc`
-- ✅ Force thumbnail generation for images larger than 5MB
-- ✅ [Configure CORS](../misc/cors) and serve HD assets via CDN
+- Prefer **small previews** in the editor
+- Keep high-res URLs in custom fields
+- Swap to high-res **only at export time**
+- Smaller source previews → smoother editing
 
-Export strategy:
+### Asset management
 
-- ✅ Use `pickExportStrategy` to auto-route by device and output size
-- ✅ For print materials prefer "canvas at real pixels + `multiplier: 1`"
-- ✅ Anything over 8000px per side goes straight to server-side (cloud or self-hosted)
-- ✅ Batch / background jobs always go server-side
-- ✅ Data-sensitive or private deployments prefer self-hosted [`@ydesign/node`](./node-render)
-- ✅ Quick launch with no ops → [Cloud Render API](./cloud-render-api)
+- **Store high-res URLs separately** — don’t load originals in the editor
+- **Validate resolution** against target DPI and physical size (mm)
+- **Warn early** when uploads are below print sharpness
+- **Serve high-res via CDN**
 
-Asset management:
+### Export strategy
 
-- ✅ Validate image resolution at upload time against the current canvas print needs
-- ✅ Fonts and images must be fetchable by the server (public access + CORS open)
-- ✅ Cloud Render URLs **only live for 24 hours** — copy to your own OSS immediately
-
----
+- **Measure client export on the target device**
+- **Raise timeouts** — huge server jobs can take minutes
+- **Watch memory** — large exports are RAM-heavy
+- **Show progress** — loading / polling for long jobs
 
 ## Troubleshooting
 
-### Q1: The exported image is all white or transparent
+### Canvas exceeds browser limits
 
-Almost always: **canvas exceeds the browser ceiling**.
+**Symptoms:** failed export, crash, or corrupted output.
 
-**Diagnose:** The console will show a warning, or `toDataURL` returns an abnormal base64 (not starting with the usual `data:image/png;base64,iVBORw`).
+**Fixes:**
 
-**Fix:**
+- Lower canvas size or `multiplier`
+- Switch to server (cloud or Node)
+- Use vector PDF / SVG when possible
 
-- Lower the `multiplier`, or
-- Shrink `store.width / height`, or
-- Go [cloud](./cloud-render-api)
+### Server timeouts
 
-### Q2: Mobile Safari freezes after export
+**Symptoms:** request times out before completion.
 
-Mobile canvas memory is much tighter than desktop. Route aggressively:
+**Fixes:**
 
-```ts
-if (isMobile()) {
-  // Force cloud on mobile
-  return await exportViaCloud(store, multiplier);
-}
-```
+- Raise HTTP timeout (5+ minutes for huge jobs)
+- Prefer async jobs + poll / Webhook over long sync requests
+- Simplify the design
+- Use [Cloud Render API](./cloud-render-api) hosted queues
 
-### Q3: Print shop says the fonts look blurry at the edges
+## Related docs
 
-Usually **`multiplier` is too low**. Print needs at least 300 DPI, meaning:
-
-```
-multiplier >= 300 / canvas-effective-dpi
-```
-
-If your canvas is a 72dpi design and print needs 300 DPI, use at least `multiplier: 4.2`.
-
-### Q4: `multiplier: 8` crashes the browser
-
-Client-side export is capped by browser memory. **Empirically 4× is the stable ceiling for most desktop devices.** For higher, use the [Cloud Render API](./cloud-render-api) (supports up to 8×).
-
-### Q5: Cloud-rendered output doesn't match the client preview
-
-Check two things:
-
-1. **Were fonts sent?** The `fonts` array must cover every non-system font. See [fonts guide](../misc/fonts-consistency).
-2. **Can the server reach your images?** No login-gated URLs. See [CORS guide](../misc/cors).
-
----
-
-## Further reading
-
-- 👉 [Units & measurements](../misc/units) — the full story on `dpi` / `multiplier` / unit conversion
-- 👉 [Cloud Render API](./cloud-render-api) — Approach C, Ydesign-hosted server-side rendering
-- 👉 [Server-side image generation (Node.js)](./node-render) — Approach D, full `@ydesign/node` deployment guide
-- 👉 [Scenes & import/export](../store-api/scenes#export-as-image-png--jpeg--webp) — `toDataURL` / `toBlob` / `saveAsImage` API
-- 👉 [Font consistency](../misc/fonts-consistency) — keeping fonts consistent across client and server
-- 👉 [CORS](../misc/cors) — CORS for remote images / fonts
+- [PDF export](./pdf-export) — client raster PDF & selection guide
+- [Cloud Render API](./cloud-render-api) — hosted server render
+- [Server-side image generation](./node-render) — self-hosted Node
+- [Units](../misc/units) — DPI, `mm`, and `multiplier`
+- [Export & Import overview](./overview)
+- [Scenes & I/O](../store-api/scenes) — `toDataURL` / `toBlob` / `saveAsImage`

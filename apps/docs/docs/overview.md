@@ -267,4 +267,4 @@ editor.hotkeyHandler.bind({
 - 👉 [云渲染 API](./export-import/cloud-render-api) —— 服务端批量生成 / 高清导出
 - 👉 [案例展示](/showcase) —— 典型应用场景
 
-遇到问题或有功能建议？欢迎到 [GitHub Issues](https://github.com/liaojunhao/react-fabric-editor/issues) 提。想投票决定路线图？[路线图](/roadmap)页面见。
+遇到问题或有功能建议？欢迎到 [GitHub Issues](https://github.com/liaojunhao/react-fabric-editor/issues) 提。想投票决定路线图？见 [路线图](https://yitu.featurebase.app/roadmap)。

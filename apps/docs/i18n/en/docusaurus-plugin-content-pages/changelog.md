@@ -26,6 +26,25 @@ All public packages are still in the **0.x** range; some APIs may evolve based o
 
 Canvas rendering core — wraps Fabric.js v6, UI-framework agnostic.
 
+### 0.4.4
+
+**Patch Changes**
+
+- Rotation control polish:
+  - Rotation handle restyled as a white circular button with Lucide `refresh-ccw` (Gaoding-style), connector line hidden
+  - Hover / drag shows a Lucide `rotate-ccw` custom cursor
+  - Restoring controls after crop exit goes through the latest `createControls` (includes the above)
+
+### 0.4.3
+
+**Patch Changes**
+
+- cbaf0b1: Rotation interaction and toolbar angle editing:
+  - **@ydesign/core**: Extend default `mtr`; hold Shift to snap every 10° (Fabric `snapAngle` + `rotationWithSnapping`, avoids anchor drift); show an angle overlay beside the handle while dragging; add `objectsHandler.setAngle()` so typed angles go through centered `rotate()`.
+  - **@ydesign/react-editor**: Editable angle input in the top bar (`AnglePicker`); move placeholder “remove background / inpaint” out of the built-in image toolbar — inject via `components` / `extendToolbar` (e.g. demo `custom-toolbar`).
+
+> Only major capability changes are listed; minor fixes and dependency bumps are omitted. Full history is in Git.
+
 ### 0.4.2
 
 - HistoryHandler adds `exportStacks` / `importStacks` to export and restore per-page canvas undo/redo stacks for the unified multi-page history timeline.
@@ -81,6 +100,25 @@ Framework-agnostic editor state: MobX-State-Tree store + Project layer.
 ## `@ydesign/react-editor`
 
 Official React editor UI — built-in shadcn components on MobX + mobx-state-tree.
+
+### 0.8.2
+
+**Patch Changes**
+
+- cbaf0b1: Rotation interaction and toolbar angle editing:
+  - **@ydesign/core**: Extend default `mtr`; hold Shift to snap every 10° (Fabric `snapAngle` + `rotationWithSnapping`, avoids anchor drift); show an angle overlay beside the handle while dragging; add `objectsHandler.setAngle()` so typed angles go through centered `rotate()`.
+  - **@ydesign/react-editor**: Editable angle input in the top bar (`AnglePicker`); move placeholder “remove background / inpaint” out of the built-in image toolbar — inject via `components` / `extendToolbar` (e.g. demo `custom-toolbar`).
+
+- Updated dependencies [cbaf0b1]
+  - @ydesign/core@0.4.3
+
+> Only major capability changes are listed; minor fixes, legacy UI migration notes, and dependency bumps are omitted. Full history is in Git.
+
+### 0.8.1
+
+**Patch Changes**
+
+- Fix missing main entry type declarations (`app.d.ts` not emitted).
 
 ### 0.8.0
 

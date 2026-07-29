@@ -734,5 +734,440 @@
   "theme.tags.tagsPageTitle": {
     "message": "Tags",
     "description": "The title of the tag list page"
+  },
+  "roadmap.item.collab.title": {
+    "message": "Realtime collaboration"
+  },
+  "roadmap.item.collab.desc": {
+    "message": "Multi-user editing on one canvas; cursors, permissions, and conflict merge still TBD."
+  },
+  "roadmap.item.pptx-editor.title": {
+    "message": "PPTX presentation editing"
+  },
+  "roadmap.item.pptx-editor.desc": {
+    "message": "Import .pptx, edit page by page, export back to .pptx — Ydesign as PowerPoint in the browser."
+  },
+  "roadmap.item.context-menu.title": {
+    "message": "Canvas context menu"
+  },
+  "roadmap.item.context-menu.desc": {
+    "message": "Native <ContextMenu />, register items and transforms by element type."
+  },
+  "roadmap.item.tooltip.title": {
+    "message": "Floating tooltip toolbar"
+  },
+  "roadmap.item.tooltip.desc": {
+    "message": "Floating action bar that follows the selection; content switches by type."
+  },
+  "roadmap.item.vue-package.title": {
+    "message": "@ydesign/vue official package"
+  },
+  "roadmap.item.vue-package.desc": {
+    "message": "Vue 3 UI layer aligned with the React API, sharing @ydesign/core."
+  },
+  "roadmap.item.mobile.title": {
+    "message": "Mobile compatibility"
+  },
+  "roadmap.item.mobile.desc": {
+    "message": "Touch gestures, layout, and panel adaptation for phones and tablets."
+  },
+  "roadmap.item.file-io.title": {
+    "message": "PSD / AI / PPT import & export"
+  },
+  "roadmap.item.file-io.desc": {
+    "message": "Bridge common design and presentation formats to cut migration cost from Photoshop / Illustrator / PowerPoint."
+  },
+  "roadmap.item.cmyk.title": {
+    "message": "CMYK support"
+  },
+  "roadmap.item.cmyk.desc": {
+    "message": "Color modes and export for print workflows."
+  },
+  "roadmap.item.clip-mask-edit.title": {
+    "message": "Editable clipping masks on canvas"
+  },
+  "roadmap.item.clip-mask-edit.desc": {
+    "message": "Edit mask content and paths on-canvas without leaving edit mode."
+  },
+  "roadmap.item.node-layout-enhance.title": {
+    "message": "@ydesign/node layout enhancements"
+  },
+  "roadmap.item.node-layout-enhance.desc": {
+    "message": "On top of base cloud render, improve layout/typesetting for @ydesign/node (layout polish, more stable batch output)."
+  },
+  "roadmap.item.iframe-embed.title": {
+    "message": "iframe embed protocol"
+  },
+  "roadmap.item.iframe-embed.desc": {
+    "message": "Standardized iframe embed protocol for safe, controlled host integration."
+  },
+  "roadmap.item.cloud-render-npm.title": {
+    "message": "@ydesign/node base cloud-render package"
+  },
+  "roadmap.item.cloud-render-npm.desc": {
+    "message": "Ship installable @ydesign/node first: server/batch render of canvas JSON, foundation for later layout enhancements."
+  },
+  "roadmap.item.excel-batch-render.title": {
+    "message": "Batch merge (Excel → images)"
+  },
+  "roadmap.item.excel-batch-render.desc": {
+    "message": "Drive one template with Excel/table copy and images via @ydesign/node batch render — ID photos, posters, etc."
+  },
+  "roadmap.item.ai-outpaint.title": {
+    "message": "Smart outpainting"
+  },
+  "roadmap.item.ai-outpaint.desc": {
+    "message": "Expand the canvas outward while keeping the subject composition."
+  },
+  "roadmap.item.ai-bg-gen.title": {
+    "message": "Background generation"
+  },
+  "roadmap.item.ai-bg-gen.desc": {
+    "message": "One-click backgrounds for canvas/subject; bring your own inference backend."
+  },
+  "roadmap.item.avatar-leaderboard.title": {
+    "message": "Avatar leaderboard"
+  },
+  "roadmap.item.avatar-leaderboard.desc": {
+    "message": "Leaderboard UX and editing for avatar-style design scenarios."
+  },
+  "roadmap.item.multi-page.title": {
+    "message": "Multi-page"
+  },
+  "roadmap.item.multi-page.desc": {
+    "message": "pages API + bottom Pages strip; multiple JSONs on one canvas with load/export and undo timeline."
+  },
+  "roadmap.item.ai-inpaint-cutout.title": {
+    "message": "AI inpaint & cutout"
+  },
+  "roadmap.item.ai-inpaint-cutout.desc": {
+    "message": "SidePanel + Toolbar: brush / rect / lasso inpaint and one-click cutout."
+  },
+  "roadmap.item.guidelines.title": {
+    "message": "Smart guides & snapping"
+  },
+  "roadmap.item.guidelines.desc": {
+    "message": "Center / equal-gap / align guides while dragging; two-stage hint-then-snap."
+  },
+  "roadmap.item.image-stroke.title": {
+    "message": "Smart image stroke"
+  },
+  "roadmap.item.image-stroke.desc": {
+    "message": "Auto edge from alpha; dashed / inner / outer strokes."
+  },
+  "page.showcase.cat.all": {
+    "message": "All"
+  },
+  "page.showcase.cat.social": {
+    "message": "Social media"
+  },
+  "page.showcase.cat.ecom": {
+    "message": "E-commerce & product customization"
+  },
+  "page.showcase.cat.print": {
+    "message": "Print & production"
+  },
+  "page.showcase.cat.business": {
+    "message": "Business tools"
+  },
+  "page.showcase.cat.ai": {
+    "message": "AI & automation"
+  },
+  "page.showcase.label.scenario": {
+    "message": "📖 Scenario"
+  },
+  "page.showcase.label.pain": {
+    "message": "😣 Pain points"
+  },
+  "page.showcase.label.helps": {
+    "message": "✨ How Ydesign helps"
+  },
+  "page.showcase.item.social-poster.title": {
+    "message": "Social media poster tool"
+  },
+  "page.showcase.item.social-poster.scenario": {
+    "message": "Users swap copy / colors / hero on a poster template and export multiple sizes in one click."
+  },
+  "page.showcase.item.social-poster.pain.0": {
+    "message": "Canva-like SaaS is pricey and hosts assets on their servers — privacy concerns"
+  },
+  "page.showcase.item.social-poster.pain.1": {
+    "message": "Homegrown canvas editors are painful (undo/redo, fonts, export fidelity)"
+  },
+  "page.showcase.item.social-poster.pain.2": {
+    "message": "Need batch multi-size exports per platform"
+  },
+  "page.showcase.item.social-poster.helps.0": {
+    "message": "✨ Full UI out of the box — up and running in about an hour"
+  },
+  "page.showcase.item.social-poster.helps.1": {
+    "message": "☁️ Cloud Render API for batch export in one request"
+  },
+  "page.showcase.item.social-poster.helps.2": {
+    "message": "🎯 Wire assets / fonts / templates to your own backend"
+  },
+  "page.showcase.item.social-poster.link.0": {
+    "message": "Full editor demo"
+  },
+  "page.showcase.item.social-poster.link.1": {
+    "message": "Cloud Render API"
+  },
+  "page.showcase.item.tshirt.title": {
+    "message": "T-shirt / phone-case self-serve design"
+  },
+  "page.showcase.item.tshirt.scenario": {
+    "message": "A “Design it yourself” button on a PDP opens a canvas for text and uploads; checkout produces print-ready high-res PNG."
+  },
+  "page.showcase.item.tshirt.pain.0": {
+    "message": "Must stay stable inside WebViews (mobile gestures)"
+  },
+  "page.showcase.item.tshirt.pain.1": {
+    "message": "Export needs transparent background + ~300 DPI print resolution"
+  },
+  "page.showcase.item.tshirt.pain.2": {
+    "message": "Must sync with orders — designs save and reopen faithfully"
+  },
+  "page.showcase.item.tshirt.helps.0": {
+    "message": "📱 Built-in mobile breakpoints and gestures"
+  },
+  "page.showcase.item.tshirt.helps.1": {
+    "message": "🖨️ Transparent BG + 4× multiplier exports straight to the print shop"
+  },
+  "page.showcase.item.tshirt.helps.2": {
+    "message": "💾 store.toJSON() saves the design; reopen without drift"
+  },
+  "page.showcase.item.tshirt.link.0": {
+    "message": "T-shirt designer demo"
+  },
+  "page.showcase.item.tshirt.link.1": {
+    "message": "Ydesign Button popup integration"
+  },
+  "page.showcase.item.book-cover.title": {
+    "message": "Book / album cover design online"
+  },
+  "page.showcase.item.book-cover.scenario": {
+    "message": "Publishers and indie creators finish cover flat designs in the browser with a live 3D mockup, then send to print."
+  },
+  "page.showcase.item.book-cover.pain.0": {
+    "message": "Flat design must match the 3D mockup WYSIWYG"
+  },
+  "page.showcase.item.book-cover.pain.1": {
+    "message": "Bleed, CMYK, and DPI are easy to get wrong"
+  },
+  "page.showcase.item.book-cover.pain.2": {
+    "message": "Font differences break print vs screen preview"
+  },
+  "page.showcase.item.book-cover.helps.0": {
+    "message": "👁️ reaction + multiplier: 0.3 for smooth live preview"
+  },
+  "page.showcase.item.book-cover.helps.1": {
+    "message": "📏 Built-in bleed + unit conversion (mm / in / pt / px)"
+  },
+  "page.showcase.item.book-cover.helps.2": {
+    "message": "🔤 Font consistency guide + server normalization tips"
+  },
+  "page.showcase.item.book-cover.link.0": {
+    "message": "Book cover editor demo"
+  },
+  "page.showcase.item.book-cover.link.1": {
+    "message": "Font consistency"
+  },
+  "page.showcase.item.id-photo.title": {
+    "message": "ID photo / smart cutout app"
+  },
+  "page.showcase.item.id-photo.scenario": {
+    "message": "Upload a casual photo, pick inch/passport size; AI removes background, fills color, crops to spec, then download to print."
+  },
+  "page.showcase.item.id-photo.pain.0": {
+    "message": "AI cutouts still need manual edge fixes"
+  },
+  "page.showcase.item.id-photo.pain.1": {
+    "message": "ID size rules vary widely by country"
+  },
+  "page.showcase.item.id-photo.pain.2": {
+    "message": "Export should include print guides / imposition"
+  },
+  "page.showcase.item.id-photo.helps.0": {
+    "message": "🎯 AI inpaint (brush / rect / lasso) to fix cutout edges"
+  },
+  "page.showcase.item.id-photo.helps.1": {
+    "message": "📐 Built-in ID photo panel with common sizes"
+  },
+  "page.showcase.item.id-photo.helps.2": {
+    "message": "🖨️ Cloud Render API supports imposition exports"
+  },
+  "page.showcase.item.id-photo.link.0": {
+    "message": "Built-in ID photo panel"
+  },
+  "page.showcase.item.enterprise-poster.title": {
+    "message": "Internal marketing asset platform"
+  },
+  "page.showcase.item.enterprise-poster.scenario": {
+    "message": "Brand / marketing / HR produce marketing art daily with few designers. Designers prep templates; business users only swap titles / dates / avatars and self-serve export."
+  },
+  "page.showcase.item.enterprise-poster.pain.0": {
+    "message": "Designers make 10 templates; business ships 1000 assets"
+  },
+  "page.showcase.item.enterprise-poster.pain.1": {
+    "message": "Brand elements (color, fonts, logo) must stay locked"
+  },
+  "page.showcase.item.enterprise-poster.pain.2": {
+    "message": "Must integrate internal DAM / SSO / permissions"
+  },
+  "page.showcase.item.enterprise-poster.helps.0": {
+    "message": "🔒 Element lock (LockHandler) for critical design protection"
+  },
+  "page.showcase.item.enterprise-poster.helps.1": {
+    "message": "🧩 Side panel / toolbar fully replaceable with internal components"
+  },
+  "page.showcase.item.enterprise-poster.helps.2": {
+    "message": "🔌 setBaseURL / setAPI to your own backend"
+  },
+  "page.showcase.item.enterprise-poster.link.0": {
+    "message": "Customizations"
+  },
+  "page.showcase.item.enterprise-poster.link.1": {
+    "message": "setAPI backend wiring"
+  },
+  "page.showcase.item.ai-batch.title": {
+    "message": "AI batch asset generation"
+  },
+  "page.showcase.item.ai-batch.scenario": {
+    "message": "E-commerce ops fill a sheet with SKU names and selling points; the system merges templates into thousands of product images for listing."
+  },
+  "page.showcase.item.ai-batch.pain.0": {
+    "message": "Manual throughput ~50 images/day — doesn’t scale"
+  },
+  "page.showcase.item.ai-batch.pain.1": {
+    "message": "Need server-side generation, not ops exporting one-by-one"
+  },
+  "page.showcase.item.ai-batch.pain.2": {
+    "message": "Custom brand fonts inside the images"
+  },
+  "page.showcase.item.ai-batch.helps.0": {
+    "message": "☁️ Cloud Render /api/render/image is batch-native"
+  },
+  "page.showcase.item.ai-batch.helps.1": {
+    "message": "🔤 Declare fonts by URL in the request body"
+  },
+  "page.showcase.item.ai-batch.helps.2": {
+    "message": "⚡ Up to 8× multiplier — enough for print and e-com"
+  },
+  "page.showcase.item.ai-batch.link.0": {
+    "message": "Cloud Render API"
+  },
+  "page.showcase.item.marketing-landing.title": {
+    "message": "Campaign / landing-page share images"
+  },
+  "page.showcase.item.marketing-landing.scenario": {
+    "message": "Ops generate a share image while launching a campaign page via Ydesign Button iframe — one script on H5, no backend rewrite."
+  },
+  "page.showcase.item.marketing-landing.pain.0": {
+    "message": "H5 stacks vary wildly; want an editor without a rewrite"
+  },
+  "page.showcase.item.marketing-landing.pain.1": {
+    "message": "Campaigns are short-lived — integration cost must stay tiny"
+  },
+  "page.showcase.item.marketing-landing.pain.2": {
+    "message": "Only need “make one image + save”, not a full editor UI"
+  },
+  "page.showcase.item.marketing-landing.helps.0": {
+    "message": "🚀 Ydesign Button — one <script> popup integration"
+  },
+  "page.showcase.item.marketing-landing.helps.1": {
+    "message": "🧩 Trim panels with the sections param"
+  },
+  "page.showcase.item.marketing-landing.helps.2": {
+    "message": "💨 onPublish callback returns the image on “Done”"
+  },
+  "page.showcase.item.marketing-landing.link.0": {
+    "message": "Ydesign Button integration"
+  },
+  "page.showcase.item.packaging.title": {
+    "message": "Packaging / label design"
+  },
+  "page.showcase.item.packaging.scenario": {
+    "message": "White-label sellers perfect SOP: pick box → pattern → drag logo → barcode/QR → print; factory produces from JSON."
+  },
+  "page.showcase.item.packaging.pain.0": {
+    "message": "Barcodes / QR need to stay editable and regenerate live"
+  },
+  "page.showcase.item.packaging.pain.1": {
+    "message": "Multi-SKU batch generation — not one canvas at a time"
+  },
+  "page.showcase.item.packaging.pain.2": {
+    "message": "Printers need JSON + high-res PDF"
+  },
+  "page.showcase.item.packaging.helps.0": {
+    "message": "🔲 Barcode / QR demos (svgToURL + custom fields)"
+  },
+  "page.showcase.item.packaging.helps.1": {
+    "message": "📦 sceneHandler.importFromJSON for batch template load"
+  },
+  "page.showcase.item.packaging.helps.2": {
+    "message": "🖨️ Cloud Render API for print-grade images"
+  },
+  "page.showcase.item.packaging.link.0": {
+    "message": "QR code demo"
+  },
+  "page.showcase.item.packaging.link.1": {
+    "message": "Barcode demo"
+  },
+  "page.showcase.item.contract.title": {
+    "message": "Certificates / contract issuance"
+  },
+  "page.showcase.item.contract.scenario": {
+    "message": "Training orgs issue certificates; rental platforms issue e-contracts: fixed templates, personalized PDF batch, optional online signature."
+  },
+  "page.showcase.item.contract.pain.0": {
+    "message": "Templates must swap name / date / ID dynamically"
+  },
+  "page.showcase.item.contract.pain.1": {
+    "message": "Handwritten signature + PDF archive"
+  },
+  "page.showcase.item.contract.pain.2": {
+    "message": "Issued files should resist tampering"
+  },
+  "page.showcase.item.contract.helps.0": {
+    "message": "🖊️ Signature demo (react-signature-canvas)"
+  },
+  "page.showcase.item.contract.helps.1": {
+    "message": "📄 A4 + unit conversion straight to PDF print"
+  },
+  "page.showcase.item.contract.helps.2": {
+    "message": "☁️ Cloud Render batch on the server, not the client"
+  },
+  "page.showcase.item.contract.link.0": {
+    "message": "Signature demo"
+  },
+  "page.showcase.item.pptx-editor.title": {
+    "message": "Online PPTX editing"
+  },
+  "page.showcase.item.pptx-editor.scenario": {
+    "message": "Enterprise training / education / sales tools as “PowerPoint on the web”: import .pptx → edit by page → export .pptx or present — no Office install."
+  },
+  "page.showcase.item.pptx-editor.pain.0": {
+    "message": "Native PPT is heavy, costly to install, inconsistent across platforms"
+  },
+  "page.showcase.item.pptx-editor.pain.1": {
+    "message": "Collaboration: PPTX files overwrite each other on shared drives"
+  },
+  "page.showcase.item.pptx-editor.pain.2": {
+    "message": "Travel / mobile edits need a laptop nearby"
+  },
+  "page.showcase.item.pptx-editor.helps.0": {
+    "message": "📚 Multi-page (SceneHandler) maps cleanly to slides"
+  },
+  "page.showcase.item.pptx-editor.helps.1": {
+    "message": "🔌 PPTX parse/export via extension Handlers"
+  },
+  "page.showcase.item.pptx-editor.helps.2": {
+    "message": "📱 Built-in mobile breakpoints — edit PPT on phone"
+  },
+  "page.showcase.item.pptx-editor.link.0": {
+    "message": "Multi-page scenes"
+  },
+  "page.showcase.item.pptx-editor.link.1": {
+    "message": "PPTX item on the roadmap"
   }
 }

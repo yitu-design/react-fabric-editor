@@ -1,72 +1,71 @@
 ---
+id: non-react-integration
 title: Non-React integration
 sidebar_position: 2
 ---
 
-# How to integrate Polotno into your non-React project?
+# Non-React integration
 
-`Polotno` is designed to use with React framework. So you have to have React environment to customize it.
-That doesn't mean you can't use Polotno with other frameworks such as Vue, Angular, Svelte, etc.
-You can, and let me show you how.
+`@ydesign/react-editor` is a React component library and needs a React runtime. That does **not** mean your host app must be React — if the main site is **Vue / Angular / Svelte / Solid / vanilla JS**, you can still embed Ydesign with the pattern below.
 
-The idea is simple:
+> 💡 On Vue 3, prefer the planned [`@ydesign/vue-editor`](./vue) once it ships — native Vue, no React runtime.  
+> This page is for: **Vue before `@ydesign/vue-editor` lands**, or **Angular / Svelte / other hosts**.
 
-1. Created isolated project for "editor" component
-2. Use Polotno to build your editor, customize it as you want
-3. Make some kind of API methods to communicate with your main project
-4. Bundle project into plain source files, where you don't have to use jsx, transpilers, etc.
-5. Use that bundle in your main project
+## Approach
 
-**Warning: React skills will be still required to customize Polotno editor.**
-
-In modern days there are many tools to create react projects. For the demo I will use [parcel](https://parceljs.org/) bundler.
-
-If you want to see the sample result, you can check [example repo](https://github.com/polotno-project/polotno-site/tree/source/examples/polotno-non-react-integration).
-
-## 1. Installations
-
-First of all, you need to install `parcel` bundler, `polotno` and `react`:
-
-```bash
-npm install parcel polotno react react-dom
+```
+Host app (Vue / Angular / Svelte / vanilla JS)
+        │
+        │  call createEditor({ container, ... })
+        ▼
+┌──────────────────────────────────────────┐
+│  editor.js (standalone bundle)           │
+│                                          │
+│  React + @ydesign/react-editor + your    │
+│  customizations                          │
+└──────────────────────────────────────────┘
 ```
 
-## 2. Create project
+Build the editor as an **isolated React subproject**, expose a single function (recommended name: `createEditor`), and consume it from the host like any plain JS library. The host never sees React.
 
-Right in your project folder create a new folder for editor. I will call it `editor`.
+⚠️ **Prerequisite:** Customizing the editor still requires React skills (panels, buttons are React components). If the team has no React experience, wait for `@ydesign/vue-editor` or use the [Ydesign Button](./button) iframe approach.
+
+Examples below use [parcel](https://parceljs.org/); Vite / Rspack / Webpack follow the same idea.
+
+## 1. Create an isolated `editor/` subproject
 
 ```bash
 mkdir editor
+cd editor
+npm init -y
+npm install react react-dom @ydesign/react-editor
+npm install -D parcel
 ```
 
-## 3. Create index.html
+## 2. Dev shell: `editor/index.html`
 
-Create `index.html` file in the `editor` folder. It will be a template for your editor.
-
-**Note: HTML file will be not used in your application later. We need it just for isolated development.**
+Used only for local debugging — the host app does not load this file.
 
 ```html
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-
-    <link href="https://unpkg.com/@blueprintjs/core@5/lib/css/blueprint.css" rel="stylesheet" />
+    <title>Ydesign Editor - Dev</title>
+    <link rel="stylesheet" href="https://unpkg.com/@ydesign/react-editor/dist/style.css" />
     <style>
       body {
-        padding: 0;
         margin: 0;
       }
       #root {
         width: 100vw;
-        height: 100%;
+        height: 100vh;
       }
     </style>
   </head>
-
   <body>
     <div id="root"></div>
-    <script src="./index.js" type="module"></script>
+    <script type="module" src="./index.js"></script>
     <script>
       window.onload = () => {
         window.createEditor({ container: document.getElementById('root') });
@@ -76,124 +75,203 @@ Create `index.html` file in the `editor` folder. It will be a template for your 
 </html>
 ```
 
-## 4. Create index.js
+## 3. Entry: `editor/index.js`
 
-Create `index.js` file in the `editor` folder. It will be a main entry point for your editor.
+Keep all React code here. Export only a plain `createEditor` function.
 
-```js
+```jsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { PolotnoContainer, SidePanelWrap, WorkspaceWrap } from 'polotno';
-import { Toolbar } from 'polotno/toolbar/toolbar';
-import { PagesTimeline } from 'polotno/pages-timeline';
-import { ZoomButtons } from 'polotno/toolbar/zoom-buttons';
-import { SidePanel } from 'polotno/side-panel';
-import { Workspace } from 'polotno/canvas/workspace';
+import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap, createStore, SidePanel } from '@ydesign/react-editor';
+import Workspace from '@ydesign/react-editor/canvas/workspace';
+import Toolbar from '@ydesign/react-editor/toolbar';
+import ZoomButtons from '@ydesign/react-editor/toolbar/zoom-buttons';
 
-import { createStore } from 'polotno/model/store';
+// Customize here: swap panels, add buttons, theme, etc.
+const Editor = ({ store }) => (
+  <DesignEditorContainer style={{ width: '100%', height: '100%' }}>
+    <SidePanelWrap>
+      <SidePanel store={store} />
+    </SidePanelWrap>
+    <WorkspaceWrap>
+      <Toolbar store={store} />
+      <Workspace store={store} />
+      <ZoomButtons store={store} />
+    </WorkspaceWrap>
+  </DesignEditorContainer>
+);
 
-const store = createStore({
-  key: 'nFA5H9elEytDyPyvKL7T', // you can create it here: https://polotno.com/cabinet/
-  // you can hide back-link on a paid license
-  // but it will be good if you can keep it for Polotno project support
-  showCredit: true,
-});
-const page = store.addPage();
-
-export const App = ({ store }) => {
-  return (
-    <PolotnoContainer style={{ width: '100vw', height: '100vh' }}>
-      <SidePanelWrap>
-        <SidePanel store={store} />
-      </SidePanelWrap>
-      <WorkspaceWrap>
-        <Toolbar store={store} />
-        <Workspace store={store} />
-        <ZoomButtons store={store} />
-        <PagesTimeline store={store} />
-      </WorkspaceWrap>
-    </PolotnoContainer>
-  );
-};
-
-// default API of your editor
-export const createEditor = ({ container }) => {
+/**
+ * Public API — the host only calls this
+ * @param {HTMLElement} container mount node
+ * @param {string} [key] API key
+ * @param {Function} [onReady] called after store is ready (host ↔ editor bridge)
+ */
+export const createEditor = ({ container, key, onReady }) => {
+  const store = createStore({ key: key || 'YOUR_API_KEY' });
   const root = ReactDOM.createRoot(container);
-  root.render(<App store={store} />);
+  root.render(<Editor store={store} />);
+
+  onReady?.(store);
+
+  return {
+    store,
+    destroy: () => root.unmount(),
+  };
 };
 
-// make API global for simple start in development
-window.createEditor = createEditor;
-```
-
-### 5. Start development server
-
-```bash
-parcel ./editor/index.html
-```
-
-Tip: you can also add this command to your `package.json` file:
-
-```json
-"scripts": {
-  "dev": "parcel ./editor/index.html",
+// Dev: expose on window for the HTML shell
+if (typeof window !== 'undefined') {
+  window.createEditor = createEditor;
 }
 ```
 
-## 6. Open editor in browser
-
-Open http://localhost:1234 in your browser. That URL is default by `parcel` bundler. But it may use a different port. So watch your terminal.
-
-## 7. Compile editor
-
-First you need to tell `parcel` where you want to put compiled code. For that you need to add this line into `package.json` file:
-
-```json
-"main": "editor.js",
-```
-
-When you are happy with your editor, you can compile it into plain JS files. For that you need to run:
+## 4. Local development
 
 ```bash
-parcel build ./editor/index.js --no-source-maps
+npx parcel ./editor/index.html
 ```
 
-Also you can add this command to your `package.json` file:
+Opens at `http://localhost:1234` by default.
+
+Recommended `editor/package.json` scripts:
 
 ```json
-"scripts": {
-  "build:editor": "parcel build ./editor/index.js --no-source-maps",
+{
+  "scripts": {
+    "dev": "parcel ./editor/index.html",
+    "build": "parcel build ./editor/index.js --no-source-maps"
+  },
+  "main": "dist/index.js"
 }
 ```
 
-## 8. Use editor in your project
+## 5. Build for the host
 
-Now you can use your editor in your project. For that you need to add `editor.js` file into your project. And then you can use it like this:
+```bash
+npm run build
+```
+
+Produces `editor/dist/index.js` (React, `@ydesign/react-editor`, and your customizations).
+
+## 6. Consume from the host
+
+Treat `editor/dist/index.js` as a normal ES module regardless of the host framework.
+
+### Vue 3
+
+```vue
+<template>
+  <div ref="containerRef" class="editor-container" />
+</template>
+
+<script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { createEditor } from '../editor/dist/index.js';
+import '@ydesign/react-editor/dist/style.css';
+
+const containerRef = ref(null);
+let editorInstance = null;
+
+onMounted(() => {
+  editorInstance = createEditor({
+    container: containerRef.value,
+    key: import.meta.env.VITE_YDESIGN_KEY,
+    onReady: store => {
+      console.log('Editor ready', store);
+    },
+  });
+});
+
+onBeforeUnmount(() => {
+  editorInstance?.destroy();
+});
+</script>
+
+<style scoped>
+.editor-container {
+  width: 100%;
+  height: 100vh;
+}
+</style>
+```
+
+### Angular (core fragment)
+
+```ts
+// editor.component.ts
+import { Component, ElementRef, AfterViewInit, ViewChild, OnDestroy } from '@angular/core';
+import { createEditor } from '../../../editor/dist';
+
+@Component({
+  selector: 'app-editor',
+  template: '<div #host class="host"></div>',
+  styles: [
+    `
+      .host {
+        width: 100%;
+        height: 100vh;
+      }
+    `,
+  ],
+})
+export class EditorComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('host') host!: ElementRef<HTMLElement>;
+  private instance: any;
+
+  ngAfterViewInit() {
+    this.instance = createEditor({
+      container: this.host.nativeElement,
+      key: 'YOUR_API_KEY',
+    });
+  }
+
+  ngOnDestroy() {
+    this.instance?.destroy();
+  }
+}
+```
+
+### Vanilla JS / Svelte / Solid
+
+Same pattern: import `createEditor`, pass a DOM node, call `destroy` on teardown.
+
+## 7. Host ↔ editor communication
+
+`createEditor` returns `store` — the full MobX-State-Tree instance:
 
 ```js
-import { createEditor } from './editor.js';
+const { store } = createEditor({ container, key });
 
-// somewhere in you code:
-createEditor({ container: document.getElementById('editor') });
+// Host → editor: load a design
+await fetch('/api/designs/42')
+  .then(r => r.json())
+  .then(json => store.loadJSON(json));
+
+// Editor → host: react to changes
+import { reaction } from 'mobx';
+reaction(
+  () => store.toJSON(),
+  json => {
+    console.log('Design changed', json);
+    // autosave / push / dirty flag…
+  }
+);
+
+// Export image
+const url = await store.toDataURL({ multiplier: 2 });
 ```
 
-**Note: every time you do changes in `editor.js` or any other file in `editor` folder, you need to recompile it.**
+## 8. Pitfalls
 
-Also remember to include CSS styles into your project:
+- **Dependency clashes:** Keep the editor in `editor/` with its own `package.json` so React / Babel configs don’t fight the host.
+- **Missing styles:** Always load `@ydesign/react-editor/dist/style.css`.
+- **SSR:** The editor **must** render on the client. In Nuxt / Next / SvelteKit wrap it with client-only boundaries (`<ClientOnly>`, `ssr: false` dynamic import, etc.).
+- **Multiple instances:** Multiple editors on one page are fine — they are isolated.
 
-```html
-<link href="https://unpkg.com/@blueprintjs/core@5/lib/css/blueprint.css" rel="stylesheet" />
-```
+## Related examples
 
-## 9. API
+- Vue 3 + Vite sample: repo `apps/demo-vue`
+- Angular sample: repo `apps/demo-angular` (planned)
 
-`createEditor` method here is just a simple example. You can customize it as you want. For example, you can add some methods to communicate with your main project.
-You can pass some data into it and define some callbacks. Only your imagination is a limit.
-
-## Vue example
-
-[Open Vite + Vue + Polotno example](https://codesandbox.io/s/github/polotno-project/polotno-site/tree/source/examples/polotno-and-vue-custom?file=/src/components/Editor.vue)
-
-## 10. Pitfalls
-
-- Installing all editor dependencies may go into conflict with your own project. If that is the case, you can put whole editor workflow into its own `package.json` file in `editor` folder and install all dependencies there.
+If your case isn’t covered, open an Issue or use [Ydesign Button](./button) — **no React knowledge required**, good for costly legacy migrations.

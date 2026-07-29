@@ -311,8 +311,12 @@ function Card({ item, voted, onVote }) {
         </button>
 
         <div className={styles.cardBody}>
-          <h3 className={styles.cardTitle}>{item.title}</h3>
-          <p className={styles.cardDesc}>{item.desc}</p>
+          <h3 className={styles.cardTitle}>
+            {translate({ id: `roadmap.item.${item.id}.title`, message: item.title })}
+          </h3>
+          <p className={styles.cardDesc}>
+            {translate({ id: `roadmap.item.${item.id}.desc`, message: item.desc })}
+          </p>
           <div className={styles.cardFooter}>
             <div className={styles.tagList}>
               {item.tags.map(t => (
@@ -335,7 +339,7 @@ function Column({ column, items, voted, onVote }) {
     <div className={styles.column}>
       <div className={styles.columnHeader}>
         <span className={styles.columnEmoji}>{column.emoji}</span>
-        <h2 className={styles.columnTitle}>{column.title}</h2>
+        <h2 className={styles.columnTitle}>{translate({ id: column.titleKey, message: column.title })}</h2>
         <span className={styles.columnCount}>{items.length}</span>
       </div>
       <div className={styles.columnBody}>

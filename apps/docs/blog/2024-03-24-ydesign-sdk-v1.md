@@ -35,7 +35,7 @@ Ydesign SDK 适合的业务场景：
 
 Ydesign SDK 就是这样诞生的。
 
-感谢这一路上的合作伙伴 **[Klchan-me](https://github.com/Klchan-me)**（前腾讯资深工程师，灵犀光年联合创始人）—— 从架构设计、性能优化到工程规范，一路同行。
+感谢这一路上的合作伙伴 **[Klchan-me](https://github.com/Klchan-me)**（前腾讯资深工程师）—— 从架构设计、性能优化到工程规范，一路同行。
 
 ## 快速上手
 
@@ -126,7 +126,7 @@ const { store } = createDesignEditorApp({
 5. **协同编辑** —— 基于 CRDT 的多人实时协作。
 6. **PPTX 演示稿编辑** —— 支持导入 `.pptx` 文件、按页编辑、再导出回 `.pptx`，把 Ydesign 扩展为"浏览器里的 PowerPoint"。基于多页场景（`SceneHandler`）能力落地。
 
-完整的路线图请看 [Roadmap 页面](/roadmap)，也欢迎去 GitHub Discussions 投票与讨论。
+完整的路线图请看 [Roadmap 页面](https://yitu.featurebase.app/roadmap)，也欢迎去 GitHub Discussions 投票与讨论。
 
 在开发 Ydesign SDK 的同时，我们也在内部维护了一款名为 **Ydesign Studio** 的演示应用，用来展示 SDK 究竟能做到什么程度，同时也作为我们自己 dogfooding 的场地。它最初被定位成"永久免费、无需登录、无付费墙"的工具。但随着我们计划接入一些昂贵的能力（比如"图片背景移除"），可能也会在 Studio 里加入一定程度的付费门槛 —— 我们仍然在思考，怎么在保留"最小摩擦"体验的同时让它可持续。
 

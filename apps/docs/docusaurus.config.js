@@ -148,7 +148,7 @@ const config = {
               },
               {
                 label: '路线图',
-                to: '/roadmap',
+                href: 'https://yitu.featurebase.app/roadmap',
               },
               {
                 label: '案例展示',

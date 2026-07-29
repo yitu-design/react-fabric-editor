@@ -126,7 +126,7 @@ We believe demand in this space will keep growing, and we've already seen new co
 5. **Collaborative editing** — CRDT-based real-time multi-user collaboration.
 6. **PPTX presentation editing** — import `.pptx` files, edit page by page, export back to `.pptx`, turning Ydesign into "PowerPoint in the browser". Built on top of the multi-page scene (`SceneHandler`) capability.
 
-For the full roadmap, see the [Roadmap page](/roadmap). You're also welcome to vote and discuss on GitHub Discussions.
+For the full roadmap, see the [Roadmap page](https://yitu.featurebase.app/roadmap). You're also welcome to vote and discuss on GitHub Discussions.
 
 Alongside the SDK, we also maintain an internal showcase app called **Ydesign Studio** — to demonstrate what the SDK is capable of, and as our own dogfooding playground. It was originally positioned as a "forever free, no-login, no-paywall" tool. But as we plan to integrate some expensive capabilities (e.g. image background removal), Ydesign Studio may also introduce a limited paywall — we're still thinking through how to keep the "minimum friction" experience while making it sustainable.
 

@@ -265,4 +265,4 @@ Toolchain: **pnpm workspace + turborepo + tsup + tsc**.
 - 👉 [Cloud Render API](./export-import/cloud-render-api)
 - 👉 [Showcase](/showcase)
 
-Hit an issue or have a feature idea? File on [GitHub Issues](https://github.com/liaojunhao/react-fabric-editor/issues). Want to vote on the roadmap? See [Roadmap](/roadmap).
+Hit an issue or have a feature idea? File on [GitHub Issues](https://github.com/liaojunhao/react-fabric-editor/issues). Want to vote on the roadmap? See [Roadmap](https://yitu.featurebase.app/roadmap).
