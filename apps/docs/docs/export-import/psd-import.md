@@ -8,7 +8,7 @@ sidebar_position: 6
 
 将 Photoshop `.psd` 文件转换成可继续编辑的 Ydesign 设计稿。
 
-> 🚧 **规划中**：`@ydesign/psd-import` 尚未发布。下文描述的是目标 API 与能力边界，便于提前评估接入方式；包就绪后会按此形态落地，细节可能微调。
+> 🚧 **Beta**：`@ydesign/psd-import` 已在仓库中落地初版（`packages/psd-import`），API 仍可能调整。文字层与位图层可转成设计 JSON；矢量 / 智能对象 / 高级效果仍在完善。
 
 `@ydesign/psd-import` 负责把 PSD 解析成 **Ydesign 设计 JSON**（与 `store.loadJSON()` / Fabric 画布使用的同一套结构）：文字仍是可编辑文字，矢量尽量保留为矢量，位图层变成图片。
 
@@ -16,7 +16,7 @@ sidebar_position: 6
 
 ---
 
-## 安装（规划中）
+## 安装
 
 ```bash
 pnpm add @ydesign/psd-import
@@ -24,6 +24,7 @@ pnpm add @ydesign/psd-import
 npm install @ydesign/psd-import
 ```
 
+> 仓库内开发：`pnpm --filter @ydesign/psd-import build`。Node 环境解码位图需额外安装 `canvas`，并在调用前执行 `import 'ag-psd/initialize-canvas'`。
 ---
 
 ## 基本用法
@@ -167,8 +168,8 @@ try {
 
 | 阶段 | 内容 |
 |------|------|
-| 现在 | 文档与 API 形态冻结；可用手写 / 其他工具生成 JSON 接入编辑器 |
-| 包首发 | `@ydesign/psd-import`：文字 / 位图 / 常见矢量与蒙版 |
+| 现在 | 仓库内 `@ydesign/psd-import` 初版：文字 / 位图；可 `store.loadJSON` 接入 |
+| 包首发 | npm 发布；完善矢量与蒙版 |
 | 后续 | 更完整的效果与混合模式、智能对象策略、与模板库打通 |
 
 有 PSD 样例或业务场景，欢迎通过 [定价页](/pricing) 或社区渠道反馈，我们会优先覆盖高频用例。

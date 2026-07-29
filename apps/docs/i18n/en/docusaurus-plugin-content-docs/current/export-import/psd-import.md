@@ -8,7 +8,7 @@ sidebar_position: 6
 
 Convert Photoshop `.psd` files into editable Ydesign designs.
 
-> 🚧 **Planned:** `@ydesign/psd-import` is not published yet. This page describes the target API and capability boundaries so you can evaluate integration early. The package will land in this shape; details may still change.
+> 🚧 **Beta:** `@ydesign/psd-import` now lives in the repo (`packages/psd-import`). The API may still change. Text and raster layers convert to design JSON; vectors / smart objects / advanced effects are still evolving.
 
 `@ydesign/psd-import` parses a PSD into **Ydesign design JSON** (the same structure consumed by `store.loadJSON()` / the Fabric canvas): text stays editable text, vectors stay vectors where possible, and raster layers become images.
 
@@ -16,7 +16,7 @@ Convert Photoshop `.psd` files into editable Ydesign designs.
 
 ---
 
-## Installation (planned)
+## Installation
 
 ```bash
 pnpm add @ydesign/psd-import
@@ -24,6 +24,7 @@ pnpm add @ydesign/psd-import
 npm install @ydesign/psd-import
 ```
 
+> Local monorepo: `pnpm --filter @ydesign/psd-import build`. In Node, install optional peer `canvas` and run `import 'ag-psd/initialize-canvas'` before `psdToJson`.
 ---
 
 ## Basic usage
@@ -167,8 +168,8 @@ Exact error codes will land in the package changelog / README and stay aligned w
 
 | Stage | Scope |
 |-------|-------|
-| Now | Freeze docs / API shape; integrate via hand-written or other-tool JSON |
-| First release | `@ydesign/psd-import`: text / raster / common vectors & masks |
+| Now | In-repo `@ydesign/psd-import` scaffold: text / raster; wire via `store.loadJSON` |
+| First release | Publish to npm; improve vectors & masks |
 | Later | Richer effects & blend modes, smart-object strategy, template-library hooks |
 
 Have PSD samples or product scenarios? Reach out via the [pricing page](/pricing) or community channels — we prioritize high-traffic cases first.
