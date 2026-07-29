@@ -210,6 +210,13 @@ export const Store = types
     /** 业务自定义扩展字段（原样进出 toDocumentJSON） */
     custom: types.frozen(),
 
+    // —— 导出能力 ——
+    /**
+     * 当前画布尺寸是否超过「建议客户端导出」阈值（由 workarea:size-warning 驱动）。
+     * UI 层可据此决定是否展示服务端（云渲染）引导。
+     */
+    isOverExportThreshold: false,
+
     // —— 内部刷新触发器 ——
     /** 递增以强制 observer 重读 selectedElements 等 */
     _updateTrigger: 0,
@@ -330,6 +337,10 @@ export const Store = types
     _workareaSizeChanged(width: number, height: number) {
       self.width = width || self.width;
       self.height = height || self.height;
+    },
+    /** 同步导出阈值状态 */
+    _setOverExportThreshold(val: boolean) {
+      self.isOverExportThreshold = val;
     },
     /** 镜像画布 HistoryHandler，并把新增的页内记录压入统一时间线 */
     _syncCanvasHistoryStatus(status: { hasUndo?: boolean; hasRedo?: boolean }) {
@@ -483,9 +494,13 @@ export const Store = types
       });
       self.editor.on('workarea:changed', ({ target }: { target: { width: number; height: number } }) => {
         self._workareaSizeChanged(target.width, target.height);
+        // 每次尺寸变化时同步导出阈值状态（覆盖所有路径：拖拽/setSize/历史回退）
+        const { width: warnW, height: warnH } = self.editor!.resizeHandler.exportWarnSize;
+        self._setOverExportThreshold(target.width > warnW || target.height > warnH);
       });
+      // workarea:max-size 仅在拖拽到硬上限时触发，保留以便业务方外部监听，store 侧不额外处理
       self.editor.on('workarea:max-size', (target: { maxWidth: number; maxHeight: number }) => {
-        _notify('info', `最大宽度：${target.maxWidth}，最大高度：${target.maxHeight}`);
+        _notify('warn', `画布已达到最大尺寸限制：${target.maxWidth} × ${target.maxHeight} px`);
       });
       // 快捷键走统一 undo/redo（按时间线倒序）
       self.editor.hotkeyHandler.register({
@@ -1308,9 +1323,27 @@ export const Store = types
       options?: ExportOptions & {
         fileName?: string;
         pageIds?: string[];
+        /**
+         * 当导出尺寸超出客户端能力时的处理策略：
+         * - 'warn'（默认）：发出 export:threshold-exceeded 事件 + notify warn，但继续导出
+         * - 'block'：发出事件后直接返回，不执行导出（由 UI 层引导云渲染）
+         */
+        onExceedThreshold?: 'warn' | 'block';
       }
     ) {
       if (!self.editor) return;
+
+      const { onExceedThreshold = 'warn', multiplier = 1, ...restOptions } = options ?? { multiplier: 1 };
+      const check = self.editor.rendererHandler.checkExportFeasibility(multiplier);
+      if (!check.feasible) {
+        self.editor.emit('export:threshold-exceeded', check);
+        _notify(
+          'warn',
+          `导出尺寸 ${check.exportWidth} × ${check.exportHeight} px 超出客户端能力，建议使用服务端渲染`
+        );
+        if (onExceedThreshold === 'block') return;
+      }
+      options = { ...(restOptions as ExportOptions & { fileName?: string; pageIds?: string[] }), multiplier };
 
       const { fileName, pageIds, ...exportProps } = options || { multiplier: 1 };
       const format = exportProps.format || 'png';

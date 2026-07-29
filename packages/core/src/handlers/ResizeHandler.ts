@@ -8,8 +8,20 @@ type IPosition = 'left' | 'right' | 'top' | 'bottom';
 class ResizeHandler extends Base {
   // 最小画布尺寸
   minSize = { width: 1, height: 1 };
-  // 最大画布尺寸
-  maxSize = { width: 8000, height: 8000 };
+  /**
+   * 编辑拖拽的硬上限（防止 UI 拖到无法交互）。
+   * 默认 32000 接近浏览器 canvas 实际上限，业务层可覆盖：
+   *   editor.resizeHandler.maxSize = { width: 50000, height: 50000 };
+   *
+   * 注意：这只管「编辑时的 workarea 像素」，不管导出。
+   * 导出能否在客户端完成请用 rendererHandler.checkExportFeasibility()。
+   */
+  maxSize = { width: 32000, height: 32000 };
+  /**
+   * 超过此尺寸时发出 workarea:size-warning，提示 UI 引导服务端导出。
+   * 默认 8000（单边），可覆盖。
+   */
+  exportWarnSize = { width: 8000, height: 8000 };
   // 控制条
   barOpts = {
     bWidth: 30, // 宽
@@ -163,9 +175,10 @@ class ResizeHandler extends Base {
           break;
       }
 
-      // 达到最大尺寸时提示（只提示一次，避免拖拽过程中反复弹出）
+      // 达到硬上限时提示（只提示一次，避免拖拽过程中反复弹出）
       if (isAtMax && !this.hasShownMaxTip) {
         this.hasShownMaxTip = true;
+        // workarea:max-size 保持向后兼容
         this.editor.emit('workarea:max-size', {
           maxWidth: this.maxSize.width,
           maxHeight: this.maxSize.height,
@@ -174,6 +187,7 @@ class ResizeHandler extends Base {
       } else if (!isAtMax) {
         this.hasShownMaxTip = false;
       }
+
       // 这里如果不设置局中的话，控制器位置会有问题，但是设置的话，画布放大后，再去控制尺寸控制器，会有一个跳动
       this.editor.workareaHandler.setCenterFromObject(workspace);
       workspace.clone([]).then(cloned => {

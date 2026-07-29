@@ -14,6 +14,27 @@ export interface ExportOptions {
   filter?: (object: any) => boolean;
 }
 
+/**
+ * 客户端导出可行性检测结果。
+ *
+ * - `feasible: true`  → 可在本机客户端导出
+ * - `feasible: false` → 超出浏览器 canvas 能力，建议走服务端（云渲染）
+ *
+ * 注意：检测基于「画布像素 × multiplier」的估算，实际能否成功
+ * 还受设计复杂度与设备内存影响，feasible=true 不等于一定成功。
+ */
+export interface ExportFeasibility {
+  feasible: boolean;
+  /** 预估导出宽（px） */
+  exportWidth: number;
+  /** 预估导出高（px） */
+  exportHeight: number;
+  /** 原因（feasible=false 时说明超出了哪个限制） */
+  reason?: 'EXCEEDS_MAX_SIDE' | 'EXCEEDS_MAX_AREA';
+  /** 本次检测使用的阈值 */
+  threshold: { maxSide: number; maxArea: number };
+}
+
 // 渲染处理器
 class RendererHandler extends Base {
   /**
@@ -92,6 +113,62 @@ class RendererHandler extends Base {
     const data = await staticCanvas.toBlob(options);
     staticCanvas.dispose();
     return data;
+  }
+
+  /**
+   * 导出 SVG 字符串。
+   *
+   * SVG 与分辨率无关，不受浏览器 canvas 像素上限限制，
+   * 适合大尺寸设计的矢量导出（字体 / 复杂滤镜在部分情况下可能有降级）。
+   */
+  toSVG(): string {
+    const workarea = this.editor.workareaHandler.getWorkarea();
+    const offsetX = workarea?.left || 0;
+    const offsetY = workarea?.top || 0;
+    const width = (workarea?.width as number) || 0;
+    const height = (workarea?.height as number) || 0;
+
+    return this.canvas.toSVG({
+      viewBox: {
+        x: offsetX,
+        y: offsetY,
+        width,
+        height,
+      },
+      width: String(width),
+      height: String(height),
+    });
+  }
+
+  /**
+   * 检测当前画布 + multiplier 组合能否在客户端导出。
+   *
+   * 返回 `ExportFeasibility`，UI 层据此决定是否引导服务端（云渲染）。
+   *
+   * @param multiplier 导出倍率，默认 1
+   * @param options.maxSide 单边像素上限，默认 8000
+   * @param options.maxArea 总面积上限，默认 67_108_864（8192²）
+   */
+  checkExportFeasibility(
+    multiplier = 1,
+    options?: { maxSide?: number; maxArea?: number }
+  ): ExportFeasibility {
+    const maxSide = options?.maxSide ?? 8000;
+    const maxArea = options?.maxArea ?? 8000 * 8000;
+
+    const workarea = this.editor.workareaHandler.getWorkarea();
+    const exportWidth = Math.round((workarea?.width as number || 0) * multiplier);
+    const exportHeight = Math.round((workarea?.height as number || 0) * multiplier);
+
+    const threshold = { maxSide, maxArea };
+
+    if (exportWidth > maxSide || exportHeight > maxSide) {
+      return { feasible: false, exportWidth, exportHeight, reason: 'EXCEEDS_MAX_SIDE', threshold };
+    }
+    if (exportWidth * exportHeight > maxArea) {
+      return { feasible: false, exportWidth, exportHeight, reason: 'EXCEEDS_MAX_AREA', threshold };
+    }
+    return { feasible: true, exportWidth, exportHeight, threshold };
   }
 
   // 导出json

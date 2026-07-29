@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, Instagram, Linkedin, Twitter, Video, Printer } from 'lucide-react';
+import { Info, Instagram, Linkedin, Twitter, Video, Printer, AlertTriangle } from 'lucide-react';
 
 import type { StoreType } from '../model/store';
 import { pxToUnit, pxToUnitRounded, unitToPx } from '@/utils/unit';
@@ -153,7 +153,6 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
           <span>{`${translate('sidePanel.width')} (${store.unit})`}</span>
           <NumericInputDelayed
             min={unit}
-            max={1e4}
             value={computedWidth}
             onChange={(e: number) => {
               e || (e = computedWidth);
@@ -166,7 +165,6 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         <span>{`${translate('sidePanel.height')} (${store.unit})`}</span>
         <NumericInputDelayed
           min={unit}
-          max={1e4}
           value={computedHeight}
           onChange={(e: number) => {
             e || (e = computedHeight);
@@ -223,6 +221,14 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
           {translate('sidePanel.resize')}
         </Button>
       </div>
+      {store.isOverExportThreshold && (
+        <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+          <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+          <span>
+            画布超过 8000 px，PNG/JPEG 导出可能失败。建议导出 SVG，或使用服务端渲染方案。
+          </span>
+        </div>
+      )}
       {SIZE_CATEGORIES.map(item => {
         return (
           <div key={item.name}>
