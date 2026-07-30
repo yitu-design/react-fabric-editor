@@ -14,24 +14,18 @@ export interface ExportOptions {
   filter?: (object: any) => boolean;
 }
 
+/** 默认单边像素阈值：超过则建议引导服务端渲染（不等于客户端一定失败） */
+export const DEFAULT_EXPORT_MAX_SIDE = 8000;
+
 /**
- * 客户端导出可行性检测结果。
- *
- * - `feasible: true`  → 可在本机客户端导出
- * - `feasible: false` → 超出浏览器 canvas 能力，建议走服务端（云渲染）
- *
- * 注意：检测基于「画布像素 × multiplier」的估算，实际能否成功
- * 还受设计复杂度与设备内存影响，feasible=true 不等于一定成功。
+ * 导出尺寸相对固定阈值的检测结果。
+ * 只比较「画布 × multiplier」是否超过 maxSide，不做设备探测。
  */
 export interface ExportFeasibility {
   feasible: boolean;
-  /** 预估导出宽（px） */
   exportWidth: number;
-  /** 预估导出高（px） */
   exportHeight: number;
-  /** 原因（feasible=false 时说明超出了哪个限制） */
   reason?: 'EXCEEDS_MAX_SIDE' | 'EXCEEDS_MAX_AREA';
-  /** 本次检测使用的阈值 */
   threshold: { maxSide: number; maxArea: number };
 }
 
@@ -141,25 +135,21 @@ class RendererHandler extends Base {
   }
 
   /**
-   * 检测当前画布 + multiplier 组合能否在客户端导出。
+   * 检测「画布 × multiplier」是否超过固定阈值（默认 8000）。
    *
-   * 返回 `ExportFeasibility`，UI 层据此决定是否引导服务端（云渲染）。
-   *
-   * @param multiplier 导出倍率，默认 1
-   * @param options.maxSide 单边像素上限，默认 8000
-   * @param options.maxArea 总面积上限，默认 67_108_864（8192²）
+   * 用途：下载前决定要不要展示服务端引导。
+   * 不是真实能力鉴定——feasible=false 仍可能导出成功。
    */
   checkExportFeasibility(
     multiplier = 1,
     options?: { maxSide?: number; maxArea?: number }
   ): ExportFeasibility {
-    const maxSide = options?.maxSide ?? 8000;
-    const maxArea = options?.maxArea ?? 8000 * 8000;
+    const maxSide = options?.maxSide ?? DEFAULT_EXPORT_MAX_SIDE;
+    const maxArea = options?.maxArea ?? maxSide * maxSide;
 
     const workarea = this.editor.workareaHandler.getWorkarea();
-    const exportWidth = Math.round((workarea?.width as number || 0) * multiplier);
-    const exportHeight = Math.round((workarea?.height as number || 0) * multiplier);
-
+    const exportWidth = Math.round(((workarea?.width as number) || 0) * multiplier);
+    const exportHeight = Math.round(((workarea?.height as number) || 0) * multiplier);
     const threshold = { maxSide, maxArea };
 
     if (exportWidth > maxSide || exportHeight > maxSide) {

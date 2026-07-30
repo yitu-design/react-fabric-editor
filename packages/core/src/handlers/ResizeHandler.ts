@@ -10,16 +10,12 @@ class ResizeHandler extends Base {
   minSize = { width: 1, height: 1 };
   /**
    * 编辑拖拽的硬上限（防止 UI 拖到无法交互）。
-   * 默认 32000 接近浏览器 canvas 实际上限，业务层可覆盖：
-   *   editor.resizeHandler.maxSize = { width: 50000, height: 50000 };
-   *
-   * 注意：这只管「编辑时的 workarea 像素」，不管导出。
-   * 导出能否在客户端完成请用 rendererHandler.checkExportFeasibility()。
+   * 默认 32000；只管编辑，不管导出。
    */
   maxSize = { width: 32000, height: 32000 };
   /**
-   * 超过此尺寸时发出 workarea:size-warning，提示 UI 引导服务端导出。
-   * 默认 8000（单边），可覆盖。
+   * 超过此尺寸时 store 置 isOverExportThreshold，用于 UI 推荐服务端渲染。
+   * 默认 8000（与 DEFAULT_EXPORT_MAX_SIDE 对齐）。
    */
   exportWarnSize = { width: 8000, height: 8000 };
   // 控制条

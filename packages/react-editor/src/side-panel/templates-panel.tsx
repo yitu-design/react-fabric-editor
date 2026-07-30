@@ -32,28 +32,6 @@ type TemplateApplyMode = 'replace-page' | 'append' | 'replace';
 // mock data — 演示用；生产请接业务模板 API
 const templates = [
   {
-    id: '6a606b30924288b661900a18',
-    title: '清明节节日实景风海报',
-    categoryId: '6a461f9a029aa4bd6acb0090',
-    categoryName: '推荐模板',
-    categorySlug: 'recommend',
-    creator: {
-      displayName: null,
-      avatarUrl: null,
-    },
-    thumbnailUrl: 'https://static.yitu-design.com/templates/20260722/6a447948657ec5c30d466e25/assets/c1bd237b-d2c7-41ab-925f-e2e6bf8fbb33.png',
-    width: 1242,
-    height: 2208,
-    viewCount: 0,
-    likeCount: 0,
-    createdAt: '2026-07-22T07:03:12.373Z',
-    contentUrl: 'https://static.yitu-design.com/templates/20260722/6a447948657ec5c30d466e25/json/1aea22d6-79d1-4331-8fc1-32d5d632cf68.json',
-    scope: 'common',
-    status: 'published',
-    updatedAt: '2026-07-22T07:03:12.373Z',
-    sourcePsdUrl: 'https://static.yitu-design.com/templates/20260722/6a447948657ec5c30d466e25/source/b23fc91c-ec1b-4397-acca-92c251bc27ca.psd',
-  },
-  {
     id: '6a47271ed9728deeac26bb10',
     title: '1',
     categoryId: '6a461f9a029aa4bd6acb0090',
@@ -146,13 +124,13 @@ function TemplateOption({
       className={cn(
         'flex w-full gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors',
         'disabled:pointer-events-none disabled:opacity-50',
-        selected ? 'border-primary bg-primary/5 ring-1 ring-primary/25' : 'border-border bg-card hover:bg-muted/50',
+        selected ? 'border-primary bg-primary/5 ring-1 ring-primary/25' : 'border-border bg-card hover:bg-muted/50'
       )}
     >
       <span
         className={cn(
           'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-2',
-          selected ? 'border-primary' : 'border-muted-foreground/40',
+          selected ? 'border-primary' : 'border-muted-foreground/40'
         )}
         aria-hidden="true"
       >
@@ -161,9 +139,7 @@ function TemplateOption({
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-2">
           <span className="text-sm font-medium">{title}</span>
-          {badge ? (
-            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">{badge}</span>
-          ) : null}
+          {badge ? <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">{badge}</span> : null}
         </span>
         <span className="text-xs leading-relaxed text-muted-foreground">{description}</span>
       </span>

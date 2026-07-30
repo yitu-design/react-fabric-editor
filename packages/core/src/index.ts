@@ -13,3 +13,8 @@ export type { HotkeyBinding } from './handlers/HotkeyHandler';
 export type { ImageStrokeOptions } from './handlers/ImageStrokeHandler';
 export type { InpaintMode } from './handlers/InpaintHandler';
 export type { RulerHandlerOptions } from './handlers/RulerHandler';
+export type {
+  ExportFeasibility,
+  ExportOptions,
+} from './handlers/RendererHandler';
+export { DEFAULT_EXPORT_MAX_SIDE } from './handlers/RendererHandler';
