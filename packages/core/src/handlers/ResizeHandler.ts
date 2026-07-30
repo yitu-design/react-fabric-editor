@@ -6,8 +6,8 @@ import { throttle, type DebouncedFunc } from 'lodash-es';
 type IPosition = 'left' | 'right' | 'top' | 'bottom';
 
 class ResizeHandler extends Base {
-  // 最小画布尺寸
-  minSize = { width: 1, height: 1 };
+  // 最小画布尺寸（对齐 Canva 自定义尺寸下限，过小则手柄/排版几乎不可用）
+  minSize = { width: 40, height: 40 };
   /**
    * 编辑拖拽的硬上限（防止 UI 拖到无法交互）。
    * 默认 32000；只管编辑，不管导出。

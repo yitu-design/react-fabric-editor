@@ -86,6 +86,11 @@ class WorkareaHandler extends Base {
       this.workarea.set('fill', typeof background === 'string' ? background : new Gradient(background));
     }
 
+    // 与 ResizeHandler.minSize / maxSize 对齐，避免 API 设出不可用尺寸
+    const { minSize, maxSize } = this.editor.resizeHandler;
+    width = Math.max(minSize.width, Math.min(Math.round(width), maxSize.width));
+    height = Math.max(minSize.height, Math.min(Math.round(height), maxSize.height));
+
     // 设置新尺寸
     this.workarea.set({ width, height });
     this.workarea.setCoords();

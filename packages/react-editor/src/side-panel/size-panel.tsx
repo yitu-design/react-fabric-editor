@@ -111,7 +111,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
   const [isMagic, setIsMagic] = useState(true);
   const [computedWidth, setComputedWidth] = useState(store.width);
   const [computedHeight, setComputedHeight] = useState(store.height);
-  const unit = pxToUnit({ px: 10, unit: store.unit as any, dpi: store.dpi });
+  const minUnit = pxToUnit({ px: 40, unit: store.unit as any, dpi: store.dpi });
 
   const W = store.width;
   const H = store.height;
@@ -152,7 +152,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         <div className="grid grid-cols-2 items-center gap-2">
           <span>{`${translate('sidePanel.width')} (${store.unit})`}</span>
           <NumericInputDelayed
-            min={unit}
+            min={minUnit}
             value={computedWidth}
             onChange={(e: number) => {
               e || (e = computedWidth);
@@ -164,7 +164,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
       <div className="grid grid-cols-2 items-center gap-2 pb-[15px]">
         <span>{`${translate('sidePanel.height')} (${store.unit})`}</span>
         <NumericInputDelayed
-          min={unit}
+          min={minUnit}
           value={computedHeight}
           onChange={(e: number) => {
             e || (e = computedHeight);
