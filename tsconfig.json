@@ -1,36 +1,13 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "useDefineForClassFields": true,
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-
-    /* Bundler mode */
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "isolatedModules": true,
-    "moduleDetection": "force",
     "noEmit": true,
-    "jsx": "react-jsx",
-
-    /* 支持 styled-components 等 CSS-in-JS 库 */
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-
-    /* Linting */
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": false,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ES2020",
+    "strict": true
   },
-  "exclude": [
-    // 各 app/package 有独立 tsconfig，勿纳入根项目（否则 IDE 从仓库根解析依赖，pnpm 子包 node_modules 会报找不到模块）
-    "apps",
-    "packages",
-    "node_modules",
-    "dist",
-    // 脚手架模板目录仅为模板文件，不在此真实安装依赖，排除以避免类型检查报错
-    "packages/create-ydesign/template-*"
-  ]
+  "include": ["scripts/**/*"]
 }

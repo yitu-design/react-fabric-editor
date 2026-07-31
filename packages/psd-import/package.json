@@ -25,6 +25,8 @@
     "dev": "tsc --watch",
     "build": "npm run clean && tsc",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist',{recursive:true,force:true})\""
   },
   "keywords": [
@@ -61,6 +63,7 @@
     }
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
   }
 }

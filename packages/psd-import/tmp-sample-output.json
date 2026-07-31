@@ -1,0 +1,78 @@
+{
+  "width": 200,
+  "height": 100,
+  "fonts": [
+    {
+      "fontFamily": "ArialMT"
+    }
+  ],
+  "pages": [
+    {
+      "id": "page_6888649a207a_2",
+      "name": "From PSD",
+      "objects": [
+        {
+          "id": "workarea",
+          "name": "workarea",
+          "type": "rect",
+          "version": "6.9.1",
+          "originX": "left",
+          "originY": "top",
+          "left": 0,
+          "top": 0,
+          "width": 200,
+          "height": 100,
+          "fill": "#ffffff",
+          "selectable": false,
+          "evented": false,
+          "lockMovementX": true,
+          "lockMovementY": true,
+          "lockRotation": true,
+          "lockScalingX": true,
+          "lockScalingY": true,
+          "hasControls": false
+        },
+        {
+          "id": "text_1dc5ba1bff83_1",
+          "name": "Title",
+          "type": "textbox",
+          "version": "6.9.1",
+          "originX": "left",
+          "originY": "top",
+          "left": 10,
+          "top": 20,
+          "width": 1,
+          "height": 1,
+          "text": "Hello Ydesign",
+          "fontSize": 24,
+          "fontFamily": "ArialMT",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "underline": false,
+          "linethrough": false,
+          "fill": "rgb(0, 0, 0)",
+          "textAlign": "left",
+          "lineHeight": 1.16,
+          "charSpacing": 0,
+          "opacity": 1,
+          "visible": true,
+          "angle": 0
+        }
+      ],
+      "width": 200,
+      "height": 100,
+      "background": "#ffffff",
+      "version": "6.9.1"
+    }
+  ],
+  "activePageId": "page_6888649a207a_2",
+  "unit": "px",
+  "dpi": 72,
+  "custom": {
+    "source": "psd-import",
+    "psd": {
+      "colorMode": 3,
+      "bitsPerChannel": 8
+    }
+  }
+}
