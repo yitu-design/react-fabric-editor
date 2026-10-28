@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useLayoutEffect } from 'react';
 import { Editor } from '@ydesign/core';
 import type { StoreType } from '../model/store';
 import { observer } from 'mobx-react-lite';
@@ -56,7 +56,7 @@ export const WorkspaceCanvas = observer(({ store }: WorkspaceProps) => {
     setWorkareaRect({ left, top, width, height });
   }, [store.editor]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = containerRef.current as HTMLDivElement;
     const { clientHeight, clientWidth } = container;
 
