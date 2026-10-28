@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Editor } from '@ydesign/core';
 import type { StoreType } from '../model/store';
 import { observer } from 'mobx-react-lite';
+import { canvasView } from '@/canvas-view';
 
 /**
  * 判断背景色是否包含透明度（alpha < 1）
@@ -86,6 +87,7 @@ export const WorkspaceCanvas = observer(({ store }: WorkspaceProps) => {
     });
     store._setEditor(editor);
     store.setupEditorListeners();
+    canvasView.attach(editor);
 
     //@ts-ignore
     window._c = editor;
@@ -95,6 +97,7 @@ export const WorkspaceCanvas = observer(({ store }: WorkspaceProps) => {
     canvas.on('after:render', updateWorkareaRect);
 
     return () => {
+      canvasView.detach();
       canvas.off('after:render', updateWorkareaRect);
       editor.destroy();
     };

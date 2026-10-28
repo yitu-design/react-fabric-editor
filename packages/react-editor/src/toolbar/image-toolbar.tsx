@@ -18,6 +18,7 @@ import { svgToURL } from '../utils/svg';
 import { PathShapeLibs } from '@/config';
 import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
+import { canvasView, useCanvasSelection } from '@/canvas-view';
 
 const subTypes = Object.keys(TYPES);
 const FIGURE_DEFAULTS = [{ width: 300, height: 300, fill: 'lightgray', stroke: '#0c0c0c', strokeWidth: 0, url: '' }];
@@ -107,14 +108,16 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
 });
 export const ImageClip = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
   const shapes = PathShapeLibs.reduce<PathPoolItem[]>((acc, item) => acc.concat(item.children), []);
+  const view = useCanvasSelection().find(item => item.id === element?.id);
+  const hasClip = view?.hasClip ?? false;
 
-  return element.clipPath ? (
+  return hasClip ? (
     <Button
       variant="ghost"
       onClick={() => {
         element.set({ clipPath: null });
         store.editor?.customCanvas?.canvas?.requestRenderAll();
-        store._triggerUpdate();
+        canvasView.refresh('image-clip');
         store.editor?.historyHandler.save('update');
       }}
     >
@@ -144,7 +147,7 @@ export const ImageClip = observer(({ element, store }: { element: FabricImage; s
                 aria-label={`选择裁剪形状 ${index + 1}`}
                 onClick={() => {
                   store.editor?.objectsHandler.createMaskElement(element, shape);
-                  store._triggerUpdate();
+                  canvasView.refresh('image-clip');
                 }}
               >
                 <svg

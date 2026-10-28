@@ -60,6 +60,10 @@
       "import": "./dist/canvas/*.js",
       "types": "./dist/canvas/*.d.ts"
     },
+    "./canvas-view": {
+      "import": "./dist/canvas-view/index.js",
+      "types": "./dist/canvas-view/index.d.ts"
+    },
     "./components/*": {
       "import": "./dist/components/*.js",
       "types": "./dist/components/*.d.ts"

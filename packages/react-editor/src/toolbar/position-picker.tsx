@@ -26,6 +26,7 @@ import {
 
 import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
+import { useCanvasSelection } from '@/canvas-view';
 
 const SectionTitle = ({ children }: { children: ReactNode }) => (
   <div className="flex items-center gap-2 py-1">
@@ -61,10 +62,11 @@ const ActionButton = ({
 };
 
 export const PositionPicker = observer(({ store }: { store: StoreType }) => {
-  const hasSelection = store.selectedElements.length > 0;
-  const selectedIds = store.selectedElementsIds;
-  const allLocked = store.selectedElements.every(e => e?.locked);
-  const isMultiLocked = !allLocked && store.selectedElements.length > 1;
+  const selection = useCanvasSelection();
+  const hasSelection = selection.length > 0;
+  const selectedIds = selection.map(item => item.id);
+  const allLocked = selection.every(item => item.locked);
+  const isMultiLocked = !allLocked && selection.length > 1;
 
   return (
     <Popover>

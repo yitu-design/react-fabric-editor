@@ -9,10 +9,12 @@ import { useState, useEffect } from 'react';
 import type { StoreType } from '@/model/store';
 
 import { translate } from '@/utils/l10n';
+import { canvasView, useCanvasShapes } from '@/canvas-view';
 
 export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
-  const hasElements = store.selectedShapes.length > 0;
-  const element = store.selectedShapes[0];
+  const shapes = useCanvasShapes();
+  const element = shapes[0];
+  const hasElements = shapes.length > 0;
 
   const [opacity, setOpacity] = useState(() => {
     return Math.round(100 * (element?.opacity ?? 1));
@@ -21,9 +23,9 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
   // 监听外部元素变化，同步到本地状态
   useEffect(() => {
     if (element) {
-      setOpacity(Math.round(100 * (element.opacity ?? 1)));
+      setOpacity(Math.round(100 * element.opacity));
     }
-  }, [element, element?.opacity]);
+  }, [element]);
 
   const onChange = (newValue: number | null) => {
     if (newValue == null || Number.isNaN(newValue)) return;
@@ -32,6 +34,7 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
     store.set({
       opacity: val / 100,
     });
+    canvasView.refresh('opacity');
   };
 
   return (

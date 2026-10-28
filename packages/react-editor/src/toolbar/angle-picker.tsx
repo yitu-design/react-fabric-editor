@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 
 import type { StoreType } from '@/model/store';
 import { translate } from '@/utils/l10n';
+import { canvasView, useCanvasAngle, useCanvasSelection } from '@/canvas-view';
 
 /** Fabric 0–360 → 展示用 -180–180 */
 function toSignedAngle(angle: number): number {
@@ -15,10 +16,9 @@ function toSignedAngle(angle: number): number {
 }
 
 export const AnglePicker = observer(({ store }: { store: StoreType }) => {
-  const hasElements = store.selectedElements.length > 0;
-  // selectedElements 依赖 _updateTrigger，旋转结束 / 撤销后会刷新
-  const active = store.editor?.customCanvas?.canvas?.getActiveObject();
-  const sourceAngle = hasElements ? (active?.angle ?? store.selectedElements[0]?.angle ?? 0) : 0;
+  const hasElements = useCanvasSelection().length > 0;
+  const canvasAngle = useCanvasAngle();
+  const sourceAngle = hasElements ? canvasAngle : 0;
 
   const [angle, setAngle] = useState(() => toSignedAngle(sourceAngle));
   const [draft, setDraft] = useState(() => String(toSignedAngle(sourceAngle)));
@@ -40,7 +40,7 @@ export const AnglePicker = observer(({ store }: { store: StoreType }) => {
     setAngle(toSignedAngle(normalized));
     setDraft(String(toSignedAngle(normalized)));
     store.editor?.objectsHandler.setAngle(normalized);
-    store._triggerUpdate();
+    canvasView.refresh('set-angle');
   };
 
   return (
@@ -73,7 +73,7 @@ export const AnglePicker = observer(({ store }: { store: StoreType }) => {
                 setAngle(signed);
                 setDraft(String(signed));
                 store.editor?.objectsHandler.setAngle(normalized);
-                store._triggerUpdate();
+                canvasView.refresh('set-angle');
               }
             }}
           />

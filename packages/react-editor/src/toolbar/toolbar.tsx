@@ -24,6 +24,7 @@ import { Check, X } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
 
 import { mobileStyle } from '@/utils/screen';
+import { useCanvasSelection } from '@/canvas-view';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -103,14 +104,15 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   //   return null;
   // }
 
-  const oneType = 1 === new Set(store.selectedElements.map(e => e?.type)).size; // 去重后是否只有一个类型（这里的目的为了可以多个设置）
-  const oneElement = 1 === store.selectedElements.length; // 是否只有一个元素
-  const currentElement = store.selectedElements[0]; // 当前选中的元素
-  const isLocked = store.selectedElements.length && store.selectedElements.every(e => e?.locked); // 是否有锁
+  const selection = useCanvasSelection();
+  const oneType = 1 === new Set(selection.map(e => e.type)).size; // 去重后是否只有一个类型（这里的目的为了可以多个设置）
+  const oneElement = 1 === selection.length; // 是否只有一个元素
+  const currentElement = selection[0]; // 当前选中的元素
+  const isLocked = selection.length > 0 && selection.every(e => e.locked); // 是否有锁
   const isCrop = oneElement && currentElement?.isCropping; // 是否启动裁剪模式
   let CurrentToolbar = oneElement && ComponentsTypes[currentElement?.type];
   // 这里的目的为了可以多个同类型的元素设置
-  oneType ? (CurrentToolbar = ComponentsTypes[currentElement?.type]) : store.selectedElements.length > 1 && (CurrentToolbar = ComponentsTypes.many);
+  oneType ? (CurrentToolbar = ComponentsTypes[currentElement?.type]) : selection.length > 1 && (CurrentToolbar = ComponentsTypes.many);
 
   const customComponents = useRef(components);
   (Object.keys(components).some(e => components[e] !== customComponents.current[e]) ||

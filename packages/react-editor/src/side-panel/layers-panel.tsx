@@ -1,7 +1,7 @@
+import type { FabricObject } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
 import { ReactSortable } from 'react-sortablejs';
 import { useState } from 'react';
-import { findIndex } from 'es-toolkit/compat';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemMedia } from '@/components/ui/item';
@@ -11,26 +11,32 @@ import type { StoreType } from '../model/store';
 import { cn } from '@/lib/utils';
 import { removeTags } from '@/utils/text';
 import { translate } from '@/utils/l10n';
+import { canvasView, useCanvasLayers, type LayerItem } from '@/canvas-view';
 
-const SortItem = observer(({ element, store }: { element: any; store: StoreType }) => {
+const SortItem = ({
+  element,
+  store,
+  selected,
+  activeIds,
+}: {
+  element: LayerItem;
+  store: StoreType;
+  selected: boolean;
+  activeIds: readonly string[];
+}) => {
   const [edit, setEdit] = useState(false);
-  const selectIndex = findIndex(store.selectedElements, item => item?.id === element?.id) >= 0;
   const name = edit ? element.name || '' : element.name || removeTags(element.text) || `#${element.id || '空'}`;
   return (
     <Item
       size="xs"
       variant="outline"
-      className={cn('flex-nowrap gap-1 px-1.5 py-1', selectIndex && 'border-primary bg-primary/10')}
+      className={cn('flex-nowrap gap-1 px-1.5 py-1', selected && 'border-primary bg-primary/10')}
       onMouseDown={e => {
-        const a = e.ctrlKey || e.metaKey || e.shiftKey ? [...store.selectedElements] : [];
-        if (findIndex(a, o => o.id === element.id) < 0) {
-          a.push(element);
-          store.selectElements(a.map(item => item.id!));
-
-          // 启动渲染器去选择元素
-          // store.selectElementsHandler(a);
-          // @ts-ignore
-          store.editor?.objectsHandler.selectElements(a);
+        const ids = e.ctrlKey || e.metaKey || e.shiftKey ? [...activeIds] : [];
+        if (!ids.includes(element.id)) {
+          ids.push(element.id);
+          store.selectElements(ids);
+          store.editor?.objectsHandler.selectElements(ids.map(id => ({ id }) as FabricObject));
         }
       }}
     >
@@ -50,7 +56,7 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
             setEdit(false);
           }}
           onChange={e => {
-            // 这里没有办法，如果截流的话，会导致输入框的值不更新
+            // 改的是 Fabric 对象，改完立刻写入图层快照，输入框才能跟上
             store.editor?.objectsHandler.update(
               {
                 name: e.target.value,
@@ -58,6 +64,7 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
               element.id,
               true
             );
+            canvasView.refresh('layer-name');
           }}
         />
       </ItemContent>
@@ -74,6 +81,7 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
               element.id,
               true
             );
+            canvasView.refresh('layer-visible');
           }}
         >
           {element.visible ? <Eye size={16} /> : <EyeClosed size={16} />}
@@ -106,21 +114,11 @@ const SortItem = observer(({ element, store }: { element: any; store: StoreType 
       </ItemActions>
     </Item>
   );
-});
+};
 
 export const LayersPanel = observer(({ store }: { store: StoreType }) => {
-  const objects = store.objects;
-  const children = objects
-    .map(item => ({
-      id: item.id,
-      name: item.name,
-      text: item.text,
-      type: item.type,
-      visible: item.visible,
-      lockMovementX: item.lockMovementX,
-    }))
-    .filter(item => item.id !== 'workarea');
-  children.reverse();
+  const layers = useCanvasLayers();
+  const children = [...layers.items].reverse();
 
   return (
     <div className="h-full overflow-auto">
@@ -133,19 +131,19 @@ export const LayersPanel = observer(({ store }: { store: StoreType }) => {
         setList={newState => {
           newState.forEach((item, index) => {
             const i = newState.length - index;
-            const j = findIndex(store.objects, ele => ele.id === item.id);
+            const objects = store.editor?.customCanvas.canvas.getObjects() ?? [];
+            const j = objects.findIndex(ele => ele.id === item.id);
             if (j !== i) {
               store.editor?.layerHandler.updateLayerOrderByTargetIndex(i, true, item);
-              // 这里不能删除，主要是右侧的图层顺序组件需要它的状态
-              store._triggerUpdate();
-              // 这里会有个问题，从上往下排序的时候会执行多次
+              canvasView.refresh('layer-order');
+              // 从上往下排序时，同一次 setList 里可能命中多项
               store.editor?.historyHandler.saveDebounced('update');
             }
           });
         }}
       >
         {children.map(item => (
-          <SortItem key={item.id} element={item} store={store} />
+          <SortItem key={item.id} element={item} store={store} selected={layers.activeIds.includes(item.id)} activeIds={layers.activeIds} />
         ))}
       </ReactSortable>
     </div>

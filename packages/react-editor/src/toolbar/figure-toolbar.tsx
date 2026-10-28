@@ -1,5 +1,5 @@
 import type { StoreType } from '@/model/store';
-import type { FabricObject, Rect } from '@ydesign/core';
+import type { FabricObject } from '@ydesign/core';
 
 import { cssGradient2FabricGradient } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
@@ -15,6 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Slider } from '@/components/ui/slider';
 import { Logs, Ban } from 'lucide-react';
 import { translate } from '@/utils/l10n';
+import { canvasView, useCanvasSelection } from '@/canvas-view';
 
 type Color = ColorGenInput;
 type Props = {
@@ -89,6 +90,10 @@ export const FigureFill = observer(({ store, elements }: ButtonProps) => {
   );
 });
 export const FigureSettings = observer(({ store, element }: ButtonProps) => {
+  const view = useCanvasSelection()[0];
+  const strokeWidth = view?.strokeWidth ?? 0;
+  const strokeDash = view?.strokeDash;
+  const cornerRadius = view?.rx ?? 0;
   const strokeBtn = (active: boolean) =>
     ({
       variant: active ? ('secondary' as const) : ('ghost' as const),
@@ -96,7 +101,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
       'aria-pressed': active,
     }) as const;
 
-  const maxValue = Math.round(Math.min(element?.width ?? 0, element?.height ?? 0) / 2);
+  const maxValue = Math.round(Math.min(view?.width ?? 0, view?.height ?? 0) / 2);
   const strokeOptions = [
     { value: null, label: 'No stroke', preview: null },
     { value: [], label: 'Solid stroke', preview: undefined },
@@ -106,9 +111,10 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
   ] as const;
 
   const isStrokeOptionActive = (value: (typeof strokeOptions)[number]['value']) => {
-    if (value === null) return element?.strokeWidth === 0;
-    if (!element?.strokeWidth) return false;
-    return value.length === 0 ? element.strokeDashArray?.length === 0 : element.strokeDashArray?.[0] === value[0];
+    if (value === null) return strokeWidth === 0;
+    if (!strokeWidth) return false;
+    if (value.length === 0) return strokeDash === '';
+    return strokeDash?.split(',')[0] === String(value[0]);
   };
 
   return (
@@ -135,7 +141,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
                       stroke: element?.stroke || '#000000',
                     });
                   }
-                  store._triggerUpdate();
+                  canvasView.refresh('figure-stroke');
                 }}
               >
                 {option.value === null ? (
@@ -166,30 +172,30 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
                 id="figure-stroke-width"
                 type="number"
                 className="w-16 text-right tabular-nums"
-                value={element?.strokeWidth ?? 0}
+                value={strokeWidth}
                 min={0}
                 max={maxValue}
                 onChange={event => {
                   const value = event.currentTarget.valueAsNumber;
                   if (Number.isNaN(value)) return;
                   store.editor?.objectsHandler.update({ strokeWidth: value });
-                  store._triggerUpdate();
+                  canvasView.refresh('figure-stroke');
                 }}
               />
             </div>
             <Slider
-              value={element?.strokeWidth ?? 0}
+              value={strokeWidth}
               min={0}
               max={maxValue}
               aria-label={translate('toolbar.strokeWidth')}
               onValueChange={value => {
                 store.editor?.objectsHandler.update({ strokeWidth: getSliderValue(value) });
-                store._triggerUpdate();
+                canvasView.refresh('figure-stroke');
               }}
             />
           </div>
 
-          {element?.type === 'rect' && (
+          {view?.type === 'rect' && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium" htmlFor="figure-corner-radius">
@@ -199,26 +205,26 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
                   id="figure-corner-radius"
                   type="number"
                   className="w-16 text-right tabular-nums"
-                  value={(element as Rect)?.rx ?? 0}
+                  value={cornerRadius}
                   min={0}
                   max={maxValue}
                   onChange={event => {
                     const value = event.currentTarget.valueAsNumber;
                     if (Number.isNaN(value)) return;
                     store.editor?.objectsHandler.update({ rx: value, ry: value });
-                    store._triggerUpdate();
+                    canvasView.refresh('figure-stroke');
                   }}
                 />
               </div>
               <Slider
-                value={(element as Rect)?.rx ?? 0}
+                value={cornerRadius}
                 min={0}
                 max={maxValue}
                 aria-label={translate('toolbar.cornerRadius')}
                 onValueChange={value => {
                   const nextValue = getSliderValue(value);
                   store.editor?.objectsHandler.update({ rx: nextValue, ry: nextValue });
-                  store._triggerUpdate();
+                  canvasView.refresh('figure-stroke');
                 }}
               />
             </div>
@@ -230,6 +236,7 @@ export const FigureSettings = observer(({ store, element }: ButtonProps) => {
 });
 export const FigureStroke = observer(({ store, elements }: ButtonProps) => {
   const figure = elements[0];
+  const strokeWidth = useCanvasSelection()[0]?.strokeWidth ?? 0;
 
   // 本地状态：存储 antd Color 对象或转换后的值
   const [localColor, setLocalColor] = useState<Color>(() => convertFillToPickerValue(figure?.stroke));
@@ -249,7 +256,7 @@ export const FigureStroke = observer(({ store, elements }: ButtonProps) => {
   const pickerValue = useMemo(() => localColor, [getFillKey(localColor)]);
 
   // strokeWidth 为 0 时仍占位，避免 toolbar 项消失触发 OverflowList / MutationObserver 布局震荡
-  if (!figure?.strokeWidth) {
+  if (!strokeWidth) {
     return <span style={{ display: 'inline-block', width: 32, height: 32, flexShrink: 0 }} aria-hidden />;
   }
 

@@ -17,6 +17,8 @@
 - 引擎能力（`toDataURL` / `toBlob` / `saveAsImage` / `loadJSON` / `toJSON`）
 - 字体加载（`loadFont` / `addFont` / `removeFont`）
 
+React 工具栏 / 图层面板用的界面快照（`CanvasView` + `useSyncExternalStore`）在 `@ydesign/react-editor` 的 `src/canvas-view`。那是 React 订阅，不进这个包。本包继续只保存文档和会话，Vue 编辑器共用同一份 API。实现和事件流见 `packages/react-editor/README.md` 的「CanvasView」一节。
+
 **不包含**任何业务相关逻辑，例如：
 
 - ❌ 远程接口调用（模板/作图记录/团队字体接口等）

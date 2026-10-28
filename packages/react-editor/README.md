@@ -17,6 +17,7 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 ## 目录
 
 - [架构概览](#架构概览)
+- [CanvasView：Fabric 到 React 的界面快照](#canvasviewfabric-到-react-的界面快照)
 - [产品边界](#产品边界)
 - [安装](#安装)
 - [三种接入方式](#三种接入方式)
@@ -54,13 +55,139 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 
 **数据流：**
 
-| 层级                                     | 职责                                             | 所在包                                                             |
-| ---------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
-| `store`（MobX-State-Tree）               | UI/会话状态 + 高频画布便利封装                   | `@ydesign/editor-store`（经 `react-editor/model/store` re-export） |
-| `store.editor`（`@ydesign/core` Editor） | Fabric 画布引擎：`*Handler` 能力面               | `@ydesign/core`                                                    |
-| `project` / `topbar` / API（可选）       | 自动保存、远程加载、字体同步、URL 路由等业务逻辑 | **业务项目**（见 demo）                                            |
+| 层级                                     | 职责                                                                 | 所在包                                                             |
+| ---------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `store`（MobX-State-Tree）               | 文档与会话：页、撤销、选中 id、缩放、背景、字体                     | `@ydesign/editor-store`（经 `react-editor/model/store` re-export） |
+| `CanvasView`                             | React 界面快照：选区、叶子形状、图层。用 `useSyncExternalStore` 订阅 | **本包** `src/canvas-view`                                         |
+| `store.editor`（`@ydesign/core` Editor） | Fabric 画布引擎：`*Handler` 能力面                                   | `@ydesign/core`                                                    |
+| `project` / `topbar` / API（可选）       | 自动保存、远程加载、字体同步、URL 路由等业务逻辑                     | **业务项目**（见 demo）                                            |
 
-所有 SDK UI 组件通过 `store: StoreType` 接入，**不要**在业务代码中直接操作 DOM 画布。
+所有 SDK UI 组件通过 `store: StoreType` 发命令。工具栏和图层面板**显示**选区、角度、透明度、描边、图层时读 `CanvasView`，不在 render 里把 `FabricObject` 当数据源。
+
+---
+
+## CanvasView：Fabric 到 React 的界面快照
+
+拖拽时的几何在 Fabric 上，松手才提交。页、撤销、选中 id 在 MST。React 组件需要的是一份**纯数据快照**，所以这份快照写在 `react-editor` 里，不放进 `@ydesign/editor-store`。
+
+`editor-store` 同时给 Vue 编辑器用，里面是文档状态。`useSyncExternalStore` 是 React 的订阅方式，和文档模型无关。
+
+### 三份时钟
+
+| 时钟 | 谁持有 | 什么时候变 | 谁来读 |
+| ---- | ------ | ---------- | ------ |
+| 文档 | `editor-store` 的 MST | 加页、切页、撤销、`setObjects`、`selectedElementsIds`、缩放 | 历史按钮、页列表、保存 |
+| 画布 | Fabric `Canvas` | 每一帧的 left / top / angle / scale | Handler 命令，用户拖拽 |
+| 界面 | `canvasView` 快照 | 结构变化立刻写；拖拽用 `requestAnimationFrame` 合并成一帧 | 工具栏、图层面板 |
+
+React 渲染只读界面这份。命令仍走原来的 Handler：`store.set`、`objectsHandler.update`、`objectsHandler.setAngle`、`lockHandler.lock`。
+
+### 模块
+
+```
+packages/react-editor/src/canvas-view/
+  canvas-view.ts       CanvasView 类 + 单例 canvasView
+  use-canvas-view.ts   useCanvasSelection / useCanvasShapes / useCanvasLayers / useCanvasAngle
+  index.ts
+```
+
+`WorkspaceCanvas` 创建 `Editor` 之后调用 `canvasView.attach(editor)`，卸载时 `detach()`。core 不知道 React。
+
+对外路径：
+
+```ts
+import { canvasView, useCanvasSelection, useCanvasLayers, useCanvasAngle } from '@ydesign/react-editor/canvas-view';
+```
+
+### 快照里有什么
+
+`getSnapshot()` 返回同一引用，直到下一次发布。`useSyncExternalStore` 用 `Object.is` 比较，所以不能每次调用都 new 一个对象。
+
+| 切片 | 内容 | 订阅钩子 | 拖拽过程中 |
+| ---- | ---- | -------- | ---------- |
+| `selection` | `canvas.getActiveObjects()` 的纯数据，不展开 group | `useCanvasSelection()` | 会更新（位置、角度、宽高） |
+| `shapes` | 把 group 展开成叶子，对应原来的 `selectedShapes` | `useCanvasShapes()` | 会更新 |
+| `selectionAngle` | `getActiveObject().angle`。多选时是 ActiveSelection 的角度 | `useCanvasAngle()` | 旋转时更新 |
+| `layers` | `{ items, activeIds }`。去掉 `id === 'workarea'` 和参考线。`items` 顺序与 `getObjects()` 一致（自底向上），面板自己再倒序。`canvasIndex` 是打快照时、含 workarea 的下标。拖拽排序时 `setList` 会再读一遍当前画布顺序，因为同一次排序可能挪动多项 | `useCanvasLayers()` | **引用不变** |
+
+`SelectionItem` 带上界面要显示的字段：`id`、`type`、`name`、`text`、几何、`angle`、`opacity`、`locked`、`visible`、`lockMovementX`、`lockRotation`、`isCropping`、`strokeWidth`、`strokeDash`、`rx`、`hasClip`。数字做了取整，避免浮点抖动让每一帧都像“变了”。
+
+切片引用能复用就复用。某一项没变就留着旧对象；整组都没变就留着旧数组。图层面板只订阅 `layers`，拖拽时不重渲染。
+
+### 事件怎么进快照
+
+```mermaid
+sequenceDiagram
+  participant User
+  participant Fabric
+  participant Editor as Editor 事件总线
+  participant View as canvasView
+  participant React
+
+  User->>Fabric: 拖拽 / 缩放 / 旋转
+  Fabric->>View: object:moving / scaling / rotating
+  Note over View: requestAnimationFrame 合并
+  View->>View: 只重算 selection、shapes、selectionAngle
+  View->>React: useSyncExternalStore
+  Note over React: 工具栏更新，图层列表不更新
+
+  User->>Fabric: 松手
+  Fabric->>View: object:modified / selection:*
+  View->>View: 重算选区 + 图层
+  View->>React: 图层高亮、列表一起更新
+
+  User->>Editor: setAngle / update / lock（很多不发 Fabric 事件）
+  Editor-->>View: 有的会 emit object:modified / history:changed
+  Note over View: 没事件的调用方执行 canvasView.refresh(reason)
+```
+
+监听分三组：
+
+1. **拖拽（live）** `object:moving`、`object:scaling`、`object:rotating`。同一帧只发布一次，并且不重建 `layers`。
+2. **结构（Fabric）** `object:added`、`object:removed`、`object:modified`、`selection:created`、`selection:updated`、`selection:cleared`、`text:changed`。同步重算选区和图层。
+3. **结构（Editor 总线）** `object:modified`、`history:changed`、`textbox:modified`。锁定、撤销、字号走这里。core 本来就会发这些事件。
+
+`refresh(reason)` 也是一次结构发布，并且会取消还没执行的拖拽帧，避免松手后被旧的动画帧盖掉。
+
+这些命令**不会**自己发出上面的事件，调用后要 `refresh`：
+
+| 调用 | 原因字符串 |
+| ---- | ---------- |
+| `objectsHandler.setAngle` | `set-angle` |
+| `store.set({ opacity })` | `opacity` |
+| `objectsHandler.update` 改描边 / 圆角 | `figure-stroke` |
+| 去掉或套上 clip | `image-clip` |
+| 图层改名、显隐、排序 | `layer-name` / `layer-visible` / `layer-order` |
+
+`reason` 只写进 `snapshot.lastEvent`，方便排查，不参与渲染。
+
+### 组件怎么接
+
+| 组件 | 读 | 写 |
+| ---- | -- | -- |
+| `Toolbar` | `useCanvasSelection()` 决定类型、是否锁定、是否裁剪 | 仍把 `store` 传给子工具栏 |
+| `AnglePicker` | `useCanvasAngle()` | `setAngle` 后 `refresh('set-angle')` |
+| `OpacityPicker` | `useCanvasShapes()[0].opacity` | `store.set` 后 `refresh('opacity')` |
+| `PositionPicker` / `GroupButton` / 复制 / 删除 | `useCanvasSelection()` 的长度、id、`locked` | 原 Handler / `store.deleteElements` / `store.clone` |
+| `useLock` | `useCanvasShapes()[0].locked` | `lockHandler.lock` / `unlock`（它们会 `emit('object:modified')`，不必再 `refresh`） |
+| `FigureSettings` / `FigureStroke` | 快照上的 `strokeWidth`、`strokeDash`、`rx` | `objectsHandler.update` 后 `refresh` |
+| `ImageClip` | 对应 id 的 `hasClip` | 改 `clipPath` 后 `refresh('image-clip')` |
+| `LayersPanel` | `useCanvasLayers()` | 点选仍 `selectElements` + `objectsHandler.selectElements`；改完图层调用 `refresh` |
+
+文字工具栏、自定义业务工具栏如果还在读 `store.selectedElements`，会继续跟着 MST 的 `_updateTrigger` 刷新。`setupEditorListeners` 里对 `object:modified` 的 `_triggerUpdate()` 保留着，Vue 和这些旧读法不用改。新的界面不要再调用 `_triggerUpdate()`，改完对象后调用 `canvasView.refresh`。
+
+`selectedElements` 这个 view 返回的是活的 `FabricObject`。它能用，是因为有人手动递增 `_updateTrigger`。界面快照换成纯数据之后，这条路径不再负责工具栏和图层面板的显示。
+
+### 和「每个对象一个 React 组件」的差别
+
+对象的 `left` / `top` 在拖拽期间只存在于 Fabric。快照在拖拽时只替换 `selection`，不把每个对象做成受控组件，也不把 `left` 写回 React state 再灌进 Fabric。松手后的 `object:modified` 才把结构（图层顺序、增删、文本）写进 `layers`。
+
+### 接一个新的显示项
+
+1. 显示值放进 `SelectionItem` 或 `LayerItem`，并写进 `sameSelectionItem` / `sameLayerItem`，否则字段变了也不会发布。
+2. 组件用对应的 `useCanvas*` 读取，不要在 render 里读 `element.opacity` 这类活对象字段。
+3. 如果这条命令不发 Fabric 事件，也不发 editor 的 `object:modified`，调用 `canvasView.refresh('你的原因')`。
+4. 图层列表不要订阅 `useCanvasSelection()`。需要高亮时用 `layers.activeIds`。
 
 ---
 
@@ -594,6 +721,7 @@ import { DesignEditorApp, createDesignEditorApp } from '@ydesign/react-editor';
 import { Toolbar, registerToolbarComponent } from '@ydesign/react-editor/toolbar';
 import { SidePanel, DEFAULT_SECTIONS, type Section } from '@ydesign/react-editor/side-panel';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+import { canvasView, useCanvasSelection } from '@ydesign/react-editor/canvas-view';
 import createStore from '@ydesign/react-editor/model/store';
 import { PathShapeLibs, setTranslations } from '@ydesign/react-editor/config';
 import { translate } from '@ydesign/react-editor/utils/l10n';

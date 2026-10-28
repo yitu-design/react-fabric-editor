@@ -3,10 +3,12 @@ import { Button } from '@/components/ui/button';
 import { observer } from 'mobx-react-lite';
 
 import { translate } from '@/utils/l10n';
+import { useCanvasSelection } from '@/canvas-view';
 
 export const GroupButton = observer(({ store }: { store: StoreType }) => {
-  const isGroup = store.selectedElements.length > 1;
-  const isUnGroup = 1 === store.selectedElements.length && 'group' === store.selectedElements[0]?.type;
+  const selection = useCanvasSelection();
+  const isGroup = selection.length > 1;
+  const isUnGroup = 1 === selection.length && 'group' === selection[0]?.type;
   return (
     <>
       {isGroup && (
