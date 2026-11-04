@@ -1,11 +1,16 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "paths": {
       "@/*": ["./src/*"]
     }
   },
   "include": ["src/**/*"],
-  // 覆盖根 tsconfig 的 exclude（含 "packages"）；否则相对本包解析为 ../../packages，会把自身 src 全部排除
   "exclude": ["dist", "node_modules"]
 }

@@ -29,6 +29,7 @@
   "scripts": {
     "dev": "tsc --watch",
     "build": "npm run clean && tsc",
+    "typecheck": "tsc --noEmit",
     "clean": "rimraf dist"
   },
   "author": "junhaoliao",
