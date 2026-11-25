@@ -11,7 +11,7 @@ import { Search } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { ImagesGrid } from './images-grid';
 import { translate } from '@/utils/l10n';
-import { parseDocumentInput, singleTemplateFromParsedInput } from '@ydesign/editor-store/store';
+import { parseDocumentInput, singleTemplateFromParsedInput } from '@ydesign/core';
 
 interface TemplateItem {
   thumb: string;

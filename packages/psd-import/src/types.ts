@@ -1,4 +1,4 @@
-/** Types for PSD → Ydesign design JSON. Aligns with @ydesign/editor-store DesignDocument. */
+/** Types for PSD → Ydesign design JSON. Aligns with @ydesign/core DesignDocument. */
 
 export type PsdBytes = ArrayBuffer | Uint8Array;
 

@@ -1,18 +1,13 @@
-import type { FabricObject, ITemplate } from '@ydesign/core';
-
-import { Editor } from '@ydesign/core';
-
-import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
-import { downloadFile } from './utils/download';
-import JSZip from 'jszip';
-import * as fonts from './utils/fonts';
-import { observable, toJS, reaction } from 'mobx';
-import { isEqual } from 'es-toolkit/compat';
-import { getJSONFontFamily } from './utils/index';
 import {
+  Editor,
   createPageId,
   deepClone,
   fontsFromParsedInput,
+  getJSONFontFamily,
+  injectCustomFont,
+  injectGoogleFont,
+  isLegacyYdesignDocument,
+  loadFont as waitForFont,
   normalizePageSnapshot,
   pageRecordForExport,
   pageRecordFromSnapshot,
@@ -23,25 +18,32 @@ import {
   resolveTemplateThumbnail,
   singleTemplateFromParsedInput,
   templateFromPageRecord,
-  isLegacyYdesignDocument,
-  type DesignDocument,
-  type LegacyYdesignDocument,
-  type LoadJSONOptions,
-  type PageSnapshot,
-  type ParsedDocumentInput,
-} from './document';
-import {
   createDocumentHistoryEntry,
   pushUnifiedHistory,
   stripCanvasHistoryMarkersForPage,
+  type DesignDocument,
   type DocumentHistoryEntry,
   type DocumentHistoryType,
+  type FabricObject,
+  type FONT,
+  type ITemplate,
+  type LegacyYdesignDocument,
+  type LoadJSONOptions,
   type PageCanvasHistoryCache,
+  type PageSnapshot,
+  type ParsedDocumentInput,
   type UnifiedHistoryItem,
-} from './document-history';
+} from '@ydesign/core';
 
-export type { DesignDocument, PageSnapshot, LegacyYdesignDocument as YdesignDocument, LoadJSONMode, LoadJSONOptions } from './document';
-export type { DocumentHistoryEntry, DocumentHistoryType, UnifiedHistoryItem } from './document-history';
+import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
+import { downloadFile } from '../utils/download';
+import JSZip from 'jszip';
+import { observable, toJS, reaction } from 'mobx';
+import { isEqual } from 'es-toolkit/compat';
+import { globalFonts } from './global-fonts';
+
+export type { DesignDocument, PageSnapshot, LegacyYdesignDocument as YdesignDocument, LoadJSONMode, LoadJSONOptions } from '@ydesign/core';
+export type { DocumentHistoryEntry, DocumentHistoryType, UnifiedHistoryItem } from '@ydesign/core';
 export { isLegacyYdesignDocument as isYdesignDocument };
 export {
   deepClone,
@@ -56,7 +58,7 @@ export {
   pagesFromParsedInput,
   singleTemplateFromParsedInput,
   fontsFromParsedInput,
-};
+} from '@ydesign/core';
 
 export interface ExportOptions {
   multiplier: number;
@@ -73,7 +75,7 @@ export interface ExportOptions {
 /**
  * 通知回调（解耦自 antd / element-plus 等具体 UI 库）
  *
- * 默认实现仅 console.log，宿主应用（react-editor / vue-editor）应在初始化时
+ * 默认实现仅 console.log，宿主应用应在初始化时
  * 调用 setNotify() 注入自己的 toast / message API。
  */
 export type NotifyLevel = 'info' | 'success' | 'warn' | 'error';
@@ -720,7 +722,6 @@ export const Store = types
     }),
     /** 根据 template objects 更新 store.fonts */
     _applyFontsFromTemplate(data: ITemplate, merge = false) {
-      const globalFonts = fonts.globalFonts;
       const fontFamilies = getJSONFontFamily(data.objects);
       const intersection = globalFonts.filter(bItem => fontFamilies.some(aItem => aItem.fontFamily === bItem.fontFamily));
 
@@ -1587,7 +1588,7 @@ export const Store = types
         });
     },
     /** 登记并加载字体（先 remove 同名再 push） */
-    addFont(font: fonts.FONT) {
+    addFont(font: FONT) {
       this.removeFont(font.fontFamily);
       self.fonts.push(font);
       this.loadFont(font.fontFamily);
@@ -1598,7 +1599,7 @@ export const Store = types
      */
     async loadFont(fontFamily: string) {
       // 查找字体配置：优先从 store 中查找，其次从全局字体中查找
-      const fontConfig = self.fonts.find(f => f.fontFamily === fontFamily) || fonts.globalFonts.find(f => f.fontFamily === fontFamily);
+      const fontConfig = self.fonts.find(f => f.fontFamily === fontFamily) || globalFonts.find(f => f.fontFamily === fontFamily);
 
       // 默认字体变体
       const defaultStyles = [
@@ -1616,14 +1617,14 @@ export const Store = types
             fontWeight: style.fontWeight || 'normal',
           }));
         }
-        fonts.injectCustomFont(fontConfig);
+        injectCustomFont(fontConfig);
       } else {
         // Google 字体：通过 <link> 标签加载
-        fonts.injectGoogleFont(fontFamily);
+        injectGoogleFont(fontFamily);
       }
 
       // 等待所有字体变体加载完成
-      return Promise.all(stylesToLoad.map(style => fonts.loadFont(fontFamily, style.fontStyle, style.fontWeight)));
+      return Promise.all(stylesToLoad.map(style => waitForFont(fontFamily, style.fontStyle, style.fontWeight)));
     },
   }))
   .actions(self => ({

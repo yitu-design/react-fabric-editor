@@ -1,6 +1,6 @@
 # 评估：直接用 @cs-open/react-fabric 做编辑器
 
-结论：**不比现在的 `core` + `editor-store` + `react-editor` 更适合做这个设计编辑器。** 它是一个声明式画布组件库，适合画面上只有少量、由 React 持有的图形。当前编辑器的主体是一篇可保存、可撤销、可多页的设计稿，这层它没有，换过去等于把引擎重写一遍。
+结论：**不比现在的 `core` + `react-editor` 更适合做这个设计编辑器。** 它是一个声明式画布组件库，适合画面上只有少量、由 React 持有的图形。当前编辑器的主体是一篇可保存、可撤销、可多页的设计稿，这层它没有，换过去等于把引擎重写一遍。
 
 这个目录里的页面只验证它怎么把 Fabric 对象接到 React，不作为替换方案。
 
@@ -9,7 +9,7 @@
 | | 现在的方案 | `@cs-open/react-fabric` 1.0.1 |
 |---|---|---|
 | 画布引擎 | `packages/core`：Fabric 画布和一组命令（对象、图层、历史、裁剪、滤镜、对齐、缩放、标尺、参考线、工作区） | 每个图形一个 React 组件，内部 `new` 一个 Fabric 对象 |
-| 文档状态 | `packages/editor-store`：mobx-state-tree。多页 JSON、当前页对象镜像、选中 id、单位、字体、统一撤销时间线 | zustand 只放视口和交互：缩放、平移、是否允许选择、是否拖拽中 |
+| 文档状态 | `packages/react-editor` 里的 mobx-state-tree。多页 JSON、当前页对象镜像、选中 id、单位、字体、统一撤销时间线 | zustand 只放视口和交互：缩放、平移、是否允许选择、是否拖拽中 |
 | 界面 | `packages/react-editor`：`observer` 订阅 MST | 组件 props 就是对象属性；`useReactFabric()` 订阅那份 zustand |
 | 谁能用这份状态 | store 不依赖 React，Vue 也可以接 | 订阅方式绑在 React 上 |
 
@@ -42,7 +42,7 @@
 1. 交互过程中要的最新值，在回调里现读（类字段、MST、或 `getState()`），不要在 `useEffect([])` 里捕获 React state。
 2. 拖拽中的几何留在 Fabric。松手的 `object:modified` 再写入 store。不要把 `store.objects` 当成每一帧的实时坐标。
 
-实时数字如果以后要在拖拽过程中显示，单独做一条轻量快照即可，仍然不要替换 `editor-store`。
+实时数字如果以后要在拖拽过程中显示，单独做一条轻量快照即可，仍然不要换掉现在的文档 store。
 
 ## 怎么跑这个 demo
 

@@ -7,8 +7,8 @@
  *
  * 详见 docs/architecture/multi-page-scenes.md
  */
-import type { ITemplate } from '@ydesign/core';
-import { generateObjectId } from '@ydesign/core';
+import type { ITemplate } from '../common';
+import { generateObjectId } from '../utils/id';
 
 /** 对外 JSON 中的一页（持久化 / 下载用；核心导出不含 thumbnail、name） */
 export interface PageRecord {

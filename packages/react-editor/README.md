@@ -57,7 +57,7 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 
 | 层级                                     | 职责                                                                 | 所在包                                                             |
 | ---------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `store`（MobX-State-Tree）               | 文档与会话：页、撤销、选中 id、缩放、背景、字体                     | `@ydesign/editor-store`（经 `react-editor/model/store` re-export） |
+| `store`（MobX-State-Tree）               | 文档与会话：页、撤销、选中 id、缩放、背景、字体                     | 本包 `src/store`（`react-editor/model/store`）                     |
 | `CanvasView`                             | React 界面快照：选区、叶子形状、图层。用 `useSyncExternalStore` 订阅 | **本包** `src/canvas-view`                                         |
 | `store.editor`（`@ydesign/core` Editor） | Fabric 画布引擎：`*Handler` 能力面                                   | `@ydesign/core`                                                    |
 | `project` / `topbar` / API（可选）       | 自动保存、远程加载、字体同步、URL 路由等业务逻辑                     | **业务项目**（见 demo）                                            |
@@ -68,15 +68,15 @@ npm create ydesign@latest my-editor -- --template react-editor-ts
 
 ## CanvasView：Fabric 到 React 的界面快照
 
-拖拽时的几何在 Fabric 上，松手才提交。页、撤销、选中 id 在 MST。React 组件需要的是一份**纯数据快照**，所以这份快照写在 `react-editor` 里，不放进 `@ydesign/editor-store`。
+拖拽时的几何在 Fabric 上，松手才提交。页、撤销、选中 id 在本包的 MST。React 组件需要的是一份**纯数据快照**，所以 `CanvasView` 用 `useSyncExternalStore` 订阅，不把 `FabricObject` 直接交给组件。
 
-`editor-store` 同时给 Vue 编辑器用，里面是文档状态。`useSyncExternalStore` 是 React 的订阅方式，和文档模型无关。
+设计稿 JSON 和撤销算法在 `@ydesign/core`，没有 MobX。以后的 Vue 编辑器可以复用这层，自己做响应式。
 
 ### 三份时钟
 
 | 时钟 | 谁持有 | 什么时候变 | 谁来读 |
 | ---- | ------ | ---------- | ------ |
-| 文档 | `editor-store` 的 MST | 加页、切页、撤销、`setObjects`、`selectedElementsIds`、缩放 | 历史按钮、页列表、保存 |
+| 文档 | 本包 MST store | 加页、切页、撤销、`setObjects`、`selectedElementsIds`、缩放 | 历史按钮、页列表、保存 |
 | 画布 | Fabric `Canvas` | 每一帧的 left / top / angle / scale | Handler 命令，用户拖拽 |
 | 界面 | `canvasView` 快照 | 结构变化立刻写；拖拽用 `requestAnimationFrame` 合并成一帧 | 工具栏、图层面板 |
 
@@ -500,7 +500,7 @@ store.addFont({ fontFamily: 'MyFont', url: 'https://.../font.woff2', name: '我�
 await store.loadFont('MyFont');
 ```
 
-完整说明见 [editor-store 字体处理架构](../editor-store/README.md#字体处理架构)。团队字体拉取参考 demo `project.getGlobalFont()`。
+团队字体拉取参考 demo `project.getGlobalFont()`。字体注入在 `@ydesign/core`，字体目录 `globalFonts` 在本包。
 
 ### Editor Handler（低层）
 
@@ -758,7 +758,7 @@ import { useLock } from '@ydesign/react-editor/hooks/use-lock';
 
 ### 传递依赖（自动安装）
 
-`@ydesign/core`、`@ydesign/editor-store` 列在本包 `dependencies` 中，标准集成**无需**在业务 `package.json` 中重复声明。shadcn 组件与语义 CSS 变量已直接内置在 `react-editor` 中，不存在需要额外安装的独立 UI 包。
+`@ydesign/core` 列在本包 `dependencies` 中，标准集成**无需**在业务 `package.json` 中重复声明。MobX store 在本包内。shadcn 组件与语义 CSS 变量已直接内置，不存在需要额外安装的独立 UI 包。
 
 **需要手动安装的情况：** 业务代码直接 `import from '@ydesign/core'`（如自定义 Handler、`ITemplate` 类型）。pnpm 严格模式下传递依赖不可直接 import：
 

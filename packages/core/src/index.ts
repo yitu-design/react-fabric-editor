@@ -8,6 +8,12 @@ export * from './editor';
 export * from './utils/parser';
 export { generateObjectId } from './utils/id';
 
+// 设计文档（无 MobX）。React / 以后的 Vue 编辑器共用同一份 JSON 和撤销算法。
+export * from './document/document';
+export * from './document/history';
+export * from './fonts/load';
+export { getJSONFontFamily } from './fonts/json';
+
 // Handler 相关类型
 export type { HotkeyBinding } from './handlers/HotkeyHandler';
 export type { ImageStrokeOptions } from './handlers/ImageStrokeHandler';

@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@ydesign/core": "workspace:*",
-    "@ydesign/editor-store": "workspace:*",
     "@ydesign/react-editor": "workspace:*",
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",

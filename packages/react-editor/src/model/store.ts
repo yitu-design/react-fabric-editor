@@ -1,8 +1,6 @@
 /**
- * Re-export shim — store 实现已迁移至 @ydesign/editor-store（framework-agnostic）。
- *
- * 保留此文件让 react-editor 内部 `from '@/model/store'` 与外部 `react-editor/model/store`
- * 子路径导入继续工作；新代码请直接 `from '@ydesign/editor-store'`。
+ * React 编辑器的 MobX-State-Tree 文档 store。
+ * 设计稿 JSON、页面解析和撤销算法在 @ydesign/core，这里只保存 React 侧的可观察状态。
  */
-export * from '@ydesign/editor-store/store';
-export { default } from '@ydesign/editor-store/store';
+export * from '../store/store';
+export { default } from '../store/store';

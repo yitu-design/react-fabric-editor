@@ -42,7 +42,6 @@ const external = [
   /^mobx-state-tree($|\/)/,
   /^styled-components($|\/)/,
   /^@ydesign\/core($|\/)/,
-  /^@ydesign\/editor-store($|\/)/,
 ];
 
 export default defineConfig({

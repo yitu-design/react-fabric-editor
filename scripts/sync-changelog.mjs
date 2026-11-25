@@ -28,13 +28,6 @@ const PACKAGES = [
     pkgJsonPath: path.join(ROOT, 'packages/core/package.json'),
   },
   {
-    name: '@ydesign/editor-store',
-    npm: '@ydesign/editor-store',
-    description: '框架无关的编辑器业务状态：MobX-State-Tree store + Project 业务层。',
-    changelogPath: path.join(ROOT, 'packages/editor-store/CHANGELOG.md'),
-    pkgJsonPath: path.join(ROOT, 'packages/editor-store/package.json'),
-  },
-  {
     name: '@ydesign/react-editor',
     npm: '@ydesign/react-editor',
     description: '官方 React 编辑器 UI 层，内置 shadcn 组件并基于 MobX + mobx-state-tree。',

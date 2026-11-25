@@ -214,7 +214,7 @@ function expandShapes(objects: readonly CanvasObject[]): CanvasObject[] {
 
 /**
  * Fabric 画布 → React 的只读快照。
- * 文档（页、撤销、选中 id）仍在 editor-store。这里只服务 React 组件订阅。
+ * 文档（页、撤销、选中 id）在本包的 MobX store。这里只服务 React 组件订阅。
  */
 export class CanvasView {
   private editor: Editor | null = null;

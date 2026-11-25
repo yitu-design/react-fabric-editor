@@ -18,7 +18,6 @@ export default defineConfig({
     exclude: [
       '@ydesign/react-editor',
       '@ydesign/core',
-      '@ydesign/editor-store',
     ],
   },
   server: {
@@ -26,7 +25,7 @@ export default defineConfig({
     watch: {
       ignored: [
         '**/node_modules/**',
-        '!**/packages/{core,editor-store,react-editor}/**',
+        '!**/packages/{core,react-editor}/**',
       ],
     },
   },
