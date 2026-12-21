@@ -1,0 +1,185 @@
+import type { EditorConfig } from '../../common/interfaces';
+import type { EditorPlugin } from '../../plugin/types';
+import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
+import AlignmentHandler from '../../handlers/AlignmentHandler';
+import CustomHandler from '../../handlers/CustomHandler';
+import EventHandler from '../../handlers/EventHandler';
+import GuidelinesHandler from '../../handlers/GuidelinesHandler';
+import HistoryHandler from '../../handlers/HistoryHandler';
+import HotkeyHandler from '../../handlers/HotkeyHandler';
+import ImageCropHandler from '../../handlers/ImageCropHandler';
+import ImageFiltersHandler from '../../handlers/ImageFiltersHandler';
+import ImageStrokeHandler from '../../handlers/ImageStrokeHandler';
+import InpaintHandler from '../../handlers/InpaintHandler';
+import LayerHandler from '../../handlers/LayerHandler';
+import LockHandler from '../../handlers/LockHandler';
+import ObjectsHandler from '../../handlers/ObjectsHandler';
+import RendererHandler from '../../handlers/RendererHandler';
+import ResizeHandler from '../../handlers/ResizeHandler';
+import RulerHandler from '../../handlers/RulerHandler';
+import SceneHandler from '../../handlers/SceneHandler';
+import WorkareaHandler from '../../handlers/WorkareaHandler';
+import ZoomHandler from '../../handlers/ZoomHandler';
+import { getOrCreateFabricHandlerRuntime } from './runtime';
+
+type HandlerConstructor = new (props: any) => any;
+
+function createHandlerPlugin(options: {
+  name: string;
+  handlerKey: string;
+  HandlerClass: HandlerConstructor;
+  dependencies?: readonly string[];
+  config?: Partial<EditorConfig>;
+}): EditorPlugin {
+  return defineFabricPlugin({
+    name: options.name,
+    dependencies: options.dependencies,
+    setup(ctx, renderer) {
+      // 注册获取该 Handler 实例的统一命令，方便业务层或工具栏按需调用
+      ctx.registerCommand(`get:${options.name}`, () => {
+        const canvas = renderer.getCanvas();
+        if (!canvas) return null;
+        return getOrCreateFabricHandlerRuntime(renderer, canvas, options.config).handlers[options.handlerKey] ?? null;
+      });
+    },
+    setupCanvas(canvas, _ctx, renderer) {
+      const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, options.config);
+      const instance = new options.HandlerClass({
+        canvas,
+        config: runtime.config,
+        editor: runtime.editorProxy,
+        state: runtime.state,
+      });
+      runtime.handlers[options.handlerKey] = instance;
+
+      return () => {
+        if (typeof instance.destroy === 'function') {
+          instance.destroy();
+        }
+        if (runtime.handlers[options.handlerKey] === instance) {
+          delete runtime.handlers[options.handlerKey];
+        }
+      };
+    },
+  });
+}
+
+// --- 画布与视图类 Fabric 插件 ---
+export const createWorkareaPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-workarea', handlerKey: 'workareaHandler', HandlerClass: WorkareaHandler, config });
+
+export const createZoomPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-zoom', handlerKey: 'zoomHandler', HandlerClass: ZoomHandler, config });
+
+export const createResizePlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-resize', handlerKey: 'resizeHandler', HandlerClass: ResizeHandler, config });
+
+export const createRulerPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-ruler', handlerKey: 'rulerHandler', HandlerClass: RulerHandler, config });
+
+export const createGuidelinesPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-guidelines', handlerKey: 'guidelinesHandler', HandlerClass: GuidelinesHandler, config });
+
+// --- 元素操作类 Fabric 插件 ---
+export const createCustomPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-custom', handlerKey: 'customHandler', HandlerClass: CustomHandler, config });
+
+export const createObjectsPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-objects', handlerKey: 'objectsHandler', HandlerClass: ObjectsHandler, config });
+
+export const createLayerPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-layer', handlerKey: 'layerHandler', HandlerClass: LayerHandler, config });
+
+export const createAlignmentPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-alignment', handlerKey: 'alignmentHandler', HandlerClass: AlignmentHandler, config });
+
+export const createLockPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-lock', handlerKey: 'lockHandler', HandlerClass: LockHandler, config });
+
+// --- 媒资与图像处理类 Fabric 插件 ---
+export const createImageCropPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-image-crop', handlerKey: 'imageCropHandler', HandlerClass: ImageCropHandler, config });
+
+export const createImageStrokePlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-image-stroke', handlerKey: 'imageStrokeHandler', HandlerClass: ImageStrokeHandler, config });
+
+export const createImageFiltersPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-image-filters', handlerKey: 'imageFiltersHandler', HandlerClass: ImageFiltersHandler, config });
+
+export const createInpaintPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-inpaint', handlerKey: 'inpaintHandler', HandlerClass: InpaintHandler, config });
+
+// --- 输入、历史与导出类 Fabric 插件 ---
+export const createEventPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-event', handlerKey: 'eventHandler', HandlerClass: EventHandler, config });
+
+export const createHotkeyPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-hotkey', handlerKey: 'hotkeyHandler', HandlerClass: HotkeyHandler, config });
+
+export const createHistoryFabricPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-history', handlerKey: 'historyHandler', HandlerClass: HistoryHandler, config });
+
+export const createRendererExportPlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-renderer-export', handlerKey: 'rendererHandler', HandlerClass: RendererHandler, config });
+
+export const createScenePlugin = (config?: Partial<EditorConfig>) =>
+  createHandlerPlugin({ name: 'fabric-scene', handlerKey: 'sceneHandler', HandlerClass: SceneHandler, config });
+
+export interface FabricHandlerPluginsConfig {
+  config?: Partial<EditorConfig>;
+  workarea?: boolean;
+  zoom?: boolean;
+  resize?: boolean;
+  ruler?: boolean;
+  guidelines?: boolean;
+  custom?: boolean;
+  objects?: boolean;
+  layer?: boolean;
+  alignment?: boolean;
+  lock?: boolean;
+  imageCrop?: boolean;
+  imageStroke?: boolean;
+  imageFilters?: boolean;
+  inpaint?: boolean;
+  event?: boolean;
+  hotkey?: boolean;
+  history?: boolean;
+  rendererExport?: boolean;
+  scene?: boolean;
+}
+
+/**
+ * 一键按需组合全部 19 个 Fabric Handler 插件（默认全部开启，也可按项设为 false 禁用）。
+ */
+export function createFabricHandlerPlugins(options: FabricHandlerPluginsConfig = {}): EditorPlugin[] {
+  const { config } = options;
+  const entries: Array<[keyof Omit<FabricHandlerPluginsConfig, 'config'>, () => EditorPlugin]> = [
+    ['custom', () => createCustomPlugin(config)],
+    ['workarea', () => createWorkareaPlugin(config)],
+    ['zoom', () => createZoomPlugin(config)],
+    ['objects', () => createObjectsPlugin(config)],
+    ['event', () => createEventPlugin(config)],
+    ['hotkey', () => createHotkeyPlugin(config)],
+    ['lock', () => createLockPlugin(config)],
+    ['layer', () => createLayerPlugin(config)],
+    ['alignment', () => createAlignmentPlugin(config)],
+    ['rendererExport', () => createRendererExportPlugin(config)],
+    ['history', () => createHistoryFabricPlugin(config)],
+    ['scene', () => createScenePlugin(config)],
+    ['imageFilters', () => createImageFiltersPlugin(config)],
+    ['imageCrop', () => createImageCropPlugin(config)],
+    ['guidelines', () => createGuidelinesPlugin(config)],
+    ['resize', () => createResizePlugin(config)],
+    ['imageStroke', () => createImageStrokePlugin(config)],
+    ['inpaint', () => createInpaintPlugin(config)],
+    ['ruler', () => createRulerPlugin(config)],
+  ];
+
+  const list: EditorPlugin[] = [];
+  for (const [key, factory] of entries) {
+    if (options[key] !== false) {
+      list.push(factory());
+    }
+  }
+  return list;
+}

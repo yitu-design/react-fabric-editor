@@ -1,4 +1,3 @@
-import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -11,14 +10,6 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: '/studio/',
   plugins: [react(), tailwindcss()],
-  build: {
-    rollupOptions: {
-      input: {
-        main: resolve(__dirname, 'index.html'),
-        v2: resolve(__dirname, 'v2.html'),
-      },
-    },
-  },
   /**
    * workspace 包走 dist 实时更新；若被 optimizeDeps 预打包进 .vite/deps，
    * 修改编辑器 workspace 包不会生效，需排除。

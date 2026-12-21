@@ -94,8 +94,8 @@ editor.historyHandler.init();
   1. **通用插件**（不声明 `renderer`，可在任意 `Renderer` 与无头环境下运行）：`history.ts`（统一多页撤销/重做）、`editing.ts`（组合/解组、锁定、图层排序、对齐、缩放、多页）、`guides.ts`（标尺/参考线/吸附覆盖层）、`transform.ts`（单选/多选绕中心旋转几何计算与选区角度选择器）。
   2. **引擎专用插件**（声明 `renderer: 'fabric'`，仅在对应渲染器下安装）：`fabric-effects.ts`（图片裁剪、滤镜、描边参数写入）。
 - **`editor.ts` 里的 19 个 `Handler` 算不算插件？**
-  - **架构定位上属于 Fabric 扩展插件，代码形态上尚未插件化**：它们目前硬编码在旧版 `Editor` 构造函数里、直接操作 `fabric.Canvas`，因此做不到按需开关和统一卸载。
-  - 在 v2 架构中，可通过 `@ydesign/core` 提供的 **`defineFabricPlugin`**（自动声明 `renderer: 'fabric'` 并衔接 `FabricRenderer.onMount()` 与卸载清理）把现有 Fabric Handler 逐步包装成真正可插拔、可卸载的 Fabric 专用插件；也可在 `apps/demo` 中运行 `pnpm --filter demo dev` 后访问 `/v2.html` 直观体验 v2 内核。
+  - **算**：从架构定位看，它们就是给 Fabric.js 扩展的功能插件。现已在 `packages/core/src/plugins/fabric/handlers.ts` 中将全部 19 个 Handler 封装为标准的 `renderer: 'fabric'` 插件（支持按需单独引入 `createRulerPlugin` / `createGuidelinesPlugin` / `createImageStrokePlugin` / `createInpaintPlugin` 等，或通过 `createFabricHandlerPlugins({ ruler: false, ... })` 一键按项开关），注册即生效、销毁即自动卸载。
+  - 运行 `pnpm dev:v2` 可启动完全独立的 `apps/demo-v2`，直观体验 v2 内核、动态插件开关、多页与实例级换肤。
 
 更多示例见 [架构与迁移文档](../../docs/architecture/README.md)。
 
