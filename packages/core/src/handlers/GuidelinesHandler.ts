@@ -53,8 +53,8 @@ interface SnapCandidateY {
 }
 
 const DEFAULT_CONFIG: GuidelineConfig = {
-  showThreshold: 12,
-  snapThreshold: 10,
+  showThreshold: 8,
+  snapThreshold: 4,
   lineOffset: 0,
   lineWidth: 1.2,
   lineColor: '#e056fd',
@@ -91,12 +91,22 @@ class GuidelinesHandler extends Base {
   private bindCanvasEvents() {
     const canvas = this.canvas;
     canvas.on('object:moving', (e: any) => this.handleMoving(e));
-    canvas.on('before:render', () => canvas.clearContext(canvas.contextTop));
-    canvas.on('after:render', () => this.drawLines());
+    canvas.on('before:render', () => {
+      if (!this._enabled) return;
+      if (this.verticalLines.length > 0 || this.horizontalLines.length > 0) {
+        canvas.clearContext(canvas.contextTop);
+      }
+    });
+    canvas.on('after:render', () => {
+      if (!this._enabled) return;
+      this.drawLines();
+    });
     canvas.on('mouse:up', () => {
-      this.verticalLines.length = 0;
-      this.horizontalLines.length = 0;
-      canvas.renderAll();
+      if (this.verticalLines.length > 0 || this.horizontalLines.length > 0) {
+        this.verticalLines.length = 0;
+        this.horizontalLines.length = 0;
+        canvas.clearContext(canvas.contextTop);
+      }
     });
   }
 

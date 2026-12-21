@@ -1,4 +1,4 @@
-import { ActiveSelection, Canvas, FabricImage, Group, Rect, filters, type FabricObject } from 'fabric';
+import { ActiveSelection, Canvas, FabricImage, Group, Rect, filters, util, type FabricObject } from 'fabric';
 import {
   normalizeAngle,
   type DesignElement,
@@ -146,8 +146,22 @@ export class FabricRenderer implements Renderer {
   public applyChanges(changeSet: ChangeSet): void {
     if (!this.canvas) return;
     this.withCoreGuard(() => {
+      // 多选（ActiveSelection）内部子对象的 left/top 为相对选区中心的局部坐标。
+      // 在写入全局坐标补丁或删除元素前，必须先拆开 ActiveSelection，应用完毕后再重建选区框。
+      const activeObj = this.canvas!.getActiveObject();
+      let activeSelectionMembers: FabricObject[] | null = null;
+      const needsUnwrapSelection =
+        activeObj instanceof ActiveSelection &&
+        changeSet.changes.some(c => c.type === 'element:update' || c.type === 'element:remove');
+
+      if (needsUnwrapSelection) {
+        activeSelectionMembers = [...activeObj.getObjects()];
+        this.canvas!.discardActiveObject();
+      }
+
       for (const change of changeSet.changes) {
         if (change.type === 'page:replace') {
+          activeSelectionMembers = null;
           this.render(change.page);
           continue;
         }
@@ -178,6 +192,20 @@ export class FabricRenderer implements Renderer {
           }
         }
       }
+
+      if (activeSelectionMembers) {
+        const surviving = activeSelectionMembers.filter(obj => {
+          const id = (obj as any).__ydesignId as string | undefined;
+          return id ? this.objectMap.get(id) === obj : false;
+        });
+        if (surviving.length === 1) {
+          this.canvas!.setActiveObject(surviving[0]);
+        } else if (surviving.length > 1) {
+          const nextSelection = new ActiveSelection(surviving, { canvas: this.canvas! });
+          this.canvas!.setActiveObject(nextSelection);
+        }
+      }
+
       this.canvas!.requestRenderAll();
     });
   }
@@ -229,6 +257,7 @@ export class FabricRenderer implements Renderer {
   }
 
   private cleanupMountedCanvas(): void {
+    this.cancelPendingPreview();
     for (let i = this.mountCleanups.length - 1; i >= 0; i -= 1) {
       this.mountCleanups[i]();
     }
@@ -246,6 +275,7 @@ export class FabricRenderer implements Renderer {
   }
 
   public async destroy(): Promise<void> {
+    this.cancelPendingPreview();
     for (let i = this.mountCleanups.length - 1; i >= 0; i -= 1) {
       this.mountCleanups[i]();
     }
@@ -408,10 +438,6 @@ export class FabricRenderer implements Renderer {
   }
 
   private applyPatchToObject(obj: FabricObject, patch: Partial<DesignElement>): void {
-    const width = patch.width ?? obj.width ?? 0;
-    const height = patch.height ?? obj.height ?? 0;
-    if (patch.x !== undefined) obj.set('left', patch.x + width / 2);
-    if (patch.y !== undefined) obj.set('top', patch.y + height / 2);
     if (patch.width !== undefined && !(obj instanceof FabricImage)) obj.set('width', patch.width);
     if (patch.height !== undefined && !(obj instanceof FabricImage)) obj.set('height', patch.height);
     if (patch.rotation !== undefined) obj.set('angle', normalizeAngle(patch.rotation));
@@ -454,18 +480,26 @@ export class FabricRenderer implements Renderer {
       });
       if (patch.width !== undefined) obj.set('scaleX', patch.width / nextCropW);
       if (patch.height !== undefined) obj.set('scaleY', patch.height / nextCropH);
+    } else if (obj instanceof FabricImage) {
+      if (patch.width !== undefined && obj.width) obj.set('scaleX', patch.width / obj.width);
+      if (patch.height !== undefined && obj.height) obj.set('scaleY', patch.height / obj.height);
     }
     if ('filters' in patch && obj instanceof FabricImage) {
       this.applyFiltersToImage(obj, (patch as Partial<ImageElement>).filters);
     }
+    // 统一按当前视觉宽高（含 scaleX/scaleY）换算中心坐标，避免图片与缩放元素对齐偏移
+    const visualWidth = obj.getScaledWidth();
+    const visualHeight = obj.getScaledHeight();
+    if (patch.x !== undefined) obj.set('left', patch.x + visualWidth / 2);
+    if (patch.y !== undefined) obj.set('top', patch.y + visualHeight / 2);
     obj.setCoords();
   }
 
   private readTransformFromObject(obj: FabricObject) {
     const id = (obj as any).__ydesignId as string | undefined;
     if (!id) return null;
-    const width = obj.width ?? 0;
-    const height = obj.height ?? 0;
+    const width = obj.getScaledWidth();
+    const height = obj.getScaledHeight();
     return {
       id,
       x: (obj.left ?? 0) - width / 2,
@@ -474,6 +508,45 @@ export class FabricRenderer implements Renderer {
       height,
       rotation: normalizeAngle(obj.angle ?? 0),
     };
+  }
+
+  private readTransformsFromTarget(target: FabricObject) {
+    if (target instanceof ActiveSelection) {
+      const groupMatrix = target.calcTransformMatrix();
+      const groupScaleX = target.scaleX ?? 1;
+      const groupScaleY = target.scaleY ?? 1;
+      const groupAngle = target.angle ?? 0;
+      const updates: Array<{ id: string; x: number; y: number; width: number; height: number; rotation: number }> = [];
+      for (const child of target.getObjects()) {
+        const id = (child as any).__ydesignId as string | undefined;
+        if (!id) continue;
+        const globalCenter = util.transformPoint(child.getCenterPoint(), groupMatrix);
+        const width = child.getScaledWidth() * groupScaleX;
+        const height = child.getScaledHeight() * groupScaleY;
+        updates.push({
+          id,
+          x: globalCenter.x - width / 2,
+          y: globalCenter.y - height / 2,
+          width,
+          height,
+          rotation: normalizeAngle((child.angle ?? 0) + groupAngle),
+        });
+      }
+      return updates;
+    }
+    const single = this.readTransformFromObject(target);
+    return single ? [single] : [];
+  }
+
+  private previewRafId: number | null = null;
+  private pendingPreviewTarget: FabricObject | null = null;
+
+  private cancelPendingPreview(): void {
+    if (this.previewRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.previewRafId);
+    }
+    this.previewRafId = null;
+    this.pendingPreviewTarget = null;
   }
 
   private bindCanvasEvents(canvas: Canvas): void {
@@ -494,21 +567,38 @@ export class FabricRenderer implements Renderer {
       this.emitInput({ type: 'selection:change', ids: [] });
     });
 
-    const emitPreview = (target?: FabricObject) => {
+    const flushPreview = () => {
+      this.previewRafId = null;
+      const target = this.pendingPreviewTarget;
+      this.pendingPreviewTarget = null;
       if (!target || (target as any).__ydesignCropping) return;
-      const update = this.readTransformFromObject(target);
-      if (update) {
-        this.emitInput({ type: 'transform:preview', updates: [update] });
+      const updates = this.readTransformsFromTarget(target);
+      if (updates.length > 0) {
+        this.emitInput({ type: 'transform:preview', updates });
       }
     };
 
-    canvas.on('object:moving', e => emitPreview(e.target));
-    canvas.on('object:rotating', e => emitPreview(e.target));
+    const schedulePreview = (target?: FabricObject) => {
+      if (!target || (target as any).__ydesignCropping) return;
+      this.pendingPreviewTarget = target;
+      if (typeof requestAnimationFrame === 'function') {
+        if (this.previewRafId === null) {
+          this.previewRafId = requestAnimationFrame(flushPreview);
+        }
+      } else {
+        flushPreview();
+      }
+    };
+
+    canvas.on('object:moving', e => schedulePreview(e.target));
+    canvas.on('object:scaling', e => schedulePreview(e.target));
+    canvas.on('object:rotating', e => schedulePreview(e.target));
     canvas.on('object:modified', e => {
+      this.cancelPendingPreview();
       if (!e.target || (e.target as any).__ydesignCropping) return;
-      const update = this.readTransformFromObject(e.target);
-      if (update) {
-        this.emitInput({ type: 'transform:commit', updates: [update] });
+      const updates = this.readTransformsFromTarget(e.target);
+      if (updates.length > 0) {
+        this.emitInput({ type: 'transform:commit', updates });
       }
     });
   }
