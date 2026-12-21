@@ -2,6 +2,11 @@
 
 基于 [Fabric.js v6](https://fabricjs.com/) 与 React 实现的设计编辑工具集。
 
+## 架构与 AI 接手
+
+- [架构与接手指南](./docs/architecture/README.md)：了解当前画布、状态和 UI 的调用关系，以及可替换渲染器与插件的目标边界。
+- [SDK 渐进迁移路线图](./docs/architecture/sdk-migration.md)：接手任务先看顶部进度记录，再按阶段核对兼容要求、验收和回退步骤。目标设计不代表已发布的 API。
+
 ## 仓库结构
 
 ```

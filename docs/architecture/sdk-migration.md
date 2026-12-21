@@ -1,0 +1,115 @@
+# YDesign SDK 渐进迁移路线图
+
+## 接手记录（唯一进度来源）
+
+- **当前阶段**：代码迁移未启动。P0–P5 均为待实施任务；文档完成不代表代码已迁移。
+- **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。这不是运行时回归结果。
+- **已验证行为与证据**：尚未运行迁移验收。仓库已有 [PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts)，不覆盖加载进编辑器后的往返、跨页撤销、选区或主题隔离。
+- **下一项最小任务**：P0.1。用同一份含两个页面、不同背景、页名、缩略图和指定活动页的设计稿，记录三个保存方法的输出与重载结果。先固定旧行为，不改输出格式。
+- **优先阅读**：[Store 序列化与加载](../../packages/react-editor/src/store/store.ts)、[页面转换](../../packages/core/src/document/document.ts)、[Demo 草稿](../../apps/demo/src/project.ts)。
+- **未决事项**：P0 确认测试样例放置和运行方式；P1 确定几何单位与版本迁移策略；P5 前确定弃用窗口。包名、状态库和样式工具尚未锁定。
+- **当前回退点**：原有 Fabric + MST 路径，未切换任何入口。
+
+每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：
+
+```text
+日期 / 阶段与任务编号 / 关联提交：
+本次变更、涉及文件、当前唯一写入方：
+已验证行为、命令或人工步骤、实际结果与证据：
+未通过或未验证的场景、待决事项：
+默认入口是否改变、回退步骤与数据兼容风险：
+下一项最小任务及起读文件：
+```
+
+## 执行规则
+
+按 P0 至 P5 顺序推进。每个编号对应一项可单独审查的改动，先保留旧默认行为，再用显式选择的新路径验证。某阶段未通过，不把它设为默认。旧 API 的可用性与旧数据能否重载分别验收。
+
+新旧路径按实例或明确的功能边界选择，不能让同一操作写入两套历史。回退前保留原始输入和最后一次验证可重载的兼容快照；无法无损降级时保留新数据副本并阻止覆盖，不把重新加载旧快照当作无损回退。
+
+## P0 固定兼容基线
+
+**前置**：使用未切换的旧入口。参照 [Core 公共导出](../../packages/core/src/index.ts)、[React 子路径导出](../../packages/react-editor/package.json) 和 [Store](../../packages/react-editor/src/store/store.ts)。
+
+- [ ] **P0.1 三种输出**：分别保存并重载下列样例，记录输入、调用顺序、实际输出和允许变化的生成字段。未切页先编辑当前页，确保保存读到了最后一次修改。
+  - `store.toJSON()`：仅当前页的 Fabric JSON，不包 `pages[]`。[JS 模板](../../packages/create-ydesign/template-react-editor/src/project.ts) 和 [TS 模板](../../packages/create-ydesign/template-react-editor-ts/src/project.ts) 仍能组合 `width`、`height`、`thumb` 并读取旧服务端 `content`。
+  - `store.toDocumentJSON()`：多页工程，保留页面顺序、活动页、尺寸、背景、字体、单位、DPI 和 `custom`；页记录不带 `name`、`thumbnail`。核对无编辑器或无页时的 `null` 分支。
+  - `store.toDraftJSON()`：在多页数据上保留 `pages[].name` 与 `thumbnail`；旧 `thumb` 输入可读。恢复后活动页与缩略图不能串页。
+- [ ] **P0.2 输入样例**：覆盖单页 `objects[]`、多页 `pages[]`、旧 `kind: 'ydesign-document'` 与 `scenes[]`、缺少 `workarea` 的空白页、[PSD 导入产物](../../packages/psd-import/src/psd-to-json.ts)。分别验证 `loadJSON` 的 `replace`、`append`、`replace-page`，检查追加页 ID 不冲突、指定页替换不损坏其他页、字体合并和激活策略。
+- [ ] **P0.3 旧调用方**：保留 `@ydesign/react-editor/model/store` 的 `createStore`、`store.on('change')`、组件 `store` 入参和现有导出路径。记录 [证件照排版](../../apps/demo/src/sections/idphoto-panel.tsx) 对 `Rect`、`Group`、`customCanvas` 和工作区事件的依赖；这些使用方需留在 Fabric 兼容路径，直至有替代命令。
+- [ ] **P0.4 外部行为**：在 [Demo](../../apps/demo/src/project.ts) 记录切页、补缩略图和恢复草稿的保存时机；在 [iframe bridge](../../apps/demo-iframe/src/bridge.ts) 记录 `jsonLoad` 初始化、`change` 的 `json`、`publish` 的 PNG `dataURL` 和 `json`，以及多页优先、单页回退的顺序。
+
+**验收证据**：可重放的样例、关键字段断言和调用记录。已有 PSD 测试校验 200×100 工作区、活动页及 `ArialMT` 24 号文本；仍需补“PSD 输出交给 `loadJSON` 后再保存”。记录旧行为的已知缺陷，不把它悄悄当成新规范。
+
+**回退**：本阶段只加基线，不切换运行路径。遇到不一致，保留原始样例并定位生产者，不修改旧输出让测试通过。
+
+## P1 建立最小内核和转换边界
+
+**前置**：P0 的旧输入、输出和公开入口可复查。起点是 [公共类型](../../packages/core/src/common/interfaces.ts)、[文档层](../../packages/core/src/document/document.ts)、[Editor](../../packages/core/src/editor.ts)、[State](../../packages/core/src/state.ts) 和 [EventManager](../../packages/core/src/event-manager.ts)。
+
+- [ ] **P1.1 数据协议**：新增与 Fabric 无关的版本化文档，先覆盖页、矩形、组和必要资源引用。明确坐标原点、角度方向与中心、父子坐标、宽高与缩放、翻转、裁剪坐标和文本单位。用可计算的输入和期望值固定规则。
+- [ ] **P1.2 边界转换**：旧读入器将 `workarea` 映射为页面属性；旧写出器按 P0 契约还原，不在原对象上修改。未知字段、未知元素保留并标记，不能安全处理的版本明确拒绝且不改变当前文档。新格式通过显式入口选择。
+- [ ] **P1.3 运行时**：实现实例级快照、选择器订阅、命令、原子事务、变更事件和最小历史。区分文档、会话和预览；失败的批量修改全部回滚。旧 setter 和发布订阅先作为兼容边界，不让 Core 依赖 MST。
+- [ ] **P1.4 扩展协议**：定义适配器挂载、初始投影、增量更新、输入、能力查询、销毁和插件上下文。验证冲突命令、缺失依赖、循环依赖、安装失败清理和逆序卸载。独立的新内核入口不得经旧入口重导出 Fabric。
+
+**验收证据**：无 DOM、未安装 Fabric 的最小消费者能加载纯文档、修改、撤销、序列化；未变化的快照引用稳定，取消订阅后不再回调。P0 的旧入口仍可构建，未知数据不会被静默删除。
+
+**回退**：保持新入口未启用，继续使用旧读写器和原始工程。若版本转换有损，停止写回。
+
+## P2 用矩形验证整条链路
+
+**前置**：P1 协议可独立运行。对照 [ObjectsHandler](../../packages/core/src/handlers/ObjectsHandler.ts)、[EventHandler](../../packages/core/src/handlers/EventHandler.ts)、[AnglePicker](../../packages/react-editor/src/toolbar/angle-picker.tsx) 和 [CanvasView](../../packages/react-editor/src/canvas-view/canvas-view.ts)。
+
+- [ ] **P2.1 双适配器**：实现 Fabric 的矩形投影和最小 SVG 测试实现。复用同一份文档、命令、选择器和断言；SVG 仅用来验证协议，不承诺完整第二引擎。
+- [ ] **P2.2 两种输入**：工具栏输入角度和指针拖拽共用变换命令。移动按帧预览，结束提交一次，取消恢复初始状态。回写的原生事件不得再次产生用户命令。
+- [ ] **P2.3 订阅与兼容**：角度读数从实例快照更新，去掉新路径上的手动 `refresh()`。旧命令在新实例中只转发；未支持的工程仍由旧实例打开。
+
+**验收证据**：两个适配器分别执行以下脚本，比较文档、选区、变更通知和历史计数；浮点坐标采用 P1 定义的容差。
+
+1. 单选矩形输入 `-90°`，确认显示和规范化角度一致、中心不动。锁定旋转后重试，文档和历史不变。
+2. 多选两个初始角度不同的矩形，绕共同中心旋转；相对角度保持，工具栏显示整体角度。
+3. 连续拖动后松手，只有一次提交、一条历史、一次文档变更通知；拖动期间图层列表引用稳定。撤销和重做分别恢复起点和终点。
+4. 再次拖动后取消，或在预览时卸载，不能留下历史、迟到写入或其他实例的选区变化。
+
+**回退**：关闭矩形试验入口，用 P0 可读快照重新打开旧实例。不要在同一活动画布上同时安装两套事件处理器。
+
+## P3 按依赖迁移插件与多页历史
+
+**前置**：P2 在两个适配器通过。按[职责索引](./README.md#handler-迁移索引)拆分 [Handler](../../packages/core/src/handlers)，对照 [文档时间线](../../packages/core/src/document/history.ts)、[页内历史](../../packages/core/src/handlers/HistoryHandler.ts) 和 [MST 协调逻辑](../../packages/react-editor/src/store/store.ts)。
+
+- [ ] **P3.1 通用编辑**：迁移选择、变换、组合、锁定、图层、对齐、视口和快捷键。校验组与叶子选区、隐藏和图层排序；辅助对象不参与用户图层索引。
+- [ ] **P3.2 页面和历史**：统一页面增删、移动、替换与元素操作的时间线。切页前处理裁剪和暂态，复原时按目标页 ID 恢复。一次批量编辑只记一项，撤销后新编辑清空重做分支。
+- [ ] **P3.3 内容能力**：先迁移文本及图片，再迁移裁剪、滤镜、描边、消除笔。保留局部文字样式、字体资源和裁剪原图。缺失能力时禁用相关命令或留在兼容路径，不用空值覆盖未知效果。
+- [ ] **P3.4 辅助绘制与导出**：迁移标尺、吸附、参考线、尺寸控件、缩略图和图像导出；区分普通设计内容与不应导出的交互覆盖层。
+
+**验收证据**：补齐以下跨模块回归，不能只看单个 Handler 是否能调用。
+
+- 在 A 页改字再删 A 页：第一次撤销恢复 A 页，第二次撤销改字。另测先删 B 页再改 A 页：先撤改字再恢复 B 页。按相反方向重做，检查页顺序、内容和当前页。
+- 在 A 页裁剪中切到 B 页，再回 A 页，原图未丢失，选区不串页。切页和补缩略图期间不误写空白草稿；切页结束后保存新的 `activePageId`，不增加文档历史。
+- 选中文本局部样式时读取选区首字符颜色，无局部样式时回退整体填充。导出多页后恢复原活动页；参考线不触发保存或进入导出。
+
+**回退**：按插件批次退回兼容实现；页面与历史必须一起退回。不同历史格式不能混用，无法恢复旧栈时明确告知历史重置并保留工程副本。
+
+## P4 迁移 React 绑定与实例主题
+
+**前置**：P3 对应命令和选择器可用。起点是 [WorkspaceCanvas](../../packages/react-editor/src/canvas/workspace-canvas.tsx)、[选区 Hooks](../../packages/react-editor/src/canvas-view/use-canvas-view.ts)、[SidePanel](../../packages/react-editor/src/side-panel/side-panel.tsx)、[Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 和 [主题模块](../../packages/react-editor/src/theme/themes.ts)。
+
+- [ ] **P4.1 无头绑定**：Provider 按实例提供编辑器，Workspace 只提供挂载容器。把角度、图层、文本和图片等控件迁至命令及选择器，移除新路径里的全局 `canvasView`、原生访问和强制刷新。
+- [ ] **P4.2 UI 扩展**：验证 Section 排序、替换、移除与默认面板回退；工具栏 Slots 支持默认、隐藏和替换。公开可复用的基础控件，保留旧 `store`、`sections` 和 `components` 的迁移入口。
+- [ ] **P4.3 主题**：在编辑器根节点应用预设、亮暗模式、`--yd-*` 变量和稳定选择器。检查 [CSS](../../packages/react-editor/src/styles/globals.css) 对宿主的影响，让 Portal 继承对应实例主题，单独同步选框和控制点样式。
+
+**验收证据**：同页挂载两个不同主题和配置的实例，分别打开弹层、选择、快捷键撤销和切换主题。卸载一个再挂载，另一个状态不变，无重复监听；宿主 `html` 的类、变量和外部表单样式不变。窄屏与桌面均能访问自定义面板。换肤不改变文档或历史。
+
+**回退**：按组件恢复旧 UI 入口和旧样式；保持编辑命令的唯一写入路径，不重新接入第二个可写 Store。
+
+## P5 切换默认入口与旧 API 退场
+
+**前置**：P0–P4 有可复核的通过记录。核对 [根脚本](../../package.json)、[Core 包](../../packages/core/package.json)、[React 包](../../packages/react-editor/package.json) 与 [发布说明](../../RELEASING.md)。
+
+- [ ] **P5.1 发布前验证**：在独立消费项目验证默认入口开箱可用；自定义入口未安装 Fabric 也可编译和运行，检查产物依赖图与类型声明。检查新增包是否纳入构建和发布过滤器。
+- [ ] **P5.2 集成回归**：重跑 P0 样例，验证 Demo、iframe、JS/TS 脚手架、PSD 和证件照路径。对单页、工程、草稿分别做旧读新写再旧读，记录无法无损降级的功能。
+- [ ] **P5.3 切换与弃用**：附迁移示例和旧入口映射，先切默认实现并保留显式旧入口。另行确认弃用版本、窗口、剩余调用方和回退条件后才能移除。不得在同一次切换中删除兼容层。
+
+**验收证据**：归档构建结果、消费者依赖检查、旧工程往返记录和回退演练。当前仓库已有 `pnpm typecheck`、`pnpm build:libs`、`pnpm --filter @ydesign/psd-import test`；它们分别检查类型、当前库构建和 PSD 转换，不代替双适配器、浏览器或消费者验收。新增脚本在实际落地后再记录。
+
+**回退**：恢复原默认入口或上一兼容版本，复查 P0 样例。保留转换前后工程副本，确认旧读入器可安全处理后再恢复写入。
