@@ -1,7 +1,7 @@
 import type { EditorConfig } from '../../common/interfaces';
 import type { EditorPlugin } from '../../plugin/types';
 import { FabricImage } from 'fabric';
-import { createImageCroppingControls } from 'fabric/extensions';
+import { enterCropMode } from 'fabric/extensions';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
 import AlignmentHandler from '../../handlers/AlignmentHandler';
 import CustomHandler from '../../handlers/CustomHandler';
@@ -251,9 +251,9 @@ export const createLockPlugin = (config?: Partial<EditorConfig>) =>
 
 // --- 媒资与图像处理类 Fabric 插件 ---
 /**
- * 基于 Fabric.js v7 官方 `fabric/extensions`（`createImageCroppingControls`）的原地图片裁剪插件：
- * - 不克隆、不删除、不重建 FabricImage，全程原地切换控制点与修改 cropX/cropY/width/height
- * - 支持按钮触发或双击图片进入/退出裁剪，点击空白自动提交退出
+ * 基于 Fabric.js v7 官方 `fabric/extensions`（`enterCropMode`）的原地图片裁剪插件：
+ * - 直接复用官方 `enterCropMode`（内置 `createImageCroppingControls`、`cropPanMoveHandler`、`renderGhostImage`）
+ * - 全程原地操作同一个 FabricImage，零克隆、零删图、零重建
  * - 退出裁剪时将最新裁剪窗与显示尺寸写回 Headless Core 文档（支持撤销/重做），并保持原对象选中
  */
 export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlugin =>
@@ -263,48 +263,25 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
       let activeCrop: {
         img: FabricImage;
         elementId: string;
-        prevControls: FabricImage['controls'];
-        prevPadding: number;
-        prevHasBorders: boolean;
+        prevCornerStyle: 'rect' | 'circle';
+        prevBorderColor: string;
+        prevCornerColor: string;
+        prevCornerStrokeColor: string;
       } | null = null;
 
-      const renderGhost = (img: FabricImage) => {
-        const canvas = img.canvas;
-        if (!canvas) return;
-        const ctx2d = canvas.getContext();
-        const el = img.getElement?.();
-        if (!ctx2d || !el) return;
-        ctx2d.save();
-        const m = img.calcTransformMatrix();
-        const vpt = canvas.viewportTransform;
-        if (vpt) {
-          ctx2d.transform(vpt[0], vpt[1], vpt[2], vpt[3], vpt[4], vpt[5]);
-        }
-        ctx2d.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
-        ctx2d.globalAlpha = 0.35;
-        const fullW = (el as HTMLImageElement).naturalWidth || el.width || img.width;
-        const fullH = (el as HTMLImageElement).naturalHeight || el.height || img.height;
-        const offsetX = -(img.cropX || 0) - img.width / 2;
-        const offsetY = -(img.cropY || 0) - img.height / 2;
-        ctx2d.drawImage(el, offsetX, offsetY, fullW, fullH);
-        ctx2d.restore();
-      };
-
-      const onBeforeRender = () => {
-        if (activeCrop) {
-          renderGhost(activeCrop.img);
-        }
-      };
-
-      const finishCrop = () => {
+      const commitAndCleanup = () => {
         if (!activeCrop) return false;
-        const { img, elementId, prevControls, prevPadding, prevHasBorders } = activeCrop;
+        const { img, elementId, prevCornerStyle, prevBorderColor, prevCornerColor, prevCornerStrokeColor } = activeCrop;
         activeCrop = null;
 
-        img.off('before:render', onBeforeRender);
-        img.controls = prevControls;
-        img.padding = prevPadding;
-        img.hasBorders = prevHasBorders;
+        // 移除 enterCropMode 自动重新绑定的 mousedblclick，统一由插件管理双击进入/退出
+        img.off('mousedblclick', enterCropMode as any);
+        img.set({
+          cornerStyle: prevCornerStyle,
+          borderColor: prevBorderColor,
+          cornerColor: prevCornerColor,
+          cornerStrokeColor: prevCornerStrokeColor,
+        });
         img.setCoords();
 
         const canvas = renderer.getCanvas();
@@ -336,6 +313,16 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         return true;
       };
 
+      const finishCrop = (alreadyExitedByDblClick = false) => {
+        if (!activeCrop) return false;
+        const img = activeCrop.img;
+        if (!alreadyExitedByDblClick) {
+          // 触发官方 enterCropMode 内部注册的 once('mousedblclick', exitCropMode) 清理 controls/ghost/pan
+          img.fire('mousedblclick', { target: img } as any);
+        }
+        return commitAndCleanup();
+      };
+
       const startCrop = (targetId?: string) => {
         const canvas = renderer.getCanvas();
         if (!canvas) return false;
@@ -355,16 +342,22 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         activeCrop = {
           img: obj,
           elementId,
-          prevControls: obj.controls,
-          prevPadding: obj.padding,
-          prevHasBorders: obj.hasBorders,
+          prevCornerStyle: obj.cornerStyle,
+          prevBorderColor: obj.borderColor,
+          prevCornerColor: obj.cornerColor,
+          prevCornerStrokeColor: obj.cornerStrokeColor,
         };
 
-        obj.padding = 0;
-        obj.hasBorders = true;
-        obj.controls = createImageCroppingControls();
-        obj.on('before:render', onBeforeRender);
-        obj.setCoords();
+        // 裁剪模式下使用官方推荐的圆形外框手柄与高对比度边框，退出时自动还原
+        obj.set({
+          cornerStyle: 'circle',
+          borderColor: '#7c3aed',
+          cornerColor: '#ffffff',
+          cornerStrokeColor: '#7c3aed',
+        });
+
+        // 直接调用 Fabric.js v7 官方 enterCropMode（挂载 12 个裁剪手柄、半透明原图 ghost、拖拽平移）
+        enterCropMode.call(enterCropMode as any, { target: obj } as any);
         canvas.setActiveObject(obj);
         canvas.requestRenderAll();
         return true;
@@ -382,7 +375,8 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
     setupCanvas(canvas, ctx) {
       const onDblClick = (e: any) => {
         if (ctx.executeCommand?.('isImageCropping')) {
-          ctx.executeCommand?.('finishImageCrop');
+          // 官方 enterCropMode 已在 mousedblclick 上自动执行 exitCropMode，这里直接提交并写回 Core 文档
+          ctx.executeCommand?.('finishImageCrop', true);
           return;
         }
         if (e.target instanceof FabricImage) {
