@@ -41,12 +41,17 @@ export function getOrCreateFabricHandlerRuntime(
       height: canvas.getHeight(),
       ...configOverrides?.size,
     },
+    workareaConfig: {
+      ...defaultEditorConfig.workareaConfig,
+      ...configOverrides?.workareaConfig,
+    },
   };
 
   const handlers: Record<string, any> = {};
   const editorProxy: Record<string, any> = new Proxy(
     {
       canvas,
+      canvasContainer: renderer.getContainer(),
       config,
       state,
       on: events.on.bind(events),

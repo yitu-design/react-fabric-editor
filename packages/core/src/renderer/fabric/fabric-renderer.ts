@@ -49,6 +49,11 @@ export class FabricRenderer implements Renderer {
     return this.canvas;
   }
 
+  /** 供 WorkareaHandler 等插件读取画布外层容器 */
+  public getContainer(): HTMLElement | null {
+    return this.container;
+  }
+
   /** 订阅 Fabric Canvas 挂载时机，若已挂载则立即执行；返回的清理函数会在 unmount/destroy 时自动调用 */
   public onMount(listener: (canvas: Canvas) => void | (() => void)): () => void {
     this.mountListeners.add(listener);
@@ -96,9 +101,25 @@ export class FabricRenderer implements Renderer {
   public render(page: DesignPage): void {
     if (!this.canvas) return;
     this.withCoreGuard(() => {
-      this.canvas!.clear();
-      this.objectMap.clear();
-      this.canvas!.backgroundColor = typeof page.background === 'string' ? page.background : '#ffffff';
+      const workarea = this.canvas!.getObjects().find(obj => (obj as any).id === 'workarea');
+      const bg = typeof page.background === 'string' ? page.background : '#ffffff';
+
+      if (workarea) {
+        // Workarea 模式：保留画板对象与视口透明背景（由外层工作区承接灰底与全视口标尺）
+        for (const obj of [...this.canvas!.getObjects()]) {
+          if ((obj as any).id !== 'workarea') {
+            this.canvas!.remove(obj);
+          }
+        }
+        this.objectMap.clear();
+        workarea.set({ width: page.width, height: page.height, fill: bg });
+        workarea.setCoords();
+        this.canvas!.sendObjectToBack(workarea);
+      } else {
+        this.canvas!.clear();
+        this.objectMap.clear();
+        this.canvas!.backgroundColor = bg;
+      }
 
       for (const el of page.children) {
         if (el.type === 'image') {
@@ -110,6 +131,9 @@ export class FabricRenderer implements Renderer {
           this.objectMap.set(el.id, obj);
           this.canvas!.add(obj);
         }
+      }
+      if (workarea) {
+        this.canvas!.sendObjectToBack(workarea);
       }
       this.canvas!.requestRenderAll();
     });

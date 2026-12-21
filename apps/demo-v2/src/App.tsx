@@ -6,6 +6,7 @@ import {
   createImageFiltersPlugin,
   createImageStrokePlugin,
   createRulerPlugin,
+  createWorkareaPlugin,
   defineFabricPlugin,
 } from '@ydesign/core';
 import {
@@ -410,7 +411,17 @@ export const App: React.FC = () => {
   const [editor, setEditor] = useState<HeadlessEditor | null>(null);
 
   useEffect(() => {
-    const plugins = [customSelectionStylePlugin, createFabricEffectsPlugin()];
+    const plugins = [
+      createWorkareaPlugin({
+        workareaConfig: {
+          width: 720,
+          height: 480,
+          background: '#ffffff',
+        },
+      }),
+      customSelectionStylePlugin,
+      createFabricEffectsPlugin(),
+    ];
     if (toggles.guidelines) plugins.push(createGuidelinesPlugin());
     if (toggles.ruler) plugins.push(createRulerPlugin());
     if (toggles.imageStroke) plugins.push(createImageStrokePlugin());
@@ -420,7 +431,7 @@ export const App: React.FC = () => {
       width: 720,
       height: 480,
       background: '#ffffff',
-      renderer: new FabricRenderer({ width: 720, height: 480 }),
+      renderer: new FabricRenderer(),
       defaultPlugins: { history: toggles.history },
       plugins,
     });
@@ -456,18 +467,15 @@ export const App: React.FC = () => {
           <main
             style={{
               flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              position: 'relative',
+              overflow: 'hidden',
               background: mode === 'dark' ? '#09090b' : '#f4f4f5',
             }}
           >
             <EditorCanvas
               style={{
-                width: 720,
-                height: 480,
-                boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
-                border: '1px solid var(--yd-border)',
+                width: '100%',
+                height: '100%',
               }}
             />
           </main>
