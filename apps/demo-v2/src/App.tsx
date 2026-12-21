@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { createEditor } from '@ydesign/core/headless';
+import React, { useEffect, useState } from 'react';
+import { createEditor, type HeadlessEditor } from '@ydesign/core/headless';
 import {
   FabricRenderer,
   createGuidelinesPlugin,
@@ -312,7 +312,9 @@ export const App: React.FC = () => {
     imageFilters: true,
   });
 
-  const editor = useMemo(() => {
+  const [editor, setEditor] = useState<HeadlessEditor | null>(null);
+
+  useEffect(() => {
     const plugins = [customSelectionStylePlugin];
     if (toggles.guidelines) plugins.push(createGuidelinesPlugin());
     if (toggles.ruler) plugins.push(createRulerPlugin());
@@ -329,18 +331,18 @@ export const App: React.FC = () => {
     });
     instance.commands.addRect({ id: 'rect-1', x: 80, y: 80, width: 160, height: 100, fill: '#2563eb' });
     instance.commands.addRect({ id: 'rect-2', x: 300, y: 140, width: 140, height: 100, fill: '#10b981' });
-    return instance;
-  }, [toggles]);
+    setEditor(instance);
 
-  useEffect(() => {
     return () => {
-      void editor.destroy();
+      void instance.destroy();
     };
-  }, [editor]);
+  }, [toggles]);
 
   const handleTogglePlugin = (key: keyof PluginToggles) => {
     setToggles(prev => ({ ...prev, [key]: !prev[key] }));
   };
+
+  if (!editor) return null;
 
   return (
     <EditorThemeScope

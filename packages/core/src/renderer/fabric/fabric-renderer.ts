@@ -57,6 +57,11 @@ export class FabricRenderer implements Renderer {
   }
 
   public mount(container: HTMLElement): void {
+    // 若同一 renderer 重复挂载（如 React StrictMode），先清理旧 canvas 与事件，避免叠加双画布
+    if (this.canvas || this.canvasEl) {
+      this.cleanupMountedCanvas();
+    }
+
     this.container = container;
     const canvasEl = document.createElement('canvas');
     container.appendChild(canvasEl);
@@ -180,6 +185,23 @@ export class FabricRenderer implements Renderer {
     };
   }
 
+  private cleanupMountedCanvas(): void {
+    for (let i = this.mountCleanups.length - 1; i >= 0; i -= 1) {
+      this.mountCleanups[i]();
+    }
+    this.mountCleanups = [];
+    this.objectMap.clear();
+    if (this.canvas) {
+      void this.canvas.dispose();
+      this.canvas = null;
+    }
+    if (this.container) {
+      this.container.innerHTML = '';
+    }
+    this.canvasEl = null;
+    this.container = null;
+  }
+
   public async destroy(): Promise<void> {
     for (let i = this.mountCleanups.length - 1; i >= 0; i -= 1) {
       this.mountCleanups[i]();
@@ -192,8 +214,8 @@ export class FabricRenderer implements Renderer {
       await this.canvas.dispose();
       this.canvas = null;
     }
-    if (this.canvasEl && this.canvasEl.parentElement === this.container) {
-      this.container?.removeChild(this.canvasEl);
+    if (this.container) {
+      this.container.innerHTML = '';
     }
     this.canvasEl = null;
     this.container = null;
