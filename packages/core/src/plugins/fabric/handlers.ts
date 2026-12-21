@@ -170,8 +170,9 @@ export const createResizePlugin = (config?: Partial<EditorConfig>): EditorPlugin
       });
       runtime.handlers.resizeHandler = instance;
 
-      // 拖拽四边控制条结束后，将最新的 workarea 尺寸写回 Core 文档（同步 UI 与历史栈）
+      // 仅在拖拽四边控制条结束后，将最新的 workarea 尺寸写回 Core 文档（避免拖拽每帧触发 auto() 打架，且历史只记一条）
       const onWorkareaChanged = (payload: any) => {
+        if (instance.isDragging) return;
         if (payload?.action !== 'workarea:resize' || !payload?.target) return;
         const width = Math.round(payload.target.width);
         const height = Math.round(payload.target.height);
