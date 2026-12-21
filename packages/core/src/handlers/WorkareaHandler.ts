@@ -32,6 +32,10 @@ class WorkareaHandler extends Base {
       fill: typeof background === 'string' ? background : (new Gradient(background) as TFiller),
       width,
       height,
+      left: 0,
+      top: 0,
+      originX: 'left',
+      originY: 'top',
       id: 'workarea',
       strokeWidth: 0,
       name: 'workarea',
@@ -56,8 +60,7 @@ class WorkareaHandler extends Base {
             const newWidth = entry.contentRect.width;
             const newHeight = entry.contentRect.height;
             // 设置新的画布大小
-            this.canvas.setWidth(newWidth);
-            this.canvas.setHeight(newHeight);
+            this.canvas.setDimensions({ width: newWidth, height: newHeight });
             // 计算画布大小改变的偏移量
             const deltaX = (newWidth - oldWidth) / 2;
             const deltaY = (newHeight - oldHeight) / 2;
@@ -153,11 +156,10 @@ class WorkareaHandler extends Base {
     const { canvasContainer } = this.editor;
     const width = canvasContainer.offsetWidth;
     const height = canvasContainer.offsetHeight;
-    this.canvas.setWidth(width);
-    this.canvas.setHeight(height);
-    const center = this.canvas.getCenter();
+    this.canvas.setDimensions({ width, height });
+    const center = this.canvas.getCenterPoint();
     this.canvas.setViewportTransform(iMatrix);
-    this.canvas.zoomToPoint(new Point(center.left, center.top), scale);
+    this.canvas.zoomToPoint(center, scale);
     if (!this.workarea) return;
     this.setCenterFromObject(this.workarea);
 

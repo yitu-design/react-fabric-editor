@@ -411,7 +411,7 @@ const TextFontVariant = observer(({ elements, store }: InputProps) => {
         label={translate(`toolbar.text${textAlign}`)}
         onClick={() => {
           const t = (ALIGN_OPTIONS.indexOf(textAlign) + 1 + ALIGN_OPTIONS.length) % ALIGN_OPTIONS.length;
-          const o = ALIGN_OPTIONS[t];
+          const o = ALIGN_OPTIONS[t] as 'left' | 'center' | 'right' | 'justify';
           store.editor?.objectsHandler.setTextStyle({ textAlign: o });
           setTextAlign(o);
         }}

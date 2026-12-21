@@ -19,8 +19,8 @@ class ZoomHandler extends Base {
     if (zoomRatio <= this.minZoom) {
       zoomRatio = this.minZoom;
     }
-    const center = this.canvas.getCenter();
-    this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
+    const center = this.canvas.getCenterPoint();
+    this.zoomToPoint(center, zoomRatio);
 
     this.centerViewport();
 
@@ -41,8 +41,8 @@ class ZoomHandler extends Base {
       zoomRatio = this.maxZoom;
     }
 
-    const center = this.canvas.getCenter();
-    this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
+    const center = this.canvas.getCenterPoint();
+    this.zoomToPoint(center, zoomRatio);
 
     this.centerViewport();
 
@@ -50,23 +50,23 @@ class ZoomHandler extends Base {
   }
 
   zoomToOne() {
-    const center = this.canvas.getCenter();
+    const center = this.canvas.getCenterPoint();
     this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
-    this.zoomToPoint(new Point(center.left, center.top), 1);
+    this.zoomToPoint(center, 1);
     this.state.setZoomRatio(1);
   }
 
   zoomToFit() {
     const zoomFitRatio = this.editor.workareaHandler.fitRatio;
-    const center = this.canvas.getCenter();
+    const center = this.canvas.getCenterPoint();
     this.canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
-    this.zoomToPoint(new Point(center.left, center.top), zoomFitRatio);
+    this.zoomToPoint(center, zoomFitRatio);
     this.state.setZoomRatio(zoomFitRatio);
   }
 
   zoomToRatio(zoomRatio: number) {
-    const center = this.canvas.getCenter();
-    this.zoomToPoint(new Point(center.left, center.top), zoomRatio);
+    const center = this.canvas.getCenterPoint();
+    this.zoomToPoint(center, zoomRatio);
     this.state.setZoomRatio(zoomRatio);
   }
 

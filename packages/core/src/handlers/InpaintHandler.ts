@@ -896,7 +896,7 @@ class InpaintHandler extends Base {
 
   private onMouseDown = (e: any) => {
     if (!this.isActive || !this.maskCtx) return;
-    const pointer = this.canvas.getPointer(e.e);
+    const pointer = this.canvas.getScenePoint(e.e);
     const canvasPoint = new Point(pointer.x, pointer.y);
     if (!this.isInsideImage(canvasPoint)) return;
     const point = this.toMaskLocal(pointer.x, pointer.y);
@@ -925,7 +925,7 @@ class InpaintHandler extends Base {
     // brush/eraser 已由 pointermove 接管，这里只处理 rect/lasso 预览
     if (!this.isActive || !this.isDrawing || !this.maskCtx) return;
     if (this.mode === 'brush' || this.mode === 'eraser') return;
-    const pointer = this.canvas.getPointer(e.e);
+    const pointer = this.canvas.getScenePoint(e.e);
     const point = this.toMaskLocal(pointer.x, pointer.y);
 
     if (this.mode === 'rect') {
@@ -1446,7 +1446,7 @@ class InpaintHandler extends Base {
     const y = e.clientY - rect.top;
 
     // 判断鼠标是否在目标图片内
-    const pointer = this.canvas.getPointer(e);
+    const pointer = this.canvas.getScenePoint(e);
     const inImg = this.targetImage ? this.targetImage.containsPoint(new Point(pointer.x, pointer.y)) : false;
 
     if (inImg) {

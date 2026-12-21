@@ -353,13 +353,21 @@ export class FabricRenderer implements Renderer {
       if (this.canvas !== canvas) return;
       const naturalW = img.width || el.width || 100;
       const naturalH = img.height || el.height || 100;
+      const cropX = el.crop?.x ?? 0;
+      const cropY = el.crop?.y ?? 0;
+      const cropW = el.crop?.width ?? naturalW;
+      const cropH = el.crop?.height ?? naturalH;
       img.set({
+        cropX,
+        cropY,
+        width: cropW,
+        height: cropH,
         left: el.x + el.width / 2,
         top: el.y + el.height / 2,
         originX: 'center',
         originY: 'center',
-        scaleX: (el.width / naturalW) * el.scaleX,
-        scaleY: (el.height / naturalH) * el.scaleY,
+        scaleX: (el.width / cropW) * el.scaleX,
+        scaleY: (el.height / cropH) * el.scaleY,
         angle: normalizeAngle(el.rotation),
         opacity: el.opacity,
         visible: el.visible,
@@ -428,6 +436,24 @@ export class FabricRenderer implements Renderer {
     }
     if ('strokeWidth' in patch && typeof (patch as any).strokeWidth === 'number') {
       obj.set('strokeWidth', (patch as any).strokeWidth);
+    }
+    if ('crop' in patch && obj instanceof FabricImage) {
+      const crop = (patch as Partial<ImageElement>).crop;
+      const el = obj.getElement?.() as HTMLImageElement | undefined;
+      const naturalW = el?.naturalWidth || obj.width || 100;
+      const naturalH = el?.naturalHeight || obj.height || 100;
+      const nextCropX = crop?.x ?? 0;
+      const nextCropY = crop?.y ?? 0;
+      const nextCropW = crop?.width ?? naturalW;
+      const nextCropH = crop?.height ?? naturalH;
+      obj.set({
+        cropX: nextCropX,
+        cropY: nextCropY,
+        width: nextCropW,
+        height: nextCropH,
+      });
+      if (patch.width !== undefined) obj.set('scaleX', patch.width / nextCropW);
+      if (patch.height !== undefined) obj.set('scaleY', patch.height / nextCropH);
     }
     if ('filters' in patch && obj instanceof FabricImage) {
       this.applyFiltersToImage(obj, (patch as Partial<ImageElement>).filters);

@@ -273,23 +273,16 @@ function Toolbar({
             <button
               disabled={!toggles.imageCrop}
               onClick={() => {
-                const cropHandler = editor.commands['get:fabric-image-crop']?.();
-                if (!cropHandler) return;
-                if (cropping && cropHandler.cropImg) {
-                  cropHandler.cropDone(cropHandler.cropImg);
+                if (cropping) {
+                  editor.commands.finishImageCrop?.();
                   setCropping(false);
                 } else {
-                  const canvas = cropHandler.canvas;
-                  const target = canvas?.getActiveObject();
-                  if (target && target.type === 'image') {
-                    const idx = canvas.getObjects().indexOf(target);
-                    cropHandler.cropStart(target, idx, selectedImage.src);
-                    setCropping(true);
-                  }
+                  const ok = editor.commands.startImageCrop?.(selectedImage.id);
+                  if (ok) setCropping(true);
                 }
               }}
             >
-              {cropping ? '完成裁剪' : '裁剪图片'}
+              {cropping ? '完成裁剪' : '裁剪图片 (或双击)'}
             </button>
           </>
         ) : (

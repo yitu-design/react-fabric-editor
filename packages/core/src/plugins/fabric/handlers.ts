@@ -1,5 +1,7 @@
 import type { EditorConfig } from '../../common/interfaces';
 import type { EditorPlugin } from '../../plugin/types';
+import { FabricImage } from 'fabric';
+import { createImageCroppingControls } from 'fabric/extensions';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
 import AlignmentHandler from '../../handlers/AlignmentHandler';
 import CustomHandler from '../../handlers/CustomHandler';
@@ -248,8 +250,167 @@ export const createLockPlugin = (config?: Partial<EditorConfig>) =>
   createHandlerPlugin({ name: 'fabric-lock', handlerKey: 'lockHandler', HandlerClass: LockHandler, config });
 
 // --- 媒资与图像处理类 Fabric 插件 ---
-export const createImageCropPlugin = (config?: Partial<EditorConfig>) =>
-  createHandlerPlugin({ name: 'fabric-image-crop', handlerKey: 'imageCropHandler', HandlerClass: ImageCropHandler, config });
+/**
+ * 基于 Fabric.js v7 官方 `fabric/extensions`（`createImageCroppingControls`）的原地图片裁剪插件：
+ * - 不克隆、不删除、不重建 FabricImage，全程原地切换控制点与修改 cropX/cropY/width/height
+ * - 支持按钮触发或双击图片进入/退出裁剪，点击空白自动提交退出
+ * - 退出裁剪时将最新裁剪窗与显示尺寸写回 Headless Core 文档（支持撤销/重做），并保持原对象选中
+ */
+export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlugin =>
+  defineFabricPlugin({
+    name: 'fabric-image-crop',
+    setup(ctx, renderer) {
+      let activeCrop: {
+        img: FabricImage;
+        elementId: string;
+        prevControls: FabricImage['controls'];
+        prevPadding: number;
+        prevHasBorders: boolean;
+      } | null = null;
+
+      const renderGhost = (img: FabricImage) => {
+        const canvas = img.canvas;
+        if (!canvas) return;
+        const ctx2d = canvas.getContext();
+        const el = img.getElement?.();
+        if (!ctx2d || !el) return;
+        ctx2d.save();
+        const m = img.calcTransformMatrix();
+        const vpt = canvas.viewportTransform;
+        if (vpt) {
+          ctx2d.transform(vpt[0], vpt[1], vpt[2], vpt[3], vpt[4], vpt[5]);
+        }
+        ctx2d.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+        ctx2d.globalAlpha = 0.35;
+        const fullW = (el as HTMLImageElement).naturalWidth || el.width || img.width;
+        const fullH = (el as HTMLImageElement).naturalHeight || el.height || img.height;
+        const offsetX = -(img.cropX || 0) - img.width / 2;
+        const offsetY = -(img.cropY || 0) - img.height / 2;
+        ctx2d.drawImage(el, offsetX, offsetY, fullW, fullH);
+        ctx2d.restore();
+      };
+
+      const onBeforeRender = () => {
+        if (activeCrop) {
+          renderGhost(activeCrop.img);
+        }
+      };
+
+      const finishCrop = () => {
+        if (!activeCrop) return false;
+        const { img, elementId, prevControls, prevPadding, prevHasBorders } = activeCrop;
+        activeCrop = null;
+
+        img.off('before:render', onBeforeRender);
+        img.controls = prevControls;
+        img.padding = prevPadding;
+        img.hasBorders = prevHasBorders;
+        img.setCoords();
+
+        const canvas = renderer.getCanvas();
+        if (canvas) {
+          const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, config);
+          runtime.handlers.guidelinesHandler?.enable?.();
+          canvas.setActiveObject(img);
+          canvas.requestRenderAll();
+        }
+
+        const displayW = Math.max(1, Math.round((img.width || 1) * (img.scaleX || 1)));
+        const displayH = Math.max(1, Math.round((img.height || 1) * (img.scaleY || 1)));
+        const center = img.getCenterPoint();
+        ctx.transaction(tx => {
+          tx.updateElement(elementId, {
+            x: Math.round(center.x - displayW / 2),
+            y: Math.round(center.y - displayH / 2),
+            width: displayW,
+            height: displayH,
+            crop: {
+              x: Math.round(img.cropX || 0),
+              y: Math.round(img.cropY || 0),
+              width: Math.round(img.width || displayW),
+              height: Math.round(img.height || displayH),
+            },
+          } as any);
+        });
+        ctx.select([elementId]);
+        return true;
+      };
+
+      const startCrop = (targetId?: string) => {
+        const canvas = renderer.getCanvas();
+        if (!canvas) return false;
+        if (activeCrop) finishCrop();
+
+        const obj = targetId
+          ? canvas.getObjects().find(o => (o as any).__ydesignId === targetId)
+          : canvas.getActiveObject();
+        if (!(obj instanceof FabricImage)) return false;
+
+        const elementId = (obj as any).__ydesignId as string | undefined;
+        if (!elementId) return false;
+
+        const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, config);
+        runtime.handlers.guidelinesHandler?.disable?.();
+
+        activeCrop = {
+          img: obj,
+          elementId,
+          prevControls: obj.controls,
+          prevPadding: obj.padding,
+          prevHasBorders: obj.hasBorders,
+        };
+
+        obj.padding = 0;
+        obj.hasBorders = true;
+        obj.controls = createImageCroppingControls();
+        obj.on('before:render', onBeforeRender);
+        obj.setCoords();
+        canvas.setActiveObject(obj);
+        canvas.requestRenderAll();
+        return true;
+      };
+
+      ctx.registerCommand('startImageCrop', startCrop);
+      ctx.registerCommand('finishImageCrop', finishCrop);
+      ctx.registerCommand('isImageCropping', () => Boolean(activeCrop));
+      ctx.registerCommand('get:fabric-image-crop', () => ({
+        start: startCrop,
+        finish: finishCrop,
+        isCropping: () => Boolean(activeCrop),
+      }));
+    },
+    setupCanvas(canvas, ctx) {
+      const onDblClick = (e: any) => {
+        if (ctx.executeCommand?.('isImageCropping')) {
+          ctx.executeCommand?.('finishImageCrop');
+          return;
+        }
+        if (e.target instanceof FabricImage) {
+          ctx.executeCommand?.('startImageCrop', (e.target as any).__ydesignId);
+        }
+      };
+      const onSelectionChange = () => {
+        if (ctx.executeCommand?.('isImageCropping')) {
+          const active = canvas.getActiveObject();
+          if (!(active instanceof FabricImage)) {
+            ctx.executeCommand?.('finishImageCrop');
+          }
+        }
+      };
+      canvas.on('mouse:dblclick', onDblClick);
+      canvas.on('selection:cleared', onSelectionChange);
+      canvas.on('selection:updated', onSelectionChange);
+
+      return () => {
+        if (ctx.executeCommand?.('isImageCropping')) {
+          ctx.executeCommand?.('finishImageCrop');
+        }
+        canvas.off('mouse:dblclick', onDblClick);
+        canvas.off('selection:cleared', onSelectionChange);
+        canvas.off('selection:updated', onSelectionChange);
+      };
+    },
+  });
 
 export const createImageStrokePlugin = (config?: Partial<EditorConfig>) =>
   createHandlerPlugin({ name: 'fabric-image-stroke', handlerKey: 'imageStrokeHandler', HandlerClass: ImageStrokeHandler, config });

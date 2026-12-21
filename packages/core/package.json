@@ -56,10 +56,11 @@
   },
   "dependencies": {
     "colord": "^2.9.3",
-    "fabric": "^6.9.1",
+    "fabric": "^7.4.0",
     "gradient-parser": "^1.1.1",
     "hotkeys-js": "^4.0.2",
     "lodash-es": "^4.17.21",
-    "nanoid": "^5.1.6"
+    "nanoid": "^5.1.6",
+    "westures": "^1.1.1"
   }
 }
