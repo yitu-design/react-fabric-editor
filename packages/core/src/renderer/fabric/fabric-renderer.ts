@@ -1,5 +1,5 @@
-import { ActiveSelection, Canvas, Rect, type FabricObject } from 'fabric';
-import { normalizeAngle, type DesignElement, type DesignPage, type RectElement } from '../../models/schema';
+import { ActiveSelection, Canvas, Group, Rect, type FabricObject } from 'fabric';
+import { normalizeAngle, type DesignElement, type DesignPage, type GroupElement, type RectElement } from '../../models/schema';
 import type { ChangeSet, Renderer, RendererCapabilities, RendererInput, Viewport } from '../types';
 
 export interface FabricRendererOptions {
@@ -238,17 +238,47 @@ export class FabricRenderer implements Renderer {
     }
   }
 
-  private createFabricObject(el: DesignElement): FabricObject | null {
+  private createFabricObject(el: DesignElement, offsetX = 0, offsetY = 0): FabricObject | null {
     if (el.type === 'rect') {
-      return this.createRect(el);
+      return this.createRect(el, offsetX, offsetY);
+    }
+    if (el.type === 'group') {
+      return this.createGroup(el, offsetX, offsetY);
     }
     return null;
   }
 
-  private createRect(el: RectElement): Rect {
+  private createGroup(el: GroupElement, offsetX = 0, offsetY = 0): Group {
+    const absX = offsetX + el.x;
+    const absY = offsetY + el.y;
+    const children = el.children
+      .map(child => this.createFabricObject(child, absX, absY))
+      .filter((obj): obj is FabricObject => Boolean(obj));
+
+    const group = new Group(children, {
+      left: absX + el.width / 2,
+      top: absY + el.height / 2,
+      originX: 'center',
+      originY: 'center',
+      angle: normalizeAngle(el.rotation),
+      scaleX: el.scaleX,
+      scaleY: el.scaleY,
+      opacity: el.opacity,
+      visible: el.visible,
+      lockMovementX: el.locked,
+      lockMovementY: el.locked,
+      lockRotation: el.locked,
+      lockScalingX: el.locked,
+      lockScalingY: el.locked,
+    });
+    (group as any).__ydesignId = el.id;
+    return group;
+  }
+
+  private createRect(el: RectElement, offsetX = 0, offsetY = 0): Rect {
     const rect = new Rect({
-      left: el.x + el.width / 2,
-      top: el.y + el.height / 2,
+      left: offsetX + el.x + el.width / 2,
+      top: offsetY + el.y + el.height / 2,
       originX: 'center',
       originY: 'center',
       width: el.width,
