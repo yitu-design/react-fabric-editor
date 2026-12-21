@@ -9,6 +9,7 @@ import {
   type RendererInput,
 } from '../headless';
 import { FabricRenderer } from '../renderer/fabric/fabric-renderer';
+import { defineFabricPlugin } from '../renderer/fabric/fabric-plugin';
 
 function createMockRenderer(name = 'mock-renderer') {
   let listener: ((input: RendererInput) => void) | null = null;
@@ -177,8 +178,33 @@ describe('P2：矩形变换命令、预览/提交/取消、选择器订阅与自
     const renderer = new FabricRenderer({ width: 400, height: 300 });
     expect(renderer.name).toBe('fabric');
     expect(renderer.capabilities?.exportImage).toBe(true);
+    expect(renderer.getCanvas()).toBeNull();
     const off = renderer.onInput(() => {});
     off();
     await expect(renderer.destroy()).resolves.toBeUndefined();
+  });
+
+  it('defineFabricPlugin 可将 Fabric 增强能力包装为可插拔、可卸载的 renderer: fabric 插件', async () => {
+    const teardown = vi.fn();
+    const fabricPlugin = defineFabricPlugin({
+      name: 'custom-fabric-handler',
+      setup(ctx) {
+        ctx.registerCommand('pingFabric', () => 'pong');
+        return teardown;
+      },
+      setupCanvas() {},
+    });
+
+    // 非 Fabric 渲染器下自动拒绝安装
+    expect(() => createEditor({ renderer: createMockRenderer('svg').renderer, plugins: [fabricPlugin] })).toThrow(
+      /requires renderer "fabric"/
+    );
+
+    // FabricRenderer 下正常安装、调用命令并在 destroy 时自动清理
+    const editor = createEditor({ renderer: new FabricRenderer(), plugins: [fabricPlugin] });
+    expect(editor.getInstalledPlugins()).toContain('custom-fabric-handler');
+    expect(editor.commands.pingFabric()).toBe('pong');
+    await editor.destroy();
+    expect(teardown).toHaveBeenCalledTimes(1);
   });
 });

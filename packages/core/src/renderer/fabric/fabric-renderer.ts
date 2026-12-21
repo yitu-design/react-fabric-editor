@@ -28,11 +28,32 @@ export class FabricRenderer implements Renderer {
   private container: HTMLElement | null = null;
   private objectMap = new Map<string, FabricObject>();
   private inputListeners = new Set<(input: RendererInput) => void>();
+  private mountListeners = new Set<(canvas: Canvas) => void | (() => void)>();
+  private mountCleanups: Array<() => void> = [];
   private isApplyingFromCore = false;
   private options: FabricRendererOptions;
 
   constructor(options: FabricRendererOptions = {}) {
     this.options = options;
+  }
+
+  /** 供 renderer: 'fabric' 插件读取底层 fabric.Canvas（未挂载时返回 null） */
+  public getCanvas(): Canvas | null {
+    return this.canvas;
+  }
+
+  /** 订阅 Fabric Canvas 挂载时机，若已挂载则立即执行；返回的清理函数会在 unmount/destroy 时自动调用 */
+  public onMount(listener: (canvas: Canvas) => void | (() => void)): () => void {
+    this.mountListeners.add(listener);
+    if (this.canvas) {
+      const cleanup = listener(this.canvas);
+      if (typeof cleanup === 'function') {
+        this.mountCleanups.push(cleanup);
+      }
+    }
+    return () => {
+      this.mountListeners.delete(listener);
+    };
   }
 
   public mount(container: HTMLElement): void {
@@ -51,6 +72,13 @@ export class FabricRenderer implements Renderer {
     });
     this.canvas = canvas;
     this.bindCanvasEvents(canvas);
+
+    for (const listener of Array.from(this.mountListeners)) {
+      const cleanup = listener(canvas);
+      if (typeof cleanup === 'function') {
+        this.mountCleanups.push(cleanup);
+      }
+    }
   }
 
   public render(page: DesignPage): void {
@@ -153,6 +181,11 @@ export class FabricRenderer implements Renderer {
   }
 
   public async destroy(): Promise<void> {
+    for (let i = this.mountCleanups.length - 1; i >= 0; i -= 1) {
+      this.mountCleanups[i]();
+    }
+    this.mountCleanups = [];
+    this.mountListeners.clear();
     this.inputListeners.clear();
     this.objectMap.clear();
     if (this.canvas) {
