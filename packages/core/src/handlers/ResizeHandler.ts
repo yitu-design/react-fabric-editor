@@ -295,8 +295,12 @@ class ResizeHandler extends Base {
         this.dragEl = null;
         this.canvas.defaultCursor = 'default';
 
-        this.editor.workareaHandler.auto(); // 适配画布
-        this.editor.historyHandler.save('update'); // 保存一个记录
+        this.editor.workareaHandler?.auto(); // 适配画布
+        this.editor.historyHandler?.save('update'); // 保存一个记录
+        const workarea = this.editor.workareaHandler?.workarea;
+        if (workarea) {
+          this.editor.emit('workarea:changed', { target: workarea, action: 'workarea:resize' });
+        }
       }
     };
 
@@ -365,6 +369,13 @@ class ResizeHandler extends Base {
 
     this.eventHandler.render.cancel();
     this.eventHandler.onDragging.cancel();
+
+    // 清理挂载在 wrapperEl 上的 4 个拖拽控制条，避免热插拔或 StrictMode 重复残留
+    (['left', 'right', 'top', 'bottom'] as IPosition[]).forEach(type => {
+      const bar = this.canvas?.wrapperEl?.querySelector(`#resize-${type}-bar`);
+      bar?.remove();
+    });
+    this.hasCreatedBar = false;
   }
 }
 

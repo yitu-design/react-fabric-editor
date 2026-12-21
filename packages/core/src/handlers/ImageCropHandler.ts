@@ -24,7 +24,7 @@ class ImageCropHandler extends Base {
   cropStart(imgElement: FabricImage, index = 0, orginSrc: string) {
     const token = ++this.cropStartToken;
     this.isCropping = true;
-    this.editor.guidelinesHandler.disable();
+    this.editor.guidelinesHandler?.disable();
 
     this.originImg = imgElement;
     this.originIndex = index;
@@ -63,7 +63,7 @@ class ImageCropHandler extends Base {
    */
   cropDone(cropImg: CropImage) {
     this.isCropping = false;
-    this.editor.guidelinesHandler.enable();
+    this.editor.guidelinesHandler?.enable();
     const originImgData = this.originImg.toJSON();
     delete cropImg.id; // 不能用裁剪元素的id
     const newImgData = Object.assign({}, originImgData, cropImg);
@@ -112,7 +112,7 @@ class ImageCropHandler extends Base {
       this.canvas.remove(this.cropImg);
       this.canvas.renderAll();
       console.log('裁剪完成');
-      this.editor.historyHandler.save('update');
+      this.editor.historyHandler?.save('update');
     });
   }
 
@@ -122,7 +122,7 @@ class ImageCropHandler extends Base {
   cropCancel() {
     this.cropStartToken++;
     this.isCropping = false;
-    this.editor.guidelinesHandler.enable();
+    this.editor.guidelinesHandler?.enable();
 
     const canvasObjects = this.canvas?.getObjects() ?? [];
     const originOnCanvas = this.originImg && canvasObjects.includes(this.originImg);
@@ -157,7 +157,7 @@ class ImageCropHandler extends Base {
   reset() {
     this.cropStartToken++;
     this.isCropping = false;
-    this.editor.guidelinesHandler.enable();
+    this.editor.guidelinesHandler?.enable();
     this.originImg = undefined as unknown as FabricImage;
     this.cropImg = undefined as unknown as CropImage;
   }

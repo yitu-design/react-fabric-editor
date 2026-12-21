@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { createEditor, createFabricEffectsPlugin, type HeadlessEditor } from '@ydesign/core/headless';
 import {
   FabricRenderer,
+  createCustomPlugin,
   createGuidelinesPlugin,
+  createImageCropPlugin,
   createImageFiltersPlugin,
   createImageStrokePlugin,
+  createResizePlugin,
   createRulerPlugin,
   createWorkareaPlugin,
   defineFabricPlugin,
@@ -52,8 +55,11 @@ const customSelectionStylePlugin = defineFabricPlugin({
 
 interface PluginToggles {
   history: boolean;
+  custom: boolean;
+  resize: boolean;
   guidelines: boolean;
   ruler: boolean;
+  imageCrop: boolean;
   imageStroke: boolean;
   imageFilters: boolean;
 }
@@ -69,6 +75,7 @@ function Toolbar({
 }) {
   const editor = useEditor();
   const { selectionIds, elements, angle } = useSelection();
+  const [cropping, setCropping] = useState(false);
   const { canUndo, canRedo, undo, redo } = useHistory();
   const addRect = useCommand('addRect');
   const addImage = useCommand('addImage');
@@ -261,6 +268,29 @@ function Toolbar({
             >
               模糊
             </button>
+            <span style={{ opacity: 0.3 }}>|</span>
+            <span>裁剪</span>
+            <button
+              disabled={!toggles.imageCrop}
+              onClick={() => {
+                const cropHandler = editor.commands['get:fabric-image-crop']?.();
+                if (!cropHandler) return;
+                if (cropping && cropHandler.cropImg) {
+                  cropHandler.cropDone(cropHandler.cropImg);
+                  setCropping(false);
+                } else {
+                  const canvas = cropHandler.canvas;
+                  const target = canvas?.getActiveObject();
+                  if (target && target.type === 'image') {
+                    const idx = canvas.getObjects().indexOf(target);
+                    cropHandler.cropStart(target, idx, selectedImage.src);
+                    setCropping(true);
+                  }
+                }
+              }}
+            >
+              {cropping ? '完成裁剪' : '裁剪图片'}
+            </button>
           </>
         ) : (
           <span style={{ opacity: 0.55 }}>选中图片元素后可在此调整描边与滤镜</span>
@@ -305,8 +335,11 @@ function Sidebar({
         {(
           [
             ['history', '通用：历史撤销 (history)'],
+            ['custom', 'Fabric 插件：自定义控件 / Shift 10°旋转'],
+            ['resize', 'Fabric 插件：画板四边拖拽 (resize)'],
             ['guidelines', 'Fabric 插件：对齐参考线'],
             ['ruler', 'Fabric 插件：画布标尺'],
+            ['imageCrop', 'Fabric 插件：图片裁剪'],
             ['imageStroke', 'Fabric 插件：图片描边'],
             ['imageFilters', 'Fabric 插件：图片滤镜'],
           ] as Array<[keyof PluginToggles, string]>
@@ -474,8 +507,11 @@ export const App: React.FC = () => {
   const [mode, setMode] = useState<EditorThemeMode>('light');
   const [toggles, setToggles] = useState<PluginToggles>({
     history: true,
+    custom: true,
+    resize: true,
     guidelines: true,
     ruler: true,
+    imageCrop: true,
     imageStroke: true,
     imageFilters: true,
   });
@@ -488,8 +524,11 @@ export const App: React.FC = () => {
       customSelectionStylePlugin,
       createFabricEffectsPlugin(),
     ];
+    if (toggles.custom) plugins.push(createCustomPlugin());
+    if (toggles.resize) plugins.push(createResizePlugin());
     if (toggles.guidelines) plugins.push(createGuidelinesPlugin());
     if (toggles.ruler) plugins.push(createRulerPlugin());
+    if (toggles.imageCrop) plugins.push(createImageCropPlugin());
     if (toggles.imageStroke) plugins.push(createImageStrokePlugin());
     if (toggles.imageFilters) plugins.push(createImageFiltersPlugin());
 

@@ -149,8 +149,49 @@ export const createWorkareaPlugin = (config?: Partial<EditorConfig>): EditorPlug
 export const createZoomPlugin = (config?: Partial<EditorConfig>) =>
   createHandlerPlugin({ name: 'fabric-zoom', handlerKey: 'zoomHandler', HandlerClass: ZoomHandler, config });
 
-export const createResizePlugin = (config?: Partial<EditorConfig>) =>
-  createHandlerPlugin({ name: 'fabric-resize', handlerKey: 'resizeHandler', HandlerClass: ResizeHandler, config });
+export const createResizePlugin = (config?: Partial<EditorConfig>): EditorPlugin =>
+  defineFabricPlugin({
+    name: 'fabric-resize',
+    dependencies: ['fabric-workarea'],
+    setup(ctx, renderer) {
+      ctx.registerCommand('get:fabric-resize', () => {
+        const canvas = renderer.getCanvas();
+        if (!canvas) return null;
+        return getOrCreateFabricHandlerRuntime(renderer, canvas, config).handlers.resizeHandler ?? null;
+      });
+    },
+    setupCanvas(canvas, ctx, renderer) {
+      const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, config);
+      const instance = new ResizeHandler({
+        canvas: canvas as any,
+        config: runtime.config,
+        editor: runtime.editorProxy as any,
+        state: runtime.state,
+      });
+      runtime.handlers.resizeHandler = instance;
+
+      // 拖拽四边控制条结束后，将最新的 workarea 尺寸写回 Core 文档（同步 UI 与历史栈）
+      const onWorkareaChanged = (payload: any) => {
+        if (payload?.action !== 'workarea:resize' || !payload?.target) return;
+        const width = Math.round(payload.target.width);
+        const height = Math.round(payload.target.height);
+        const state = ctx.getState();
+        const page = state.document.pages.find(p => p.id === state.session.activePageId);
+        if (page && (page.width !== width || page.height !== height)) {
+          ctx.executeCommand?.('updatePage', { width, height });
+        }
+      };
+      runtime.events.on('workarea:changed', onWorkareaChanged);
+
+      return () => {
+        runtime.events.off('workarea:changed', onWorkareaChanged);
+        instance.destroy();
+        if (runtime.handlers.resizeHandler === instance) {
+          delete runtime.handlers.resizeHandler;
+        }
+      };
+    },
+  });
 
 export const createRulerPlugin = (config?: Partial<EditorConfig>) =>
   defineFabricPlugin({
