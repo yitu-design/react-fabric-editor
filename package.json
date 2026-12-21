@@ -18,6 +18,7 @@
     "release": "pnpm build:libs && changeset publish",
     "sync-changelog": "node scripts/sync-changelog.mjs",
     "typecheck": "turbo typecheck",
+    "test": "turbo test --filter=@ydesign/core --filter=@ydesign/react-editor --filter=@ydesign/psd-import",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

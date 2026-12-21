@@ -1,36 +1,8 @@
-import { writePsd } from 'ag-psd';
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { buildMinimalPsd } from '../tests/minimal-psd';
 import { isPsdImportError, PsdImportError, psdToJson } from './index';
-
-/**
- * 用 ag-psd 现场写一份极小 PSD，不提交二进制 fixture。
- * 只含文字层：不依赖 node-canvas，CI 也能跑。
- */
-function buildMinimalPsd(): ArrayBuffer {
-  return writePsd({
-    width: 200,
-    height: 100,
-    children: [
-      {
-        name: 'Title',
-        left: 10,
-        top: 20,
-        right: 160,
-        bottom: 60,
-        text: {
-          text: 'Hello Ydesign',
-          style: {
-            font: { name: 'ArialMT' },
-            fontSize: 24,
-            fillColor: { r: 0, g: 0, b: 0 },
-          },
-        },
-      },
-    ],
-  });
-}
 
 describe('psdToJson', () => {
   it('converts a minimal PSD into DesignDocumentJSON', async () => {

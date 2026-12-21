@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --pretty false",
+    "test:compat": "vitest run --config vitest.config.ts",
     "lint": "pnpm -w exec eslint apps/demo",
     "preview": "vite preview"
   },
@@ -32,8 +33,11 @@
     "@types/react": "^19.1.16",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.4",
+    "@vitest/browser-playwright": "^4.1.10",
+    "playwright": "^1.58.0",
     "tailwindcss": "^4.3.0",
     "typescript": "~5.9.3",
-    "vite": "^7.1.7"
+    "vite": "^7.1.7",
+    "vitest": "^4.1.10"
   }
 }

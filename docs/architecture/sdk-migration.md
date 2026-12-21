@@ -2,13 +2,13 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：代码迁移未启动。P0–P5 均为待实施任务；文档完成不代表代码已迁移。
+- **当前阶段**：2026-12-21，P0 兼容基线已采集，停在阶段验收。发现 4 项运行时缺陷和 1 项类型声明问题；P1 尚未启动。每阶段先验证、记录结果并暂停，再决定是否推进。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。这不是运行时回归结果。
-- **已验证行为与证据**：尚未运行迁移验收。仓库已有 [PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts)，不覆盖加载进编辑器后的往返、跨页撤销、选区或主题隔离。
-- **下一项最小任务**：P0.1。用同一份含两个页面、不同背景、页名、缩略图和指定活动页的设计稿，记录三个保存方法的输出与重载结果。先固定旧行为，不改输出格式。
+- **已验证行为与证据**：`pnpm test` 全部通过（[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4）；[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx) 在 Chrome 中 13 项通过、4 项预期失败。详见 [P0 验收记录](#p0-验收记录)。运行时仍是旧实现；未验证 P1–P5 目标能力。
+- **下一项最小任务**：优先处理无裁剪框工程重载报错，兼容旧文件已有的 `clipPath: {}`，保留有效裁剪框；用严格模式复测后再将对应缺陷用例改为普通 `it`。不要在切换默认入口时顺带改变旧输出。
 - **优先阅读**：[Store 序列化与加载](../../packages/react-editor/src/store/store.ts)、[页面转换](../../packages/core/src/document/document.ts)、[Demo 草稿](../../apps/demo/src/project.ts)。
-- **未决事项**：P0 确认测试样例放置和运行方式；P1 确定几何单位与版本迁移策略；P5 前确定弃用窗口。状态库和样式工具尚未锁定。
+- **未决事项**：确认 P0 缺陷修复顺序；P1 确定几何单位与版本迁移策略；P5 前确定弃用窗口。状态库和样式工具尚未锁定。
 - **当前回退点**：原有 Fabric + MST 路径，未切换任何入口。
 
 每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：
@@ -32,15 +32,40 @@
 
 **前置**：使用未切换的旧入口。参照 [Core 公共导出](../../packages/core/src/index.ts)、[React 子路径导出](../../packages/react-editor/package.json) 和 [Store](../../packages/react-editor/src/store/store.ts)。
 
-- [ ] **P0.1 三种输出**：分别保存并重载下列样例，记录输入、调用顺序、实际输出和允许变化的生成字段。未切页先编辑当前页，确保保存读到了最后一次修改。
+- [x] **P0.1 三种输出基线**：分别保存并重载下列样例，记录输入、调用顺序、实际输出和允许变化的生成字段。未切页先编辑当前页，确保保存读到了最后一次修改。
   - `store.toJSON()`：仅当前页的 Fabric JSON，不包 `pages[]`。[JS 模板](../../packages/create-ydesign/template-react-editor/src/project.ts) 和 [TS 模板](../../packages/create-ydesign/template-react-editor-ts/src/project.ts) 仍能组合 `width`、`height`、`thumb` 并读取旧服务端 `content`。
   - `store.toDocumentJSON()`：多页工程，保留页面顺序、活动页、尺寸、背景、字体、单位、DPI 和 `custom`；页记录不带 `name`、`thumbnail`。核对无编辑器或无页时的 `null` 分支。
   - `store.toDraftJSON()`：在多页数据上保留 `pages[].name` 与 `thumbnail`；旧 `thumb` 输入可读。恢复后活动页与缩略图不能串页。
-- [ ] **P0.2 输入样例**：覆盖单页 `objects[]`、多页 `pages[]`、旧 `kind: 'ydesign-document'` 与 `scenes[]`、缺少 `workarea` 的空白页、[PSD 导入产物](../../packages/psd-import/src/psd-to-json.ts)。分别验证 `loadJSON` 的 `replace`、`append`、`replace-page`，检查追加页 ID 不冲突、指定页替换不损坏其他页、字体合并和激活策略。
-- [ ] **P0.3 旧调用方**：保留 `@ydesign/react-editor/model/store` 的 `createStore`、`store.on('change')`、组件 `store` 入参和现有导出路径。记录 [证件照排版](../../apps/demo/src/sections/idphoto-panel.tsx) 对 `Rect`、`Group`、`customCanvas` 和工作区事件的依赖；这些使用方需留在 Fabric 兼容路径，直至有替代命令。
-- [ ] **P0.4 外部行为**：在 [Demo](../../apps/demo/src/project.ts) 记录切页、补缩略图和恢复草稿的保存时机；在 [iframe bridge](../../apps/demo-iframe/src/bridge.ts) 记录 `jsonLoad` 初始化、`change` 的 `json`、`publish` 的 PNG `dataURL` 和 `json`，以及多页优先、单页回退的顺序。
+- [x] **P0.2 输入样例**：覆盖单页 `objects[]`、多页 `pages[]`、旧 `kind: 'ydesign-document'` 与 `scenes[]`、缺少 `workarea` 的空白页、[PSD 导入产物](../../packages/psd-import/src/psd-to-json.ts)。分别验证 `loadJSON` 的 `replace`、`append`、`replace-page`，检查追加页 ID 不冲突、指定页替换不损坏其他页、字体合并和激活策略。
+- [x] **P0.3 旧调用方基线**：保留 `@ydesign/react-editor/model/store` 的 `createStore`、`store.on('change')`、组件 `store` 入参和现有导出路径。记录 [证件照排版](../../apps/demo/src/sections/idphoto-panel.tsx) 对 `Rect`、`Group`、`customCanvas` 和工作区事件的依赖；这些使用方需留在 Fabric 兼容路径，直至有替代命令。
+- [x] **P0.4 外部行为记录**：在 [Demo](../../apps/demo/src/project.ts) 记录切页、补缩略图和恢复草稿的保存时机；在 [iframe bridge](../../apps/demo-iframe/src/bridge.ts) 记录 `jsonLoad` 初始化、`change` 的 `json`、`publish` 的 PNG `dataURL` 和 `json`，以及多页优先、单页回退的顺序。
 
-**验收证据**：可重放的样例、关键字段断言和调用记录。已有 PSD 测试校验 200×100 工作区、活动页及 `ArialMT` 24 号文本；仍需补“PSD 输出交给 `loadJSON` 后再保存”。记录旧行为的已知缺陷，不把它悄悄当成新规范。
+### P0 验收记录
+
+以上勾选代表已采集可重放的基线，不代表所有预期行为都已通过。测试通过 [Demo 的 Vitest 配置](../../apps/demo/vitest.config.ts) 挂载构建后的 React Workspace 和真实 Fabric 画布。首次安装工作区依赖后，在仓库根执行：
+
+```sh
+pnpm build:libs
+pnpm test
+PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat
+# 严格模式：将已知缺陷当普通断言执行，未修复时返回非零。
+VITE_STRICT_COMPAT=1 PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat
+pnpm --filter demo typecheck
+```
+
+本机使用 Chrome 159、Vitest 4.1.12。没有系统 Chrome 时可运行 `pnpm --filter demo exec playwright install chromium`，再省略 `PLAYWRIGHT_CHANNEL=chrome`。SDK 源码变化后重新构建，避免误测旧 `dist`。
+
+- **保存与导入**：两页样例从 B 页开始，将矩形 `left` 从 10 改为 73，分别经过三种输出、JSON 字符串往返和 `loadJSON`。有效裁剪框下三种输出均保留最后编辑；单页重建页 ID，工程省略页名和缩略图，草稿保留封面 `thumb` 与正文 PNG。追加页仅断言 ID 唯一，缩略图不比较逐字节内容。旧 `scenes`、空白页补工作区、追加插入位置与激活策略、字体合并开关、非活动页替换均通过。
+- **PSD**：两套测试共用[现场生成的文字 PSD](../../packages/psd-import/tests/minimal-psd.ts)。浏览器验证转换、导入、保存和重载，保留 200×100 工作区、活动页 ID 和 `ArialMT` 24 号文本。
+- **调用方**：原生分组、尺寸事件、`change` 去重与解绑通过。Demo 切页及补图期间不落盘，800ms 后可恢复新活动页。iframe `jsonLoad`、历史初始化、`publish` 的 PNG 与多页优先、无页回退单页通过。脚手架与证件照仅覆盖所依赖的 SDK 调用，不包括远程上传或完整页面操作。
+
+**未通过，不作为兼容规范**：前四项在浏览器中用 `[P0 缺陷]` 标记，默认以 `it.fails` 执行而非跳过。修复时先用严格模式确认预期，再移除对应标记。
+
+- [ ] [文档转换](../../packages/core/src/document/document.ts) 将不存在的裁剪框输出为 `{}`，重新加载时非活动页补缩略图会触发 Fabric `clipPath._set is not a function`。
+- [ ] [Store](../../packages/react-editor/src/store/store.ts) 的 `_loadJSONReplace` 未恢复 `custom`，首次加载再导出得到 `null`。
+- [ ] `_loadTemplateData` 按活动页字体覆盖文档字体，仅非活动页使用的 `Arial` 从 `fonts` 中消失。
+- [ ] [iframe bridge](../../apps/demo-iframe/src/bridge.ts) 仅跟踪 `store.objects` 引用。编辑后镜像已有 `left: 42`，宿主在 2 秒内未收到 `change`。
+- [ ] Core、React Editor、PSD 源码类型检查通过，但 `pnpm build:libs` 退出码为 0 时仍报 `TS2742`：[布局组件](../../packages/react-editor/src/app.tsx) 与 [NavBarGroup](../../packages/react-editor/src/toolbar/toolbar.tsx) 的 styled-components 导出类型无法生成可移植声明。缺少 `dist/app.d.ts` 和 `dist/toolbar/toolbar.d.ts`，Demo 类型检查报 `TS7016`。
 
 **回退**：本阶段只加基线，不切换运行路径。遇到不一致，保留原始样例并定位生产者，不修改旧输出让测试通过。
 

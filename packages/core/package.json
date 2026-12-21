@@ -30,6 +30,8 @@
     "dev": "tsc --watch",
     "build": "npm run clean && tsc",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "clean": "rimraf dist"
   },
   "author": "junhaoliao",
@@ -38,7 +40,8 @@
     "@types/gradient-parser": "^1.1.0",
     "@types/lodash-es": "^4.17.12",
     "rimraf": "^6.1.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
   },
   "dependencies": {
     "colord": "^2.9.3",
