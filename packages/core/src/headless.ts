@@ -23,6 +23,7 @@ import { createEditingPlugin } from './plugins/editing';
 import { createFabricEffectsPlugin } from './plugins/fabric-effects';
 import { createGuidesPlugin } from './plugins/guides';
 import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
+import { createHotkeysPlugin } from './plugins/hotkeys';
 import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
 import type { ChangeSet, DocumentChange, Renderer, RendererInput, Viewport } from './renderer/types';
 import {
@@ -43,6 +44,7 @@ export { createHistoryPlugin, type HistoryPluginOptions } from './plugins/histor
 export { createEditingPlugin, type AlignMode } from './plugins/editing';
 export { createFabricEffectsPlugin } from './plugins/fabric-effects';
 export { createGuidesPlugin } from './plugins/guides';
+export { createHotkeysPlugin } from './plugins/hotkeys';
 export {
   computeRotationPatches,
   getElementCenter,
@@ -55,6 +57,7 @@ export interface DefaultPluginsConfig {
   history?: boolean | HistoryPluginOptions;
   editing?: boolean;
   guides?: boolean;
+  hotkeys?: boolean;
 }
 
 export interface CreateEditorOptions {
@@ -101,6 +104,9 @@ function resolveDefaultPlugins(config: CreateEditorOptions['defaultPlugins']): E
   }
   if (opts.guides !== false) {
     list.push(createGuidesPlugin());
+  }
+  if (opts.hotkeys !== false) {
+    list.push(createHotkeysPlugin());
   }
   return list;
 }
@@ -420,6 +426,10 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         return off;
       }) as any,
       registerCommand,
+      executeCommand(name: string, ...args: any[]) {
+        const fn = pluginManager.getCommand(name);
+        return fn ? fn(...args) : undefined;
+      },
       on(type, listener) {
         const off = emitter.on(type, listener);
         trackCleanup(off);

@@ -37,6 +37,7 @@ export interface PluginContext {
     equalityFn?: EqualityFn<T>
   ): () => void;
   registerCommand(name: string, handler: CommandHandler): () => void;
+  executeCommand?(name: string, ...args: any[]): any;
   on<Key extends keyof CoreEvents>(type: Key, listener: (payload: CoreEvents[Key]) => void): () => void;
   transaction(fn: (tx: TransactionDraft) => void): void;
   select(ids: readonly string[]): void;

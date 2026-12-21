@@ -1,5 +1,12 @@
-import { ActiveSelection, Canvas, Group, Rect, type FabricObject } from 'fabric';
-import { normalizeAngle, type DesignElement, type DesignPage, type GroupElement, type RectElement } from '../../models/schema';
+import { ActiveSelection, Canvas, FabricImage, Group, Rect, filters, type FabricObject } from 'fabric';
+import {
+  normalizeAngle,
+  type DesignElement,
+  type DesignPage,
+  type GroupElement,
+  type ImageElement,
+  type RectElement,
+} from '../../models/schema';
 import type { ChangeSet, Renderer, RendererCapabilities, RendererInput, Viewport } from '../types';
 
 export interface FabricRendererOptions {
@@ -94,6 +101,10 @@ export class FabricRenderer implements Renderer {
       this.canvas!.backgroundColor = typeof page.background === 'string' ? page.background : '#ffffff';
 
       for (const el of page.children) {
+        if (el.type === 'image') {
+          this.mountImageAsync(el);
+          continue;
+        }
         const obj = this.createFabricObject(el);
         if (obj) {
           this.objectMap.set(el.id, obj);
@@ -113,6 +124,10 @@ export class FabricRenderer implements Renderer {
           continue;
         }
         if (change.type === 'element:add') {
+          if (change.element.type === 'image') {
+            this.mountImageAsync(change.element);
+            continue;
+          }
           const obj = this.createFabricObject(change.element);
           if (obj) {
             this.objectMap.set(change.element.id, obj);
@@ -303,16 +318,69 @@ export class FabricRenderer implements Renderer {
     return rect;
   }
 
+  private mountImageAsync(el: ImageElement): void {
+    const canvas = this.canvas;
+    if (!canvas) return;
+    void FabricImage.fromURL(el.src, { crossOrigin: 'anonymous' }).then(img => {
+      if (this.canvas !== canvas) return;
+      const naturalW = img.width || el.width || 100;
+      const naturalH = img.height || el.height || 100;
+      img.set({
+        left: el.x + el.width / 2,
+        top: el.y + el.height / 2,
+        originX: 'center',
+        originY: 'center',
+        scaleX: (el.width / naturalW) * el.scaleX,
+        scaleY: (el.height / naturalH) * el.scaleY,
+        angle: normalizeAngle(el.rotation),
+        opacity: el.opacity,
+        visible: el.visible,
+        stroke: typeof el.stroke === 'string' ? el.stroke : undefined,
+        strokeWidth: el.strokeWidth ?? 0,
+        lockMovementX: el.locked,
+        lockMovementY: el.locked,
+        lockRotation: el.locked,
+        lockScalingX: el.locked,
+        lockScalingY: el.locked,
+      });
+      (img as any).__ydesignId = el.id;
+      this.applyFiltersToImage(img, el.filters);
+      this.withCoreGuard(() => {
+        const old = this.objectMap.get(el.id);
+        if (old) canvas.remove(old);
+        this.objectMap.set(el.id, img);
+        canvas.add(img);
+        canvas.requestRenderAll();
+      });
+    });
+  }
+
+  private applyFiltersToImage(img: FabricImage, specs?: ReadonlyArray<Record<string, unknown>>): void {
+    if (!specs || specs.length === 0) {
+      img.filters = [];
+      img.applyFilters();
+      return;
+    }
+    const built: any[] = [];
+    for (const spec of specs) {
+      if (spec.type === 'Grayscale') built.push(new filters.Grayscale());
+      else if (spec.type === 'Sepia') built.push(new filters.Sepia());
+      else if (spec.type === 'Blur') built.push(new filters.Blur({ blur: Number(spec.blur ?? 0.3) }));
+    }
+    img.filters = built;
+    img.applyFilters();
+  }
+
   private applyPatchToObject(obj: FabricObject, patch: Partial<DesignElement>): void {
     const width = patch.width ?? obj.width ?? 0;
     const height = patch.height ?? obj.height ?? 0;
     if (patch.x !== undefined) obj.set('left', patch.x + width / 2);
     if (patch.y !== undefined) obj.set('top', patch.y + height / 2);
-    if (patch.width !== undefined) obj.set('width', patch.width);
-    if (patch.height !== undefined) obj.set('height', patch.height);
+    if (patch.width !== undefined && !(obj instanceof FabricImage)) obj.set('width', patch.width);
+    if (patch.height !== undefined && !(obj instanceof FabricImage)) obj.set('height', patch.height);
     if (patch.rotation !== undefined) obj.set('angle', normalizeAngle(patch.rotation));
-    if (patch.scaleX !== undefined) obj.set('scaleX', patch.scaleX);
-    if (patch.scaleY !== undefined) obj.set('scaleY', patch.scaleY);
+    if (patch.scaleX !== undefined && !(obj instanceof FabricImage)) obj.set('scaleX', patch.scaleX);
+    if (patch.scaleY !== undefined && !(obj instanceof FabricImage)) obj.set('scaleY', patch.scaleY);
     if (patch.opacity !== undefined) obj.set('opacity', patch.opacity);
     if (patch.visible !== undefined) obj.set('visible', patch.visible);
     if (patch.locked !== undefined) {
@@ -326,6 +394,15 @@ export class FabricRenderer implements Renderer {
     }
     if ('fill' in patch && typeof (patch as Partial<RectElement>).fill === 'string') {
       obj.set('fill', (patch as Partial<RectElement>).fill);
+    }
+    if ('stroke' in patch) {
+      obj.set('stroke', typeof (patch as any).stroke === 'string' ? (patch as any).stroke : undefined);
+    }
+    if ('strokeWidth' in patch && typeof (patch as any).strokeWidth === 'number') {
+      obj.set('strokeWidth', (patch as any).strokeWidth);
+    }
+    if ('filters' in patch && obj instanceof FabricImage) {
+      this.applyFiltersToImage(obj, (patch as Partial<ImageElement>).filters);
     }
     obj.setCoords();
   }

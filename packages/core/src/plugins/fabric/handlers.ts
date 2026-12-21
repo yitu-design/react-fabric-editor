@@ -75,7 +75,38 @@ export const createResizePlugin = (config?: Partial<EditorConfig>) =>
   createHandlerPlugin({ name: 'fabric-resize', handlerKey: 'resizeHandler', HandlerClass: ResizeHandler, config });
 
 export const createRulerPlugin = (config?: Partial<EditorConfig>) =>
-  createHandlerPlugin({ name: 'fabric-ruler', handlerKey: 'rulerHandler', HandlerClass: RulerHandler, config });
+  defineFabricPlugin({
+    name: 'fabric-ruler',
+    setup(ctx, renderer) {
+      ctx.registerCommand('get:fabric-ruler', () => {
+        const canvas = renderer.getCanvas();
+        if (!canvas) return null;
+        return getOrCreateFabricHandlerRuntime(renderer, canvas, config).handlers.rulerHandler ?? null;
+      });
+    },
+    setupCanvas(canvas, _ctx, renderer) {
+      const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, config);
+      const instance = new RulerHandler({
+        canvas: canvas as any,
+        config: runtime.config,
+        editor: runtime.editorProxy as any,
+        state: runtime.state,
+      });
+      runtime.handlers.rulerHandler = instance;
+      // 插件注册并挂载后默认启用标尺绘制
+      instance.enable();
+
+      return () => {
+        instance.disable();
+        if (typeof (instance as any).destroy === 'function') {
+          (instance as any).destroy();
+        }
+        if (runtime.handlers.rulerHandler === instance) {
+          delete runtime.handlers.rulerHandler;
+        }
+      };
+    },
+  });
 
 export const createGuidelinesPlugin = (config?: Partial<EditorConfig>) =>
   createHandlerPlugin({ name: 'fabric-guidelines', handlerKey: 'guidelinesHandler', HandlerClass: GuidelinesHandler, config });

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { createEditor, type HeadlessEditor } from '@ydesign/core/headless';
+import { createEditor, createFabricEffectsPlugin, type HeadlessEditor } from '@ydesign/core/headless';
 import {
   FabricRenderer,
   createGuidelinesPlugin,
@@ -23,6 +23,21 @@ import {
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
+const DEMO_IMAGE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#fde68a"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="160" fill="url(#sky)"/>
+    <circle cx="185" cy="42" r="22" fill="#f97316"/>
+    <polygon points="0,160 85,68 165,160" fill="#15803d"/>
+    <polygon points="90,160 170,82 240,160" fill="#166534"/>
+  </svg>`
+)}`;
+
 const customSelectionStylePlugin = defineFabricPlugin({
   name: 'demo-selection-style',
   setupCanvas(canvas) {
@@ -45,16 +60,18 @@ interface PluginToggles {
 function Toolbar({
   mode,
   onToggleMode,
-  historyEnabled,
+  toggles,
 }: {
   mode: EditorThemeMode;
   onToggleMode: () => void;
-  historyEnabled: boolean;
+  toggles: PluginToggles;
 }) {
   const editor = useEditor();
   const { selectionIds, elements, angle } = useSelection();
   const { canUndo, canRedo, undo, redo } = useHistory();
   const addRect = useCommand('addRect');
+  const addImage = useCommand('addImage');
+  const selectAll = useCommand('selectAll');
   const rotateSelection = useCommand('rotateSelection');
   const alignSelection = useCommand('alignSelection');
   const lockSelection = useCommand('lockSelection');
@@ -62,6 +79,8 @@ function Toolbar({
   const groupSelection = useCommand('groupSelection');
   const ungroupSelection = useCommand('ungroupSelection');
   const removeElement = useCommand('removeElement');
+  const applyImageStroke = useCommand('applyImageStroke');
+  const applyImageFilters = useCommand('applyImageFilters');
 
   const [angleInput, setAngleInput] = useState('0');
   useEffect(() => {
@@ -82,87 +101,163 @@ function Toolbar({
     editor.select([id]);
   };
 
+  const handleAddImage = () => {
+    const id = `img-${Date.now().toString(36)}`;
+    addImage({
+      id,
+      src: DEMO_IMAGE_SVG,
+      x: 100 + Math.floor(Math.random() * 200),
+      y: 80 + Math.floor(Math.random() * 140),
+      width: 200,
+      height: 134,
+    });
+    editor.select([id]);
+  };
+
   const isLocked = elements.length > 0 && elements.every(e => e.locked);
+  const selectedImage = elements.length === 1 && elements[0].type === 'image' ? elements[0] : null;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 8,
-        alignItems: 'center',
-        padding: '10px 16px',
-        borderBottom: '1px solid var(--yd-border)',
-        background: 'var(--yd-bg)',
-        color: 'var(--yd-fg)',
-      }}
-    >
-      <strong style={{ marginRight: 8 }}>YDesign v2（独立 Demo）</strong>
-      <button onClick={handleAddRect}>+ 添加矩形</button>
-      <button onClick={() => undo()} disabled={!historyEnabled || !canUndo}>
-        撤销
-      </button>
-      <button onClick={() => redo()} disabled={!historyEnabled || !canRedo}>
-        重做
-      </button>
-      <span style={{ opacity: 0.3 }}>|</span>
-      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13 }}>
-        角度:
-        <input
-          type="number"
-          value={angleInput}
-          disabled={selectionIds.length === 0}
-          onChange={e => setAngleInput(e.target.value)}
-          onBlur={() => {
-            const val = Number(angleInput);
-            if (!Number.isNaN(val)) rotateSelection(val);
-          }}
-          onKeyDown={e => {
-            if (e.key === 'Enter') {
+    <div style={{ borderBottom: '1px solid var(--yd-border)', background: 'var(--yd-bg)', color: 'var(--yd-fg)' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 8,
+          alignItems: 'center',
+          padding: '10px 16px',
+        }}
+      >
+        <strong style={{ marginRight: 8 }}>YDesign v2（独立 Demo）</strong>
+        <button onClick={handleAddRect}>+ 添加矩形</button>
+        <button onClick={handleAddImage}>+ 添加图片</button>
+        <button onClick={() => selectAll()}>全选 (⌘A)</button>
+        <button onClick={() => undo()} disabled={!toggles.history || !canUndo}>
+          撤销 (⌘Z)
+        </button>
+        <button onClick={() => redo()} disabled={!toggles.history || !canRedo}>
+          重做
+        </button>
+        <span style={{ opacity: 0.3 }}>|</span>
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13 }}>
+          角度:
+          <input
+            type="number"
+            value={angleInput}
+            disabled={selectionIds.length === 0}
+            onChange={e => setAngleInput(e.target.value)}
+            onBlur={() => {
               const val = Number(angleInput);
               if (!Number.isNaN(val)) rotateSelection(val);
-            }
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                const val = Number(angleInput);
+                if (!Number.isNaN(val)) rotateSelection(val);
+              }
+            }}
+            style={{ width: 64, padding: '2px 6px' }}
+          />
+        </label>
+        <button onClick={() => alignSelection('left')} disabled={selectionIds.length === 0}>
+          左对齐
+        </button>
+        <button onClick={() => alignSelection('center')} disabled={selectionIds.length === 0}>
+          水平居中
+        </button>
+        <button onClick={() => alignSelection('right')} disabled={selectionIds.length === 0}>
+          右对齐
+        </button>
+        <button
+          onClick={() => (isLocked ? unlockSelection() : lockSelection())}
+          disabled={selectionIds.length === 0}
+        >
+          {isLocked ? '解锁' : '锁定'}
+        </button>
+        <button onClick={() => groupSelection()} disabled={selectionIds.length < 2}>
+          组合
+        </button>
+        <button
+          onClick={() => ungroupSelection()}
+          disabled={!(elements.length === 1 && elements[0].type === 'group')}
+        >
+          解组
+        </button>
+        <button
+          onClick={() => {
+            for (const id of selectionIds) removeElement(id);
+            editor.select([]);
           }}
-          style={{ width: 64, padding: '2px 6px' }}
-        />
-      </label>
-      <button onClick={() => alignSelection('left')} disabled={selectionIds.length === 0}>
-        左对齐
-      </button>
-      <button onClick={() => alignSelection('center')} disabled={selectionIds.length === 0}>
-        水平居中
-      </button>
-      <button onClick={() => alignSelection('right')} disabled={selectionIds.length === 0}>
-        右对齐
-      </button>
-      <button
-        onClick={() => (isLocked ? unlockSelection() : lockSelection())}
-        disabled={selectionIds.length === 0}
-      >
-        {isLocked ? '解锁' : '锁定'}
-      </button>
-      <button onClick={() => groupSelection()} disabled={selectionIds.length < 2}>
-        组合
-      </button>
-      <button
-        onClick={() => ungroupSelection()}
-        disabled={!(elements.length === 1 && elements[0].type === 'group')}
-      >
-        解组
-      </button>
-      <button
-        onClick={() => {
-          for (const id of selectionIds) removeElement(id);
-          editor.select([]);
-        }}
-        disabled={selectionIds.length === 0}
-      >
-        删除
-      </button>
-      <span style={{ opacity: 0.3 }}>|</span>
-      <button onClick={onToggleMode}>
-        实例主题：{mode === 'light' ? '切暗色' : '切亮色'}
-      </button>
+          disabled={selectionIds.length === 0}
+        >
+          删除 (⌫)
+        </button>
+        <span style={{ opacity: 0.3 }}>|</span>
+        <button onClick={onToggleMode}>
+          实例主题：{mode === 'light' ? '切暗色' : '切亮色'}
+        </button>
+      </div>
+
+      {selectedImage && (
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 8,
+            alignItems: 'center',
+            padding: '6px 16px',
+            borderTop: '1px solid var(--yd-border)',
+            fontSize: 13,
+          }}
+        >
+          <strong>图片效果：</strong>
+          <span>描边</span>
+          <button
+            disabled={!toggles.imageStroke}
+            onClick={() => applyImageStroke(selectedImage.id, '#000000', 0)}
+          >
+            无描边
+          </button>
+          <button
+            disabled={!toggles.imageStroke}
+            onClick={() => applyImageStroke(selectedImage.id, '#ef4444', 6)}
+          >
+            红 6px
+          </button>
+          <button
+            disabled={!toggles.imageStroke}
+            onClick={() => applyImageStroke(selectedImage.id, '#2563eb', 10)}
+          >
+            蓝 10px
+          </button>
+          <span style={{ opacity: 0.3 }}>|</span>
+          <span>滤镜</span>
+          <button
+            disabled={!toggles.imageFilters}
+            onClick={() => applyImageFilters(selectedImage.id, [])}
+          >
+            原图
+          </button>
+          <button
+            disabled={!toggles.imageFilters}
+            onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Grayscale' }])}
+          >
+            黑白
+          </button>
+          <button
+            disabled={!toggles.imageFilters}
+            onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Sepia' }])}
+          >
+            复古
+          </button>
+          <button
+            disabled={!toggles.imageFilters}
+            onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Blur', blur: 0.35 }])}
+          >
+            模糊
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -307,7 +402,7 @@ export const App: React.FC = () => {
   const [toggles, setToggles] = useState<PluginToggles>({
     history: true,
     guidelines: true,
-    ruler: false,
+    ruler: true,
     imageStroke: true,
     imageFilters: true,
   });
@@ -315,7 +410,7 @@ export const App: React.FC = () => {
   const [editor, setEditor] = useState<HeadlessEditor | null>(null);
 
   useEffect(() => {
-    const plugins = [customSelectionStylePlugin];
+    const plugins = [customSelectionStylePlugin, createFabricEffectsPlugin()];
     if (toggles.guidelines) plugins.push(createGuidelinesPlugin());
     if (toggles.ruler) plugins.push(createRulerPlugin());
     if (toggles.imageStroke) plugins.push(createImageStrokePlugin());
@@ -330,7 +425,7 @@ export const App: React.FC = () => {
       plugins,
     });
     instance.commands.addRect({ id: 'rect-1', x: 80, y: 80, width: 160, height: 100, fill: '#2563eb' });
-    instance.commands.addRect({ id: 'rect-2', x: 300, y: 140, width: 140, height: 100, fill: '#10b981' });
+    instance.commands.addImage({ id: 'img-1', src: DEMO_IMAGE_SVG, x: 300, y: 120, width: 200, height: 134 });
     setEditor(instance);
 
     return () => {
@@ -354,7 +449,7 @@ export const App: React.FC = () => {
         <Toolbar
           mode={mode}
           onToggleMode={() => setMode(m => (m === 'light' ? 'dark' : 'light'))}
-          historyEnabled={toggles.history}
+          toggles={toggles}
         />
         <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
           <Sidebar toggles={toggles} onTogglePlugin={handleTogglePlugin} />

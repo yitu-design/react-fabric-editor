@@ -17,6 +17,38 @@ export function createEditingPlugin(): EditorPlugin {
         return s.document.pages.find(p => p.id === s.session.activePageId);
       };
 
+      // 全选当前页全部可见元素
+      ctx.registerCommand('selectAll', () => {
+        const page = getActivePage();
+        if (!page) return;
+        const ids = page.children.filter(el => el.visible).map(el => el.id);
+        ctx.select(ids);
+      });
+
+      // 添加图片元素
+      ctx.registerCommand(
+        'addImage',
+        (props: { id: string; src: string; x?: number; y?: number; width?: number; height?: number }) => {
+          ctx.transaction(tx => {
+            tx.addElement({
+              id: props.id,
+              type: 'image',
+              src: props.src,
+              x: props.x ?? 100,
+              y: props.y ?? 100,
+              width: props.width ?? 180,
+              height: props.height ?? 120,
+              rotation: 0,
+              scaleX: 1,
+              scaleY: 1,
+              opacity: 1,
+              visible: true,
+              locked: false,
+            });
+          });
+        }
+      );
+
       // 锁定 / 解锁
       ctx.registerCommand('lockSelection', () => {
         const ids = ctx.getState().session.selectionIds;
