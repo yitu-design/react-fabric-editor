@@ -75,7 +75,7 @@ function Toolbar({
 }) {
   const editor = useEditor();
   const { selectionIds, elements, angle } = useSelection();
-  const [cropping, setCropping] = useState(false);
+  const cropping = useEditorState(s => Boolean(s.session.overlay?.croppingElementId));
   const { canUndo, canRedo, undo, redo } = useHistory();
   const addRect = useCommand('addRect');
   const addImage = useCommand('addImage');
@@ -217,7 +217,9 @@ function Toolbar({
           padding: '0 16px',
           borderTop: '1px solid var(--yd-border)',
           fontSize: 13,
-          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          overflowX: 'auto',
+          overflowY: 'hidden',
         }}
       >
         <strong>图片效果：</strong>
@@ -275,14 +277,18 @@ function Toolbar({
               onClick={() => {
                 if (cropping) {
                   editor.commands.finishImageCrop?.();
-                  setCropping(false);
                 } else {
-                  const ok = editor.commands.startImageCrop?.(selectedImage.id);
-                  if (ok) setCropping(true);
+                  editor.commands.startImageCrop?.(selectedImage.id);
                 }
               }}
             >
               {cropping ? '完成裁剪' : '裁剪图片 (或双击)'}
+            </button>
+            <button
+              disabled={!toggles.imageCrop || !(selectedImage as any).crop}
+              onClick={() => editor.commands.resetImageCrop?.(selectedImage.id)}
+            >
+              重置裁剪
             </button>
           </>
         ) : (

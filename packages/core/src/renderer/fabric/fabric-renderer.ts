@@ -495,7 +495,7 @@ export class FabricRenderer implements Renderer {
     });
 
     const emitPreview = (target?: FabricObject) => {
-      if (!target) return;
+      if (!target || (target as any).__ydesignCropping) return;
       const update = this.readTransformFromObject(target);
       if (update) {
         this.emitInput({ type: 'transform:preview', updates: [update] });
@@ -505,7 +505,7 @@ export class FabricRenderer implements Renderer {
     canvas.on('object:moving', e => emitPreview(e.target));
     canvas.on('object:rotating', e => emitPreview(e.target));
     canvas.on('object:modified', e => {
-      if (!e.target) return;
+      if (!e.target || (e.target as any).__ydesignCropping) return;
       const update = this.readTransformFromObject(e.target);
       if (update) {
         this.emitInput({ type: 'transform:commit', updates: [update] });

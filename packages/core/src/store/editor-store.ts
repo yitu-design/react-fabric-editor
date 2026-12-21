@@ -11,6 +11,8 @@ export interface OverlayState {
   showRuler: boolean;
   snapEnabled: boolean;
   guides: readonly GuideLine[];
+  /** 当前正在进行图片裁剪的元素 ID（null/undefined 表示非裁剪态） */
+  croppingElementId?: string | null;
 }
 
 export interface SessionState {
