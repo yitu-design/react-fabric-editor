@@ -199,66 +199,73 @@ function Toolbar({
         </button>
       </div>
 
-      {selectedImage && (
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 8,
-            alignItems: 'center',
-            padding: '6px 16px',
-            borderTop: '1px solid var(--yd-border)',
-            fontSize: 13,
-          }}
-        >
-          <strong>图片效果：</strong>
-          <span>描边</span>
-          <button
-            disabled={!toggles.imageStroke}
-            onClick={() => applyImageStroke(selectedImage.id, '#000000', 0)}
-          >
-            无描边
-          </button>
-          <button
-            disabled={!toggles.imageStroke}
-            onClick={() => applyImageStroke(selectedImage.id, '#ef4444', 6)}
-          >
-            红 6px
-          </button>
-          <button
-            disabled={!toggles.imageStroke}
-            onClick={() => applyImageStroke(selectedImage.id, '#2563eb', 10)}
-          >
-            蓝 10px
-          </button>
-          <span style={{ opacity: 0.3 }}>|</span>
-          <span>滤镜</span>
-          <button
-            disabled={!toggles.imageFilters}
-            onClick={() => applyImageFilters(selectedImage.id, [])}
-          >
-            原图
-          </button>
-          <button
-            disabled={!toggles.imageFilters}
-            onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Grayscale' }])}
-          >
-            黑白
-          </button>
-          <button
-            disabled={!toggles.imageFilters}
-            onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Sepia' }])}
-          >
-            复古
-          </button>
-          <button
-            disabled={!toggles.imageFilters}
-            onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Blur', blur: 0.35 }])}
-          >
-            模糊
-          </button>
-        </div>
-      )}
+      <div
+        style={{
+          height: 36,
+          flexShrink: 0,
+          boxSizing: 'border-box',
+          display: 'flex',
+          gap: 8,
+          alignItems: 'center',
+          padding: '0 16px',
+          borderTop: '1px solid var(--yd-border)',
+          fontSize: 13,
+          overflow: 'hidden',
+        }}
+      >
+        <strong>图片效果：</strong>
+        {selectedImage ? (
+          <>
+            <span>描边</span>
+            <button
+              disabled={!toggles.imageStroke}
+              onClick={() => applyImageStroke(selectedImage.id, '#000000', 0)}
+            >
+              无描边
+            </button>
+            <button
+              disabled={!toggles.imageStroke}
+              onClick={() => applyImageStroke(selectedImage.id, '#ef4444', 6)}
+            >
+              红 6px
+            </button>
+            <button
+              disabled={!toggles.imageStroke}
+              onClick={() => applyImageStroke(selectedImage.id, '#2563eb', 10)}
+            >
+              蓝 10px
+            </button>
+            <span style={{ opacity: 0.3 }}>|</span>
+            <span>滤镜</span>
+            <button
+              disabled={!toggles.imageFilters}
+              onClick={() => applyImageFilters(selectedImage.id, [])}
+            >
+              原图
+            </button>
+            <button
+              disabled={!toggles.imageFilters}
+              onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Grayscale' }])}
+            >
+              黑白
+            </button>
+            <button
+              disabled={!toggles.imageFilters}
+              onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Sepia' }])}
+            >
+              复古
+            </button>
+            <button
+              disabled={!toggles.imageFilters}
+              onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Blur', blur: 0.35 }])}
+            >
+              模糊
+            </button>
+          </>
+        ) : (
+          <span style={{ opacity: 0.55 }}>选中图片元素后可在此调整描边与滤镜</span>
+        )}
+      </div>
     </div>
   );
 }
