@@ -55,6 +55,34 @@ export interface RectElement extends BaseElement {
   ry?: number;
 }
 
+export interface TextElement extends BaseElement {
+  type: 'text';
+  text: string;
+  fontFamily: string;
+  fontSize: number;
+  fill: Paint;
+  textAlign?: 'left' | 'center' | 'right' | 'justify';
+  lineHeight?: number;
+  /** 保留局部富文本样式，避免跨引擎往返丢失 */
+  styles?: Record<string, unknown>;
+}
+
+export interface ImageCrop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface ImageElement extends BaseElement {
+  type: 'image';
+  src: string;
+  crop?: ImageCrop;
+  filters?: ReadonlyArray<Record<string, unknown>>;
+  stroke?: Paint;
+  strokeWidth?: number;
+}
+
 export interface GroupElement extends BaseElement {
   type: 'group';
   children: DesignElement[];
@@ -67,7 +95,7 @@ export interface UnknownElement extends BaseElement {
   raw: Record<string, unknown>;
 }
 
-export type DesignElement = RectElement | GroupElement | UnknownElement;
+export type DesignElement = RectElement | TextElement | ImageElement | GroupElement | UnknownElement;
 
 export interface FontResource {
   fontFamily: string;

@@ -1,6 +1,16 @@
-import type { EditorDocument } from '../models/schema';
-import type { ChangeSet, Renderer } from '../renderer/types';
-import type { EditorSnapshot, EqualityFn, Selector, StoreListener } from '../store/editor-store';
+import type { DesignElement, DesignPage, EditorDocument } from '../models/schema';
+import type { ChangeSet, Renderer, Viewport } from '../renderer/types';
+import type { EditorSnapshot, EqualityFn, OverlayState, Selector, StoreListener } from '../store/editor-store';
+
+export interface TransactionDraft {
+  addElement(element: DesignElement, pageId?: string, index?: number): void;
+  updateElement(id: string, patch: Partial<DesignElement>, pageId?: string): void;
+  removeElement(id: string, pageId?: string): void;
+  reorderElement(id: string, toIndex: number, pageId?: string): void;
+  addPage(page: DesignPage, index?: number): void;
+  removePage(pageId: string): void;
+  movePage(fromIndex: number, toIndex: number): void;
+}
 
 export type CommandHandler = (...args: any[]) => any;
 
@@ -28,6 +38,11 @@ export interface PluginContext {
   ): () => void;
   registerCommand(name: string, handler: CommandHandler): () => void;
   on<Key extends keyof CoreEvents>(type: Key, listener: (payload: CoreEvents[Key]) => void): () => void;
+  transaction(fn: (tx: TransactionDraft) => void): void;
+  select(ids: readonly string[]): void;
+  setActivePage(pageId: string): void;
+  setViewport(viewport: Viewport): void;
+  setOverlay(patch: Partial<OverlayState>): void;
   applyHistoryDocument(document: EditorDocument, canUndo: boolean, canRedo: boolean): void;
   setHistoryStatus(canUndo: boolean, canRedo: boolean): void;
   getRenderer(): Renderer | null;

@@ -80,7 +80,7 @@ describe('P1.1 & P1.2：数据协议与旧格式双向转换', () => {
           objects: [
             { id: 'workarea', type: 'rect', left: 0, top: 0, width: 800, height: 600, fill: '#f0f0f0' },
             { id: 'r1', type: 'rect', left: 10, top: 20, width: 100, height: 50, angle: -90, fill: '#ff0000' },
-            { id: 't1', type: 'textbox', left: 30, top: 40, width: 200, height: 40, text: 'Hello', fontFamily: 'Inter' },
+            { id: 's1', type: 'custom-star', left: 30, top: 40, width: 200, height: 40, spikes: 5 },
           ],
         },
       ],
@@ -95,12 +95,12 @@ describe('P1.1 & P1.2：数据协议与旧格式双向转换', () => {
     expect(document.pages[0].background).toBe('#f0f0f0');
     expect(document.pages[0].children).toHaveLength(2);
     expect(document.pages[0].children[0]).toMatchObject({ id: 'r1', type: 'rect', rotation: 270 });
-    expect(document.pages[0].children[1]).toMatchObject({ id: 't1', type: 'unknown', originalType: 'textbox' });
+    expect(document.pages[0].children[1]).toMatchObject({ id: 's1', type: 'unknown', originalType: 'custom-star' });
 
     const back = exportLegacyDocument(document, activePageId);
     expect(back.pages[0].objects[0]).toMatchObject({ id: 'workarea', width: 800, height: 600, fill: '#f0f0f0' });
     expect(back.pages[0].objects[1]).toMatchObject({ id: 'r1', type: 'rect', angle: 270 });
-    expect(back.pages[0].objects[2]).toMatchObject({ id: 't1', type: 'textbox', text: 'Hello', fontFamily: 'Inter' });
+    expect(back.pages[0].objects[2]).toMatchObject({ id: 's1', type: 'custom-star', spikes: 5 });
   });
 
   it('不支持的 schemaVersion 明确抛错，且不修改当前文档', () => {

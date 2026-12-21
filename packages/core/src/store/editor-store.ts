@@ -1,6 +1,18 @@
 import type { EditorDocument } from '../models/schema';
 import type { Viewport } from '../renderer/types';
 
+export interface GuideLine {
+  id: string;
+  axis: 'x' | 'y';
+  position: number;
+}
+
+export interface OverlayState {
+  showRuler: boolean;
+  snapEnabled: boolean;
+  guides: readonly GuideLine[];
+}
+
 export interface SessionState {
   activePageId: string;
   selectionIds: readonly string[];
@@ -8,6 +20,7 @@ export interface SessionState {
   selectionAngle?: number;
   viewport: Viewport;
   tool: string;
+  overlay?: OverlayState;
 }
 
 export interface PreviewTransform {

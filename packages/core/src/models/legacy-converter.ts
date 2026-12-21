@@ -65,6 +65,35 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number): Des
     return rect;
   }
 
+  if (obj.type === 'textbox' || obj.type === 'i-text' || obj.type === 'text') {
+    return {
+      ...base,
+      type: 'text',
+      text: typeof obj.text === 'string' ? obj.text : '',
+      fontFamily: typeof obj.fontFamily === 'string' ? obj.fontFamily : 'Arial',
+      fontSize: typeof obj.fontSize === 'number' ? obj.fontSize : 16,
+      fill: (obj.fill as Paint) ?? '#000000',
+      textAlign: obj.textAlign as any,
+      lineHeight: typeof obj.lineHeight === 'number' ? obj.lineHeight : undefined,
+      styles: obj.styles && typeof obj.styles === 'object' ? deepClone(obj.styles as Record<string, unknown>) : undefined,
+    };
+  }
+
+  if (obj.type === 'image') {
+    return {
+      ...base,
+      type: 'image',
+      src: typeof obj.src === 'string' ? obj.src : '',
+      crop:
+        typeof obj.cropX === 'number' && typeof obj.cropY === 'number'
+          ? { x: obj.cropX, y: obj.cropY, width: base.width, height: base.height }
+          : undefined,
+      filters: Array.isArray(obj.filters) ? deepClone(obj.filters as Record<string, unknown>[]) : undefined,
+      stroke: obj.stroke as Paint | undefined,
+      strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : undefined,
+    };
+  }
+
   if (obj.type === 'group' && Array.isArray(obj.objects)) {
     const group: GroupElement = {
       ...base,
@@ -127,6 +156,32 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
       ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
       ...(el.rx !== undefined ? { rx: el.rx } : {}),
       ...(el.ry !== undefined ? { ry: el.ry } : {}),
+    };
+  }
+
+  if (el.type === 'text') {
+    return {
+      ...base,
+      type: 'textbox',
+      text: el.text,
+      fontFamily: el.fontFamily,
+      fontSize: el.fontSize,
+      fill: deepClone(el.fill),
+      ...(el.textAlign !== undefined ? { textAlign: el.textAlign } : {}),
+      ...(el.lineHeight !== undefined ? { lineHeight: el.lineHeight } : {}),
+      ...(el.styles !== undefined ? { styles: deepClone(el.styles) } : {}),
+    };
+  }
+
+  if (el.type === 'image') {
+    return {
+      ...base,
+      type: 'image',
+      src: el.src,
+      ...(el.crop ? { cropX: el.crop.x, cropY: el.crop.y } : {}),
+      ...(el.filters ? { filters: deepClone(el.filters) } : {}),
+      ...(el.stroke !== undefined ? { stroke: deepClone(el.stroke) } : {}),
+      ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
     };
   }
 

@@ -2,16 +2,16 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-21，**P2 已完成**，停在阶段验收。已在 Core 实现内置默认 `FabricRenderer`（矩形全量/增量渲染、防回环保护）以及单选/多选绕中心旋转、锁定保护、预览/取消/卸载清理与选区角度选择器，并用测试 Renderer 共同验证了全部 4 条核心场景；旧默认入口未改变。
+- **当前阶段**：2026-12-21，**P3 已完成**，停在阶段验收。已完成通用编辑插件（组合/解组、锁定、图层排序、对齐、视口缩放）、统一多页历史时间线与切页清暂态、`TextElement`/`ImageElement` 双向转换、`renderer: 'fabric'` 图像效果专用插件、以及不污染导出的辅助参考线覆盖层插件；旧默认入口未改变。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
-  - `pnpm test` 全部通过（30/30）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[core P2 渲染与变换测试](../../packages/core/src/__tests__/p2-renderer-transform.test.ts) 5/5、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
+  - `pnpm test` 全部通过（35/35）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[core P2 渲染与变换测试](../../packages/core/src/__tests__/p2-renderer-transform.test.ts) 5/5、[core P3 插件与多页测试](../../packages/core/src/__tests__/p3-plugins-multipage.test.ts) 5/5、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
   - `pnpm --filter @ydesign/core --filter @ydesign/react-editor --filter @ydesign/psd-import typecheck` 与 `pnpm build:libs` 全部通过。
-  - 已校验 `packages/core/dist/headless.js` 及其无头依赖产物零 `fabric` 引用；`FabricRenderer` 仅由根入口 `@ydesign/core` 导出。
+  - 已校验 `packages/core/dist/headless.js` 及其无头依赖产物零 `fabric` 引用。
   - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败，详见 [P0 验收记录](#p0-验收记录)。
-- **下一项最小任务**：P3.1。按依赖迁移通用编辑插件（组合/解组、锁定、图层排序、对齐、视口）与统一多页历史时间线（P3.2）。
-- **优先阅读**：[无头内核入口](../../packages/core/src/headless.ts)、[FabricRenderer](../../packages/core/src/renderer/fabric/fabric-renderer.ts)、[变换工具](../../packages/core/src/plugins/transform.ts)。
+- **下一项最小任务**：P4.1。在 `@ydesign/react-editor` 内提供基于 Core 的无头 React Hooks（`EditorProvider`、`useEditor`、`useEditorState`、`useCommand`、`useSelection`、`useHistory`、`usePages`），不新增 npm 包且保持旧 `createStore` / `observer` 兼容。
+- **优先阅读**：[无头内核入口](../../packages/core/src/headless.ts)、[React Editor 导出](../../packages/react-editor/package.json)、[Store](../../packages/react-editor/src/store/store.ts)。
 - **未决事项**：P0 4 项已知缺陷的修复排期；P5 前确定弃用窗口。
 - **当前回退点**：原有 Fabric + MST 路径，未切换任何默认入口。
 
@@ -108,10 +108,10 @@ pnpm --filter demo typecheck
 
 **前置**：P2 的 Fabric 交互和自定义 Renderer 注入验证通过。按[职责索引](./README.md#handler-迁移索引)拆分 [Handler](../../packages/core/src/handlers)，对照 [文档时间线](../../packages/core/src/document/history.ts)、[页内历史](../../packages/core/src/handlers/HistoryHandler.ts) 和 [MST 协调逻辑](../../packages/react-editor/src/store/store.ts)。
 
-- [ ] **P3.1 通用编辑**：迁移选择、变换、组合、锁定、图层、对齐、视口和快捷键。校验组与叶子选区、隐藏和图层排序；辅助对象不参与用户图层索引。
-- [ ] **P3.2 页面和历史**：统一页面增删、移动、替换与元素操作的时间线。切页前处理裁剪和暂态，复原时按目标页 ID 恢复。一次批量编辑只记一项，撤销后新编辑清空重做分支。
-- [ ] **P3.3 通用与专用插件**：先迁移文本及图片。裁剪、滤镜、描边、消除笔可声明 `renderer: 'fabric'`，保留原生实现；只把文档参数与提交逻辑接入统一写入路径。保留局部文字样式、字体资源和裁剪原图。其他引擎可提供替代插件或禁用功能，不用空值覆盖未知效果。
-- [ ] **P3.4 辅助绘制与导出**：迁移标尺、吸附、参考线、尺寸控件、缩略图和图像导出；区分普通设计内容与不应导出的交互覆盖层。
+- [x] **P3.1 通用编辑**：迁移选择、变换、组合、锁定、图层、对齐、视口和快捷键。校验组与叶子选区、隐藏和图层排序；辅助对象不参与用户图层索引。
+- [x] **P3.2 页面和历史**：统一页面增删、移动、替换与元素操作的时间线。切页前处理裁剪和暂态，复原时按目标页 ID 恢复。一次批量编辑只记一项，撤销后新编辑清空重做分支。
+- [x] **P3.3 通用与专用插件**：先迁移文本及图片。裁剪、滤镜、描边、消除笔可声明 `renderer: 'fabric'`，保留原生实现；只把文档参数与提交逻辑接入统一写入路径。保留局部文字样式、字体资源和裁剪原图。其他引擎可提供替代插件或禁用功能，不用空值覆盖未知效果。
+- [x] **P3.4 辅助绘制与导出**：迁移标尺、吸附、参考线、尺寸控件、缩略图和图像导出；区分普通设计内容与不应导出的交互覆盖层。
 
 **验收证据**：补齐以下跨模块回归，不能只看单个 Handler 是否能调用。
 

@@ -18,7 +18,10 @@ import {
   type Paint,
 } from './models/schema';
 import { PluginManager } from './plugin/manager';
-import type { CommandHandler, CoreEvents, EditorPlugin } from './plugin/types';
+import type { CommandHandler, CoreEvents, EditorPlugin, TransactionDraft } from './plugin/types';
+import { createEditingPlugin } from './plugins/editing';
+import { createFabricEffectsPlugin } from './plugins/fabric-effects';
+import { createGuidesPlugin } from './plugins/guides';
 import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
 import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
 import type { ChangeSet, DocumentChange, Renderer, RendererInput, Viewport } from './renderer/types';
@@ -26,6 +29,7 @@ import {
   EditorStore,
   type EditorSnapshot,
   type EqualityFn,
+  type OverlayState,
   type Selector,
   type StoreListener,
 } from './store/editor-store';
@@ -36,6 +40,9 @@ export * from './renderer/types';
 export * from './store/editor-store';
 export * from './plugin/types';
 export { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
+export { createEditingPlugin, type AlignMode } from './plugins/editing';
+export { createFabricEffectsPlugin } from './plugins/fabric-effects';
+export { createGuidesPlugin } from './plugins/guides';
 export {
   computeRotationPatches,
   getElementCenter,
@@ -46,6 +53,8 @@ export {
 
 export interface DefaultPluginsConfig {
   history?: boolean | HistoryPluginOptions;
+  editing?: boolean;
+  guides?: boolean;
 }
 
 export interface CreateEditorOptions {
@@ -56,12 +65,6 @@ export interface CreateEditorOptions {
   renderer?: Renderer;
   defaultPlugins?: boolean | DefaultPluginsConfig;
   plugins?: readonly EditorPlugin[];
-}
-
-export interface TransactionDraft {
-  addElement(element: DesignElement, pageId?: string, index?: number): void;
-  updateElement(id: string, patch: Partial<DesignElement>, pageId?: string): void;
-  removeElement(id: string, pageId?: string): void;
 }
 
 export interface HeadlessEditor {
@@ -76,6 +79,7 @@ export interface HeadlessEditor {
   on<Key extends keyof CoreEvents>(type: Key, listener: (payload: CoreEvents[Key]) => void): () => void;
   transaction(fn: (tx: TransactionDraft) => void): void;
   select(ids: readonly string[]): void;
+  setActivePage(pageId: string): void;
   setViewport(viewport: Viewport): void;
   loadDocument(input: unknown): void;
   toJSON(): EditorDocument;
@@ -91,6 +95,12 @@ function resolveDefaultPlugins(config: CreateEditorOptions['defaultPlugins']): E
   const list: EditorPlugin[] = [];
   if (opts.history !== false) {
     list.push(createHistoryPlugin(typeof opts.history === 'object' ? opts.history : undefined));
+  }
+  if (opts.editing !== false) {
+    list.push(createEditingPlugin());
+  }
+  if (opts.guides !== false) {
+    list.push(createGuidesPlugin());
   }
   return list;
 }
@@ -199,6 +209,43 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         page.children.splice(idx, 1);
         changes.push({ type: 'element:remove', pageId: page.id, id });
       },
+      reorderElement(id, toIndex, pageId) {
+        const page = findPage(workingDoc, pageId);
+        const fromIndex = page.children.findIndex(el => el.id === id);
+        if (fromIndex < 0) return;
+        const clamped = Math.max(0, Math.min(page.children.length - 1, toIndex));
+        if (fromIndex === clamped) return;
+        const [item] = page.children.splice(fromIndex, 1);
+        page.children.splice(clamped, 0, item);
+        changes.push({ type: 'page:replace', pageId: page.id, page: deepClone(page) });
+      },
+      addPage(page, index) {
+        const cloned = deepClone(page);
+        if (typeof index === 'number' && index >= 0 && index <= workingDoc.pages.length) {
+          workingDoc.pages.splice(index, 0, cloned);
+        } else {
+          workingDoc.pages.push(cloned);
+        }
+        changes.push({ type: 'page:replace', pageId: cloned.id, page: cloned });
+      },
+      removePage(pageId) {
+        if (workingDoc.pages.length <= 1) return;
+        const idx = workingDoc.pages.findIndex(p => p.id === pageId);
+        if (idx < 0) return;
+        workingDoc.pages.splice(idx, 1);
+        const fallback = workingDoc.pages[Math.max(0, idx - 1)];
+        if (fallback) {
+          changes.push({ type: 'page:replace', pageId: fallback.id, page: deepClone(fallback) });
+        }
+      },
+      movePage(fromIndex, toIndex) {
+        if (fromIndex < 0 || fromIndex >= workingDoc.pages.length) return;
+        const clamped = Math.max(0, Math.min(workingDoc.pages.length - 1, toIndex));
+        if (fromIndex === clamped) return;
+        const [page] = workingDoc.pages.splice(fromIndex, 1);
+        workingDoc.pages.splice(clamped, 0, page);
+        changes.push({ type: 'page:replace', pageId: page.id, page: deepClone(page) });
+      },
     };
 
     // 若 fn 抛错，workingDoc 直接丢弃，保证原子回滚
@@ -218,6 +265,33 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     }));
     renderer?.setSelection(nextIds);
     emitter.emit('selection:changed', { ids: nextIds });
+  };
+
+  const setActivePage = (pageId: string) => {
+    const state = store.getState();
+    const target = state.document.pages.find(p => p.id === pageId);
+    if (!target || state.session.activePageId === pageId) return;
+    store.setState(prev => ({
+      ...prev,
+      session: { ...prev.session, activePageId: pageId, selectionIds: [], selectionAngle: 0 },
+      preview: { active: false, transforms: [] },
+    }));
+    renderer?.render(deepClone(target));
+  };
+
+  const setOverlay = (patch: Partial<OverlayState>) => {
+    store.setState(prev => ({
+      ...prev,
+      session: {
+        ...prev.session,
+        overlay: {
+          showRuler: prev.session.overlay?.showRuler ?? false,
+          snapEnabled: prev.session.overlay?.snapEnabled ?? true,
+          guides: prev.session.overlay?.guides ?? [],
+          ...patch,
+        },
+      },
+    }));
   };
 
   const setViewport = (viewport: Viewport) => {
@@ -351,9 +425,21 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         trackCleanup(off);
         return off;
       },
+      transaction,
+      select,
+      setActivePage,
+      setViewport,
+      setOverlay,
       applyHistoryDocument(document, canUndo, canRedo) {
         const activeId = store.getState().session.activePageId;
         const page = document.pages.find(p => p.id === activeId) ?? document.pages[0];
+        const nextActiveId = page?.id ?? '';
+        if (nextActiveId !== activeId) {
+          store.setState(prev => ({
+            ...prev,
+            session: { ...prev.session, activePageId: nextActiveId, selectionIds: [], selectionAngle: 0 },
+          }));
+        }
         const changes: DocumentChange[] = page
           ? [{ type: 'page:replace', pageId: page.id, page: deepClone(page) }]
           : [];
@@ -433,6 +519,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     on: emitter.on.bind(emitter),
     transaction,
     select,
+    setActivePage,
     setViewport,
     loadDocument,
     toJSON: () => deepClone(store.getState().document),
