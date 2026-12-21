@@ -8,6 +8,7 @@ export interface TransactionDraft {
   removeElement(id: string, pageId?: string): void;
   reorderElement(id: string, toIndex: number, pageId?: string): void;
   addPage(page: DesignPage, index?: number): void;
+  updatePage(pageId: string, patch: Partial<Pick<DesignPage, 'width' | 'height' | 'background' | 'name'>>): void;
   removePage(pageId: string): void;
   movePage(fromIndex: number, toIndex: number): void;
 }

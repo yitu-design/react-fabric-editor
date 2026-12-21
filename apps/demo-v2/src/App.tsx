@@ -280,6 +280,7 @@ function Sidebar({
   const editor = useEditor();
   const { pages, activePageId, setActivePage, addPage, removePage } = usePages();
   const { selectionIds, select } = useSelection();
+  const updatePage = useCommand('updatePage');
   const revision = useEditorState(s => s.revision);
   const activePage = pages.find(p => p.id === activePageId);
   const installed = editor.getInstalledPlugins();
@@ -320,6 +321,70 @@ function Sidebar({
           </label>
         ))}
       </div>
+
+      {activePage && (
+        <div>
+          <strong style={{ display: 'block', marginBottom: 8 }}>画布设置 (Workarea)</strong>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8 }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span>宽</span>
+              <input
+                type="number"
+                min={100}
+                max={4000}
+                value={activePage.width}
+                onChange={e => {
+                  const val = Number(e.target.value);
+                  if (!Number.isNaN(val) && val >= 100) updatePage({ width: val });
+                }}
+                style={{ width: 68 }}
+              />
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span>高</span>
+              <input
+                type="number"
+                min={100}
+                max={4000}
+                value={activePage.height}
+                onChange={e => {
+                  const val = Number(e.target.value);
+                  if (!Number.isNaN(val) && val >= 100) updatePage({ height: val });
+                }}
+                style={{ width: 68 }}
+              />
+            </label>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span>背景</span>
+            <input
+              type="color"
+              value={typeof activePage.background === 'string' ? activePage.background : '#ffffff'}
+              onChange={e => updatePage({ background: e.target.value })}
+              style={{ width: 28, height: 22, padding: 0, border: '1px solid var(--yd-border)', cursor: 'pointer' }}
+            />
+            {['#ffffff', '#fef3c7', '#e0f2fe', '#1e293b'].map(color => (
+              <button
+                key={color}
+                title={color}
+                onClick={() => updatePage({ background: color })}
+                style={{
+                  width: 20,
+                  height: 20,
+                  padding: 0,
+                  borderRadius: 4,
+                  background: color,
+                  border:
+                    activePage.background === color
+                      ? '2px solid var(--yd-accent)'
+                      : '1px solid var(--yd-border)',
+                  cursor: 'pointer',
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -419,13 +484,7 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const plugins = [
-      createWorkareaPlugin({
-        workareaConfig: {
-          width: 720,
-          height: 480,
-          background: '#ffffff',
-        },
-      }),
+      createWorkareaPlugin(),
       customSelectionStylePlugin,
       createFabricEffectsPlugin(),
     ];

@@ -234,6 +234,11 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         }
         changes.push({ type: 'page:replace', pageId: cloned.id, page: cloned });
       },
+      updatePage(pageId, patch) {
+        const page = findPage(workingDoc, pageId);
+        Object.assign(page, deepClone(patch));
+        changes.push({ type: 'page:replace', pageId: page.id, page: deepClone(page) });
+      },
       removePage(pageId) {
         if (workingDoc.pages.length <= 1) return;
         const idx = workingDoc.pages.findIndex(p => p.id === pageId);

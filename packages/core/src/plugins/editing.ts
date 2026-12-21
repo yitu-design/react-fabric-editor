@@ -204,6 +204,26 @@ export function createEditingPlugin(): EditorPlugin {
       ctx.registerCommand('setActivePage', (pageId: string) => {
         ctx.setActivePage(pageId);
       });
+
+      ctx.registerCommand(
+        'updatePage',
+        (patch: { width?: number; height?: number; background?: string; name?: string }) => {
+          const state = ctx.getState();
+          const activePage = state.document.pages.find(p => p.id === state.session.activePageId);
+          if (!activePage) return;
+          const nextWidth =
+            patch.width !== undefined ? Math.max(100, Math.min(8000, Math.round(patch.width))) : activePage.width;
+          const nextHeight =
+            patch.height !== undefined ? Math.max(100, Math.min(8000, Math.round(patch.height))) : activePage.height;
+          ctx.transaction(tx => {
+            tx.updatePage(activePage.id, {
+              ...patch,
+              width: nextWidth,
+              height: nextHeight,
+            });
+          });
+        }
+      );
     },
   });
 }

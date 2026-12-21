@@ -42,8 +42,23 @@ function createHandlerPlugin(options: {
         return getOrCreateFabricHandlerRuntime(renderer, canvas, options.config).handlers[options.handlerKey] ?? null;
       });
     },
-    setupCanvas(canvas, _ctx, renderer) {
-      const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, options.config);
+    setupCanvas(canvas, ctx, renderer) {
+      const state = ctx.getState();
+      const activePage =
+        state.document.pages.find(p => p.id === state.session.activePageId) ?? state.document.pages[0];
+      const mergedConfig: Partial<EditorConfig> = activePage
+        ? {
+            ...options.config,
+            workareaConfig: {
+              width: activePage.width,
+              height: activePage.height,
+              background: typeof activePage.background === 'string' ? activePage.background : '#ffffff',
+              ...options.config?.workareaConfig,
+            },
+          }
+        : options.config ?? {};
+
+      const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, mergedConfig);
       const instance = new options.HandlerClass({
         canvas,
         config: runtime.config,
