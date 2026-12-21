@@ -144,3 +144,24 @@ pnpm --filter demo typecheck
 **验收证据**：归档构建结果、消费者依赖检查、旧工程往返记录和回退演练。当前仓库已有 `pnpm typecheck`、`pnpm build:libs`、`pnpm --filter @ydesign/psd-import test`；它们分别检查类型、当前库构建和 PSD 转换，不代替 Renderer 注入、浏览器或消费者验收。新增脚本在实际落地后再记录。
 
 **回退**：恢复原默认入口或上一兼容版本，复查 P0 样例。保留转换前后工程副本，确认旧读入器可安全处理后再恢复写入。
+
+## 最新落地成果与独立验证（v2 插件化 + `apps/demo-v2`）
+
+在 P0–P5.2 全部落绿后，进一步完成了旧版 Fabric Handler 插件化、全视口工作区兼容、快捷键体系与独立 v2 验证应用：
+
+1. **Fabric Handler 全面插件化（`renderer: 'fabric'`）**
+   - 新增 [`defineFabricPlugin`](../../packages/core/src/renderer/fabric/fabric-plugin.ts) 与共享运行时 [`getOrCreateFabricHandlerRuntime`](../../packages/core/src/plugins/fabric/runtime.ts)，支持在 `FabricRenderer` 挂载后按需接入和卸载底层 Fabric 能力。
+   - 将旧版 19 个 Fabric Handler 封装为独立可插拔插件（[`packages/core/src/plugins/fabric/handlers.ts`](../../packages/core/src/plugins/fabric/handlers.ts)），提供 `createWorkareaPlugin`、`createRulerPlugin`（自动 `enable/disable`）、`createGuidelinesPlugin`、`createImageStrokePlugin`、`createImageFiltersPlugin` 以及组合工厂 `createFabricHandlerPlugins`。
+2. **全视口 `workarea` 模式与图片效果渲染**
+   - `FabricRenderer` 新增 `getContainer()` 与 `ImageElement` 异步加载（`FabricImage.fromURL`），支持 `stroke`/`strokeWidth` 描边与 `Grayscale`/`Sepia`/`Blur` 滤镜渲染。
+   - `FabricRenderer.render(page)` 自动识别 `id === 'workarea'` 画板对象：保留全视口透明画布（承接外缘标尺与灰底工作区框选），仅将 `page.width`/`height`/`background` 同步到居中 `workarea` 并置底。
+3. **默认快捷键插件（`hotkeys`）与编辑命令补齐**
+   - [`packages/core/src/plugins/editing.ts`](../../packages/core/src/plugins/editing.ts) 新增 `selectAll`、`addImage` 命令。
+   - [`packages/core/src/plugins/hotkeys.ts`](../../packages/core/src/plugins/hotkeys.ts) 新增 `createHotkeysPlugin()`，通过 `defaultPlugins` 默认启用（支持 `defaultPlugins: { hotkeys: false }` 关闭），统一处理 `⌘/Ctrl+A` 全选、`⌘/Ctrl+Z` 撤销、`⌘/Ctrl+Shift+Z`/`Ctrl+Y` 重做与 `Backspace`/`Delete` 删除，并在输入控件聚焦时自动放行。
+4. **独立 v2 验证应用（`apps/demo-v2`）**
+   - 运行命令：`pnpm dev:v2`（端口 `5175`），**零 MobX / MST 依赖**，完全基于 `@ydesign/core` + `@ydesign/react-editor/hooks` + `EditorThemeScope` 构建。
+   - 覆盖全视口 `workarea` + 外缘标尺、矩形/图片添加、图片描边与滤镜固定高度工具条、多页与图层管理、实例级亮暗主题切换以及侧边栏插件热插拔开关。
+5. **最新验证基线**
+   - 新增全功能端到端集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键全链路）。
+   - `pnpm build:libs`、`pnpm test`（46/46 通过：`core` 32 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+

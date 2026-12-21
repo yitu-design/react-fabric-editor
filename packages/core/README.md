@@ -201,6 +201,15 @@ export {
 - 标准集成场景下**只需安装** `@ydesign/react-editor`，本包会作为传递依赖自动安装
 - 业务代码直接 `import from '@ydesign/core'` 时（如自定义 Handler、`ITemplate` 类型），需在 pnpm 严格模式下手动添加：`pnpm add @ydesign/core`
 
+## v2 Headless Core & 可插拔插件速览
+
+除旧版 `Editor` 外，本包已提供无框架依赖的 v2 内核与可插拔插件体系：
+
+- **纯 Headless 入口（零 `fabric` 静态依赖）**：`import { createEditor, definePlugin, createHotkeysPlugin } from '@ydesign/core/headless'`
+- **默认 Fabric 渲染与插件**：`import { FabricRenderer, createWorkareaPlugin, createRulerPlugin, createGuidelinesPlugin, createImageStrokePlugin, createImageFiltersPlugin, defineFabricPlugin } from '@ydesign/core'`
+- **全视口 `workarea` 模式**：注册 `createWorkareaPlugin({ workareaConfig: { width, height, background } })` 并让 `FabricRenderer` 铺满外层工作区容器，即可获得外缘标尺 + 居中画板 + 画板外拖拽框选体验。
+- **独立 v2 验证示例**：根目录运行 `pnpm dev:v2`（`apps/demo-v2`，端口 `5175`）即可交互体验插件开关、快捷键、图片描边/滤镜、多页与实例主题。
+
 ## 文档与示例
 
 - 📖 [Ydesign 完整文档](https://ydesign.com/docs)
