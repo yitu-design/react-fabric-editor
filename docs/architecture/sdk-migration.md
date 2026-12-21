@@ -2,14 +2,18 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-21，P0 兼容基线已采集，停在阶段验收。发现 4 项运行时缺陷和 1 项类型声明问题；P1 尚未启动。每阶段先验证、记录结果并暂停，再决定是否推进。
+- **当前阶段**：2026-12-21，**P1 已完成**，停在阶段验收。已建立无 Fabric 依赖的 Core 数据模型、旧格式双向转换、统一读写 Store/Command/Transaction、插件运行时（含最小历史插件）、`Renderer` 接口与 `@ydesign/core/headless` 子路径导出；旧默认入口未改变。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。
-- **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。这不是运行时回归结果。
-- **已验证行为与证据**：`pnpm test` 全部通过（[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4）；[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx) 在 Chrome 中 13 项通过、4 项预期失败。详见 [P0 验收记录](#p0-验收记录)。运行时仍是旧实现；未验证 P1–P5 目标能力。
-- **下一项最小任务**：优先处理无裁剪框工程重载报错，兼容旧文件已有的 `clipPath: {}`，保留有效裁剪框；用严格模式复测后再将对应缺陷用例改为普通 `it`。不要在切换默认入口时顺带改变旧输出。
-- **优先阅读**：[Store 序列化与加载](../../packages/react-editor/src/store/store.ts)、[页面转换](../../packages/core/src/document/document.ts)、[Demo 草稿](../../apps/demo/src/project.ts)。
-- **未决事项**：确认 P0 缺陷修复顺序；P1 确定几何单位与版本迁移策略；P5 前确定弃用窗口。状态库和样式工具尚未锁定。
-- **当前回退点**：原有 Fabric + MST 路径，未切换任何入口。
+- **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
+- **已验证行为与证据**：
+  - `pnpm test` 全部通过（25/25）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
+  - `pnpm --filter @ydesign/core --filter @ydesign/react-editor --filter @ydesign/psd-import typecheck` 与 `pnpm build:libs` 全部通过。
+  - 已校验 `packages/core/dist/headless.js` 及其 `models/store/events/plugin/plugins/renderer` 产物零 `fabric` 引用。
+  - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败，详见 [P0 验收记录](#p0-验收记录)。
+- **下一项最小任务**：P2.1。在 `packages/core/src/renderer/fabric/` 实现默认 `FabricRenderer` 的矩形渲染，并用测试 Renderer 共同验证选择、移动、旋转（含多选绕中心与锁定检查）和撤销链路。
+- **优先阅读**：[无头内核入口](../../packages/core/src/headless.ts)、[Renderer 接口](../../packages/core/src/renderer/types.ts)、[ObjectsHandler](../../packages/core/src/handlers/ObjectsHandler.ts)。
+- **未决事项**：P0 4 项已知缺陷的修复排期；P5 前确定弃用窗口。
+- **当前回退点**：原有 Fabric + MST 路径，未切换任何默认入口。
 
 每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：
 
@@ -73,11 +77,11 @@ pnpm --filter demo typecheck
 
 **前置**：P0 的旧输入、输出和公开入口可复查。起点是 [公共类型](../../packages/core/src/common/interfaces.ts)、[文档层](../../packages/core/src/document/document.ts)、[Editor](../../packages/core/src/editor.ts)、[State](../../packages/core/src/state.ts) 和 [EventManager](../../packages/core/src/event-manager.ts)。
 
-- [ ] **P1.1 数据协议**：新增与 Fabric 无关的版本化文档，先覆盖页、矩形、组和必要资源引用。明确坐标原点、角度方向与中心、父子坐标、宽高与缩放、翻转、裁剪坐标和文本单位。用可计算的输入和期望值固定规则。
-- [ ] **P1.2 边界转换**：旧读入器将 `workarea` 映射为页面属性；旧写出器按 P0 契约还原，不在原对象上修改。未知字段、未知元素保留并标记，不能安全处理的版本明确拒绝且不改变当前文档。新格式通过显式入口选择。
-- [ ] **P1.3 统一读写**：通过 `getState()` 和 `subscribe` 提供实例级快照及选择器订阅；通过 `commands` 发起写入，事务负责批量提交或回滚，`on` 通知副作用。区分文档、会话和预览。旧 setter 只做兼容，不让 Core 依赖 MST。
-- [ ] **P1.4 插件运行时**：在 `plugin/` 实现 `definePlugin`、注册和清理，在 `plugins/` 放最小历史插件及默认组合。验证 `plugins` 追加、`defaultPlugins` 单项配置和全关、依赖缺失、循环依赖、命令冲突、安装失败清理与逆序卸载。
-- [ ] **P1.5 渲染接口与子路径**：在 Core 的 `renderer/types.ts` 定义挂载、全量及增量渲染、选区、视口、尺寸、输入、可选能力和销毁接口。按[包内分层与入口](./README.md#包内分层与入口)设计 `@ydesign/core/headless`，不得通过根入口或默认插件间接导入 Fabric。
+- [x] **P1.1 数据协议**：新增与 Fabric 无关的版本化文档，先覆盖页、矩形、组和必要资源引用。明确坐标原点、角度方向与中心、父子坐标、宽高与缩放、翻转、裁剪坐标和文本单位。用可计算的输入和期望值固定规则。
+- [x] **P1.2 边界转换**：旧读入器将 `workarea` 映射为页面属性；旧写出器按 P0 契约还原，不在原对象上修改。未知字段、未知元素保留并标记，不能安全处理的版本明确拒绝且不改变当前文档。新格式通过显式入口选择。
+- [x] **P1.3 统一读写**：通过 `getState()` 和 `subscribe` 提供实例级快照及选择器订阅；通过 `commands` 发起写入，事务负责批量提交或回滚，`on` 通知副作用。区分文档、会话和预览。旧 setter 只做兼容，不让 Core 依赖 MST。
+- [x] **P1.4 插件运行时**：在 `plugin/` 实现 `definePlugin`、注册和清理，在 `plugins/` 放最小历史插件及默认组合。验证 `plugins` 追加、`defaultPlugins` 单项配置和全关、依赖缺失、循环依赖、命令冲突、安装失败清理与逆序卸载。
+- [x] **P1.5 渲染接口与子路径**：在 Core 的 `renderer/types.ts` 定义挂载、全量及增量渲染、选区、视口、尺寸、输入、可选能力和销毁接口。按[包内分层与入口](./README.md#包内分层与入口)设计 `@ydesign/core/headless`，不得通过根入口或默认插件间接导入 Fabric。
 
 **验收证据**：无 DOM、不加载 Fabric 的内核测试能修改和序列化纯文档；开启历史插件可撤销，关闭后仍能更新状态和通知。未变化的快照引用稳定，取消订阅后不再回调。批量失败不产生部分写入。P0 的旧入口仍可构建，未知数据不会被静默删除。
 

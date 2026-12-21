@@ -1,0 +1,278 @@
+import {
+  deepClone,
+  parseDocumentInput,
+  templateFromPageRecord,
+  type DesignDocument as LegacyDesignDocument,
+  type PageRecord,
+} from '../document/document';
+import {
+  SCHEMA_VERSION,
+  UnsupportedSchemaVersionError,
+  normalizeAngle,
+  type DesignElement,
+  type DesignPage,
+  type EditorDocument,
+  type GroupElement,
+  type Paint,
+  type RectElement,
+  type UnknownElement,
+} from './schema';
+
+const SUPPORTED_MAJOR = 2;
+
+function isEditorDocument(input: unknown): input is EditorDocument {
+  if (!input || typeof input !== 'object') return false;
+  const raw = input as Record<string, unknown>;
+  return typeof raw.schemaVersion === 'string' && Array.isArray(raw.pages);
+}
+
+function assertSupportedVersion(version: string) {
+  const major = Number.parseInt(version.split('.')[0] ?? '', 10);
+  if (Number.isNaN(major) || major !== SUPPORTED_MAJOR) {
+    throw new UnsupportedSchemaVersionError(version);
+  }
+}
+
+function legacyObjectToElement(obj: Record<string, unknown>, index: number): DesignElement {
+  const id = typeof obj.id === 'string' && obj.id ? obj.id : `el-${index}`;
+  const base = {
+    id,
+    name: typeof obj.name === 'string' ? obj.name : undefined,
+    x: typeof obj.left === 'number' ? obj.left : 0,
+    y: typeof obj.top === 'number' ? obj.top : 0,
+    width: typeof obj.width === 'number' ? obj.width : 0,
+    height: typeof obj.height === 'number' ? obj.height : 0,
+    rotation: normalizeAngle(typeof obj.angle === 'number' ? obj.angle : 0),
+    scaleX: typeof obj.scaleX === 'number' ? obj.scaleX : 1,
+    scaleY: typeof obj.scaleY === 'number' ? obj.scaleY : 1,
+    opacity: typeof obj.opacity === 'number' ? obj.opacity : 1,
+    visible: obj.visible !== false,
+    locked: Boolean(obj.locked || (obj.lockMovementX && obj.lockMovementY)),
+    flipX: typeof obj.flipX === 'boolean' ? obj.flipX : undefined,
+    flipY: typeof obj.flipY === 'boolean' ? obj.flipY : undefined,
+  };
+
+  if (obj.type === 'rect') {
+    const rect: RectElement = {
+      ...base,
+      type: 'rect',
+      fill: (obj.fill as Paint) ?? '#000000',
+      stroke: obj.stroke as Paint | undefined,
+      strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : undefined,
+      rx: typeof obj.rx === 'number' ? obj.rx : undefined,
+      ry: typeof obj.ry === 'number' ? obj.ry : undefined,
+    };
+    return rect;
+  }
+
+  if (obj.type === 'group' && Array.isArray(obj.objects)) {
+    const group: GroupElement = {
+      ...base,
+      type: 'group',
+      children: (obj.objects as Record<string, unknown>[]).map((child, i) => legacyObjectToElement(child, i)),
+    };
+    return group;
+  }
+
+  const unknown: UnknownElement = {
+    ...base,
+    type: 'unknown',
+    originalType: typeof obj.type === 'string' ? obj.type : 'unknown',
+    raw: deepClone(obj),
+  };
+  return unknown;
+}
+
+function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
+  if (el.type === 'unknown') {
+    return {
+      ...deepClone(el.raw),
+      id: el.id,
+      left: el.x,
+      top: el.y,
+      width: el.width,
+      height: el.height,
+      angle: el.rotation,
+      scaleX: el.scaleX,
+      scaleY: el.scaleY,
+      opacity: el.opacity,
+      visible: el.visible,
+      locked: el.locked,
+    };
+  }
+
+  const base: Record<string, unknown> = {
+    id: el.id,
+    type: el.type,
+    ...(el.name !== undefined ? { name: el.name } : {}),
+    left: el.x,
+    top: el.y,
+    width: el.width,
+    height: el.height,
+    angle: el.rotation,
+    scaleX: el.scaleX,
+    scaleY: el.scaleY,
+    opacity: el.opacity,
+    visible: el.visible,
+    locked: el.locked,
+    ...(el.flipX !== undefined ? { flipX: el.flipX } : {}),
+    ...(el.flipY !== undefined ? { flipY: el.flipY } : {}),
+  };
+
+  if (el.type === 'rect') {
+    return {
+      ...base,
+      fill: deepClone(el.fill),
+      ...(el.stroke !== undefined ? { stroke: deepClone(el.stroke) } : {}),
+      ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
+      ...(el.rx !== undefined ? { rx: el.rx } : {}),
+      ...(el.ry !== undefined ? { ry: el.ry } : {}),
+    };
+  }
+
+  return {
+    ...base,
+    objects: el.children.map(elementToLegacyObject),
+  };
+}
+
+/**
+ * 将新版本 EditorDocument 或旧单页/多页/scenes JSON 统一读入为 EditorDocument。
+ * 不修改原入参；不支持的 schemaVersion 明确抛 UnsupportedSchemaVersionError。
+ */
+export function importDocument(input: unknown): { document: EditorDocument; activePageId: string } {
+  if (isEditorDocument(input)) {
+    assertSupportedVersion(input.schemaVersion);
+    const cloned = deepClone(input);
+    return {
+      document: cloned,
+      activePageId: cloned.pages[0]?.id ?? '',
+    };
+  }
+
+  const parsed = parseDocumentInput(input);
+  if (!parsed) {
+    throw new Error('Unrecognized document input format');
+  }
+
+  if (parsed.kind === 'template') {
+    const objects = deepClone(parsed.template.objects as unknown as Record<string, unknown>[]);
+    const workarea = objects.find(o => o.id === 'workarea');
+    const width = typeof workarea?.width === 'number' ? workarea.width : 1080;
+    const height = typeof workarea?.height === 'number' ? workarea.height : 1080;
+    const background = (workarea?.fill as Paint) ?? '#ffffff';
+    const children = objects.filter(o => o.id !== 'workarea' && !o.isGuideline).map(legacyObjectToElement);
+
+    const page: DesignPage = {
+      id: 'page-1',
+      name: 'Page 1',
+      width,
+      height,
+      background,
+      children,
+    };
+
+    return {
+      document: {
+        schemaVersion: SCHEMA_VERSION,
+        pages: [page],
+        fonts: [],
+        unit: 'px',
+        dpi: 72,
+        custom: null,
+      },
+      activePageId: page.id,
+    };
+  }
+
+  const legacyDoc = parsed.doc;
+  const pages: DesignPage[] = legacyDoc.pages.map((record, pageIndex) => {
+    const tpl = templateFromPageRecord(record, legacyDoc.width, legacyDoc.height);
+    const objects = tpl.objects as unknown as Record<string, unknown>[];
+    const workarea = objects.find(o => o.id === 'workarea');
+    const width = typeof workarea?.width === 'number' ? workarea.width : legacyDoc.width;
+    const height = typeof workarea?.height === 'number' ? workarea.height : legacyDoc.height;
+    const background = (workarea?.fill as Paint) ?? '#ffffff';
+    const children = objects.filter(o => o.id !== 'workarea' && !o.isGuideline).map(legacyObjectToElement);
+
+    return {
+      id: record.id || `page-${pageIndex + 1}`,
+      name: record.name,
+      width,
+      height,
+      background,
+      children,
+    };
+  });
+
+  const activePageId =
+    pages.some(p => p.id === legacyDoc.activePageId) ? legacyDoc.activePageId : (pages[0]?.id ?? '');
+
+  return {
+    document: {
+      schemaVersion: SCHEMA_VERSION,
+      pages,
+      fonts: deepClone((legacyDoc.fonts ?? []) as any),
+      unit: legacyDoc.unit ?? 'px',
+      dpi: legacyDoc.dpi ?? 72,
+      custom: legacyDoc.custom !== undefined ? deepClone(legacyDoc.custom as any) : null,
+    },
+    activePageId,
+  };
+}
+
+/**
+ * 将 EditorDocument 按 P0 兼容契约还原为旧多页 DesignDocument（含 workarea rect）。
+ * 不修改原 document。
+ */
+export function exportLegacyDocument(
+  doc: EditorDocument,
+  activePageId?: string
+): LegacyDesignDocument {
+  const pages: PageRecord[] = doc.pages.map(page => {
+    const workarea = {
+      id: 'workarea',
+      name: 'workarea',
+      type: 'rect',
+      version: '6.9.1',
+      originX: 'left',
+      originY: 'top',
+      left: 0,
+      top: 0,
+      width: page.width,
+      height: page.height,
+      fill: deepClone(page.background),
+      strokeWidth: 0,
+      selectable: false,
+      hasControls: false,
+      evented: false,
+      lockMovementX: true,
+      lockMovementY: true,
+      lockRotation: true,
+      lockScalingX: true,
+      lockScalingY: true,
+    };
+
+    return {
+      id: page.id,
+      width: page.width,
+      height: page.height,
+      background: deepClone(page.background) as any,
+      bleed: 0,
+      version: '6.9.1',
+      objects: [workarea, ...page.children.map(elementToLegacyObject)],
+    };
+  });
+
+  const first = doc.pages[0];
+  return {
+    width: first?.width ?? 1080,
+    height: first?.height ?? 1080,
+    fonts: deepClone(doc.fonts),
+    pages,
+    activePageId: activePageId && doc.pages.some(p => p.id === activePageId) ? activePageId : (first?.id ?? ''),
+    unit: doc.unit,
+    dpi: doc.dpi,
+    custom: doc.custom !== undefined ? deepClone(doc.custom) : null,
+  };
+}

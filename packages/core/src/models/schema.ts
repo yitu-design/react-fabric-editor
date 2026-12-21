@@ -1,0 +1,157 @@
+/**
+ * YDesign v2 无引擎依赖的文档数据模型（Schema）。
+ *
+ * 几何约定（跨渲染器统一规范）：
+ * - 坐标原点：页面左上角 (0, 0)，x 向右，y 向下。
+ * - 旋转角度：顺时针度数，规范化到 [0, 360)，旋转中心为元素自身包围盒中心。
+ * - 父子坐标：Group 子元素坐标相对于 Group 原点。
+ * - 浮点容差：1e-4（用于跨引擎几何断言与去重）。
+ */
+
+export const SCHEMA_VERSION = '2.0.0' as const;
+export const GEOMETRY_EPSILON = 1e-4;
+
+export type JsonPrimitive = string | number | boolean | null;
+export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
+
+export interface GradientStop {
+  offset: number;
+  color: string;
+}
+
+export interface GradientPaint {
+  type: 'linear' | 'radial';
+  angle?: number;
+  stops: GradientStop[];
+}
+
+export type Paint = string | GradientPaint;
+
+export interface BaseElement {
+  id: string;
+  type: string;
+  name?: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  scaleX: number;
+  scaleY: number;
+  opacity: number;
+  visible: boolean;
+  locked: boolean;
+  flipX?: boolean;
+  flipY?: boolean;
+  custom?: Record<string, unknown>;
+}
+
+export interface RectElement extends BaseElement {
+  type: 'rect';
+  fill: Paint;
+  stroke?: Paint;
+  strokeWidth?: number;
+  rx?: number;
+  ry?: number;
+}
+
+export interface GroupElement extends BaseElement {
+  type: 'group';
+  children: DesignElement[];
+}
+
+/** 未知元素：保留原始字段与类型，避免在跨引擎/跨版本往返时静默丢数据 */
+export interface UnknownElement extends BaseElement {
+  type: 'unknown';
+  originalType: string;
+  raw: Record<string, unknown>;
+}
+
+export type DesignElement = RectElement | GroupElement | UnknownElement;
+
+export interface FontResource {
+  fontFamily: string;
+  url?: string;
+  [key: string]: unknown;
+}
+
+export interface DesignPage {
+  id: string;
+  name?: string;
+  width: number;
+  height: number;
+  background: Paint;
+  children: DesignElement[];
+  custom?: Record<string, unknown>;
+}
+
+export interface EditorDocument {
+  schemaVersion: string;
+  pages: DesignPage[];
+  fonts: FontResource[];
+  unit?: string;
+  dpi?: number;
+  custom?: Record<string, unknown> | null;
+}
+
+export class UnsupportedSchemaVersionError extends Error {
+  public readonly version: string;
+  constructor(version: string) {
+    super(`Unsupported document schemaVersion: ${version}`);
+    this.name = 'UnsupportedSchemaVersionError';
+    this.version = version;
+  }
+}
+
+/** 将任意角度规范化到 [0, 360) */
+export function normalizeAngle(angle: number): number {
+  const mod = ((angle % 360) + 360) % 360;
+  return Math.abs(mod) < GEOMETRY_EPSILON || Math.abs(mod - 360) < GEOMETRY_EPSILON ? 0 : mod;
+}
+
+export function createEmptyDocument(options?: {
+  pageId?: string;
+  width?: number;
+  height?: number;
+  background?: Paint;
+}): EditorDocument {
+  const width = options?.width ?? 1080;
+  const height = options?.height ?? 1080;
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    pages: [
+      {
+        id: options?.pageId ?? 'page-1',
+        name: 'Page 1',
+        width,
+        height,
+        background: options?.background ?? '#ffffff',
+        children: [],
+      },
+    ],
+    fonts: [],
+    unit: 'px',
+    dpi: 72,
+    custom: null,
+  };
+}
+
+export function createRectElement(
+  overrides: Partial<RectElement> & Pick<RectElement, 'id'>
+): RectElement {
+  return {
+    type: 'rect',
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 100,
+    scaleX: 1,
+    scaleY: 1,
+    opacity: 1,
+    visible: true,
+    locked: false,
+    fill: '#cccccc',
+    ...overrides,
+    rotation: normalizeAngle(overrides.rotation ?? 0),
+  };
+}

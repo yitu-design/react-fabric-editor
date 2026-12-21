@@ -1,0 +1,101 @@
+import type { EditorDocument } from '../models/schema';
+import type { Viewport } from '../renderer/types';
+
+export interface SessionState {
+  activePageId: string;
+  selectionIds: readonly string[];
+  viewport: Viewport;
+  tool: string;
+}
+
+export interface PreviewTransform {
+  id: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  rotation?: number;
+}
+
+export interface PreviewState {
+  active: boolean;
+  transforms: readonly PreviewTransform[];
+}
+
+export interface HistoryState {
+  canUndo: boolean;
+  canRedo: boolean;
+}
+
+export interface EditorSnapshot {
+  readonly document: EditorDocument;
+  readonly session: SessionState;
+  readonly preview: PreviewState;
+  readonly history: HistoryState;
+  readonly revision: number;
+}
+
+export type StoreListener = (state: EditorSnapshot, prevState: EditorSnapshot) => void;
+export type Selector<T> = (state: EditorSnapshot) => T;
+export type EqualityFn<T> = (a: T, b: T) => boolean;
+
+export class EditorStore {
+  private state: EditorSnapshot;
+  private listeners = new Set<StoreListener>();
+
+  constructor(initial: EditorSnapshot) {
+    this.state = initial;
+  }
+
+  public getState = (): EditorSnapshot => this.state;
+
+  public setState(updater: (prev: EditorSnapshot) => EditorSnapshot): void {
+    const prev = this.state;
+    const next = updater(prev);
+    if (Object.is(prev, next)) return;
+    this.state = next;
+    for (const listener of Array.from(this.listeners)) {
+      listener(next, prev);
+    }
+  }
+
+  public subscribe(listener: StoreListener): () => void;
+  public subscribe<T>(
+    selector: Selector<T>,
+    listener: (value: T, prevValue: T) => void,
+    equalityFn?: EqualityFn<T>
+  ): () => void;
+  public subscribe<T>(
+    listenerOrSelector: StoreListener | Selector<T>,
+    maybeListener?: (value: T, prevValue: T) => void,
+    equalityFn: EqualityFn<T> = Object.is
+  ): () => void {
+    if (!maybeListener) {
+      const listener = listenerOrSelector as StoreListener;
+      this.listeners.add(listener);
+      return () => {
+        this.listeners.delete(listener);
+      };
+    }
+
+    const selector = listenerOrSelector as Selector<T>;
+    let lastSelected = selector(this.state);
+    const wrapped: StoreListener = nextState => {
+      const nextSelected = selector(nextState);
+      if (!equalityFn(lastSelected, nextSelected)) {
+        const prevSelected = lastSelected;
+        lastSelected = nextSelected;
+        maybeListener(nextSelected, prevSelected);
+      }
+    };
+
+    this.listeners.add(wrapped);
+    return () => {
+      this.listeners.delete(wrapped);
+    };
+  }
+
+  public clear(): void {
+    this.listeners.clear();
+  }
+}
