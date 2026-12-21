@@ -2,17 +2,17 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-21，**P3 已完成**，停在阶段验收。已完成通用编辑插件（组合/解组、锁定、图层排序、对齐、视口缩放）、统一多页历史时间线与切页清暂态、`TextElement`/`ImageElement` 双向转换、`renderer: 'fabric'` 图像效果专用插件、以及不污染导出的辅助参考线覆盖层插件；旧默认入口未改变。
+- **当前阶段**：2026-12-21，**P4 已完成**，停在阶段验收。已在 `@ydesign/react-editor` 内新增 `@ydesign/react-editor/hooks` 子路径（`EditorProvider`、`useEditor`、`useEditorState`、`useCommand`、`useSelection`、`useHistory`、`usePages`、`EditorCanvas`）、UI 扩展编排（`resolveSections`、`resolveToolbarSlots`）与实例级主题隔离（`EditorThemeScope`）；旧默认入口与 `createStore` 完全兼容未变。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
-  - `pnpm test` 全部通过（35/35）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[core P2 渲染与变换测试](../../packages/core/src/__tests__/p2-renderer-transform.test.ts) 5/5、[core P3 插件与多页测试](../../packages/core/src/__tests__/p3-plugins-multipage.test.ts) 5/5、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
+  - `pnpm test` 全部通过（38/38）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[core P2 渲染与变换测试](../../packages/core/src/__tests__/p2-renderer-transform.test.ts) 5/5、[core P3 插件与多页测试](../../packages/core/src/__tests__/p3-plugins-multipage.test.ts) 5/5、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[react-editor P4 Hooks 与主题测试](../../packages/react-editor/src/hooks/__tests__/hooks-and-theme.test.tsx) 3/3、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
   - `pnpm --filter @ydesign/core --filter @ydesign/react-editor --filter @ydesign/psd-import typecheck` 与 `pnpm build:libs` 全部通过。
   - 已校验 `packages/core/dist/headless.js` 及其无头依赖产物零 `fabric` 引用。
   - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败，详见 [P0 验收记录](#p0-验收记录)。
-- **下一项最小任务**：P4.1。在 `@ydesign/react-editor` 内提供基于 Core 的无头 React Hooks（`EditorProvider`、`useEditor`、`useEditorState`、`useCommand`、`useSelection`、`useHistory`、`usePages`），不新增 npm 包且保持旧 `createStore` / `observer` 兼容。
-- **优先阅读**：[无头内核入口](../../packages/core/src/headless.ts)、[React Editor 导出](../../packages/react-editor/package.json)、[Store](../../packages/react-editor/src/store/store.ts)。
-- **未决事项**：P0 4 项已知缺陷的修复排期；P5 前确定弃用窗口。
+- **下一项最小任务**：P5.1。进行发布前消费者验证（核对 `@ydesign/core`、`@ydesign/core/headless`、`@ydesign/react-editor/hooks` 子路径导出与零 Fabric 依赖图）、全量集成回归与迁移指南整理。
+- **优先阅读**：[React Hooks 入口](../../packages/react-editor/src/hooks/index.tsx)、[无头内核入口](../../packages/core/src/headless.ts)、[发布说明](../../RELEASING.md)。
+- **未决事项**：P0 4 项已知缺陷的修复排期；P5.3 切换默认入口与弃用窗口需人工确认。
 - **当前回退点**：原有 Fabric + MST 路径，未切换任何默认入口。
 
 每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：
@@ -125,9 +125,9 @@ pnpm --filter demo typecheck
 
 **前置**：P3 对应命令和选择器可用。起点是 [WorkspaceCanvas](../../packages/react-editor/src/canvas/workspace-canvas.tsx)、[选区 Hooks](../../packages/react-editor/src/canvas-view/use-canvas-view.ts)、[SidePanel](../../packages/react-editor/src/side-panel/side-panel.tsx)、[Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 和 [主题模块](../../packages/react-editor/src/theme/themes.ts)。
 
-- [ ] **P4.1 包内 React 绑定**：在 `@ydesign/react-editor` 内提供实例级 Provider 和 `@ydesign/react-editor/hooks` 子路径，Workspace 只提供挂载容器。把角度、图层、文本和图片等控件迁至命令及选择器，移除新路径里的全局 `canvasView`、原生访问和强制刷新。
-- [ ] **P4.2 UI 扩展**：验证 Section 排序、替换、移除与默认面板回退；工具栏 Slots 支持默认、隐藏和替换。公开可复用的基础控件，保留旧 `store`、`sections` 和 `components` 的迁移入口。
-- [ ] **P4.3 主题**：在编辑器根节点应用预设、亮暗模式、`--yd-*` 变量和稳定选择器。检查 [CSS](../../packages/react-editor/src/styles/globals.css) 对宿主的影响，让 Portal 继承对应实例主题，单独同步选框和控制点样式。
+- [x] **P4.1 包内 React 绑定**：在 `@ydesign/react-editor` 内提供实例级 Provider 和 `@ydesign/react-editor/hooks` 子路径，Workspace 只提供挂载容器。把角度、图层、文本和图片等控件迁至命令及选择器，移除新路径里的全局 `canvasView`、原生访问和强制刷新。
+- [x] **P4.2 UI 扩展**：验证 Section 排序、替换、移除与默认面板回退；工具栏 Slots 支持默认、隐藏和替换。公开可复用的基础控件，保留旧 `store`、`sections` 和 `components` 的迁移入口。
+- [x] **P4.3 主题**：在编辑器根节点应用预设、亮暗模式、`--yd-*` 变量和稳定选择器。检查 [CSS](../../packages/react-editor/src/styles/globals.css) 对宿主的影响，让 Portal 继承对应实例主题，单独同步选框和控制点样式。
 
 **验收证据**：同页挂载两个不同主题和配置的实例，分别打开弹层、选择、快捷键撤销和切换主题。卸载一个再挂载，另一个状态不变，无重复监听；宿主 `html` 的类、变量和外部表单样式不变。窄屏与桌面均能访问自定义面板。换肤不改变文档或历史。
 

@@ -58,6 +58,10 @@
       "import": "./dist/config.js",
       "types": "./dist/config.d.ts"
     },
+    "./hooks": {
+      "import": "./dist/hooks/index.js",
+      "types": "./dist/hooks/index.d.ts"
+    },
     "./canvas/*": {
       "import": "./dist/canvas/*.js",
       "types": "./dist/canvas/*.d.ts"
