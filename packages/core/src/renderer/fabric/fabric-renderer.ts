@@ -114,6 +114,10 @@ export class FabricRenderer implements Renderer {
         this.objectMap.clear();
         workarea.set({ width: page.width, height: page.height, fill: bg });
         workarea.setCoords();
+        if (this.canvas!.clipPath) {
+          this.canvas!.clipPath.set({ width: page.width, height: page.height });
+          this.canvas!.clipPath.setCoords();
+        }
         this.canvas!.sendObjectToBack(workarea);
       } else {
         this.canvas!.clear();

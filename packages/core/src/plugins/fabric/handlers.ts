@@ -80,8 +80,71 @@ function createHandlerPlugin(options: {
 }
 
 // --- 画布与视图类 Fabric 插件 ---
-export const createWorkareaPlugin = (config?: Partial<EditorConfig>) =>
-  createHandlerPlugin({ name: 'fabric-workarea', handlerKey: 'workareaHandler', HandlerClass: WorkareaHandler, config });
+export const createWorkareaPlugin = (config?: Partial<EditorConfig>): EditorPlugin =>
+  defineFabricPlugin({
+    name: 'fabric-workarea',
+    setup(ctx, renderer) {
+      ctx.registerCommand('get:fabric-workarea', () => {
+        const canvas = renderer.getCanvas();
+        if (!canvas) return null;
+        return getOrCreateFabricHandlerRuntime(renderer, canvas, config).handlers.workareaHandler ?? null;
+      });
+    },
+    setupCanvas(canvas, ctx, renderer) {
+      const state = ctx.getState();
+      const activePage =
+        state.document.pages.find(p => p.id === state.session.activePageId) ?? state.document.pages[0];
+      const mergedConfig: Partial<EditorConfig> = activePage
+        ? {
+            ...config,
+            workareaConfig: {
+              width: activePage.width,
+              height: activePage.height,
+              background: typeof activePage.background === 'string' ? activePage.background : '#ffffff',
+              ...config?.workareaConfig,
+            },
+          }
+        : config ?? {};
+
+      const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, mergedConfig);
+      const instance = new WorkareaHandler({
+        canvas: canvas as any,
+        config: runtime.config,
+        editor: runtime.editorProxy as any,
+        state: runtime.state,
+      });
+      runtime.handlers.workareaHandler = instance;
+
+      let lastWidth = activePage?.width ?? runtime.config.workareaConfig.width;
+      let lastHeight = activePage?.height ?? runtime.config.workareaConfig.height;
+
+      const syncWorkareaSize = () => {
+        const nextState = ctx.getState();
+        const page =
+          nextState.document.pages.find(p => p.id === nextState.session.activePageId) ?? nextState.document.pages[0];
+        if (!page) return;
+        if (page.width !== lastWidth || page.height !== lastHeight) {
+          lastWidth = page.width;
+          lastHeight = page.height;
+          instance.workarea?.set({ width: page.width, height: page.height });
+          instance.workarea?.setCoords();
+          instance.auto();
+        }
+      };
+
+      const offDoc = ctx.on('document:changed', syncWorkareaSize);
+      const offPage = ctx.on('page:changed', syncWorkareaSize);
+
+      return () => {
+        offDoc();
+        offPage();
+        instance.destroy();
+        if (runtime.handlers.workareaHandler === instance) {
+          delete runtime.handlers.workareaHandler;
+        }
+      };
+    },
+  });
 
 export const createZoomPlugin = (config?: Partial<EditorConfig>) =>
   createHandlerPlugin({ name: 'fabric-zoom', handlerKey: 'zoomHandler', HandlerClass: ZoomHandler, config });
