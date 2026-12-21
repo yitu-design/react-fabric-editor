@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useSyncExternalStore } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
   selectSelectionAngle,
   type DesignElement,
@@ -38,12 +38,22 @@ export function useEditorState<T>(selector: (state: EditorSnapshot) => T): T {
   const selectorRef = useRef(selector);
   selectorRef.current = selector;
 
+  const cacheRef = useRef<{ state: EditorSnapshot; value: T } | null>(null);
+
   const subscribe = useCallback(
     (onStoreChange: () => void) => editor.subscribe(() => onStoreChange()),
     [editor]
   );
 
-  const getSnapshot = useCallback(() => selectorRef.current(editor.getState()), [editor]);
+  const getSnapshot = useCallback(() => {
+    const nextState = editor.getState();
+    if (cacheRef.current && Object.is(cacheRef.current.state, nextState)) {
+      return cacheRef.current.value;
+    }
+    const nextValue = selectorRef.current(nextState);
+    cacheRef.current = { state: nextState, value: nextValue };
+    return nextValue;
+  }, [editor]);
 
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
@@ -61,14 +71,17 @@ export function useCommand<Args extends any[] = any[], Result = any>(name: strin
 
 export function useSelection() {
   const selectionIds = useEditorState(s => s.session.selectionIds);
+  const activePageId = useEditorState(s => s.session.activePageId);
+  const pages = useEditorState(s => s.document.pages);
   const angle = useEditorState(selectSelectionAngle);
-  const elements = useEditorState(s => {
-    const page = s.document.pages.find(p => p.id === s.session.activePageId);
-    if (!page || s.session.selectionIds.length === 0) return [] as DesignElement[];
-    return s.session.selectionIds
+  const elements = useMemo(() => {
+    if (selectionIds.length === 0) return [] as DesignElement[];
+    const page = pages.find(p => p.id === activePageId);
+    if (!page) return [] as DesignElement[];
+    return selectionIds
       .map(id => page.children.find(el => el.id === id))
       .filter((el): el is DesignElement => Boolean(el));
-  });
+  }, [selectionIds, activePageId, pages]);
   const select = useCommand<[readonly string[]], void>('select');
 
   return { selectionIds, elements, angle, select };
