@@ -2,16 +2,16 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-21，**P1 已完成**，停在阶段验收。已建立无 Fabric 依赖的 Core 数据模型、旧格式双向转换、统一读写 Store/Command/Transaction、插件运行时（含最小历史插件）、`Renderer` 接口与 `@ydesign/core/headless` 子路径导出；旧默认入口未改变。
+- **当前阶段**：2026-12-21，**P2 已完成**，停在阶段验收。已在 Core 实现内置默认 `FabricRenderer`（矩形全量/增量渲染、防回环保护）以及单选/多选绕中心旋转、锁定保护、预览/取消/卸载清理与选区角度选择器，并用测试 Renderer 共同验证了全部 4 条核心场景；旧默认入口未改变。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
-  - `pnpm test` 全部通过（25/25）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
+  - `pnpm test` 全部通过（30/30）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[core P2 渲染与变换测试](../../packages/core/src/__tests__/p2-renderer-transform.test.ts) 5/5、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
   - `pnpm --filter @ydesign/core --filter @ydesign/react-editor --filter @ydesign/psd-import typecheck` 与 `pnpm build:libs` 全部通过。
-  - 已校验 `packages/core/dist/headless.js` 及其 `models/store/events/plugin/plugins/renderer` 产物零 `fabric` 引用。
+  - 已校验 `packages/core/dist/headless.js` 及其无头依赖产物零 `fabric` 引用；`FabricRenderer` 仅由根入口 `@ydesign/core` 导出。
   - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败，详见 [P0 验收记录](#p0-验收记录)。
-- **下一项最小任务**：P2.1。在 `packages/core/src/renderer/fabric/` 实现默认 `FabricRenderer` 的矩形渲染，并用测试 Renderer 共同验证选择、移动、旋转（含多选绕中心与锁定检查）和撤销链路。
-- **优先阅读**：[无头内核入口](../../packages/core/src/headless.ts)、[Renderer 接口](../../packages/core/src/renderer/types.ts)、[ObjectsHandler](../../packages/core/src/handlers/ObjectsHandler.ts)。
+- **下一项最小任务**：P3.1。按依赖迁移通用编辑插件（组合/解组、锁定、图层排序、对齐、视口）与统一多页历史时间线（P3.2）。
+- **优先阅读**：[无头内核入口](../../packages/core/src/headless.ts)、[FabricRenderer](../../packages/core/src/renderer/fabric/fabric-renderer.ts)、[变换工具](../../packages/core/src/plugins/transform.ts)。
 - **未决事项**：P0 4 项已知缺陷的修复排期；P5 前确定弃用窗口。
 - **当前回退点**：原有 Fabric + MST 路径，未切换任何默认入口。
 
@@ -91,9 +91,9 @@ pnpm --filter demo typecheck
 
 **前置**：P1 协议可独立运行。对照 [ObjectsHandler](../../packages/core/src/handlers/ObjectsHandler.ts)、[EventHandler](../../packages/core/src/handlers/EventHandler.ts)、[AnglePicker](../../packages/react-editor/src/toolbar/angle-picker.tsx) 和 [CanvasView](../../packages/react-editor/src/canvas-view/canvas-view.ts)。
 
-- [ ] **P2.1 内置与注入**：在 Core 的 `renderer/fabric/` 实现默认 `FabricRenderer` 的矩形渲染。用一个只记录变更并能模拟输入的测试 Renderer 验证注入，无须开发或发布 SVG 引擎。两条路径共用同一套文档、命令、通用插件和选择器。
-- [ ] **P2.2 两种输入**：工具栏输入角度和指针拖拽共用变换命令。移动按帧预览，结束提交一次，取消恢复初始状态。回写的原生事件不得再次产生用户命令。
-- [ ] **P2.3 订阅与兼容**：角度读数从实例快照更新，去掉新路径上的手动 `refresh()`。旧命令在新实例中只转发；未支持的工程仍由旧实例打开。
+- [x] **P2.1 内置与注入**：在 Core 的 `renderer/fabric/` 实现默认 `FabricRenderer` 的矩形渲染。用一个只记录变更并能模拟输入的测试 Renderer 验证注入，无须开发或发布 SVG 引擎。两条路径共用同一套文档、命令、通用插件和选择器。
+- [x] **P2.2 两种输入**：工具栏输入角度和指针拖拽共用变换命令。移动按帧预览，结束提交一次，取消恢复初始状态。回写的原生事件不得再次产生用户命令。
+- [x] **P2.3 订阅与兼容**：角度读数从实例快照更新，去掉新路径上的手动 `refresh()`。旧命令在新实例中只转发；未支持的工程仍由旧实例打开。
 
 **验收证据**：Fabric 在浏览器中验证实际交互和画面；测试 Renderer 模拟相同输入，断言收到的增量更新、文档、选区、变更通知和历史计数。浮点坐标采用 P1 定义的容差。测试实现不承担视觉一致性验收。
 

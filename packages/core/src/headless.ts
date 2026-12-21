@@ -20,6 +20,7 @@ import {
 import { PluginManager } from './plugin/manager';
 import type { CommandHandler, CoreEvents, EditorPlugin } from './plugin/types';
 import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
+import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
 import type { ChangeSet, DocumentChange, Renderer, RendererInput, Viewport } from './renderer/types';
 import {
   EditorStore,
@@ -35,6 +36,13 @@ export * from './renderer/types';
 export * from './store/editor-store';
 export * from './plugin/types';
 export { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
+export {
+  computeRotationPatches,
+  getElementCenter,
+  getGroupCenter,
+  rotatePointAround,
+  selectSelectionAngle,
+} from './plugins/transform';
 
 export interface DefaultPluginsConfig {
   history?: boolean | HistoryPluginOptions;
@@ -206,7 +214,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     const nextIds = [...ids];
     store.setState(prev => ({
       ...prev,
-      session: { ...prev.session, selectionIds: nextIds },
+      session: { ...prev.session, selectionIds: nextIds, selectionAngle: 0 },
     }));
     renderer?.setSelection(nextIds);
     emitter.emit('selection:changed', { ids: nextIds });
@@ -278,6 +286,45 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       });
       ctx.registerCommand('select', (ids: readonly string[]) => {
         select(ids);
+      });
+      ctx.registerCommand('rotateSelection', (angle: number) => {
+        const state = store.getState();
+        const page = state.document.pages.find(p => p.id === state.session.activePageId);
+        if (!page) return;
+        const selected = state.session.selectionIds
+          .map(id => page.children.find(el => el.id === id))
+          .filter((el): el is DesignElement => Boolean(el));
+        if (selected.length === 0) return;
+
+        const patches = computeRotationPatches(selected, angle, state.session.selectionAngle ?? 0);
+        if (patches.length === 0) return;
+
+        transaction(tx => {
+          for (const patch of patches) {
+            tx.updateElement(patch.id, { x: patch.x, y: patch.y, rotation: patch.rotation });
+          }
+        });
+        if (patches.length > 1) {
+          store.setState(prev => ({
+            ...prev,
+            session: { ...prev.session, selectionAngle: normalizeAngle(angle) },
+          }));
+        }
+      });
+      ctx.registerCommand('moveSelection', (dx: number, dy: number) => {
+        const state = store.getState();
+        const page = state.document.pages.find(p => p.id === state.session.activePageId);
+        if (!page) return;
+        const unlocked = state.session.selectionIds
+          .map(id => page.children.find(el => el.id === id))
+          .filter((el): el is DesignElement => Boolean(el && !el.locked));
+        if (unlocked.length === 0) return;
+
+        transaction(tx => {
+          for (const el of unlocked) {
+            tx.updateElement(el.id, { x: el.x + dx, y: el.y + dy });
+          }
+        });
       });
     },
   };
@@ -362,6 +409,9 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     return () => {
       offRendererInput?.();
       offRendererInput = null;
+      if (store.getState().preview.active) {
+        store.setState(prev => ({ ...prev, preview: { active: false, transforms: [] } }));
+      }
     };
   };
 

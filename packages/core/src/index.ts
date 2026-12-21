@@ -24,3 +24,6 @@ export type {
   ExportOptions,
 } from './handlers/RendererHandler';
 export { DEFAULT_EXPORT_MAX_SIDE } from './handlers/RendererHandler';
+
+// v2 默认 FabricRenderer（无头入口请使用 @ydesign/core/headless）
+export { FabricRenderer, type FabricRendererOptions } from './renderer/fabric/fabric-renderer';

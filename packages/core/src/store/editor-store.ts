@@ -4,6 +4,8 @@ import type { Viewport } from '../renderer/types';
 export interface SessionState {
   activePageId: string;
   selectionIds: readonly string[];
+  /** 多选时的整体选区角度（单选时直接读元素角度） */
+  selectionAngle?: number;
   viewport: Viewport;
   tool: string;
 }

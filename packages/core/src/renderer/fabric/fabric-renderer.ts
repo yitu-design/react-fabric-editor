@@ -1,0 +1,299 @@
+import { ActiveSelection, Canvas, Rect, type FabricObject } from 'fabric';
+import { normalizeAngle, type DesignElement, type DesignPage, type RectElement } from '../../models/schema';
+import type { ChangeSet, Renderer, RendererCapabilities, RendererInput, Viewport } from '../types';
+
+export interface FabricRendererOptions {
+  width?: number;
+  height?: number;
+}
+
+/**
+ * 默认内置的 FabricRenderer（仅存在于 @ydesign/core 根入口，不被 @ydesign/core/headless 导入）。
+ *
+ * P2 阶段覆盖矩形的全量/增量渲染、选区同步、移动/旋转预览与提交，以及防回环保护。
+ */
+export class FabricRenderer implements Renderer {
+  public readonly name = 'fabric';
+  public readonly capabilities: RendererCapabilities = {
+    textEditing: true,
+    imageCrop: true,
+    imageFilters: true,
+    exportImage: true,
+    exportSVG: true,
+    overlay: true,
+  };
+
+  private canvas: Canvas | null = null;
+  private canvasEl: HTMLCanvasElement | null = null;
+  private container: HTMLElement | null = null;
+  private objectMap = new Map<string, FabricObject>();
+  private inputListeners = new Set<(input: RendererInput) => void>();
+  private isApplyingFromCore = false;
+  private options: FabricRendererOptions;
+
+  constructor(options: FabricRendererOptions = {}) {
+    this.options = options;
+  }
+
+  public mount(container: HTMLElement): void {
+    this.container = container;
+    const canvasEl = document.createElement('canvas');
+    container.appendChild(canvasEl);
+    this.canvasEl = canvasEl;
+
+    const width = this.options.width ?? (container.clientWidth || 800);
+    const height = this.options.height ?? (container.clientHeight || 600);
+
+    const canvas = new Canvas(canvasEl, {
+      width,
+      height,
+      preserveObjectStacking: true,
+    });
+    this.canvas = canvas;
+    this.bindCanvasEvents(canvas);
+  }
+
+  public render(page: DesignPage): void {
+    if (!this.canvas) return;
+    this.withCoreGuard(() => {
+      this.canvas!.clear();
+      this.objectMap.clear();
+      this.canvas!.backgroundColor = typeof page.background === 'string' ? page.background : '#ffffff';
+
+      for (const el of page.children) {
+        const obj = this.createFabricObject(el);
+        if (obj) {
+          this.objectMap.set(el.id, obj);
+          this.canvas!.add(obj);
+        }
+      }
+      this.canvas!.requestRenderAll();
+    });
+  }
+
+  public applyChanges(changeSet: ChangeSet): void {
+    if (!this.canvas) return;
+    this.withCoreGuard(() => {
+      for (const change of changeSet.changes) {
+        if (change.type === 'page:replace') {
+          this.render(change.page);
+          continue;
+        }
+        if (change.type === 'element:add') {
+          const obj = this.createFabricObject(change.element);
+          if (obj) {
+            this.objectMap.set(change.element.id, obj);
+            this.canvas!.add(obj);
+          }
+          continue;
+        }
+        if (change.type === 'element:update') {
+          const obj = this.objectMap.get(change.id);
+          if (obj) {
+            this.applyPatchToObject(obj, change.patch);
+          }
+          continue;
+        }
+        if (change.type === 'element:remove') {
+          const obj = this.objectMap.get(change.id);
+          if (obj) {
+            this.canvas!.remove(obj);
+            this.objectMap.delete(change.id);
+          }
+        }
+      }
+      this.canvas!.requestRenderAll();
+    });
+  }
+
+  public setSelection(ids: readonly string[]): void {
+    if (!this.canvas) return;
+    this.withCoreGuard(() => {
+      if (ids.length === 0) {
+        this.canvas!.discardActiveObject();
+      } else if (ids.length === 1) {
+        const obj = this.objectMap.get(ids[0]);
+        if (obj) {
+          this.canvas!.setActiveObject(obj);
+        }
+      } else {
+        const objects = ids
+          .map(id => this.objectMap.get(id))
+          .filter((o): o is FabricObject => Boolean(o));
+        if (objects.length > 0) {
+          const selection = new ActiveSelection(objects, { canvas: this.canvas! });
+          this.canvas!.setActiveObject(selection);
+        }
+      }
+      this.canvas!.requestRenderAll();
+    });
+  }
+
+  public setViewport(viewport: Viewport): void {
+    if (!this.canvas) return;
+    this.withCoreGuard(() => {
+      this.canvas!.setViewportTransform([viewport.zoom, 0, 0, viewport.zoom, viewport.x, viewport.y]);
+      this.canvas!.requestRenderAll();
+    });
+  }
+
+  public resize(width: number, height: number): void {
+    if (!this.canvas) return;
+    this.withCoreGuard(() => {
+      this.canvas!.setDimensions({ width, height });
+      this.canvas!.requestRenderAll();
+    });
+  }
+
+  public onInput(listener: (input: RendererInput) => void): () => void {
+    this.inputListeners.add(listener);
+    return () => {
+      this.inputListeners.delete(listener);
+    };
+  }
+
+  public async destroy(): Promise<void> {
+    this.inputListeners.clear();
+    this.objectMap.clear();
+    if (this.canvas) {
+      await this.canvas.dispose();
+      this.canvas = null;
+    }
+    if (this.canvasEl && this.canvasEl.parentElement === this.container) {
+      this.container?.removeChild(this.canvasEl);
+    }
+    this.canvasEl = null;
+    this.container = null;
+  }
+
+  private withCoreGuard(fn: () => void): void {
+    const prev = this.isApplyingFromCore;
+    this.isApplyingFromCore = true;
+    try {
+      fn();
+    } finally {
+      this.isApplyingFromCore = prev;
+    }
+  }
+
+  private emitInput(input: RendererInput): void {
+    if (this.isApplyingFromCore) return;
+    for (const listener of Array.from(this.inputListeners)) {
+      listener(input);
+    }
+  }
+
+  private createFabricObject(el: DesignElement): FabricObject | null {
+    if (el.type === 'rect') {
+      return this.createRect(el);
+    }
+    return null;
+  }
+
+  private createRect(el: RectElement): Rect {
+    const rect = new Rect({
+      left: el.x + el.width / 2,
+      top: el.y + el.height / 2,
+      originX: 'center',
+      originY: 'center',
+      width: el.width,
+      height: el.height,
+      angle: normalizeAngle(el.rotation),
+      scaleX: el.scaleX,
+      scaleY: el.scaleY,
+      opacity: el.opacity,
+      visible: el.visible,
+      fill: typeof el.fill === 'string' ? el.fill : '#cccccc',
+      stroke: typeof el.stroke === 'string' ? el.stroke : undefined,
+      strokeWidth: el.strokeWidth ?? 0,
+      rx: el.rx ?? 0,
+      ry: el.ry ?? 0,
+      lockMovementX: el.locked,
+      lockMovementY: el.locked,
+      lockRotation: el.locked,
+      lockScalingX: el.locked,
+      lockScalingY: el.locked,
+    });
+    (rect as any).__ydesignId = el.id;
+    return rect;
+  }
+
+  private applyPatchToObject(obj: FabricObject, patch: Partial<DesignElement>): void {
+    const width = patch.width ?? obj.width ?? 0;
+    const height = patch.height ?? obj.height ?? 0;
+    if (patch.x !== undefined) obj.set('left', patch.x + width / 2);
+    if (patch.y !== undefined) obj.set('top', patch.y + height / 2);
+    if (patch.width !== undefined) obj.set('width', patch.width);
+    if (patch.height !== undefined) obj.set('height', patch.height);
+    if (patch.rotation !== undefined) obj.set('angle', normalizeAngle(patch.rotation));
+    if (patch.scaleX !== undefined) obj.set('scaleX', patch.scaleX);
+    if (patch.scaleY !== undefined) obj.set('scaleY', patch.scaleY);
+    if (patch.opacity !== undefined) obj.set('opacity', patch.opacity);
+    if (patch.visible !== undefined) obj.set('visible', patch.visible);
+    if (patch.locked !== undefined) {
+      obj.set({
+        lockMovementX: patch.locked,
+        lockMovementY: patch.locked,
+        lockRotation: patch.locked,
+        lockScalingX: patch.locked,
+        lockScalingY: patch.locked,
+      });
+    }
+    if ('fill' in patch && typeof (patch as Partial<RectElement>).fill === 'string') {
+      obj.set('fill', (patch as Partial<RectElement>).fill);
+    }
+    obj.setCoords();
+  }
+
+  private readTransformFromObject(obj: FabricObject) {
+    const id = (obj as any).__ydesignId as string | undefined;
+    if (!id) return null;
+    const width = obj.width ?? 0;
+    const height = obj.height ?? 0;
+    return {
+      id,
+      x: (obj.left ?? 0) - width / 2,
+      y: (obj.top ?? 0) - height / 2,
+      width,
+      height,
+      rotation: normalizeAngle(obj.angle ?? 0),
+    };
+  }
+
+  private bindCanvasEvents(canvas: Canvas): void {
+    const readSelectionIds = (): string[] => {
+      return canvas
+        .getActiveObjects()
+        .map(obj => (obj as any).__ydesignId as string | undefined)
+        .filter((id): id is string => Boolean(id));
+    };
+
+    canvas.on('selection:created', () => {
+      this.emitInput({ type: 'selection:change', ids: readSelectionIds() });
+    });
+    canvas.on('selection:updated', () => {
+      this.emitInput({ type: 'selection:change', ids: readSelectionIds() });
+    });
+    canvas.on('selection:cleared', () => {
+      this.emitInput({ type: 'selection:change', ids: [] });
+    });
+
+    const emitPreview = (target?: FabricObject) => {
+      if (!target) return;
+      const update = this.readTransformFromObject(target);
+      if (update) {
+        this.emitInput({ type: 'transform:preview', updates: [update] });
+      }
+    };
+
+    canvas.on('object:moving', e => emitPreview(e.target));
+    canvas.on('object:rotating', e => emitPreview(e.target));
+    canvas.on('object:modified', e => {
+      if (!e.target) return;
+      const update = this.readTransformFromObject(e.target);
+      if (update) {
+        this.emitInput({ type: 'transform:commit', updates: [update] });
+      }
+    });
+  }
+}
