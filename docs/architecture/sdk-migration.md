@@ -3,11 +3,12 @@
 ## 接手记录（唯一进度来源）
 
 - **当前阶段**：代码迁移未启动。P0–P5 均为待实施任务；文档完成不代表代码已迁移。
+- **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。这不是运行时回归结果。
 - **已验证行为与证据**：尚未运行迁移验收。仓库已有 [PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts)，不覆盖加载进编辑器后的往返、跨页撤销、选区或主题隔离。
 - **下一项最小任务**：P0.1。用同一份含两个页面、不同背景、页名、缩略图和指定活动页的设计稿，记录三个保存方法的输出与重载结果。先固定旧行为，不改输出格式。
 - **优先阅读**：[Store 序列化与加载](../../packages/react-editor/src/store/store.ts)、[页面转换](../../packages/core/src/document/document.ts)、[Demo 草稿](../../apps/demo/src/project.ts)。
-- **未决事项**：P0 确认测试样例放置和运行方式；P1 确定几何单位与版本迁移策略；P5 前确定弃用窗口。包名、状态库和样式工具尚未锁定。
+- **未决事项**：P0 确认测试样例放置和运行方式；P1 确定几何单位与版本迁移策略；P5 前确定弃用窗口。状态库和样式工具尚未锁定。
 - **当前回退点**：原有 Fabric + MST 路径，未切换任何入口。
 
 每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：
@@ -43,28 +44,29 @@
 
 **回退**：本阶段只加基线，不切换运行路径。遇到不一致，保留原始样例并定位生产者，不修改旧输出让测试通过。
 
-## P1 建立最小内核和转换边界
+## P1 在 Core 内建立数据同步、插件和渲染协议
 
 **前置**：P0 的旧输入、输出和公开入口可复查。起点是 [公共类型](../../packages/core/src/common/interfaces.ts)、[文档层](../../packages/core/src/document/document.ts)、[Editor](../../packages/core/src/editor.ts)、[State](../../packages/core/src/state.ts) 和 [EventManager](../../packages/core/src/event-manager.ts)。
 
 - [ ] **P1.1 数据协议**：新增与 Fabric 无关的版本化文档，先覆盖页、矩形、组和必要资源引用。明确坐标原点、角度方向与中心、父子坐标、宽高与缩放、翻转、裁剪坐标和文本单位。用可计算的输入和期望值固定规则。
 - [ ] **P1.2 边界转换**：旧读入器将 `workarea` 映射为页面属性；旧写出器按 P0 契约还原，不在原对象上修改。未知字段、未知元素保留并标记，不能安全处理的版本明确拒绝且不改变当前文档。新格式通过显式入口选择。
-- [ ] **P1.3 运行时**：实现实例级快照、选择器订阅、命令、原子事务、变更事件和最小历史。区分文档、会话和预览；失败的批量修改全部回滚。旧 setter 和发布订阅先作为兼容边界，不让 Core 依赖 MST。
-- [ ] **P1.4 扩展协议**：定义适配器挂载、初始投影、增量更新、输入、能力查询、销毁和插件上下文。验证冲突命令、缺失依赖、循环依赖、安装失败清理和逆序卸载。独立的新内核入口不得经旧入口重导出 Fabric。
+- [ ] **P1.3 统一读写**：通过 `getState()` 和 `subscribe` 提供实例级快照及选择器订阅；通过 `commands` 发起写入，事务负责批量提交或回滚，`on` 通知副作用。区分文档、会话和预览。旧 setter 只做兼容，不让 Core 依赖 MST。
+- [ ] **P1.4 插件运行时**：在 `plugin/` 实现 `definePlugin`、注册和清理，在 `plugins/` 放最小历史插件及默认组合。验证 `plugins` 追加、`defaultPlugins` 单项配置和全关、依赖缺失、循环依赖、命令冲突、安装失败清理与逆序卸载。
+- [ ] **P1.5 渲染接口与子路径**：在 Core 的 `renderer/types.ts` 定义挂载、全量及增量渲染、选区、视口、尺寸、输入、可选能力和销毁接口。按[包内分层与入口](./README.md#包内分层与入口)设计 `@ydesign/core/headless`，不得通过根入口或默认插件间接导入 Fabric。
 
-**验收证据**：无 DOM、未安装 Fabric 的最小消费者能加载纯文档、修改、撤销、序列化；未变化的快照引用稳定，取消订阅后不再回调。P0 的旧入口仍可构建，未知数据不会被静默删除。
+**验收证据**：无 DOM、不加载 Fabric 的内核测试能修改和序列化纯文档；开启历史插件可撤销，关闭后仍能更新状态和通知。未变化的快照引用稳定，取消订阅后不再回调。批量失败不产生部分写入。P0 的旧入口仍可构建，未知数据不会被静默删除。
 
 **回退**：保持新入口未启用，继续使用旧读写器和原始工程。若版本转换有损，停止写回。
 
-## P2 用矩形验证整条链路
+## P2 用矩形验证默认 Fabric 和自定义 Renderer
 
 **前置**：P1 协议可独立运行。对照 [ObjectsHandler](../../packages/core/src/handlers/ObjectsHandler.ts)、[EventHandler](../../packages/core/src/handlers/EventHandler.ts)、[AnglePicker](../../packages/react-editor/src/toolbar/angle-picker.tsx) 和 [CanvasView](../../packages/react-editor/src/canvas-view/canvas-view.ts)。
 
-- [ ] **P2.1 双适配器**：实现 Fabric 的矩形投影和最小 SVG 测试实现。复用同一份文档、命令、选择器和断言；SVG 仅用来验证协议，不承诺完整第二引擎。
+- [ ] **P2.1 内置与注入**：在 Core 的 `renderer/fabric/` 实现默认 `FabricRenderer` 的矩形渲染。用一个只记录变更并能模拟输入的测试 Renderer 验证注入，无须开发或发布 SVG 引擎。两条路径共用同一套文档、命令、通用插件和选择器。
 - [ ] **P2.2 两种输入**：工具栏输入角度和指针拖拽共用变换命令。移动按帧预览，结束提交一次，取消恢复初始状态。回写的原生事件不得再次产生用户命令。
 - [ ] **P2.3 订阅与兼容**：角度读数从实例快照更新，去掉新路径上的手动 `refresh()`。旧命令在新实例中只转发；未支持的工程仍由旧实例打开。
 
-**验收证据**：两个适配器分别执行以下脚本，比较文档、选区、变更通知和历史计数；浮点坐标采用 P1 定义的容差。
+**验收证据**：Fabric 在浏览器中验证实际交互和画面；测试 Renderer 模拟相同输入，断言收到的增量更新、文档、选区、变更通知和历史计数。浮点坐标采用 P1 定义的容差。测试实现不承担视觉一致性验收。
 
 1. 单选矩形输入 `-90°`，确认显示和规范化角度一致、中心不动。锁定旋转后重试，文档和历史不变。
 2. 多选两个初始角度不同的矩形，绕共同中心旋转；相对角度保持，工具栏显示整体角度。
@@ -75,11 +77,11 @@
 
 ## P3 按依赖迁移插件与多页历史
 
-**前置**：P2 在两个适配器通过。按[职责索引](./README.md#handler-迁移索引)拆分 [Handler](../../packages/core/src/handlers)，对照 [文档时间线](../../packages/core/src/document/history.ts)、[页内历史](../../packages/core/src/handlers/HistoryHandler.ts) 和 [MST 协调逻辑](../../packages/react-editor/src/store/store.ts)。
+**前置**：P2 的 Fabric 交互和自定义 Renderer 注入验证通过。按[职责索引](./README.md#handler-迁移索引)拆分 [Handler](../../packages/core/src/handlers)，对照 [文档时间线](../../packages/core/src/document/history.ts)、[页内历史](../../packages/core/src/handlers/HistoryHandler.ts) 和 [MST 协调逻辑](../../packages/react-editor/src/store/store.ts)。
 
 - [ ] **P3.1 通用编辑**：迁移选择、变换、组合、锁定、图层、对齐、视口和快捷键。校验组与叶子选区、隐藏和图层排序；辅助对象不参与用户图层索引。
 - [ ] **P3.2 页面和历史**：统一页面增删、移动、替换与元素操作的时间线。切页前处理裁剪和暂态，复原时按目标页 ID 恢复。一次批量编辑只记一项，撤销后新编辑清空重做分支。
-- [ ] **P3.3 内容能力**：先迁移文本及图片，再迁移裁剪、滤镜、描边、消除笔。保留局部文字样式、字体资源和裁剪原图。缺失能力时禁用相关命令或留在兼容路径，不用空值覆盖未知效果。
+- [ ] **P3.3 通用与专用插件**：先迁移文本及图片。裁剪、滤镜、描边、消除笔可声明 `renderer: 'fabric'`，保留原生实现；只把文档参数与提交逻辑接入统一写入路径。保留局部文字样式、字体资源和裁剪原图。其他引擎可提供替代插件或禁用功能，不用空值覆盖未知效果。
 - [ ] **P3.4 辅助绘制与导出**：迁移标尺、吸附、参考线、尺寸控件、缩略图和图像导出；区分普通设计内容与不应导出的交互覆盖层。
 
 **验收证据**：补齐以下跨模块回归，不能只看单个 Handler 是否能调用。
@@ -94,7 +96,7 @@
 
 **前置**：P3 对应命令和选择器可用。起点是 [WorkspaceCanvas](../../packages/react-editor/src/canvas/workspace-canvas.tsx)、[选区 Hooks](../../packages/react-editor/src/canvas-view/use-canvas-view.ts)、[SidePanel](../../packages/react-editor/src/side-panel/side-panel.tsx)、[Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 和 [主题模块](../../packages/react-editor/src/theme/themes.ts)。
 
-- [ ] **P4.1 无头绑定**：Provider 按实例提供编辑器，Workspace 只提供挂载容器。把角度、图层、文本和图片等控件迁至命令及选择器，移除新路径里的全局 `canvasView`、原生访问和强制刷新。
+- [ ] **P4.1 包内 React 绑定**：在 `@ydesign/react-editor` 内提供实例级 Provider 和 `@ydesign/react-editor/hooks` 子路径，Workspace 只提供挂载容器。把角度、图层、文本和图片等控件迁至命令及选择器，移除新路径里的全局 `canvasView`、原生访问和强制刷新。
 - [ ] **P4.2 UI 扩展**：验证 Section 排序、替换、移除与默认面板回退；工具栏 Slots 支持默认、隐藏和替换。公开可复用的基础控件，保留旧 `store`、`sections` 和 `components` 的迁移入口。
 - [ ] **P4.3 主题**：在编辑器根节点应用预设、亮暗模式、`--yd-*` 变量和稳定选择器。检查 [CSS](../../packages/react-editor/src/styles/globals.css) 对宿主的影响，让 Portal 继承对应实例主题，单独同步选框和控制点样式。
 
@@ -106,10 +108,10 @@
 
 **前置**：P0–P4 有可复核的通过记录。核对 [根脚本](../../package.json)、[Core 包](../../packages/core/package.json)、[React 包](../../packages/react-editor/package.json) 与 [发布说明](../../RELEASING.md)。
 
-- [ ] **P5.1 发布前验证**：在独立消费项目验证默认入口开箱可用；自定义入口未安装 Fabric 也可编译和运行，检查产物依赖图与类型声明。检查新增包是否纳入构建和发布过滤器。
+- [ ] **P5.1 发布前验证**：用独立消费项目验证 `@ydesign/core` 默认创建 Fabric 和内置插件，也能接收自定义 `renderer`。再从 `@ydesign/core/headless` 注入测试 Renderer，仅使用通用插件，检查构建产物、运行时依赖图与类型声明均不引入 Fabric。核对子路径和旧入口均可解析。Fabric 仍是 Core 的安装依赖，本轮不要求从安装树中移除。
 - [ ] **P5.2 集成回归**：重跑 P0 样例，验证 Demo、iframe、JS/TS 脚手架、PSD 和证件照路径。对单页、工程、草稿分别做旧读新写再旧读，记录无法无损降级的功能。
 - [ ] **P5.3 切换与弃用**：附迁移示例和旧入口映射，先切默认实现并保留显式旧入口。另行确认弃用版本、窗口、剩余调用方和回退条件后才能移除。不得在同一次切换中删除兼容层。
 
-**验收证据**：归档构建结果、消费者依赖检查、旧工程往返记录和回退演练。当前仓库已有 `pnpm typecheck`、`pnpm build:libs`、`pnpm --filter @ydesign/psd-import test`；它们分别检查类型、当前库构建和 PSD 转换，不代替双适配器、浏览器或消费者验收。新增脚本在实际落地后再记录。
+**验收证据**：归档构建结果、消费者依赖检查、旧工程往返记录和回退演练。当前仓库已有 `pnpm typecheck`、`pnpm build:libs`、`pnpm --filter @ydesign/psd-import test`；它们分别检查类型、当前库构建和 PSD 转换，不代替 Renderer 注入、浏览器或消费者验收。新增脚本在实际落地后再记录。
 
 **回退**：恢复原默认入口或上一兼容版本，复查 P0 样例。保留转换前后工程副本，确认旧读入器可安全处理后再恢复写入。

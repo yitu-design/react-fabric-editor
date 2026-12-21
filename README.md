@@ -4,7 +4,7 @@
 
 ## 架构与 AI 接手
 
-- [架构与接手指南](./docs/architecture/README.md)：了解当前画布、状态和 UI 的调用关系，以及可替换渲染器与插件的目标边界。
+- [架构与接手指南](./docs/architecture/README.md)：了解现有调用关系与重构目标。计划在单个 Core 内统一数据同步和插件机制，默认使用 Fabric.js，允许注入自定义 `Renderer`。
 - [SDK 渐进迁移路线图](./docs/architecture/sdk-migration.md)：接手任务先看顶部进度记录，再按阶段核对兼容要求、验收和回退步骤。目标设计不代表已发布的 API。
 
 ## 仓库结构
