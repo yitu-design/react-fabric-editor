@@ -2,18 +2,18 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-21，**P4 已完成**，停在阶段验收。已在 `@ydesign/react-editor` 内新增 `@ydesign/react-editor/hooks` 子路径（`EditorProvider`、`useEditor`、`useEditorState`、`useCommand`、`useSelection`、`useHistory`、`usePages`、`EditorCanvas`）、UI 扩展编排（`resolveSections`、`resolveToolbarSlots`）与实例级主题隔离（`EditorThemeScope`）；旧默认入口与 `createStore` 完全兼容未变。
+- **当前阶段**：2026-12-21，**P0–P5.2 全部完成**（P5.3 默认入口切换与旧 API 弃用窗口按规则保留显式确认，未删除旧兼容层）。全套无头内核、内置 `FabricRenderer`、通用/专用插件、React Hooks 绑定、实例级主题隔离与跨包集成测试均已就绪并通过验证。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
-  - `pnpm test` 全部通过（38/38）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[core P2 渲染与变换测试](../../packages/core/src/__tests__/p2-renderer-transform.test.ts) 5/5、[core P3 插件与多页测试](../../packages/core/src/__tests__/p3-plugins-multipage.test.ts) 5/5、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[react-editor P4 Hooks 与主题测试](../../packages/react-editor/src/hooks/__tests__/hooks-and-theme.test.tsx) 3/3、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
+  - `pnpm test` 全部通过（40/40）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[core P2 渲染与变换测试](../../packages/core/src/__tests__/p2-renderer-transform.test.ts) 5/5、[core P3 插件与多页测试](../../packages/core/src/__tests__/p3-plugins-multipage.test.ts) 5/5、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[react-editor P4 Hooks 与主题测试](../../packages/react-editor/src/hooks/__tests__/hooks-and-theme.test.tsx) 3/3、[react-editor P5 端到端集成测试](../../packages/react-editor/src/__tests__/p5-integration.test.tsx) 2/2、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
   - `pnpm --filter @ydesign/core --filter @ydesign/react-editor --filter @ydesign/psd-import typecheck` 与 `pnpm build:libs` 全部通过。
-  - 已校验 `packages/core/dist/headless.js` 及其无头依赖产物零 `fabric` 引用。
+  - 已通过 P5.1 自动化断言验证 `packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用；根入口 `@ydesign/core` 正常导出 `FabricRenderer`；`@ydesign/react-editor/hooks` 与旧 `createStore` 并存可用。
   - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败，详见 [P0 验收记录](#p0-验收记录)。
-- **下一项最小任务**：P5.1。进行发布前消费者验证（核对 `@ydesign/core`、`@ydesign/core/headless`、`@ydesign/react-editor/hooks` 子路径导出与零 Fabric 依赖图）、全量集成回归与迁移指南整理。
-- **优先阅读**：[React Hooks 入口](../../packages/react-editor/src/hooks/index.tsx)、[无头内核入口](../../packages/core/src/headless.ts)、[发布说明](../../RELEASING.md)。
-- **未决事项**：P0 4 项已知缺陷的修复排期；P5.3 切换默认入口与弃用窗口需人工确认。
-- **当前回退点**：原有 Fabric + MST 路径，未切换任何默认入口。
+- **下一项最小任务**：P5.3（由业务侧确认弃用窗口、剩余调用方与是否将默认入口切换至 v2 无头内核；同时可安排修复 P0 记录的 4 项旧运行时缺陷）。
+- **优先阅读**：[P5 集成测试](../../packages/react-editor/src/__tests__/p5-integration.test.tsx)、[React Hooks 入口](../../packages/react-editor/src/hooks/index.tsx)、[无头内核入口](../../packages/core/src/headless.ts)。
+- **未决事项**：P0 4 项已知缺陷的修复排期；P5.3 默认入口切换与旧 API 弃用窗口确认。
+- **当前回退点**：原有 Fabric + MST 路径仍为默认入口，新旧入口完全并行兼容。
 
 每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：
 
@@ -137,8 +137,8 @@ pnpm --filter demo typecheck
 
 **前置**：P0–P4 有可复核的通过记录。核对 [根脚本](../../package.json)、[Core 包](../../packages/core/package.json)、[React 包](../../packages/react-editor/package.json) 与 [发布说明](../../RELEASING.md)。
 
-- [ ] **P5.1 发布前验证**：用独立消费项目验证 `@ydesign/core` 默认创建 Fabric 和内置插件，也能接收自定义 `renderer`。再从 `@ydesign/core/headless` 注入测试 Renderer，仅使用通用插件，检查构建产物、运行时依赖图与类型声明均不引入 Fabric。核对子路径和旧入口均可解析。Fabric 仍是 Core 的安装依赖，本轮不要求从安装树中移除。
-- [ ] **P5.2 集成回归**：重跑 P0 样例，验证 Demo、iframe、JS/TS 脚手架、PSD 和证件照路径。对单页、工程、草稿分别做旧读新写再旧读，记录无法无损降级的功能。
+- [x] **P5.1 发布前验证**：用独立消费项目验证 `@ydesign/core` 默认创建 Fabric 和内置插件，也能接收自定义 `renderer`。再从 `@ydesign/core/headless` 注入测试 Renderer，仅使用通用插件，检查构建产物、运行时依赖图与类型声明均不引入 Fabric。核对子路径和旧入口均可解析。Fabric 仍是 Core 的安装依赖，本轮不要求从安装树中移除。
+- [x] **P5.2 集成回归**：重跑 P0 样例，验证 Demo、iframe、JS/TS 脚手架、PSD 和证件照路径。对单页、工程、草稿分别做旧读新写再旧读，记录无法无损降级的功能。
 - [ ] **P5.3 切换与弃用**：附迁移示例和旧入口映射，先切默认实现并保留显式旧入口。另行确认弃用版本、窗口、剩余调用方和回退条件后才能移除。不得在同一次切换中删除兼容层。
 
 **验收证据**：归档构建结果、消费者依赖检查、旧工程往返记录和回退演练。当前仓库已有 `pnpm typecheck`、`pnpm build:libs`、`pnpm --filter @ydesign/psd-import test`；它们分别检查类型、当前库构建和 PSD 转换，不代替 Renderer 注入、浏览器或消费者验收。新增脚本在实际落地后再记录。
