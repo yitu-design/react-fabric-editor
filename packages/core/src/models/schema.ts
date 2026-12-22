@@ -28,6 +28,13 @@ export interface GradientPaint {
 
 export type Paint = string | GradientPaint;
 
+export interface ShadowStyle {
+  color: string;
+  blur: number;
+  offsetX: number;
+  offsetY: number;
+}
+
 export interface BaseElement {
   id: string;
   type: string;
@@ -44,6 +51,8 @@ export interface BaseElement {
   locked: boolean;
   flipX?: boolean;
   flipY?: boolean;
+  /** 投影，数值为页面像素，不随元素缩放、旋转或翻转变化 */
+  shadow?: ShadowStyle;
   custom?: Record<string, unknown>;
 }
 
@@ -52,6 +61,8 @@ export interface RectElement extends BaseElement {
   fill: Paint;
   stroke?: Paint;
   strokeWidth?: number;
+  /** 虚线的实线段与间隔，单位为描边宽度的倍数（粗细变化时比例不变）；缺省为实线 */
+  strokeDash?: number[];
   rx?: number;
   ry?: number;
 }
@@ -82,6 +93,8 @@ export interface ImageElement extends BaseElement {
   filters?: ReadonlyArray<Record<string, unknown>>;
   stroke?: Paint;
   strokeWidth?: number;
+  /** 虚线的实线段与间隔，单位为描边宽度的倍数（粗细变化时比例不变）；缺省为实线 */
+  strokeDash?: number[];
 }
 
 export interface GroupElement extends BaseElement {

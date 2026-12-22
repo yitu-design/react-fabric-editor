@@ -742,3 +742,98 @@ describe('真实画布：背景与视口、导出', () => {
     expect(alphaAt(canvas.toCanvasElement())).toBe(0);
   });
 });
+
+describe('真实画布：翻转与图形样式', () => {
+  /** 左红右蓝 */
+  const SPLIT = `data:image/svg+xml;utf8,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="100" height="100" fill="#ff0000"/><rect x="100" width="100" height="100" fill="#0000ff"/></svg>'
+  )}`;
+  const pixel = (canvas: any, x: number, y: number) => {
+    canvas.renderAll();
+    const vpt = canvas.viewportTransform;
+    const ratio = canvas.getRetinaScaling();
+    const d = canvas.lowerCanvasEl
+      .getContext('2d')
+      .getImageData(Math.round((x * vpt[0] + vpt[4]) * ratio), Math.round((y * vpt[3] + vpt[5]) * ratio), 1, 1).data;
+    return [d[0], d[1], d[2]];
+  };
+
+  it('图片水平翻转后像素左右互换，位置不变，可撤销', async () => {
+    const { editor, renderer, canvas } = setup();
+    editor.commands.addImage({ id: 'i1', src: SPLIT, x: 100, y: 100, width: 200, height: 100 });
+    await load();
+    expect(pixel(canvas, 150, 150)).toEqual([255, 0, 0]);
+    editor.select(['i1']);
+    editor.commands.flipSelection('horizontal');
+    expect(pixel(canvas, 150, 150)).toEqual([0, 0, 255]);
+    expect(element(editor, 'i1')).toMatchObject({ x: 100, y: 100, flipX: true });
+    editor.commands.flipSelection('vertical');
+    expect(element(editor, 'i1')).toMatchObject({ flipX: true, flipY: true });
+    // 翻转后继续拖动，翻转状态保持
+    drag(renderer, [200, 150], [240, 170]);
+    expect(element(editor, 'i1')).toMatchObject({ x: 140, y: 120, flipX: true, flipY: true });
+    expectInSync(editor, renderer, 'i1');
+    editor.commands.undo();
+    editor.commands.undo();
+    editor.commands.undo();
+    expect(pixel(canvas, 150, 150)).toEqual([255, 0, 0]);
+  });
+
+  it('多选翻转以选区中心整体镜像，翻转两次复原；锁定元素不参与', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100, 100, 60, { rotation: 30 }));
+    editor.commands.addRect(rect('r2', 300, 200, 80, 80));
+    const before = structuredClone(elements(editor));
+    editor.select(['r1', 'r2']);
+    editor.commands.flipSelection('horizontal');
+    expect(element(editor, 'r1')).toMatchObject({ y: 100, rotation: 330, flipX: true });
+    expect(element(editor, 'r1').x).toBeGreaterThan(element(editor, 'r2').x);
+    expectInSync(editor, renderer, 'r1');
+    expectInSync(editor, renderer, 'r2');
+    editor.commands.flipSelection('horizontal');
+    for (const el of before) {
+      const now = element(editor, el.id);
+      expect(now.x).toBeCloseTo(el.x, 3);
+      expect(now.rotation).toBeCloseTo(el.rotation, 3);
+      expect(now.flipX).toBe(false);
+    }
+    editor.commands.lockSelection();
+    const revision = editor.getState().revision;
+    editor.commands.flipSelection('vertical');
+    expect(editor.getState().revision).toBe(revision);
+  });
+
+  it('填充、描边、虚线、投影同步到画布；虚线间隔随描边宽度变化', () => {
+    const { editor, renderer, canvas } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.select(['r1']);
+    const obj = objectOf(renderer, 'r1');
+    editor.commands.setSelectionStyle({ fill: '#00ff00' });
+    expect(pixel(canvas, 150, 130)).toEqual([0, 255, 0]);
+    editor.commands.setSelectionStyle({ strokeDash: [2, 1], strokeWidth: 10 });
+    expect(obj).toMatchObject({ stroke: '#000000', strokeWidth: 10, strokeDashArray: [20, 10] });
+    editor.commands.setSelectionStyle({ strokeWidth: 4 });
+    expect(obj.strokeDashArray).toEqual([8, 4]);
+    editor.commands.setSelectionStyle({ strokeDash: null });
+    expect(obj.strokeDashArray).toBeNull();
+    editor.commands.setSelectionStyle({ shadow: { color: '#000000', blur: 0, offsetX: 30, offsetY: 30 } });
+    expect(pixel(canvas, 215, 180)).toEqual([0, 0, 0]);
+    editor.commands.setSelectionStyle({ shadow: null });
+    expect(pixel(canvas, 215, 180)).toEqual([255, 255, 255]);
+    expect('shadow' in element(editor, 'r1')).toBe(false);
+  });
+
+  it('拖动缩放过程中圆角保持文档数值，松手前后一致', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100, 100, 100));
+    editor.select(['r1']);
+    editor.commands.setSelectionStyle({ cornerRadius: 20 });
+    const obj = objectOf(renderer, 'r1') as any;
+    drag(renderer, [200, 200], [300, 300], false);
+    expect(obj.scaleX).toBeGreaterThan(1.5);
+    expect(obj.rx * obj.scaleX).toBeCloseTo(20, 4);
+    document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 300, clientY: 300 }));
+    expect(obj).toMatchObject({ scaleX: 1, rx: 20, ry: 20 });
+    expect(element(editor, 'r1')).toMatchObject({ rx: 20, ry: 20 });
+  });
+});

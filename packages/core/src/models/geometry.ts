@@ -43,6 +43,17 @@ export function unionBounds(list: readonly Bounds[]): Bounds {
   };
 }
 
+/**
+ * 沿页面坐标轴镜像元素：以 `axis` 为对称轴（水平翻转为 x 坐标，垂直翻转为 y 坐标）。
+ * 镜像会反转旋转方向，因此角度取反并切换对应的翻转标记。
+ */
+export function mirrorElement(el: DesignElement, direction: 'horizontal' | 'vertical', axis: number): Partial<DesignElement> {
+  const rotation = normalizeAngle(-el.rotation);
+  return direction === 'horizontal'
+    ? { x: roundGeometry(2 * axis - el.x - el.width), rotation, flipX: !el.flipX }
+    : { y: roundGeometry(2 * axis - el.y - el.height), rotation, flipY: !el.flipY };
+}
+
 /** 解组时把组的位移、缩放、旋转、翻转与透明度折算到子元素，保持画面不变 */
 export function detachFromGroup(group: GroupElement, child: DesignElement): DesignElement {
   const flipX = group.flipX ? -1 : 1;

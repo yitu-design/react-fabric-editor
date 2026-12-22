@@ -15,6 +15,7 @@ import {
   type GroupElement,
   type Paint,
   type RectElement,
+  type ShadowStyle,
   type UnknownElement,
 } from './schema';
 import { normalizePaint, toLegacyPaint } from './paint';
@@ -34,6 +35,24 @@ function assertSupportedVersion(version: string) {
   }
 }
 
+function legacyShadow(input: unknown): ShadowStyle | undefined {
+  if (!input || typeof input !== 'object') return undefined;
+  const s = input as Record<string, unknown>;
+  return {
+    color: typeof s.color === 'string' ? s.color : 'rgb(0,0,0)',
+    blur: Number(s.blur) || 0,
+    offsetX: Number(s.offsetX) || 0,
+    offsetY: Number(s.offsetY) || 0,
+  };
+}
+
+/** 旧格式虚线为像素值，新模型为描边宽度的倍数 */
+function legacyStrokeDash(obj: Record<string, unknown>): number[] | undefined {
+  const width = Number(obj.strokeWidth);
+  if (!Array.isArray(obj.strokeDashArray) || obj.strokeDashArray.length === 0 || !(width > 0)) return undefined;
+  return obj.strokeDashArray.map(n => Number(n) / width);
+}
+
 function legacyObjectToElement(obj: Record<string, unknown>, index: number): DesignElement {
   const id = typeof obj.id === 'string' && obj.id ? obj.id : `el-${index}`;
   const base = {
@@ -51,6 +70,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number): Des
     locked: Boolean(obj.locked || (obj.lockMovementX && obj.lockMovementY)),
     flipX: typeof obj.flipX === 'boolean' ? obj.flipX : undefined,
     flipY: typeof obj.flipY === 'boolean' ? obj.flipY : undefined,
+    shadow: legacyShadow(obj.shadow),
   };
 
   if (obj.type === 'rect') {
@@ -60,6 +80,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number): Des
       fill: normalizePaint(obj.fill, '#000000'),
       stroke: obj.stroke as Paint | undefined,
       strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : undefined,
+      strokeDash: legacyStrokeDash(obj),
       rx: typeof obj.rx === 'number' ? obj.rx : undefined,
       ry: typeof obj.ry === 'number' ? obj.ry : undefined,
     };
@@ -92,6 +113,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number): Des
       filters: Array.isArray(obj.filters) ? deepClone(obj.filters as Record<string, unknown>[]) : undefined,
       stroke: obj.stroke as Paint | undefined,
       strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : undefined,
+      strokeDash: legacyStrokeDash(obj),
     };
   }
 
@@ -147,6 +169,7 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
     locked: el.locked,
     ...(el.flipX !== undefined ? { flipX: el.flipX } : {}),
     ...(el.flipY !== undefined ? { flipY: el.flipY } : {}),
+    ...(el.shadow ? { shadow: { ...el.shadow, nonScaling: true } } : {}),
   };
 
   if (el.type === 'rect') {
@@ -155,6 +178,7 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
       fill: toLegacyPaint(el.fill, '#000000'),
       ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
       ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
+      ...(el.strokeDash ? { strokeDashArray: el.strokeDash.map(n => n * (el.strokeWidth ?? 0)) } : {}),
       ...(el.rx !== undefined ? { rx: el.rx } : {}),
       ...(el.ry !== undefined ? { ry: el.ry } : {}),
     };
@@ -183,6 +207,7 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
       ...(el.filters ? { filters: deepClone(el.filters) } : {}),
       ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
       ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
+      ...(el.strokeDash ? { strokeDashArray: el.strokeDash.map(n => n * (el.strokeWidth ?? 0)) } : {}),
     };
   }
 

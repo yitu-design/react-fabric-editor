@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { createEditor, createFabricEffectsPlugin, type HeadlessEditor } from '@ydesign/core/headless';
+import { createEditor, createFabricEffectsPlugin, getSupportedStyles, type HeadlessEditor } from '@ydesign/core/headless';
 import {
   FabricRenderer,
   createCustomPlugin,
@@ -26,6 +26,7 @@ import {
 } from '@ydesign/react-editor/hooks';
 import { OpacityControl, PositionPanel } from './components/ArrangeControls';
 import { BackgroundControls } from './components/BackgroundControls';
+import { FlipControl, ShadowControl, ShapeStyleBar } from './components/StyleControls';
 import { ZoomBar } from './components/ZoomBar';
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
@@ -119,6 +120,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
 
   const isLocked = elements.length > 0 && elements.every(e => e.locked);
   const selectedImage = elements.length === 1 && elements[0].type === 'image' ? elements[0] : null;
+  const hasShape = elements.some(el => getSupportedStyles(el).includes('fill'));
 
   return (
     <div style={{ borderBottom: '1px solid var(--yd-border)', background: 'var(--yd-bg)', color: 'var(--yd-fg)' }}>
@@ -164,6 +166,8 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
         </label>
         <PositionPanel />
         <OpacityControl />
+        <FlipControl disabled={cropping} />
+        <ShadowControl />
         <button onClick={() => duplicateSelection()} disabled={selectionIds.length === 0}>
           复制 (⌘D)
         </button>
@@ -195,12 +199,15 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
           borderTop: '1px solid var(--yd-border)',
           fontSize: 13,
           whiteSpace: 'nowrap',
-          overflowX: 'auto',
-          overflowY: 'hidden',
+          // 图形工具含弹出面板，不能被裁掉
+          overflowX: hasShape ? 'visible' : 'auto',
+          overflowY: hasShape ? 'visible' : 'hidden',
         }}
       >
-        <strong>图片效果：</strong>
-        {selectedImage ? (
+        <strong>{hasShape ? '图形样式：' : '图片效果：'}</strong>
+        {hasShape ? (
+          <ShapeStyleBar />
+        ) : selectedImage ? (
           <>
             <span>描边</span>
             <button disabled={!toggles.imageStroke} onClick={() => applyImageStroke(selectedImage.id, '#000000', 0)}>
@@ -245,7 +252,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
             </button>
           </>
         ) : (
-          <span style={{ opacity: 0.55 }}>选中图片元素后可在此调整描边与滤镜</span>
+          <span style={{ opacity: 0.55 }}>选中图片或图形后可在此调整样式</span>
         )}
       </div>
     </div>

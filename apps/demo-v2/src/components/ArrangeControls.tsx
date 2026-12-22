@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import type { AlignMode, ArrangeMode, DistributeDirection } from '@ydesign/core/headless';
 import { useCommand, usePages, useSelection } from '@ydesign/react-editor/hooks';
+import { Popover } from './Popover';
 
 const ARRANGE: ReadonlyArray<[ArrangeMode, string]> = [
   ['forward', '上移一层'],
@@ -25,65 +26,6 @@ const DISTRIBUTE: ReadonlyArray<[DistributeDirection, string]> = [
 
 const gridStyle: React.CSSProperties = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 };
 const dividerStyle: React.CSSProperties = { height: 1, margin: '10px 0', background: 'var(--yd-border)' };
-
-/** 点击按钮展开的面板；点击外部或按 Esc 关闭 */
-function Popover({ label, disabled, children }: { label: string; disabled: boolean; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const visible = open && !disabled;
-
-  useEffect(() => {
-    if (disabled) setOpen(false);
-  }, [disabled]);
-
-  useEffect(() => {
-    if (!visible) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      // 只关闭面板，不触发编辑器的“取消选中”
-      e.stopPropagation();
-      setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown, true);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [visible]);
-
-  return (
-    <div ref={rootRef} style={{ position: 'relative' }}>
-      <button aria-expanded={visible} disabled={disabled} onClick={() => setOpen(v => !v)}>
-        {label}
-      </button>
-      {visible && (
-        <div
-          role="dialog"
-          aria-label={label}
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 8px)',
-            left: 0,
-            zIndex: 20,
-            width: 220,
-            padding: 12,
-            borderRadius: 8,
-            border: '1px solid var(--yd-border)',
-            background: 'var(--yd-bg)',
-            color: 'var(--yd-fg)',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.16)',
-          }}
-        >
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
 
 /** 位置面板：图层顺序、对齐、分布 */
 export function PositionPanel() {

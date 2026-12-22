@@ -42,11 +42,12 @@ export * from './renderer/types';
 export * from './store/editor-store';
 export * from './plugin/types';
 export { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
-export { createEditingPlugin, type AlignMode, type ArrangeMode, type DistributeDirection } from './plugins/editing';
+export { createEditingPlugin, type AlignMode, type ArrangeMode, type DistributeDirection, type FlipDirection } from './plugins/editing';
 export { createFabricEffectsPlugin } from './plugins/fabric-effects';
 export { createGuidesPlugin } from './plugins/guides';
 export { createHotkeysPlugin, type HotkeyHandler, type HotkeysPluginOptions } from './plugins/hotkeys';
 export { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
+export { getSupportedStyles, type StyleKey, type StylePatch } from './models/style';
 export { getElementBounds, unionBounds, type Bounds } from './models/geometry';
 export {
   gradientToFabricOptions,

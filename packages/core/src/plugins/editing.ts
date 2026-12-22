@@ -1,12 +1,14 @@
 import { nanoid } from 'nanoid';
 import { deepClone } from '../document/document';
-import { detachFromGroup, getElementBounds, roundGeometry, unionBounds } from '../models/geometry';
+import { detachFromGroup, getElementBounds, mirrorElement, roundGeometry, unionBounds } from '../models/geometry';
 import { normalizePaint } from '../models/paint';
 import { GEOMETRY_EPSILON, type DesignElement, type DesignPage, type GroupElement, type Paint } from '../models/schema';
+import { resolveStylePatch, type StylePatch } from '../models/style';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
 
 export type AlignMode = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
 export type DistributeDirection = 'horizontal' | 'vertical';
+export type FlipDirection = 'horizontal' | 'vertical';
 export type ArrangeMode = 'forward' | 'backward' | 'front' | 'back';
 
 /** 深拷贝元素并为自身及全部后代分配新 id */
@@ -17,7 +19,7 @@ function cloneWithNewIds(el: DesignElement): DesignElement {
 
 /**
  * 通用编辑插件（与渲染器无关）：
- * 组合/解组、锁定/解锁、图层排序、对齐/分布、复制/删除、透明度以及多页管理。
+ * 组合/解组、锁定/解锁、图层排序、对齐/分布、复制/删除、翻转、样式、透明度以及多页管理。
  * 选区类命令每次调用只产生一条历史；锁定元素不参与移动、对齐与分布。
  */
 export function createEditingPlugin(): EditorPlugin {
@@ -248,6 +250,35 @@ export function createEditingPlugin(): EditorPlugin {
             for (const el of targets) tx.updateElement(el.id, { opacity });
           },
           { mergeKey: `opacity:${targets.map(el => el.id).join(',')}` }
+        );
+      });
+
+      // 翻转：单选沿元素自身的轴原地翻转；多选以选区中心整体镜像。锁定元素不参与
+      ctx.registerCommand('flipSelection', (direction: FlipDirection) => {
+        const targets = getSelected().filter(el => !el.locked);
+        if (targets.length === 0) return;
+        const horizontal = direction === 'horizontal';
+        const b = unionBounds(targets.map(getElementBounds));
+        const axis = horizontal ? (b.minX + b.maxX) / 2 : (b.minY + b.maxY) / 2;
+        ctx.transaction(tx => {
+          for (const el of targets) {
+            if (targets.length > 1) tx.updateElement(el.id, mirrorElement(el, direction, axis));
+            else tx.updateElement(el.id, horizontal ? { flipX: !el.flipX } : { flipY: !el.flipY });
+          }
+        });
+      });
+
+      // 填充、描边、圆角、投影：只作用于支持该样式的元素；连续调整同一样式合并为一条历史
+      ctx.registerCommand('setSelectionStyle', (patch: StylePatch) => {
+        const updates = getSelected()
+          .map(el => ({ id: el.id, patch: resolveStylePatch(el, patch) }))
+          .filter(update => update.patch);
+        if (updates.length === 0) return;
+        ctx.transaction(
+          tx => {
+            for (const update of updates) tx.updateElement(update.id, update.patch!);
+          },
+          { mergeKey: `style:${Object.keys(patch).sort().join('+')}:${updates.map(u => u.id).join(',')}` }
         );
       });
 

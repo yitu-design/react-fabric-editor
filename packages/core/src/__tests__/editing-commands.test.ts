@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createEditor, getElementBounds, type HeadlessEditor } from '../headless';
+import { createEditor, exportLegacyDocument, importDocument, getElementBounds, type HeadlessEditor } from '../headless';
 
 const setup = (rects: Array<Record<string, unknown>>) => {
   const editor = createEditor({ width: 1000, height: 800 });
@@ -215,5 +215,42 @@ describe('快捷键扩展', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('图形样式', () => {
+  it('只作用于支持该样式的元素，连续调整合并为一条历史', () => {
+    const e = createEditor();
+    e.commands.addRect({ id: 'a' });
+    e.commands.addImage({ id: 'b', src: 'x' });
+    e.select(['a', 'b']);
+    for (const strokeWidth of [1, 2, 3]) e.commands.setSelectionStyle({ strokeWidth });
+    e.commands.setSelectionStyle({ cornerRadius: 8 });
+    const [a, b] = e.getState().document.pages[0].children as any[];
+    expect(a).toMatchObject({ strokeWidth: 3, stroke: '#000000', rx: 8, ry: 8 });
+    expect(b).toMatchObject({ strokeWidth: 3 });
+    expect(b.rx).toBeUndefined();
+    e.commands.undo();
+    e.commands.undo();
+    expect((e.getState().document.pages[0].children[0] as any).strokeWidth).toBeUndefined();
+    const { revision } = e.getState();
+    e.commands.setSelectionStyle({ shadow: null });
+    expect(e.getState().revision).toBe(revision);
+  });
+
+  it('投影与虚线可与旧格式互转', () => {
+    const shadow = { color: '#000000', blur: 4, offsetX: 2, offsetY: 3 };
+    const legacy = {
+      version: '7.4.0',
+      objects: [
+        { id: 'workarea', type: 'rect', width: 100, height: 100, fill: '#fff' },
+        { id: 'a', type: 'rect', width: 10, height: 10, fill: '#f00', stroke: '#000', strokeWidth: 5, strokeDashArray: [10, 5], shadow },
+      ],
+    };
+    const { document } = importDocument(legacy);
+    expect(document.pages[0].children[0]).toMatchObject({ strokeDash: [2, 1], shadow });
+    const json = JSON.stringify(exportLegacyDocument(document));
+    expect(json).toContain('"strokeDashArray":[10,5]');
+    expect(json).toContain('"blur":4');
   });
 });

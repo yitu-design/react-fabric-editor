@@ -1,0 +1,51 @@
+import { normalizePaint } from './paint';
+import type { DesignElement, Paint, ShadowStyle } from './schema';
+
+/** 选区样式补丁；`strokeDash` / `shadow` 传 null 表示移除 */
+export interface StylePatch {
+  fill?: Paint;
+  stroke?: Paint;
+  strokeWidth?: number;
+  strokeDash?: readonly number[] | null;
+  cornerRadius?: number;
+  shadow?: ShadowStyle | null;
+}
+
+export type StyleKey = keyof StylePatch;
+
+/** 各类元素支持的样式：命令据此过滤，UI 据此决定显示哪些控件；新增图形类型时只需在此登记 */
+const SUPPORTED_STYLES: Record<DesignElement['type'], readonly StyleKey[]> = {
+  rect: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'cornerRadius', 'shadow'],
+  image: ['stroke', 'strokeWidth', 'strokeDash', 'shadow'],
+  text: ['fill', 'shadow'],
+  group: ['shadow'],
+  unknown: [],
+};
+
+export function getSupportedStyles(el: Pick<DesignElement, 'type'>): readonly StyleKey[] {
+  return SUPPORTED_STYLES[el.type] ?? [];
+}
+
+const nonNegative = (value: number) => Math.max(0, Number.isFinite(value) ? value : 0);
+
+/** 样式补丁 → 该元素的字段补丁；没有实际变化时返回 null */
+export function resolveStylePatch(el: DesignElement, patch: StylePatch): Partial<DesignElement> | null {
+  const supported = getSupportedStyles(el);
+  const has = (key: StyleKey) => patch[key] !== undefined && supported.includes(key);
+  const current = el as unknown as Record<string, unknown>;
+  const next: Record<string, unknown> = {};
+
+  if (has('fill')) next.fill = normalizePaint(patch.fill, '#cccccc');
+  if (has('stroke')) next.stroke = normalizePaint(patch.stroke, '#000000');
+  if (has('strokeWidth')) {
+    next.strokeWidth = nonNegative(patch.strokeWidth!);
+    // 首次加描边时给默认颜色，否则设置了宽度也看不到
+    if (next.strokeWidth && !next.stroke && !current.stroke) next.stroke = '#000000';
+  }
+  if (has('strokeDash')) next.strokeDash = patch.strokeDash?.length ? [...patch.strokeDash] : undefined;
+  if (has('cornerRadius')) next.rx = next.ry = nonNegative(patch.cornerRadius!);
+  if (has('shadow')) next.shadow = patch.shadow ? { ...patch.shadow, blur: nonNegative(patch.shadow.blur) } : undefined;
+
+  const changed = Object.keys(next).some(key => JSON.stringify(next[key]) !== JSON.stringify(current[key]));
+  return changed ? (next as Partial<DesignElement>) : null;
+}

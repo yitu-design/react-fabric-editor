@@ -7,6 +7,7 @@ import {
   LayoutManager,
   Pattern,
   Rect,
+  Shadow,
   filters,
   util,
   type FabricObject,
@@ -451,13 +452,20 @@ export class FabricRenderer implements Renderer {
     const prev = this.models.get(obj);
     this.models.set(obj, el);
 
-    obj.set({ opacity: el.opacity, visible: el.visible });
+    obj.set({
+      opacity: el.opacity,
+      visible: el.visible,
+      // nonScaling：投影保持文档中的像素值，拖动缩放时不会先变大再跳回
+      shadow: el.shadow ? new Shadow({ ...el.shadow, nonScaling: true }) : null,
+    });
     this.setLocked(obj, el.locked);
 
     if (el.type === 'rect' || el.type === 'image') {
+      const strokeWidth = el.strokeWidth ?? 0;
       obj.set({
-        stroke: el.stroke !== undefined ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
-        strokeWidth: el.strokeWidth ?? 0,
+        stroke: el.stroke ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
+        strokeWidth,
+        strokeDashArray: el.strokeDash?.map(n => n * strokeWidth) ?? null,
         // 缩放过程中描边保持文档中的粗细
         strokeUniform: true,
       });
@@ -493,6 +501,17 @@ export class FabricRenderer implements Renderer {
       obj.set({ width: el.width, height: el.height, scaleX: el.scaleX, scaleY: el.scaleY });
     }
     obj.setCoords();
+  }
+
+  /** 拖动缩放期间抵消 scale 对圆角的拉伸，使圆角始终等于文档中的数值 */
+  private keepCornerRadius(target: FabricObject): void {
+    const objects = target instanceof ActiveSelection ? target.getObjects() : [target];
+    for (const obj of objects) {
+      const el = this.models.get(obj);
+      if (el?.type !== 'rect' || !(el.rx || el.ry)) continue;
+      const scaling = obj.getObjectScaling();
+      obj.set({ rx: (el.rx ?? 0) * el.scaleX / scaling.x, ry: (el.ry ?? 0) * el.scaleY / scaling.y });
+    }
   }
 
   private setLocked(obj: FabricObject, locked: boolean): void {
@@ -716,7 +735,10 @@ export class FabricRenderer implements Renderer {
     };
 
     canvas.on('object:moving', e => schedulePreview(e.target));
-    canvas.on('object:scaling', e => schedulePreview(e.target));
+    canvas.on('object:scaling', e => {
+      this.keepCornerRadius(e.target);
+      schedulePreview(e.target);
+    });
     canvas.on('object:rotating', e => schedulePreview(e.target));
     canvas.on('object:modified', e => {
       this.cancelPendingPreview();

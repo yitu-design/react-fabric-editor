@@ -133,3 +133,27 @@ it('背景：透明度与渐变', async () => {
   // 撤销「切回纯色」后回到径向渐变，起点透明度仍为刚才设置的 40%
   await expect.element(page.getByRole('slider', { name: '渐变起点透明度' })).toHaveValue('40');
 });
+
+it('翻转、投影与图形样式', async () => {
+  await expect.element(button('翻转')).toBeDisabled();
+  await page.getByText('image · img-1').click();
+  await button('翻转').click();
+  await button('水平翻转').click();
+  await expect.element(button('撤销 (⌘Z)')).toBeEnabled();
+  await expect.element(button('填充')).not.toBeInTheDocument();
+
+  await page.getByText('rect · rect-1').click();
+  await button('填充').click();
+  await page.getByRole('slider', { name: '填充透明度' }).fill('50');
+  await expect.element(page.getByRole('slider', { name: '填充透明度' })).toHaveValue('50');
+  await button('描边').click();
+  await button('虚线').click();
+  await expect.element(page.getByRole('slider', { name: '描边宽度' })).toHaveValue('10');
+  await expect.element(button('虚线')).toHaveAttribute('aria-pressed', 'true');
+  await button('圆角').click();
+  await page.getByRole('slider', { name: '圆角大小' }).fill('12');
+  await button('投影').click();
+  await page.getByRole('checkbox', { name: '启用投影' }).click();
+  await page.getByRole('slider', { name: '水平偏移' }).fill('40');
+  await expect.element(page.getByRole('slider', { name: '水平偏移' })).toHaveValue('40');
+});
