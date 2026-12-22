@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { createEditor, createFabricEffectsPlugin, getSupportedStyles, type HeadlessEditor } from '@ydesign/core/headless';
+import { createEditor, createFabricEffectsPlugin, getSupportedStyles, type HeadlessEditor, type LineElement, type ShapeGeometry } from '@ydesign/core/headless';
 import {
   FabricRenderer,
   createCustomPlugin,
+  createDrawPlugin,
   createGuidelinesPlugin,
   createImageCropPlugin,
   createImageFiltersPlugin,
   createImageStrokePlugin,
   createResizePlugin,
   createRulerPlugin,
+  createShapeControlsPlugin,
   createWorkareaPlugin,
   defineFabricPlugin,
 } from '@ydesign/core';
@@ -28,7 +30,7 @@ import { OpacityControl, PositionPanel } from './components/ArrangeControls';
 import { BackgroundControls } from './components/BackgroundControls';
 import { ImportExportControls } from './components/ImportExportControls';
 import { Popover } from './components/Popover';
-import { FlipControl, ShadowControl, ShapeGrid, ShapeStyleBar } from './components/StyleControls';
+import { DrawControl, FlipControl, LineStyleBar, ShadowControl, ShapeGrid, ShapeStyleBar } from './components/StyleControls';
 import { ZoomBar } from './components/ZoomBar';
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
@@ -108,7 +110,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
     editor.select([id]);
   };
 
-  const handleAddShape = (geometry: any, aspect: number) => {
+  const handleAddShape = (geometry: ShapeGeometry, aspect: number) => {
     const id = `shape-${Date.now().toString(36)}`;
     const color = COLORS[Math.floor(Math.random() * COLORS.length)];
     const height = 120;
@@ -140,7 +142,8 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
 
   const isLocked = elements.length > 0 && elements.every(e => e.locked);
   const selectedImage = elements.length === 1 && elements[0].type === 'image' ? elements[0] : null;
-  const hasShape = elements.some(el => getSupportedStyles(el).includes('fill'));
+  const line = elements.every(el => el.type === 'line') ? (elements[0] as LineElement | undefined) : undefined;
+  const hasShape = Boolean(line) || elements.some(el => getSupportedStyles(el).includes('fill'));
 
   return (
     <div style={{ borderBottom: '1px solid var(--yd-border)', background: 'var(--yd-bg)', color: 'var(--yd-fg)' }}>
@@ -158,6 +161,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
         <Popover label="+ 添加形状">
           <ShapeGrid onPick={handleAddShape} />
         </Popover>
+        <DrawControl />
         <button onClick={handleAddImage}>+ 添加图片</button>
         <button onClick={() => selectAll()}>全选 (⌘A)</button>
         <button onClick={() => undo()} disabled={!toggles.history || !canUndo}>
@@ -229,7 +233,9 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
         }}
       >
         <strong>{hasShape ? '图形样式：' : '图片效果：'}</strong>
-        {hasShape ? (
+        {line ? (
+          <LineStyleBar line={line} />
+        ) : hasShape ? (
           <ShapeStyleBar />
         ) : selectedImage ? (
           <>
@@ -465,7 +471,7 @@ export const App: React.FC = () => {
   const [editor, setEditor] = useState<HeadlessEditor | null>(null);
 
   useEffect(() => {
-    const plugins = [createWorkareaPlugin(), customSelectionStylePlugin, createFabricEffectsPlugin()];
+    const plugins = [createWorkareaPlugin(), createDrawPlugin(), createShapeControlsPlugin(), customSelectionStylePlugin, createFabricEffectsPlugin()];
     if (toggles.custom) plugins.push(createCustomPlugin());
     if (toggles.resize) plugins.push(createResizePlugin());
     if (toggles.guidelines) plugins.push(createGuidelinesPlugin());

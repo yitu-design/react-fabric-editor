@@ -2,8 +2,8 @@
  * 真实浏览器集成测试：从消费端引入包，挂载真实 Fabric Canvas，并用鼠标事件驱动交互。
  * 核心不变量：文档模型描述的几何，必须与画布上看到的几何一致。
  */
-import { FabricRenderer, createCustomPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
-import { createEditor, createFabricEffectsPlugin, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
+import { FabricRenderer, createCustomPlugin, createDrawPlugin, createShapeControlsPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
+import { createEditor, createFabricEffectsPlugin, getLineEndpoints, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
 import { ActiveSelection, Circle, Ellipse, Gradient, Group, Path, Polygon, Rect, StaticCanvas, Triangle, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -1054,5 +1054,174 @@ describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
     let soft = 0;
     for (let i = 0; i < data.length; i += 4) if (data[i] > 5 && data[i] < 250) soft += 1;
     expect(soft).toBeLessThan(8);
+  });
+});
+
+describe('真实画布：直线、参数控制点与拖拽绘制', () => {
+  const near = (actual: { x: number; y: number }, x: number, y: number, tolerance = 1.5) => {
+    expect(Math.abs(actual.x - x), `x 期望 ${x} 实际 ${actual.x}`).toBeLessThan(tolerance);
+    expect(Math.abs(actual.y - y), `y 期望 ${y} 实际 ${actual.y}`).toBeLessThan(tolerance);
+  };
+  const press = (type: string, target: EventTarget, [x, y]: [number, number], extra: MouseEventInit = {}) =>
+    target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'mouseup' ? 0 : 1, clientX: x, clientY: y, ...extra }));
+  const dragWith = (renderer: FabricRenderer, from: [number, number], to: [number, number], extra: MouseEventInit) => {
+    press('mousedown', renderer.getCanvas()!.upperCanvasEl, from, extra);
+    press('mousemove', document, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], extra);
+    press('mousemove', document, to, extra);
+    press('mouseup', document, to, extra);
+  };
+
+  it.each([false, true])('拖动直线一端时另一端不动，只产生一条历史（水平翻转：%s）', flipX => {
+    const { editor, renderer } = setup();
+    editor.commands.addLine({ id: 'l', start: { x: 100, y: 100 }, end: { x: 300, y: 160 }, flipX });
+    editor.select(['l']);
+    const revision = editor.getState().revision;
+    drag(renderer, [300, 160], [250, 320]);
+    const { start, end } = getLineEndpoints(element(editor, 'l'));
+    near(start, 100, 100);
+    near(end, 250, 320);
+    expect(element(editor, 'l').height).toBe(0);
+    expect(editor.getState().revision).toBe(revision + 1);
+    editor.commands.undo();
+    near(getLineEndpoints(element(editor, 'l')).end, 300, 160);
+    const obj = objectOf(renderer, 'l');
+    expect(obj.width).toBeCloseTo(element(editor, 'l').width, 2);
+    expect(obj.angle).toBeCloseTo(element(editor, 'l').rotation, 2);
+  });
+
+  it('整体拖动直线、与其他元素多选缩放后两端位置正确；Shift 拖端点吸附 45°', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addLine({ id: 'l', start: { x: 100, y: 100 }, end: { x: 200, y: 200 }, strokeWidth: 4 });
+    drag(renderer, [150, 150], [180, 170]);
+    near(getLineEndpoints(element(editor, 'l')).start, 130, 120);
+    near(getLineEndpoints(element(editor, 'l')).end, 230, 220);
+
+    dragWith(renderer, [230, 220], [330, 130], { shiftKey: true });
+    const snapped = element(editor, 'l');
+    expect(snapped.rotation % 45).toBeCloseTo(0, 3);
+
+    editor.commands.updateElement('l', { rotation: 0 });
+    editor.commands.addRect(rect('r', 400, 300, 100, 60));
+    editor.select(['l', 'r']);
+    const active = renderer.getCanvas()!.getActiveObject()!;
+    active.set({ scaleX: 2, scaleY: 2 });
+    active.setCoords();
+    const before = snapped.width;
+    renderer.getCanvas()!.fire('object:modified', { target: active } as any);
+    expect(element(editor, 'l').width).toBeCloseTo(before * 2, 0);
+    expect(element(editor, 'l')).toMatchObject({ height: 0, strokeWidth: 4, scaleX: 1 });
+  });
+
+  it('箭头在位图与 SVG 中都可见，箭尖落在端点上', async () => {
+    const { editor } = setup();
+    editor.commands.addLine({ id: 'l', start: { x: 100, y: 100 }, end: { x: 300, y: 100 }, stroke: '#ff0000', strokeWidth: 10, endMarker: 'triangle' });
+    const bitmap = await createImageBitmap(await editor.commands.exportImage());
+    const el = document.createElement('canvas');
+    el.width = bitmap.width;
+    el.height = bitmap.height;
+    const ctx = el.getContext('2d')!;
+    ctx.drawImage(bitmap, 0, 0);
+    const red = (x: number, y: number) => ctx.getImageData(x, y, 1, 1).data[1] < 60;
+    expect([red(150, 100), red(294, 100), red(270, 112), red(304, 100), red(150, 112)]).toEqual([true, true, true, false, false]);
+
+    const svg = await editor.commands.exportSVG();
+    const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    expect(parsed.querySelector('parsererror')).toBeNull();
+    const image = new Image();
+    image.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    await image.decode();
+    ctx.clearRect(0, 0, el.width, el.height);
+    ctx.drawImage(image, 0, 0);
+    expect([red(150, 100), red(294, 100), red(270, 112), red(304, 100), red(150, 112)]).toEqual([true, true, true, false, false]);
+  });
+
+  it('拖动圆角控制点改变圆角，不影响几何，且只产生一条历史', () => {
+    const { editor, renderer } = setup([createShapeControlsPlugin()]);
+    editor.commands.addRect(rect('r', 100, 100, 200, 160));
+    editor.select(['r']);
+    const revision = editor.getState().revision;
+    drag(renderer, [116, 116], [146, 146]);
+    expect(element(editor, 'r')).toMatchObject({ x: 100, y: 100, width: 200, height: 160, rx: 30, ry: 30 });
+    expect(editor.getState().revision).toBe(revision + 1);
+    // 再次拖动从当前圆角继续；超出时限制为短边一半
+    drag(renderer, [130, 130], [280, 250]);
+    expect(element(editor, 'r').rx).toBe(80);
+    editor.commands.lockSelection();
+    drag(renderer, [180, 180], [140, 140]);
+    expect(element(editor, 'r')).toMatchObject({ rx: 80, x: 100, y: 100 });
+  });
+
+  it('拖动星形内顶点改变内径比，外框不变；修改角数时画布对象原地更新', () => {
+    const { editor, renderer } = setup([createShapeControlsPlugin()]);
+    editor.commands.addShape({ id: 's', geometry: { kind: 'star', points: 5, innerRatio: 0.4 }, x: 100, y: 100, width: 200, height: 200, rotation: 30, fill: '#f00' });
+    editor.select(['s']);
+    const obj = objectOf(renderer, 's') as Polygon;
+    const coords = obj.oCoords as any;
+    const handle = coords.ydInnerRadius;
+    const center: [number, number] = [200, 200];
+    const revision = editor.getState().revision;
+    drag(renderer, [handle.x, handle.y], [center[0] + (handle.x - center[0]) * 1.8, center[1] + (handle.y - center[1]) * 1.8]);
+    const el = element(editor, 's');
+    expect(el.geometry.innerRatio).toBeGreaterThan(0.6);
+    expect(el).toMatchObject({ x: 100, y: 100, width: 200, height: 200, rotation: 30 });
+    expect(editor.getState().revision).toBe(revision + 1);
+    expectInSync(editor, renderer, 's');
+
+    editor.commands.updateShapeGeometry({ points: 8 });
+    expect(objectOf(renderer, 's')).toBe(obj);
+    expect(obj.points).toHaveLength(16);
+    expectInSync(editor, renderer, 's');
+    editor.commands.undo();
+    // 撤销会重建画布对象
+    expect((objectOf(renderer, 's') as Polygon).points).toHaveLength(10);
+  });
+
+  it('拖拽绘制矩形：反向拖动、Shift 等比、Alt 从中心；缩放画布后坐标仍正确', () => {
+    const { editor, renderer, canvas } = setup([createDrawPlugin()]);
+    const last = () => elements(editor).at(-1)! as any;
+    editor.commands.startDrawing({ type: 'rect' });
+    drag(renderer, [300, 200], [200, 140]);
+    expect(last()).toMatchObject({ type: 'rect', x: 200, y: 140, width: 100, height: 60 });
+    // 绘制后退出工具并选中新元素，画布恢复正常交互
+    expect(editor.getState().session.overlay?.drawing).toBeNull();
+    expect(editor.getState().session.selectionIds).toEqual([last().id]);
+    expect(canvas).toMatchObject({ selection: true, skipTargetFind: false });
+
+    editor.commands.startDrawing({ type: 'rect' });
+    dragWith(renderer, [400, 300], [500, 340], { shiftKey: true });
+    expect(last()).toMatchObject({ x: 400, y: 300, width: 100, height: 100 });
+    editor.commands.startDrawing({ type: 'rect' });
+    dragWith(renderer, [400, 300], [450, 320], { altKey: true });
+    expect(last()).toMatchObject({ x: 350, y: 280, width: 100, height: 40 });
+
+    editor.setViewport({ zoom: 0.5, x: 40, y: 30 });
+    editor.commands.startDrawing({ type: 'shape', geometry: { kind: 'ellipse' } });
+    drag(renderer, [20, 40], [140, 120]);
+    expect(last()).toMatchObject({ type: 'shape', x: 20, y: 40, width: 120, height: 80 });
+  });
+
+  it('在已有元素上方绘制不会拖动它；单击插入默认尺寸；Esc 取消且不影响文档', () => {
+    const { editor, renderer } = setup([createDrawPlugin()]);
+    editor.commands.addRect(rect('r', 100, 100, 200, 160));
+    editor.commands.startDrawing({ type: 'line', style: { endMarker: 'arrow' } });
+    drag(renderer, [150, 150], [250, 200]);
+    expect(element(editor, 'r')).toMatchObject({ x: 100, y: 100 });
+    const line = elements(editor)[1] as any;
+    expect(line).toMatchObject({ type: 'line', endMarker: 'arrow' });
+    near(getLineEndpoints(line).start, 150, 150);
+    near(getLineEndpoints(line).end, 250, 200);
+
+    editor.commands.startDrawing({ type: 'shape', geometry: { kind: 'polygon', sides: 6 } });
+    drag(renderer, [500, 300], [500, 300]);
+    expect(elements(editor)[2]).toMatchObject({ x: 440, y: 240, width: 120, height: 120 });
+
+    const { revision } = editor.getState();
+    editor.commands.startDrawing({ type: 'rect' });
+    press('mousedown', renderer.getCanvas()!.upperCanvasEl, [50, 50]);
+    press('mousemove', document, [90, 90]);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    press('mouseup', document, [90, 90]);
+    expect(editor.getState().revision).toBe(revision);
+    expect(editor.getState().session.overlay?.drawing).toBeNull();
   });
 });

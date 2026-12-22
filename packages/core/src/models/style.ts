@@ -1,5 +1,5 @@
 import { normalizePaint } from './paint';
-import type { DesignElement, Paint, ShadowStyle } from './schema';
+import type { DesignElement, LineMarker, Paint, ShadowStyle, StrokeCap, StrokeJoin } from './schema';
 
 /** 选区样式补丁；`strokeDash` / `shadow` 传 null 表示移除 */
 export interface StylePatch {
@@ -7,6 +7,10 @@ export interface StylePatch {
   stroke?: Paint;
   strokeWidth?: number;
   strokeDash?: readonly number[] | null;
+  strokeCap?: StrokeCap;
+  strokeJoin?: StrokeJoin;
+  startMarker?: LineMarker;
+  endMarker?: LineMarker;
   cornerRadius?: number;
   shadow?: ShadowStyle | null;
 }
@@ -15,8 +19,9 @@ export type StyleKey = keyof StylePatch;
 
 /** 各类元素支持的样式：命令据此过滤，UI 据此决定显示哪些控件；新增图形类型时只需在此登记 */
 const SUPPORTED_STYLES: Record<DesignElement['type'], readonly StyleKey[]> = {
-  rect: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'cornerRadius', 'shadow'],
-  shape: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'shadow'],
+  rect: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'cornerRadius', 'shadow'],
+  shape: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'shadow'],
+  line: ['stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'startMarker', 'endMarker', 'shadow'],
   image: ['stroke', 'strokeWidth', 'strokeDash', 'shadow'],
   text: ['fill', 'shadow'],
   group: ['shadow'],
@@ -37,13 +42,18 @@ export function resolveStylePatch(el: DesignElement, patch: StylePatch): Partial
   const next: Record<string, unknown> = {};
 
   if (has('fill')) next.fill = normalizePaint(patch.fill, '#cccccc');
-  if (has('stroke')) next.stroke = normalizePaint(patch.stroke, '#000000');
+  if (has('stroke')) {
+    const stroke = normalizePaint(patch.stroke, '#000000');
+    // 直线只支持纯色，多选时设置渐变取其首个颜色
+    next.stroke = el.type === 'line' && typeof stroke !== 'string' ? (stroke.stops[0]?.color ?? '#000000') : stroke;
+  }
   if (has('strokeWidth')) {
     next.strokeWidth = nonNegative(patch.strokeWidth!);
     // 首次加描边时给默认颜色，否则设置了宽度也看不到
     if (next.strokeWidth && !next.stroke && !current.stroke) next.stroke = '#000000';
   }
   if (has('strokeDash')) next.strokeDash = patch.strokeDash?.length ? [...patch.strokeDash] : undefined;
+  for (const key of ['strokeCap', 'strokeJoin', 'startMarker', 'endMarker'] as const) if (has(key)) next[key] = patch[key];
   if (has('cornerRadius')) next.rx = next.ry = nonNegative(patch.cornerRadius!);
   if (has('shadow')) next.shadow = patch.shadow ? { ...patch.shadow, blur: nonNegative(patch.shadow.blur) } : undefined;
 

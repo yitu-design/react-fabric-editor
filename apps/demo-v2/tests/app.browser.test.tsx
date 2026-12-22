@@ -29,7 +29,7 @@ afterEach(() => {
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const layers = () =>
   [...host.querySelectorAll('aside div')]
-    .filter(n => n.children.length === 0 && /^(rect|shape|image|group) · /.test(n.textContent ?? ''))
+    .filter(n => n.children.length === 0 && /^(rect|shape|line|image|group) · /.test(n.textContent ?? ''))
     .map(n => n.textContent!.trim());
 const zoomText = () => {
   const select = host.querySelector<HTMLSelectElement>('select[aria-label="缩放比例"]')!;
@@ -183,4 +183,26 @@ it('导出 / 下载面板切换格式与导出', async () => {
   await page.getByRole('combobox', { name: '导出格式' }).selectOptions('svg');
   await button('下载 SVG').click();
   await expect.element(page.getByRole('status')).toHaveTextContent('已下载 design.svg');
+});
+
+it('绘制菜单：选箭头后在画布拖出直线，并可调整端点样式', async () => {
+  await button('绘制').click();
+  await button('箭头').click();
+  await expect.element(button('取消绘制 (Esc)')).toBeVisible();
+  const canvas = host.querySelector<HTMLCanvasElement>('canvas.upper-canvas')!;
+  const box = canvas.getBoundingClientRect();
+  const at = (x: number, y: number, buttons: number) => ({ bubbles: true, cancelable: true, button: 0, buttons, clientX: box.left + x, clientY: box.top + y });
+  const cx = box.width / 2;
+  const cy = box.height / 2;
+  canvas.dispatchEvent(new MouseEvent('mousedown', at(cx - 60, cy, 1)));
+  document.dispatchEvent(new MouseEvent('mousemove', at(cx + 60, cy + 40, 1)));
+  document.dispatchEvent(new MouseEvent('mouseup', at(cx + 60, cy + 40, 0)));
+
+  await expect.poll(() => layers()[0]).toMatch(/^line · /);
+  await expect.element(button('绘制')).toBeVisible();
+  await button('端点').click();
+  await expect.element(page.getByLabelText('终点')).toHaveValue('triangle');
+  await button('交换两端').click();
+  await expect.element(page.getByLabelText('起点')).toHaveValue('triangle');
+  await expect.element(page.getByLabelText('终点')).toHaveValue('none');
 });

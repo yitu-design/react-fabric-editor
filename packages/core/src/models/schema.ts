@@ -56,6 +56,9 @@ export interface BaseElement {
   custom?: Record<string, unknown>;
 }
 
+export type StrokeCap = 'butt' | 'round' | 'square';
+export type StrokeJoin = 'miter' | 'round' | 'bevel';
+
 export interface RectElement extends BaseElement {
   type: 'rect';
   fill: Paint;
@@ -63,6 +66,10 @@ export interface RectElement extends BaseElement {
   strokeWidth?: number;
   /** 虚线的实线段与间隔，单位为描边宽度的倍数（粗细变化时比例不变）；缺省为实线 */
   strokeDash?: number[];
+  /** 虚线段端点形状，缺省 butt */
+  strokeCap?: StrokeCap;
+  /** 拐角形状，缺省 miter */
+  strokeJoin?: StrokeJoin;
   rx?: number;
   ry?: number;
 }
@@ -82,6 +89,27 @@ export interface ShapeElement extends BaseElement {
   strokeWidth?: number;
   /** 虚线的实线段与间隔，单位为描边宽度的倍数（粗细变化时比例不变）；缺省为实线 */
   strokeDash?: number[];
+  strokeCap?: StrokeCap;
+  strokeJoin?: StrokeJoin;
+}
+
+/** 直线端点样式：arrow 为开放箭头，triangle 为实心箭头 */
+export type LineMarker = 'none' | 'arrow' | 'triangle' | 'circle';
+
+/**
+ * 直线与箭头。`width` 为长度，`height` 恒为 0，方向由 `rotation` 表示；
+ * 两端点坐标用 `getLineEndpoints` 推算。
+ */
+export interface LineElement extends BaseElement {
+  type: 'line';
+  /** 仅支持纯色 */
+  stroke: string;
+  strokeWidth: number;
+  /** 单位为描边宽度的倍数；缺省为实线 */
+  strokeDash?: number[];
+  strokeCap?: StrokeCap;
+  startMarker?: LineMarker;
+  endMarker?: LineMarker;
 }
 
 export interface TextElement extends BaseElement {
@@ -126,7 +154,7 @@ export interface UnknownElement extends BaseElement {
   raw: Record<string, unknown>;
 }
 
-export type DesignElement = RectElement | ShapeElement | TextElement | ImageElement | GroupElement | UnknownElement;
+export type DesignElement = RectElement | ShapeElement | LineElement | TextElement | ImageElement | GroupElement | UnknownElement;
 
 export interface FontResource {
   fontFamily: string;
@@ -231,6 +259,25 @@ export function createShapeElement(
     locked: false,
     fill: '#cccccc',
     ...overrides,
+    rotation: normalizeAngle(overrides.rotation ?? 0),
+  };
+}
+
+export function createLineElement(overrides: Partial<LineElement> & Pick<LineElement, 'id'>): LineElement {
+  return {
+    type: 'line',
+    x: 0,
+    y: 0,
+    width: 160,
+    scaleX: 1,
+    scaleY: 1,
+    opacity: 1,
+    visible: true,
+    locked: false,
+    stroke: '#000000',
+    strokeWidth: 4,
+    ...overrides,
+    height: 0,
     rotation: normalizeAngle(overrides.rotation ?? 0),
   };
 }

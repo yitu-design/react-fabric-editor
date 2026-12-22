@@ -29,3 +29,5 @@ export { DEFAULT_EXPORT_MAX_SIDE } from './handlers/RendererHandler';
 export { FabricRenderer, type FabricRendererOptions } from './renderer/fabric/fabric-renderer';
 export { defineFabricPlugin, type FabricPluginDefinition } from './renderer/fabric/fabric-plugin';
 export * from './plugins/fabric/handlers';
+export { createDrawPlugin } from './plugins/fabric/draw';
+export { createShapeControlsPlugin } from './plugins/fabric/shape-controls';

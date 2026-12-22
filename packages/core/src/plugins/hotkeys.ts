@@ -82,7 +82,7 @@ function findBinding(event: KeyboardEvent, bindings: Record<string, HotkeyHandle
 
 /**
  * 通用快捷键插件（浏览器环境下自动绑定，Node 无头环境下安全跳过）。
- * 焦点在文字输入控件内或正在裁剪图片时不响应。
+ * 焦点在文字输入控件内、正在裁剪图片或拖拽绘制时不响应。
  */
 export function createHotkeysPlugin(options: HotkeysPluginOptions = {}): EditorPlugin {
   const bindings = { ...DEFAULT_BINDINGS, ...options.bindings };
@@ -94,7 +94,8 @@ export function createHotkeysPlugin(options: HotkeysPluginOptions = {}): EditorP
 
       const onKeyDown = (event: KeyboardEvent) => {
         if (!event.key || isHandledByControl(event)) return;
-        if (ctx.getState().session.overlay?.croppingElementId) return;
+        const overlay = ctx.getState().session.overlay;
+        if (overlay?.croppingElementId || overlay?.drawing) return;
         const handler = findBinding(event, bindings);
         if (handler && handler(ctx, event) !== false) event.preventDefault();
       };

@@ -1,18 +1,25 @@
 import React from 'react';
 import {
+  SHAPE_PARAM_RANGE,
   SHAPE_PRESETS,
   getShapePreview,
   getSupportedStyles,
+  type DrawTool,
   type FlipDirection,
+  type LineElement,
+  type LineMarker,
   type Paint,
   type RectElement,
   type ShadowStyle,
   type ShapeElement,
   type ShapeGeometry,
+  type ShapeGeometryPatch,
+  type StrokeCap,
+  type StrokeJoin,
   type StyleKey,
   type StylePatch,
 } from '@ydesign/core/headless';
-import { useCommand, useSelection } from '@ydesign/react-editor/hooks';
+import { useCommand, useEditorState, useSelection } from '@ydesign/react-editor/hooks';
 import { PaintEditor, parseColor, toCssColor } from './PaintEditor';
 import { Popover } from './Popover';
 
@@ -141,6 +148,139 @@ export function ShapeGrid({ onPick }: { onPick: (geometry: ShapeGeometry, aspect
   );
 }
 
+const DRAW_LINES: ReadonlyArray<[string, DrawTool]> = [
+  ['直线', { type: 'line' }],
+  ['箭头', { type: 'line', style: { endMarker: 'triangle' } }],
+  ['矩形', { type: 'rect' }],
+];
+
+/** 选择工具后在画布上拖拽绘制；绘制中再次点击可取消 */
+export function DrawControl() {
+  const drawing = useEditorState(s => Boolean(s.session.overlay?.drawing));
+  const startDrawing = useCommand<[DrawTool], void>('startDrawing');
+  const cancelDrawing = useCommand<[], void>('cancelDrawing');
+  if (drawing) {
+    return (
+      <button aria-pressed onClick={() => cancelDrawing()} title="Shift 锁定比例，Alt 从中心绘制，Esc 取消">
+        取消绘制 (Esc)
+      </button>
+    );
+  }
+  return (
+    <Popover label="绘制">
+      {close => {
+        const pick = (tool: DrawTool) => {
+          close();
+          startDrawing(tool);
+        };
+        return (
+          <>
+            <div style={{ ...rowStyle, whiteSpace: 'normal', opacity: 0.7, fontSize: 12 }}>
+              在画布上拖出图形。Shift 锁定比例，Alt 从中心展开，单击插入默认大小。
+            </div>
+            <div style={{ ...rowStyle, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
+              {DRAW_LINES.map(([label, tool]) => (
+                <button key={label} onClick={() => pick(tool)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <ShapeGrid onPick={(geometry, aspect) => pick({ type: 'shape', geometry, aspect })} />
+          </>
+        );
+      }}
+    </Popover>
+  );
+}
+
+function Select<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: ReadonlyArray<[T, string]>; onChange: (value: T) => void }) {
+  return (
+    <label style={rowStyle}>
+      <span style={{ width: 56 }}>{label}</span>
+      <select aria-label={label} value={value} onChange={e => onChange(e.target.value as T)} style={{ flex: 1 }}>
+        {options.map(([v, text]) => (
+          <option key={v} value={v}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+const CAPS: ReadonlyArray<[StrokeCap, string]> = [
+  ['butt', '平头'],
+  ['round', '圆头'],
+  ['square', '方头'],
+];
+const JOINS: ReadonlyArray<[StrokeJoin, string]> = [
+  ['miter', '尖角'],
+  ['round', '圆角'],
+  ['bevel', '斜角'],
+];
+const MARKERS: ReadonlyArray<[LineMarker, string]> = [
+  ['none', '无'],
+  ['arrow', '箭头'],
+  ['triangle', '实心箭头'],
+  ['circle', '圆点'],
+];
+
+/** 边数、角数、内径：仅显示当前图形具有的参数 */
+function ShapeParams({ geometry }: { geometry: ShapeGeometry }) {
+  const update = useCommand<[ShapeGeometryPatch], void>('updateShapeGeometry');
+  if (geometry.kind !== 'polygon' && geometry.kind !== 'star') return null;
+  const { sides, points, innerRatio } = SHAPE_PARAM_RANGE;
+  return (
+    <Popover label="图形参数">
+      {geometry.kind === 'polygon' ? (
+        <Slider label="边数" min={sides.min} max={sides.max} value={geometry.sides} onChange={v => update({ sides: v })} />
+      ) : (
+        <>
+          <Slider label="角数" min={points.min} max={points.max} value={geometry.points} onChange={v => update({ points: v })} />
+          <Slider
+            label="内径 %"
+            min={innerRatio.min * 100}
+            max={innerRatio.max * 100}
+            value={geometry.innerRatio * 100}
+            onChange={v => update({ innerRatio: v / 100 })}
+          />
+        </>
+      )}
+    </Popover>
+  );
+}
+
+/** 选中直线时的颜色、粗细、虚线与端点 */
+export function LineStyleBar({ line }: { line: LineElement }) {
+  const setStyle = useSetStyle();
+  const swap = useCommand<[], void>('swapLineMarkers');
+  const color = parseColor(line.stroke);
+  return (
+    <>
+      <Popover label="线条">
+        <div style={rowStyle}>
+          {DASHES.map(([label, strokeDash]) => (
+            <button key={label} aria-pressed={String(line.strokeDash ?? '') === String(strokeDash ?? '')} onClick={() => setStyle({ strokeDash })}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <label style={rowStyle}>
+          <span style={{ width: 56 }}>颜色</span>
+          <input type="color" aria-label="线条颜色" value={color.hex} onChange={e => setStyle({ stroke: toCssColor({ ...color, hex: e.target.value }) })} />
+        </label>
+        <Slider label="线条粗细" min={1} max={60} value={line.strokeWidth} onChange={strokeWidth => setStyle({ strokeWidth })} />
+        <Select label="线头" value={line.strokeCap ?? 'butt'} options={CAPS} onChange={strokeCap => setStyle({ strokeCap })} />
+      </Popover>
+      <Popover label="端点">
+        <Select label="起点" value={line.startMarker ?? 'none'} options={MARKERS} onChange={startMarker => setStyle({ startMarker })} />
+        <Select label="终点" value={line.endMarker ?? 'none'} options={MARKERS} onChange={endMarker => setStyle({ endMarker })} />
+        <button onClick={() => swap()}>交换两端</button>
+      </Popover>
+    </>
+  );
+}
+
 /** 选中图形时的填充、描边、圆角、替换形状；多选时统一修改，显示第一个图形的值 */
 export function ShapeStyleBar() {
   const setStyle = useSetStyle();
@@ -175,6 +315,10 @@ export function ShapeStyleBar() {
             ))}
           </div>
           <Slider label="描边宽度" max={100} value={strokeWidth} onChange={v => setStyle({ strokeWidth: v })} />
+          {strokeWidth > 0 && <Select label="拐角" value={shape.strokeJoin ?? 'miter'} options={JOINS} onChange={strokeJoin => setStyle({ strokeJoin })} />}
+          {strokeWidth > 0 && shape.strokeDash && (
+            <Select label="线头" value={shape.strokeCap ?? 'butt'} options={CAPS} onChange={strokeCap => setStyle({ strokeCap })} />
+          )}
           {strokeWidth > 0 && <PaintEditor name="描边" value={stroke} onChange={next => setStyle({ stroke: next })} />}
         </Popover>
       )}
@@ -183,6 +327,7 @@ export function ShapeStyleBar() {
           <Slider label="圆角大小" max={maxRadius} value={shape.rx ?? 0} onChange={v => setStyle({ cornerRadius: v })} />
         </Popover>
       )}
+      {shape.type === 'shape' && <ShapeParams geometry={shape.geometry} />}
       {shape.type === 'shape' && (
         <Popover label="替换形状">
           <ShapeGrid onPick={geometry => replaceShape(geometry)} />

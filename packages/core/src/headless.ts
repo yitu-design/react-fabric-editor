@@ -24,6 +24,7 @@ import { createFabricEffectsPlugin } from './plugins/fabric-effects';
 import { createGuidesPlugin } from './plugins/guides';
 import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
 import { createHotkeysPlugin, type HotkeysPluginOptions } from './plugins/hotkeys';
+import { createShapesPlugin } from './plugins/shapes';
 import { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
 import type { ChangeSet, DocumentChange, ExportImageOptions, ExportOptions, Renderer, RendererInput, Viewport } from './renderer/types';
@@ -46,17 +47,22 @@ export { createEditingPlugin, type AlignMode, type ArrangeMode, type DistributeD
 export { createFabricEffectsPlugin } from './plugins/fabric-effects';
 export { createGuidesPlugin } from './plugins/guides';
 export { createHotkeysPlugin, type HotkeyHandler, type HotkeysPluginOptions } from './plugins/hotkeys';
+export { createShapesPlugin } from './plugins/shapes';
 export { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 export { getSupportedStyles, type StyleKey, type StylePatch } from './models/style';
 export {
+  SHAPE_PARAM_RANGE,
   SHAPE_PRESETS,
   getPolygonPoints,
   getShapePreview,
   getStarPoints,
   shapeGeometryToSvgPath,
   type Point2D,
+  type ShapeGeometryPatch,
   type ShapePreset,
 } from './models/shapes';
+export { getLineDrawing, getLineEndpoints, getLineGeometry, type LineDrawing, type LineProps } from './models/line';
+export { getDrawBox, type DrawBox, type DrawBoxOptions, type DrawTool } from './models/draw';
 export { getElementBounds, unionBounds, type Bounds } from './models/geometry';
 export {
   gradientToFabricOptions,
@@ -78,6 +84,7 @@ export {
 export interface DefaultPluginsConfig {
   history?: boolean | HistoryPluginOptions;
   editing?: boolean;
+  shapes?: boolean;
   guides?: boolean;
   hotkeys?: boolean | HotkeysPluginOptions;
   viewport?: boolean | ViewportPluginOptions;
@@ -124,6 +131,9 @@ function resolveDefaultPlugins(config: CreateEditorOptions['defaultPlugins']): E
   }
   if (opts.editing !== false) {
     list.push(createEditingPlugin());
+  }
+  if (opts.shapes !== false) {
+    list.push(createShapesPlugin());
   }
   if (opts.guides !== false) {
     list.push(createGuidesPlugin());

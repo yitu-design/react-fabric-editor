@@ -55,13 +55,16 @@ editor.commands.undo();
 | `exportJSON(opts?)` / `importJSON(input)` | 导出标准 v2 JSON Schema / 导入 JSON（兼容旧版）并重新渲染 |
 | `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；缺省为当前页，`pageId` 指定其他页；图片加载失败时报错，`ignoreMissingImages` 可忽略 |
 | `addShape(props)` / `replaceShape(geometry)` | 添加或替换图形（`ellipse` / `polygon` / `star` / `path`），替换保留位置与样式 |
+| `updateShapeGeometry(patch)` | 调整选中图形的 `sides`（3～20）/ `points`（3～20）/ `innerRatio`（0.1～0.95） |
+| `addLine(props)` / `swapLineMarkers()` | 添加直线或箭头，可用 `start` / `end` 两个端点；交换两端样式 |
+| `startDrawing(tool)` / `cancelDrawing()` | 拖拽绘制，需安装 `createDrawPlugin()`；`tool` 为 `{ type: 'rect' \| 'line' \| 'shape', geometry?, aspect?, style? }` |
 | `flipSelection(direction)` | `horizontal` / `vertical`；单选原地翻转，多选整体镜像 |
-| `setSelectionStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `strokeDash`（描边宽度的倍数）/ `cornerRadius` / `shadow`；后者与 `strokeDash` 传 `null` 移除 |
+| `setSelectionStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `strokeDash`（描边宽度的倍数）/ `strokeCap` / `strokeJoin` / `startMarker` / `endMarker` / `cornerRadius` / `shadow`；后者与 `strokeDash` 传 `null` 移除 |
 | `getZoomRange()` | 返回当前可缩放范围 `{ min, max }` |
 | `panViewport(dx, dy)` | 平移视口；页面完整可见时不移动并返回 `false` |
 | `updatePage({ background })` | 页面背景，接受 `Paint`：纯色字符串（含 `rgba`/`transparent`）或渐变对象 `{ type: 'linear' \| 'radial', angle?, stops }`（角度 0 = 左→右）；矩形/描边填充同理 |
 
-默认快捷键（`mod` = ⌘ 或 Ctrl；焦点在文字输入控件内或正在裁剪图片时不响应）：
+默认快捷键（`mod` = ⌘ 或 Ctrl；焦点在文字输入控件内、正在裁剪图片或拖拽绘制时不响应）：
 
 | 快捷键 | 行为 |
 | --- | --- |

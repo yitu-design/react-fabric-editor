@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 /** 点击按钮展开的面板；点击外部或按 Esc 关闭 */
-export function Popover({ label, disabled = false, children }: { label: string; disabled?: boolean; children: React.ReactNode }) {
+export function Popover({ label, disabled = false, children }: { label: string; disabled?: boolean; children: React.ReactNode | ((close: () => void) => React.ReactNode) }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const visible = open && !disabled;
@@ -54,7 +54,7 @@ export function Popover({ label, disabled = false, children }: { label: string; 
             boxShadow: '0 8px 24px rgba(0, 0, 0, 0.16)',
           }}
         >
-          {children}
+          {typeof children === 'function' ? children(() => setOpen(false)) : children}
         </div>
       )}
     </div>

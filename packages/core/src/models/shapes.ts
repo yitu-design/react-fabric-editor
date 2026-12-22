@@ -33,6 +33,34 @@ function fitPointsToBox(points: Point2D[], width: number, height: number): Point
   }));
 }
 
+/** 图形参数的取值范围，命令与 UI 共用 */
+export const SHAPE_PARAM_RANGE = {
+  sides: { min: 3, max: 20 },
+  points: { min: 3, max: 20 },
+  innerRatio: { min: 0.1, max: 0.95 },
+} as const;
+
+export interface ShapeGeometryPatch {
+  sides?: number;
+  points?: number;
+  innerRatio?: number;
+}
+
+/** 合并参数并限制到有效范围；图形没有这些参数或没有变化时返回 null */
+export function patchShapeGeometry(geometry: ShapeGeometry, patch: ShapeGeometryPatch): ShapeGeometry | null {
+  const next: Record<string, unknown> = { ...geometry };
+  let changed = false;
+  for (const key of ['sides', 'points', 'innerRatio'] as const) {
+    const value = patch[key];
+    if (typeof value !== 'number' || !Number.isFinite(value) || !(key in geometry)) continue;
+    const { min, max } = SHAPE_PARAM_RANGE[key];
+    const clamped = Math.max(min, Math.min(max, key === 'innerRatio' ? Number(value.toFixed(3)) : Math.round(value)));
+    if (clamped !== next[key]) changed = true;
+    next[key] = clamped;
+  }
+  return changed ? (next as unknown as ShapeGeometry) : null;
+}
+
 /** 生成正多边形顶点（严格贴合 [0, width] × [0, height]，顶点朝上） */
 export function getPolygonPoints(sides: number, width: number, height: number): Point2D[] {
   const count = Math.max(3, Math.round(sides));
@@ -57,6 +85,22 @@ export function getStarPoints(points: number, innerRatio: number, width: number,
     raw.push({ x: r * Math.sin(angle), y: -r * Math.cos(angle) });
   }
   return fitPointsToBox(raw, width, height);
+}
+
+/** 由首个内顶点的目标位置反推内径比。包围盒会随内径变化，没有统一的解析式，直接取最近的候选值 */
+export function getStarInnerRatio(points: number, width: number, height: number, target: Point2D): number {
+  const { min, max } = SHAPE_PARAM_RANGE.innerRatio;
+  let best: number = min;
+  let bestDistance = Infinity;
+  for (let ratio: number = min; ratio <= max + 1e-9; ratio += 0.01) {
+    const vertex = getStarPoints(points, ratio, width, height)[1];
+    const distance = Math.hypot(vertex.x - target.x, vertex.y - target.y);
+    if (distance < bestDistance) {
+      best = ratio;
+      bestDistance = distance;
+    }
+  }
+  return Number(best.toFixed(2));
 }
 
 export type PathCommand = [string, ...number[]];

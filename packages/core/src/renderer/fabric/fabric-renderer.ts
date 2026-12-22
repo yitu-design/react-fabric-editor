@@ -30,6 +30,8 @@ import {
   type ImageElement,
   type ShapeElement,
 } from '../../models/schema';
+import { LineObject } from './line-object';
+import { PARAM_ACTION } from './param-control';
 import type { ChangeSet, ExportImageOptions, ExportOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
 
 export interface FabricRendererOptions {
@@ -117,6 +119,11 @@ export class FabricRenderer implements Renderer {
   /** 供 renderer: 'fabric' 插件读取底层 fabric.Canvas（未挂载时返回 null） */
   public getCanvas(): Canvas | null {
     return this.canvas;
+  }
+
+  /** 画布对象对应的文档元素；非文档对象（画板、参考线等）返回 undefined */
+  public getElement(obj: FabricObject): DesignElement | undefined {
+    return this.models.get(obj);
   }
 
   /** 供 WorkareaHandler 等插件读取画布外层容器 */
@@ -505,7 +512,8 @@ export class FabricRenderer implements Renderer {
     const prev = obj && this.models.get(obj);
     if (!obj || !prev) return;
     const next = { ...prev, ...patch } as DesignElement;
-    if ('children' in patch || 'geometry' in patch) {
+    const reusable = next.type === 'shape' && obj instanceof Polygon && (next.geometry.kind === 'polygon' || next.geometry.kind === 'star');
+    if ('children' in patch || ('geometry' in patch && !reusable)) {
       // 子元素或图形几何变化时重建对应 Fabric 对象，保持图层位置不变
       const index = this.canvas!.getObjects()
         .filter(o => idOf(o))
@@ -523,6 +531,8 @@ export class FabricRenderer implements Renderer {
       obj = new Rect();
     } else if (el.type === 'shape') {
       obj = this.createShape(el);
+    } else if (el.type === 'line') {
+      obj = new LineObject();
     } else if (el.type === 'group') {
       const children = el.children
         .map(child => this.createObject(child, el))
@@ -551,7 +561,7 @@ export class FabricRenderer implements Renderer {
     });
     this.setLocked(obj, el.locked);
 
-    if (el.type === 'rect' || el.type === 'shape' || el.type === 'image') {
+    if (el.type === 'rect' || el.type === 'shape' || el.type === 'image' || el.type === 'line') {
       const strokeWidth = el.strokeWidth ?? 0;
       obj.set({
         stroke: el.stroke ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
@@ -560,6 +570,15 @@ export class FabricRenderer implements Renderer {
         // 缩放过程中描边保持文档中的粗细
         strokeUniform: true,
       });
+    }
+    if (el.type === 'rect' || el.type === 'shape' || el.type === 'line') {
+      obj.set({ strokeLineCap: el.strokeCap ?? 'butt' });
+    }
+    if (el.type === 'rect' || el.type === 'shape') {
+      obj.set({ strokeLineJoin: el.strokeJoin ?? 'miter' });
+    }
+    if (el.type === 'line') {
+      obj.set({ startMarker: el.startMarker ?? 'none', endMarker: el.endMarker ?? 'none' } as Partial<LineObject>);
     }
     if (el.type === 'rect') {
       obj.set({ fill: toFabricFill(el.fill, '#cccccc'), rx: el.rx ?? 0, ry: el.ry ?? 0 });
@@ -875,9 +894,11 @@ export class FabricRenderer implements Renderer {
       schedulePreview(e.target);
     });
     canvas.on('object:rotating', e => schedulePreview(e.target));
+    canvas.on('object:resizing', e => schedulePreview(e.target));
     canvas.on('object:modified', e => {
       this.cancelPendingPreview();
-      if (!e.target || isCropping(e.target)) return;
+      // 参数控制点（圆角、内径）不改变几何，由对应插件以命令写回
+      if (!e.target || isCropping(e.target) || e.action === PARAM_ACTION) return;
       const updates = this.readTransforms(e.target);
       if (updates.length > 0) {
         this.emitInput({ type: 'transform:commit', updates });

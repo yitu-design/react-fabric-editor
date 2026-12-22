@@ -1,3 +1,4 @@
+import type { DrawTool } from '../models/draw';
 import type { EditorDocument } from '../models/schema';
 import type { TransformUpdate, Viewport } from '../renderer/types';
 
@@ -13,6 +14,8 @@ export interface OverlayState {
   guides: readonly GuideLine[];
   /** 当前正在进行图片裁剪的元素 ID（null/undefined 表示非裁剪态） */
   croppingElementId?: string | null;
+  /** 当前正在使用的绘制工具（null/undefined 表示未在绘制） */
+  drawing?: DrawTool | null;
 }
 
 export interface SessionState {

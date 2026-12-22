@@ -13,6 +13,7 @@ import {
   type DesignPage,
   type EditorDocument,
   type GroupElement,
+  type LineElement,
   type Paint,
   type RectElement,
   type ShadowStyle,
@@ -21,6 +22,7 @@ import {
   type UnknownElement,
 } from './schema';
 import { normalizePaint, toLegacyPaint } from './paint';
+import { getLineGeometry } from './line';
 import { getPolygonPoints, getStarPoints, movePathToOrigin, type PathCommand } from './shapes';
 import { roundGeometry } from './geometry';
 
@@ -185,7 +187,9 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
         ? roundGeometry(obj.stroke ? obj.strokeWidth * (obj.strokeUniform ? 1 : styleScale) : 0)
         : undefined,
     strokeDash: legacyStrokeDash(obj),
-  };
+    ...(obj.strokeLineCap === 'round' || obj.strokeLineCap === 'square' ? { strokeCap: obj.strokeLineCap } : {}),
+    ...(obj.strokeLineJoin === 'round' || obj.strokeLineJoin === 'bevel' ? { strokeJoin: obj.strokeLineJoin } : {}),
+  } as Pick<RectElement, 'stroke' | 'strokeWidth' | 'strokeDash' | 'strokeCap' | 'strokeJoin'>;
 
   if (type === 'rect') {
     const rect: RectElement = {
@@ -197,6 +201,35 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
       ry: typeof obj.ry === 'number' ? roundGeometry(obj.ry * scaleY) : undefined,
     };
     return rect;
+  }
+
+  if (type === 'line') {
+    // 旧格式以包围盒加对角方向表示直线，换算为长度与旋转
+    const dx = ((num(obj.x2, 0) - num(obj.x1, 0)) * scaleX) / 2;
+    const dy = ((num(obj.y2, 0) - num(obj.y1, 0)) * scaleY * (flipY ? -1 : 1)) / 2;
+    const vx = flipX ? -dx : dx;
+    const rad = (base.rotation * Math.PI) / 180;
+    const cx = base.x + base.width / 2;
+    const cy = base.y + base.height / 2;
+    const ex = vx * Math.cos(rad) - dy * Math.sin(rad);
+    const ey = vx * Math.sin(rad) + dy * Math.cos(rad);
+    const markers = (obj.ydesignLine ?? {}) as Pick<LineElement, 'startMarker' | 'endMarker'>;
+    const { strokeJoin: _join, ...lineStroke } = stroke;
+    const line: LineElement = {
+      ...base,
+      ...lineStroke,
+      ...getLineGeometry({ x: cx - ex, y: cy - ey }, { x: cx + ex, y: cy + ey }),
+      scaleX: 1,
+      scaleY: 1,
+      flipX: undefined,
+      flipY: undefined,
+      type: 'line',
+      stroke: typeof stroke.stroke === 'string' ? stroke.stroke : (stroke.stroke?.stops[0]?.color ?? '#000000'),
+      strokeWidth: stroke.strokeWidth ?? 1,
+      ...(markers.startMarker ? { startMarker: markers.startMarker } : {}),
+      ...(markers.endMarker ? { endMarker: markers.endMarker } : {}),
+    };
+    return line;
   }
 
   const geometry = legacyGeometry(obj, type, size);
@@ -303,6 +336,8 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
       ? {
           ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
           ...(el.strokeDash ? { strokeDashArray: el.strokeDash.map(n => n * strokeWidth) } : {}),
+          ...('strokeCap' in el && el.strokeCap ? { strokeLineCap: el.strokeCap } : {}),
+          ...('strokeJoin' in el && el.strokeJoin ? { strokeLineJoin: el.strokeJoin } : {}),
         }
       : {};
 
@@ -313,6 +348,19 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
       fill: toLegacyPaint(el.fill, '#000000'),
       ...(el.rx !== undefined ? { rx: el.rx } : {}),
       ...(el.ry !== undefined ? { ry: el.ry } : {}),
+    };
+  }
+
+  if (el.type === 'line') {
+    return {
+      ...base,
+      ...stroke,
+      x1: -el.width / 2,
+      y1: 0,
+      x2: el.width / 2,
+      y2: 0,
+      // 旧编辑器没有端点样式，只会显示线身；保留在这里供读回
+      ydesignLine: { startMarker: el.startMarker, endMarker: el.endMarker },
     };
   }
 
