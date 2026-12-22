@@ -243,4 +243,6 @@ pnpm --filter demo typecheck
    - **扩展点**：插件可用 `ctx.registerNormalizer` 在载入与提交前修正文档；新增文档级变更 `fonts:replace`，自定义渲染器可选实现 `registerFonts` / `loadFont`。
    - **已知限制**：浏览器字体表是页面级的，同一页面的多个编辑器若对同名字体使用不同地址，以最后注册的为准；暂不支持按 `unicode-range` 拆分的字体。
 
-**v1.0.0 前的已知缺口**：非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差；`react-editor` 构建时 `app.tsx`、`toolbar/toolbar.tsx` 的 styled-components 导出报 TS2742，缺少 `toolbar` 类型声明，导致根目录 `pnpm typecheck` 在 `demo-iframe` 失败。
+19. **修复 `react-editor` 类型声明**：为导出的 styled-components 布局容器显式标注类型，消除 TS2742；根目录 `pnpm typecheck` 全部通过。
+
+**v1.0.0 前的已知缺口**：非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差。

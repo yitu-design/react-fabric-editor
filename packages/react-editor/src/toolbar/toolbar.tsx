@@ -1,5 +1,6 @@
 import type { StoreType } from '../model/store';
-import styled from 'styled-components';
+import type React from 'react';
+import styled, { type IStyledComponent } from 'styled-components';
 import { useRef } from 'react';
 import TextToolbar from './text-toolbar';
 import { HistoryButtons } from './history-buttons';
@@ -43,7 +44,7 @@ const NavInner = styled.div`
   ${mobileStyle('\n    display: flex;\n  ')}
 `;
 
-export const NavBarGroup = styled.div`
+export const NavBarGroup: IStyledComponent<'web', React.HTMLAttributes<HTMLDivElement>> = styled.div`
   align-items: center;
   display: flex;
   height: 50px;
