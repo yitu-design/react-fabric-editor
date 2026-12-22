@@ -53,6 +53,7 @@ export type RendererInput =
       updates: readonly TransformUpdate[];
     }
   | { type: 'transform:cancel' }
+  | { type: 'text:commit'; id: string; text: string; width: number; height: number; x: number; y: number }
   | { type: 'viewport:change'; viewport: Viewport }
   | ({ type: 'wheel' } & WheelInput);
 

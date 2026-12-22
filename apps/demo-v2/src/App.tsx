@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { createEditor, createFabricEffectsPlugin, getSupportedStyles, type HeadlessEditor, type LineElement, type ShapeGeometry } from '@ydesign/core/headless';
+import { createEditor, createFabricEffectsPlugin, getSupportedStyles, type HeadlessEditor, type LineElement, type ShapeGeometry, type TextElement } from '@ydesign/core/headless';
 import {
   FabricRenderer,
   createCustomPlugin,
@@ -30,7 +30,7 @@ import { OpacityControl, PositionPanel } from './components/ArrangeControls';
 import { BackgroundControls } from './components/BackgroundControls';
 import { ImportExportControls } from './components/ImportExportControls';
 import { Popover } from './components/Popover';
-import { DrawControl, FlipControl, LineStyleBar, ShadowControl, ShapeGrid, ShapeStyleBar } from './components/StyleControls';
+import { DrawControl, FlipControl, LineStyleBar, ShadowControl, ShapeGrid, ShapeStyleBar, TextStyleBar } from './components/StyleControls';
 import { ZoomBar } from './components/ZoomBar';
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
@@ -79,6 +79,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
   const { canUndo, canRedo, undo, redo } = useHistory();
   const addRect = useCommand('addRect');
   const addShape = useCommand('addShape');
+  const addText = useCommand('addText');
   const addImage = useCommand('addImage');
   const selectAll = useCommand('selectAll');
   const rotateSelection = useCommand('rotateSelection');
@@ -127,6 +128,20 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
     editor.select([id]);
   };
 
+  const handleAddText = () => {
+    const id = `text-${Date.now().toString(36)}`;
+    addText({
+      id,
+      text: '双击编辑文字',
+      x: 100 + Math.floor(Math.random() * 200),
+      y: 80 + Math.floor(Math.random() * 140),
+      width: 240,
+      fontSize: 32,
+      fill: '#111827',
+    });
+    editor.select([id]);
+  };
+
   const handleAddImage = () => {
     const id = `img-${Date.now().toString(36)}`;
     addImage({
@@ -142,8 +157,9 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
 
   const isLocked = elements.length > 0 && elements.every(e => e.locked);
   const selectedImage = elements.length === 1 && elements[0].type === 'image' ? elements[0] : null;
+  const selectedText = elements.length === 1 && elements[0].type === 'text' ? (elements[0] as TextElement) : null;
   const line = elements.every(el => el.type === 'line') ? (elements[0] as LineElement | undefined) : undefined;
-  const hasShape = Boolean(line) || elements.some(el => getSupportedStyles(el).includes('fill'));
+  const hasShape = Boolean(line) || Boolean(selectedText) || elements.some(el => getSupportedStyles(el).includes('fill'));
 
   return (
     <div style={{ borderBottom: '1px solid var(--yd-border)', background: 'var(--yd-bg)', color: 'var(--yd-fg)' }}>
@@ -162,6 +178,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
           <ShapeGrid onPick={handleAddShape} />
         </Popover>
         <DrawControl />
+        <button onClick={handleAddText}>+ 添加文字</button>
         <button onClick={handleAddImage}>+ 添加图片</button>
         <button onClick={() => selectAll()}>全选 (⌘A)</button>
         <button onClick={() => undo()} disabled={!toggles.history || !canUndo}>
@@ -232,8 +249,10 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
           overflowY: hasShape ? 'visible' : 'hidden',
         }}
       >
-        <strong>{hasShape ? '图形样式：' : '图片效果：'}</strong>
-        {line ? (
+        <strong>{selectedText ? '文字样式：' : hasShape ? '图形样式：' : '图片效果：'}</strong>
+        {selectedText ? (
+          <TextStyleBar text={selectedText} />
+        ) : line ? (
           <LineStyleBar line={line} />
         ) : hasShape ? (
           <ShapeStyleBar />

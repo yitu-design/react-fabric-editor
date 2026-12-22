@@ -436,6 +436,18 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       });
       return;
     }
+    if (input.type === 'text:commit') {
+      transaction(tx => {
+        tx.updateElement(input.id, {
+          text: input.text,
+          x: input.x,
+          y: input.y,
+          width: input.width,
+          height: input.height,
+        } as Partial<DesignElement>);
+      });
+      return;
+    }
     if (input.type === 'viewport:change') {
       setViewport(input.viewport);
       return;

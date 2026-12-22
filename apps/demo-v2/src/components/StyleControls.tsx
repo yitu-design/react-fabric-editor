@@ -18,6 +18,7 @@ import {
   type StrokeJoin,
   type StyleKey,
   type StylePatch,
+  type TextElement,
 } from '@ydesign/core/headless';
 import { useCommand, useEditorState, useSelection } from '@ydesign/react-editor/hooks';
 import { PaintEditor, parseColor, toCssColor } from './PaintEditor';
@@ -277,6 +278,55 @@ export function LineStyleBar({ line }: { line: LineElement }) {
         <Select label="终点" value={line.endMarker ?? 'none'} options={MARKERS} onChange={endMarker => setStyle({ endMarker })} />
         <button onClick={() => swap()}>交换两端</button>
       </Popover>
+    </>
+  );
+}
+
+/** 选中文字时的字号、样式、对齐与颜色 */
+export function TextStyleBar({ text }: { text: TextElement }) {
+  const setStyle = useSetStyle();
+  const updateElement = useCommand<[string, Partial<TextElement>], void>('updateElement');
+  const bold = text.fontWeight === 'bold' || Number(text.fontWeight) >= 700;
+  const italic = text.fontStyle === 'italic';
+
+  return (
+    <>
+      <Popover label="颜色">
+        <PaintEditor name="文字颜色" value={text.fill} onChange={fill => setStyle({ fill })} />
+      </Popover>
+      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+        字号
+        <input
+          type="number"
+          aria-label="字号"
+          min={8}
+          max={240}
+          value={text.fontSize}
+          onChange={e => {
+            const fontSize = Math.max(8, Math.min(240, Number(e.target.value) || 16));
+            updateElement(text.id, { fontSize });
+          }}
+          style={{ width: 54 }}
+        />
+      </label>
+      <button aria-pressed={bold} onClick={() => updateElement(text.id, { fontWeight: bold ? 'normal' : 'bold' })}>
+        <strong>B</strong>
+      </button>
+      <button aria-pressed={italic} onClick={() => updateElement(text.id, { fontStyle: italic ? 'normal' : 'italic' })}>
+        <em>I</em>
+      </button>
+      <button aria-pressed={Boolean(text.underline)} onClick={() => updateElement(text.id, { underline: !text.underline })}>
+        <u>U</u>
+      </button>
+      <select
+        aria-label="文字对齐"
+        value={text.textAlign ?? 'left'}
+        onChange={e => updateElement(text.id, { textAlign: e.target.value as TextElement['textAlign'] })}
+      >
+        <option value="left">左对齐</option>
+        <option value="center">居中</option>
+        <option value="right">右对齐</option>
+      </select>
     </>
   );
 }

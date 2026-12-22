@@ -177,9 +177,9 @@ pnpm --filter demo typecheck
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
    - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。图层列表最上层在前（文档 `children` 仍为自下而上），已到顶/到底时对应的图层按钮禁用。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（72 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（74 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
-   - `pnpm build:libs`、`pnpm test`（97/97 通过：`core` 83 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+   - `pnpm build:libs`、`pnpm test`（102/102 通过：`core` 88 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
 9. **页面背景：纯色透明度、渐变与棋盘格底纹**
    - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。
@@ -219,5 +219,9 @@ pnpm --filter demo typecheck
    - 参数控制点使用动作名 `ydesign:param`，渲染器据此跳过几何回写，避免一次拖动产生两条历史。
    - 设计与后续分期见 [shape-tools.md](./shape-tools.md)；大尺寸导出方案见 [large-export.md](./large-export.md)。
 
-**v1.0.0 前的已知缺口**：`FabricRenderer` 尚不渲染 `text` 元素（`capabilities.textEditing` 目前声明为 `true`，与实际不符）；非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差；`react-editor` 构建时 `app.tsx`、`toolbar/toolbar.tsx` 的 styled-components 导出报 TS2742，缺少 `toolbar` 类型声明，导致根目录 `pnpm typecheck` 在 `demo-iframe` 失败。
+15. **大尺寸导出第 1 步与文字渲染**
+   - 导出模型新增 [`models/export.ts`](../../packages/core/src/models/export.ts)：支持按物理尺寸 + DPI（`cm`/`mm`/`in`/`px`）换算像素、按单边与总像素面积评估预算、`inspectExport` 命令返回预估内存与低分辨率图片提示；`ImageElement` 新增可选 `originalSrc` 字段，导出时自动替换预览图并按比例换算裁剪框。
+   - 补齐 `TextElement` 渲染与双击原地编辑：`FabricRenderer` 映射为 Fabric 原生 `Textbox`，退出编辑自动通过 `text:commit` 写回文档并记录历史；新增 `addText` 命令与基础排版字段（`fontWeight` / `fontStyle` / `underline` / `linethrough` / `charSpacing` / 描边），位图与 SVG 导出均已包含文字。
+
+**v1.0.0 前的已知缺口**：非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差；`react-editor` 构建时 `app.tsx`、`toolbar/toolbar.tsx` 的 styled-components 导出报 TS2742，缺少 `toolbar` 类型声明，导致根目录 `pnpm typecheck` 在 `demo-iframe` 失败。
 

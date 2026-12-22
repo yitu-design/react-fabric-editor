@@ -23,7 +23,7 @@ const SUPPORTED_STYLES: Record<DesignElement['type'], readonly StyleKey[]> = {
   shape: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'shadow'],
   line: ['stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'startMarker', 'endMarker', 'shadow'],
   image: ['stroke', 'strokeWidth', 'strokeDash', 'shadow'],
-  text: ['fill', 'shadow'],
+  text: ['fill', 'stroke', 'strokeWidth', 'shadow'],
   group: ['shadow'],
   unknown: [],
 };

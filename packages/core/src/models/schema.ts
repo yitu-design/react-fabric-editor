@@ -118,8 +118,15 @@ export interface TextElement extends BaseElement {
   fontFamily: string;
   fontSize: number;
   fill: Paint;
+  fontWeight?: 'normal' | 'bold' | number;
+  fontStyle?: 'normal' | 'italic';
+  underline?: boolean;
+  linethrough?: boolean;
+  charSpacing?: number;
   textAlign?: 'left' | 'center' | 'right' | 'justify';
   lineHeight?: number;
+  stroke?: Paint;
+  strokeWidth?: number;
   /** 保留局部富文本样式，避免跨引擎往返丢失 */
   styles?: Record<string, unknown>;
 }
@@ -280,6 +287,29 @@ export function createLineElement(overrides: Partial<LineElement> & Pick<LineEle
     strokeWidth: 4,
     ...overrides,
     height: 0,
+    rotation: normalizeAngle(overrides.rotation ?? 0),
+  };
+}
+
+export function createTextElement(overrides: Partial<TextElement> & Pick<TextElement, 'id'>): TextElement {
+  return {
+    type: 'text',
+    x: 0,
+    y: 0,
+    width: 240,
+    height: 44,
+    scaleX: 1,
+    scaleY: 1,
+    opacity: 1,
+    visible: true,
+    locked: false,
+    text: '双击编辑文字',
+    fontFamily: 'sans-serif',
+    fontSize: 32,
+    fill: '#111827',
+    lineHeight: 1.2,
+    textAlign: 'left',
+    ...overrides,
     rotation: normalizeAngle(overrides.rotation ?? 0),
   };
 }

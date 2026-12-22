@@ -4,10 +4,12 @@ import { detachFromGroup, getElementBounds, mirrorElement, roundGeometry, unionB
 import { normalizePaint } from '../models/paint';
 import {
   GEOMETRY_EPSILON,
+  createTextElement,
   type DesignElement,
   type DesignPage,
   type GroupElement,
   type Paint,
+  type TextElement,
 } from '../models/schema';
 import { resolveStylePatch, type StylePatch } from '../models/style';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
@@ -49,6 +51,13 @@ export function createEditingPlugin(): EditorPlugin {
         if (!page) return;
         const ids = page.children.filter(el => el.visible).map(el => el.id);
         ctx.select(ids);
+      });
+
+      // 添加文字元素
+      ctx.registerCommand('addText', (props: Partial<TextElement> & Pick<TextElement, 'id'>) => {
+        ctx.transaction(tx => {
+          tx.addElement(createTextElement(props));
+        });
       });
 
       // 添加图片元素

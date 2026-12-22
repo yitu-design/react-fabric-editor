@@ -12,6 +12,7 @@ import {
   Rect,
   Shadow,
   StaticCanvas,
+  Textbox,
   filters,
   util,
   type FabricObject,
@@ -55,7 +56,7 @@ function toFabricFill(paint: Paint, fallback: string): string | Gradient<string,
 /** 当前版本尚未渲染的元素类型（含组内），导出时用于提示而不是静默缺失 */
 function listUnrendered(elements: readonly DesignElement[]): string[] {
   return elements.flatMap(el =>
-    el.type === 'group' ? listUnrendered(el.children) : el.type === 'text' ? ['text'] : el.type === 'unknown' ? [el.originalType] : []
+    el.type === 'group' ? listUnrendered(el.children) : el.type === 'unknown' ? [el.originalType] : []
   );
 }
 
@@ -586,6 +587,8 @@ export class FabricRenderer implements Renderer {
       obj = new Group(children, { layoutManager: new ModelLayoutManager() });
     } else if (el.type === 'image') {
       obj = this.createImage(el);
+    } else if (el.type === 'text') {
+      obj = new Textbox(el.text, { width: el.width });
     } else {
       return null;
     }
@@ -607,12 +610,12 @@ export class FabricRenderer implements Renderer {
     });
     this.setLocked(obj, el.locked);
 
-    if (el.type === 'rect' || el.type === 'shape' || el.type === 'image' || el.type === 'line') {
+    if (el.type === 'rect' || el.type === 'shape' || el.type === 'image' || el.type === 'line' || el.type === 'text') {
       const strokeWidth = el.strokeWidth ?? 0;
       obj.set({
         stroke: el.stroke ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
         strokeWidth,
-        strokeDashArray: el.strokeDash?.map(n => n * strokeWidth) ?? null,
+        strokeDashArray: 'strokeDash' in el ? (el.strokeDash?.map(n => n * strokeWidth) ?? null) : null,
         // 缩放过程中描边保持文档中的粗细
         strokeUniform: true,
       });
@@ -625,6 +628,23 @@ export class FabricRenderer implements Renderer {
     }
     if (el.type === 'line') {
       obj.set({ startMarker: el.startMarker ?? 'none', endMarker: el.endMarker ?? 'none' } as Partial<LineObject>);
+    }
+    if (obj instanceof Textbox && el.type === 'text') {
+      obj.set({
+        text: el.text,
+        fontFamily: el.fontFamily,
+        fontSize: el.fontSize,
+        fill: toFabricFill(el.fill, '#111827'),
+        fontWeight: el.fontWeight ?? 'normal',
+        fontStyle: el.fontStyle ?? 'normal',
+        underline: el.underline ?? false,
+        linethrough: el.linethrough ?? false,
+        charSpacing: el.charSpacing ?? 0,
+        textAlign: el.textAlign ?? 'left',
+        lineHeight: el.lineHeight ?? 1.2,
+        editable: !el.locked,
+        ...(el.styles ? { styles: el.styles as any } : {}),
+      });
     }
     if (el.type === 'rect') {
       obj.set({ fill: toFabricFill(el.fill, '#cccccc'), rx: el.rx ?? 0, ry: el.ry ?? 0 });
@@ -658,6 +678,14 @@ export class FabricRenderer implements Renderer {
       this.syncImageSize(obj, el);
     } else if (el.type === 'shape') {
       this.syncShapeSize(obj, el);
+    } else if (obj instanceof Textbox && el.type === 'text') {
+      obj.set({ width: el.width, scaleX: el.scaleX, scaleY: el.scaleY });
+      obj.initDimensions();
+      // Textbox 的高度由排版内容决定，保持左上角与文档 (x, y) 对齐
+      obj.set({
+        left: el.x + el.width / 2 - (parent ? parent.width / 2 : 0),
+        top: el.y + obj.height / 2 - (parent ? parent.height / 2 : 0),
+      });
     } else {
       obj.set({ width: el.width, height: el.height, scaleX: el.scaleX, scaleY: el.scaleY });
     }
@@ -941,6 +969,18 @@ export class FabricRenderer implements Renderer {
     });
     canvas.on('object:rotating', e => schedulePreview(e.target));
     canvas.on('object:resizing', e => schedulePreview(e.target));
+    canvas.on('text:editing:exited', ({ target }) => {
+      if (!(target instanceof Textbox)) return;
+      const el = this.models.get(target);
+      if (!el || el.type !== 'text') return;
+      const width = roundGeometry(target.width);
+      const height = roundGeometry(target.height);
+      const x = roundGeometry(target.left - width / 2);
+      const y = roundGeometry(target.top - height / 2);
+      if (target.text !== el.text || Math.abs(height - el.height) > GEOMETRY_EPSILON || Math.abs(width - el.width) > GEOMETRY_EPSILON) {
+        this.emitInput({ type: 'text:commit', id: el.id, text: target.text, x, y, width, height });
+      }
+    });
     canvas.on('object:modified', e => {
       this.cancelPendingPreview();
       // 参数控制点（圆角、内径）不改变几何，由对应插件以命令写回

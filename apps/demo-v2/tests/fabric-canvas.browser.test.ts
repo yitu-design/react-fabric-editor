@@ -4,7 +4,7 @@
  */
 import { FabricRenderer, createCustomPlugin, createDrawPlugin, createShapeControlsPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
 import { createEditor, createFabricEffectsPlugin, getLineEndpoints, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
-import { ActiveSelection, Circle, Ellipse, Gradient, Group, Path, Polygon, Rect, StaticCanvas, Triangle, type FabricObject } from 'fabric';
+import { ActiveSelection, Circle, Ellipse, Gradient, Group, Path, Polygon, Rect, StaticCanvas, Textbox, Triangle, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const VIEW_W = 800;
@@ -1242,5 +1242,26 @@ describe('真实画布：直线、参数控制点与拖拽绘制', () => {
     press('mouseup', document, [90, 90]);
     expect(editor.getState().revision).toBe(revision);
     expect(editor.getState().session.overlay?.drawing).toBeNull();
+  });
+
+  it('文字渲染为 Textbox，编辑退出写回文档并支持撤销，导出 SVG 包含文字内容', async () => {
+    const { editor, renderer, canvas } = setup();
+    editor.commands.addText({ id: 't1', text: 'Hello YDesign', x: 80, y: 90, width: 220, fontSize: 28, fill: '#dc2626', fontWeight: 'bold' });
+    const obj = objectOf(renderer, 't1');
+    expect(obj).toBeInstanceOf(Textbox);
+    expect((obj as Textbox).text).toBe('Hello YDesign');
+
+    // 模拟原地编辑文本后退出，自动同步回文档模型
+    const tb = obj as Textbox;
+    tb.set({ text: 'Updated Text' });
+    tb.initDimensions();
+    canvas.fire('text:editing:exited', { target: tb } as any);
+    expect(element(editor, 't1').text).toBe('Updated Text');
+
+    editor.commands.undo();
+    expect(element(editor, 't1').text).toBe('Hello YDesign');
+
+    const svg = await editor.commands.exportSVG();
+    expect(svg).toContain('Hello YDesign');
   });
 });
