@@ -26,6 +26,7 @@ import {
 } from '@ydesign/react-editor/hooks';
 import { OpacityControl, PositionPanel } from './components/ArrangeControls';
 import { BackgroundControls } from './components/BackgroundControls';
+import { ImportExportControls } from './components/ImportExportControls';
 import { Popover } from './components/Popover';
 import { FlipControl, ShadowControl, ShapeGrid, ShapeStyleBar } from './components/StyleControls';
 import { ZoomBar } from './components/ZoomBar';
@@ -206,6 +207,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
           删除 (⌫)
         </button>
         <span style={{ opacity: 0.3 }}>|</span>
+        <ImportExportControls />
         <button onClick={onToggleMode}>实例主题：{mode === 'light' ? '切暗色' : '切亮色'}</button>
       </div>
 

@@ -177,9 +177,9 @@ pnpm --filter demo typecheck
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
    - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。图层列表最上层在前（文档 `children` 仍为自下而上），已到顶/到底时对应的图层按钮禁用。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（55 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（57 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
-   - `pnpm build:libs`、`pnpm test`（88/88 通过：`core` 74 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+   - `pnpm build:libs`、`pnpm test`（90/90 通过：`core` 76 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
 9. **页面背景：纯色透明度、渐变与棋盘格底纹**
    - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。

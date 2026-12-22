@@ -888,3 +888,35 @@ describe('真实画布：统一 shape 模型与 Fabric 原生渲染', () => {
     expect(orderOf(renderer)).toEqual(['r1', 's1', 'r2']);
   });
 });
+
+describe('真实画布：JSON / 图片 / SVG 导出与重新导入', () => {
+  it('导出 JSON 后重新导入可完整还原画布；导出 PNG / SVG 不破坏当前视口与选区', async () => {
+    const { editor, renderer, canvas } = setup();
+    editor.commands.addRect(rect('r1', 40, 50, 120, 80));
+    editor.commands.addShape({ id: 's1', geometry: { kind: 'star', points: 5, innerRatio: 0.45 }, x: 220, y: 60, width: 100, height: 100, fill: '#f59e0b' });
+    editor.commands.setZoom(2);
+    editor.select(['s1']);
+
+    const json = editor.commands.exportJSON();
+    const blob = await editor.commands.exportImage({ format: 'png', multiplier: 1 });
+    expect(blob.type).toBe('image/png');
+    expect(blob.size).toBeGreaterThan(100);
+    // 导出后视口和选区保持不变
+    expect(canvas.getZoom()).toBe(2);
+    expect(editor.getState().session.selectionIds).toEqual(['s1']);
+
+    const svg = editor.commands.exportSVG();
+    expect(svg).toContain('<svg');
+    expect(svg).toContain('viewBox="0 0 720 480"');
+
+    // 清空后再导入 JSON，画布完整还原
+    editor.commands.selectAll();
+    editor.commands.deleteSelection();
+    expect(elements(editor)).toHaveLength(0);
+
+    editor.commands.importJSON(json);
+    expect(orderOf(renderer)).toEqual(['r1', 's1']);
+    expectInSync(editor, renderer, 'r1');
+    expectInSync(editor, renderer, 's1');
+  });
+});

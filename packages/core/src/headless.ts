@@ -26,7 +26,7 @@ import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/histor
 import { createHotkeysPlugin, type HotkeysPluginOptions } from './plugins/hotkeys';
 import { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
-import type { ChangeSet, DocumentChange, Renderer, RendererInput, Viewport } from './renderer/types';
+import type { ChangeSet, DocumentChange, ExportImageOptions, Renderer, RendererInput, Viewport } from './renderer/types';
 import {
   EditorStore,
   type EditorSnapshot,
@@ -483,6 +483,31 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
           },
           mergeKey ? { mergeKey } : undefined
         );
+      });
+      ctx.registerCommand('exportJSON', (options?: { pretty?: boolean }): string => {
+        const doc = deepClone(store.getState().document);
+        return JSON.stringify(doc, null, options?.pretty === false ? undefined : 2);
+      });
+      ctx.registerCommand('importJSON', (input: string | unknown): { pageCount: number; elementCount: number } => {
+        const parsed = typeof input === 'string' ? JSON.parse(input) : input;
+        loadDocument(parsed);
+        const doc = store.getState().document;
+        const elementCount = doc.pages.reduce((sum, p) => sum + p.children.length, 0);
+        return { pageCount: doc.pages.length, elementCount };
+      });
+      ctx.registerCommand('exportImage', async (options?: ExportImageOptions): Promise<Blob> => {
+        if (!renderer?.exportImage) throw new Error('Current renderer does not support exportImage');
+        const state = store.getState();
+        const page = state.document.pages.find(p => p.id === state.session.activePageId) ?? state.document.pages[0];
+        if (!page) throw new Error('No active page to export');
+        return renderer.exportImage(deepClone(page), options);
+      });
+      ctx.registerCommand('exportSVG', (): string => {
+        if (!renderer?.exportSVG) throw new Error('Current renderer does not support exportSVG');
+        const state = store.getState();
+        const page = state.document.pages.find(p => p.id === state.session.activePageId) ?? state.document.pages[0];
+        if (!page) throw new Error('No active page to export');
+        return renderer.exportSVG(deepClone(page));
       });
     },
   };

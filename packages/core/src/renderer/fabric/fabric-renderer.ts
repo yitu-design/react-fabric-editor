@@ -29,7 +29,7 @@ import {
   type ImageElement,
   type ShapeElement,
 } from '../../models/schema';
-import type { ChangeSet, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
+import type { ChangeSet, ExportImageOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
 
 export interface FabricRendererOptions {
   width?: number;
@@ -323,6 +323,46 @@ export class FabricRenderer implements Renderer {
 
   public getViewportSize(): { width: number; height: number } | null {
     return this.canvas ? { width: this.canvas.getWidth(), height: this.canvas.getHeight() } : null;
+  }
+
+  public async exportImage(page: DesignPage, options: ExportImageOptions = {}): Promise<Blob> {
+    const canvas = this.canvas;
+    if (!canvas) throw new Error('Canvas is not mounted');
+    const format = options.format ?? 'png';
+    const quality = options.quality ?? 1;
+    const multiplier = options.multiplier ?? 1;
+    const prevVpt = [...canvas.viewportTransform] as TMat2D;
+    let outCanvas!: HTMLCanvasElement;
+    this.withCoreGuard(() => {
+      canvas.discardActiveObject();
+      canvas.viewportTransform = [1, 0, 0, 1, 0, 0];
+      outCanvas = canvas.toCanvasElement(multiplier, {
+        left: 0,
+        top: 0,
+        width: page.width,
+        height: page.height,
+      });
+      canvas.viewportTransform = prevVpt;
+      this.applySelection();
+      canvas.requestRenderAll();
+    });
+    return new Promise<Blob>((resolve, reject) => {
+      outCanvas.toBlob(
+        result => (result ? resolve(result) : reject(new Error('Failed to encode exported image'))),
+        `image/${format}`,
+        quality
+      );
+    });
+  }
+
+  public exportSVG(page: DesignPage): string {
+    const canvas = this.canvas;
+    if (!canvas) throw new Error('Canvas is not mounted');
+    return canvas.toSVG({
+      viewBox: { x: 0, y: 0, width: page.width, height: page.height },
+      width: String(page.width),
+      height: String(page.height),
+    });
   }
 
   public onInput(listener: (input: RendererInput) => void): () => void {

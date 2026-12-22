@@ -64,10 +64,46 @@ export interface RendererCapabilities {
   overlay?: boolean;
 }
 
+export interface ExportImageOptions {
+  format?: 'png' | 'jpeg' | 'webp';
+  quality?: number;
+  multiplier?: number;
+}
+
+export interface ExportFeasibility {
+  feasible: boolean;
+  exportWidth: number;
+  exportHeight: number;
+  reason?: 'EXCEEDS_MAX_SIDE' | 'EXCEEDS_MAX_AREA';
+  threshold: { maxSide: number; maxArea: number };
+}
+
+export const DEFAULT_EXPORT_MAX_SIDE = 8000;
+
+/** 检测「页面尺寸 × multiplier」是否超过客户端建议阈值（纯函数，与渲染器无关） */
+export function checkExportFeasibility(
+  width: number,
+  height: number,
+  multiplier = 1,
+  options?: { maxSide?: number; maxArea?: number }
+): ExportFeasibility {
+  const maxSide = options?.maxSide ?? DEFAULT_EXPORT_MAX_SIDE;
+  const maxArea = options?.maxArea ?? maxSide * maxSide;
+  const exportWidth = Math.round(width * multiplier);
+  const exportHeight = Math.round(height * multiplier);
+  const threshold = { maxSide, maxArea };
+  if (exportWidth > maxSide || exportHeight > maxSide) {
+    return { feasible: false, exportWidth, exportHeight, reason: 'EXCEEDS_MAX_SIDE', threshold };
+  }
+  if (exportWidth * exportHeight > maxArea) {
+    return { feasible: false, exportWidth, exportHeight, reason: 'EXCEEDS_MAX_AREA', threshold };
+  }
+  return { feasible: true, exportWidth, exportHeight, threshold };
+}
+
 export interface Renderer {
   readonly name: string;
   readonly capabilities?: RendererCapabilities;
-
   mount(container: HTMLElement): void | Promise<void>;
   render(page: DesignPage): void;
   applyChanges(changeSet: ChangeSet): void;
@@ -76,6 +112,10 @@ export interface Renderer {
   resize(width: number, height: number): void;
   /** 可视区域的 CSS 像素尺寸，用于居中缩放与适合屏幕；未挂载时返回 null */
   getViewportSize?(): { width: number; height: number } | null;
+  /** 将指定页面导出为位图 Blob（不含选区框与棋盘格底纹） */
+  exportImage?(page: DesignPage, options?: ExportImageOptions): Promise<Blob>;
+  /** 将指定页面导出为 SVG 字符串 */
+  exportSVG?(page: DesignPage): string;
   onInput(listener: (input: RendererInput) => void): () => void;
   destroy(): void | Promise<void>;
 }

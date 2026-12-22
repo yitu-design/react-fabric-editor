@@ -166,3 +166,21 @@ it('添加形状与替换形状', async () => {
   await button('对话气泡').click();
   await expect.element(button('撤销 (⌘Z)')).toBeEnabled();
 });
+
+it('导出 / 下载面板切换格式与导出', async () => {
+  await button('导出 / 下载').click();
+  await expect.element(button('下载 JSON')).toBeVisible();
+  await button('下载 JSON').click();
+  await expect.element(page.getByRole('status')).toHaveTextContent('已下载 design.json');
+
+  await page.getByRole('combobox', { name: '导出格式' }).selectOptions('png');
+  await expect.element(button('下载 PNG')).toBeVisible();
+  await page.getByRole('combobox', { name: '导出倍率' }).selectOptions('2');
+  await expect.element(page.getByText('尺寸：1440 × 960 px')).toBeVisible();
+  await button('下载 PNG').click();
+  await expect.element(page.getByRole('status')).toHaveTextContent('已下载 design.png');
+
+  await page.getByRole('combobox', { name: '导出格式' }).selectOptions('svg');
+  await button('下载 SVG').click();
+  await expect.element(page.getByRole('status')).toHaveTextContent('已下载 design.svg');
+});

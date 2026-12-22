@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createEditor, exportLegacyDocument, importDocument, getElementBounds, type HeadlessEditor } from '../headless';
+import { checkExportFeasibility, createEditor, exportLegacyDocument, importDocument, getElementBounds, type HeadlessEditor } from '../headless';
 
 const setup = (rects: Array<Record<string, unknown>>) => {
   const editor = createEditor({ width: 1000, height: 800 });
@@ -311,5 +311,26 @@ describe('统一 shape 模型与旧格式导入导出', () => {
     expect(objs.map((o: any) => o.type)).toEqual(['ellipse', 'ellipse', 'triangle', 'path']);
     expect(objs[0]).toMatchObject({ rx: 50, ry: 50 });
     expect(objs[3]).toMatchObject({ path: 'M 0 0 L 100 100 Z' });
+  });
+});
+
+describe('JSON 导入导出与导出阈值检测', () => {
+  it('exportJSON 与 importJSON 完整往返，含 shape 与渐变背景', () => {
+    const e1 = createEditor({ width: 800, height: 600 });
+    e1.commands.updatePage({ background: { type: 'linear', angle: 90, stops: [{ offset: 0, color: '#fff' }, { offset: 1, color: '#000' }] } });
+    e1.commands.addRect({ id: 'r1', x: 10, y: 20, width: 100, height: 50, fill: '#f00' });
+    e1.commands.addShape({ id: 's1', geometry: { kind: 'star', points: 5, innerRatio: 0.45 }, x: 50, y: 60, width: 120, height: 120, fill: '#0f0' });
+    const json = e1.commands.exportJSON();
+    expect(JSON.parse(json).schemaVersion).toBe('2.0.0');
+
+    const e2 = createEditor();
+    const res = e2.commands.importJSON(json);
+    expect(res).toEqual({ pageCount: 1, elementCount: 2 });
+    expect(e2.toJSON()).toEqual(e1.toJSON());
+  });
+
+  it('checkExportFeasibility 正确识别超限尺寸', () => {
+    expect(checkExportFeasibility(1000, 1000, 2)).toMatchObject({ feasible: true, exportWidth: 2000, exportHeight: 2000 });
+    expect(checkExportFeasibility(5000, 1000, 2)).toMatchObject({ feasible: false, reason: 'EXCEEDS_MAX_SIDE' });
   });
 });
