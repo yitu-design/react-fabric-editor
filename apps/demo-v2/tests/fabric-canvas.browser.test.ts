@@ -1677,3 +1677,106 @@ describe('文档字体', () => {
     expect(parsed.querySelector('style')!.textContent).toContain(`url("${location.origin}${PACIFICO}")`);
   });
 });
+
+describe('分条导出 PNG', () => {
+  const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#f97316"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="300" height="200" fill="url(#g)"/><circle cx="150" cy="100" r="70" fill="#fff"/></svg>')}`;
+  const read = async (blob: Blob) => {
+    const bitmap = await createImageBitmap(blob);
+    const el = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = el.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(bitmap, 0, 0);
+    return { width: bitmap.width, height: bitmap.height, data: ctx.getImageData(0, 0, bitmap.width, bitmap.height).data };
+  };
+  /** 差异超过 `tolerance` 的像素占比与最大差异 */
+  const compare = async (a: Blob, b: Blob, tolerance = 4) => {
+    const [x, y] = [await read(a), await read(b)];
+    expect([x.width, x.height]).toEqual([y.width, y.height]);
+    let count = 0;
+    let max = 0;
+    for (let i = 0; i < x.data.length; i += 1) {
+      const diff = Math.abs(x.data[i] - y.data[i]);
+      if (diff > max) max = diff;
+      if (diff > tolerance) count += 1;
+    }
+    return { ratio: count / x.data.length, max };
+  };
+  /** 内容铺满整页，投影、半透明组和渐变都跨过接缝；`slanted` 时加入斜边、文字与滤镜图片 */
+  const fill = (editor: HeadlessEditor, width: number, height: number, slanted: boolean) => {
+    editor.commands.updatePage({ width, height, background: { type: 'linear', angle: 30, stops: [{ offset: 0, color: 'rgba(255,255,255,0.4)' }, { offset: 1, color: '#bae6fd' }] } });
+    const shadow = { color: 'rgba(0,0,0,0.6)', blur: 24, offsetX: 14, offsetY: 18 };
+    for (let i = 0; i * 160 < width; i += 1) {
+      const x = i * 160;
+      editor.commands.addRect({ id: `r${i}`, x: x + 10, y: height * 0.1, width: 90, height: height * 0.75, rotation: slanted ? 12 : 0, fill: '#8b5cf6', stroke: '#111827', strokeWidth: 3, shadow });
+      editor.commands.addRect({ id: `a${i}`, x: x + 60, y: height * 0.3, width: 70, height: height * 0.4, fill: '#ef4444' });
+      editor.commands.addRect({ id: `b${i}`, x: x + 90, y: height * 0.35, width: 70, height: height * 0.45, fill: '#22c55e' });
+      editor.select([`a${i}`, `b${i}`]);
+      editor.commands.groupSelection();
+      const [group] = editor.getState().session.selectionIds;
+      editor.commands.updateElement(group, { opacity: 0.5, rotation: slanted ? 8 : 0, ...(i % 2 ? { shadow } : {}) });
+    }
+    if (!slanted) return;
+    editor.commands.addImage({ id: 'photo', src: PHOTO, x: width * 0.3, y: height * 0.15, width: width * 0.35, height: height * 0.7, rotation: 5 });
+    editor.commands.applyImageFilters('photo', [{ type: 'Blur', blur: 0.1 }]);
+    editor.commands.addText({ id: 'text', text: '分条导出 Tiled export 没有接缝', x: width * 0.05, y: height * 0.4, width: width * 0.9, fontSize: 40, rotation: -6, shadow });
+  };
+
+  it.each([
+    ['上下分条', 900, 1000, 4],
+    ['左右分块', 1000, 100, 8],
+  ])('%s：与一次绘制的结果一致，没有接缝', async (_name, width, height, multiplier) => {
+    const { editor } = setup();
+    fill(editor, width, height, false);
+    const progress: number[] = [];
+    const direct = await editor.commands.exportImage({ multiplier, strategy: 'direct' });
+    const tiled = await editor.commands.exportImage({ multiplier, strategy: 'tiled', dpi: 150, onProgress: (ratio: number) => progress.push(ratio) });
+    expect((await compare(direct, tiled)).max).toBeLessThanOrEqual(4);
+    expect(progress.at(-1)).toBe(1);
+    const head = new DataView(await tiled.slice(33, 54).arrayBuffer());
+    expect([head.getUint32(4), head.getUint32(8)]).toEqual([0x70485973, 5906]);
+
+    // 斜边与文字只允许边缘像素的抗锯齿有细微差别
+    editor.commands.importJSON({ ...editor.toJSON(), pages: [{ ...editor.toJSON().pages[0], children: [] }] });
+    fill(editor, width, height, true);
+    const [a, b] = [await editor.commands.exportImage({ multiplier, strategy: 'direct' }), await editor.commands.exportImage({ multiplier, strategy: 'tiled' })];
+    expect((await compare(a, b, 16)).ratio).toBeLessThan(0.0005);
+  });
+
+  it('超出预算时自动分条；半透明的组放大后边缘清晰', async () => {
+    const { editor } = setup();
+    editor.commands.addRect({ id: 'a', x: 100, y: 100, width: 400, height: 200, fill: '#000' });
+    editor.commands.addRect({ id: 'b', x: 200, y: 150, width: 400, height: 200, fill: '#000' });
+    editor.select(['a', 'b']);
+    editor.commands.groupSelection();
+    editor.commands.updateElement(editor.getState().session.selectionIds[0], { opacity: 0.5 });
+    const options = { multiplier: 10, maxArea: 10_000_000 };
+    expect(editor.commands.inspectExport(options)).toMatchObject({ strategy: 'tiled', feasible: true });
+    const { width, data } = await read(await editor.commands.exportImage(options));
+    expect(width).toBe(7200);
+    const row = data.subarray(2000 * width * 4, 2001 * width * 4);
+    const values = new Map<number, number>();
+    for (let x = 0; x < width; x += 1) values.set(row[x * 4], (values.get(row[x * 4]) ?? 0) + 1);
+    // 只有底色与统一的半透明色，重叠处不加深，边缘没有大片过渡色
+    const main = [...values].filter(([, count]) => count > 10).map(([value]) => value);
+    expect(main).toHaveLength(2);
+    expect(width - main.reduce((sum, value) => sum + values.get(value)!, 0)).toBeLessThan(6);
+  });
+
+  it('可取消；浏览器画不下的 JPEG 直接报错，不会得到空白图', async () => {
+    const { editor } = setup();
+    editor.commands.addRect({ id: 'a', x: 100, y: 100, width: 400, height: 200, fill: '#000' });
+    const controller = new AbortController();
+    const seen: number[] = [];
+    const task = editor.commands.exportImage({
+      multiplier: 12,
+      strategy: 'tiled',
+      signal: controller.signal,
+      onProgress: (ratio: number) => {
+        seen.push(ratio);
+        controller.abort();
+      },
+    });
+    await expect(task).rejects.toMatchObject({ name: 'AbortError' });
+    expect(seen).toHaveLength(1);
+    await expect(editor.commands.exportImage({ format: 'jpeg', multiplier: 200 })).rejects.toThrow('浏览器无法生成');
+  });
+});

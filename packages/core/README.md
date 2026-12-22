@@ -53,7 +53,7 @@ editor.commands.undo();
 | `setSelectionOpacity(value)` | `0 ~ 1`，连续调用自动合并历史 |
 | `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom`，默认范围 0.1～3 |
 | `exportJSON(opts?)` / `importJSON(input)` | 导出标准 v2 JSON Schema / 导入 JSON（兼容旧版）并重新渲染 |
-| `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；支持 `multiplier` 或物理尺寸 `size: { width, height, unit, dpi }`（在该范围内等比缩放，DPI 写入 PNG / JPEG 文件）；有图片加载失败时中止，`ignoreMissingImages: true` 则用灰色占位继续；SVG 默认内嵌字体，`embedFonts: false` 只写地址；自动用 `originalSrc` 替换预览图；缺省为当前页，`pageId` 指定其他页 |
+| `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；支持 `multiplier` 或物理尺寸 `size: { width, height, unit, dpi }`（在该范围内等比缩放，DPI 写入 PNG / JPEG 文件）；有图片加载失败时中止，`ignoreMissingImages: true` 则用灰色占位继续；PNG 超出预算（缺省 6400 万像素、单边 32767，可用 `maxArea` / `maxSide` 调整）时自动分条导出，`strategy` 可指定 `direct` / `tiled`；`onProgress(ratio)` 报告进度，`signal` 取消；SVG 默认内嵌字体，`embedFonts: false` 只写地址；自动用 `originalSrc` 替换预览图；缺省为当前页，`pageId` 指定其他页 |
 | `inspectExport(opts?)` | 导出前诊断：返回最终像素、预估内存、是否超出客户端安全预算，分辨率偏低的图片（`lowResolutionImages`）与尚未加载、无法判断的图片（`unverifiedImages`） |
 | `addShape(props)` / `replaceShape(geometry)` | 添加或替换图形（`ellipse` / `polygon` / `star` / `path`），替换保留位置与样式 |
 | `updateShapeGeometry(patch)` | 调整选中图形的 `sides`（3～20）/ `points`（3～20）/ `innerRatio`（0.1～0.95） |

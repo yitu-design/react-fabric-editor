@@ -256,3 +256,15 @@ it('文字：从字体列表选择字体，列表以各自字体显示', async (
   await button('字体').click();
   await expect.element(option).toHaveAttribute('aria-selected', 'true');
 });
+
+it('大尺寸 PNG 自动分条导出，可以取消', async () => {
+  await button('导出 / 下载').click();
+  await page.getByLabelText('导出格式').selectOptions('png');
+  await page.getByLabelText('导出倍率').selectOptions('20');
+  await expect.element(page.getByText(/14400 × 9600 px.*分条导出/)).toBeVisible();
+  await page.getByRole('button', { name: /^下载 PNG/ }).click();
+  await button('取消').click();
+  await expect.element(page.getByRole('status')).toHaveTextContent('已取消导出');
+  await page.getByLabelText('导出格式').selectOptions('jpeg');
+  await expect.element(page.getByText(/建议改用 PNG/)).toBeVisible();
+});

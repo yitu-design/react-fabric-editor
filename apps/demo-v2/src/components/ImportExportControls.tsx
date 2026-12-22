@@ -11,7 +11,7 @@ import { Popover } from './Popover';
 type DownloadFormat = 'json' | 'png' | 'jpeg' | 'svg';
 type SizeMode = 'multiplier' | 'physical';
 
-const MULTIPLIERS = [1, 1.5, 2, 3] as const;
+const MULTIPLIERS = [1, 1.5, 2, 3, 5, 10, 20] as const;
 const DPI_PRESETS = [72, 150, 300] as const;
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -51,6 +51,8 @@ export function ImportExportControls() {
   const [quality, setQuality] = useState<number>(0.92);
   const [status, setStatus] = useState<string>('');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   const isRaster = format === 'png' || format === 'jpeg';
   const rasterOptions: ExportImageOptions =
@@ -73,7 +75,10 @@ export function ImportExportControls() {
   };
 
   const handleDownload = async () => {
+    const controller = new AbortController();
+    abortRef.current = controller;
     setBusy(true);
+    setProgress(0);
     setStatus('');
     try {
       if (format === 'json') {
@@ -85,12 +90,12 @@ export function ImportExportControls() {
         triggerDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'design.svg');
         setStatus('已下载 design.svg');
       } else {
-        const blob = await exportImage(rasterOptions);
+        const blob = await exportImage({ ...rasterOptions, signal: controller.signal, onProgress: setProgress });
         triggerDownload(blob, `design.${format}`);
         setStatus(`已下载 design.${format}`);
       }
     } catch (err) {
-      setStatus(`导出失败：${err instanceof Error ? err.message : String(err)}`);
+      setStatus(controller.signal.aborted ? '已取消导出' : `导出失败：${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setBusy(false);
     }
@@ -218,12 +223,13 @@ export function ImportExportControls() {
 
               {inspection && (
                 <div style={{ fontSize: 12, opacity: 0.75 }}>
-                  尺寸：{inspection.width} × {inspection.height} px · 约 {formatMemory(inspection.estimatedMemoryBytes)}
+                  尺寸：{inspection.width} × {inspection.height} px · 内存约 {formatMemory(inspection.estimatedMemoryBytes)}
+                  {inspection.strategy === 'tiled' && ' · 分条导出'}
                 </div>
               )}
               {inspection && !inspection.feasible && (
                 <div style={{ fontSize: 12, color: '#b45309', whiteSpace: 'normal' }}>
-                  超出客户端安全预算（{inspection.reason === 'EXCEEDS_MAX_SIDE' ? `单边上限 ${inspection.threshold.maxSide}px` : '总像素面积超限'}），建议降低尺寸/DPI 或改用服务端导出。
+                  超出客户端安全预算（{inspection.reason === 'EXCEEDS_MAX_SIDE' ? `单边上限 ${inspection.threshold.maxSide}px` : '总像素面积超限'}），建议改用 PNG（自动分条导出）或降低尺寸 / DPI。
                 </div>
               )}
               {inspection && inspection.unverifiedImages.length > 0 && (
@@ -247,8 +253,9 @@ export function ImportExportControls() {
 
           <div style={{ display: 'flex', gap: 6 }}>
             <button style={{ flex: 1 }} disabled={busy} onClick={handleDownload}>
-              {busy ? '导出中...' : `下载 ${format.toUpperCase()}`}
+              {busy ? (progress > 0 && progress < 1 ? `导出中 ${Math.round(progress * 100)}%` : '导出中...') : `下载 ${format.toUpperCase()}`}
             </button>
+            {busy && isRaster && <button onClick={() => abortRef.current?.abort()}>取消</button>}
             {format === 'json' && <button onClick={handleCopyJSON}>复制</button>}
           </div>
 

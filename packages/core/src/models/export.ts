@@ -17,6 +17,9 @@ export interface ExportBudget {
   maxArea?: number;
 }
 
+/** direct：一次绘制整张；tiled：分条绘制后合成一张 PNG，不受单张画布上限影响 */
+export type ExportStrategy = 'direct' | 'tiled';
+
 export interface ExportDimensions {
   width: number;
   height: number;
@@ -39,10 +42,13 @@ export interface ExportInspection {
   height: number;
   multiplier: number;
   dpi: number;
+  /** 实际采用的导出方式 */
+  strategy: ExportStrategy;
+  /** 能否稳妥导出；JPEG / WebP 超出单张画布预算时为 false */
   feasible: boolean;
   reason?: 'EXCEEDS_MAX_SIDE' | 'EXCEEDS_MAX_AREA';
   threshold: { maxSide: number; maxArea: number };
-  /** 估算的 RGBA 原始位图内存占用（字节） */
+  /** 估算的导出内存峰值（字节），不含已加载的图片 */
   estimatedMemoryBytes: number;
   lowResolutionImages: LowResolutionImage[];
   /** 尚未加载、无法判断清晰度的图片 id（如只加载了预览图，导出时才加载 `originalSrc`） */
@@ -55,6 +61,13 @@ export const DEFAULT_EXPORT_MAX_AREA = 64_000_000;
 /** 主流桌面浏览器都支持的单边上限；多数情况下先达到面积上限 */
 export const DEFAULT_EXPORT_INSPECT_MAX_SIDE = 32767;
 export const DEFAULT_MIN_IMAGE_DPI = 150;
+/** 分条导出时每条的像素数，低于 iOS Safari 约 1677 万像素的画布上限 */
+export const EXPORT_TILE_AREA = 8_000_000;
+/** 超过 8191 时 Chrome 会改用另一种绘制方式，文字和斜边的抗锯齿略有不同 */
+export const EXPORT_TILE_MAX_SIDE = 4096;
+
+/** 分条导出时每条的高度 */
+export const getExportBandHeight = (width: number): number => Math.min(EXPORT_TILE_MAX_SIDE, Math.max(1, Math.floor(EXPORT_TILE_AREA / width)));
 
 /** 将物理长度换算为英寸 */
 export function toInches(value: number, unit: PhysicalUnit, dpi: number): number {
@@ -93,6 +106,24 @@ export function resolveExportDimensions(
     multiplier,
     dpi,
   };
+}
+
+/** 决定导出方式：预算内一次绘制；超出时 PNG 改为分条，其他格式没有可用的流式编码，只能尝试一次绘制 */
+export function resolveExportStrategy(
+  dims: Pick<ExportDimensions, 'width' | 'height'>,
+  options: ExportBudget & { format?: 'png' | 'jpeg' | 'webp'; strategy?: ExportStrategy | 'auto' } = {}
+): Pick<ExportInspection, 'strategy' | 'feasible' | 'reason' | 'threshold'> {
+  const { format = 'png', strategy = 'auto' } = options;
+  const threshold = { maxSide: options.maxSide ?? DEFAULT_EXPORT_INSPECT_MAX_SIDE, maxArea: options.maxArea ?? DEFAULT_EXPORT_MAX_AREA };
+  if (strategy === 'tiled' && format !== 'png') throw new Error('分条导出仅支持 PNG');
+  const reason: ExportInspection['reason'] =
+    Math.max(dims.width, dims.height) > threshold.maxSide
+      ? 'EXCEEDS_MAX_SIDE'
+      : dims.width * dims.height > threshold.maxArea
+        ? 'EXCEEDS_MAX_AREA'
+        : undefined;
+  if (strategy === 'tiled' || (strategy === 'auto' && reason && format === 'png')) return { strategy: 'tiled', feasible: true, threshold };
+  return { strategy: 'direct', feasible: !reason, reason, threshold };
 }
 
 /** 预览图替换为原图时，按尺寸比例换算裁剪框 */
@@ -141,6 +172,8 @@ export function inspectPageExport(
     multiplier?: number;
     size?: ExportPhysicalSize;
     dpi?: number;
+    format?: 'png' | 'jpeg' | 'webp';
+    strategy?: ExportStrategy | 'auto';
     maxSide?: number;
     maxArea?: number;
     minImageDpi?: number;
@@ -148,19 +181,7 @@ export function inspectPageExport(
   } = {}
 ): ExportInspection {
   const dims = resolveExportDimensions(page, options);
-  const maxSide = options.maxSide ?? DEFAULT_EXPORT_INSPECT_MAX_SIDE;
-  const maxArea = options.maxArea ?? DEFAULT_EXPORT_MAX_AREA;
-  const threshold = { maxSide, maxArea };
-
-  let feasible = true;
-  let reason: ExportInspection['reason'];
-  if (dims.width > maxSide || dims.height > maxSide) {
-    feasible = false;
-    reason = 'EXCEEDS_MAX_SIDE';
-  } else if (dims.width * dims.height > maxArea) {
-    feasible = false;
-    reason = 'EXCEEDS_MAX_AREA';
-  }
+  const plan = resolveExportStrategy(dims, options);
 
   const minImageDpi = options.minImageDpi ?? DEFAULT_MIN_IMAGE_DPI;
   const lowResolutionImages: LowResolutionImage[] = [];
@@ -204,10 +225,9 @@ export function inspectPageExport(
     height: dims.height,
     multiplier: dims.multiplier,
     dpi: dims.dpi,
-    feasible,
-    reason,
-    threshold,
-    estimatedMemoryBytes: dims.width * dims.height * 4,
+    ...plan,
+    // 分条时每条同时存在：画布、读出的像素、待压缩的数据
+    estimatedMemoryBytes: plan.strategy === 'tiled' ? dims.width * Math.min(dims.height, getExportBandHeight(dims.width)) * 12 : dims.width * dims.height * 4,
     lowResolutionImages,
     unverifiedImages,
   };

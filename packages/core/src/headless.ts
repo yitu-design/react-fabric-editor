@@ -77,12 +77,14 @@ export {
   DEFAULT_MIN_IMAGE_DPI,
   inspectPageExport,
   resolveExportDimensions,
+  resolveExportStrategy,
   scaleCropForOriginal,
   toInches,
   type ExportBudget,
   type ExportDimensions,
   type ExportInspection,
   type ExportPhysicalSize,
+  type ExportStrategy,
   type LowResolutionImage,
   type PhysicalUnit,
 } from './models/export';
@@ -652,7 +654,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       ctx.registerCommand(
         'inspectExport',
         (
-          options: ExportImageOptions & { pageId?: string; minImageDpi?: number; maxSide?: number; maxArea?: number } = {}
+          options: ExportImageOptions & { pageId?: string; minImageDpi?: number } = {}
         ): ExportInspection => {
           const { pageId, ...rest } = options;
           const page = findPage(store.getState().document, pageId);

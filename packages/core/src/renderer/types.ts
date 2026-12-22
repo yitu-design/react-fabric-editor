@@ -1,4 +1,4 @@
-import type { ExportPhysicalSize } from '../models/export';
+import type { ExportBudget, ExportPhysicalSize, ExportStrategy } from '../models/export';
 import type { DesignElement, DesignPage, FontResource, TextElement, TextStyleRange } from '../models/schema';
 import type { TextEditingState } from '../models/text';
 
@@ -91,6 +91,8 @@ export interface RendererCapabilities {
 export interface ExportOptions {
   /** 图片加载失败时默认中止导出；设为 true 则以灰色占位继续 */
   ignoreMissingImages?: boolean;
+  /** 取消导出，Promise 以 AbortError 拒绝 */
+  signal?: AbortSignal;
 }
 
 export interface ExportSvgOptions extends ExportOptions {
@@ -98,10 +100,17 @@ export interface ExportSvgOptions extends ExportOptions {
   embedFonts?: boolean;
 }
 
-export interface ExportImageOptions extends ExportOptions {
+export interface ExportImageOptions extends ExportOptions, ExportBudget {
   format?: 'png' | 'jpeg' | 'webp';
   quality?: number;
   multiplier?: number;
+  /**
+   * auto（缺省）：预算（`maxSide` / `maxArea`）内一次绘制，超出时 PNG 自动分条导出；
+   * tiled：始终分条，仅支持 PNG。
+   */
+  strategy?: ExportStrategy | 'auto';
+  /** 导出进度，0～1 */
+  onProgress?: (ratio: number) => void;
   /** 目标物理尺寸与 DPI，优先于 `multiplier`；与页面比例不同时在该范围内等比缩放。DPI 会写入 PNG / JPEG 文件 */
   size?: ExportPhysicalSize;
   /** 使用 `multiplier` 时写入文件的 DPI；缺省不写入，清晰度检查按 72 计算 */

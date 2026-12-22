@@ -1,4 +1,4 @@
-# 大尺寸导出方案（建议，待确认）
+# 大尺寸导出方案（第 1、2 步已实现）
 
 ## 1. 限制到底是什么
 
@@ -23,7 +23,7 @@
 | 方式 | 适用 | 做法 |
 | --- | --- | --- |
 | **直接导出**（已有） | 像素量在预算内 | 离屏画布一次绘制 |
-| **分条导出** | 超出预算的 PNG | 把页面横向切成多条，每条只占一小块画布，逐条绘制并写入 PNG 压缩流，最后得到一张完整图片 |
+| **分条导出**（已有） | 超出预算的 PNG | 把页面横向切成多条，每条只占一小块画布，逐条绘制并写入 PNG 压缩流，最后得到一张完整图片 |
 | **服务端 / 矢量 PDF** | 印刷交付、移动端、超大 JPEG | 提交 JSON，异步任务返回文件和进度 |
 
 - 分条导出的峰值内存主要取决于条高，而不是图片总高度，浏览器端即可突破单张画布的上限。PNG 可用浏览器自带的 `CompressionStream` 逐行写入；JPEG 没有对应的原生能力，需要引入 WASM 编码器，建议先只支持 PNG。
@@ -38,7 +38,7 @@
 4. **不要悄悄降低质量**。超出能力时说明原因并给出可选方式，由用户决定。
 5. **观看距离决定 DPI**。海报约 150，大型喷绘 30～72 通常足够，很多“超大尺寸”并不需要 300 DPI。
 
-## 4. 接口草案
+## 4. 接口
 
 ```ts
 editor.commands.exportImage({
@@ -50,16 +50,23 @@ editor.commands.exportImage({
 });
 
 editor.commands.inspectExport(options);
-// → { width, height, strategy, estimatedMemory, lowResolutionImages: [{ id, dpi }] }
+// → { width, height, strategy, feasible, estimatedMemoryBytes, lowResolutionImages, unverifiedImages }
 ```
 
 - `checkExportFeasibility` 保留，预算由 `maxSide` 改为 `maxSide` + `maxArea`，并允许业务传入。
-- 服务端导出由业务注入（`exporter: { submit(document, options) }`），SDK 不绑定具体服务。
+- 预算可在 `exportImage` / `inspectExport` 中用 `maxSide`、`maxArea` 覆盖。
+- 服务端导出（未实现）由业务注入（`exporter: { submit(document, options) }`），SDK 不绑定具体服务。
 
 ## 5. 实施顺序
 
 1. **预算与检查（已完成）**：按面积和单边判断、物理尺寸与 DPI、DPI 写入 PNG / JPEG、`inspectExport` 低分辨率图片提示、`ImageElement.originalSrc` 导出原图替换（含裁剪比例换算）。
-2. **分条导出 PNG**：基于现有离屏导出扩展。需验证投影、半透明组、滤镜在条与条之间没有接缝。
+2. **分条导出 PNG（已完成）**
+   - 每块最多 800 万像素、单边 4096，逐块绘制后经 `CompressionStream` 写入同一张 PNG；支持进度与取消。
+   - 每块多画一圈（32 像素加投影能到达的距离）再裁掉，避免边缘的模糊与抗锯齿偏差。半透明或带投影的组使用同尺寸图层合成，不受 Fabric 缓存上限影响，一次绘制时也更清晰。
+   - 导出固定由 CPU 绘制，避免浏览器按画布大小切换 GPU / CPU 而使各块不一致。
+   - 与一次绘制逐像素比较：投影、半透明组、渐变一致（差异不超过 4 级）；斜边、文字与图片仅边缘像素的抗锯齿有细微差别。
+   - 本机 Chrome 实测（简单内容）：20000 × 18000 约 12 秒，预估内存峰值约 91 MB；5760 万像素约 1.3～6 秒，一次绘制约 0.3～1.3 秒，因此预算内仍一次绘制。
+   - JPEG / WebP 超出预算时只能一次绘制，浏览器画不下会直接报错，不再返回空白图。
 3. **服务端与矢量 PDF**：`text` 渲染已补齐。涉及字体、出血、CMYK，需要按印刷厂要求单独设计。
 
-`originalSrc` 会写入用户保存的文件，建议在 v1.0.0 前确定；第 2、3 步可在之后加入。
+`originalSrc` 会写入用户保存的文件，建议在 v1.0.0 前确定；第 3 步可在之后加入。

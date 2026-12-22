@@ -19,7 +19,7 @@ import {
   type FabricObject,
   type TMat2D,
 } from 'fabric';
-import { resolveExportDimensions, scaleCropForOriginal } from '../../models/export';
+import { resolveExportDimensions, resolveExportStrategy, scaleCropForOriginal } from '../../models/export';
 import { embedDpi } from '../../models/image-dpi';
 import { collectFontFamilies, parseFontFamilies } from '../../models/fonts';
 import { resizeFromTopLeft, roundGeometry } from '../../models/geometry';
@@ -39,6 +39,7 @@ import {
   type TextStyleRange,
 } from '../../models/schema';
 import { getFontFaceCss, getFontQueries, isFontReady, loadFontFace, registerFontFaces } from '../font-registry';
+import { assertCanvasSize, exportTiledPng, prepareForExport, renderRegion } from './export-canvas';
 import { LineObject } from './line-object';
 import { PARAM_ACTION } from './param-control';
 import type { ChangeSet, ExportImageOptions, ExportOptions, ExportSvgOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
@@ -143,18 +144,6 @@ function listUnrendered(elements: readonly DesignElement[]): string[] {
 
 const collectImages = (objects: readonly FabricObject[]): FabricImage[] =>
   objects.flatMap(obj => (obj instanceof Group ? collectImages(obj.getObjects()) : obj instanceof FabricImage ? [obj] : []));
-
-/**
- * Fabric 的对象缓存有尺寸上限，大倍率导出时会先画小图再放大而发糊，导出时直接绘制。
- * 半透明或带投影的组仍需缓存，否则子元素会各自叠加透明度和投影。
- */
-function disableLeafCache(obj: FabricObject): void {
-  if (obj instanceof Group) {
-    obj.getObjects().forEach(disableLeafCache);
-    if (obj.opacity < 1 || obj.shadow) return;
-  }
-  obj.objectCaching = false;
-}
 
 const isCropping = (obj: FabricObject): boolean => Boolean((obj as any).__ydesignCropping);
 
@@ -462,16 +451,16 @@ export class FabricRenderer implements Renderer {
   public async exportImage(page: DesignPage, options: ExportImageOptions = {}): Promise<Blob> {
     const format = options.format ?? 'png';
     const dims = resolveExportDimensions(page, options);
+    const { strategy, feasible } = resolveExportStrategy(dims, options);
+    const dpi = options.size || options.dpi ? dims.dpi : undefined;
+    if (strategy === 'direct' && !feasible) assertCanvasSize(dims.width, dims.height);
     return this.withExportCanvas(page, options, async canvas => {
+      if (strategy === 'tiled') return exportTiledPng(canvas, dims, { ...options, dpi });
       // JPEG 没有透明通道，不铺底会变成黑色
       if (format === 'jpeg') {
         canvas.insertAt(0, new Rect({ originX: 'left', originY: 'top', left: 0, top: 0, width: page.width, height: page.height, strokeWidth: 0, fill: '#ffffff' }));
       }
-      // 加上微小余量，避免浮点误差使画布少一个像素
-      const output = canvas.toCanvasElement(dims.multiplier, {
-        width: (dims.width + 0.01) / dims.multiplier,
-        height: (dims.height + 0.01) / dims.multiplier,
-      });
+      const output = renderRegion(canvas, dims.multiplier, 0, 0, dims.width, dims.height);
       try {
         const blob = await new Promise<Blob>((resolve, reject) => {
           output.toBlob(
@@ -480,7 +469,9 @@ export class FabricRenderer implements Renderer {
             options.quality ?? 1
           );
         });
-        return options.size || options.dpi ? await embedDpi(blob, dims.dpi) : blob;
+        options.signal?.throwIfAborted();
+        options.onProgress?.(1);
+        return dpi ? await embedDpi(blob, dpi) : blob;
       } finally {
         // 立即释放位图内存，不等垃圾回收
         output.width = output.height = 0;
@@ -542,6 +533,7 @@ export class FabricRenderer implements Renderer {
    * 与编辑画布互不影响，因此可以导出任意页，也不会带上选区、画板和棋盘格。
    */
   private async withExportCanvas<T>(page: DesignPage, options: ExportOptions, run: (canvas: StaticCanvas) => Promise<T>): Promise<T> {
+    options.signal?.throwIfAborted();
     const resolvedChildren = await this.resolveExportElements(page.children, options.ignoreMissingImages);
     await this.loadFonts(collectTexts(resolvedChildren));
     const objects = resolvedChildren
@@ -554,9 +546,10 @@ export class FabricRenderer implements Renderer {
     if (failed.length > 0 && !options.ignoreMissingImages) {
       throw new Error(`有 ${failed.length} 张图片加载失败，已停止导出`);
     }
-    objects.forEach(disableLeafCache);
+    objects.forEach(prepareForExport);
+    options.signal?.throwIfAborted();
 
-    const canvas = new StaticCanvas(undefined, { width: page.width, height: page.height, enableRetinaScaling: false, renderOnAddRemove: false });
+    const canvas = new StaticCanvas(undefined, { width: page.width, height: page.height, enableRetinaScaling: false, renderOnAddRemove: false, skipOffscreen: false });
     try {
       const background = new Rect({ originX: 'left', originY: 'top', left: 0, top: 0, width: page.width, height: page.height, strokeWidth: 0, fill: toFabricFill(page.background, '#ffffff'), objectCaching: false });
       canvas.add(background, ...objects);

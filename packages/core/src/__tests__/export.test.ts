@@ -32,11 +32,24 @@ describe('导出尺寸、预算与清晰度诊断', () => {
 
     // 9000 × 9000 = 81M > 64M -> EXCEEDS_MAX_AREA
     const square = { id: 'p2', width: 9000, height: 9000, background: '#fff', children: [] };
-    expect(inspectPageExport(square)).toMatchObject({ feasible: false, reason: 'EXCEEDS_MAX_AREA' });
+    expect(inspectPageExport(square, { format: 'jpeg' })).toMatchObject({ strategy: 'direct', feasible: false, reason: 'EXCEEDS_MAX_AREA' });
 
     // 40000 × 500 -> EXCEEDS_MAX_SIDE
     const tooWide = { id: 'p3', width: 40000, height: 500, background: '#fff', children: [] };
-    expect(inspectPageExport(tooWide)).toMatchObject({ feasible: false, reason: 'EXCEEDS_MAX_SIDE' });
+    expect(inspectPageExport(tooWide, { format: 'jpeg' })).toMatchObject({ feasible: false, reason: 'EXCEEDS_MAX_SIDE' });
+  });
+
+  it('PNG 超出预算时自动分条，内存不随总高度增长；其他格式不能强制分条', () => {
+    const page = (width: number, height: number) => ({ id: 'p', width, height, background: '#fff', children: [] });
+    const large = inspectPageExport(page(10000, 10000));
+    expect(large).toMatchObject({ strategy: 'tiled', feasible: true });
+    expect(large.reason).toBeUndefined();
+    expect(large.estimatedMemoryBytes).toBeLessThan(100_000_000);
+    expect(inspectPageExport(page(10000, 50000)).estimatedMemoryBytes).toBe(large.estimatedMemoryBytes);
+    expect(inspectPageExport(page(100, 100))).toMatchObject({ strategy: 'direct', feasible: true });
+    expect(inspectPageExport(page(100, 100), { maxArea: 5000 }).strategy).toBe('tiled');
+    expect(inspectPageExport(page(10000, 10000), { strategy: 'direct' })).toMatchObject({ strategy: 'direct', feasible: false });
+    expect(() => inspectPageExport(page(100, 100), { format: 'jpeg', strategy: 'tiled' })).toThrow('仅支持 PNG');
   });
 
   it('检测低分辨率图片（含组合内），并忽略隐藏图片', () => {
