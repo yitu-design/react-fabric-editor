@@ -161,7 +161,15 @@ pnpm --filter demo typecheck
 4. **独立 v2 验证应用（`apps/demo-v2`）**
    - 运行命令：`pnpm dev:v2`（端口 `5175`），**零 MobX / MST 依赖**，完全基于 `@ydesign/core` + `@ydesign/react-editor/hooks` + `EditorThemeScope` 构建。
    - 覆盖全视口 `workarea` + 外缘标尺、矩形/图片添加、图片描边与滤镜固定高度工具条、多页与图层管理、实例级亮暗主题切换以及侧边栏插件热插拔开关。
-5. **最新验证基线**
+5. **Fabric 7.4.0 升级与交互插件重构**
+   - `fabric` 从 `6.9.1` 升级至 **`7.4.0`**，并适配 Fabric 6 → 7 的变更 API（`WorkareaHandler` / `ZoomHandler` / `InpaintHandler` / `text-toolbar`）。
+   - `createWorkareaPlugin` 默认从当前活动页同步 `width` / `height` / `background`（支持侧边栏实时改画布尺寸并同步 `canvas.clipPath` 与 `workareaHandler.auto()`）；`createResizePlugin`（四边拖拽）与 `createCustomPlugin`（Shift 10° 吸附旋转）已在 `demo-v2` 默认启用。
+   - `createImageCropPlugin` 改为基于官方 `fabric/extensions` 的 `createImageCroppingControls()` 与原地 ghost 渲染 / `cropPanMoveHandler` 生命周期实现，裁剪态通过 `OverlayState.croppingElementId` 同步给 React 工具栏，并支持 `resetImageCrop`。
+6. **对齐、多选 `ActiveSelection` 与拖动性能修复**
+   - `FabricRenderer.readTransformFromObject` 与 `applyPatchToObject` 统一按视觉宽高（`getScaledWidth()` / `getScaledHeight()`）读写与换算中心坐标，修复图片（`scaleX ≠ 1`）与缩放后矩形对齐偏移问题。
+   - `FabricRenderer.applyChanges` 在更新/删除元素前自动拆开 `ActiveSelection` 恢复全局坐标系并在应用补丁后重建选区；`readTransformsFromTarget` 支持将多选 `ActiveSelection` 的拖动/缩放/旋转结果通过 `calcTransformMatrix()` 换算为全局坐标回写 Core。
+   - `FabricRenderer` 将 `object:moving` / `object:scaling` / `object:rotating` 的 `transform:preview` 改为 `requestAnimationFrame` 每帧合并；`GuidelinesHandler` 默认吸附阈值收紧为 `snapThreshold: 4`（`showThreshold: 8`）并避免禁用态或 `mouse:up` 触发多余重绘。
+7. **最新验证基线**
    - 新增全功能端到端集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键全链路）。
    - `pnpm build:libs`、`pnpm test`（46/46 通过：`core` 32 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
