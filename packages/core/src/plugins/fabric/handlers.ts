@@ -1,7 +1,8 @@
 import type { EditorConfig } from '../../common/interfaces';
 import type { EditorPlugin } from '../../plugin/types';
-import { FabricImage, Point, util } from 'fabric';
+import { FabricImage, InteractiveFabricObject, Point, util } from 'fabric';
 import { createImageCroppingControls } from 'fabric/extensions';
+import { DEFAULT_CONTROL_THEME } from '../../handlers/CustomHandler';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
 import AlignmentHandler from '../../handlers/AlignmentHandler';
 import CustomHandler from '../../handlers/CustomHandler';
@@ -399,11 +400,13 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
 
         (obj as any).__ydesignCropping = true;
         obj.padding = 0;
+        // 统一继承 CustomHandler / InteractiveFabricObject.ownDefaults 的主题风格配置
+        const controlDefaults = InteractiveFabricObject.ownDefaults;
         obj.set({
-          cornerStyle: 'circle',
-          borderColor: '#7c3aed',
-          cornerColor: '#ffffff',
-          cornerStrokeColor: '#7c3aed',
+          cornerStyle: controlDefaults.cornerStyle ?? DEFAULT_CONTROL_THEME.cornerStyle,
+          borderColor: controlDefaults.borderColor ?? DEFAULT_CONTROL_THEME.borderColor,
+          cornerColor: controlDefaults.cornerColor ?? DEFAULT_CONTROL_THEME.cornerColor,
+          cornerStrokeColor: controlDefaults.cornerStrokeColor ?? DEFAULT_CONTROL_THEME.cornerStrokeColor,
         });
         obj.controls = createImageCroppingControls();
         obj.on('moving', cropPanMoveHandler);

@@ -164,7 +164,7 @@ pnpm --filter demo typecheck
 5. **Fabric 7.4.0 升级与交互插件重构**
    - `fabric` 从 `6.9.1` 升级至 **`7.4.0`**，并适配 Fabric 6 → 7 的变更 API（`WorkareaHandler` / `ZoomHandler` / `InpaintHandler` / `text-toolbar`）。
    - `createWorkareaPlugin` 默认从当前活动页同步 `width` / `height` / `background`（支持侧边栏实时改画布尺寸并同步 `canvas.clipPath` 与 `workareaHandler.auto()`）；`createResizePlugin`（四边拖拽）与 `createCustomPlugin`（Shift 10° 吸附旋转）已在 `demo-v2` 默认启用。
-   - `createImageCropPlugin` 改为基于官方 `fabric/extensions` 的 `createImageCroppingControls()` 与原地 ghost 渲染 / `cropPanMoveHandler` 生命周期实现，裁剪态通过 `OverlayState.croppingElementId` 同步给 React 工具栏，并支持 `resetImageCrop`。
+   - `createImageCropPlugin` 改为基于官方 `fabric/extensions` 的 `createImageCroppingControls()` 与原地 ghost 渲染 / `cropPanMoveHandler` 生命周期实现，裁剪态通过 `OverlayState.croppingElementId` 同步给 React 工具栏，并支持 `resetImageCrop`；裁剪控件不再硬编码紫色，统一读取 `CustomHandler` 导出的 `DEFAULT_CONTROL_THEME` / 运行时 `InteractiveFabricObject.ownDefaults`（默认主色 `#3782F7`），与普通选框、多选虚线框风格保持一致。
 6. **对齐、多选 `ActiveSelection` 与拖动性能修复**
    - `FabricRenderer.readTransformFromObject` 与 `applyPatchToObject` 统一按视觉宽高（`getScaledWidth()` / `getScaledHeight()`）读写与换算中心坐标，修复图片（`scaleX ≠ 1`）与缩放后矩形对齐偏移问题。
    - `FabricRenderer.applyChanges` 在更新/删除元素前自动拆开 `ActiveSelection` 恢复全局坐标系并在应用补丁后重建选区；`readTransformsFromTarget` 支持将多选 `ActiveSelection` 的拖动/缩放/旋转结果通过 `calcTransformMatrix()` 换算为全局坐标回写 Core。

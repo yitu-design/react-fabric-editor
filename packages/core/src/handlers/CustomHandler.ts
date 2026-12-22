@@ -180,6 +180,20 @@ function patchRotationControls() {
   };
 }
 
+/** 统一控件与选框主题配置（供 CustomHandler 与图片裁剪等交互插件共享） */
+export const DEFAULT_CONTROL_THEME = {
+  selectionColor: 'rgba(55, 130, 247, 0.15)',
+  selectionBorderColor: '#3782F7',
+  selectionLineWidth: 1.5,
+  borderColor: '#3782F7',
+  cornerColor: '#ffffff',
+  cornerStrokeColor: '#3782F7',
+  cornerStyle: 'rect' as 'rect' | 'circle',
+  cornerSize: 10,
+  transparentCorners: false,
+  borderScaleFactor: 2,
+} as const;
+
 class CustomHandler extends Base {
   private isRotating = false;
   private static controlsPatched = false;
@@ -197,9 +211,9 @@ class CustomHandler extends Base {
     }
 
     // 设置画布的选择框样式（框选时的矩形框）
-    this.canvas.selectionColor = 'rgba(55, 130, 247, 0.15)';
-    this.canvas.selectionBorderColor = '#3782F7';
-    this.canvas.selectionLineWidth = 1.5;
+    this.canvas.selectionColor = DEFAULT_CONTROL_THEME.selectionColor;
+    this.canvas.selectionBorderColor = DEFAULT_CONTROL_THEME.selectionBorderColor;
+    this.canvas.selectionLineWidth = DEFAULT_CONTROL_THEME.selectionLineWidth;
 
     Textbox.ownDefaults = {
       ...Textbox.ownDefaults,
@@ -214,15 +228,15 @@ class CustomHandler extends Base {
     InteractiveFabricObject.ownDefaults = {
       ...InteractiveFabricObject.ownDefaults,
       // 边框样式
-      borderColor: '#3782F7', // 选中时边框颜色
+      borderColor: DEFAULT_CONTROL_THEME.borderColor, // 选中时边框颜色
       // 控制点样式
-      cornerColor: '#ffffff', // 控制点填充颜色（白色）
-      cornerStrokeColor: '#3782F7', // 控制点边框颜色
-      cornerStyle: 'rect', // 控制点形状: 'rect' | 'circle'
-      cornerSize: 10,
-      transparentCorners: false, // 控制点不透明（显示填充色）
+      cornerColor: DEFAULT_CONTROL_THEME.cornerColor, // 控制点填充颜色（白色）
+      cornerStrokeColor: DEFAULT_CONTROL_THEME.cornerStrokeColor, // 控制点边框颜色
+      cornerStyle: DEFAULT_CONTROL_THEME.cornerStyle, // 控制点形状: 'rect' | 'circle'
+      cornerSize: DEFAULT_CONTROL_THEME.cornerSize,
+      transparentCorners: DEFAULT_CONTROL_THEME.transparentCorners, // 控制点不透明（显示填充色）
       objectCaching: false,
-      borderScaleFactor: 2,
+      borderScaleFactor: DEFAULT_CONTROL_THEME.borderScaleFactor,
       perPixelTargetFind: true, // 像素穿透检测（Textbox 单独关闭）
     };
 
@@ -230,13 +244,13 @@ class CustomHandler extends Base {
     ActiveSelection.ownDefaults = {
       ...ActiveSelection.ownDefaults,
       // 边框样式
-      borderColor: '#3782F7', // 边框颜色
+      borderColor: DEFAULT_CONTROL_THEME.borderColor, // 边框颜色
       borderDashArray: [5, 5], // 虚线样式 [线段长度, 间隔长度]
       // 控制点样式
-      cornerColor: '#ffffff', // 控制点填充颜色（白色）
-      cornerStrokeColor: '#3782F7', // 控制点边框颜色
-      cornerStyle: 'rect', // 控制点形状: 'rect' | 'circle'
-      transparentCorners: false, // 控制点不透明（显示填充色）
+      cornerColor: DEFAULT_CONTROL_THEME.cornerColor, // 控制点填充颜色（白色）
+      cornerStrokeColor: DEFAULT_CONTROL_THEME.cornerStrokeColor, // 控制点边框颜色
+      cornerStyle: DEFAULT_CONTROL_THEME.cornerStyle, // 控制点形状: 'rect' | 'circle'
+      transparentCorners: DEFAULT_CONTROL_THEME.transparentCorners, // 控制点不透明（显示填充色）
     };
 
     this.bindRotationEvents();
