@@ -18,12 +18,13 @@ import {
   type Paint,
 } from './models/schema';
 import { PluginManager } from './plugin/manager';
-import type { CommandHandler, CoreEvents, EditorPlugin, TransactionDraft } from './plugin/types';
+import type { CommandHandler, CoreEvents, EditorPlugin, TransactionDraft, TransactionOptions } from './plugin/types';
 import { createEditingPlugin } from './plugins/editing';
 import { createFabricEffectsPlugin } from './plugins/fabric-effects';
 import { createGuidesPlugin } from './plugins/guides';
 import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
 import { createHotkeysPlugin } from './plugins/hotkeys';
+import { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
 import type { ChangeSet, DocumentChange, Renderer, RendererInput, Viewport } from './renderer/types';
 import {
@@ -41,10 +42,12 @@ export * from './renderer/types';
 export * from './store/editor-store';
 export * from './plugin/types';
 export { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
-export { createEditingPlugin, type AlignMode } from './plugins/editing';
+export { createEditingPlugin, type AlignMode, type ArrangeMode, type DistributeDirection } from './plugins/editing';
 export { createFabricEffectsPlugin } from './plugins/fabric-effects';
 export { createGuidesPlugin } from './plugins/guides';
 export { createHotkeysPlugin } from './plugins/hotkeys';
+export { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
+export { getElementBounds, unionBounds, type Bounds } from './models/geometry';
 export {
   computeRotationPatches,
   getElementCenter,
@@ -58,6 +61,7 @@ export interface DefaultPluginsConfig {
   editing?: boolean;
   guides?: boolean;
   hotkeys?: boolean;
+  viewport?: boolean | ViewportPluginOptions;
 }
 
 export interface CreateEditorOptions {
@@ -80,7 +84,7 @@ export interface HeadlessEditor {
     equalityFn?: EqualityFn<T>
   ): () => void;
   on<Key extends keyof CoreEvents>(type: Key, listener: (payload: CoreEvents[Key]) => void): () => void;
-  transaction(fn: (tx: TransactionDraft) => void): void;
+  transaction(fn: (tx: TransactionDraft) => void, options?: TransactionOptions): void;
   select(ids: readonly string[]): void;
   setActivePage(pageId: string): void;
   setViewport(viewport: Viewport): void;
@@ -104,6 +108,9 @@ function resolveDefaultPlugins(config: CreateEditorOptions['defaultPlugins']): E
   }
   if (opts.guides !== false) {
     list.push(createGuidesPlugin());
+  }
+  if (opts.viewport !== false) {
+    list.push(createViewportPlugin(typeof opts.viewport === 'object' ? opts.viewport : undefined));
   }
   if (opts.hotkeys !== false) {
     list.push(createHotkeysPlugin());
@@ -158,19 +165,48 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     nextDoc: EditorDocument,
     changes: DocumentChange[],
     source: ChangeSet['source'],
-    extraHistory?: { canUndo: boolean; canRedo: boolean }
+    extra: { history?: { canUndo: boolean; canRedo: boolean }; mergeKey?: string } = {}
   ) => {
     const prevSnapshot = store.getState();
+    const { session } = prevSnapshot;
     const nextRevision = prevSnapshot.revision + 1;
+
+    // 当前页被移除时切到相邻页；选区只保留当前页上仍存在的元素
+    const prevIndex = prevSnapshot.document.pages.findIndex(p => p.id === session.activePageId);
+    const activePage =
+      nextDoc.pages.find(p => p.id === session.activePageId) ?? nextDoc.pages[Math.max(0, prevIndex - 1)] ?? nextDoc.pages[0];
+    const activePageId = activePage?.id ?? '';
+    const pageSwitched = activePageId !== session.activePageId;
+    const selectionIds = pageSwitched
+      ? []
+      : session.selectionIds.filter(id => activePage?.children.some(el => el.id === id));
+    const selectionChanged = selectionIds.length !== session.selectionIds.length;
+
     store.setState(prev => ({
       ...prev,
       document: nextDoc,
-      history: extraHistory ?? prev.history,
+      session:
+        pageSwitched || selectionChanged || source === 'history'
+          ? {
+              ...prev.session,
+              activePageId,
+              selectionIds: selectionChanged ? selectionIds : prev.session.selectionIds,
+              selectionAngle: 0,
+            }
+          : prev.session,
+      history: extra.history ?? prev.history,
       revision: nextRevision,
     }));
 
-    const changeSet: ChangeSet = { revision: nextRevision, source, changes };
-    renderer?.applyChanges(changeSet);
+    // 渲染器只展示当前页，其他页的变更不下发
+    if (pageSwitched && activePage) {
+      renderer?.setSelection([]);
+      renderer?.render(deepClone(activePage));
+    } else {
+      const visible = changes.filter(change => change.pageId === activePageId);
+      if (visible.length > 0) renderer?.applyChanges({ revision: nextRevision, source, changes: visible });
+      if (selectionChanged) renderer?.setSelection(selectionIds);
+    }
 
     emitter.emit('document:changed', {
       revision: nextRevision,
@@ -178,10 +214,13 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       changes,
       previousDocument: prevSnapshot.document,
       document: nextDoc,
+      mergeKey: extra.mergeKey,
     });
+    if (pageSwitched) emitter.emit('page:changed', { pageId: activePageId });
+    if (selectionChanged) emitter.emit('selection:changed', { ids: selectionIds });
   };
 
-  const transaction = (fn: (tx: TransactionDraft) => void) => {
+  const transaction = (fn: (tx: TransactionDraft) => void, options?: TransactionOptions) => {
     const prevDoc = store.getState().document;
     const workingDoc = deepClone(prevDoc);
     const changes: DocumentChange[] = [];
@@ -205,7 +244,12 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         }
         const normalizedPatch =
           typeof patch.rotation === 'number' ? { ...patch, rotation: normalizeAngle(patch.rotation) } : patch;
-        page.children[idx] = { ...page.children[idx], ...deepClone(normalizedPatch) } as DesignElement;
+        const next = { ...page.children[idx], ...deepClone(normalizedPatch) } as Record<string, unknown>;
+        // JSON 克隆会丢弃 undefined；显式传入 undefined 表示删除该字段（如重置裁剪）
+        for (const [key, value] of Object.entries(normalizedPatch)) {
+          if (value === undefined) delete next[key];
+        }
+        page.children[idx] = next as unknown as DesignElement;
         changes.push({ type: 'element:update', pageId: page.id, id, patch: normalizedPatch });
       },
       removeElement(id, pageId) {
@@ -263,7 +307,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     fn(draft);
 
     if (changes.length === 0) return;
-    commitDocument(workingDoc, changes, 'command');
+    commitDocument(workingDoc, changes, 'command', { mergeKey: options?.mergeKey });
   };
 
   const select = (ids: readonly string[]) => {
@@ -287,7 +331,10 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       session: { ...prev.session, activePageId: pageId, selectionIds: [], selectionAngle: 0 },
       preview: { active: false, transforms: [] },
     }));
+    renderer?.setSelection([]);
     renderer?.render(deepClone(target));
+    emitter.emit('page:changed', { pageId });
+    if (state.session.selectionIds.length > 0) emitter.emit('selection:changed', { ids: [] });
   };
 
   const setOverlay = (patch: Partial<OverlayState>) => {
@@ -447,18 +494,11 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       setOverlay,
       applyHistoryDocument(document, canUndo, canRedo) {
         const activeId = store.getState().session.activePageId;
-        const page = document.pages.find(p => p.id === activeId) ?? document.pages[0];
-        const nextActiveId = page?.id ?? '';
-        if (nextActiveId !== activeId) {
-          store.setState(prev => ({
-            ...prev,
-            session: { ...prev.session, activePageId: nextActiveId, selectionIds: [], selectionAngle: 0 },
-          }));
-        }
+        const page = document.pages.find(p => p.id === activeId);
         const changes: DocumentChange[] = page
           ? [{ type: 'page:replace', pageId: page.id, page: deepClone(page) }]
           : [];
-        commitDocument(deepClone(document), changes, 'history', { canUndo, canRedo });
+        commitDocument(deepClone(document), changes, 'history', { history: { canUndo, canRedo } });
       },
       setHistoryStatus(canUndo, canRedo) {
         store.setState(prev => {
@@ -484,6 +524,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     }));
     const page = document.pages.find(p => p.id === activePageId) ?? document.pages[0];
     if (page) {
+      renderer?.setSelection([]);
       renderer?.render(deepClone(page));
     }
     emitter.emit('document:changed', {
@@ -507,6 +548,10 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     if (page) {
       renderer.render(deepClone(page));
     }
+    // 恢复挂载前（或上次挂载）的选区与视口
+    const { selectionIds, viewport } = state.session;
+    if (selectionIds.length > 0) renderer.setSelection(selectionIds);
+    if (viewport.zoom !== 1 || viewport.x !== 0 || viewport.y !== 0) renderer.setViewport(viewport);
     return () => {
       offRendererInput?.();
       offRendererInput = null;

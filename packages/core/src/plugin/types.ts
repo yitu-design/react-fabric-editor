@@ -13,6 +13,11 @@ export interface TransactionDraft {
   movePage(fromIndex: number, toIndex: number): void;
 }
 
+export interface TransactionOptions {
+  /** 相同 mergeKey 的连续提交会合并为一条历史（用于滑杆等连续输入） */
+  mergeKey?: string;
+}
+
 export type CommandHandler = (...args: any[]) => any;
 
 export interface CoreEvents extends Record<string, unknown> {
@@ -22,7 +27,9 @@ export interface CoreEvents extends Record<string, unknown> {
     changes: ChangeSet['changes'];
     previousDocument: EditorDocument;
     document: EditorDocument;
+    mergeKey?: string;
   };
+  'page:changed': { pageId: string };
   'selection:changed': { ids: readonly string[] };
   'viewport:changed': { zoom: number; x: number; y: number };
   error: { message: string; cause?: unknown };
@@ -40,7 +47,7 @@ export interface PluginContext {
   registerCommand(name: string, handler: CommandHandler): () => void;
   executeCommand?(name: string, ...args: any[]): any;
   on<Key extends keyof CoreEvents>(type: Key, listener: (payload: CoreEvents[Key]) => void): () => void;
-  transaction(fn: (tx: TransactionDraft) => void): void;
+  transaction(fn: (tx: TransactionDraft) => void, options?: TransactionOptions): void;
   select(ids: readonly string[]): void;
   setActivePage(pageId: string): void;
   setViewport(viewport: Viewport): void;

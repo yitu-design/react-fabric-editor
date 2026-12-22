@@ -13,6 +13,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
  * - Cmd/Ctrl + A：全选画布元素
  * - Cmd/Ctrl + Z：撤销
  * - Cmd/Ctrl + Shift + Z / Ctrl + Y：重做
+ * - Cmd/Ctrl + D：复制选中元素
  * - Delete / Backspace：删除选中元素
  */
 export function createHotkeysPlugin(): EditorPlugin {
@@ -47,6 +48,13 @@ export function createHotkeysPlugin(): EditorPlugin {
         if ((mod && key === 'z' && e.shiftKey) || (e.ctrlKey && key === 'y')) {
           e.preventDefault();
           ctx.executeCommand?.('redo');
+          return;
+        }
+
+        if (mod && key === 'd') {
+          if (ctx.getState().session.selectionIds.length === 0) return;
+          e.preventDefault();
+          ctx.executeCommand?.('duplicateSelection');
           return;
         }
 

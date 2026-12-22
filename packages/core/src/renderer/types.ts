@@ -18,16 +18,29 @@ export interface ChangeSet {
   changes: readonly DocumentChange[];
 }
 
+export interface TransformUpdate {
+  id: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  rotation?: number;
+  scaleX?: number;
+  scaleY?: number;
+  flipX?: boolean;
+  flipY?: boolean;
+}
+
 export type RendererInput =
   | { type: 'selection:change'; ids: readonly string[] }
   | { type: 'transform:start'; ids: readonly string[] }
   | {
       type: 'transform:preview';
-      updates: ReadonlyArray<{ id: string; x?: number; y?: number; width?: number; height?: number; rotation?: number }>;
+      updates: readonly TransformUpdate[];
     }
   | {
       type: 'transform:commit';
-      updates: ReadonlyArray<{ id: string; x?: number; y?: number; width?: number; height?: number; rotation?: number }>;
+      updates: readonly TransformUpdate[];
     }
   | { type: 'transform:cancel' }
   | { type: 'viewport:change'; viewport: Viewport };
@@ -51,6 +64,8 @@ export interface Renderer {
   setSelection(ids: readonly string[]): void;
   setViewport(viewport: Viewport): void;
   resize(width: number, height: number): void;
+  /** 可视区域的 CSS 像素尺寸，用于居中缩放与适合屏幕；未挂载时返回 null */
+  getViewportSize?(): { width: number; height: number } | null;
   onInput(listener: (input: RendererInput) => void): () => void;
   destroy(): void | Promise<void>;
 }

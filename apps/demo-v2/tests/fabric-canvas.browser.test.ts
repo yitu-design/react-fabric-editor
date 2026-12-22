@@ -1,0 +1,449 @@
+/**
+ * 真实浏览器集成测试：从消费端引入包，挂载真实 Fabric Canvas，并用鼠标事件驱动交互。
+ * 核心不变量：文档模型描述的几何，必须与画布上看到的几何一致。
+ */
+import { FabricRenderer, createCustomPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin } from '@ydesign/core';
+import { createEditor, createFabricEffectsPlugin, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
+import { ActiveSelection, type FabricObject } from 'fabric';
+import { afterEach, describe, expect, it } from 'vitest';
+
+const VIEW_W = 800;
+const VIEW_H = 600;
+const cleanups: Array<() => void | Promise<void>> = [];
+
+afterEach(async () => {
+  for (const fn of cleanups.splice(0).reverse()) await fn();
+});
+
+function setup(plugins: EditorPlugin[] = []) {
+  const container = document.createElement('div');
+  Object.assign(container.style, { position: 'fixed', left: '0', top: '0', width: `${VIEW_W}px`, height: `${VIEW_H}px` });
+  document.body.appendChild(container);
+  const renderer = new FabricRenderer();
+  const editor = createEditor({
+    width: 720,
+    height: 480,
+    renderer,
+    plugins: [createFabricEffectsPlugin(), ...plugins],
+  });
+  const unmount = editor.mount(container);
+  cleanups.push(async () => {
+    unmount();
+    await editor.destroy();
+    container.remove();
+  });
+  return { editor, renderer, canvas: renderer.getCanvas()! };
+}
+
+const flush = () => new Promise(resolve => setTimeout(resolve, 40));
+const elements = (editor: HeadlessEditor) => {
+  const s = editor.getState();
+  return s.document.pages.find(p => p.id === s.session.activePageId)!.children;
+};
+const element = (editor: HeadlessEditor, id: string) => elements(editor).find(el => el.id === id)! as any;
+const objectOf = (renderer: FabricRenderer, id: string): FabricObject =>
+  renderer
+    .getCanvas()!
+    .getObjects()
+    .find(o => (o as any).__ydesignId === id)!;
+const orderOf = (renderer: FabricRenderer) =>
+  renderer
+    .getCanvas()!
+    .getObjects()
+    .map(o => (o as any).__ydesignId)
+    .filter(Boolean);
+
+/** 画布上看到的几何（不含描边），多选时包含选区变换 */
+function visual(obj: FabricObject) {
+  const m = obj.calcTransformMatrix();
+  return {
+    cx: m[4],
+    cy: m[5],
+    width: obj.width * Math.hypot(m[0], m[1]),
+    height: obj.height * Math.hypot(m[2], m[3]),
+  };
+}
+
+function expectInSync(editor: HeadlessEditor, renderer: FabricRenderer, id: string) {
+  const el = element(editor, id);
+  const v = visual(objectOf(renderer, id));
+  expect(v.cx).toBeCloseTo(el.x + el.width / 2, 2);
+  expect(v.cy).toBeCloseTo(el.y + el.height / 2, 2);
+  expect(v.width).toBeCloseTo(el.width * el.scaleX, 2);
+  expect(v.height).toBeCloseTo(el.height * el.scaleY, 2);
+}
+
+/** 用真实鼠标事件在场景坐标间拖拽 */
+function drag(renderer: FabricRenderer, from: [number, number], to: [number, number], release = true) {
+  const canvas = renderer.getCanvas()!;
+  const vpt = canvas.viewportTransform;
+  const at = ([x, y]: [number, number], buttons: number) => ({
+    bubbles: true,
+    cancelable: true,
+    button: 0,
+    buttons,
+    clientX: x * vpt[0] + vpt[4],
+    clientY: y * vpt[3] + vpt[5],
+  });
+  canvas.upperCanvasEl.dispatchEvent(new MouseEvent('mousedown', at(from, 1)));
+  for (const t of [0.25, 0.5, 0.75, 1]) {
+    const p: [number, number] = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+    document.dispatchEvent(new MouseEvent('mousemove', at(p, 1)));
+  }
+  if (release) document.dispatchEvent(new MouseEvent('mouseup', at(to, 0)));
+}
+
+/** 自然尺寸 240 × 160 的真实图片，由浏览器异步解码 */
+const IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><rect width="240" height="160" fill="#38bdf8"/></svg>'
+)}`;
+const load = () => new Promise(resolve => setTimeout(resolve, 200));
+
+const rect = (id: string, x: number, y: number, width = 100, height = 60, extra = {}) => ({
+  id,
+  x,
+  y,
+  width,
+  height,
+  fill: '#2563eb',
+  ...extra,
+});
+
+describe('真实画布：变换回写', () => {
+  it('拖动矩形后文档与画布一致，且只产生一条历史', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    const revision = editor.getState().revision;
+    drag(renderer, [150, 130], [210, 170]);
+    expect(element(editor, 'r1')).toMatchObject({ x: 160, y: 140, width: 100, height: 60 });
+    expect(editor.getState().revision).toBe(revision + 1);
+    expectInSync(editor, renderer, 'r1');
+  });
+
+  it('拖控制点缩放矩形，松手后尺寸不会被二次放大，重复拖动尺寸稳定', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100, 100, 100));
+    editor.select(['r1']);
+    drag(renderer, [200, 200], [300, 300]);
+    const { width, height } = element(editor, 'r1');
+    expect(width).toBeGreaterThan(180);
+    expect(width).toBeLessThan(220);
+    expectInSync(editor, renderer, 'r1');
+    drag(renderer, [150, 150], [170, 170]);
+    expect(element(editor, 'r1').width).toBeCloseTo(width, 2);
+    expect(element(editor, 'r1').height).toBeCloseTo(height, 2);
+    expectInSync(editor, renderer, 'r1');
+  });
+
+  it('带描边的图片反复拖动，尺寸不会累积变大', async () => {
+    const { editor, renderer } = setup();
+    editor.commands.addImage({ id: 'i1', src: IMAGE, x: 100, y: 100, width: 200, height: 134 });
+    await load();
+    editor.commands.applyImageStroke('i1', '#ef4444', 10);
+    drag(renderer, [200, 160], [230, 180]);
+    drag(renderer, [230, 180], [260, 200]);
+    expect(element(editor, 'i1').x).toBeCloseTo(160, 1);
+    expect(element(editor, 'i1').width).toBeCloseTo(200, 2);
+    expect(element(editor, 'i1').height).toBeCloseTo(134, 2);
+    expectInSync(editor, renderer, 'i1');
+  });
+
+  it('多选整体拖动后，每个元素都写回全局坐标', () => {
+    const { editor, renderer, canvas } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.commands.addRect(rect('r2', 300, 200));
+    editor.select(['r1', 'r2']);
+    drag(renderer, [150, 130], [170, 160]);
+    expect(element(editor, 'r1')).toMatchObject({ x: 120, y: 130 });
+    expect(element(editor, 'r2')).toMatchObject({ x: 320, y: 230 });
+    expect(canvas.getActiveObject()).toBeInstanceOf(ActiveSelection);
+    expectInSync(editor, renderer, 'r1');
+    expectInSync(editor, renderer, 'r2');
+  });
+
+  it('缩放组合后，画布与文档一致', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100, 100, 100));
+    editor.commands.addRect(rect('r2', 200, 100, 100, 100));
+    editor.select(['r1', 'r2']);
+    editor.commands.groupSelection('g1');
+    drag(renderer, [300, 200], [400, 250]);
+    expectInSync(editor, renderer, 'g1');
+    const el = element(editor, 'g1');
+    expect(el.width * el.scaleX).toBeGreaterThan(280);
+  });
+});
+
+describe('真实画布：异步图片', () => {
+  it('图片加载完成后保持文档图层顺序，并恢复选中', async () => {
+    const { editor, renderer, canvas } = setup();
+    editor.commands.addImage({ id: 'i1', src: IMAGE, x: 50, y: 50, width: 200, height: 134 });
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.select(['i1']);
+    await load();
+    expect(orderOf(renderer)).toEqual(['i1', 'r1']);
+    expect((canvas.getActiveObject() as any)?.__ydesignId).toBe('i1');
+  });
+
+  it('加载期间的修改不丢失，加载期间删除不会复活', async () => {
+    const { editor, renderer } = setup();
+    editor.commands.addImage({ id: 'i1', src: IMAGE, x: 50, y: 50, width: 200, height: 134 });
+    editor.commands.addImage({ id: 'i2', src: IMAGE, x: 50, y: 50, width: 200, height: 134 });
+    editor.commands.updateElement('i1', { x: 300, opacity: 0.5 });
+    editor.commands.removeElement('i2');
+    await load();
+    expect(orderOf(renderer)).toEqual(['i1']);
+    expect(objectOf(renderer, 'i1').opacity).toBe(0.5);
+    expectInSync(editor, renderer, 'i1');
+  });
+
+  it('图片参与组合后仍然显示', async () => {
+    const { editor, renderer } = setup();
+    editor.commands.addImage({ id: 'i1', src: IMAGE, x: 50, y: 50, width: 200, height: 134 });
+    editor.commands.addRect(rect('r1', 300, 100));
+    await load();
+    editor.select(['i1', 'r1']);
+    editor.commands.groupSelection('g1');
+    await load();
+    const group = objectOf(renderer, 'g1') as any;
+    expect(group.getObjects()).toHaveLength(2);
+    expectInSync(editor, renderer, 'g1');
+  });
+});
+
+describe('真实画布：选区、历史与参考线', () => {
+  it('撤销后仍存在的选中元素保持选中框，不存在的从选区移除', () => {
+    const { editor, canvas } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.select(['r1']);
+    editor.commands.updateElement('r1', { x: 200 });
+    editor.commands.undo();
+    expect((canvas.getActiveObject() as any)?.__ydesignId).toBe('r1');
+    editor.commands.undo();
+    expect(editor.getState().session.selectionIds).toEqual([]);
+    expect(canvas.getActiveObject()).toBeFalsy();
+  });
+
+  it('拖动吸附时画出参考线，松手后清除', async () => {
+    const { editor, renderer, canvas } = setup([createGuidelinesPlugin()]);
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.commands.addRect(rect('r2', 300, 300));
+    const painted = () =>
+      canvas.contextTop
+        .getImageData(0, 0, canvas.upperCanvasEl.width, canvas.upperCanvasEl.height)
+        .data.some(v => v !== 0);
+    drag(renderer, [350, 330], [152, 330], false);
+    canvas.renderAll();
+    expect(painted()).toBe(true);
+    document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 152, clientY: 330, button: 0 }));
+    await flush();
+    expect(painted()).toBe(false);
+  });
+
+  it.each([
+    ['启用参考线插件', () => [createCustomPlugin(), createGuidelinesPlugin()]],
+    ['不启用参考线插件', () => [createCustomPlugin()]],
+  ])('旋转时只显示一个角度标签，松手后清除（%s）', async (_name, plugins) => {
+    const { editor, canvas } = setup(plugins());
+    editor.commands.addRect(rect('r1', 300, 250, 160, 100));
+    editor.select(['r1']);
+    canvas.renderAll();
+    /** 顶层画布上已绘制内容的宽度（CSS 像素） */
+    const paintedWidth = () => {
+      const { width, height } = canvas.upperCanvasEl;
+      const { data } = canvas.contextTop.getImageData(0, 0, width, height);
+      let min = Infinity;
+      let max = -1;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] === 0) continue;
+        const x = ((i - 3) / 4) % width;
+        min = Math.min(min, x);
+        max = Math.max(max, x);
+      }
+      return max < 0 ? 0 : ((max - min + 1) * canvas.getWidth()) / width;
+    };
+    const { x, y } = canvas.getActiveObject()!.oCoords.mtr;
+    const fire = (target: EventTarget, type: string, clientX: number, clientY: number, buttons: number) =>
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons, clientX, clientY }));
+    fire(canvas.upperCanvasEl, 'mousedown', x, y, 1);
+    for (const step of [20, 40, 60, 80, 100]) {
+      fire(document, 'mousemove', x + step, y + step / 3, 1);
+      canvas.renderAll();
+      expect(paintedWidth()).toBeGreaterThan(0);
+      expect(paintedWidth()).toBeLessThan(50);
+    }
+    fire(document, 'mouseup', x + 100, y + 33, 0);
+    await flush();
+    expect(paintedWidth()).toBe(0);
+    expect(element(editor, 'r1').rotation).toBeGreaterThan(20);
+  });
+
+  it('工作区自适应后，状态中的 viewport 与画布一致', async () => {
+    const { editor, canvas } = setup([createWorkareaPlugin()]);
+    await flush();
+    const vpt = canvas.viewportTransform;
+    expect(vpt[0]).not.toBe(1);
+    expect(editor.getState().session.viewport).toEqual({ zoom: vpt[0], x: vpt[4], y: vpt[5] });
+  });
+});
+
+describe('真实画布：编辑命令', () => {
+  const three = (editor: HeadlessEditor) => {
+    editor.commands.addRect(rect('r1', 20, 30));
+    editor.commands.addRect(rect('r2', 180, 120, 60, 40));
+    editor.commands.addRect(rect('r3', 500, 300));
+    editor.commands.updateElement('r2', { rotation: 30 });
+    editor.select(['r1', 'r2', 'r3']);
+  };
+
+  it('多选状态下连续对齐、分布、撤销，画布始终与文档一致且选区不丢', () => {
+    const { editor, renderer, canvas } = setup();
+    three(editor);
+    const steps: Array<[string, string?]> = [
+      ['distributeSelection', 'horizontal'],
+      ['distributeSelection', 'vertical'],
+      ['alignSelection', 'top'],
+      ['undo'],
+      ['alignSelection', 'middle'],
+      ['alignSelection', 'bottom'],
+      ['alignSelection', 'right'],
+    ];
+    for (const [name, arg] of steps) {
+      editor.commands[name](arg);
+      for (const id of ['r1', 'r2', 'r3']) expectInSync(editor, renderer, id);
+      expect(canvas.getActiveObjects()).toHaveLength(3);
+    }
+  });
+
+  it('旋转并缩放过的组合解组后，子元素画面位置不变', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.commands.addRect(rect('r2', 300, 200));
+    editor.select(['r1', 'r2']);
+    editor.commands.groupSelection('g1');
+    editor.commands.updateElement('g1', { rotation: 40, scaleX: 1.5, scaleY: 1.5, flipX: true });
+    const before = (objectOf(renderer, 'g1') as any).getObjects().map(visual);
+    editor.commands.ungroupSelection();
+    ['r1', 'r2'].forEach((id, i) => {
+      const after = visual(objectOf(renderer, id));
+      for (const key of ['cx', 'cy', 'width', 'height'] as const) expect(after[key]).toBeCloseTo(before[i][key], 2);
+      expectInSync(editor, renderer, id);
+    });
+  });
+
+  it('图层命令同步到画布层级，画板始终在最底层', async () => {
+    const { editor, renderer, canvas } = setup([createWorkareaPlugin()]);
+    await flush();
+    three(editor);
+    editor.select(['r1']);
+    editor.commands.arrangeSelection('front');
+    expect(orderOf(renderer)).toEqual(['r2', 'r3', 'r1']);
+    editor.commands.arrangeSelection('backward');
+    expect(orderOf(renderer)).toEqual(['r2', 'r1', 'r3']);
+    editor.commands.arrangeSelection('back');
+    expect(orderOf(renderer)).toEqual(['r1', 'r2', 'r3']);
+    expect((canvas.getObjects()[0] as any).id).toBe('workarea');
+  });
+
+  it('锁定元素无法拖动，含锁定元素的多选也不能整体拖动', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.commands.addRect(rect('r2', 300, 200));
+    editor.select(['r1']);
+    editor.commands.lockSelection();
+    drag(renderer, [150, 130], [250, 230]);
+    expect(element(editor, 'r1')).toMatchObject({ x: 100, y: 100 });
+    editor.select(['r1', 'r2']);
+    drag(renderer, [350, 230], [400, 300]);
+    expect(element(editor, 'r1')).toMatchObject({ x: 100, y: 100 });
+    expect(element(editor, 'r2')).toMatchObject({ x: 300, y: 200 });
+  });
+
+  it('翻转元素多选旋转后仍与文档一致，翻转状态不变', () => {
+    const { editor, renderer, canvas } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.commands.addRect(rect('r2', 300, 200));
+    editor.commands.updateElement('r1', { flipX: true, rotation: 20 });
+    editor.select(['r1', 'r2']);
+    const active = canvas.getActiveObject()!;
+    active.rotate(30);
+    canvas.fire('object:modified', { target: active } as any);
+    expect(element(editor, 'r1').rotation).toBeCloseTo(50, 2);
+    expect(element(editor, 'r1').flipX).toBe(true);
+    expect(element(editor, 'r1').width).toBe(100);
+    expectInSync(editor, renderer, 'r1');
+    expectInSync(editor, renderer, 'r2');
+  });
+});
+
+describe('真实画布：视口与多页', () => {
+  const pageCenter = (editor: HeadlessEditor) => {
+    const { zoom, x, y } = editor.getState().session.viewport;
+    return [x + 360 * zoom, y + 240 * zoom];
+  };
+
+  it('缩放命令以画布中心为锚点，适合屏幕和实际尺寸让页面居中', async () => {
+    const { editor, canvas } = setup([createWorkareaPlugin()]);
+    await flush();
+    editor.commands.zoomToActualSize();
+    expect(canvas.getZoom()).toBe(1);
+    expect(pageCenter(editor)).toEqual([VIEW_W / 2, VIEW_H / 2]);
+    editor.commands.zoomIn();
+    expect(canvas.getZoom()).toBeCloseTo(1.2, 6);
+    expect(pageCenter(editor)[0]).toBeCloseTo(VIEW_W / 2, 6);
+    editor.commands.zoomToFit();
+    await flush();
+    const vpt = canvas.viewportTransform;
+    expect(vpt[0]).toBeCloseTo((800 / 720) * 0.6, 6);
+    expect(editor.getState().session.viewport).toEqual({ zoom: vpt[0], x: vpt[4], y: vpt[5] });
+  });
+
+  it('缩放后拖动元素，位移按场景坐标写回', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 300, 250));
+    editor.commands.setZoom(0.5);
+    drag(renderer, [350, 280], [390, 320]);
+    expect(element(editor, 'r1').x).toBeCloseTo(340, 1);
+    expect(element(editor, 'r1').y).toBeCloseTo(290, 1);
+  });
+
+  it('新增、切换、删除页面时，画布只显示当前页', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    const first = editor.getState().session.activePageId;
+    editor.commands.addPage({
+      id: 'p2',
+      name: 'p2',
+      width: 720,
+      height: 480,
+      background: '#ffffff',
+      children: [],
+    });
+    expect(orderOf(renderer)).toEqual(['r1']);
+    editor.setActivePage('p2');
+    expect(orderOf(renderer)).toEqual([]);
+    editor.commands.addRect(rect('r2', 100, 100));
+    expect(orderOf(renderer)).toEqual(['r2']);
+    editor.commands.removePage('p2');
+    expect(editor.getState().session.activePageId).toBe(first);
+    expect(orderOf(renderer)).toEqual(['r1']);
+  });
+});
+
+describe('真实画布：图片裁剪', () => {
+  it('裁剪、重置、撤销后画布与文档一致', async () => {
+    const { editor, renderer } = setup([createImageCropPlugin()]);
+    editor.commands.addImage({ id: 'i1', src: IMAGE, x: 100, y: 100, width: 240, height: 160 });
+    await load();
+    editor.commands.updateElement('i1', { crop: { x: 20, y: 10, width: 120, height: 80 } });
+    expectInSync(editor, renderer, 'i1');
+    expect(objectOf(renderer, 'i1')).toMatchObject({ cropX: 20, cropY: 10, width: 120, height: 80 });
+    editor.commands.resetImageCrop('i1');
+    expect(element(editor, 'i1').crop).toBeUndefined();
+    expect(objectOf(renderer, 'i1')).toMatchObject({ cropX: 0, cropY: 0, width: 240, height: 160 });
+    expectInSync(editor, renderer, 'i1');
+    editor.commands.undo();
+    expect(element(editor, 'i1').crop).toMatchObject({ width: 120 });
+    expectInSync(editor, renderer, 'i1');
+  });
+});

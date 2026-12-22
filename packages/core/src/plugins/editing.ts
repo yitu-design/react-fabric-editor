@@ -1,12 +1,23 @@
+import { nanoid } from 'nanoid';
 import { deepClone } from '../document/document';
-import type { DesignElement, DesignPage, GroupElement } from '../models/schema';
+import { detachFromGroup, getElementBounds, roundGeometry, unionBounds } from '../models/geometry';
+import { GEOMETRY_EPSILON, type DesignElement, type DesignPage, type GroupElement } from '../models/schema';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
 
 export type AlignMode = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
+export type DistributeDirection = 'horizontal' | 'vertical';
+export type ArrangeMode = 'forward' | 'backward' | 'front' | 'back';
+
+/** 深拷贝元素并为自身及全部后代分配新 id */
+function cloneWithNewIds(el: DesignElement): DesignElement {
+  const cloned = { ...deepClone(el), id: `${el.type}-${nanoid(10)}` };
+  return cloned.type === 'group' ? { ...cloned, children: cloned.children.map(cloneWithNewIds) } : cloned;
+}
 
 /**
  * 通用编辑插件（与渲染器无关）：
- * 组合/解组、锁定/解锁、图层排序、对齐、视口缩放以及多页管理。
+ * 组合/解组、锁定/解锁、图层排序、对齐/分布、复制/删除、透明度以及多页管理。
+ * 选区类命令每次调用只产生一条历史；锁定元素不参与移动、对齐与分布。
  */
 export function createEditingPlugin(): EditorPlugin {
   return definePlugin({
@@ -15,6 +26,12 @@ export function createEditingPlugin(): EditorPlugin {
       const getActivePage = (): DesignPage | undefined => {
         const s = ctx.getState();
         return s.document.pages.find(p => p.id === s.session.activePageId);
+      };
+
+      /** 当前选中的元素，按图层顺序（自下而上）排列 */
+      const getSelected = (): DesignElement[] => {
+        const ids = new Set(ctx.getState().session.selectionIds);
+        return getActivePage()?.children.filter(el => ids.has(el.id)) ?? [];
       };
 
       // 全选当前页全部可见元素
@@ -82,16 +99,9 @@ export function createEditingPlugin(): EditorPlugin {
         const selected = page.children.filter(el => ids.includes(el.id));
         if (selected.length < 2) return null;
 
-        let minX = Infinity;
-        let minY = Infinity;
-        let maxX = -Infinity;
-        let maxY = -Infinity;
-        for (const el of selected) {
-          minX = Math.min(minX, el.x);
-          minY = Math.min(minY, el.y);
-          maxX = Math.max(maxX, el.x + el.width);
-          maxY = Math.max(maxY, el.y + el.height);
-        }
+        const { minX, minY, maxX, maxY } = unionBounds(selected.map(getElementBounds));
+        // 组合后占据原先最上层选中元素的图层位置
+        const topIndex = page.children.indexOf(selected[selected.length - 1]);
 
         const group: GroupElement = {
           id: groupId,
@@ -115,7 +125,7 @@ export function createEditingPlugin(): EditorPlugin {
 
         ctx.transaction(tx => {
           for (const el of selected) tx.removeElement(el.id);
-          tx.addElement(group);
+          tx.addElement(group, page.id, topIndex - selected.length + 1);
         });
         ctx.select([group.id]);
         return group.id;
@@ -130,56 +140,136 @@ export function createEditingPlugin(): EditorPlugin {
         const target = page.children.find(el => el.id === ids[0]);
         if (!target || target.type !== 'group') return [];
 
-        const restored: DesignElement[] = target.children.map(child => ({
-          ...deepClone(child),
-          x: target.x + child.x,
-          y: target.y + child.y,
-        }));
+        const index = page.children.indexOf(target);
+        const restored = target.children.map(child => detachFromGroup(target, deepClone(child)));
 
         ctx.transaction(tx => {
           tx.removeElement(target.id);
-          for (const child of restored) tx.addElement(child);
+          restored.forEach((child, i) => tx.addElement(child, page.id, index + i));
         });
         const newIds = restored.map(c => c.id);
         ctx.select(newIds);
         return newIds;
       });
 
-      // 对齐（相对选区包围盒，单选时相对页面）
+      // 对齐：按旋转、缩放后的包围盒计算；多选相对选区，单选相对页面
       ctx.registerCommand('alignSelection', (mode: AlignMode) => {
         const page = getActivePage();
-        const ids = ctx.getState().session.selectionIds;
-        if (!page || ids.length === 0) return;
+        const selected = getSelected();
+        const targets = selected.filter(el => !el.locked);
+        if (!page || targets.length === 0) return;
 
-        const targets = page.children.filter(el => ids.includes(el.id) && !el.locked);
-        if (targets.length === 0) return;
-
-        const bounds =
-          targets.length === 1
+        const area =
+          selected.length === 1
             ? { minX: 0, minY: 0, maxX: page.width, maxY: page.height }
-            : {
-                minX: Math.min(...targets.map(t => t.x)),
-                minY: Math.min(...targets.map(t => t.y)),
-                maxX: Math.max(...targets.map(t => t.x + t.width)),
-                maxY: Math.max(...targets.map(t => t.y + t.height)),
-              };
+            : unionBounds(selected.map(getElementBounds));
 
         ctx.transaction(tx => {
           for (const el of targets) {
-            if (mode === 'left') tx.updateElement(el.id, { x: bounds.minX });
-            else if (mode === 'right') tx.updateElement(el.id, { x: bounds.maxX - el.width });
-            else if (mode === 'center') tx.updateElement(el.id, { x: (bounds.minX + bounds.maxX - el.width) / 2 });
-            else if (mode === 'top') tx.updateElement(el.id, { y: bounds.minY });
-            else if (mode === 'bottom') tx.updateElement(el.id, { y: bounds.maxY - el.height });
-            else if (mode === 'middle') tx.updateElement(el.id, { y: (bounds.minY + bounds.maxY - el.height) / 2 });
+            const b = getElementBounds(el);
+            let dx = 0;
+            let dy = 0;
+            if (mode === 'left') dx = area.minX - b.minX;
+            else if (mode === 'right') dx = area.maxX - b.maxX;
+            else if (mode === 'center') dx = (area.minX + area.maxX - b.minX - b.maxX) / 2;
+            else if (mode === 'top') dy = area.minY - b.minY;
+            else if (mode === 'bottom') dy = area.maxY - b.maxY;
+            else if (mode === 'middle') dy = (area.minY + area.maxY - b.minY - b.maxY) / 2;
+            if (Math.abs(dx) < GEOMETRY_EPSILON && Math.abs(dy) < GEOMETRY_EPSILON) continue;
+            tx.updateElement(el.id, { x: roundGeometry(el.x + dx), y: roundGeometry(el.y + dy) });
           }
         });
       });
 
-      // 视口缩放
-      ctx.registerCommand('setZoom', (zoom: number) => {
-        const vp = ctx.getState().session.viewport;
-        ctx.setViewport({ ...vp, zoom: Math.max(0.05, Math.min(20, zoom)) });
+      // 均匀分布：首尾元素不动，中间元素之间的间距相等（至少 3 个未锁定元素）
+      ctx.registerCommand('distributeSelection', (direction: DistributeDirection) => {
+        const horizontal = direction === 'horizontal';
+        const items = getSelected()
+          .filter(el => !el.locked)
+          .map(el => {
+            const b = getElementBounds(el);
+            return horizontal
+              ? { el, start: b.minX, size: b.maxX - b.minX }
+              : { el, start: b.minY, size: b.maxY - b.minY };
+          })
+          .sort((a, b) => a.start + a.size / 2 - (b.start + b.size / 2));
+        if (items.length < 3) return;
+
+        const last = items[items.length - 1];
+        const span = last.start + last.size - items[0].start;
+        const gap = (span - items.reduce((sum, item) => sum + item.size, 0)) / (items.length - 1);
+
+        ctx.transaction(tx => {
+          let cursor = items[0].start;
+          for (const { el, start, size } of items) {
+            const delta = cursor - start;
+            cursor += size + gap;
+            if (Math.abs(delta) < GEOMETRY_EPSILON) continue;
+            tx.updateElement(
+              el.id,
+              horizontal ? { x: roundGeometry(el.x + delta) } : { y: roundGeometry(el.y + delta) }
+            );
+          }
+        });
+      });
+
+      // 复制选区：副本置于顶层、整体偏移并成为新选区，返回新元素 id
+      ctx.registerCommand('duplicateSelection', (offset = 20): string[] => {
+        const copies = getSelected().map(el => {
+          const copy = cloneWithNewIds(el);
+          return { ...copy, x: copy.x + offset, y: copy.y + offset };
+        });
+        if (copies.length === 0) return [];
+        ctx.transaction(tx => {
+          for (const copy of copies) tx.addElement(copy);
+        });
+        const ids = copies.map(el => el.id);
+        ctx.select(ids);
+        return ids;
+      });
+
+      ctx.registerCommand('deleteSelection', () => {
+        const ids = getSelected().map(el => el.id);
+        if (ids.length === 0) return;
+        ctx.transaction(tx => {
+          for (const id of ids) tx.removeElement(id);
+        });
+      });
+
+      // 透明度（0 ~ 1）：连续拖动滑杆会合并为一条历史
+      ctx.registerCommand('setSelectionOpacity', (value: number) => {
+        if (!Number.isFinite(value)) return;
+        const opacity = Math.max(0, Math.min(1, value));
+        const targets = getSelected().filter(el => el.opacity !== opacity);
+        if (targets.length === 0) return;
+        ctx.transaction(
+          tx => {
+            for (const el of targets) tx.updateElement(el.id, { opacity });
+          },
+          { mergeKey: `opacity:${targets.map(el => el.id).join(',')}` }
+        );
+      });
+
+      // 选区图层调整：多选时保持彼此的相对顺序
+      ctx.registerCommand('arrangeSelection', (mode: ArrangeMode) => {
+        const page = getActivePage();
+        const selected = getSelected();
+        if (!page || selected.length === 0) return;
+        const ids = new Set(selected.map(el => el.id));
+        const order = [...page.children];
+        if (mode === 'front' || mode === 'back') {
+          const rest = order.filter(el => !ids.has(el.id));
+          order.splice(0, order.length, ...(mode === 'front' ? [...rest, ...selected] : [...selected, ...rest]));
+        } else {
+          const step = mode === 'forward' ? 1 : -1;
+          const start = mode === 'forward' ? order.length - 2 : 1;
+          for (let i = start; i >= 0 && i < order.length; i -= step) {
+            if (ids.has(order[i].id) && !ids.has(order[i + step].id)) {
+              [order[i], order[i + step]] = [order[i + step], order[i]];
+            }
+          }
+        }
+        ctx.transaction(tx => order.forEach((el, index) => tx.reorderElement(el.id, index)));
       });
 
       // 多页操作

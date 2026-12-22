@@ -24,6 +24,8 @@ import {
   useSelection,
   type EditorThemeMode,
 } from '@ydesign/react-editor/hooks';
+import { OpacityControl, PositionPanel } from './components/ArrangeControls';
+import { ZoomBar } from './components/ZoomBar';
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
@@ -81,12 +83,12 @@ function Toolbar({
   const addImage = useCommand('addImage');
   const selectAll = useCommand('selectAll');
   const rotateSelection = useCommand('rotateSelection');
-  const alignSelection = useCommand('alignSelection');
   const lockSelection = useCommand('lockSelection');
   const unlockSelection = useCommand('unlockSelection');
   const groupSelection = useCommand('groupSelection');
   const ungroupSelection = useCommand('ungroupSelection');
-  const removeElement = useCommand('removeElement');
+  const duplicateSelection = useCommand('duplicateSelection');
+  const deleteSelection = useCommand('deleteSelection');
   const applyImageStroke = useCommand('applyImageStroke');
   const applyImageFilters = useCommand('applyImageFilters');
 
@@ -167,14 +169,10 @@ function Toolbar({
             style={{ width: 64, padding: '2px 6px' }}
           />
         </label>
-        <button onClick={() => alignSelection('left')} disabled={selectionIds.length === 0}>
-          左对齐
-        </button>
-        <button onClick={() => alignSelection('center')} disabled={selectionIds.length === 0}>
-          水平居中
-        </button>
-        <button onClick={() => alignSelection('right')} disabled={selectionIds.length === 0}>
-          右对齐
+        <PositionPanel />
+        <OpacityControl />
+        <button onClick={() => duplicateSelection()} disabled={selectionIds.length === 0}>
+          复制 (⌘D)
         </button>
         <button
           onClick={() => (isLocked ? unlockSelection() : lockSelection())}
@@ -191,13 +189,7 @@ function Toolbar({
         >
           解组
         </button>
-        <button
-          onClick={() => {
-            for (const id of selectionIds) removeElement(id);
-            editor.select([]);
-          }}
-          disabled={selectionIds.length === 0}
-        >
+        <button onClick={() => deleteSelection()} disabled={selectionIds.length === 0}>
           删除 (⌫)
         </button>
         <span style={{ opacity: 0.3 }}>|</span>
@@ -582,6 +574,7 @@ export const App: React.FC = () => {
                 height: '100%',
               }}
             />
+            <ZoomBar />
           </main>
         </div>
       </EditorProvider>

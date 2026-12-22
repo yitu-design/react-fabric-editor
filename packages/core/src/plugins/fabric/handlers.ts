@@ -355,6 +355,8 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
             y: Math.round(center.y - displayH / 2),
             width: displayW,
             height: displayH,
+            scaleX: 1,
+            scaleY: 1,
             crop: {
               x: Math.round(img.cropX || 0),
               y: Math.round(img.cropY || 0),
@@ -380,6 +382,8 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
           ? canvas.getObjects().find(o => (o as any).__ydesignId === targetId)
           : canvas.getActiveObject();
         if (!(obj instanceof FabricImage)) return false;
+        // 图片仍在加载时没有真实像素尺寸，不能裁剪
+        if ((obj as any).__ydesignLoading) return false;
 
         const elementId = (obj as any).__ydesignId as string | undefined;
         if (!elementId) return false;
@@ -440,6 +444,8 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
             y: Math.round(center.y - displayH / 2),
             width: displayW,
             height: displayH,
+            scaleX: 1,
+            scaleY: 1,
             crop: undefined,
           } as any);
         });

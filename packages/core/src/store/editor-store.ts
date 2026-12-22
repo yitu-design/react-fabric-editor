@@ -1,5 +1,5 @@
 import type { EditorDocument } from '../models/schema';
-import type { Viewport } from '../renderer/types';
+import type { TransformUpdate, Viewport } from '../renderer/types';
 
 export interface GuideLine {
   id: string;
@@ -25,14 +25,7 @@ export interface SessionState {
   overlay?: OverlayState;
 }
 
-export interface PreviewTransform {
-  id: string;
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  rotation?: number;
-}
+export type PreviewTransform = TransformUpdate;
 
 export interface PreviewState {
   active: boolean;

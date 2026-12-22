@@ -1,0 +1,67 @@
+/**
+ * 与渲染引擎无关的几何工具，是对齐、分布、组合与渲染共用的唯一几何约定：
+ * - 元素中心恒为 (x + width / 2, y + height / 2)
+ * - 视觉尺寸为 width * |scaleX| × height * |scaleY|，绕中心缩放与旋转
+ */
+import { normalizeAngle, type DesignElement, type GroupElement } from './schema';
+
+export interface Bounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+type ElementGeometry = Pick<DesignElement, 'x' | 'y' | 'width' | 'height' | 'rotation' | 'scaleX' | 'scaleY'>;
+
+/** 消除矩阵运算产生的浮点噪声，精度与 GEOMETRY_EPSILON（1e-4）一致 */
+export function roundGeometry(value: number): number {
+  // 末尾 + 0 用于消除 -0
+  return Number(value.toFixed(4)) + 0;
+}
+
+/** 元素在页面上的轴对齐包围盒（计入旋转与缩放，不含描边） */
+export function getElementBounds(el: ElementGeometry): Bounds {
+  const rad = (el.rotation * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
+  const width = el.width * Math.abs(el.scaleX);
+  const height = el.height * Math.abs(el.scaleY);
+  const halfW = (width * cos + height * sin) / 2;
+  const halfH = (width * sin + height * cos) / 2;
+  const cx = el.x + el.width / 2;
+  const cy = el.y + el.height / 2;
+  return { minX: cx - halfW, minY: cy - halfH, maxX: cx + halfW, maxY: cy + halfH };
+}
+
+export function unionBounds(list: readonly Bounds[]): Bounds {
+  return {
+    minX: Math.min(...list.map(b => b.minX)),
+    minY: Math.min(...list.map(b => b.minY)),
+    maxX: Math.max(...list.map(b => b.maxX)),
+    maxY: Math.max(...list.map(b => b.maxY)),
+  };
+}
+
+/** 解组时把组的位移、缩放、旋转、翻转与透明度折算到子元素，保持画面不变 */
+export function detachFromGroup(group: GroupElement, child: DesignElement): DesignElement {
+  const flipX = group.flipX ? -1 : 1;
+  const flipY = group.flipY ? -1 : 1;
+  const localX = (child.x + child.width / 2 - group.width / 2) * group.scaleX * flipX;
+  const localY = (child.y + child.height / 2 - group.height / 2) * group.scaleY * flipY;
+  const rad = (group.rotation * Math.PI) / 180;
+  const cx = group.x + group.width / 2 + localX * Math.cos(rad) - localY * Math.sin(rad);
+  const cy = group.y + group.height / 2 + localX * Math.sin(rad) + localY * Math.cos(rad);
+  const mirrored = flipX * flipY < 0;
+  return {
+    ...child,
+    x: roundGeometry(cx - child.width / 2),
+    y: roundGeometry(cy - child.height / 2),
+    scaleX: child.scaleX * group.scaleX,
+    scaleY: child.scaleY * group.scaleY,
+    rotation: normalizeAngle(group.rotation + (mirrored ? -child.rotation : child.rotation)),
+    opacity: child.opacity * group.opacity,
+    ...(group.flipX ? { flipX: !child.flipX } : {}),
+    ...(group.flipY ? { flipY: !child.flipY } : {}),
+  };
+}

@@ -91,22 +91,15 @@ class GuidelinesHandler extends Base {
   private bindCanvasEvents() {
     const canvas = this.canvas;
     canvas.on('object:moving', (e: any) => this.handleMoving(e));
-    canvas.on('before:render', () => {
-      if (!this._enabled) return;
-      if (this.verticalLines.length > 0 || this.horizontalLines.length > 0) {
-        canvas.clearContext(canvas.contextTop);
-      }
-    });
     canvas.on('after:render', () => {
       if (!this._enabled) return;
       this.drawLines();
     });
     canvas.on('mouse:up', () => {
-      if (this.verticalLines.length > 0 || this.horizontalLines.length > 0) {
-        this.verticalLines.length = 0;
-        this.horizontalLines.length = 0;
-        canvas.clearContext(canvas.contextTop);
-      }
+      this.verticalLines.length = 0;
+      this.horizontalLines.length = 0;
+      // 顶层画布有残留时补一帧，由 Fabric 清空
+      if (canvas.contextTopDirty) canvas.requestRenderAll();
     });
   }
 
@@ -200,12 +193,15 @@ class GuidelinesHandler extends Base {
   }
 
   private drawLines() {
+    if (this.verticalLines.length === 0 && this.horizontalLines.length === 0) return;
     for (const v of this.verticalLines) {
       this.drawLine(v.x + 0.5, Math.min(v.y1, v.y2), v.x + 0.5, Math.max(v.y1, v.y2));
     }
     for (const h of this.horizontalLines) {
       this.drawLine(Math.min(h.x1, h.x2), h.y + 0.5, Math.max(h.x1, h.x2), h.y + 0.5);
     }
+    // 交给 Fabric 在下一次渲染前清空顶层画布
+    this.canvas.contextTopDirty = true;
     this.verticalLines.length = 0;
     this.horizontalLines.length = 0;
   }

@@ -166,10 +166,20 @@ pnpm --filter demo typecheck
    - `createWorkareaPlugin` 默认从当前活动页同步 `width` / `height` / `background`（支持侧边栏实时改画布尺寸并同步 `canvas.clipPath` 与 `workareaHandler.auto()`）；`createResizePlugin`（四边拖拽）与 `createCustomPlugin`（Shift 10° 吸附旋转）已在 `demo-v2` 默认启用。
    - `createImageCropPlugin` 改为基于官方 `fabric/extensions` 的 `createImageCroppingControls()` 与原地 ghost 渲染 / `cropPanMoveHandler` 生命周期实现，裁剪态通过 `OverlayState.croppingElementId` 同步给 React 工具栏，并支持 `resetImageCrop`；裁剪控件不再硬编码紫色，统一读取 `CustomHandler` 导出的 `DEFAULT_CONTROL_THEME` / 运行时 `InteractiveFabricObject.ownDefaults`（默认主色 `#3782F7`），与普通选框、多选虚线框风格保持一致。
 6. **对齐、多选 `ActiveSelection` 与拖动性能修复**
-   - `FabricRenderer.readTransformFromObject` 与 `applyPatchToObject` 统一按视觉宽高（`getScaledWidth()` / `getScaledHeight()`）读写与换算中心坐标，修复图片（`scaleX ≠ 1`）与缩放后矩形对齐偏移问题。
-   - `FabricRenderer.applyChanges` 在更新/删除元素前自动拆开 `ActiveSelection` 恢复全局坐标系并在应用补丁后重建选区；`readTransformsFromTarget` 支持将多选 `ActiveSelection` 的拖动/缩放/旋转结果通过 `calcTransformMatrix()` 换算为全局坐标回写 Core。
+   - `FabricRenderer` 以文档模型为唯一事实来源：创建、更新、图片加载完成都走 `syncObject`，用户交互只经 `readTransforms` 读回。几何约定集中在 [`models/geometry.ts`](../../packages/core/src/models/geometry.ts)：中心为 `(x + width/2, y + height/2)`，视觉尺寸为 `width*|scaleX| × height*|scaleY|`，不含描边。早先用 `getScaledWidth()` / `getScaledHeight()` 读写的做法会计入描边，并导致缩放松手后二次放大，已废弃。
+   - 应用补丁前先拆开 `ActiveSelection`，之后按 `selectedIds` 重建；多选回写直接使用子对象的 `calcTransformMatrix()`（Fabric 7 已包含选区变换，早先再乘一次选区矩阵会让坐标重复变换）。
+   - 图片先以占位对象同步进入画布，加载后原地替换像素，图层顺序、选中、加载期间的修改与删除均与普通元素一致。
    - `FabricRenderer` 将 `object:moving` / `object:scaling` / `object:rotating` 的 `transform:preview` 改为 `requestAnimationFrame` 每帧合并；`GuidelinesHandler` 默认吸附阈值收紧为 `snapThreshold: 4`（`showThreshold: 8`）并避免禁用态或 `mouse:up` 触发多余重绘。
-7. **最新验证基线**
-   - 新增全功能端到端集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键全链路）。
-   - `pnpm build:libs`、`pnpm test`（46/46 通过：`core` 32 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+   - 修复上述重绘优化引入的两处回归：松手后智能参考线残留、旋转时角度标签叠成一串。角度标签此前隐式依赖 `GuidelinesHandler` 每帧清空 `contextTop`。现约定：任何插件在 `contextTop` 上绘制后都设置 `canvas.contextTopDirty = true`，由 Fabric 在下一次渲染前统一清空，插件之间互不依赖。
+7. **编辑命令与视口补齐**
+   - `editing` 插件：`alignSelection`（六向，按旋转/缩放后的包围盒）、`distributeSelection`、`arrangeSelection`、`duplicateSelection`、`deleteSelection`、`setSelectionOpacity`；解组会把组的位移、缩放、旋转、翻转、透明度折算到子元素。
+   - 新增 [`viewport` 插件](../../packages/core/src/plugins/viewport.ts)：`setZoom` / `zoomIn` / `zoomOut` / `zoomToFit` / `zoomToActualSize`，与渲染器无关；画布侧的视口变化统一回报到 `session.viewport`。
+   - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
+   - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。
+8. **最新验证基线**
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（26 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
+   - `pnpm build:libs`、`pnpm test`（65/65 通过：`core` 51 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+
+**v1.0.0 前的已知缺口**：`FabricRenderer` 尚不渲染 `text` 元素（`capabilities.textEditing` 目前声明为 `true`，与实际不符）；非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差。
 

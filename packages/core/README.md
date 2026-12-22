@@ -1,6 +1,6 @@
 # @ydesign/core
 
-> 设计编辑器核心内核 —— 提供**无引擎依赖的文档/状态/插件内核（`@ydesign/core/headless`）**以及内置的 **[Fabric.js v6](https://fabricjs.com/) 默认渲染器（`FabricRenderer`）**，同时完整保留旧版 `Editor + Handlers` 兼容入口，**零 UI 框架依赖**。
+> 设计编辑器核心内核 —— 提供**无引擎依赖的文档/状态/插件内核（`@ydesign/core/headless`）**以及内置的 **[Fabric.js v7](https://fabricjs.com/) 默认渲染器（`FabricRenderer`）**，同时完整保留旧版 `Editor + Handlers` 兼容入口，**零 UI 框架依赖**。
 
 [![npm version](https://img.shields.io/npm/v/@ydesign/core.svg)](https://www.npmjs.com/package/@ydesign/core)
 [![license](https://img.shields.io/npm/l/@ydesign/core.svg)](./LICENSE)
@@ -42,6 +42,17 @@ editor.commands.addRect({ id: 'r1', x: 100, y: 100, width: 200, height: 120, fil
 editor.commands.undo();
 ```
 
+常用命令（选区类命令每次调用只产生一条历史）：
+
+| 命令 | 说明 |
+| --- | --- |
+| `alignSelection(mode)` | `left` / `center` / `right` / `top` / `middle` / `bottom`；单选相对页面，多选相对选区 |
+| `distributeSelection(direction)` | `horizontal` / `vertical`，至少 3 个未锁定元素 |
+| `arrangeSelection(mode)` | `forward` / `backward` / `front` / `back` |
+| `duplicateSelection(offset?)` / `deleteSelection()` | 复制并选中副本 / 删除 |
+| `setSelectionOpacity(value)` | `0 ~ 1`，连续调用自动合并历史 |
+| `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom` |
+
 > 若只引入 `@ydesign/core/headless`（如服务端处理、纯数据测试或自研渲染器），构建产物与类型声明**零 `fabric` 依赖**。
 
 ### 方式二：旧版兼容入口（`Editor + Handlers`）
@@ -80,7 +91,7 @@ editor.historyHandler.init();
 | `store/` | v2 内核 | 实例级快照与选择器订阅（`EditorStore`），分离 `document` / `session` / `preview` / `history` |
 | `events/` | v2 内核 | 类型安全事件总线（`TypedEventEmitter`） |
 | `plugin/` | v2 内核 | 插件运行时（`definePlugin`、`PluginManager`：依赖排序、循环/冲突检测、逆序卸载） |
-| `plugins/` | v2 内核 | 内置插件实现（通用插件：`history` / `editing` / `guides` / `transform`；专用插件：`fabric-effects`） |
+| `plugins/` | v2 内核 | 内置插件实现（通用插件：`history` / `editing` / `viewport` / `guides` / `hotkeys` / `transform`；专用插件：`fabric-effects`） |
 | `renderer/` | v2 内核 | 渲染器协议（`types.ts`）与内置默认实现（`fabric/fabric-renderer.ts`，仅由根入口导出） |
 | `document/` | 通用基础 | 旧多页/单页 JSON 解析与历史快照辅助函数 |
 | `fonts/` | 通用基础 | 字体加载与 JSON 字体提取 |
@@ -91,7 +102,7 @@ editor.historyHandler.init();
 ## 插件拆分与 `Handler` 的关系
 
 - **`plugins/` 如何拆分**：按**是否依赖特定渲染引擎**分为两类：
-  1. **通用插件**（不声明 `renderer`，可在任意 `Renderer` 与无头环境下运行）：`history.ts`（统一多页撤销/重做）、`editing.ts`（组合/解组、锁定、图层排序、对齐、缩放、多页）、`guides.ts`（标尺/参考线/吸附覆盖层）、`transform.ts`（单选/多选绕中心旋转几何计算与选区角度选择器）。
+  1. **通用插件**（不声明 `renderer`，可在任意 `Renderer` 与无头环境下运行）：`history.ts`（统一多页撤销/重做）、`editing.ts`（组合/解组、锁定、图层排序、对齐/分布、复制、透明度、多页）、`viewport.ts`（缩放与适合屏幕）、`guides.ts`（标尺/参考线/吸附覆盖层）、`transform.ts`（单选/多选绕中心旋转几何计算与选区角度选择器）。
   2. **引擎专用插件**（声明 `renderer: 'fabric'`，仅在对应渲染器下安装）：`fabric-effects.ts`（图片裁剪、滤镜、描边参数写入）。
 - **`editor.ts` 里的 19 个 `Handler` 算不算插件？**
   - **算**：从架构定位看，它们就是给 Fabric.js 扩展的功能插件。现已在 `packages/core/src/plugins/fabric/handlers.ts` 中将全部 19 个 Handler 封装为标准的 `renderer: 'fabric'` 插件（支持按需单独引入 `createRulerPlugin` / `createGuidelinesPlugin` / `createImageStrokePlugin` / `createInpaintPlugin` 等，或通过 `createFabricHandlerPlugins({ ruler: false, ... })` 一键按项开关），注册即生效、销毁即自动卸载。

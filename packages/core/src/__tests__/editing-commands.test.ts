@@ -1,0 +1,152 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createEditor, getElementBounds, type HeadlessEditor } from '../headless';
+
+const setup = (rects: Array<Record<string, unknown>>) => {
+  const editor = createEditor({ width: 1000, height: 800 });
+  for (const r of rects) editor.commands.addRect({ width: 100, height: 60, ...r });
+  return editor;
+};
+const children = (e: HeadlessEditor) => e.getState().document.pages[0].children;
+const el = (e: HeadlessEditor, id: string) => children(e).find(c => c.id === id)! as any;
+const order = (e: HeadlessEditor) => children(e).map(c => c.id);
+const revision = (e: HeadlessEditor) => e.getState().revision;
+
+describe('对齐与分布', () => {
+  const rects = [
+    { id: 'a', x: 10, y: 20 },
+    { id: 'b', x: 200, y: 150, width: 50, height: 40 },
+    { id: 'c', x: 600, y: 500 },
+  ];
+
+  it.each([
+    ['left', { a: 10, b: 10, c: 10 }, 'x'],
+    ['center', { a: 305, b: 330, c: 305 }, 'x'],
+    ['right', { a: 600, b: 650, c: 600 }, 'x'],
+    ['top', { a: 20, b: 20, c: 20 }, 'y'],
+    ['middle', { a: 260, b: 270, c: 260 }, 'y'],
+    ['bottom', { a: 500, b: 520, c: 500 }, 'y'],
+  ] as const)('多选 %s 对齐到选区', (mode, expected, axis) => {
+    const e = setup(rects);
+    e.select(['a', 'b', 'c']);
+    const before = revision(e);
+    e.commands.alignSelection(mode);
+    for (const [id, value] of Object.entries(expected)) expect(el(e, id)[axis]).toBe(value);
+    expect(revision(e)).toBe(before + 1);
+  });
+
+  it('旋转、缩放后的元素按可见包围盒贴齐页面', () => {
+    const e = setup([{ id: 'a', x: 300, y: 300, rotation: 30, scaleX: 2 }]);
+    e.commands.updateElement('a', { rotation: 30, scaleX: 2 });
+    e.select(['a']);
+    e.commands.alignSelection('left');
+    e.commands.alignSelection('bottom');
+    const b = getElementBounds(el(e, 'a'));
+    expect(b.minX).toBeCloseTo(0, 3);
+    expect(b.maxY).toBeCloseTo(800, 3);
+  });
+
+  it.each(['horizontal', 'vertical'] as const)('%s 分布后间距相等、首尾不动，与选择顺序无关', direction => {
+    const e = setup(rects);
+    e.select(['c', 'a', 'b']);
+    e.commands.distributeSelection(direction);
+    const [a, b, c] = ['a', 'b', 'c'].map(id => getElementBounds(el(e, id)));
+    const [min, max] = direction === 'horizontal' ? (['minX', 'maxX'] as const) : (['minY', 'maxY'] as const);
+    expect(b[min] - a[max]).toBeCloseTo(c[min] - b[max], 3);
+    expect(el(e, 'a')).toMatchObject({ x: 10, y: 20 });
+    expect(el(e, 'c')).toMatchObject({ x: 600, y: 500 });
+  });
+
+  it('不足 3 个或含锁定元素时不分布，锁定元素不被对齐移动', () => {
+    const e = setup(rects);
+    e.commands.updateElement('b', { locked: true });
+    e.select(['a', 'b', 'c']);
+    const before = revision(e);
+    e.commands.distributeSelection('horizontal');
+    expect(revision(e)).toBe(before);
+    e.commands.alignSelection('left');
+    expect(el(e, 'b').x).toBe(200);
+    expect(el(e, 'c').x).toBe(10);
+  });
+});
+
+describe('复制、删除、透明度与图层', () => {
+  it('复制组合时全部后代使用新 id，选中副本，一次撤销即可还原', () => {
+    const e = setup([{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 200, y: 0 }]);
+    e.select(['a', 'b']);
+    e.commands.groupSelection('g');
+    const [copyId] = e.commands.duplicateSelection();
+    const copy = el(e, copyId);
+    expect(copy).toMatchObject({ x: 20, y: 20 });
+    const ids = [copyId, ...copy.children.map((c: any) => c.id)];
+    expect(new Set([...ids, 'g', 'a', 'b']).size).toBe(6);
+    expect(e.getState().session.selectionIds).toEqual([copyId]);
+    e.commands.undo();
+    expect(order(e)).toEqual(['g']);
+  });
+
+  it('批量删除只产生一条历史并清空选区', () => {
+    const e = setup([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+    e.select(['a', 'c']);
+    e.commands.deleteSelection();
+    expect(order(e)).toEqual(['b']);
+    expect(e.getState().session.selectionIds).toEqual([]);
+    e.commands.undo();
+    expect(order(e)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('连续调整透明度合并为一条历史，停顿后另起一条，并限制在 0~1', () => {
+    vi.useFakeTimers();
+    try {
+      const e = setup([{ id: 'a' }]);
+      e.select(['a']);
+      for (const v of [0.9, 0.7, 0.5]) e.commands.setSelectionOpacity(v);
+      vi.advanceTimersByTime(1000);
+      e.commands.setSelectionOpacity(-3);
+      expect(el(e, 'a').opacity).toBe(0);
+      e.commands.undo();
+      expect(el(e, 'a').opacity).toBe(0.5);
+      e.commands.undo();
+      expect(el(e, 'a').opacity).toBe(1);
+      e.commands.redo();
+      expect(el(e, 'a').opacity).toBe(0.5);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    ['forward', ['c', 'a', 'b', 'd']],
+    ['front', ['c', 'd', 'a', 'b']],
+    ['backward', ['a', 'b', 'c', 'd']],
+    ['back', ['a', 'b', 'c', 'd']],
+  ] as const)('多选 %s 时保持相对顺序', (mode, expected) => {
+    const e = setup([{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }]);
+    e.select(['b', 'a']);
+    e.commands.arrangeSelection(mode);
+    expect(order(e)).toEqual(expected);
+  });
+});
+
+describe('视口与多页', () => {
+  it('无渲染器时也能缩放，且受上下限约束', () => {
+    const e = createEditor({ defaultPlugins: { viewport: { minZoom: 0.5, maxZoom: 2 } } });
+    e.commands.setZoom(10);
+    expect(e.getState().session.viewport.zoom).toBe(2);
+    e.commands.setZoom(0.01);
+    expect(e.getState().session.viewport.zoom).toBe(0.5);
+    e.commands.setZoom(NaN);
+    expect(e.getState().session.viewport.zoom).toBe(0.5);
+  });
+
+  it('删除当前页后切到有效页面并通知订阅者', () => {
+    const e = setup([{ id: 'a' }]);
+    const first = e.getState().session.activePageId;
+    e.commands.addPage({ id: 'p2', name: 'p2', width: 100, height: 100, background: '#fff', children: [] });
+    e.setActivePage('p2');
+    const onPage = vi.fn();
+    e.on('page:changed', onPage);
+    e.commands.removePage('p2');
+    expect(e.getState().session.activePageId).toBe(first);
+    expect(onPage).toHaveBeenCalledWith({ pageId: first });
+  });
+});

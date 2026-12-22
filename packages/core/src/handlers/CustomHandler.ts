@@ -330,6 +330,8 @@ class CustomHandler extends Base {
     ctx.textBaseline = 'middle';
     ctx.fillText(text, x, top + height / 2);
     ctx.restore();
+    // 交给 Fabric 在下一次渲染前清空顶层画布
+    this.canvas.contextTopDirty = true;
   };
 }
 

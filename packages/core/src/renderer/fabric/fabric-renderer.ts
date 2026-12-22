@@ -1,23 +1,45 @@
-import { ActiveSelection, Canvas, FabricImage, Group, Rect, filters, util, type FabricObject } from 'fabric';
 import {
+  ActiveSelection,
+  Canvas,
+  FabricImage,
+  Group,
+  LayoutManager,
+  Rect,
+  filters,
+  util,
+  type FabricObject,
+  type TMat2D,
+} from 'fabric';
+import { roundGeometry } from '../../models/geometry';
+import {
+  GEOMETRY_EPSILON,
   normalizeAngle,
   type DesignElement,
   type DesignPage,
   type GroupElement,
   type ImageElement,
-  type RectElement,
 } from '../../models/schema';
-import type { ChangeSet, Renderer, RendererCapabilities, RendererInput, Viewport } from '../types';
+import type { ChangeSet, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
 
 export interface FabricRendererOptions {
   width?: number;
   height?: number;
 }
 
+/** 组的尺寸与子元素位置完全由文档模型决定，不使用 Fabric 的自动布局 */
+class ModelLayoutManager extends LayoutManager {
+  performLayout() {}
+}
+
+const idOf = (obj: FabricObject | undefined): string | undefined => (obj as any)?.__ydesignId;
+const isCropping = (obj: FabricObject): boolean => Boolean((obj as any).__ydesignCropping);
+
 /**
  * 默认内置的 FabricRenderer（仅存在于 @ydesign/core 根入口，不被 @ydesign/core/headless 导入）。
  *
- * P2 阶段覆盖矩形的全量/增量渲染、选区同步、移动/旋转预览与提交，以及防回环保护。
+ * 文档模型是唯一事实来源：
+ * - 模型 → 画布：创建、更新、图片加载完成都只走 `syncObject`，几何约定见 models/geometry.ts。
+ * - 画布 → 模型：用户交互只通过 `readTransforms` 读出增量并作为 RendererInput 上报。
  */
 export class FabricRenderer implements Renderer {
   public readonly name = 'fabric';
@@ -34,6 +56,12 @@ export class FabricRenderer implements Renderer {
   private canvasEl: HTMLCanvasElement | null = null;
   private container: HTMLElement | null = null;
   private objectMap = new Map<string, FabricObject>();
+  /** 每个 Fabric 对象当前对应的文档元素 */
+  private models = new WeakMap<FabricObject, DesignElement>();
+  /** 已解码的图片，避免撤销或切页重建对象时闪烁 */
+  private imageCache = new Map<string, HTMLImageElement>();
+  private selectedIds: readonly string[] = [];
+  private lastViewport: Viewport | null = null;
   private inputListeners = new Set<(input: RendererInput) => void>();
   private mountListeners = new Set<(canvas: Canvas) => void | (() => void)>();
   private mountCleanups: Array<() => void> = [];
@@ -99,142 +127,102 @@ export class FabricRenderer implements Renderer {
   }
 
   public render(page: DesignPage): void {
-    if (!this.canvas) return;
+    const canvas = this.canvas;
+    if (!canvas) return;
     this.withCoreGuard(() => {
-      const workarea = this.canvas!.getObjects().find(obj => (obj as any).id === 'workarea');
-      const bg = typeof page.background === 'string' ? page.background : '#ffffff';
+      canvas.discardActiveObject();
+      // 只移除文档元素，保留画板与标尺参考线等辅助对象
+      for (const obj of [...canvas.getObjects()]) {
+        if (idOf(obj)) canvas.remove(obj);
+      }
+      this.objectMap.clear();
 
+      const workarea = canvas.getObjects().find(obj => (obj as any).id === 'workarea');
+      const bg = typeof page.background === 'string' ? page.background : '#ffffff';
       if (workarea) {
-        // Workarea 模式：保留画板对象与视口透明背景（由外层工作区承接灰底与全视口标尺）
-        for (const obj of [...this.canvas!.getObjects()]) {
-          if ((obj as any).id !== 'workarea') {
-            this.canvas!.remove(obj);
-          }
-        }
-        this.objectMap.clear();
+        // Workarea 模式：视口保持透明，由画板对象承接页面尺寸与背景
         workarea.set({ width: page.width, height: page.height, fill: bg });
         workarea.setCoords();
-        if (this.canvas!.clipPath) {
-          this.canvas!.clipPath.set({ width: page.width, height: page.height });
-          this.canvas!.clipPath.setCoords();
+        if (canvas.clipPath) {
+          canvas.clipPath.set({ width: page.width, height: page.height });
+          canvas.clipPath.setCoords();
         }
-        this.canvas!.sendObjectToBack(workarea);
+        canvas.sendObjectToBack(workarea);
       } else {
-        this.canvas!.clear();
-        this.objectMap.clear();
-        this.canvas!.backgroundColor = bg;
+        canvas.backgroundColor = bg;
       }
 
-      for (const el of page.children) {
-        if (el.type === 'image') {
-          this.mountImageAsync(el);
-          continue;
-        }
-        const obj = this.createFabricObject(el);
-        if (obj) {
-          this.objectMap.set(el.id, obj);
-          this.canvas!.add(obj);
-        }
-      }
-      if (workarea) {
-        this.canvas!.sendObjectToBack(workarea);
-      }
-      this.canvas!.requestRenderAll();
+      for (const el of page.children) this.addElement(el);
+      this.applySelection();
+      canvas.requestRenderAll();
     });
   }
 
   public applyChanges(changeSet: ChangeSet): void {
-    if (!this.canvas) return;
+    const canvas = this.canvas;
+    if (!canvas) return;
     this.withCoreGuard(() => {
-      // 多选（ActiveSelection）内部子对象的 left/top 为相对选区中心的局部坐标。
-      // 在写入全局坐标补丁或删除元素前，必须先拆开 ActiveSelection，应用完毕后再重建选区框。
-      const activeObj = this.canvas!.getActiveObject();
-      let activeSelectionMembers: FabricObject[] | null = null;
-      const needsUnwrapSelection =
-        activeObj instanceof ActiveSelection &&
-        changeSet.changes.some(c => c.type === 'element:update' || c.type === 'element:remove');
-
-      if (needsUnwrapSelection) {
-        activeSelectionMembers = [...activeObj.getObjects()];
-        this.canvas!.discardActiveObject();
-      }
+      // ActiveSelection 内子对象使用选区局部坐标，写入前先拆开，写完再按 selectedIds 重建
+      if (canvas.getActiveObject() instanceof ActiveSelection) canvas.discardActiveObject();
 
       for (const change of changeSet.changes) {
         if (change.type === 'page:replace') {
-          activeSelectionMembers = null;
           this.render(change.page);
-          continue;
-        }
-        if (change.type === 'element:add') {
-          if (change.element.type === 'image') {
-            this.mountImageAsync(change.element);
-            continue;
-          }
-          const obj = this.createFabricObject(change.element);
-          if (obj) {
-            this.objectMap.set(change.element.id, obj);
-            this.canvas!.add(obj);
-          }
-          continue;
-        }
-        if (change.type === 'element:update') {
-          const obj = this.objectMap.get(change.id);
-          if (obj) {
-            this.applyPatchToObject(obj, change.patch);
-          }
-          continue;
-        }
-        if (change.type === 'element:remove') {
-          const obj = this.objectMap.get(change.id);
-          if (obj) {
-            this.canvas!.remove(obj);
-            this.objectMap.delete(change.id);
-          }
+        } else if (change.type === 'element:add') {
+          this.addElement(change.element, change.index);
+        } else if (change.type === 'element:update') {
+          this.updateElement(change.id, change.patch);
+        } else if (change.type === 'element:remove') {
+          this.removeElement(change.id);
         }
       }
 
-      if (activeSelectionMembers) {
-        const surviving = activeSelectionMembers.filter(obj => {
-          const id = (obj as any).__ydesignId as string | undefined;
-          return id ? this.objectMap.get(id) === obj : false;
-        });
-        if (surviving.length === 1) {
-          this.canvas!.setActiveObject(surviving[0]);
-        } else if (surviving.length > 1) {
-          const nextSelection = new ActiveSelection(surviving, { canvas: this.canvas! });
-          this.canvas!.setActiveObject(nextSelection);
-        }
-      }
-
-      this.canvas!.requestRenderAll();
+      this.applySelection();
+      canvas.requestRenderAll();
     });
   }
 
   public setSelection(ids: readonly string[]): void {
+    this.selectedIds = [...ids];
     if (!this.canvas) return;
     this.withCoreGuard(() => {
-      if (ids.length === 0) {
-        this.canvas!.discardActiveObject();
-      } else if (ids.length === 1) {
-        const obj = this.objectMap.get(ids[0]);
-        if (obj) {
-          this.canvas!.setActiveObject(obj);
-        }
-      } else {
-        const objects = ids
-          .map(id => this.objectMap.get(id))
-          .filter((o): o is FabricObject => Boolean(o));
-        if (objects.length > 0) {
-          const selection = new ActiveSelection(objects, { canvas: this.canvas! });
-          this.canvas!.setActiveObject(selection);
-        }
-      }
+      this.applySelection();
       this.canvas!.requestRenderAll();
     });
   }
 
+  /** 让画布选中框与 selectedIds 一致；已一致时不重建，避免打断正在进行的鼠标交互 */
+  private applySelection(): void {
+    const canvas = this.canvas!;
+    const objects = this.selectedIds
+      .map(id => this.objectMap.get(id))
+      .filter((obj): obj is FabricObject => Boolean(obj));
+    const active = canvas.getActiveObjects();
+    if (active.length === objects.length && objects.every(obj => active.includes(obj))) {
+      this.syncSelectionLock();
+      return;
+    }
+    canvas.discardActiveObject();
+    if (objects.length === 1) canvas.setActiveObject(objects[0]);
+    else if (objects.length > 1) canvas.setActiveObject(new ActiveSelection(objects, { canvas }));
+    this.syncSelectionLock();
+  }
+
+  /** 多选中含锁定元素时，整个选区不可拖拽变换 */
+  private syncSelectionLock(): void {
+    const active = this.canvas?.getActiveObject();
+    if (!(active instanceof ActiveSelection)) return;
+    this.setLocked(
+      active,
+      active.getObjects().some(obj => this.models.get(obj)?.locked)
+    );
+  }
+
   public setViewport(viewport: Viewport): void {
     if (!this.canvas) return;
+    const vpt = this.canvas.viewportTransform;
+    if (vpt[0] === viewport.zoom && vpt[4] === viewport.x && vpt[5] === viewport.y) return;
+    this.lastViewport = { ...viewport };
     this.withCoreGuard(() => {
       this.canvas!.setViewportTransform([viewport.zoom, 0, 0, viewport.zoom, viewport.x, viewport.y]);
       this.canvas!.requestRenderAll();
@@ -247,6 +235,10 @@ export class FabricRenderer implements Renderer {
       this.canvas!.setDimensions({ width, height });
       this.canvas!.requestRenderAll();
     });
+  }
+
+  public getViewportSize(): { width: number; height: number } | null {
+    return this.canvas ? { width: this.canvas.getWidth(), height: this.canvas.getHeight() } : null;
   }
 
   public onInput(listener: (input: RendererInput) => void): () => void {
@@ -263,6 +255,8 @@ export class FabricRenderer implements Renderer {
     }
     this.mountCleanups = [];
     this.objectMap.clear();
+    this.imageCache.clear();
+    this.lastViewport = null;
     if (this.canvas) {
       void this.canvas.dispose();
       this.canvas = null;
@@ -283,6 +277,8 @@ export class FabricRenderer implements Renderer {
     this.mountListeners.clear();
     this.inputListeners.clear();
     this.objectMap.clear();
+    this.imageCache.clear();
+    this.lastViewport = null;
     if (this.canvas) {
       await this.canvas.dispose();
       this.canvas = null;
@@ -311,114 +307,195 @@ export class FabricRenderer implements Renderer {
     }
   }
 
-  private createFabricObject(el: DesignElement, offsetX = 0, offsetY = 0): FabricObject | null {
+  // ==================== 模型 → 画布 ====================
+
+  /** index 为元素在文档图层中的位置，缺省时置于顶层 */
+  private addElement(el: DesignElement, index?: number): void {
+    const canvas = this.canvas!;
+    const obj = this.createObject(el);
+    if (!obj) return;
+    this.objectMap.set(el.id, obj);
+    const siblings = canvas.getObjects().filter(o => idOf(o));
+    const next = index === undefined ? undefined : siblings[index];
+    if (next) canvas.insertAt(canvas.getObjects().indexOf(next), obj);
+    else canvas.add(obj);
+  }
+
+  private removeElement(id: string): void {
+    const obj = this.objectMap.get(id);
+    if (!obj) return;
+    this.canvas!.remove(obj);
+    this.objectMap.delete(id);
+  }
+
+  private updateElement(id: string, patch: Partial<DesignElement>): void {
+    const obj = this.objectMap.get(id);
+    const prev = obj && this.models.get(obj);
+    if (!obj || !prev) return;
+    const next = { ...prev, ...patch } as DesignElement;
+    if ('children' in patch) {
+      // 子元素结构变化时重建整个组
+      const index = this.canvas!.getObjects()
+        .filter(o => idOf(o))
+        .indexOf(obj);
+      this.removeElement(id);
+      this.addElement(next, index);
+      return;
+    }
+    this.syncObject(obj, next);
+  }
+
+  private createObject(el: DesignElement, parent?: GroupElement): FabricObject | null {
+    let obj: FabricObject;
     if (el.type === 'rect') {
-      return this.createRect(el, offsetX, offsetY);
+      obj = new Rect();
+    } else if (el.type === 'group') {
+      const children = el.children
+        .map(child => this.createObject(child, el))
+        .filter((child): child is FabricObject => Boolean(child));
+      obj = new Group(children, { layoutManager: new ModelLayoutManager() });
+    } else if (el.type === 'image') {
+      obj = this.createImage(el);
+    } else {
+      return null;
     }
-    if (el.type === 'group') {
-      return this.createGroup(el, offsetX, offsetY);
-    }
-    return null;
+    (obj as any).__ydesignId = el.id;
+    this.syncObject(obj, el, parent);
+    return obj;
   }
 
-  private createGroup(el: GroupElement, offsetX = 0, offsetY = 0): Group {
-    const absX = offsetX + el.x;
-    const absY = offsetY + el.y;
-    const children = el.children
-      .map(child => this.createFabricObject(child, absX, absY))
-      .filter((obj): obj is FabricObject => Boolean(obj));
+  /** 将文档元素完整同步到 Fabric 对象；组内元素使用以组中心为原点的局部坐标 */
+  private syncObject(obj: FabricObject, el: DesignElement, parent?: GroupElement): void {
+    const prev = this.models.get(obj);
+    this.models.set(obj, el);
 
-    const group = new Group(children, {
-      left: absX + el.width / 2,
-      top: absY + el.height / 2,
-      originX: 'center',
-      originY: 'center',
-      angle: normalizeAngle(el.rotation),
-      scaleX: el.scaleX,
-      scaleY: el.scaleY,
-      opacity: el.opacity,
-      visible: el.visible,
-      lockMovementX: el.locked,
-      lockMovementY: el.locked,
-      lockRotation: el.locked,
-      lockScalingX: el.locked,
-      lockScalingY: el.locked,
-    });
-    (group as any).__ydesignId = el.id;
-    return group;
-  }
+    obj.set({ opacity: el.opacity, visible: el.visible });
+    this.setLocked(obj, el.locked);
 
-  private createRect(el: RectElement, offsetX = 0, offsetY = 0): Rect {
-    const rect = new Rect({
-      left: offsetX + el.x + el.width / 2,
-      top: offsetY + el.y + el.height / 2,
-      originX: 'center',
-      originY: 'center',
-      width: el.width,
-      height: el.height,
-      angle: normalizeAngle(el.rotation),
-      scaleX: el.scaleX,
-      scaleY: el.scaleY,
-      opacity: el.opacity,
-      visible: el.visible,
-      fill: typeof el.fill === 'string' ? el.fill : '#cccccc',
-      stroke: typeof el.stroke === 'string' ? el.stroke : undefined,
-      strokeWidth: el.strokeWidth ?? 0,
-      rx: el.rx ?? 0,
-      ry: el.ry ?? 0,
-      lockMovementX: el.locked,
-      lockMovementY: el.locked,
-      lockRotation: el.locked,
-      lockScalingX: el.locked,
-      lockScalingY: el.locked,
-    });
-    (rect as any).__ydesignId = el.id;
-    return rect;
-  }
-
-  private mountImageAsync(el: ImageElement): void {
-    const canvas = this.canvas;
-    if (!canvas) return;
-    void FabricImage.fromURL(el.src, { crossOrigin: 'anonymous' }).then(img => {
-      if (this.canvas !== canvas) return;
-      const naturalW = img.width || el.width || 100;
-      const naturalH = img.height || el.height || 100;
-      const cropX = el.crop?.x ?? 0;
-      const cropY = el.crop?.y ?? 0;
-      const cropW = el.crop?.width ?? naturalW;
-      const cropH = el.crop?.height ?? naturalH;
-      img.set({
-        cropX,
-        cropY,
-        width: cropW,
-        height: cropH,
-        left: el.x + el.width / 2,
-        top: el.y + el.height / 2,
-        originX: 'center',
-        originY: 'center',
-        scaleX: (el.width / cropW) * el.scaleX,
-        scaleY: (el.height / cropH) * el.scaleY,
-        angle: normalizeAngle(el.rotation),
-        opacity: el.opacity,
-        visible: el.visible,
+    if (el.type === 'rect' || el.type === 'image') {
+      obj.set({
         stroke: typeof el.stroke === 'string' ? el.stroke : undefined,
         strokeWidth: el.strokeWidth ?? 0,
-        lockMovementX: el.locked,
-        lockMovementY: el.locked,
-        lockRotation: el.locked,
-        lockScalingX: el.locked,
-        lockScalingY: el.locked,
+        // 缩放过程中描边保持文档中的粗细
+        strokeUniform: true,
       });
-      (img as any).__ydesignId = el.id;
-      this.applyFiltersToImage(img, el.filters);
-      this.withCoreGuard(() => {
-        const old = this.objectMap.get(el.id);
-        if (old) canvas.remove(old);
-        this.objectMap.set(el.id, img);
-        canvas.add(img);
-        canvas.requestRenderAll();
-      });
+    }
+    if (el.type === 'rect') {
+      obj.set({ fill: typeof el.fill === 'string' ? el.fill : '#cccccc', rx: el.rx ?? 0, ry: el.ry ?? 0 });
+    }
+    if (obj instanceof FabricImage && el.type === 'image') {
+      const prevImage = prev as ImageElement | undefined;
+      if (prevImage && prevImage.src !== el.src) this.loadImage(obj, el.src);
+      if ((prevImage?.filters ?? []) !== (el.filters ?? []) && (prevImage?.filters || el.filters)) {
+        this.applyFiltersToImage(obj, el.filters);
+      }
+    }
+
+    // 裁剪过程中几何由裁剪插件接管，结束后以完整补丁写回
+    if (isCropping(obj)) return;
+
+    obj.set({
+      originX: 'center',
+      originY: 'center',
+      left: el.x + el.width / 2 - (parent ? parent.width / 2 : 0),
+      top: el.y + el.height / 2 - (parent ? parent.height / 2 : 0),
+      angle: normalizeAngle(el.rotation),
+      skewX: 0,
+      skewY: 0,
+      flipX: el.flipX ?? false,
+      flipY: el.flipY ?? false,
     });
+    if (obj instanceof FabricImage && el.type === 'image') {
+      this.syncImageSize(obj, el);
+    } else {
+      obj.set({ width: el.width, height: el.height, scaleX: el.scaleX, scaleY: el.scaleY });
+    }
+    obj.setCoords();
+  }
+
+  private setLocked(obj: FabricObject, locked: boolean): void {
+    obj.set({
+      lockMovementX: locked,
+      lockMovementY: locked,
+      lockRotation: locked,
+      lockScalingX: locked,
+      lockScalingY: locked,
+    });
+  }
+
+  /** Fabric 图片的 width/height 是源图像素（裁剪窗），显示尺寸通过 scale 体现 */
+  private syncImageSize(img: FabricImage, el: ImageElement): void {
+    const natural = img.getOriginalSize();
+    const crop = (img as any).__ydesignLoading ? undefined : el.crop;
+    const width = crop?.width || natural.width || 1;
+    const height = crop?.height || natural.height || 1;
+    img.set({
+      cropX: crop?.x ?? 0,
+      cropY: crop?.y ?? 0,
+      width,
+      height,
+      scaleX: (el.width * el.scaleX) / width,
+      scaleY: (el.height * el.scaleY) / height,
+    });
+  }
+
+  /**
+   * 图片先以透明占位同步进入画布，加载完成后原地替换像素。
+   * 因此加载期间的选中、图层顺序、修改与删除都与普通元素一致。
+   */
+  private createImage(el: ImageElement): FabricImage {
+    const placeholder = document.createElement('canvas');
+    placeholder.width = Math.max(1, Math.min(2048, Math.round(el.width)));
+    placeholder.height = Math.max(1, Math.min(2048, Math.round(el.height)));
+    const img = new FabricImage(placeholder);
+    this.loadImage(img, el.src);
+    return img;
+  }
+
+  private loadImage(img: FabricImage, src: string): void {
+    const state = img as any;
+    state.__ydesignSrc = src;
+    const cached = this.imageCache.get(src);
+    if (cached) {
+      state.__ydesignLoading = false;
+      img.setElement(cached);
+      return;
+    }
+    state.__ydesignLoading = true;
+    const canvas = this.canvas;
+    const isStale = () => this.canvas !== canvas || state.__ydesignSrc !== src;
+    util.loadImage(src, { crossOrigin: 'anonymous' }).then(
+      element => {
+        if (isStale()) return;
+        this.imageCache.set(src, element);
+        state.__ydesignLoading = false;
+        img.setElement(element);
+        this.refreshImage(img);
+      },
+      error => {
+        if (isStale()) return;
+        // 加载失败时显示灰色占位，元素仍可选中、移动和删除
+        const placeholder = img.getElement();
+        if (placeholder instanceof HTMLCanvasElement) {
+          const ctx = placeholder.getContext('2d');
+          if (ctx) {
+            ctx.fillStyle = '#e5e7eb';
+            ctx.fillRect(0, 0, placeholder.width, placeholder.height);
+          }
+        }
+        this.refreshImage(img);
+        console.warn(`[ydesign] 图片加载失败：${src.slice(0, 120)}`, error);
+      }
+    );
+  }
+
+  private refreshImage(img: FabricImage): void {
+    const el = this.models.get(img);
+    if (el?.type === 'image' && !isCropping(img)) this.syncImageSize(img, el);
+    img.set('dirty', true);
+    img.group?.set('dirty', true);
+    img.setCoords();
+    this.canvas?.requestRenderAll();
   }
 
   private applyFiltersToImage(img: FabricImage, specs?: ReadonlyArray<Record<string, unknown>>): void {
@@ -437,105 +514,52 @@ export class FabricRenderer implements Renderer {
     img.applyFilters();
   }
 
-  private applyPatchToObject(obj: FabricObject, patch: Partial<DesignElement>): void {
-    if (patch.width !== undefined && !(obj instanceof FabricImage)) obj.set('width', patch.width);
-    if (patch.height !== undefined && !(obj instanceof FabricImage)) obj.set('height', patch.height);
-    if (patch.rotation !== undefined) obj.set('angle', normalizeAngle(patch.rotation));
-    if (patch.scaleX !== undefined && !(obj instanceof FabricImage)) obj.set('scaleX', patch.scaleX);
-    if (patch.scaleY !== undefined && !(obj instanceof FabricImage)) obj.set('scaleY', patch.scaleY);
-    if (patch.opacity !== undefined) obj.set('opacity', patch.opacity);
-    if (patch.visible !== undefined) obj.set('visible', patch.visible);
-    if (patch.locked !== undefined) {
-      obj.set({
-        lockMovementX: patch.locked,
-        lockMovementY: patch.locked,
-        lockRotation: patch.locked,
-        lockScalingX: patch.locked,
-        lockScalingY: patch.locked,
-      });
+  // ==================== 画布 → 模型 ====================
+
+  /** 读取单个对象相对文档模型的变换增量；矩阵已包含所在 ActiveSelection 的变换 */
+  private readTransform(obj: FabricObject): TransformUpdate | null {
+    const el = this.models.get(obj);
+    if (!el) return null;
+
+    const [a, b, c, d, cx, cy] = obj.calcTransformMatrix();
+    // 先还原元素自身的翻转，剩余的镜像只可能来自选区整体翻转
+    const signX = obj.flipX ? -1 : 1;
+    const signY = obj.flipY ? -1 : 1;
+    const matrix: TMat2D = [a * signX, b * signX, c * signY, d * signY, 0, 0];
+    const { angle, scaleX, scaleY } = util.qrDecompose(matrix);
+    const mirrored = scaleY < 0;
+
+    const update: TransformUpdate = { id: el.id, x: 0, y: 0, rotation: normalizeAngle(roundGeometry(angle)) };
+    const visualW = obj.width * Math.abs(scaleX);
+    const visualH = obj.height * Math.abs(scaleY);
+    let { width, height } = el;
+    if (el.type === 'group') {
+      if (Math.abs(visualW - width * el.scaleX) > GEOMETRY_EPSILON) update.scaleX = Math.abs(scaleX);
+      if (Math.abs(visualH - height * el.scaleY) > GEOMETRY_EPSILON) update.scaleY = Math.abs(scaleY);
+    } else if (
+      Math.abs(visualW - width * el.scaleX) > GEOMETRY_EPSILON ||
+      Math.abs(visualH - height * el.scaleY) > GEOMETRY_EPSILON
+    ) {
+      // 叶子元素的缩放直接折算进宽高
+      width = roundGeometry(visualW);
+      height = roundGeometry(visualH);
+      Object.assign(update, { width, height, scaleX: 1, scaleY: 1 });
     }
-    if ('fill' in patch && typeof (patch as Partial<RectElement>).fill === 'string') {
-      obj.set('fill', (patch as Partial<RectElement>).fill);
-    }
-    if ('stroke' in patch) {
-      obj.set('stroke', typeof (patch as any).stroke === 'string' ? (patch as any).stroke : undefined);
-    }
-    if ('strokeWidth' in patch && typeof (patch as any).strokeWidth === 'number') {
-      obj.set('strokeWidth', (patch as any).strokeWidth);
-    }
-    if ('crop' in patch && obj instanceof FabricImage) {
-      const crop = (patch as Partial<ImageElement>).crop;
-      const el = obj.getElement?.() as HTMLImageElement | undefined;
-      const naturalW = el?.naturalWidth || obj.width || 100;
-      const naturalH = el?.naturalHeight || obj.height || 100;
-      const nextCropX = crop?.x ?? 0;
-      const nextCropY = crop?.y ?? 0;
-      const nextCropW = crop?.width ?? naturalW;
-      const nextCropH = crop?.height ?? naturalH;
-      obj.set({
-        cropX: nextCropX,
-        cropY: nextCropY,
-        width: nextCropW,
-        height: nextCropH,
-      });
-      if (patch.width !== undefined) obj.set('scaleX', patch.width / nextCropW);
-      if (patch.height !== undefined) obj.set('scaleY', patch.height / nextCropH);
-    } else if (obj instanceof FabricImage) {
-      if (patch.width !== undefined && obj.width) obj.set('scaleX', patch.width / obj.width);
-      if (patch.height !== undefined && obj.height) obj.set('scaleY', patch.height / obj.height);
-    }
-    if ('filters' in patch && obj instanceof FabricImage) {
-      this.applyFiltersToImage(obj, (patch as Partial<ImageElement>).filters);
-    }
-    // 统一按当前视觉宽高（含 scaleX/scaleY）换算中心坐标，避免图片与缩放元素对齐偏移
-    const visualWidth = obj.getScaledWidth();
-    const visualHeight = obj.getScaledHeight();
-    if (patch.x !== undefined) obj.set('left', patch.x + visualWidth / 2);
-    if (patch.y !== undefined) obj.set('top', patch.y + visualHeight / 2);
-    obj.setCoords();
+    update.x = roundGeometry(cx - width / 2);
+    update.y = roundGeometry(cy - height / 2);
+
+    const flipX = Boolean(obj.flipX);
+    const flipY = Boolean(obj.flipY) !== mirrored;
+    if (flipX !== Boolean(el.flipX)) update.flipX = flipX;
+    if (flipY !== Boolean(el.flipY)) update.flipY = flipY;
+    return update;
   }
 
-  private readTransformFromObject(obj: FabricObject) {
-    const id = (obj as any).__ydesignId as string | undefined;
-    if (!id) return null;
-    const width = obj.getScaledWidth();
-    const height = obj.getScaledHeight();
-    return {
-      id,
-      x: (obj.left ?? 0) - width / 2,
-      y: (obj.top ?? 0) - height / 2,
-      width,
-      height,
-      rotation: normalizeAngle(obj.angle ?? 0),
-    };
-  }
-
-  private readTransformsFromTarget(target: FabricObject) {
-    if (target instanceof ActiveSelection) {
-      const groupMatrix = target.calcTransformMatrix();
-      const groupScaleX = target.scaleX ?? 1;
-      const groupScaleY = target.scaleY ?? 1;
-      const groupAngle = target.angle ?? 0;
-      const updates: Array<{ id: string; x: number; y: number; width: number; height: number; rotation: number }> = [];
-      for (const child of target.getObjects()) {
-        const id = (child as any).__ydesignId as string | undefined;
-        if (!id) continue;
-        const globalCenter = util.transformPoint(child.getCenterPoint(), groupMatrix);
-        const width = child.getScaledWidth() * groupScaleX;
-        const height = child.getScaledHeight() * groupScaleY;
-        updates.push({
-          id,
-          x: globalCenter.x - width / 2,
-          y: globalCenter.y - height / 2,
-          width,
-          height,
-          rotation: normalizeAngle((child.angle ?? 0) + groupAngle),
-        });
-      }
-      return updates;
-    }
-    const single = this.readTransformFromObject(target);
-    return single ? [single] : [];
+  private readTransforms(target: FabricObject): TransformUpdate[] {
+    const objects = target instanceof ActiveSelection ? target.getObjects() : [target];
+    return objects
+      .map(obj => this.readTransform(obj))
+      .filter((update): update is TransformUpdate => Boolean(update));
   }
 
   private previewRafId: number | null = null;
@@ -550,36 +574,43 @@ export class FabricRenderer implements Renderer {
   }
 
   private bindCanvasEvents(canvas: Canvas): void {
-    const readSelectionIds = (): string[] => {
-      return canvas
+    const onSelectionChange = () => {
+      if (this.isApplyingFromCore) return;
+      this.selectedIds = canvas
         .getActiveObjects()
-        .map(obj => (obj as any).__ydesignId as string | undefined)
+        .map(idOf)
         .filter((id): id is string => Boolean(id));
+      this.syncSelectionLock();
+      this.emitInput({ type: 'selection:change', ids: this.selectedIds });
     };
+    canvas.on('selection:created', onSelectionChange);
+    canvas.on('selection:updated', onSelectionChange);
+    canvas.on('selection:cleared', onSelectionChange);
 
-    canvas.on('selection:created', () => {
-      this.emitInput({ type: 'selection:change', ids: readSelectionIds() });
-    });
-    canvas.on('selection:updated', () => {
-      this.emitInput({ type: 'selection:change', ids: readSelectionIds() });
-    });
-    canvas.on('selection:cleared', () => {
-      this.emitInput({ type: 'selection:change', ids: [] });
+    // 工作区自适应、窗口缩放等会直接修改画布视口，绘制后统一回报给 Core
+    canvas.on('after:render', ({ ctx }) => {
+      if (ctx !== canvas.getContext() || this.inputListeners.size === 0) return;
+      const vpt = canvas.viewportTransform;
+      const viewport = { zoom: vpt[0], x: vpt[4], y: vpt[5] };
+      const last = this.lastViewport;
+      if (last && last.zoom === viewport.zoom && last.x === viewport.x && last.y === viewport.y) return;
+      this.lastViewport = viewport;
+      for (const listener of Array.from(this.inputListeners)) listener({ type: 'viewport:change', viewport });
     });
 
     const flushPreview = () => {
       this.previewRafId = null;
       const target = this.pendingPreviewTarget;
       this.pendingPreviewTarget = null;
-      if (!target || (target as any).__ydesignCropping) return;
-      const updates = this.readTransformsFromTarget(target);
+      if (!target || isCropping(target)) return;
+      const updates = this.readTransforms(target);
       if (updates.length > 0) {
         this.emitInput({ type: 'transform:preview', updates });
       }
     };
 
     const schedulePreview = (target?: FabricObject) => {
-      if (!target || (target as any).__ydesignCropping) return;
+      if (!target || isCropping(target)) return;
       this.pendingPreviewTarget = target;
       if (typeof requestAnimationFrame === 'function') {
         if (this.previewRafId === null) {
@@ -595,8 +626,8 @@ export class FabricRenderer implements Renderer {
     canvas.on('object:rotating', e => schedulePreview(e.target));
     canvas.on('object:modified', e => {
       this.cancelPendingPreview();
-      if (!e.target || (e.target as any).__ydesignCropping) return;
-      const updates = this.readTransformsFromTarget(e.target);
+      if (!e.target || isCropping(e.target)) return;
+      const updates = this.readTransforms(e.target);
       if (updates.length > 0) {
         this.emitInput({ type: 'transform:commit', updates });
       }
