@@ -11,6 +11,7 @@ import {
   Polygon,
   Rect,
   Shadow,
+  StaticCanvas,
   filters,
   util,
   type FabricObject,
@@ -29,7 +30,7 @@ import {
   type ImageElement,
   type ShapeElement,
 } from '../../models/schema';
-import type { ChangeSet, ExportImageOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
+import type { ChangeSet, ExportImageOptions, ExportOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
 
 export interface FabricRendererOptions {
   width?: number;
@@ -48,6 +49,28 @@ function toFabricFill(paint: Paint, fallback: string): string | Gradient<string,
   const normalized = normalizePaint(paint, fallback);
   return typeof normalized === 'string' ? normalized : new Gradient(gradientToFabricOptions(normalized) as any);
 }
+/** 当前版本尚未渲染的元素类型（含组内），导出时用于提示而不是静默缺失 */
+function listUnrendered(elements: readonly DesignElement[]): string[] {
+  return elements.flatMap(el =>
+    el.type === 'group' ? listUnrendered(el.children) : el.type === 'text' ? ['text'] : el.type === 'unknown' ? [el.originalType] : []
+  );
+}
+
+const collectImages = (objects: readonly FabricObject[]): FabricImage[] =>
+  objects.flatMap(obj => (obj instanceof Group ? collectImages(obj.getObjects()) : obj instanceof FabricImage ? [obj] : []));
+
+/**
+ * Fabric 的对象缓存有尺寸上限，大倍率导出时会先画小图再放大而发糊，导出时直接绘制。
+ * 半透明或带投影的组仍需缓存，否则子元素会各自叠加透明度和投影。
+ */
+function disableLeafCache(obj: FabricObject): void {
+  if (obj instanceof Group) {
+    obj.getObjects().forEach(disableLeafCache);
+    if (obj.opacity < 1 || obj.shadow) return;
+  }
+  obj.objectCaching = false;
+}
+
 const isCropping = (obj: FabricObject): boolean => Boolean((obj as any).__ydesignCropping);
 
 /**
@@ -326,43 +349,64 @@ export class FabricRenderer implements Renderer {
   }
 
   public async exportImage(page: DesignPage, options: ExportImageOptions = {}): Promise<Blob> {
-    const canvas = this.canvas;
-    if (!canvas) throw new Error('Canvas is not mounted');
     const format = options.format ?? 'png';
-    const quality = options.quality ?? 1;
     const multiplier = options.multiplier ?? 1;
-    const prevVpt = [...canvas.viewportTransform] as TMat2D;
-    let outCanvas!: HTMLCanvasElement;
-    this.withCoreGuard(() => {
-      canvas.discardActiveObject();
-      canvas.viewportTransform = [1, 0, 0, 1, 0, 0];
-      outCanvas = canvas.toCanvasElement(multiplier, {
-        left: 0,
-        top: 0,
-        width: page.width,
-        height: page.height,
-      });
-      canvas.viewportTransform = prevVpt;
-      this.applySelection();
-      canvas.requestRenderAll();
-    });
-    return new Promise<Blob>((resolve, reject) => {
-      outCanvas.toBlob(
-        result => (result ? resolve(result) : reject(new Error('Failed to encode exported image'))),
-        `image/${format}`,
-        quality
-      );
+    return this.withExportCanvas(page, options, async canvas => {
+      // JPEG 没有透明通道，不铺底会变成黑色
+      if (format === 'jpeg') {
+        canvas.insertAt(0, new Rect({ originX: 'left', originY: 'top', left: 0, top: 0, width: page.width, height: page.height, strokeWidth: 0, fill: '#ffffff' }));
+      }
+      const output = canvas.toCanvasElement(multiplier);
+      try {
+        return await new Promise<Blob>((resolve, reject) => {
+          output.toBlob(
+            result => (result ? resolve(result) : reject(new Error(`导出失败：浏览器无法生成 ${output.width} × ${output.height} 的图片，请降低倍率`))),
+            `image/${format}`,
+            options.quality ?? 1
+          );
+        });
+      } finally {
+        // 立即释放位图内存，不等垃圾回收
+        output.width = output.height = 0;
+      }
     });
   }
 
-  public exportSVG(page: DesignPage): string {
-    const canvas = this.canvas;
-    if (!canvas) throw new Error('Canvas is not mounted');
-    return canvas.toSVG({
-      viewBox: { x: 0, y: 0, width: page.width, height: page.height },
-      width: String(page.width),
-      height: String(page.height),
-    });
+  public async exportSVG(page: DesignPage, options: ExportOptions = {}): Promise<string> {
+    return this.withExportCanvas(page, options, async canvas =>
+      canvas.toSVG({
+        viewBox: { x: 0, y: 0, width: page.width, height: page.height },
+        width: String(page.width),
+        height: String(page.height),
+      })
+    );
+  }
+
+  /**
+   * 在独立的离屏画布上绘制页面，再交给 `run` 输出。
+   * 与编辑画布互不影响，因此可以导出任意页，也不会带上选区、画板和棋盘格。
+   */
+  private async withExportCanvas<T>(page: DesignPage, options: ExportOptions, run: (canvas: StaticCanvas) => Promise<T>): Promise<T> {
+    const objects = page.children
+      .map(el => this.createObject(el))
+      .filter((obj): obj is FabricObject => Boolean(obj));
+    const skipped = listUnrendered(page.children);
+    if (skipped.length > 0) console.warn(`[ydesign] 以下元素类型暂不支持渲染，未包含在导出结果中：${skipped.join('、')}`);
+
+    const failed = (await Promise.all(collectImages(objects).map(img => (img as any).__ydesignReady as Promise<string | null>))).filter(Boolean);
+    if (failed.length > 0 && !options.ignoreMissingImages) {
+      throw new Error(`有 ${failed.length} 张图片加载失败，已停止导出`);
+    }
+    objects.forEach(disableLeafCache);
+
+    const canvas = new StaticCanvas(undefined, { width: page.width, height: page.height, enableRetinaScaling: false, renderOnAddRemove: false });
+    try {
+      const background = new Rect({ originX: 'left', originY: 'top', left: 0, top: 0, width: page.width, height: page.height, strokeWidth: 0, fill: toFabricFill(page.background, '#ffffff'), objectCaching: false });
+      canvas.add(background, ...objects);
+      return await run(canvas);
+    } finally {
+      await canvas.dispose();
+    }
   }
 
   public onInput(listener: (input: RendererInput) => void): () => void {
@@ -640,28 +684,31 @@ export class FabricRenderer implements Renderer {
     return img;
   }
 
+  /** `__ydesignReady` 在加载结束后得到 null（成功）或失败的 src，供导出前等待 */
   private loadImage(img: FabricImage, src: string): void {
     const state = img as any;
     state.__ydesignSrc = src;
     const cached = this.imageCache.get(src);
     if (cached) {
       state.__ydesignLoading = false;
+      state.__ydesignReady = Promise.resolve(null);
       img.setElement(cached);
       return;
     }
     state.__ydesignLoading = true;
     const canvas = this.canvas;
     const isStale = () => this.canvas !== canvas || state.__ydesignSrc !== src;
-    util.loadImage(src, { crossOrigin: 'anonymous' }).then(
+    state.__ydesignReady = util.loadImage(src, { crossOrigin: 'anonymous' }).then(
       element => {
-        if (isStale()) return;
+        if (isStale()) return src;
         this.imageCache.set(src, element);
         state.__ydesignLoading = false;
         img.setElement(element);
         this.refreshImage(img);
+        return null;
       },
       error => {
-        if (isStale()) return;
+        if (isStale()) return src;
         // 加载失败时显示灰色占位，元素仍可选中、移动和删除
         const placeholder = img.getElement();
         if (placeholder instanceof HTMLCanvasElement) {
@@ -673,6 +720,7 @@ export class FabricRenderer implements Renderer {
         }
         this.refreshImage(img);
         console.warn(`[ydesign] 图片加载失败：${src.slice(0, 120)}`, error);
+        return src;
       }
     );
   }

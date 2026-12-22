@@ -4,7 +4,7 @@
  */
 import { FabricRenderer, createCustomPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
 import { createEditor, createFabricEffectsPlugin, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
-import { ActiveSelection, Ellipse, Gradient, Path, Polygon, type FabricObject } from 'fabric';
+import { ActiveSelection, Circle, Ellipse, Gradient, Group, Path, Polygon, Rect, StaticCanvas, Triangle, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const VIEW_W = 800;
@@ -905,7 +905,7 @@ describe('真实画布：JSON / 图片 / SVG 导出与重新导入', () => {
     expect(canvas.getZoom()).toBe(2);
     expect(editor.getState().session.selectionIds).toEqual(['s1']);
 
-    const svg = editor.commands.exportSVG();
+    const svg = await editor.commands.exportSVG();
     expect(svg).toContain('<svg');
     expect(svg).toContain('viewBox="0 0 720 480"');
 
@@ -918,5 +918,141 @@ describe('真实画布：JSON / 图片 / SVG 导出与重新导入', () => {
     expect(orderOf(renderer)).toEqual(['r1', 's1']);
     expectInSync(editor, renderer, 'r1');
     expectInSync(editor, renderer, 's1');
+  });
+});
+
+describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
+  const L = { originX: 'left', originY: 'top', strokeWidth: 0, fill: '#f00' } as const;
+  const SVG_GREEN = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect width="50" height="50" fill="#00ff00"/></svg>')}`;
+
+  async function pixels(blob: Blob, points: Array<[number, number]>) {
+    const bitmap = await createImageBitmap(blob);
+    const el = document.createElement('canvas');
+    el.width = bitmap.width;
+    el.height = bitmap.height;
+    const ctx = el.getContext('2d')!;
+    ctx.drawImage(bitmap, 0, 0);
+    return points.map(([x, y]) => Array.from(ctx.getImageData(x, y, 1, 1).data));
+  }
+
+  /** 不含描边的页面坐标角点范围；描边归属不同，单独比较 */
+  function innerBox(obj: FabricObject) {
+    const m = obj.calcTransformMatrix();
+    const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => {
+      const x = (sx * obj.width) / 2;
+      const y = (sy * obj.height) / 2;
+      return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+    });
+    const xs = pts.map(p => p[0]);
+    const ys = pts.map(p => p[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+
+  const makeObjects = (): FabricObject[] => {
+    const list: FabricObject[] = [
+      new Rect({ ...L, left: 0, top: 0, width: 720, height: 480 }),
+      new Rect({ ...L, left: 100, top: 100, width: 100, height: 50, scaleX: 2, scaleY: 2 }),
+      new Rect({ ...L, left: 100, top: 100, width: 100, height: 50, angle: 30, stroke: '#000', strokeWidth: 8, scaleX: 1.5, scaleY: 1.5 }),
+      new Circle({ ...L, left: 50, top: 60, radius: 40, scaleX: 1.5, scaleY: 1.5 }),
+      new Ellipse({ ...L, left: 50, top: 60, rx: 40, ry: 20, angle: 45 }),
+      new Triangle({ ...L, left: 50, top: 60, width: 80, height: 60, scaleX: 2 }),
+      new Path('M 20 20 C 60 -30 90 90 120 20 L 120 90 Z', { ...L, left: 200, top: 100, scaleX: 2, scaleY: 1.5 }),
+      new Polygon([{ x: 10, y: 5 }, { x: 110, y: 5 }, { x: 60, y: 85 }], { ...L, left: 200, top: 100, scaleX: 2 }),
+      new Rect({ ...L, originX: 'center', originY: 'center', left: 300, top: 200, width: 100, height: 50, angle: 20 }),
+      new Group(
+        [new Rect({ ...L, left: 300, top: 100, width: 50, height: 50 }), new Rect({ ...L, left: 400, top: 200, width: 60, height: 40, angle: 15 })],
+        { originX: 'left', originY: 'top', scaleX: 1.2, scaleY: 1.2, angle: 10 }
+      ),
+    ];
+    list.forEach((obj, i) => ((obj as any).id = i ? `o${i}` : 'workarea'));
+    return list;
+  };
+
+  it('Fabric 导出的旧文件导入后，每个对象的位置和尺寸与原画布一致', () => {
+    const source = new StaticCanvas(undefined, { width: 720, height: 480 });
+    source.add(...makeObjects());
+    const { editor, renderer } = setup();
+    editor.loadDocument((source as any).toObject(['id']));
+
+    const compare = (want: FabricObject, got: FabricObject, name: string) => {
+      const a = innerBox(want);
+      const b = innerBox(got);
+      a.forEach((v, i) => expect(Math.abs(v - b[i]), `${name}[${i}] 期望 ${a} 实际 ${b}`).toBeLessThan(0.05));
+    };
+    const originals = source.getObjects().slice(1);
+    expect(orderOf(renderer)).toEqual(originals.map((o: any) => o.id));
+    for (const original of originals) {
+      const got = objectOf(renderer, (original as any).id);
+      compare(original, got, original.type);
+      if (original instanceof Group) {
+        original.getObjects().forEach((child, i) => compare(child, (got as Group).getObjects()[i], `组内 ${i}`));
+      }
+    }
+    // 描边原本随缩放变粗，导入后保存为最终粗细
+    expect((elements(editor)[1] as any).strokeWidth).toBeCloseTo(12);
+  });
+
+  it('导出的旧格式再由 Fabric 直接加载，位置与编辑画布一致；星形参数可读回', async () => {
+    const { editor, renderer } = setup();
+    editor.commands.addShape({ id: 's', geometry: { kind: 'star', points: 6, innerRatio: 0.3 }, x: 60, y: 70, width: 120, height: 90, rotation: 25, stroke: '#000', strokeWidth: 6, fill: '#f00' });
+    editor.commands.addShape({ id: 'p', geometry: { kind: 'path', d: 'M 0 0 L 100 0 L 50 80 Z', viewBox: [100, 80] }, x: 300, y: 70, width: 200, height: 60, rotation: 40, fill: '#f00' });
+    editor.commands.addRect({ ...rect('r', 200, 260, 90, 50), rotation: 70 });
+    const legacy: any = editor.toLegacyJSON();
+
+    const target = new StaticCanvas(undefined, { width: 720, height: 480 });
+    await target.loadFromJSON({ version: '7.4.0', objects: legacy.pages[0].objects });
+    target.getObjects().slice(1).forEach((obj, i) => {
+      const want = innerBox(objectOf(renderer, ['s', 'p', 'r'][i]));
+      innerBox(obj).forEach((v, k) => expect(Math.abs(v - want[k])).toBeLessThan(0.05));
+    });
+
+    editor.loadDocument(legacy);
+    expect((elements(editor)[0] as any).geometry).toEqual({ kind: 'star', points: 6, innerRatio: 0.3 });
+  });
+
+  it('导出会等待图片加载；加载失败时中止并说明原因', async () => {
+    const { editor } = setup();
+    editor.commands.addImage({ id: 'i', src: SVG_GREEN, x: 0, y: 0, width: 50, height: 50 });
+    expect(await pixels(await editor.commands.exportImage(), [[20, 20]])).toEqual([[0, 255, 0, 255]]);
+
+    editor.commands.addImage({ id: 'bad', src: 'data:image/png;base64,AAAA', x: 100, y: 0, width: 50, height: 50 });
+    await expect(editor.commands.exportImage()).rejects.toThrow('图片加载失败');
+    await expect(editor.commands.exportImage({ ignoreMissingImages: true })).resolves.toBeInstanceOf(Blob);
+  });
+
+  it('透明页面导出 JPEG 为白底、PNG 保持透明', async () => {
+    const { editor } = setup();
+    editor.commands.updatePage({ background: 'rgba(255,0,0,0)' });
+    expect(await pixels(await editor.commands.exportImage({ format: 'jpeg' }), [[5, 5]])).toEqual([[255, 255, 255, 255]]);
+    expect((await pixels(await editor.commands.exportImage(), [[5, 5]]))[0][3]).toBe(0);
+  });
+
+  it('可导出非当前页，且不切换页面', async () => {
+    const { editor } = setup();
+    const first = editor.getState().session.activePageId;
+    editor.commands.updatePage({ background: '#ff0000' });
+    editor.transaction(tx =>
+      tx.addPage({ id: 'second', width: 300, height: 200, background: '#0000ff', children: [] })
+    );
+    editor.setActivePage('second');
+    expect(await pixels(await editor.commands.exportImage({ pageId: first }), [[5, 5]])).toEqual([[255, 0, 0, 255]]);
+    expect(await editor.commands.exportSVG({ pageId: first })).toContain('viewBox="0 0 720 480"');
+    expect(editor.getState().session.activePageId).toBe('second');
+  });
+
+  it('大倍率导出边缘保持清晰，不受对象缓存上限影响', async () => {
+    const { editor } = setup();
+    editor.commands.addShape({ id: 's', geometry: { kind: 'polygon', sides: 4 }, x: 0, y: 0, width: 480, height: 480, fill: '#000' });
+    const bitmap = await createImageBitmap(await editor.commands.exportImage({ multiplier: 10 }));
+    expect(bitmap.width).toBe(7200);
+    const el = document.createElement('canvas');
+    el.width = 4800;
+    el.height = 1;
+    const ctx = el.getContext('2d')!;
+    ctx.drawImage(bitmap, 0, -1500);
+    const data = ctx.getImageData(0, 0, 4800, 1).data;
+    let soft = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] > 5 && data[i] < 250) soft += 1;
+    expect(soft).toBeLessThan(8);
   });
 });

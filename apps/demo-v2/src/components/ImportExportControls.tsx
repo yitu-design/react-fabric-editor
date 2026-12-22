@@ -25,7 +25,7 @@ export function ImportExportControls() {
   const exportJSON = useCommand<[{ pretty?: boolean }?], string>('exportJSON');
   const importJSON = useCommand<[string], { pageCount: number; elementCount: number }>('importJSON');
   const exportImage = useCommand<[ExportImageOptions?], Promise<Blob>>('exportImage');
-  const exportSVG = useCommand<[], string>('exportSVG');
+  const exportSVG = useCommand<[], Promise<string>>('exportSVG');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [format, setFormat] = useState<DownloadFormat>('json');
@@ -59,7 +59,7 @@ export function ImportExportControls() {
         triggerDownload(new Blob([text], { type: 'application/json;charset=utf-8' }), 'design.json');
         setStatus('已下载 design.json');
       } else if (format === 'svg') {
-        const svg = exportSVG();
+        const svg = await exportSVG();
         triggerDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'design.svg');
         setStatus('已下载 design.svg');
       } else {

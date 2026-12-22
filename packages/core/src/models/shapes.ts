@@ -59,6 +59,58 @@ export function getStarPoints(points: number, innerRatio: number, width: number,
   return fitPointsToBox(raw, width, height);
 }
 
+export type PathCommand = [string, ...number[]];
+
+/**
+ * 将绝对坐标的 M/L/C/Q/Z 路径平移到以 (0, 0) 为左上角，使其与 viewBox 对应。
+ * Fabric 序列化的 path 数组只含这几种命令；遇到其他命令时原样返回。
+ */
+export function movePathToOrigin(commands: readonly PathCommand[]): PathCommand[] {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  let cx = 0;
+  let cy = 0;
+  const axisExtremes = (p: number[], out: number[]) => {
+    out.push(p[0], p[p.length - 1]);
+    const at = (t: number) =>
+      p.length === 3
+        ? (1 - t) ** 2 * p[0] + 2 * (1 - t) * t * p[1] + t * t * p[2]
+        : (1 - t) ** 3 * p[0] + 3 * (1 - t) ** 2 * t * p[1] + 3 * (1 - t) * t * t * p[2] + t ** 3 * p[3];
+    // 导数为零处即极值点，二次与三次曲线统一写成 a·t² + b·t + c = 0
+    const [a, b, c] =
+      p.length === 3
+        ? [0, p[0] - 2 * p[1] + p[2], p[1] - p[0]]
+        : [-p[0] + 3 * p[1] - 3 * p[2] + p[3], 2 * (p[0] - 2 * p[1] + p[2]), p[1] - p[0]];
+    const root = Math.sqrt(b * b - 4 * a * c);
+    const ts = Math.abs(a) < 1e-9 ? [-c / b] : [(-b + root) / (2 * a), (-b - root) / (2 * a)];
+    for (const t of ts) if (t > 0 && t < 1) out.push(at(t));
+  };
+
+  for (const command of commands) {
+    if (!Array.isArray(command)) return [...commands];
+    const [name, ...v] = command;
+    if (name === 'Z' || name === 'z') continue;
+    if ((name === 'M' || name === 'L') && v.length === 2) {
+      xs.push(v[0]);
+      ys.push(v[1]);
+    } else if ((name === 'C' && v.length === 6) || (name === 'Q' && v.length === 4)) {
+      axisExtremes([cx, ...v.filter((_, i) => i % 2 === 0)], xs);
+      axisExtremes([cy, ...v.filter((_, i) => i % 2 === 1)], ys);
+    } else {
+      return [...commands];
+    }
+    cx = v[v.length - 2];
+    cy = v[v.length - 1];
+  }
+  if (xs.length === 0) return [...commands];
+
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  if (!Number.isFinite(minX) || !Number.isFinite(minY)) return [...commands];
+  const shift = (value: number, i: number) => Number((value - (i % 2 === 0 ? minX : minY)).toFixed(4));
+  return commands.map(([name, ...v]) => [name, ...v.map(shift)] as PathCommand);
+}
+
 const pointsToPath = (pts: Point2D[]) =>
   pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${Number(p.x.toFixed(2))} ${Number(p.y.toFixed(2))}`).join(' ') + ' Z';
 

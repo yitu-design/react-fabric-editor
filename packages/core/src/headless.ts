@@ -26,7 +26,7 @@ import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/histor
 import { createHotkeysPlugin, type HotkeysPluginOptions } from './plugins/hotkeys';
 import { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
-import type { ChangeSet, DocumentChange, ExportImageOptions, Renderer, RendererInput, Viewport } from './renderer/types';
+import type { ChangeSet, DocumentChange, ExportImageOptions, ExportOptions, Renderer, RendererInput, Viewport } from './renderer/types';
 import {
   EditorStore,
   type EditorSnapshot,
@@ -495,19 +495,16 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         const elementCount = doc.pages.reduce((sum, p) => sum + p.children.length, 0);
         return { pageCount: doc.pages.length, elementCount };
       });
-      ctx.registerCommand('exportImage', async (options?: ExportImageOptions): Promise<Blob> => {
+      // 缺省导出当前页；传 pageId 可导出任意页，不需要先切换过去
+      ctx.registerCommand('exportImage', async (options: ExportImageOptions & { pageId?: string } = {}): Promise<Blob> => {
         if (!renderer?.exportImage) throw new Error('Current renderer does not support exportImage');
-        const state = store.getState();
-        const page = state.document.pages.find(p => p.id === state.session.activePageId) ?? state.document.pages[0];
-        if (!page) throw new Error('No active page to export');
-        return renderer.exportImage(deepClone(page), options);
+        const { pageId, ...rest } = options;
+        return renderer.exportImage(deepClone(findPage(store.getState().document, pageId)), rest);
       });
-      ctx.registerCommand('exportSVG', (): string => {
+      ctx.registerCommand('exportSVG', async (options: ExportOptions & { pageId?: string } = {}): Promise<string> => {
         if (!renderer?.exportSVG) throw new Error('Current renderer does not support exportSVG');
-        const state = store.getState();
-        const page = state.document.pages.find(p => p.id === state.session.activePageId) ?? state.document.pages[0];
-        if (!page) throw new Error('No active page to export');
-        return renderer.exportSVG(deepClone(page));
+        const { pageId, ...rest } = options;
+        return renderer.exportSVG(deepClone(findPage(store.getState().document, pageId)), rest);
       });
     },
   };

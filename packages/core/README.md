@@ -53,7 +53,7 @@ editor.commands.undo();
 | `setSelectionOpacity(value)` | `0 ~ 1`，连续调用自动合并历史 |
 | `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom`，默认范围 0.1～3 |
 | `exportJSON(opts?)` / `importJSON(input)` | 导出标准 v2 JSON Schema / 导入 JSON（兼容旧版）并重新渲染 |
-| `exportImage(opts?)` / `exportSVG()` | 导出当前页位图 Blob（PNG/JPEG/WebP）或矢量 SVG |
+| `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；缺省为当前页，`pageId` 指定其他页；图片加载失败时报错，`ignoreMissingImages` 可忽略 |
 | `addShape(props)` / `replaceShape(geometry)` | 添加或替换图形（`ellipse` / `polygon` / `star` / `path`），替换保留位置与样式 |
 | `flipSelection(direction)` | `horizontal` / `vertical`；单选原地翻转，多选整体镜像 |
 | `setSelectionStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `strokeDash`（描边宽度的倍数）/ `cornerRadius` / `shadow`；后者与 `strokeDash` 传 `null` 移除 |

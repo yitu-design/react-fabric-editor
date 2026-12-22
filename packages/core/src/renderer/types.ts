@@ -64,7 +64,12 @@ export interface RendererCapabilities {
   overlay?: boolean;
 }
 
-export interface ExportImageOptions {
+export interface ExportOptions {
+  /** 图片加载失败时默认中止导出；设为 true 则以灰色占位继续 */
+  ignoreMissingImages?: boolean;
+}
+
+export interface ExportImageOptions extends ExportOptions {
   format?: 'png' | 'jpeg' | 'webp';
   quality?: number;
   multiplier?: number;
@@ -115,7 +120,7 @@ export interface Renderer {
   /** 将指定页面导出为位图 Blob（不含选区框与棋盘格底纹） */
   exportImage?(page: DesignPage, options?: ExportImageOptions): Promise<Blob>;
   /** 将指定页面导出为 SVG 字符串 */
-  exportSVG?(page: DesignPage): string;
+  exportSVG?(page: DesignPage, options?: ExportOptions): Promise<string>;
   onInput(listener: (input: RendererInput) => void): () => void;
   destroy(): void | Promise<void>;
 }

@@ -177,7 +177,7 @@ pnpm --filter demo typecheck
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
    - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。图层列表最上层在前（文档 `children` 仍为自下而上），已到顶/到底时对应的图层按钮禁用。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（57 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（63 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
    - `pnpm build:libs`、`pnpm test`（90/90 通过：`core` 76 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
@@ -202,7 +202,15 @@ pnpm --filter demo typecheck
 12. **统一 `shape` 模型与原生渲染（图形工具第 1 期）**
    - 文档模型新增 `ShapeElement`（`type: 'shape'` + `geometry: ellipse | polygon | star | path`），纯几何函数与内置预设在 [`models/shapes.ts`](../../packages/core/src/models/shapes.ts)。
    - `FabricRenderer` 按 `geometry.kind` 映射到 Fabric 原生类（`Ellipse` / `Polygon` / `Path`），并保持尺寸与文档 `width/height` 严格同步。
-   - 旧格式导入导出支持 `circle` / `ellipse` / `triangle` / `polygon` / `path` 往返转换；新增 `addShape` / `replaceShape` 命令及 demo 形状面板。
+   - 旧格式的 `circle` / `ellipse` / `triangle` / `polygon` / `polyline` / `path` 可导入为 `shape`，换算规则见第 13 条；新增 `addShape` / `replaceShape` 命令及 demo 形状面板。
+
+13. **导入导出**
+   - 命令：`exportJSON` / `importJSON` / `exportImage` / `exportSVG`（后两者为异步）。v2 JSON 是唯一的存储格式；图片、SVG 只是输出，不能读回为可编辑元素。
+   - 图片与 SVG 在独立的离屏 `StaticCanvas` 上绘制，不改动编辑画布，因此可用 `pageId` 导出任意页，也不会带上选区、画板、棋盘格。
+   - 导出前等待全部图片加载；有图片加载失败时中止并报错，传 `ignoreMissingImages: true` 可用灰色占位继续。JPEG 自动铺白底。
+   - 导出时关闭叶子对象的缓存：Fabric 的缓存有尺寸上限，大倍率下会先画小图再放大而发糊。半透明或带投影的组仍保留缓存，以保证效果正确，这类组在大倍率下仍可能偏软。
+   - 旧格式导入（[`models/legacy-converter.ts`](../../packages/core/src/models/legacy-converter.ts)）按 Fabric 的约定换算：类型名大小写均可（Fabric 6+ 序列化为 `Rect`）；`left/top` 是含描边外框上原点的位置，需经中心点换算；组内坐标以组中心为原点；缩放折算进宽高、描边和圆角。早先直接把 `left/top` 赋给 `x/y`，且只识别小写类型，真实旧文件会错位或整个元素不显示。
+   - 限制：旧格式的斜切（`skewX/skewY`）不支持；未裁剪过的图片在 v2 中不记录源图像素尺寸，导出为旧格式时以显示尺寸代替，旧编辑器打开后可能只显示图片的一部分；`text` 与未知类型尚不渲染，导出时会在控制台列出。
 
 **v1.0.0 前的已知缺口**：`FabricRenderer` 尚不渲染 `text` 元素（`capabilities.textEditing` 目前声明为 `true`，与实际不符）；非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差；`react-editor` 构建时 `app.tsx`、`toolbar/toolbar.tsx` 的 styled-components 导出报 TS2742，缺少 `toolbar` 类型声明，导致根目录 `pnpm typecheck` 在 `demo-iframe` 失败。
 

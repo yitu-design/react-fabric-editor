@@ -17,10 +17,12 @@ import {
   type RectElement,
   type ShadowStyle,
   type ShapeElement,
+  type ShapeGeometry,
   type UnknownElement,
 } from './schema';
 import { normalizePaint, toLegacyPaint } from './paint';
-import { getPolygonPoints, getStarPoints } from './shapes';
+import { getPolygonPoints, getStarPoints, movePathToOrigin, type PathCommand } from './shapes';
+import { roundGeometry } from './geometry';
 
 const SUPPORTED_MAJOR = 2;
 
@@ -55,114 +57,188 @@ function legacyStrokeDash(obj: Record<string, unknown>): number[] | undefined {
   return obj.strokeDashArray.map(n => Number(n) / width);
 }
 
-function legacyObjectToElement(obj: Record<string, unknown>, index: number): DesignElement {
-  const id = typeof obj.id === 'string' && obj.id ? obj.id : `el-${index}`;
+const num = (value: unknown, fallback: number) => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
+
+/** Fabric 6+ 序列化的类型名首字母大写（`Rect`、`IText`），更早版本为小写或带连字符，统一后再判断 */
+const legacyType = (type: unknown) => (typeof type === 'string' ? type.toLowerCase().replace(/-/g, '') : 'unknown');
+
+const legacyPaint = (value: unknown): Paint | undefined => (value ? normalizePaint(value, '#000000') : undefined);
+
+const legacyFill = (value: unknown): Paint => (value === null || value === '' ? 'transparent' : normalizePaint(value, '#000000'));
+
+/** 原点名称 → 相对对象中心的比例偏移 */
+function originOffset(origin: unknown): number {
+  if (typeof origin === 'number') return origin - 0.5;
+  return origin === 'center' ? 0 : origin === 'right' || origin === 'bottom' ? 0.5 : -0.5;
+}
+
+interface Size {
+  width: number;
+  height: number;
+}
+
+/**
+ * 旧格式的 `left/top` 是「含描边外框」上原点位置的坐标，v2 的 `x/y` 则由元素中心推算。
+ * 二者在有描边、缩放、旋转时都不相等，必须经由中心点换算。
+ */
+function legacyCenter(obj: Record<string, unknown>, size: Size): { x: number; y: number } {
+  const strokeWidth = num(obj.strokeWidth, 0);
+  const extent = (length: number, scale: number) =>
+    obj.strokeUniform ? length * scale + strokeWidth : (length + strokeWidth) * scale;
+  const dx = -originOffset(obj.originX) * extent(size.width, Math.abs(num(obj.scaleX, 1)));
+  const dy = -originOffset(obj.originY) * extent(size.height, Math.abs(num(obj.scaleY, 1)));
+  const rad = (num(obj.angle, 0) * Math.PI) / 180;
+  return {
+    x: num(obj.left, 0) + dx * Math.cos(rad) - dy * Math.sin(rad),
+    y: num(obj.top, 0) + dx * Math.sin(rad) + dy * Math.cos(rad),
+  };
+}
+
+function legacySize(obj: Record<string, unknown>, type: string): Size {
+  if (type === 'circle') {
+    const diameter = num(obj.radius, num(obj.width, 0) / 2) * 2;
+    return { width: diameter, height: diameter };
+  }
+  if (type === 'ellipse') {
+    return { width: num(obj.rx, num(obj.width, 0) / 2) * 2, height: num(obj.ry, num(obj.height, 0) / 2) * 2 };
+  }
+  return { width: num(obj.width, 0), height: num(obj.height, 0) };
+}
+
+function legacyGeometry(obj: Record<string, unknown>, type: string, size: Size): ShapeGeometry | null {
+  // 由 v2 导出的旧格式附带原始参数，读回后边数、内径比仍可调整
+  if (obj.ydesignGeometry && typeof obj.ydesignGeometry === 'object') {
+    return deepClone(obj.ydesignGeometry as ShapeGeometry);
+  }
+  if (type === 'circle' || type === 'ellipse') return { kind: 'ellipse' };
+  if (type === 'triangle') return { kind: 'polygon', sides: 3 };
+  const viewBox: [number, number] = [size.width || 100, size.height || 100];
+  if (type === 'path') {
+    const d =
+      typeof obj.path === 'string'
+        ? obj.path
+        : Array.isArray(obj.path)
+          ? movePathToOrigin(obj.path as PathCommand[])
+              .map(cmd => (Array.isArray(cmd) ? cmd.join(' ') : String(cmd)))
+              .join(' ')
+          : '';
+    return { kind: 'path', d, viewBox };
+  }
+  if ((type === 'polygon' || type === 'polyline') && Array.isArray(obj.points) && obj.points.length > 1) {
+    const commands = (obj.points as { x: number; y: number }[]).map(
+      (p, i) => [i === 0 ? 'M' : 'L', num(p.x, 0), num(p.y, 0)] as PathCommand
+    );
+    if (type === 'polygon') commands.push(['Z']);
+    return { kind: 'path', d: movePathToOrigin(commands).map(cmd => cmd.join(' ')).join(' '), viewBox };
+  }
+  return null;
+}
+
+/** `parent` 为所在组的尺寸：旧格式组内坐标以组中心为原点，v2 以组左上角为原点 */
+function legacyObjectToElement(obj: Record<string, unknown>, index: number, parent?: Size): DesignElement {
+  const type = legacyType(obj.type);
+  const size = legacySize(obj, type);
+  const center = legacyCenter(obj, size);
+  const rawScaleX = num(obj.scaleX, 1);
+  const rawScaleY = num(obj.scaleY, 1);
+  const scaleX = Math.abs(rawScaleX);
+  const scaleY = Math.abs(rawScaleY);
+  const flipX = Boolean(obj.flipX) !== rawScaleX < 0;
+  const flipY = Boolean(obj.flipY) !== rawScaleY < 0;
+  // 旧格式默认描边、投影随对象一起放大，v2 保存的是最终像素值
+  const styleScale = Math.sqrt(scaleX * scaleY);
+
+  const place = (width: number, height: number) => ({
+    x: roundGeometry(center.x + (parent ? parent.width / 2 : 0) - width / 2),
+    y: roundGeometry(center.y + (parent ? parent.height / 2 : 0) - height / 2),
+    width: roundGeometry(width),
+    height: roundGeometry(height),
+  });
+
+  const shadow = legacyShadow(obj.shadow);
+  if (shadow && !(obj.shadow as Record<string, unknown>).nonScaling) {
+    shadow.blur *= styleScale;
+    shadow.offsetX *= scaleX;
+    shadow.offsetY *= scaleY;
+  }
+
   const base = {
-    id,
+    id: typeof obj.id === 'string' && obj.id ? obj.id : `el-${index}`,
     name: typeof obj.name === 'string' ? obj.name : undefined,
-    x: typeof obj.left === 'number' ? obj.left : 0,
-    y: typeof obj.top === 'number' ? obj.top : 0,
-    width: typeof obj.width === 'number' ? obj.width : 0,
-    height: typeof obj.height === 'number' ? obj.height : 0,
-    rotation: normalizeAngle(typeof obj.angle === 'number' ? obj.angle : 0),
-    scaleX: typeof obj.scaleX === 'number' ? obj.scaleX : 1,
-    scaleY: typeof obj.scaleY === 'number' ? obj.scaleY : 1,
-    opacity: typeof obj.opacity === 'number' ? obj.opacity : 1,
+    ...place(size.width, size.height),
+    rotation: normalizeAngle(num(obj.angle, 0)),
+    scaleX,
+    scaleY,
+    opacity: num(obj.opacity, 1),
     visible: obj.visible !== false,
     locked: Boolean(obj.locked || (obj.lockMovementX && obj.lockMovementY)),
-    flipX: typeof obj.flipX === 'boolean' ? obj.flipX : undefined,
-    flipY: typeof obj.flipY === 'boolean' ? obj.flipY : undefined,
-    shadow: legacyShadow(obj.shadow),
+    flipX: flipX || undefined,
+    flipY: flipY || undefined,
+    shadow,
+  };
+  // 矩形、图形与图片的缩放直接折算进宽高，与画布上拖动缩放后的结果一致
+  const flattened = { ...base, ...place(size.width * scaleX, size.height * scaleY), scaleX: 1, scaleY: 1 };
+  const stroke = {
+    stroke: legacyPaint(obj.stroke),
+    strokeWidth:
+      typeof obj.strokeWidth === 'number'
+        ? roundGeometry(obj.stroke ? obj.strokeWidth * (obj.strokeUniform ? 1 : styleScale) : 0)
+        : undefined,
+    strokeDash: legacyStrokeDash(obj),
   };
 
-  if (obj.type === 'rect') {
+  if (type === 'rect') {
     const rect: RectElement = {
-      ...base,
+      ...flattened,
+      ...stroke,
       type: 'rect',
-      fill: normalizePaint(obj.fill, '#000000'),
-      stroke: obj.stroke as Paint | undefined,
-      strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : undefined,
-      strokeDash: legacyStrokeDash(obj),
-      rx: typeof obj.rx === 'number' ? obj.rx : undefined,
-      ry: typeof obj.ry === 'number' ? obj.ry : undefined,
+      fill: legacyFill(obj.fill),
+      rx: typeof obj.rx === 'number' ? roundGeometry(obj.rx * scaleX) : undefined,
+      ry: typeof obj.ry === 'number' ? roundGeometry(obj.ry * scaleY) : undefined,
     };
     return rect;
   }
 
-  if (obj.type === 'circle' || obj.type === 'ellipse' || obj.type === 'triangle' || obj.type === 'path') {
-    const width =
-      obj.type === 'circle' && typeof obj.radius === 'number'
-        ? obj.radius * 2
-        : obj.type === 'ellipse' && typeof obj.rx === 'number'
-          ? obj.rx * 2
-          : base.width;
-    const height =
-      obj.type === 'circle' && typeof obj.radius === 'number'
-        ? obj.radius * 2
-        : obj.type === 'ellipse' && typeof obj.ry === 'number'
-          ? obj.ry * 2
-          : base.height;
-    const pathString =
-      typeof obj.path === 'string'
-        ? obj.path
-        : Array.isArray(obj.path)
-          ? (obj.path as unknown[]).map(cmd => (Array.isArray(cmd) ? cmd.join(' ') : String(cmd))).join(' ')
-          : '';
-    const geometry: ShapeElement['geometry'] =
-      obj.type === 'circle' || obj.type === 'ellipse'
-        ? { kind: 'ellipse' }
-        : obj.type === 'triangle'
-          ? { kind: 'polygon', sides: 3 }
-          : { kind: 'path', d: pathString, viewBox: [width || 100, height || 100] };
-    const shape: ShapeElement = {
-      ...base,
-      width,
-      height,
-      type: 'shape',
-      geometry,
-      fill: normalizePaint(obj.fill, '#000000'),
-      stroke: obj.stroke as Paint | undefined,
-      strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : undefined,
-      strokeDash: legacyStrokeDash(obj),
-    };
+  const geometry = legacyGeometry(obj, type, size);
+  if (geometry) {
+    const shape: ShapeElement = { ...flattened, ...stroke, type: 'shape', geometry, fill: legacyFill(obj.fill) };
     return shape;
   }
 
-  if (obj.type === 'textbox' || obj.type === 'i-text' || obj.type === 'text') {
+  if (type === 'textbox' || type === 'itext' || type === 'text') {
     return {
       ...base,
       type: 'text',
       text: typeof obj.text === 'string' ? obj.text : '',
       fontFamily: typeof obj.fontFamily === 'string' ? obj.fontFamily : 'Arial',
-      fontSize: typeof obj.fontSize === 'number' ? obj.fontSize : 16,
-      fill: normalizePaint(obj.fill, '#000000'),
+      fontSize: num(obj.fontSize, 16),
+      fill: legacyFill(obj.fill),
       textAlign: obj.textAlign as any,
       lineHeight: typeof obj.lineHeight === 'number' ? obj.lineHeight : undefined,
       styles: obj.styles && typeof obj.styles === 'object' ? deepClone(obj.styles as Record<string, unknown>) : undefined,
     };
   }
 
-  if (obj.type === 'image') {
+  if (type === 'image') {
     return {
-      ...base,
+      ...flattened,
+      ...stroke,
       type: 'image',
       src: typeof obj.src === 'string' ? obj.src : '',
+      // 旧格式图片的 width/height 是源图像素（裁剪窗）
       crop:
         typeof obj.cropX === 'number' && typeof obj.cropY === 'number'
-          ? { x: obj.cropX, y: obj.cropY, width: base.width, height: base.height }
+          ? { x: obj.cropX, y: obj.cropY, width: size.width, height: size.height }
           : undefined,
       filters: Array.isArray(obj.filters) ? deepClone(obj.filters as Record<string, unknown>[]) : undefined,
-      stroke: obj.stroke as Paint | undefined,
-      strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : undefined,
-      strokeDash: legacyStrokeDash(obj),
     };
   }
 
-  if (obj.type === 'group' && Array.isArray(obj.objects)) {
+  if (type === 'group' && Array.isArray(obj.objects)) {
     const group: GroupElement = {
       ...base,
       type: 'group',
-      children: (obj.objects as Record<string, unknown>[]).map((child, i) => legacyObjectToElement(child, i)),
+      children: (obj.objects as Record<string, unknown>[]).map((child, i) => legacyObjectToElement(child, i, size)),
     };
     return group;
   }
@@ -176,35 +252,40 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number): Des
   return unknown;
 }
 
-function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
-  if (el.type === 'unknown') {
-    return {
-      ...deepClone(el.raw),
-      id: el.id,
-      left: el.x,
-      top: el.y,
-      width: el.width,
-      height: el.height,
-      angle: el.rotation,
-      scaleX: el.scaleX,
-      scaleY: el.scaleY,
-      opacity: el.opacity,
-      visible: el.visible,
-      locked: el.locked,
-    };
-  }
+function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string, unknown> {
+  // 图片在旧格式中以源图像素为宽高，显示尺寸由 scale 体现
+  const crop = el.type === 'image' && el.crop?.width && el.crop.height ? el.crop : undefined;
+  const width = crop?.width ?? el.width;
+  const height = crop?.height ?? el.height;
+  const scaleX = (el.scaleX * el.width) / (width || 1) || el.scaleX;
+  const scaleY = (el.scaleY * el.height) / (height || 1) || el.scaleY;
+  const raw = el.type === 'unknown' ? el.raw : null;
+  const strokeWidth = raw ? num(raw.strokeWidth, 0) : 'strokeWidth' in el ? (el.strokeWidth ?? 0) : 0;
+  const strokeUniform = raw ? Boolean(raw.strokeUniform) : true;
+
+  // legacyCenter 的逆运算：由中心求「含描边外框」左上角
+  const rad = (el.rotation * Math.PI) / 180;
+  const dx = (width * Math.abs(scaleX) + strokeWidth * (strokeUniform ? 1 : Math.abs(scaleX))) / 2;
+  const dy = (height * Math.abs(scaleY) + strokeWidth * (strokeUniform ? 1 : Math.abs(scaleY))) / 2;
+  const cx = el.x + el.width / 2 - (parent ? parent.width / 2 : 0);
+  const cy = el.y + el.height / 2 - (parent ? parent.height / 2 : 0);
 
   const base: Record<string, unknown> = {
     id: el.id,
     type: el.type,
     ...(el.name !== undefined ? { name: el.name } : {}),
-    left: el.x,
-    top: el.y,
-    width: el.width,
-    height: el.height,
+    originX: 'left',
+    originY: 'top',
+    left: roundGeometry(cx - dx * Math.cos(rad) + dy * Math.sin(rad)),
+    top: roundGeometry(cy - dx * Math.sin(rad) - dy * Math.cos(rad)),
+    width,
+    height,
     angle: el.rotation,
-    scaleX: el.scaleX,
-    scaleY: el.scaleY,
+    scaleX,
+    scaleY,
+    // 缺省时 Fabric 会按 1 计入外框，导致位置偏移半个像素
+    strokeWidth,
+    strokeUniform,
     opacity: el.opacity,
     visible: el.visible,
     locked: el.locked,
@@ -213,26 +294,31 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
     ...(el.shadow ? { shadow: { ...el.shadow, nonScaling: true } } : {}),
   };
 
+  if (el.type === 'unknown') {
+    return { ...deepClone(el.raw), ...base, type: el.originalType };
+  }
+
+  const stroke =
+    'stroke' in el || 'strokeDash' in el
+      ? {
+          ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
+          ...(el.strokeDash ? { strokeDashArray: el.strokeDash.map(n => n * strokeWidth) } : {}),
+        }
+      : {};
+
   if (el.type === 'rect') {
     return {
       ...base,
+      ...stroke,
       fill: toLegacyPaint(el.fill, '#000000'),
-      ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
-      ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
-      ...(el.strokeDash ? { strokeDashArray: el.strokeDash.map(n => n * (el.strokeWidth ?? 0)) } : {}),
       ...(el.rx !== undefined ? { rx: el.rx } : {}),
       ...(el.ry !== undefined ? { ry: el.ry } : {}),
     };
   }
 
   if (el.type === 'shape') {
-    const style = {
-      fill: toLegacyPaint(el.fill, '#000000'),
-      ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
-      ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
-      ...(el.strokeDash ? { strokeDashArray: el.strokeDash.map(n => n * (el.strokeWidth ?? 0)) } : {}),
-    };
     const g = el.geometry;
+    const style = { ...stroke, fill: toLegacyPaint(el.fill, '#000000') };
     if (g.kind === 'ellipse') {
       return { ...base, ...style, type: 'ellipse', rx: el.width / 2, ry: el.height / 2 };
     }
@@ -244,9 +330,21 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
         g.kind === 'polygon'
           ? getPolygonPoints(g.sides, el.width, el.height)
           : getStarPoints(g.points, g.innerRatio, el.width, el.height);
-      return { ...base, ...style, type: 'polygon', points };
+      return { ...base, ...style, type: 'polygon', points, ydesignGeometry: deepClone(g) };
     }
-    return { ...base, ...style, type: 'path', path: g.d };
+    // Fabric 的 Path 尺寸由路径自身决定，拉伸只能通过 scale 表达
+    const [boxW, boxH] = g.viewBox;
+    return {
+      ...base,
+      ...style,
+      type: 'path',
+      path: g.d,
+      width: boxW,
+      height: boxH,
+      scaleX: (el.scaleX * el.width) / (boxW || 1),
+      scaleY: (el.scaleY * el.height) / (boxH || 1),
+      ydesignGeometry: deepClone(g),
+    };
   }
 
   if (el.type === 'text') {
@@ -266,20 +364,15 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
   if (el.type === 'image') {
     return {
       ...base,
-      type: 'image',
+      ...stroke,
       src: el.src,
       ...(el.crop ? { cropX: el.crop.x, cropY: el.crop.y } : {}),
       ...(el.filters ? { filters: deepClone(el.filters) } : {}),
-      ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
-      ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
-      ...(el.strokeDash ? { strokeDashArray: el.strokeDash.map(n => n * (el.strokeWidth ?? 0)) } : {}),
     };
   }
 
-  return {
-    ...base,
-    objects: el.children.map(elementToLegacyObject),
-  };
+  const size = { width: el.width, height: el.height };
+  return { ...base, objects: el.children.map(child => elementToLegacyObject(child, size)) };
 }
 
 /**
@@ -307,7 +400,7 @@ export function importDocument(input: unknown): { document: EditorDocument; acti
     const width = typeof workarea?.width === 'number' ? workarea.width : 1080;
     const height = typeof workarea?.height === 'number' ? workarea.height : 1080;
     const background = normalizePaint(workarea?.fill, '#ffffff', { width, height });
-    const children = objects.filter(o => o.id !== 'workarea' && !o.isGuideline).map(legacyObjectToElement);
+    const children = objects.filter(o => o.id !== 'workarea' && !o.isGuideline).map((o, i) => legacyObjectToElement(o, i));
 
     const page: DesignPage = {
       id: 'page-1',
@@ -339,7 +432,7 @@ export function importDocument(input: unknown): { document: EditorDocument; acti
     const width = typeof workarea?.width === 'number' ? workarea.width : legacyDoc.width;
     const height = typeof workarea?.height === 'number' ? workarea.height : legacyDoc.height;
     const background = normalizePaint(workarea?.fill, '#ffffff', { width, height });
-    const children = objects.filter(o => o.id !== 'workarea' && !o.isGuideline).map(legacyObjectToElement);
+    const children = objects.filter(o => o.id !== 'workarea' && !o.isGuideline).map((o, i) => legacyObjectToElement(o, i));
 
     return {
       id: record.id || `page-${pageIndex + 1}`,
@@ -406,7 +499,7 @@ export function exportLegacyDocument(
       background: toLegacyPaint(page.background) as any,
       bleed: 0,
       version: '6.9.1',
-      objects: [workarea, ...page.children.map(elementToLegacyObject)],
+      objects: [workarea, ...page.children.map(el => elementToLegacyObject(el))],
     };
   });
 
