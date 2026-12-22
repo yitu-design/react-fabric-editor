@@ -35,12 +35,12 @@ import {
   type GroupElement,
   type ImageElement,
   type ShapeElement,
-  type ShapeGeometry,
   type TextElement,
   type TextStyleRange,
 } from '../../models/schema';
 import { getFontFaceCss, getFontQueries, isFontReady, loadFontFace, registerFontFaces } from '../font-registry';
 import { assertCanvasSize, exportTiledPng, prepareForExport, renderRegion } from './export-canvas';
+import { createMaskClipPath } from './image-mask';
 import { LineObject } from './line-object';
 import { PARAM_ACTION } from './param-control';
 import type { ChangeSet, ExportImageOptions, ExportOptions, ExportSvgOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
@@ -124,7 +124,7 @@ function toTextboxProps(el: TextElement) {
     textAlign: el.textAlign ?? 'left',
     lineHeight: el.lineHeight ?? 1.2,
     splitByGrapheme: el.splitByGrapheme ?? false,
-    // 描边画在填充后面且用圆角连接：粗描边向字外展开，不被填充盖住内半边，也不出尖角
+    // 描边画在填充后面且用圆角连接：填充盖住描边的内半边，笔画不会变细，粗描边只向字外展开，也不出尖角
     paintFirst: 'stroke',
     strokeLineJoin: 'round',
     // 关闭自动换行时空格处也不断行；在此固定，排版结果才不受是否安装其他插件影响
@@ -206,6 +206,14 @@ export class FabricRenderer implements Renderer {
   /** 画布对象对应的文档元素；非文档对象（画板、参考线等）返回 undefined */
   public getElement(obj: FabricObject): DesignElement | undefined {
     return this.models.get(obj);
+  }
+
+  /** 按文档重新同步顶层对象。插件临时接管对象后调用，文档没有变化时也能恢复原样 */
+  public refreshObject(obj: FabricObject): void {
+    const el = this.models.get(obj);
+    if (!el) return;
+    this.syncObject(obj, el);
+    this.canvas?.requestRenderAll();
   }
 
   /** 供 WorkareaHandler 等插件读取画布外层容器 */
@@ -894,23 +902,6 @@ export class FabricRenderer implements Renderer {
     });
   }
 
-  /** 在图片局部坐标系中创建贴合 `width × height` 的蒙版 clipPath */
-  private createMaskClipPath(mask: ShapeGeometry, width: number, height: number): FabricObject {
-    const common = { originX: 'center' as const, originY: 'center' as const, left: 0, top: 0 };
-    if (mask.kind === 'ellipse') {
-      return new Ellipse({ ...common, rx: width / 2, ry: height / 2 });
-    }
-    if (mask.kind === 'polygon') {
-      return new Polygon(getPolygonPoints(mask.sides, width, height), common);
-    }
-    if (mask.kind === 'star') {
-      return new Polygon(getStarPoints(mask.points, mask.innerRatio, width, height), common);
-    }
-    const path = new Path(mask.d, common);
-    path.set({ scaleX: width / (path.width || 1), scaleY: height / (path.height || 1) });
-    return path;
-  }
-
   /** Fabric 图片的 width/height 是源图像素（裁剪窗），显示尺寸通过 scale 体现 */
   private syncImageSize(img: FabricImage, el: ImageElement): void {
     const natural = img.getOriginalSize();
@@ -924,7 +915,7 @@ export class FabricRenderer implements Renderer {
       height,
       scaleX: (el.width * el.scaleX) / width,
       scaleY: (el.height * el.scaleY) / height,
-      clipPath: el.mask ? this.createMaskClipPath(el.mask, width, height) : undefined,
+      clipPath: el.mask ? createMaskClipPath(el.mask, width, height) : undefined,
       dirty: true,
     });
   }

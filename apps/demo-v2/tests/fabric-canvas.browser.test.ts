@@ -447,6 +447,112 @@ describe('真实画布：图片裁剪', () => {
     expect(element(editor, 'i1').crop).toMatchObject({ width: 120 });
     expectInSync(editor, renderer, 'i1');
   });
+
+  describe('带蒙版', () => {
+    const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#00ff00"/></svg>')}`;
+    const GREEN = [0, 255, 0];
+    const WHITE = [255, 255, 255];
+    /** 场景坐标处的颜色。画布底色不透明，蒙版外露出的是白色背景。未裁剪时先取消选中，避免选框颜色盖住采样点 */
+    const colorAt = (renderer: FabricRenderer, x: number, y: number) => {
+      const canvas = renderer.getCanvas()!;
+      if (!(objectOf(renderer, 'i') as any).__ydesignCropping) canvas.discardActiveObject();
+      canvas.renderAll();
+      const ratio = canvas.lowerCanvasEl.width / canvas.getWidth();
+      const [a, , , d, e, f] = canvas.viewportTransform;
+      return [...canvas.getContext().getImageData(Math.round((x * a + e) * ratio), Math.round((y * d + f) * ratio), 1, 1).data.slice(0, 3)];
+    };
+    const expectColor = (actual: number[], expected: number[]) => actual.forEach((v, i) => expect(Math.abs(v - expected[i])).toBeLessThan(8));
+    /** 绿色原图以一半透明度叠在白底上 */
+    const expectGhost = (actual: number[]) => expectColor(actual, [128, 255, 128]);
+    const open = async (extra: Record<string, unknown> = {}, mask: unknown = { kind: 'ellipse' }) => {
+      const ctx = setup([createImageCropPlugin()]);
+      ctx.editor.commands.updatePage({ background: '#ffffff' });
+      ctx.editor.commands.addImage({ id: 'i', src: PHOTO, x: 100, y: 100, width: 200, height: 200 });
+      await load();
+      ctx.editor.commands.updateElement('i', { mask, ...extra });
+      ctx.editor.select(['i']);
+      return ctx;
+    };
+
+    it('裁剪时原图完整可见、形状内高亮；拖动边框后形状跟随，完成后与裁剪中一致', async () => {
+      const { editor, renderer } = await open();
+      expectColor(colorAt(renderer, 110, 110), WHITE);
+      expect(editor.commands.startImageCrop('i')).toBe(true);
+      expectGhost(colorAt(renderer, 110, 110));
+      expectColor(colorAt(renderer, 200, 200), GREEN);
+
+      // 右边框从 300 拖到 200，形状变为 100 × 200 的椭圆
+      drag(renderer, [300, 200], [200, 200]);
+      expect(objectOf(renderer, 'i').width).toBeCloseTo(100, 0);
+      expectColor(colorAt(renderer, 150, 200), GREEN);
+      expectGhost(colorAt(renderer, 190, 120));
+      expectGhost(colorAt(renderer, 270, 200));
+
+      editor.commands.finishImageCrop();
+      expect(element(editor, 'i')).toMatchObject({ width: 100, height: 200, crop: { width: 100, height: 200 }, mask: { kind: 'ellipse' } });
+      expectInSync(editor, renderer, 'i');
+      expectColor(colorAt(renderer, 150, 200), GREEN);
+      expectColor(colorAt(renderer, 190, 120), WHITE);
+      expectColor(colorAt(renderer, 270, 200), WHITE);
+
+      editor.commands.undo();
+      expectColor(colorAt(renderer, 270, 200), GREEN);
+      expectColor(colorAt(renderer, 110, 110), WHITE);
+    });
+
+    it('在框内拖动只移动图片，形状位置不变', async () => {
+      const { editor, renderer } = await open({ width: 100, height: 100, crop: { x: 50, y: 50, width: 100, height: 100 } });
+      editor.commands.startImageCrop('i');
+      drag(renderer, [150, 150], [180, 150]);
+      expect(objectOf(renderer, 'i')).toMatchObject({ cropX: 20, width: 100 });
+      expectColor(colorAt(renderer, 150, 150), GREEN);
+      expectGhost(colorAt(renderer, 105, 105));
+      editor.commands.finishImageCrop();
+      expect(element(editor, 'i')).toMatchObject({ x: 100, y: 100, width: 100, crop: { x: 20, y: 50 } });
+      expectColor(colorAt(renderer, 105, 105), WHITE);
+    });
+
+    it('没有改动就退出，重复多次后蒙版仍在', async () => {
+      const { editor, renderer } = await open();
+      for (let i = 0; i < 3; i += 1) {
+        editor.commands.startImageCrop('i');
+        editor.commands.finishImageCrop();
+        expectColor(colorAt(renderer, 110, 110), WHITE);
+        expectColor(colorAt(renderer, 200, 200), GREEN);
+      }
+    });
+
+    it('裁剪中更换或移除蒙版立即生效', async () => {
+      const { editor, renderer } = await open();
+      editor.commands.startImageCrop('i');
+      editor.commands.updateElement('i', { mask: { kind: 'polygon', sides: 4 } });
+      // (140, 140) 在圆内、菱形外
+      expectGhost(colorAt(renderer, 140, 140));
+      editor.commands.setImageMask(null);
+      expectColor(colorAt(renderer, 110, 110), GREEN);
+      editor.commands.finishImageCrop();
+      expectColor(colorAt(renderer, 110, 110), GREEN);
+    });
+
+    it.each([
+      ['五角星，旋转并翻转', { kind: 'star', points: 5, innerRatio: 0.45 }, { rotation: 30, flipX: true }],
+      ['原点不在左上角的路径，非等比缩放', { kind: 'path', viewBox: [100, 100], d: 'M 40 20 L 140 20 L 40 120 Z' }, { width: 300, height: 150, flipY: true }],
+    ])('裁剪中的形状与正常显示一致：%s', async (_name, mask, extra) => {
+      const { editor, renderer } = await open(extra, mask);
+      const points = Array.from({ length: 300 }, (_, i) => [92 + (i % 20) * 16, 62 + Math.floor(i / 20) * 18] as const);
+      const shown = () => points.map(([x, y]) => colorAt(renderer, x, y));
+      const normal = shown();
+      editor.commands.startImageCrop('i');
+      const cropping = shown();
+      const isGreen = (c: number[]) => c[1] > 240 && c[0] < 20;
+      const isWhite = (c: number[]) => c.every(v => v > 240);
+      // 排除落在边线附近的采样点
+      const solid = points.map((_, i) => i).filter(i => isGreen(normal[i]) || isWhite(normal[i]));
+      const wrong = solid.filter(i => isGreen(normal[i]) !== isGreen(cropping[i]));
+      expect(normal.filter(isGreen).length).toBeGreaterThan(20);
+      expect(wrong.length).toBeLessThanOrEqual(3);
+    });
+  });
 });
 
 describe('真实画布：页面背景', () => {
@@ -1829,6 +1935,44 @@ describe('分条导出 PNG', () => {
     const main = [...values].filter(([, count]) => count > 10).map(([value]) => value);
     expect(main).toHaveLength(2);
     expect(width - main.reduce((sum, value) => sum + values.get(value)!, 0)).toBeLessThan(6);
+  });
+
+  it('带蒙版的图片：放大后边缘清晰，分条与一次绘制一致，投影与透明度按形状生效', async () => {
+    const { editor } = setup();
+    editor.commands.updatePage({ background: '#ffffff' });
+    const BLACK = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200"/></svg>')}`;
+    editor.commands.addImage({ id: 'm', src: BLACK, x: 60, y: 90, width: 600, height: 300 });
+    editor.commands.updateElement('m', { mask: { kind: 'ellipse' } });
+    const sharp = await read(await editor.commands.exportImage());
+    // 椭圆外的包围盒角落是白底，确认蒙版确实生效
+    expect([...sharp.data.subarray((95 * sharp.width + 65) * 4, (95 * sharp.width + 65) * 4 + 3)]).toEqual([255, 255, 255]);
+    const { width, data } = await read(await editor.commands.exportImage({ multiplier: 10, strategy: 'tiled' }));
+    const row = data.subarray(2400 * width * 4, 2401 * width * 4);
+    let soft = 0;
+    for (let x = 0; x < width; x += 1) if (row[x * 4] > 4 && row[x * 4] < 251) soft += 1;
+    expect([row[3600 * 4], row[590 * 4]]).toEqual([0, 255]);
+    expect(soft).toBeLessThan(6);
+
+    // 单独、旋转翻转并带投影、位于半透明组内三种情况都跨过接缝
+    const shadow = { color: '#ff0000', blur: 10, offsetX: 40, offsetY: 0 };
+    editor.commands.updateElement('m', { src: PHOTO, width: 200, height: 400, y: 40, x: 20 });
+    editor.commands.addImage({ id: 's', src: PHOTO, x: 240, y: 40, width: 200, height: 400 });
+    editor.commands.updateElement('s', { rotation: 10, flipX: true, opacity: 0.8, shadow, mask: { kind: 'star', points: 5, innerRatio: 0.45 } });
+    editor.commands.addImage({ id: 'g1', src: PHOTO, x: 500, y: 40, width: 180, height: 400 });
+    editor.commands.updateElement('g1', { mask: { kind: 'polygon', sides: 3 } });
+    editor.commands.addRect({ id: 'g2', x: 480, y: 300, width: 120, height: 100, fill: '#111827' });
+    editor.select(['g1', 'g2']);
+    editor.commands.groupSelection();
+    editor.commands.updateElement(editor.getState().session.selectionIds[0], { opacity: 0.5 });
+    const direct = await editor.commands.exportImage({ multiplier: 6, strategy: 'direct' });
+    const tiled = await editor.commands.exportImage({ multiplier: 6, strategy: 'tiled' });
+    expect((await compare(direct, tiled, 16)).ratio).toBeLessThan(0.0005);
+    const small = await read(await editor.commands.exportImage());
+    const at = (x: number, y: number) => [...small.data.subarray((y * small.width + x) * 4, (y * small.width + x) * 4 + 3)];
+    // 星形与三角形外的包围盒角落没有图片；星形图片带投影，角落也不应出现矩形投影
+    expect(at(248, 48)).toEqual([255, 255, 255]);
+    expect(at(508, 48)).toEqual([255, 255, 255]);
+    expect(at(340, 240)).not.toEqual([255, 255, 255]);
   });
 
   it('可取消；浏览器画不下的 JPEG 直接报错，不会得到空白图', async () => {

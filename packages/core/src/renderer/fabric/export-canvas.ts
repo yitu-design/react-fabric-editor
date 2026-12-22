@@ -4,12 +4,11 @@ import { PngWriter } from '../../models/png';
 
 /**
  * Fabric 的对象缓存有尺寸上限，大倍率导出时会先画小图再放大而发糊。导出时全部直接绘制；
- * 需要先合成再叠加透明度或投影的对象（如半透明的组），改用与输出画布同尺寸的图层。
+ * 需要先合成再叠加透明度或投影的对象（如半透明的组、带蒙版的图片），改用与输出画布同尺寸的图层。
  */
 export function prepareForExport(obj: FabricObject): void {
   if (obj instanceof Group) obj.getObjects().forEach(prepareForExport);
-  const isolated = (obj instanceof Group && (obj.opacity < 1 || Boolean(obj.shadow))) || (obj.needsItsOwnCache() && !obj.clipPath);
-  if (obj.clipPath) return;
+  const isolated = (obj instanceof Group && (obj.opacity < 1 || Boolean(obj.shadow))) || obj.needsItsOwnCache();
   obj.objectCaching = false;
   if (isolated) renderOnLayer(obj);
 }
@@ -21,11 +20,21 @@ function createLayer(width: number, height: number) {
   return { el, ctx: el.getContext('2d', { willReadFrequently: true })! };
 }
 
+/** 只保留图层中位于蒙版内的部分；直接按输出尺寸绘制，边缘不受缓存上限影响 */
+function applyClipPath(ctx: CanvasRenderingContext2D, obj: FabricObject, clipPath: NonNullable<FabricObject['clipPath']>): void {
+  ctx.save();
+  if (!clipPath.absolutePositioned) obj.transform(ctx);
+  clipPath.objectCaching = false;
+  clipPath.globalCompositeOperation = clipPath.inverted ? 'destination-out' : 'destination-in';
+  clipPath.render(ctx);
+  ctx.restore();
+}
+
 function renderOnLayer(obj: FabricObject): void {
   const draw = obj.render.bind(obj);
   obj.render = (ctx: CanvasRenderingContext2D) => {
     if (obj.isNotVisible()) return;
-    const { opacity, shadow } = obj;
+    const { opacity, shadow, clipPath } = obj;
     ctx.save();
     ctx.globalAlpha *= opacity;
     obj._setShadow(ctx);
@@ -37,10 +46,13 @@ function renderOnLayer(obj: FabricObject): void {
     try {
       obj.opacity = 1;
       obj.shadow = null;
+      obj.clipPath = undefined;
       draw(layerCtx);
+      if (clipPath) applyClipPath(layerCtx, obj, clipPath);
     } finally {
       obj.opacity = opacity;
       obj.shadow = shadow;
+      obj.clipPath = clipPath;
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(layer, -pad, -pad);

@@ -6,6 +6,7 @@ import type { Paint } from '../../models/schema';
 import { createImageCroppingControls } from 'fabric/extensions';
 import { DEFAULT_CONTROL_THEME } from '../../handlers/CustomHandler';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
+import { createMaskPath2D } from '../../renderer/fabric/image-mask';
 import AlignmentHandler from '../../handlers/AlignmentHandler';
 import CustomHandler from '../../handlers/CustomHandler';
 import EventHandler from '../../handlers/EventHandler';
@@ -297,19 +298,32 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         prevCornerStrokeColor: string;
       } | null = null;
 
-      // 官方原版半透明整图 ghost 渲染（ctx 处于对象局部坐标系）
+      // 半透明整图始终完整可见（ctx 处于对象局部坐标系）；有蒙版时，随后绘制的裁剪内容只显示在形状内。
+      // 每次绘制都读取文档中的蒙版并按当前裁剪框生成，拖动、平移或更换蒙版时形状都实时贴合
       const renderGhostImage = function (this: FabricImage, { ctx: ctx2d }: { ctx: CanvasRenderingContext2D }) {
         const element = (this as any)._element as HTMLImageElement | undefined;
         if (!element || !ctx2d) return;
         const ghostX = -this.width / 2 - (this.cropX || 0);
         const ghostY = -this.height / 2 - (this.cropY || 0);
         const alpha = ctx2d.globalAlpha;
+        const { shadowColor } = ctx2d;
+        ctx2d.shadowColor = 'transparent';
         ctx2d.globalAlpha *= 0.5;
         ctx2d.drawImage(element, ghostX, ghostY);
         ctx2d.strokeStyle = this.borderColor;
         ctx2d.lineWidth = this.borderScaleFactor / (this.scaleX || 1);
         ctx2d.strokeRect(ghostX, ghostY, element.width, element.height);
         ctx2d.globalAlpha = alpha;
+        ctx2d.shadowColor = shadowColor;
+
+        const model = renderer.getElement(this);
+        if (model?.type !== 'image' || !model.mask) return;
+        const shape = createMaskPath2D(model.mask, this.width, this.height);
+        // 内半边会被图片盖住，线宽加倍后露出的外半边与裁剪框边线同粗
+        ctx2d.lineWidth *= 2;
+        ctx2d.stroke(shape);
+        // 由 Fabric 绘制完该对象后的 ctx.restore() 解除
+        ctx2d.clip(shape);
       };
 
       // 官方原版拖拽平移裁剪窗口（保持外框不动，移动 cropX/cropY）
@@ -389,6 +403,8 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
             },
           } as any);
         });
+        // 裁剪结果与原来相同时文档不会变化，仍需恢复蒙版
+        renderer.refreshObject(img);
         ctx.select([elementId]);
         ctx.setOverlay({ croppingElementId: null });
         return true;
@@ -427,6 +443,8 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         };
 
         (obj as any).__ydesignCropping = true;
+        // 蒙版会连同半透明整图一起切掉，裁剪期间改由 renderGhostImage 绘制，结束时按文档重建
+        obj.clipPath = undefined;
         obj.padding = 0;
         // 统一继承 CustomHandler / InteractiveFabricObject.ownDefaults 的主题风格配置
         const controlDefaults = InteractiveFabricObject.ownDefaults;
