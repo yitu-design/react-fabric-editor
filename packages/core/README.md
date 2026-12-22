@@ -62,7 +62,7 @@ editor.commands.undo();
 | `flipSelection(direction)` | `horizontal` / `vertical`；单选原地翻转，多选整体镜像 |
 | `setSelectionStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `strokeDash`（描边宽度的倍数）/ `strokeCap` / `strokeJoin` / `startMarker` / `endMarker` / `cornerRadius` / `shadow`；后者与 `strokeDash` 传 `null` 移除 |
 | `addText(props)` | 添加文字；`height` 由排版自动计算 |
-| `setTextStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `fontFamily` / `fontSize` / `fontWeight` / `fontStyle` / `underline` / `linethrough`：编辑中选中部分文字时只改选中部分，否则修改全部选中的文字元素并清除同名局部样式。`textAlign` / `lineHeight`（倍数）/ `charSpacing`（千分之一字号）/ `splitByGrapheme`（自动换行）始终整体生效 |
+| `setTextStyle(patch)` | `fill` / `stroke` / `strokeWidth`（描边粗细，只设粗细时自动补黑色）/ `fontFamily` / `fontSize` / `fontWeight` / `fontStyle` / `underline` / `linethrough`：编辑中选中部分文字时只改选中部分，否则修改全部选中的文字元素并清除同名局部样式。`textAlign` / `lineHeight`（倍数）/ `charSpacing`（千分之一字号）/ `splitByGrapheme`（自动换行）始终整体生效。描边先画、填充后画且圆角连接（渲染器固定），`strokeWidth` 为文档像素，缩放文字时不折算、保持不变；投影（`shadow`）与所有元素共用，经 `setSelectionStyle` 设置 |
 | `toggleTextStyle(name)` | `bold` / `italic` / `underline` / `linethrough` |
 | `startTextEditing(id?)` / `stopTextEditing()` | 进入或结束文字编辑，缺省为当前选中的文字 |
 | `getFonts()` | 可选字体列表（文档内 → 字体目录 → 来源未知），`source` 标明来源 |

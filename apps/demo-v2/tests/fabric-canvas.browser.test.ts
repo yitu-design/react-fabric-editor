@@ -1330,6 +1330,51 @@ describe('文字编辑', () => {
     expectInSync(editor, renderer, 't');
   });
 
+  it('文字描边：先画描边再画填充（像素验证）、局部描边与旧格式往返', async () => {
+    const { editor, renderer } = setup();
+    addText(editor, { text: 'II', width: 500, fontSize: 240, fill: '#0000ff', stroke: '#ff0000', strokeWidth: 12 });
+    const obj = box(renderer);
+    expect(obj).toMatchObject({ paintFirst: 'stroke', strokeLineJoin: 'round', stroke: '#ff0000', strokeWidth: 12 });
+    expectInSync(editor, renderer, 't');
+
+    // 导出后扫描文字中点行：先画描边时填充盖住内半边描边，蓝色总宽大于红色总宽；填充先画则被压过
+    const bitmap = await createImageBitmap(await editor.commands.exportImage());
+    const el = element(editor, 't');
+    const probe = document.createElement('canvas');
+    probe.width = bitmap.width;
+    probe.height = bitmap.height;
+    const ctx = probe.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(bitmap, 0, 0);
+    const row = ctx.getImageData(0, Math.round(el.y + el.height / 2), bitmap.width, 1).data;
+    let blue = 0;
+    let red = 0;
+    for (let x = 0; x < bitmap.width; x += 1) {
+      const r = row[x * 4];
+      const b = row[x * 4 + 2];
+      if (b > 150 && r < 120) blue += 1;
+      else if (r > 150 && b < 120) red += 1;
+    }
+    expect(blue).toBeGreaterThan(0);
+    expect(red).toBeGreaterThan(0);
+    expect(blue).toBeGreaterThan(red);
+    probe.width = probe.height = 0;
+
+    // 局部描边只作用于选中部分，并在画布上立即生效
+    await edit(editor, renderer, 0, 1);
+    editor.commands.setTextStyle({ stroke: '#00ff00', strokeWidth: 30 });
+    expect(element(editor, 't').styles).toEqual([{ start: 0, end: 1, style: { stroke: '#00ff00', strokeWidth: 30 } }]);
+    expect(box(renderer).styles[0][0]).toMatchObject({ stroke: '#00ff00', strokeWidth: 30 });
+    editor.commands.stopTextEditing();
+
+    // 旧格式往返保留整体与局部描边，导出写入先画描边
+    const out = (editor.toLegacyJSON() as any).pages[0].objects.find((o: any) => o.id === 't');
+    expect(out).toMatchObject({ paintFirst: 'stroke', strokeLineJoin: 'round', stroke: '#ff0000', strokeWidth: 12 });
+    editor.loadDocument(editor.toLegacyJSON());
+    expect(element(editor, 't')).toMatchObject({ stroke: '#ff0000', strokeWidth: 12 });
+    expect(element(editor, 't').styles).toEqual([{ start: 0, end: 1, style: { stroke: '#00ff00', strokeWidth: 30 } }]);
+    expectInSync(editor, renderer, 't');
+  });
+
   it.each([0, 30])('旋转 %i° 时四角等比缩放：字号（含局部字号）与宽度同步放大，换行与左上角不变', rotation => {
     const { editor, renderer } = setup();
     addText(editor, { rotation, x: 250, y: 150, styles: [{ start: 0, end: 5, style: { fontSize: 40, fill: '#ff0000' } }] });

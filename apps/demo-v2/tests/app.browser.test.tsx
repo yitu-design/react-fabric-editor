@@ -257,6 +257,20 @@ it('文字：从字体列表选择字体，列表以各自字体显示', async (
   await expect.element(option).toHaveAttribute('aria-selected', 'true');
 });
 
+it('文字：描边开关与粗细', async () => {
+  await button('+ 添加文字').click();
+  await button('描边').click();
+  const toggle = page.getByLabelText('启用描边');
+  await expect.element(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect.element(page.getByLabelText('描边粗细', { exact: true })).toBeVisible();
+  await page.getByLabelText('描边粗细', { exact: true }).fill('6');
+  await userEvent.keyboard('{Escape}');
+  await button('描边').click();
+  await expect.element(page.getByLabelText('启用描边')).toBeChecked();
+  await expect.poll(() => (document.querySelector('input[aria-label="描边粗细"]') as HTMLInputElement | null)?.value).toBe('6');
+});
+
 it('大尺寸 PNG 自动分条导出，可以取消', async () => {
   await button('导出 / 下载').click();
   await page.getByLabelText('导出格式').selectOptions('png');

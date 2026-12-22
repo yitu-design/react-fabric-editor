@@ -279,6 +279,8 @@ export const getTogglePatch = (toggle: TextToggle, on: boolean): TextStylePatch 
 /**
  * 把缩放折算进文字：等比缩放时字号（含局部字号）与宽度同步放大，换行保持不变；
  * 非等比缩放无法用字号表达，保留为 scaleX / scaleY。`el` 的宽高为缩放前的尺寸。
+ * 描边粗细不折算（调用方已换算为文档像素，渲染时以 strokeUniform 按文档像素绘制），
+ * 与画布拖动时的预览一致；投影同理。
  */
 export function foldTextScale(
   el: Pick<TextElement, 'width' | 'height' | 'fontSize' | 'styles'>,

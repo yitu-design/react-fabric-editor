@@ -123,6 +123,9 @@ function toTextboxProps(el: TextElement) {
     textAlign: el.textAlign ?? 'left',
     lineHeight: el.lineHeight ?? 1.2,
     splitByGrapheme: el.splitByGrapheme ?? false,
+    // 描边画在填充后面且用圆角连接：粗描边向字外展开，不被填充盖住内半边，也不出尖角
+    paintFirst: 'stroke',
+    strokeLineJoin: 'round',
     // 关闭自动换行时空格处也不断行；在此固定，排版结果才不受是否安装其他插件影响
     _wordJoiners: /[\t\r]/,
     styles: toFabricTextStyles(el.styles, el.text, toFabricCharStyle),

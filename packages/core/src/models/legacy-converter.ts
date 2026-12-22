@@ -253,11 +253,19 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
   }
 
   if (type === 'textbox' || type === 'itext' || type === 'text') {
+    const content = typeof obj.text === 'string' ? obj.text : '';
+    const styles = fromFabricTextStyles(obj.styles, content, convertPaints(legacyPaint));
+    // 旧文件未开启 strokeUniform 时，局部描边粗细随对象一起放大，换算为文档像素（与整体描边同一规则）
+    if (styles && !obj.strokeUniform) {
+      for (const range of styles) {
+        if (range.style.strokeWidth) range.style.strokeWidth = roundGeometry(range.style.strokeWidth * styleScale);
+      }
+    }
     const text: TextElement = {
       ...base,
       ...stroke,
       type: 'text',
-      text: typeof obj.text === 'string' ? obj.text : '',
+      text: content,
       fontFamily: typeof obj.fontFamily === 'string' ? obj.fontFamily : 'Times New Roman',
       fontSize: num(obj.fontSize, FABRIC_FONT_SIZE),
       fill: legacyFill(obj.fill),
@@ -270,7 +278,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
       // 旧编辑器省略的字段按 Fabric 的默认值显示，与 v2 的默认值不同
       lineHeight: num(obj.lineHeight, 1.16),
       splitByGrapheme: Boolean(obj.splitByGrapheme),
-      styles: fromFabricTextStyles(obj.styles, typeof obj.text === 'string' ? obj.text : '', convertPaints(legacyPaint)),
+      styles,
     };
     const folded = foldTextScale({ ...text, ...size }, scaleX, scaleY);
     return { ...text, ...folded, ...place(folded.width, folded.height) };
@@ -424,6 +432,9 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
     return {
       ...base,
       ...stroke,
+      // 与 v2 渲染一致：描边先画、圆角连接；读回时忽略，由渲染器固定
+      paintFirst: 'stroke',
+      strokeLineJoin: 'round',
       type: 'textbox',
       text: el.text,
       fontFamily: el.fontFamily,

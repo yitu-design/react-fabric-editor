@@ -44,6 +44,15 @@ describe('局部文字样式', () => {
     expect(applyTextStyle(text(), { fontSize: -5 })).toMatchObject({ fontSize: 1 });
   });
 
+  it('首次设置描边粗细时补默认颜色；关闭描边后粗细归零', () => {
+    expect(apply(text(), { strokeWidth: 5 })).toMatchObject({ stroke: '#000000', strokeWidth: 5 });
+    const el = apply(text(), { strokeWidth: 5 }, { start: 0, end: 2 });
+    expect(el.styles).toEqual([{ start: 0, end: 2, style: { stroke: '#000000', strokeWidth: 5 } }]);
+    const off = apply(el, { strokeWidth: 0 }, { start: 0, end: 2 });
+    expect(off.styles).toEqual([{ start: 0, end: 2, style: { stroke: '#000000' } }]);
+    expect(getTextStyle(off, { start: 0, end: 2 }).style.strokeWidth).toBe(0);
+  });
+
   it('读取当前样式：反映选区内的值，并标出不一致的属性', () => {
     const el = apply(text(), { fontSize: 60, fontWeight: 'bold' }, { start: 0, end: 5 });
     expect(getTextStyle(el, { start: 1, end: 4 })).toMatchObject({ style: { fontSize: 60, fontWeight: 'bold' }, mixed: [] });
@@ -94,6 +103,31 @@ describe('局部样式格式互转', () => {
     expect((importDocument(legacy).document.pages[0].children[0] as TextElement).styles).toEqual(el.styles);
   });
 
+  it('旧格式描边：未开启 strokeUniform 时整体与局部粗细随缩放换算；导出写入先画描边', () => {
+    const legacy = (extra: Record<string, unknown>) => ({
+      objects: [
+        { id: 'workarea', type: 'rect', width: 500, height: 400 },
+        {
+          id: 't', type: 'Textbox', text: 'Hi', left: 0, top: 0, width: 100, height: 50,
+          fontSize: 20, scaleX: 2, scaleY: 2, stroke: '#ff0000', strokeWidth: 3,
+          styles: [{ start: 0, end: 1, style: { stroke: '#00ff00', strokeWidth: 2 } }],
+          ...extra,
+        },
+      ],
+    });
+    const el = importDocument(legacy({})).document.pages[0].children[0] as TextElement;
+    expect(el).toMatchObject({ stroke: '#ff0000', strokeWidth: 6, fontSize: 40 });
+    expect(el.styles).toEqual([{ start: 0, end: 1, style: { stroke: '#00ff00', strokeWidth: 4 } }]);
+
+    const uniform = importDocument(legacy({ strokeUniform: true })).document.pages[0].children[0] as TextElement;
+    expect(uniform.strokeWidth).toBe(3);
+    expect(uniform.styles?.[0].style.strokeWidth).toBe(2);
+
+    const out = (exportLegacyDocument(importDocument(legacy({})).document) as any).pages[0].objects.find((o: any) => o.id === 't');
+    expect(out).toMatchObject({ paintFirst: 'stroke', strokeLineJoin: 'round', stroke: '#ff0000', strokeWidth: 6 });
+    expect(out.styles).toEqual([{ start: 0, end: 1, style: { stroke: '#00ff00', strokeWidth: 4 } }]);
+  });
+
   it('读入开发阶段保存的 v2 文档时升级局部样式', () => {
     const doc = createEditor().toJSON();
     doc.pages[0].children.push({ ...text(), styles: { 0: { 0: { fill: '#f00' } } } } as any);
@@ -102,10 +136,13 @@ describe('局部样式格式互转', () => {
 });
 
 describe('文字几何', () => {
-  it('等比缩放折算进字号（含局部字号），非等比缩放保留 scale', () => {
-    const el = text({ width: 200, height: 40, styles: [{ start: 0, end: 2, style: { fontSize: 50, fill: '#f00' } }] });
+  it('等比缩放折算进字号（含局部字号），非等比缩放保留 scale；描边粗细保持文档像素不折算', () => {
+    const el = text({
+      width: 200, height: 40, stroke: '#000000', strokeWidth: 6,
+      styles: [{ start: 0, end: 2, style: { fontSize: 50, strokeWidth: 4, fill: '#f00' } }],
+    });
     expect(foldTextScale(el, 1.5, 1.5)).toEqual({
-      width: 300, height: 60, scaleX: 1, scaleY: 1, fontSize: 48, styles: [{ start: 0, end: 2, style: { fontSize: 75, fill: '#f00' } }],
+      width: 300, height: 60, scaleX: 1, scaleY: 1, fontSize: 48, styles: [{ start: 0, end: 2, style: { fontSize: 75, strokeWidth: 4, fill: '#f00' } }],
     });
     expect(foldTextScale(el, 2, 1)).toEqual({ width: 200, height: 40, scaleX: 2, scaleY: 1 });
   });

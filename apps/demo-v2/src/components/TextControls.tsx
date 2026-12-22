@@ -123,6 +123,8 @@ export function TextStyleBar({ text }: { text: TextElement }) {
   const range = editing?.elementId === text.id ? editing : null;
   const snapshot = getTextStyle(text, range);
   const { style, mixed } = snapshot;
+  const strokeMixed = mixed.includes('strokeWidth');
+  const strokeOn = !strokeMixed && style.strokeWidth > 0;
 
   return (
     <div
@@ -134,6 +136,34 @@ export function TextStyleBar({ text }: { text: TextElement }) {
     >
       <Popover label="颜色">
         <PaintEditor name="文字颜色" value={style.fill as Paint} onChange={fill => setStyle({ fill })} />
+      </Popover>
+      <Popover label="描边">
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+          <input
+            type="checkbox"
+            aria-label="启用描边"
+            checked={strokeOn}
+            onChange={e =>
+              e.target.checked
+                ? setStyle({ stroke: style.stroke ?? '#000000', strokeWidth: style.strokeWidth || 10 })
+                : setStyle({ strokeWidth: 0 })
+            }
+          />
+          启用描边
+        </label>
+        {(strokeOn || strokeMixed) && (
+          <>
+            <PaintEditor name="描边" value={style.stroke ?? '#000000'} onChange={stroke => setStyle({ stroke })} />
+            <SpacingRow
+              label="描边粗细"
+              min={1}
+              max={Math.max(10, Math.round(style.fontSize / 2))}
+              value={style.strokeWidth}
+              mixed={strokeMixed}
+              onChange={strokeWidth => setStyle({ strokeWidth })}
+            />
+          </>
+        )}
       </Popover>
       <Popover label="字体">
         {close => (
