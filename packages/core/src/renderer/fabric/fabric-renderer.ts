@@ -2,8 +2,10 @@ import {
   ActiveSelection,
   Canvas,
   FabricImage,
+  Gradient,
   Group,
   LayoutManager,
+  Pattern,
   Rect,
   filters,
   util,
@@ -11,6 +13,8 @@ import {
   type TMat2D,
 } from 'fabric';
 import { roundGeometry } from '../../models/geometry';
+import { gradientToFabricOptions, normalizePaint, paintHasAlpha } from '../../models/paint';
+import type { Paint } from '../../models/schema';
 import {
   GEOMETRY_EPSILON,
   normalizeAngle,
@@ -32,6 +36,12 @@ class ModelLayoutManager extends LayoutManager {
 }
 
 const idOf = (obj: FabricObject | undefined): string | undefined => (obj as any)?.__ydesignId;
+
+/** 模型 Paint -> Fabric 填充（纯色字符串或 Gradient 实例）；仅供渲染层使用 */
+function toFabricFill(paint: Paint, fallback: string): string | Gradient<string, any> {
+  const normalized = normalizePaint(paint, fallback);
+  return typeof normalized === 'string' ? normalized : new Gradient(gradientToFabricOptions(normalized) as any);
+}
 const isCropping = (obj: FabricObject): boolean => Boolean((obj as any).__ydesignCropping);
 
 /**
@@ -62,6 +72,9 @@ export class FabricRenderer implements Renderer {
   private imageCache = new Map<string, HTMLImageElement>();
   private selectedIds: readonly string[] = [];
   private lastViewport: Viewport | null = null;
+  /** 透明背景时的棋盘格底纹与半透明底色层（非文档元素，复用同一对象） */
+  private checkerboard: Rect | null = null;
+  private backgroundTint: Rect | null = null;
   private inputListeners = new Set<(input: RendererInput) => void>();
   private mountListeners = new Set<(canvas: Canvas) => void | (() => void)>();
   private mountCleanups: Array<() => void> = [];
@@ -138,24 +151,83 @@ export class FabricRenderer implements Renderer {
       this.objectMap.clear();
 
       const workarea = canvas.getObjects().find(obj => (obj as any).id === 'workarea');
-      const bg = typeof page.background === 'string' ? page.background : '#ffffff';
+      const fill = toFabricFill(page.background, '#ffffff');
+      // 渐变（百分比坐标按对象尺寸换算）与半透明背景都不能直接用 backgroundColor 承接，
+      // 非画板模式改由页面尺寸的底色层承接，见 syncBackgroundLayers
+      const needsLayers = paintHasAlpha(page.background) || typeof fill !== 'string';
       if (workarea) {
         // Workarea 模式：视口保持透明，由画板对象承接页面尺寸与背景
-        workarea.set({ width: page.width, height: page.height, fill: bg });
+        workarea.set({ width: page.width, height: page.height, fill });
         workarea.setCoords();
         if (canvas.clipPath) {
           canvas.clipPath.set({ width: page.width, height: page.height });
           canvas.clipPath.setCoords();
         }
         canvas.sendObjectToBack(workarea);
+      } else if (needsLayers) {
+        canvas.backgroundColor = 'transparent';
       } else {
-        canvas.backgroundColor = bg;
+        canvas.backgroundColor = fill;
       }
+      this.syncBackgroundLayers(page, Boolean(workarea), fill);
 
       for (const el of page.children) this.addElement(el);
       this.applySelection();
       canvas.requestRenderAll();
     });
+  }
+
+  /**
+   * 为半透明背景铺棋盘格底纹，为渐变/半透明背景提供页面尺寸的底色层。
+   * 画板模式下底色由 workarea 本身承接，这里只维护底纹；底纹永不参与导出。
+   * 两层都使用左上角原点固定在页面左上角（0, 0)，每次渲染按顺序重排到最下层。
+   */
+  private syncBackgroundLayers(page: DesignPage, hasWorkarea: boolean, fill: string | Gradient<string, any>): void {
+    const canvas = this.canvas!;
+    const showChecker = paintHasAlpha(page.background);
+    const useTint = !hasWorkarea && (showChecker || typeof fill !== 'string');
+    if (!showChecker && !useTint) {
+      if (this.checkerboard) canvas.remove(this.checkerboard);
+      if (this.backgroundTint) canvas.remove(this.backgroundTint);
+      return;
+    }
+
+    if (this.checkerboard) canvas.remove(this.checkerboard);
+    if (this.backgroundTint) canvas.remove(this.backgroundTint);
+
+    if (showChecker) {
+      if (!this.checkerboard) {
+        const tile = document.createElement('canvas');
+        tile.width = tile.height = 16;
+        const tileCtx = tile.getContext('2d')!;
+        tileCtx.fillStyle = '#ffffff';
+        tileCtx.fillRect(0, 0, 16, 16);
+        tileCtx.fillStyle = '#d6d6da';
+        tileCtx.fillRect(0, 0, 8, 8);
+        tileCtx.fillRect(8, 8, 8, 8);
+        this.checkerboard = new Rect({
+          fill: new Pattern({ source: tile, repeat: 'repeat' }),
+          selectable: false,
+          evented: false,
+          excludeFromExport: true,
+          objectCaching: false,
+        });
+        (this.checkerboard as any).id = '__ydesign_checkerboard__';
+      }
+      this.checkerboard.set({ originX: 'left', originY: 'top', left: 0, top: 0, width: page.width, height: page.height });
+      this.checkerboard.setCoords();
+      canvas.insertAt(0, this.checkerboard);
+    }
+
+    if (useTint) {
+      if (!this.backgroundTint) {
+        this.backgroundTint = new Rect({ selectable: false, evented: false, objectCaching: false });
+        (this.backgroundTint as any).id = '__ydesign_page_background__';
+      }
+      this.backgroundTint.set({ originX: 'left', originY: 'top', left: 0, top: 0, width: page.width, height: page.height, fill });
+      this.backgroundTint.setCoords();
+      canvas.insertAt(showChecker ? 1 : 0, this.backgroundTint);
+    }
   }
 
   public applyChanges(changeSet: ChangeSet): void {
@@ -257,6 +329,8 @@ export class FabricRenderer implements Renderer {
     this.objectMap.clear();
     this.imageCache.clear();
     this.lastViewport = null;
+    this.checkerboard = null;
+    this.backgroundTint = null;
     if (this.canvas) {
       void this.canvas.dispose();
       this.canvas = null;
@@ -279,6 +353,8 @@ export class FabricRenderer implements Renderer {
     this.objectMap.clear();
     this.imageCache.clear();
     this.lastViewport = null;
+    this.checkerboard = null;
+    this.backgroundTint = null;
     if (this.canvas) {
       await this.canvas.dispose();
       this.canvas = null;
@@ -374,14 +450,14 @@ export class FabricRenderer implements Renderer {
 
     if (el.type === 'rect' || el.type === 'image') {
       obj.set({
-        stroke: typeof el.stroke === 'string' ? el.stroke : undefined,
+        stroke: el.stroke !== undefined ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
         strokeWidth: el.strokeWidth ?? 0,
         // 缩放过程中描边保持文档中的粗细
         strokeUniform: true,
       });
     }
     if (el.type === 'rect') {
-      obj.set({ fill: typeof el.fill === 'string' ? el.fill : '#cccccc', rx: el.rx ?? 0, ry: el.ry ?? 0 });
+      obj.set({ fill: toFabricFill(el.fill, '#cccccc'), rx: el.rx ?? 0, ry: el.ry ?? 0 });
     }
     if (obj instanceof FabricImage && el.type === 'image') {
       const prevImage = prev as ImageElement | undefined;

@@ -26,12 +26,12 @@ export interface Dimension {
 export interface EditorConfig {
   id: string;
   propertiesToInclude?: string[];
-  background?: string;
+  background?: string | Record<string, unknown>;
   size: Dimension;
   workareaConfig: {
     width: number;
     height: number;
-    background: string;
+    background: string | Record<string, unknown>;
   };
 }
 

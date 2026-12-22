@@ -49,6 +49,15 @@ export { createHotkeysPlugin } from './plugins/hotkeys';
 export { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 export { getElementBounds, unionBounds, type Bounds } from './models/geometry';
 export {
+  gradientToFabricOptions,
+  isGradientPaint,
+  normalizeGradientPaint,
+  normalizePaint,
+  paintHasAlpha,
+  parseColorAlpha,
+  toLegacyPaint,
+} from './models/paint';
+export {
   computeRotationPatches,
   getElementCenter,
   getGroupCenter,

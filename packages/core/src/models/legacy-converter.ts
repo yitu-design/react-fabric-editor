@@ -17,6 +17,7 @@ import {
   type RectElement,
   type UnknownElement,
 } from './schema';
+import { normalizePaint, toLegacyPaint } from './paint';
 
 const SUPPORTED_MAJOR = 2;
 
@@ -56,7 +57,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number): Des
     const rect: RectElement = {
       ...base,
       type: 'rect',
-      fill: (obj.fill as Paint) ?? '#000000',
+      fill: normalizePaint(obj.fill, '#000000'),
       stroke: obj.stroke as Paint | undefined,
       strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : undefined,
       rx: typeof obj.rx === 'number' ? obj.rx : undefined,
@@ -72,7 +73,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number): Des
       text: typeof obj.text === 'string' ? obj.text : '',
       fontFamily: typeof obj.fontFamily === 'string' ? obj.fontFamily : 'Arial',
       fontSize: typeof obj.fontSize === 'number' ? obj.fontSize : 16,
-      fill: (obj.fill as Paint) ?? '#000000',
+      fill: normalizePaint(obj.fill, '#000000'),
       textAlign: obj.textAlign as any,
       lineHeight: typeof obj.lineHeight === 'number' ? obj.lineHeight : undefined,
       styles: obj.styles && typeof obj.styles === 'object' ? deepClone(obj.styles as Record<string, unknown>) : undefined,
@@ -151,8 +152,8 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
   if (el.type === 'rect') {
     return {
       ...base,
-      fill: deepClone(el.fill),
-      ...(el.stroke !== undefined ? { stroke: deepClone(el.stroke) } : {}),
+      fill: toLegacyPaint(el.fill, '#000000'),
+      ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
       ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
       ...(el.rx !== undefined ? { rx: el.rx } : {}),
       ...(el.ry !== undefined ? { ry: el.ry } : {}),
@@ -166,7 +167,7 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
       text: el.text,
       fontFamily: el.fontFamily,
       fontSize: el.fontSize,
-      fill: deepClone(el.fill),
+      fill: toLegacyPaint(el.fill, '#000000'),
       ...(el.textAlign !== undefined ? { textAlign: el.textAlign } : {}),
       ...(el.lineHeight !== undefined ? { lineHeight: el.lineHeight } : {}),
       ...(el.styles !== undefined ? { styles: deepClone(el.styles) } : {}),
@@ -180,7 +181,7 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
       src: el.src,
       ...(el.crop ? { cropX: el.crop.x, cropY: el.crop.y } : {}),
       ...(el.filters ? { filters: deepClone(el.filters) } : {}),
-      ...(el.stroke !== undefined ? { stroke: deepClone(el.stroke) } : {}),
+      ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
       ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
     };
   }
@@ -215,7 +216,7 @@ export function importDocument(input: unknown): { document: EditorDocument; acti
     const workarea = objects.find(o => o.id === 'workarea');
     const width = typeof workarea?.width === 'number' ? workarea.width : 1080;
     const height = typeof workarea?.height === 'number' ? workarea.height : 1080;
-    const background = (workarea?.fill as Paint) ?? '#ffffff';
+    const background = normalizePaint(workarea?.fill, '#ffffff', { width, height });
     const children = objects.filter(o => o.id !== 'workarea' && !o.isGuideline).map(legacyObjectToElement);
 
     const page: DesignPage = {
@@ -247,7 +248,7 @@ export function importDocument(input: unknown): { document: EditorDocument; acti
     const workarea = objects.find(o => o.id === 'workarea');
     const width = typeof workarea?.width === 'number' ? workarea.width : legacyDoc.width;
     const height = typeof workarea?.height === 'number' ? workarea.height : legacyDoc.height;
-    const background = (workarea?.fill as Paint) ?? '#ffffff';
+    const background = normalizePaint(workarea?.fill, '#ffffff', { width, height });
     const children = objects.filter(o => o.id !== 'workarea' && !o.isGuideline).map(legacyObjectToElement);
 
     return {
@@ -296,7 +297,7 @@ export function exportLegacyDocument(
       top: 0,
       width: page.width,
       height: page.height,
-      fill: deepClone(page.background),
+      fill: toLegacyPaint(page.background),
       strokeWidth: 0,
       selectable: false,
       hasControls: false,
@@ -312,7 +313,7 @@ export function exportLegacyDocument(
       id: page.id,
       width: page.width,
       height: page.height,
-      background: deepClone(page.background) as any,
+      background: toLegacyPaint(page.background) as any,
       bleed: 0,
       version: '6.9.1',
       objects: [workarea, ...page.children.map(elementToLegacyObject)],

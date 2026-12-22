@@ -25,6 +25,7 @@ import {
   type EditorThemeMode,
 } from '@ydesign/react-editor/hooks';
 import { OpacityControl, PositionPanel } from './components/ArrangeControls';
+import { BackgroundControls } from './components/BackgroundControls';
 import { ZoomBar } from './components/ZoomBar';
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
@@ -379,34 +380,7 @@ function Sidebar({
               />
             </label>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span>背景</span>
-            <input
-              type="color"
-              value={typeof activePage.background === 'string' ? activePage.background : '#ffffff'}
-              onChange={e => updatePage({ background: e.target.value })}
-              style={{ width: 28, height: 22, padding: 0, border: '1px solid var(--yd-border)', cursor: 'pointer' }}
-            />
-            {['#ffffff', '#fef3c7', '#e0f2fe', '#1e293b'].map(color => (
-              <button
-                key={color}
-                title={color}
-                onClick={() => updatePage({ background: color })}
-                style={{
-                  width: 20,
-                  height: 20,
-                  padding: 0,
-                  borderRadius: 4,
-                  background: color,
-                  border:
-                    activePage.background === color
-                      ? '2px solid var(--yd-accent)'
-                      : '1px solid var(--yd-border)',
-                  cursor: 'pointer',
-                }}
-              />
-            ))}
-          </div>
+          <BackgroundControls />
         </div>
       )}
 

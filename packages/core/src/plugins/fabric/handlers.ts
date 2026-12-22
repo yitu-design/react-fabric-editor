@@ -1,6 +1,8 @@
 import type { EditorConfig } from '../../common/interfaces';
 import type { EditorPlugin } from '../../plugin/types';
-import { FabricImage, InteractiveFabricObject, Point, util } from 'fabric';
+import { FabricImage, Gradient, InteractiveFabricObject, Point, util } from 'fabric';
+import { gradientToFabricOptions, normalizePaint } from '../../models/paint';
+import type { Paint } from '../../models/schema';
 import { createImageCroppingControls } from 'fabric/extensions';
 import { DEFAULT_CONTROL_THEME } from '../../handlers/CustomHandler';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
@@ -26,6 +28,18 @@ import ZoomHandler from '../../handlers/ZoomHandler';
 import { getOrCreateFabricHandlerRuntime } from './runtime';
 
 type HandlerConstructor = new (props: any) => any;
+
+/** 文档背景 Paint -> WorkareaHandler 配置可用的值（纯色字符串或 Fabric 渐变选项对象） */
+function toWorkareaBackground(paint: Paint): string | Record<string, unknown> {
+  const normalized = normalizePaint(paint, '#ffffff');
+  return typeof normalized === 'string' ? normalized : gradientToFabricOptions(normalized);
+}
+
+/** 文档背景 Paint -> Fabric 填充值 */
+function toFabricBackground(paint: Paint): string | Gradient<string, any> {
+  const normalized = normalizePaint(paint, '#ffffff');
+  return typeof normalized === 'string' ? normalized : new Gradient(gradientToFabricOptions(normalized) as any);
+}
 
 function createHandlerPlugin(options: {
   name: string;
@@ -55,7 +69,7 @@ function createHandlerPlugin(options: {
             workareaConfig: {
               width: activePage.width,
               height: activePage.height,
-              background: typeof activePage.background === 'string' ? activePage.background : '#ffffff',
+              background: toWorkareaBackground(activePage.background),
               ...options.config?.workareaConfig,
             },
           }
@@ -103,7 +117,7 @@ export const createWorkareaPlugin = (config?: Partial<EditorConfig>): EditorPlug
             workareaConfig: {
               width: activePage.width,
               height: activePage.height,
-              background: typeof activePage.background === 'string' ? activePage.background : '#ffffff',
+              background: toWorkareaBackground(activePage.background),
               ...config?.workareaConfig,
             },
           }
@@ -120,16 +134,24 @@ export const createWorkareaPlugin = (config?: Partial<EditorConfig>): EditorPlug
 
       let lastWidth = activePage?.width ?? runtime.config.workareaConfig.width;
       let lastHeight = activePage?.height ?? runtime.config.workareaConfig.height;
+      let lastBackground = JSON.stringify(activePage?.background ?? '#ffffff');
 
       const syncWorkareaSize = () => {
         const nextState = ctx.getState();
         const page =
           nextState.document.pages.find(p => p.id === nextState.session.activePageId) ?? nextState.document.pages[0];
         if (!page) return;
-        if (page.width !== lastWidth || page.height !== lastHeight) {
+        const backgroundKey = JSON.stringify(page.background);
+        if (page.width !== lastWidth || page.height !== lastHeight || backgroundKey !== lastBackground) {
           lastWidth = page.width;
           lastHeight = page.height;
-          instance.workarea?.set({ width: page.width, height: page.height });
+          lastBackground = backgroundKey;
+          const fill = toFabricBackground(page.background);
+          (instance as any).config.workareaConfig = {
+            ...(instance as any).config.workareaConfig,
+            background: toWorkareaBackground(page.background),
+          };
+          instance.workarea?.set({ width: page.width, height: page.height, fill });
           instance.workarea?.setCoords();
           instance.auto();
         }

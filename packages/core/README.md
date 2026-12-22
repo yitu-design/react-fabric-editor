@@ -52,6 +52,7 @@ editor.commands.undo();
 | `duplicateSelection(offset?)` / `deleteSelection()` | 复制并选中副本 / 删除 |
 | `setSelectionOpacity(value)` | `0 ~ 1`，连续调用自动合并历史 |
 | `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom` |
+| `updatePage({ background })` | 页面背景，接受 `Paint`：纯色字符串（含 `rgba`/`transparent`）或渐变对象 `{ type: 'linear' \| 'radial', angle?, stops }`（角度 0 = 左→右）；矩形/描边填充同理 |
 
 > 若只引入 `@ydesign/core/headless`（如服务端处理、纯数据测试或自研渲染器），构建产物与类型声明**零 `fabric` 依赖**。
 

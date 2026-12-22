@@ -127,6 +127,45 @@ describe('复制、删除、透明度与图层', () => {
   });
 });
 
+describe('页面背景', () => {
+  it('支持纯色、透明与渐变，并归一化停靠点', () => {
+    const e = setup([{ id: 'a' }]);
+    const page = () => e.getState().document.pages[0] as any;
+    e.commands.updatePage({ background: 'rgba(255,0,0,0.5)' });
+    expect(page().background).toBe('rgba(255,0,0,0.5)');
+    e.commands.updatePage({
+      background: { type: 'linear', angle: 450, stops: [{ offset: 1, color: '#0000ff' }, { offset: 0, color: '#ff0000' }] },
+    });
+    expect(page().background).toEqual({
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { offset: 0, color: '#ff0000' },
+        { offset: 1, color: '#0000ff' },
+      ],
+    });
+    e.commands.updatePage({ background: { bogus: true } });
+    expect(page().background.type).toBe('linear');
+  });
+
+  it('相同 mergeKey 的背景调整合并为一条历史', () => {
+    vi.useFakeTimers();
+    try {
+      const e = setup([{ id: 'a' }]);
+      for (const bg of ['#111111', '#222222', '#333333']) e.commands.updatePage({ background: bg }, 'page-background');
+      vi.advanceTimersByTime(1000);
+      e.commands.updatePage({ background: 'transparent' }, 'page-background');
+      expect((e.getState().document.pages[0] as any).background).toBe('transparent');
+      e.commands.undo();
+      expect((e.getState().document.pages[0] as any).background).toBe('#333333');
+      e.commands.undo();
+      expect((e.getState().document.pages[0] as any).background).toBe('#ffffff');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('视口与多页', () => {
   it('无渲染器时也能缩放，且受上下限约束', () => {
     const e = createEditor({ defaultPlugins: { viewport: { minZoom: 0.5, maxZoom: 2 } } });

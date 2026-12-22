@@ -177,9 +177,15 @@ pnpm --filter demo typecheck
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
    - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（26 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（32 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
-   - `pnpm build:libs`、`pnpm test`（65/65 通过：`core` 51 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+   - `pnpm build:libs`、`pnpm test`（83/83 通过：`core` 69 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+
+9. **页面背景：纯色透明度、渐变与棋盘格底纹**
+   - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。
+   - `updatePage({ background })` 接受完整 `Paint` 并可带 `mergeKey`（背景透明度/角度滑杆连续调整合并为一条历史）；矩形与图片描边同样支持渐变填充。
+   - 渲染：画板模式下渐变写入 `workarea.fill`；非画板模式下百分比坐标的渐变不能直接用作画布 `backgroundColor`（Fabric 不按画布尺寸换算坐标，只在左上小区域渐变），改由页面尺寸的底色层承接。含透明成分时额外铺棋盘格底纹（`Pattern` 矩形，`excludeFromExport`，永不进入导出）。
+   - `demo-v2` 新增背景控件：纯色/渐变切换、背景透明度滑杆（含一键透明）、渐变类型、起止色与各自透明度、角度；均只依赖公开 hooks 与 `updatePage` 命令。
 
 **v1.0.0 前的已知缺口**：`FabricRenderer` 尚不渲染 `text` 元素（`capabilities.textEditing` 目前声明为 `true`，与实际不符）；非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差。
 

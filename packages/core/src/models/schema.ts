@@ -21,6 +21,7 @@ export interface GradientStop {
 
 export interface GradientPaint {
   type: 'linear' | 'radial';
+  /** 线性渐变方向角（度，0 = 左→右，90 = 上→下，顺时针）；径向渐变忽略 */
   angle?: number;
   stops: GradientStop[];
 }

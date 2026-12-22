@@ -4,7 +4,7 @@
  */
 import { FabricRenderer, createCustomPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin } from '@ydesign/core';
 import { createEditor, createFabricEffectsPlugin, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
-import { ActiveSelection, type FabricObject } from 'fabric';
+import { ActiveSelection, Gradient, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const VIEW_W = 800;
@@ -445,5 +445,118 @@ describe('真实画布：图片裁剪', () => {
     editor.commands.undo();
     expect(element(editor, 'i1').crop).toMatchObject({ width: 120 });
     expectInSync(editor, renderer, 'i1');
+  });
+});
+
+describe('真实画布：页面背景', () => {
+  /** 读取场景坐标处实际渲染出的像素 */
+  const sample = (canvas: any, x: number, y: number) => {
+    const vpt = canvas.viewportTransform;
+    const scaleX = canvas.lowerCanvasEl.width / canvas.getWidth();
+    const scaleY = canvas.lowerCanvasEl.height / canvas.getHeight();
+    const px = Math.round((x * vpt[0] + vpt[4]) * scaleX);
+    const py = Math.round((y * vpt[3] + vpt[5]) * scaleY);
+    return [...canvas.getContext().getImageData(px, py, 1, 1).data];
+  };
+  const auxOf = (canvas: any, id: string) => canvas.getObjects().find((o: any) => o.id === id);
+  const redToBlue = {
+    type: 'linear',
+    angle: 0,
+    stops: [
+      { offset: 0, color: '#ff0000' },
+      { offset: 1, color: '#0000ff' },
+    ],
+  } as const;
+
+  it('半透明纯色背景显示棋盘格并叠加底色，改回不透明后移除', () => {
+    const { editor, canvas } = setup();
+    editor.commands.updatePage({ background: 'rgba(255, 0, 0, 0.5)' });
+    canvas.renderAll();
+    expect(auxOf(canvas, '__ydesign_checkerboard__')).toBeTruthy();
+    expect(auxOf(canvas, '__ydesign_page_background__')).toBeTruthy();
+    const grayCell = sample(canvas, 4, 4);
+    const whiteCell = sample(canvas, 12, 4);
+    expect(grayCell[0]).toBeGreaterThan(180);
+    expect(whiteCell[1] - grayCell[1]).toBeGreaterThan(12);
+
+    editor.commands.updatePage({ background: '#ffffff' });
+    canvas.renderAll();
+    expect(auxOf(canvas, '__ydesign_checkerboard__')).toBeUndefined();
+    expect(auxOf(canvas, '__ydesign_page_background__')).toBeUndefined();
+    expect(sample(canvas, 4, 4)).toEqual([255, 255, 255, 255]);
+  });
+
+  it('线性渐变背景从左到右变色，径向渐变中心更亮', () => {
+    const { editor, canvas } = setup();
+    editor.commands.updatePage({ background: redToBlue as any });
+    canvas.renderAll();
+    expect(canvas.backgroundColor).toBe('transparent');
+    expect((auxOf(canvas, '__ydesign_page_background__') as any).fill).toBeInstanceOf(Gradient);
+    const left = sample(canvas, 30, 240);
+    const right = sample(canvas, 690, 240);
+    expect(left[0] - left[2]).toBeGreaterThan(100);
+    expect(right[2] - right[0]).toBeGreaterThan(100);
+
+    editor.commands.updatePage({
+      background: {
+        type: 'radial',
+        stops: [
+          { offset: 0, color: '#ffffff' },
+          { offset: 1, color: '#000000' },
+        ],
+      } as any,
+    });
+    canvas.renderAll();
+    const center = sample(canvas, 360, 240);
+    const corner = sample(canvas, 15, 15);
+    expect(center[0] + center[1] + center[2]).toBeGreaterThan(corner[0] + corner[1] + corner[2] + 100);
+  });
+
+  it('画板模式下渐变写入 workarea，半透明时底纹位于画板之下', async () => {
+    const { editor, canvas } = setup([createWorkareaPlugin()]);
+    await flush();
+    editor.commands.updatePage({
+      background: {
+        type: 'linear',
+        angle: 0,
+        stops: [
+          { offset: 0, color: 'rgba(255, 0, 0, 0.5)' },
+          { offset: 1, color: '#0000ff' },
+        ],
+      } as any,
+    });
+    canvas.renderAll();
+    const workarea = canvas.getObjects().find((o: any) => o.id === 'workarea') as any;
+    expect(workarea.fill).toBeInstanceOf(Gradient);
+    const checker = auxOf(canvas, '__ydesign_checkerboard__');
+    expect(checker).toBeTruthy();
+    expect(canvas.getObjects().indexOf(checker)).toBeLessThan(canvas.getObjects().indexOf(workarea));
+    expect(auxOf(canvas, '__ydesign_page_background__')).toBeUndefined();
+  });
+
+  it('每页背景独立，切换页面时画布背景随之切换', () => {
+    const { editor, canvas } = setup();
+    const first = editor.getState().session.activePageId;
+    editor.commands.updatePage({ background: redToBlue as any });
+    editor.commands.addPage({ id: 'p2', name: 'p2', width: 720, height: 480, background: '#00ff00', children: [] });
+    editor.setActivePage('p2');
+    canvas.renderAll();
+    expect(canvas.backgroundColor).toBe('#00ff00');
+    const green = sample(canvas, 360, 240);
+    expect(green[1]).toBeGreaterThan(green[0]);
+    editor.setActivePage(first);
+    expect((auxOf(canvas, '__ydesign_page_background__') as any).fill).toBeInstanceOf(Gradient);
+  });
+
+  it('矩形渐变填充按方向渲染', () => {
+    const { editor, renderer, canvas } = setup();
+    editor.commands.addRect(rect('r1', 100, 100, 200, 100));
+    editor.commands.updateElement('r1', { fill: redToBlue as any });
+    canvas.renderAll();
+    expect(objectOf(renderer, 'r1').fill).toBeInstanceOf(Gradient);
+    const left = sample(canvas, 120, 150);
+    const right = sample(canvas, 280, 150);
+    expect(left[0] - left[2]).toBeGreaterThan(80);
+    expect(right[2] - right[0]).toBeGreaterThan(80);
   });
 });

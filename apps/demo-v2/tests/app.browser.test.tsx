@@ -98,3 +98,29 @@ it('底部缩放条', async () => {
   await button('适合屏幕').click();
   await expect.poll(zoomText).not.toBe('50%');
 });
+
+it('背景：透明度与渐变', async () => {
+  const alpha = page.getByRole('slider', { name: '背景透明度' });
+  await expect.element(alpha).toBeVisible();
+  await alpha.fill('60');
+  await expect.element(page.getByText('60%', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: '透明背景', exact: true }).click();
+  await expect.element(alpha).toHaveValue('0');
+
+  await button('渐变').click();
+  await expect.element(page.getByRole('slider', { name: '渐变角度' })).toBeVisible();
+  await page.getByRole('slider', { name: '渐变角度' }).fill('90');
+  await expect.element(page.getByRole('spinbutton', { name: '渐变角度数值' })).toHaveValue(90);
+
+  await page.getByRole('slider', { name: '渐变起点透明度' }).fill('40');
+  await expect.element(page.getByText('画板将显示棋盘格底纹')).toBeVisible();
+  await page.getByRole('combobox', { name: '渐变类型' }).selectOptions('radial');
+  await expect.element(page.getByRole('slider', { name: '渐变角度' })).not.toBeInTheDocument();
+
+  await button('纯色').click();
+  await expect.element(page.getByRole('slider', { name: '背景透明度' })).toBeVisible();
+  await button('撤销 (⌘Z)').click();
+  // 撤销「切回纯色」后回到径向渐变，起点透明度仍为刚才设置的 40%
+  await expect.element(page.getByRole('slider', { name: '渐变起点透明度' })).toHaveValue('40');
+});

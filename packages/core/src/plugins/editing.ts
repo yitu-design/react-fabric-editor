@@ -1,7 +1,8 @@
 import { nanoid } from 'nanoid';
 import { deepClone } from '../document/document';
 import { detachFromGroup, getElementBounds, roundGeometry, unionBounds } from '../models/geometry';
-import { GEOMETRY_EPSILON, type DesignElement, type DesignPage, type GroupElement } from '../models/schema';
+import { normalizePaint } from '../models/paint';
+import { GEOMETRY_EPSILON, type DesignElement, type DesignPage, type GroupElement, type Paint } from '../models/schema';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
 
 export type AlignMode = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
@@ -297,7 +298,10 @@ export function createEditingPlugin(): EditorPlugin {
 
       ctx.registerCommand(
         'updatePage',
-        (patch: { width?: number; height?: number; background?: string; name?: string }) => {
+        (
+          patch: { width?: number; height?: number; background?: Paint; name?: string },
+          mergeKey?: string
+        ) => {
           const state = ctx.getState();
           const activePage = state.document.pages.find(p => p.id === state.session.activePageId);
           if (!activePage) return;
@@ -305,13 +309,21 @@ export function createEditingPlugin(): EditorPlugin {
             patch.width !== undefined ? Math.max(100, Math.min(8000, Math.round(patch.width))) : activePage.width;
           const nextHeight =
             patch.height !== undefined ? Math.max(100, Math.min(8000, Math.round(patch.height))) : activePage.height;
-          ctx.transaction(tx => {
-            tx.updatePage(activePage.id, {
-              ...patch,
-              width: nextWidth,
-              height: nextHeight,
-            });
-          });
+          const background =
+            patch.background !== undefined
+              ? normalizePaint(patch.background, activePage.background, activePage)
+              : undefined;
+          ctx.transaction(
+            tx => {
+              tx.updatePage(activePage.id, {
+                ...(patch.name !== undefined ? { name: patch.name } : {}),
+                ...(background !== undefined ? { background } : {}),
+                width: nextWidth,
+                height: nextHeight,
+              });
+            },
+            mergeKey ? { mergeKey } : undefined
+          );
         }
       );
     },
