@@ -67,15 +67,7 @@ interface PluginToggles {
   imageFilters: boolean;
 }
 
-function Toolbar({
-  mode,
-  onToggleMode,
-  toggles,
-}: {
-  mode: EditorThemeMode;
-  onToggleMode: () => void;
-  toggles: PluginToggles;
-}) {
+function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onToggleMode: () => void; toggles: PluginToggles }) {
   const editor = useEditor();
   const { selectionIds, elements, angle } = useSelection();
   const cropping = useEditorState(s => Boolean(s.session.overlay?.croppingElementId));
@@ -175,28 +167,20 @@ function Toolbar({
         <button onClick={() => duplicateSelection()} disabled={selectionIds.length === 0}>
           复制 (⌘D)
         </button>
-        <button
-          onClick={() => (isLocked ? unlockSelection() : lockSelection())}
-          disabled={selectionIds.length === 0}
-        >
+        <button onClick={() => (isLocked ? unlockSelection() : lockSelection())} disabled={selectionIds.length === 0}>
           {isLocked ? '解锁' : '锁定'}
         </button>
         <button onClick={() => groupSelection()} disabled={selectionIds.length < 2}>
           组合
         </button>
-        <button
-          onClick={() => ungroupSelection()}
-          disabled={!(elements.length === 1 && elements[0].type === 'group')}
-        >
+        <button onClick={() => ungroupSelection()} disabled={!(elements.length === 1 && elements[0].type === 'group')}>
           解组
         </button>
         <button onClick={() => deleteSelection()} disabled={selectionIds.length === 0}>
           删除 (⌫)
         </button>
         <span style={{ opacity: 0.3 }}>|</span>
-        <button onClick={onToggleMode}>
-          实例主题：{mode === 'light' ? '切暗色' : '切亮色'}
-        </button>
+        <button onClick={onToggleMode}>实例主题：{mode === 'light' ? '切暗色' : '切亮色'}</button>
       </div>
 
       <div
@@ -219,48 +203,27 @@ function Toolbar({
         {selectedImage ? (
           <>
             <span>描边</span>
-            <button
-              disabled={!toggles.imageStroke}
-              onClick={() => applyImageStroke(selectedImage.id, '#000000', 0)}
-            >
+            <button disabled={!toggles.imageStroke} onClick={() => applyImageStroke(selectedImage.id, '#000000', 0)}>
               无描边
             </button>
-            <button
-              disabled={!toggles.imageStroke}
-              onClick={() => applyImageStroke(selectedImage.id, '#ef4444', 6)}
-            >
+            <button disabled={!toggles.imageStroke} onClick={() => applyImageStroke(selectedImage.id, '#ef4444', 6)}>
               红 6px
             </button>
-            <button
-              disabled={!toggles.imageStroke}
-              onClick={() => applyImageStroke(selectedImage.id, '#2563eb', 10)}
-            >
+            <button disabled={!toggles.imageStroke} onClick={() => applyImageStroke(selectedImage.id, '#2563eb', 10)}>
               蓝 10px
             </button>
             <span style={{ opacity: 0.3 }}>|</span>
             <span>滤镜</span>
-            <button
-              disabled={!toggles.imageFilters}
-              onClick={() => applyImageFilters(selectedImage.id, [])}
-            >
+            <button disabled={!toggles.imageFilters} onClick={() => applyImageFilters(selectedImage.id, [])}>
               原图
             </button>
-            <button
-              disabled={!toggles.imageFilters}
-              onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Grayscale' }])}
-            >
+            <button disabled={!toggles.imageFilters} onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Grayscale' }])}>
               黑白
             </button>
-            <button
-              disabled={!toggles.imageFilters}
-              onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Sepia' }])}
-            >
+            <button disabled={!toggles.imageFilters} onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Sepia' }])}>
               复古
             </button>
-            <button
-              disabled={!toggles.imageFilters}
-              onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Blur', blur: 0.35 }])}
-            >
+            <button disabled={!toggles.imageFilters} onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Blur', blur: 0.35 }])}>
               模糊
             </button>
             <span style={{ opacity: 0.3 }}>|</span>
@@ -277,10 +240,7 @@ function Toolbar({
             >
               {cropping ? '完成裁剪' : '裁剪图片 (或双击)'}
             </button>
-            <button
-              disabled={!toggles.imageCrop || !(selectedImage as any).crop}
-              onClick={() => editor.commands.resetImageCrop?.(selectedImage.id)}
-            >
+            <button disabled={!toggles.imageCrop || !(selectedImage as any).crop} onClick={() => editor.commands.resetImageCrop?.(selectedImage.id)}>
               重置裁剪
             </button>
           </>
@@ -292,13 +252,7 @@ function Toolbar({
   );
 }
 
-function Sidebar({
-  toggles,
-  onTogglePlugin,
-}: {
-  toggles: PluginToggles;
-  onTogglePlugin: (key: keyof PluginToggles) => void;
-}) {
+function Sidebar({ toggles, onTogglePlugin }: { toggles: PluginToggles; onTogglePlugin: (key: keyof PluginToggles) => void }) {
   const editor = useEditor();
   const { pages, activePageId, setActivePage, addPage, removePage } = usePages();
   const { selectionIds, select } = useSelection();
@@ -337,11 +291,7 @@ function Sidebar({
           ] as Array<[keyof PluginToggles, string]>
         ).map(([key, label]) => (
           <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={toggles[key]}
-              onChange={() => onTogglePlugin(key)}
-            />
+            <input type="checkbox" checked={toggles[key]} onChange={() => onTogglePlugin(key)} />
             <span>{label}</span>
           </label>
         ))}
@@ -435,9 +385,7 @@ function Sidebar({
       </div>
 
       <div>
-        <strong style={{ display: 'block', marginBottom: 8 }}>
-          图层 ({activePage?.children.length ?? 0})
-        </strong>
+        <strong style={{ display: 'block', marginBottom: 8 }}>图层 ({activePage?.children.length ?? 0})</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {(activePage?.children ?? []).map(el => (
             <div
@@ -447,9 +395,7 @@ function Sidebar({
                 padding: '6px 8px',
                 borderRadius: 4,
                 cursor: 'pointer',
-                border: selectionIds.includes(el.id)
-                  ? '1px solid var(--yd-accent)'
-                  : '1px solid var(--yd-border)',
+                border: selectionIds.includes(el.id) ? '1px solid var(--yd-accent)' : '1px solid var(--yd-border)',
               }}
             >
               {el.type} · {el.id} {el.locked ? '🔒' : ''}
@@ -461,7 +407,10 @@ function Sidebar({
       <div style={{ marginTop: 'auto', opacity: 0.75, fontSize: 12 }}>
         <div>Revision: {revision}</div>
         <div style={{ marginTop: 4, wordBreak: 'break-word' }}>
-          已注册插件 ({installed.length}): {installed.join(', ')}
+          已注册插件 ({installed.length}):{' '}
+          {installed.map(item => (
+            <span style={{ display: 'inline-block', marginRight: 4, background: '#f0f0f0', padding: '2px 4px', borderRadius: 4 }}>{item}</span>
+          ))}
         </div>
       </div>
     </aside>
@@ -484,11 +433,7 @@ export const App: React.FC = () => {
   const [editor, setEditor] = useState<HeadlessEditor | null>(null);
 
   useEffect(() => {
-    const plugins = [
-      createWorkareaPlugin(),
-      customSelectionStylePlugin,
-      createFabricEffectsPlugin(),
-    ];
+    const plugins = [createWorkareaPlugin(), customSelectionStylePlugin, createFabricEffectsPlugin()];
     if (toggles.custom) plugins.push(createCustomPlugin());
     if (toggles.resize) plugins.push(createResizePlugin());
     if (toggles.guidelines) plugins.push(createGuidelinesPlugin());
@@ -521,17 +466,9 @@ export const App: React.FC = () => {
   if (!editor) return null;
 
   return (
-    <EditorThemeScope
-      preset="default"
-      mode={mode}
-      style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--yd-bg)' }}
-    >
+    <EditorThemeScope preset="default" mode={mode} style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--yd-bg)' }}>
       <EditorProvider editor={editor}>
-        <Toolbar
-          mode={mode}
-          onToggleMode={() => setMode(m => (m === 'light' ? 'dark' : 'light'))}
-          toggles={toggles}
-        />
+        <Toolbar mode={mode} onToggleMode={() => setMode(m => (m === 'light' ? 'dark' : 'light'))} toggles={toggles} />
         <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
           <Sidebar toggles={toggles} onTogglePlugin={handleTogglePlugin} />
           <main
