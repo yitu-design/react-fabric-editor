@@ -13,15 +13,18 @@ import {
   Shadow,
   StaticCanvas,
   Textbox,
+  cache,
   filters,
   util,
   type FabricObject,
   type TMat2D,
 } from 'fabric';
 import { resolveExportDimensions, scaleCropForOriginal } from '../../models/export';
-import { roundGeometry } from '../../models/geometry';
+import { embedDpi } from '../../models/image-dpi';
+import { resizeFromTopLeft, roundGeometry } from '../../models/geometry';
 import { gradientToFabricOptions, normalizePaint, paintHasAlpha } from '../../models/paint';
 import { getPolygonPoints, getStarPoints } from '../../models/shapes';
+import { foldTextScale, fromFabricTextStyles, toFabricTextStyles, type TextEditingState } from '../../models/text';
 import type { Paint } from '../../models/schema';
 import {
   GEOMETRY_EPSILON,
@@ -31,6 +34,8 @@ import {
   type GroupElement,
   type ImageElement,
   type ShapeElement,
+  type TextElement,
+  type TextStyleRange,
 } from '../../models/schema';
 import { LineObject } from './line-object';
 import { PARAM_ACTION } from './param-control';
@@ -51,8 +56,82 @@ const idOf = (obj: FabricObject | undefined): string | undefined => (obj as any)
 /** 模型 Paint -> Fabric 填充（纯色字符串或 Gradient 实例）；仅供渲染层使用 */
 function toFabricFill(paint: Paint, fallback: string): string | Gradient<string, any> {
   const normalized = normalizePaint(paint, fallback);
-  return typeof normalized === 'string' ? normalized : new Gradient(gradientToFabricOptions(normalized) as any);
+  if (typeof normalized === 'string') return normalized;
+  const gradient = new Gradient<string, any>(gradientToFabricOptions(normalized) as any);
+  gradientPaints.set(gradient, normalized);
+  return gradient;
 }
+
+/** 渐变实例对应的模型 Paint，读回局部样式时不必从坐标反推 */
+const gradientPaints = new WeakMap<object, Paint>();
+
+const PAINT_KEYS = ['fill', 'stroke'] as const;
+
+/** 同一段文字共用一个渐变实例：Fabric 按引用判断相邻文字的样式是否相同 */
+const charGradients = new WeakMap<object, string | Gradient<string, any>>();
+
+function toFabricCharStyle(style: Record<string, unknown>): Record<string, unknown> {
+  const next = { ...style };
+  for (const key of PAINT_KEYS) {
+    const paint = next[key] as Paint | undefined;
+    if (!paint || typeof paint === 'string') continue;
+    if (!charGradients.has(paint)) charGradients.set(paint, toFabricFill(paint, '#000000'));
+    next[key] = charGradients.get(paint);
+  }
+  return next;
+}
+
+/** Fabric 导出 SVG 时只输出整体填充的渐变定义，局部渐变会引用不存在的 id 而不显示，在此补上 */
+function includeCharGradients(obj: FabricObject): void {
+  if (obj instanceof Group) return obj.getObjects().forEach(includeCharGradients);
+  if (!(obj instanceof Textbox)) return;
+  const gradients = new Set<Gradient<string, any>>();
+  for (const line of Object.values(obj.styles)) {
+    for (const style of Object.values(line)) {
+      for (const key of PAINT_KEYS) if (style[key] instanceof Gradient) gradients.add(style[key] as Gradient<string, any>);
+    }
+  }
+  if (gradients.size === 0) return;
+  const toSVG = obj._toSVG.bind(obj);
+  obj._toSVG = () => [...[...gradients].map(gradient => gradient.toSVG(obj)), ...toSVG()];
+}
+
+function fromFabricCharStyle(style: Record<string, unknown>): Record<string, unknown> {
+  const next = { ...style };
+  for (const key of PAINT_KEYS) {
+    const value = next[key];
+    if (value instanceof Gradient) next[key] = gradientPaints.get(value) ?? normalizePaint(value.toObject(), '#000000');
+  }
+  return next;
+}
+
+/** 文字内容、样式与换行宽度；测量与渲染共用，保证两者结果一致 */
+function toTextboxProps(el: TextElement) {
+  return {
+    text: el.text,
+    width: el.width,
+    fontFamily: el.fontFamily,
+    fontSize: el.fontSize,
+    fontWeight: el.fontWeight ?? 'normal',
+    fontStyle: el.fontStyle ?? 'normal',
+    underline: el.underline ?? false,
+    linethrough: el.linethrough ?? false,
+    charSpacing: el.charSpacing ?? 0,
+    textAlign: el.textAlign ?? 'left',
+    lineHeight: el.lineHeight ?? 1.2,
+    splitByGrapheme: el.splitByGrapheme ?? false,
+    // 关闭自动换行时空格处也不断行；在此固定，排版结果才不受是否安装其他插件影响
+    _wordJoiners: /[\t\r]/,
+    styles: toFabricTextStyles(el.styles, el.text, toFabricCharStyle),
+  };
+}
+
+const collectTexts = (elements: readonly DesignElement[]): TextElement[] =>
+  elements.flatMap(el => (el.type === 'group' ? collectTexts(el.children) : el.type === 'text' ? [el] : []));
+
+const FONT_TIMEOUT = 6000;
+const MEASURE_CACHE_LIMIT = 1000;
+
 /** 当前版本尚未渲染的元素类型（含组内），导出时用于提示而不是静默缺失 */
 function listUnrendered(elements: readonly DesignElement[]): string[] {
   return elements.flatMap(el =>
@@ -103,6 +182,10 @@ export class FabricRenderer implements Renderer {
   private models = new WeakMap<FabricObject, DesignElement>();
   /** 已解码的图片，避免撤销或切页重建对象时闪烁 */
   private imageCache = new Map<string, HTMLImageElement>();
+  /** 相同内容与样式的文字尺寸；字体加载后清空 */
+  private textSizes = new Map<string, { width: number; height: number }>();
+  private editingText: Textbox | null = null;
+  private reportedEditing: TextEditingState | null = null;
   private selectedIds: readonly string[] = [];
   private lastViewport: Viewport | null = null;
   /** 透明背景时的棋盘格底纹与半透明底色层（非文档元素，复用同一对象） */
@@ -168,6 +251,8 @@ export class FabricRenderer implements Renderer {
     });
     this.canvas = canvas;
     this.bindCanvasEvents(canvas);
+    this.bindTextEvents(canvas);
+    this.watchFonts();
 
     for (const listener of Array.from(this.mountListeners)) {
       const cleanup = listener(canvas);
@@ -180,6 +265,8 @@ export class FabricRenderer implements Renderer {
   public render(page: DesignPage): void {
     const canvas = this.canvas;
     if (!canvas) return;
+    // 撤销等操作会重建全部对象，正在编辑的文字需要恢复编辑状态与光标
+    const editing = this.reportedEditing;
     this.withCoreGuard(() => {
       canvas.discardActiveObject();
       // 只移除文档元素，保留画板与标尺参考线等辅助对象
@@ -211,6 +298,7 @@ export class FabricRenderer implements Renderer {
 
       for (const el of page.children) this.addElement(el);
       this.applySelection();
+      if (editing && this.selectedIds.includes(editing.elementId)) this.startTextEditing(editing.elementId, editing);
       canvas.requestRenderAll();
     });
   }
@@ -315,19 +403,21 @@ export class FabricRenderer implements Renderer {
       .filter((obj): obj is FabricObject => Boolean(obj));
     const active = canvas.getActiveObjects();
     if (active.length === objects.length && objects.every(obj => active.includes(obj))) {
-      this.syncSelectionLock();
+      this.syncSelectionControls();
       return;
     }
     canvas.discardActiveObject();
     if (objects.length === 1) canvas.setActiveObject(objects[0]);
     else if (objects.length > 1) canvas.setActiveObject(new ActiveSelection(objects, { canvas }));
-    this.syncSelectionLock();
+    this.syncSelectionControls();
   }
 
-  /** 多选中含锁定元素时，整个选区不可拖拽变换 */
-  private syncSelectionLock(): void {
+  /** 多选中含锁定元素时，整个选区不可拖拽变换；含文字时只保留四角控制点，避免把文字拉变形 */
+  private syncSelectionControls(): void {
     const active = this.canvas?.getActiveObject();
     if (!(active instanceof ActiveSelection)) return;
+    const stretchable = !active.getObjects().some(obj => obj instanceof Textbox);
+    active.setControlsVisibility({ ml: stretchable, mr: stretchable, mt: stretchable, mb: stretchable });
     this.setLocked(
       active,
       active.getObjects().some(obj => this.models.get(obj)?.locked)
@@ -373,15 +463,20 @@ export class FabricRenderer implements Renderer {
       if (format === 'jpeg') {
         canvas.insertAt(0, new Rect({ originX: 'left', originY: 'top', left: 0, top: 0, width: page.width, height: page.height, strokeWidth: 0, fill: '#ffffff' }));
       }
-      const output = canvas.toCanvasElement(dims.multiplier);
+      // 加上微小余量，避免浮点误差使画布少一个像素
+      const output = canvas.toCanvasElement(dims.multiplier, {
+        width: (dims.width + 0.01) / dims.multiplier,
+        height: (dims.height + 0.01) / dims.multiplier,
+      });
       try {
-        return await new Promise<Blob>((resolve, reject) => {
+        const blob = await new Promise<Blob>((resolve, reject) => {
           output.toBlob(
             result => (result ? resolve(result) : reject(new Error(`导出失败：浏览器无法生成 ${output.width} × ${output.height} 的图片，请降低倍率`))),
             `image/${format}`,
             options.quality ?? 1
           );
         });
+        return options.size || options.dpi ? await embedDpi(blob, dims.dpi) : blob;
       } finally {
         // 立即释放位图内存，不等垃圾回收
         output.width = output.height = 0;
@@ -390,13 +485,14 @@ export class FabricRenderer implements Renderer {
   }
 
   public async exportSVG(page: DesignPage, options: ExportOptions = {}): Promise<string> {
-    return this.withExportCanvas(page, options, async canvas =>
-      canvas.toSVG({
+    return this.withExportCanvas(page, options, async canvas => {
+      canvas.getObjects().forEach(includeCharGradients);
+      return canvas.toSVG({
         viewBox: { x: 0, y: 0, width: page.width, height: page.height },
         width: String(page.width),
         height: String(page.height),
-      })
-    );
+      });
+    });
   }
 
   /** 导出前将带 `originalSrc` 的图片替换为高清原图；若有裁剪，按两图尺寸比例换算裁剪框 */
@@ -441,6 +537,7 @@ export class FabricRenderer implements Renderer {
    */
   private async withExportCanvas<T>(page: DesignPage, options: ExportOptions, run: (canvas: StaticCanvas) => Promise<T>): Promise<T> {
     const resolvedChildren = await this.resolveExportElements(page.children, options.ignoreMissingImages);
+    await this.loadFonts(collectTexts(resolvedChildren));
     const objects = resolvedChildren
       .map(el => this.createObject(el))
       .filter((obj): obj is FabricObject => Boolean(obj));
@@ -463,6 +560,31 @@ export class FabricRenderer implements Renderer {
     }
   }
 
+  /** 等待文字用到的字体加载完成，避免导出成后备字体；加载失败或超时则按现状导出 */
+  private async loadFonts(texts: readonly TextElement[]): Promise<void> {
+    if (!document.fonts || texts.length === 0) return;
+    const requests = new Map<string, string>();
+    for (const el of texts) {
+      for (const style of [{}, ...(el.styles ?? []).map(range => range.style)]) {
+        const { fontStyle, fontWeight, fontFamily } = { ...el, ...style };
+        requests.set(`${fontStyle ?? 'normal'} ${fontWeight ?? 'normal'} 16px "${fontFamily}"`, el.text);
+      }
+    }
+    const pending = [...requests].filter(([font, text]) => {
+      try {
+        return !document.fonts.check(font, text);
+      } catch {
+        return false;
+      }
+    });
+    if (pending.length === 0) return;
+    await Promise.race([
+      Promise.allSettled(pending.map(([font, text]) => document.fonts.load(font, text))),
+      new Promise(resolve => setTimeout(resolve, FONT_TIMEOUT)),
+    ]);
+    cache.clearFontCache();
+  }
+
   public onInput(listener: (input: RendererInput) => void): () => void {
     this.inputListeners.add(listener);
     return () => {
@@ -478,6 +600,9 @@ export class FabricRenderer implements Renderer {
     this.mountCleanups = [];
     this.objectMap.clear();
     this.imageCache.clear();
+    this.textSizes.clear();
+    this.editingText = null;
+    this.reportedEditing = null;
     this.lastViewport = null;
     this.checkerboard = null;
     this.backgroundTint = null;
@@ -502,6 +627,9 @@ export class FabricRenderer implements Renderer {
     this.inputListeners.clear();
     this.objectMap.clear();
     this.imageCache.clear();
+    this.textSizes.clear();
+    this.editingText = null;
+    this.reportedEditing = null;
     this.lastViewport = null;
     this.checkerboard = null;
     this.backgroundTint = null;
@@ -589,6 +717,8 @@ export class FabricRenderer implements Renderer {
       obj = this.createImage(el);
     } else if (el.type === 'text') {
       obj = new Textbox(el.text, { width: el.width });
+      // 上下控制点只会把文字拉变形；高度由排版决定
+      obj.setControlsVisibility({ mt: false, mb: false });
     } else {
       return null;
     }
@@ -608,7 +738,9 @@ export class FabricRenderer implements Renderer {
       // nonScaling：投影保持文档中的像素值，拖动缩放时不会先变大再跳回
       shadow: el.shadow ? new Shadow({ ...el.shadow, nonScaling: true }) : null,
     });
-    this.setLocked(obj, el.locked);
+    // 编辑文字时由 Fabric 接管移动锁定，结束后再恢复
+    if (el.locked && obj === this.editingText) this.editingText.exitEditing();
+    if (obj !== this.editingText) this.setLocked(obj, el.locked);
 
     if (el.type === 'rect' || el.type === 'shape' || el.type === 'image' || el.type === 'line' || el.type === 'text') {
       const strokeWidth = el.strokeWidth ?? 0;
@@ -629,23 +761,7 @@ export class FabricRenderer implements Renderer {
     if (el.type === 'line') {
       obj.set({ startMarker: el.startMarker ?? 'none', endMarker: el.endMarker ?? 'none' } as Partial<LineObject>);
     }
-    if (obj instanceof Textbox && el.type === 'text') {
-      obj.set({
-        text: el.text,
-        fontFamily: el.fontFamily,
-        fontSize: el.fontSize,
-        fill: toFabricFill(el.fill, '#111827'),
-        fontWeight: el.fontWeight ?? 'normal',
-        fontStyle: el.fontStyle ?? 'normal',
-        underline: el.underline ?? false,
-        linethrough: el.linethrough ?? false,
-        charSpacing: el.charSpacing ?? 0,
-        textAlign: el.textAlign ?? 'left',
-        lineHeight: el.lineHeight ?? 1.2,
-        editable: !el.locked,
-        ...(el.styles ? { styles: el.styles as any } : {}),
-      });
-    }
+    if (obj instanceof Textbox && el.type === 'text') this.syncText(obj, el, prev as TextElement | undefined);
     if (el.type === 'rect') {
       obj.set({ fill: toFabricFill(el.fill, '#cccccc'), rx: el.rx ?? 0, ry: el.ry ?? 0 });
     }
@@ -679,16 +795,34 @@ export class FabricRenderer implements Renderer {
     } else if (el.type === 'shape') {
       this.syncShapeSize(obj, el);
     } else if (obj instanceof Textbox && el.type === 'text') {
-      obj.set({ width: el.width, scaleX: el.scaleX, scaleY: el.scaleY });
-      obj.initDimensions();
-      // Textbox 的高度由排版内容决定，保持左上角与文档 (x, y) 对齐
-      obj.set({
-        left: el.x + el.width / 2 - (parent ? parent.width / 2 : 0),
-        top: el.y + obj.height / 2 - (parent ? parent.height / 2 : 0),
-      });
+      obj.set({ scaleX: el.scaleX, scaleY: el.scaleY });
+      this.placeText(obj, el, parent);
     } else {
       obj.set({ width: el.width, height: el.height, scaleX: el.scaleX, scaleY: el.scaleY });
     }
+    obj.setCoords();
+  }
+
+  private syncText(obj: Textbox, el: TextElement, prev?: TextElement): void {
+    const { text, styles, ...rest } = toTextboxProps(el);
+    // 输入法组字等尚未写回文档的内容以画布为准，只有文档内容变化时才覆盖
+    const pending = obj === this.editingText && prev?.text === el.text && obj.text !== el.text;
+    obj.set({ ...rest, ...(pending ? {} : { text, styles: styles as any }), fill: toFabricFill(el.fill, '#111827'), editable: !el.locked });
+    if (obj !== this.editingText || pending) return;
+    const input = obj.hiddenTextarea;
+    if (input && input.value !== text) {
+      input.value = text;
+      this.selectText(obj, obj.selectionStart, obj.selectionEnd);
+    }
+  }
+
+  /** 高度由排版决定，尺寸变化时保持左上角不动 */
+  private placeText(obj: Textbox, el: TextElement, parent?: GroupElement): void {
+    const box = resizeFromTopLeft(el, obj.width, obj.height);
+    obj.set({
+      left: box.x + box.width / 2 - (parent ? parent.width / 2 : 0),
+      top: box.y + box.height / 2 - (parent ? parent.height / 2 : 0),
+    });
     obj.setCoords();
   }
 
@@ -861,14 +995,16 @@ export class FabricRenderer implements Renderer {
     const update: TransformUpdate = { id: el.id, x: 0, y: 0, rotation: normalizeAngle(roundGeometry(angle)) };
     const visualW = obj.width * Math.abs(scaleX);
     const visualH = obj.height * Math.abs(scaleY);
+    const resized = Math.abs(visualW - el.width * el.scaleX) > GEOMETRY_EPSILON || Math.abs(visualH - el.height * el.scaleY) > GEOMETRY_EPSILON;
     let { width, height } = el;
     if (el.type === 'group') {
       if (Math.abs(visualW - width * el.scaleX) > GEOMETRY_EPSILON) update.scaleX = Math.abs(scaleX);
       if (Math.abs(visualH - height * el.scaleY) > GEOMETRY_EPSILON) update.scaleY = Math.abs(scaleY);
-    } else if (
-      Math.abs(visualW - width * el.scaleX) > GEOMETRY_EPSILON ||
-      Math.abs(visualH - height * el.scaleY) > GEOMETRY_EPSILON
-    ) {
+    } else if (resized && el.type === 'text') {
+      const folded = foldTextScale({ ...el, width: obj.width, height: obj.height }, Math.abs(scaleX), Math.abs(scaleY));
+      ({ width, height } = folded);
+      Object.assign(update, folded);
+    } else if (resized) {
       // 叶子元素的缩放直接折算进宽高
       width = roundGeometry(visualW);
       height = roundGeometry(visualH);
@@ -909,7 +1045,7 @@ export class FabricRenderer implements Renderer {
         .getActiveObjects()
         .map(idOf)
         .filter((id): id is string => Boolean(id));
-      this.syncSelectionLock();
+      this.syncSelectionControls();
       this.emitInput({ type: 'selection:change', ids: this.selectedIds });
     };
     canvas.on('selection:created', onSelectionChange);
@@ -962,6 +1098,16 @@ export class FabricRenderer implements Renderer {
       }
     };
 
+    const defaultScaleKey = canvas.uniScaleKey;
+    canvas.on('before:transform', ({ transform }) => {
+      const { target, action } = transform;
+      const objects = target instanceof ActiveSelection ? target.getObjects() : [target];
+      // 文字只能等比缩放（按 Shift 也不拉伸），缩放结果才能折算成字号
+      canvas.uniScaleKey = objects.some(obj => obj instanceof Textbox) ? null : defaultScaleKey;
+      // 拖动左右边改变宽度时保持顶部不动，换行增减只影响底部；按住 Alt 仍从中心展开
+      if (target instanceof Textbox && action === 'resizing' && transform.originX !== 'center') transform.originY = 'top';
+    });
+
     canvas.on('object:moving', e => schedulePreview(e.target));
     canvas.on('object:scaling', e => {
       this.keepCornerRadius(e.target);
@@ -969,26 +1115,166 @@ export class FabricRenderer implements Renderer {
     });
     canvas.on('object:rotating', e => schedulePreview(e.target));
     canvas.on('object:resizing', e => schedulePreview(e.target));
-    canvas.on('text:editing:exited', ({ target }) => {
-      if (!(target instanceof Textbox)) return;
-      const el = this.models.get(target);
-      if (!el || el.type !== 'text') return;
-      const width = roundGeometry(target.width);
-      const height = roundGeometry(target.height);
-      const x = roundGeometry(target.left - width / 2);
-      const y = roundGeometry(target.top - height / 2);
-      if (target.text !== el.text || Math.abs(height - el.height) > GEOMETRY_EPSILON || Math.abs(width - el.width) > GEOMETRY_EPSILON) {
-        this.emitInput({ type: 'text:commit', id: el.id, text: target.text, x, y, width, height });
-      }
-    });
     canvas.on('object:modified', e => {
       this.cancelPendingPreview();
-      // 参数控制点（圆角、内径）不改变几何，由对应插件以命令写回
-      if (!e.target || isCropping(e.target) || e.action === PARAM_ACTION) return;
+      // 参数控制点（圆角、内径）不改变几何，由对应插件以命令写回；文字编辑结束由 commitText 写回
+      if (!e.target || (e.target instanceof Textbox && !e.transform) || isCropping(e.target) || e.action === PARAM_ACTION) return;
       const updates = this.readTransforms(e.target);
       if (updates.length > 0) {
         this.emitInput({ type: 'transform:commit', updates });
       }
     });
+  }
+
+  // ==================== 文字编辑 ====================
+
+  public measureText(el: TextElement): { width: number; height: number } | null {
+    if (!this.canvas) return null;
+    const { text, width, fontFamily, fontSize, fontWeight, fontStyle, charSpacing, lineHeight, splitByGrapheme, styles } = el;
+    const key = JSON.stringify([text, width, fontFamily, fontSize, fontWeight, fontStyle, charSpacing, lineHeight, splitByGrapheme, styles]);
+    let size = this.textSizes.get(key);
+    if (!size) {
+      const { text: content, ...props } = toTextboxProps(el);
+      const box = new Textbox(content, props as any);
+      size = { width: roundGeometry(box.width), height: roundGeometry(box.height) };
+      if (this.textSizes.size >= MEASURE_CACHE_LIMIT) this.textSizes.clear();
+      this.textSizes.set(key, size);
+    }
+    return size;
+  }
+
+  /** 缺省全选文字，便于直接输入替换 */
+  public startTextEditing(id: string, range?: { start: number; end: number }): boolean {
+    const canvas = this.canvas;
+    const obj = this.objectMap.get(id);
+    if (!canvas || !(obj instanceof Textbox) || !obj.editable || !obj.visible) return false;
+    if (canvas.getActiveObject() !== obj) canvas.setActiveObject(obj);
+    obj.enterEditing();
+    if (range) this.selectText(obj, range.start, range.end);
+    else obj.selectAll();
+    this.reportEditing();
+    canvas.requestRenderAll();
+    return true;
+  }
+
+  public stopTextEditing(): void {
+    this.editingText?.exitEditing();
+    this.canvas?.requestRenderAll();
+  }
+
+  private selectText(obj: Textbox, start: number, end: number): void {
+    const length = obj._text.length;
+    obj.selectionStart = Math.min(start, length);
+    obj.selectionEnd = Math.min(end, length);
+    obj._updateTextarea();
+  }
+
+  /** 编辑状态与选区始终上报（包括由 Core 触发的变化），供命令与界面判断样式作用范围 */
+  private reportEditing(): void {
+    const obj = this.editingText;
+    const elementId = obj?.isEditing ? idOf(obj) : undefined;
+    const next = obj && elementId ? { elementId, start: obj.selectionStart, end: obj.selectionEnd } : null;
+    const last = this.reportedEditing;
+    if (next?.elementId === last?.elementId && next?.start === last?.start && next?.end === last?.end) return;
+    this.reportedEditing = next;
+    for (const listener of Array.from(this.inputListeners)) listener({ type: 'text:editing', editing: next });
+  }
+
+  /** 把画布上的文字与局部样式写回文档 */
+  private commitText(obj: Textbox, finished = false): void {
+    const el = this.models.get(obj);
+    if (!this.canvas || el?.type !== 'text' || this.objectMap.get(el.id) !== obj) return;
+    const text = obj.text;
+    const styles: TextStyleRange[] | undefined = fromFabricTextStyles(obj.styles, text, fromFabricCharStyle);
+    const removed = finished && text === '';
+    if (!removed && text === el.text && JSON.stringify(styles) === JSON.stringify(el.styles)) return;
+    this.emitInput({ type: 'text:commit', id: el.id, text, styles, finished, ...resizeFromTopLeft(el, obj.width, obj.height) });
+  }
+
+  private bindTextEvents(canvas: Canvas): void {
+    let release: (() => void) | null = null;
+    // 输入法组字过程中不写回，避免拼音进入文档与历史
+    let composing = false;
+
+    canvas.on('text:editing:entered', ({ target }) => {
+      if (!(target instanceof Textbox) || !this.models.has(target)) return;
+      this.editingText = target;
+      composing = false;
+      const input = target.hiddenTextarea;
+      if (input) {
+        input.dataset.ydesignTextInput = '';
+        input.addEventListener('compositionstart', () => (composing = true));
+        input.addEventListener('compositionend', () => {
+          composing = false;
+          this.commitText(target);
+        });
+      }
+      // 点过工具栏后焦点不在输入框，继续打字时把焦点还给文字
+      const refocus = (e: KeyboardEvent) => {
+        const from = e.target as HTMLElement | null;
+        if (from === input || from?.closest?.('input, textarea, select, [contenteditable]')) return;
+        if (from?.closest?.('button') && [' ', 'Enter', 'Tab'].includes(e.key)) return;
+        input?.focus({ preventScroll: true });
+      };
+      window.addEventListener('keydown', refocus, true);
+      release = () => window.removeEventListener('keydown', refocus, true);
+      this.reportEditing();
+    });
+
+    // Fabric 在更新选区之前触发该事件，延后读取才能得到新选区
+    canvas.on('text:selection:changed', () => queueMicrotask(() => this.reportEditing()));
+
+    canvas.on('text:changed', ({ target }) => {
+      if (!(target instanceof Textbox)) return;
+      const el = this.models.get(target);
+      if (el?.type !== 'text') return;
+      this.placeText(target, el);
+      if (!composing) this.commitText(target);
+      queueMicrotask(() => this.reportEditing());
+    });
+
+    canvas.on('text:editing:exited', ({ target }) => {
+      if (!(target instanceof Textbox)) return;
+      release?.();
+      release = null;
+      if (this.editingText === target) this.editingText = null;
+      this.reportEditing();
+      const el = this.models.get(target);
+      if (el) this.setLocked(target, el.locked);
+      // 由 Core 触发的退出（如切换选区）正处于文档更新过程中，稍后再写回
+      if (this.isApplyingFromCore) queueMicrotask(() => this.commitText(target, true));
+      else this.commitText(target, true);
+    });
+
+    this.mountCleanups.push(() => release?.());
+  }
+
+  /** 字体加载完成后重新排版：Fabric 会缓存字符宽度，不清除会一直沿用后备字体的宽度 */
+  private watchFonts(): void {
+    const { fonts } = document;
+    if (!fonts?.addEventListener) return;
+    const relayout = (obj: FabricObject, parent?: GroupElement) => {
+      const el = this.models.get(obj);
+      if (obj instanceof Group && el?.type === 'group') {
+        obj.getObjects().forEach(child => relayout(child, el));
+      } else if (obj instanceof Textbox && el?.type === 'text') {
+        // 上次排版可能被后备字体的单词撑宽，恢复文档宽度后再计算
+        obj.set({ width: el.width });
+        obj.initDimensions();
+        this.placeText(obj, el, parent);
+      }
+      obj.set('dirty', true);
+    };
+    const onLoaded = (event: Event) => {
+      const loaded = (event as FontFaceSetLoadEvent).fontfaces ?? [];
+      if (loaded.length === 0) return;
+      for (const face of loaded) cache.clearFontCache(face.family.replace(/^["']|["']$/g, ''));
+      this.textSizes.clear();
+      this.withCoreGuard(() => this.objectMap.forEach(obj => relayout(obj)));
+      this.canvas?.requestRenderAll();
+      this.emitInput({ type: 'text:layout' });
+    };
+    fonts.addEventListener('loadingdone', onLoaded);
+    this.mountCleanups.push(() => fonts.removeEventListener('loadingdone', onLoaded));
   }
 }

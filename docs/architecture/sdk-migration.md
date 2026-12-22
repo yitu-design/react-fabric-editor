@@ -177,9 +177,9 @@ pnpm --filter demo typecheck
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
    - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。图层列表最上层在前（文档 `children` 仍为自下而上），已到顶/到底时对应的图层按钮禁用。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（74 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（92 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
-   - `pnpm build:libs`、`pnpm test`（102/102 通过：`core` 88 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+   - `pnpm build:libs`、`pnpm test`（116/116 通过：`core` 102 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
 9. **页面背景：纯色透明度、渐变与棋盘格底纹**
    - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。
@@ -210,7 +210,7 @@ pnpm --filter demo typecheck
    - 导出前等待全部图片加载；有图片加载失败时中止并报错，传 `ignoreMissingImages: true` 可用灰色占位继续。JPEG 自动铺白底。
    - 导出时关闭叶子对象的缓存：Fabric 的缓存有尺寸上限，大倍率下会先画小图再放大而发糊。半透明或带投影的组仍保留缓存，以保证效果正确，这类组在大倍率下仍可能偏软。
    - 旧格式导入（[`models/legacy-converter.ts`](../../packages/core/src/models/legacy-converter.ts)）按 Fabric 的约定换算：类型名大小写均可（Fabric 6+ 序列化为 `Rect`）；`left/top` 是含描边外框上原点的位置，需经中心点换算；组内坐标以组中心为原点；缩放折算进宽高、描边和圆角。早先直接把 `left/top` 赋给 `x/y`，且只识别小写类型，真实旧文件会错位或整个元素不显示。
-   - 限制：旧格式的斜切（`skewX/skewY`）不支持；未裁剪过的图片在 v2 中不记录源图像素尺寸，导出为旧格式时以显示尺寸代替，旧编辑器打开后可能只显示图片的一部分；`text` 与未知类型尚不渲染，导出时会在控制台列出。
+   - 限制：旧格式的斜切（`skewX/skewY`）不支持；未裁剪过的图片在 v2 中不记录源图像素尺寸，导出为旧格式时以显示尺寸代替，旧编辑器打开后可能只显示图片的一部分；未知类型尚不渲染，导出时会在控制台列出。
 
 14. **图形参数、直线与拖拽绘制（图形工具第 2 期）**
    - `shape` 命令从 `editing` 移到独立的 `shapes` 插件（默认启用），新增 `updateShapeGeometry`、`addLine`、`swapLineMarkers`；样式新增 `strokeCap`、`strokeJoin`、`startMarker`、`endMarker`。
@@ -223,5 +223,17 @@ pnpm --filter demo typecheck
    - 导出模型新增 [`models/export.ts`](../../packages/core/src/models/export.ts)：支持按物理尺寸 + DPI（`cm`/`mm`/`in`/`px`）换算像素、按单边与总像素面积评估预算、`inspectExport` 命令返回预估内存与低分辨率图片提示；`ImageElement` 新增可选 `originalSrc` 字段，导出时自动替换预览图并按比例换算裁剪框。
    - 补齐 `TextElement` 渲染与双击原地编辑：`FabricRenderer` 映射为 Fabric 原生 `Textbox`，退出编辑自动通过 `text:commit` 写回文档并记录历史；新增 `addText` 命令与基础排版字段（`fontWeight` / `fontStyle` / `underline` / `linethrough` / `charSpacing` / 描边），位图与 SVG 导出均已包含文字。
 
-**v1.0.0 前的已知缺口**：非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差；`react-editor` 构建时 `app.tsx`、`toolbar/toolbar.tsx` 的 styled-components 导出报 TS2742，缺少 `toolbar` 类型声明，导致根目录 `pnpm typecheck` 在 `demo-iframe` 失败。
+16. **文字编辑**
+   - **数据格式**：`styles` 改为与引擎无关的位置范围 `[{ start, end, style }]`（按字计数，换行符算一个，自动换行不影响），只记录与整体不同的属性。旧格式与开发阶段的 v2 文档读入时自动转换，导出旧格式时换回 Fabric 的数组格式，局部渐变一并换算。新增 `splitByGrapheme`：新建默认 `true`；旧文件缺省按 `false`、缺省行高按 Fabric 的 1.16 读入。
+   - **自动换行**：关闭时空格处也不断行（沿用旧版 `CustomHandler` 的规则）。该规则固定在渲染器内，不再依赖是否安装插件。
+   - **尺寸**：文字高度由 `Renderer.measureText` 在事务提交前测量并写入同一条历史，保持左上角不动（含旋转）。字体加载完成后自动重排，以 `source: 'layout'` 提交，不进入历史。
+   - **缩放**：四角只能等比缩放，字号（含局部字号）与宽度同步变化；左右边只改宽度；去掉上下控制点，含文字的多选也只保留四角。解组同样折算字号。
+   - **编辑**：输入实时写回文档，连续输入合并为一条历史；输入法组字完成后才写回。编辑中撤销、重做会恢复光标并保持编辑状态。清空后退出会删除元素。编辑状态见 `session.overlay.textEditing`。
+   - **导出**：导出前等待字体加载；补上 Fabric 缺失的局部渐变 SVG 定义。
+   - **已知限制**：文档 `fonts` 中的字体地址尚不会自动加载，需业务侧先加载字体；只有光标、没有选区时设置样式会作用于整段文字，与旧版一致；非等比缩放的组解组后，文字保留 `scaleX / scaleY`。
+17. **修正大尺寸导出第 1 步**
+   - 目标尺寸与页面比例不同时，此前报告的高度与实际图片不符，现在统一为目标范围内等比缩放。
+   - 原图未加载时不再用预览图代替判断，改为列入 `unverifiedImages`；裁剪后的原图只计算裁剪框内像素。
+   - DPI 写入 PNG / JPEG 元数据；单边默认上限由 16384 调整为 32767，面积上限不变。
 
+**v1.0.0 前的已知缺口**：非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差；`react-editor` 构建时 `app.tsx`、`toolbar/toolbar.tsx` 的 styled-components 导出报 TS2742，缺少 `toolbar` 类型声明，导致根目录 `pnpm typecheck` 在 `demo-iframe` 失败。

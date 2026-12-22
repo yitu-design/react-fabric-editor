@@ -53,19 +53,23 @@ editor.commands.undo();
 | `setSelectionOpacity(value)` | `0 ~ 1`，连续调用自动合并历史 |
 | `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom`，默认范围 0.1～3 |
 | `exportJSON(opts?)` / `importJSON(input)` | 导出标准 v2 JSON Schema / 导入 JSON（兼容旧版）并重新渲染 |
-| `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；支持 `multiplier` 或物理尺寸 `size: { width, height, unit, dpi }`；自动用 `originalSrc` 替换预览图；缺省为当前页，`pageId` 指定其他页 |
-| `inspectExport(opts?)` | 导出前诊断：返回最终像素、预估内存、是否超出客户端安全预算，以及分辨率偏低的图片列表 |
+| `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；支持 `multiplier` 或物理尺寸 `size: { width, height, unit, dpi }`（在该范围内等比缩放，DPI 写入 PNG / JPEG 文件）；有图片加载失败时中止，`ignoreMissingImages: true` 则用灰色占位继续；自动用 `originalSrc` 替换预览图；缺省为当前页，`pageId` 指定其他页 |
+| `inspectExport(opts?)` | 导出前诊断：返回最终像素、预估内存、是否超出客户端安全预算，分辨率偏低的图片（`lowResolutionImages`）与尚未加载、无法判断的图片（`unverifiedImages`） |
 | `addShape(props)` / `replaceShape(geometry)` | 添加或替换图形（`ellipse` / `polygon` / `star` / `path`），替换保留位置与样式 |
 | `updateShapeGeometry(patch)` | 调整选中图形的 `sides`（3～20）/ `points`（3～20）/ `innerRatio`（0.1～0.95） |
 | `addLine(props)` / `swapLineMarkers()` | 添加直线或箭头，可用 `start` / `end` 两个端点；交换两端样式 |
 | `startDrawing(tool)` / `cancelDrawing()` | 拖拽绘制，需安装 `createDrawPlugin()`；`tool` 为 `{ type: 'rect' \| 'line' \| 'shape', geometry?, aspect?, style? }` |
 | `flipSelection(direction)` | `horizontal` / `vertical`；单选原地翻转，多选整体镜像 |
 | `setSelectionStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `strokeDash`（描边宽度的倍数）/ `strokeCap` / `strokeJoin` / `startMarker` / `endMarker` / `cornerRadius` / `shadow`；后者与 `strokeDash` 传 `null` 移除 |
+| `addText(props)` | 添加文字；`height` 由排版自动计算 |
+| `setTextStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `fontFamily` / `fontSize` / `fontWeight` / `fontStyle` / `underline` / `linethrough`：编辑中选中部分文字时只改选中部分，否则修改全部选中的文字元素并清除同名局部样式。`textAlign` / `lineHeight`（倍数）/ `charSpacing`（千分之一字号）/ `splitByGrapheme`（自动换行）始终整体生效 |
+| `toggleTextStyle(name)` | `bold` / `italic` / `underline` / `linethrough` |
+| `startTextEditing(id?)` / `stopTextEditing()` | 进入或结束文字编辑，缺省为当前选中的文字 |
 | `getZoomRange()` | 返回当前可缩放范围 `{ min, max }` |
 | `panViewport(dx, dy)` | 平移视口；页面完整可见时不移动并返回 `false` |
 | `updatePage({ background })` | 页面背景，接受 `Paint`：纯色字符串（含 `rgba`/`transparent`）或渐变对象 `{ type: 'linear' \| 'radial', angle?, stops }`（角度 0 = 左→右）；矩形/描边填充同理 |
 
-默认快捷键（`mod` = ⌘ 或 Ctrl；焦点在文字输入控件内、正在裁剪图片或拖拽绘制时不响应）：
+默认快捷键（`mod` = ⌘ 或 Ctrl；焦点在文字输入控件内、正在裁剪图片或拖拽绘制时不响应；编辑画布文字时只响应撤销、重做与文字样式）：
 
 | 快捷键 | 行为 |
 | --- | --- |
@@ -73,9 +77,21 @@ editor.commands.undo();
 | `mod+Z` / `mod+Shift+Z`、`Ctrl+Y` | 撤销 / 重做 |
 | `mod+G` / `mod+Shift+G` | 组合 / 解组 |
 | `mod+D` | 复制 |
+| `mod+B` / `mod+I` / `mod+U` / `mod+Shift+X` | 粗体 / 斜体 / 下划线 / 删除线 |
+| `Enter` / `Esc` | 编辑选中的文字 / 结束编辑 |
 | `Delete` / `Backspace` | 删除 |
 | 方向键 / `Shift` + 方向键 | 移动 2px / 15px |
 | `mod` + 滚轮 | 缩放；页面超出可视区域时，直接滚轮为平移 |
+
+文字工具栏读取当前样式：
+
+```ts
+const editing = state.session.overlay?.textEditing;            // { elementId, start, end } 或空
+const { style, mixed } = getTextStyle(el, editing?.elementId === el.id ? editing : null);
+// mixed 列出取值不一致的属性，可显示为“混合”
+```
+
+工具栏按钮应在 `mousedown` 时阻止默认行为，避免输入框失去焦点。
 
 自定义快捷键：
 

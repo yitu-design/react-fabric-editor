@@ -151,7 +151,7 @@ describe('P3.3 & P3.4：Text/Image 模型往返、Fabric 专用插件与不污�
       id: 't1',
       type: 'text',
       fontFamily: 'PingFang SC',
-      styles: { 0: { 0: { fill: '#ff0000' } } },
+      styles: [{ start: 0, end: 1, style: { fill: '#ff0000' } }],
     });
     expect(document.pages[0].children[1]).toMatchObject({
       id: 'img1',
@@ -162,7 +162,7 @@ describe('P3.3 & P3.4：Text/Image 模型往返、Fabric 专用插件与不污�
     });
 
     const back = exportLegacyDocument(document, activePageId);
-    expect(back.pages[0].objects[1]).toMatchObject({ type: 'textbox', styles: { 0: { 0: { fill: '#ff0000' } } } });
+    expect(back.pages[0].objects[1]).toMatchObject({ type: 'textbox', styles: [{ start: 0, end: 1, style: { fill: '#ff0000' } }] });
     expect(back.pages[0].objects[2]).toMatchObject({ type: 'image', cropX: 10, cropY: 20, filters: [{ type: 'Blur', blur: 0.2 }] });
   });
 

@@ -3,6 +3,7 @@
  * - 元素中心恒为 (x + width / 2, y + height / 2)
  * - 视觉尺寸为 width * |scaleX| × height * |scaleY|，绕中心缩放与旋转
  */
+import { foldTextScale } from './text';
 import { normalizeAngle, type DesignElement, type GroupElement } from './schema';
 
 export interface Bounds {
@@ -54,6 +55,19 @@ export function mirrorElement(el: DesignElement, direction: 'horizontal' | 'vert
     : { y: roundGeometry(2 * axis - el.y - el.height), rotation, flipY: !el.flipY };
 }
 
+/**
+ * 改变宽高并保持左上角不动（计入旋转与缩放）。
+ * 元素绕中心旋转，直接修改 width / height 会让旋转后的左上角偏移。
+ */
+export function resizeFromTopLeft(el: ElementGeometry, width: number, height: number): Pick<DesignElement, 'x' | 'y' | 'width' | 'height'> {
+  const rad = (el.rotation * Math.PI) / 180;
+  const dx = ((width - el.width) * Math.abs(el.scaleX)) / 2;
+  const dy = ((height - el.height) * Math.abs(el.scaleY)) / 2;
+  const cx = el.x + el.width / 2 + dx * Math.cos(rad) - dy * Math.sin(rad);
+  const cy = el.y + el.height / 2 + dx * Math.sin(rad) + dy * Math.cos(rad);
+  return { x: roundGeometry(cx - width / 2), y: roundGeometry(cy - height / 2), width: roundGeometry(width), height: roundGeometry(height) };
+}
+
 /** 解组时把组的位移、缩放、旋转、翻转与透明度折算到子元素，保持画面不变 */
 export function detachFromGroup(group: GroupElement, child: DesignElement): DesignElement {
   const flipX = group.flipX ? -1 : 1;
@@ -64,15 +78,18 @@ export function detachFromGroup(group: GroupElement, child: DesignElement): Desi
   const cx = group.x + group.width / 2 + localX * Math.cos(rad) - localY * Math.sin(rad);
   const cy = group.y + group.height / 2 + localX * Math.sin(rad) + localY * Math.cos(rad);
   const mirrored = flipX * flipY < 0;
+  const scaleX = child.scaleX * group.scaleX;
+  const scaleY = child.scaleY * group.scaleY;
+  // 文字的缩放折算进字号，与直接拖动缩放的结果一致
+  const size = child.type === 'text' ? foldTextScale(child, scaleX, scaleY) : { width: child.width, height: child.height, scaleX, scaleY };
   return {
     ...child,
-    x: roundGeometry(cx - child.width / 2),
-    y: roundGeometry(cy - child.height / 2),
-    scaleX: child.scaleX * group.scaleX,
-    scaleY: child.scaleY * group.scaleY,
+    ...size,
+    x: roundGeometry(cx - size.width / 2),
+    y: roundGeometry(cy - size.height / 2),
     rotation: normalizeAngle(group.rotation + (mirrored ? -child.rotation : child.rotation)),
     opacity: child.opacity * group.opacity,
     ...(group.flipX ? { flipX: !child.flipX } : {}),
     ...(group.flipY ? { flipY: !child.flipY } : {}),
-  };
+  } as DesignElement;
 }

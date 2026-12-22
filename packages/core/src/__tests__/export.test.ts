@@ -19,13 +19,13 @@ describe('导出尺寸、预算与清晰度诊断', () => {
 
     // 254 mm = 10 in @ 300 DPI -> 3000 px
     const mm = resolveExportDimensions(page, { size: { width: 254, height: 254, unit: 'mm', dpi: 300 } });
-    expect(mm.width).toBe(3000);
-    expect(mm.height).toBe(3000);
+    // 页面比例 2:3，在 3000 × 3000 范围内等比缩放
+    expect(mm).toMatchObject({ width: 2000, height: 3000 });
   });
 
   it('按单边与总像素面积分别判断预算，长条形设计不会误报', () => {
     const banner = { id: 'p1', width: 12000, height: 1000, background: '#fff', children: [] };
-    // 12000 × 1000 = 12M 像素，未超 16384 单边和 64M 面积
+    // 12000 × 1000 = 12M 像素，未超单边和 64M 面积
     const ok = inspectPageExport(banner);
     expect(ok.feasible).toBe(true);
     expect(ok.estimatedMemoryBytes).toBe(12000 * 1000 * 4);
@@ -34,8 +34,8 @@ describe('导出尺寸、预算与清晰度诊断', () => {
     const square = { id: 'p2', width: 9000, height: 9000, background: '#fff', children: [] };
     expect(inspectPageExport(square)).toMatchObject({ feasible: false, reason: 'EXCEEDS_MAX_AREA' });
 
-    // 20000 × 500 -> EXCEEDS_MAX_SIDE
-    const tooWide = { id: 'p3', width: 20000, height: 500, background: '#fff', children: [] };
+    // 40000 × 500 -> EXCEEDS_MAX_SIDE
+    const tooWide = { id: 'p3', width: 40000, height: 500, background: '#fff', children: [] };
     expect(inspectPageExport(tooWide)).toMatchObject({ feasible: false, reason: 'EXCEEDS_MAX_SIDE' });
   });
 
@@ -61,6 +61,18 @@ describe('导出尺寸、预算与清晰度诊断', () => {
     });
     expect(report.lowResolutionImages).toHaveLength(1);
     expect(report.lowResolutionImages[0]).toMatchObject({ id: 'low', effectiveDpi: 120 });
+  });
+
+  it('原图未加载时不用预览图代替判断；有裁剪时只计算裁剪框内的原图像素', () => {
+    const editor = createEditor({ width: 1000, height: 1000 });
+    editor.commands.addImage({ id: 'a', src: 'preview.png', originalSrc: 'full.png', x: 0, y: 0, width: 500, height: 500 });
+    editor.commands.updateElement('a', { crop: { x: 0, y: 0, width: 100, height: 100 } });
+    const page = editor.getState().document.pages[0];
+    const inspect = (sizes: Record<string, number>) =>
+      inspectPageExport(page, { dpi: 300, getImageSize: src => (sizes[src] ? { width: sizes[src], height: sizes[src] } : null) });
+    expect(inspect({ 'preview.png': 400 })).toMatchObject({ lowResolutionImages: [], unverifiedImages: ['a'] });
+    // 裁剪框占预览图 1/4 → 原图 200px，铺满 500px：200 / 500 * 300 = 120 DPI
+    expect(inspect({ 'preview.png': 400, 'full.png': 800 })).toMatchObject({ lowResolutionImages: [{ id: 'a', effectiveDpi: 120 }], unverifiedImages: [] });
   });
 
   it('scaleCropForOriginal 按预览图与原图比例换算裁剪框', () => {

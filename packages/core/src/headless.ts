@@ -8,8 +8,11 @@
 import { deepClone } from './document/document';
 import { TypedEventEmitter } from './events/typed-emitter';
 import { inspectPageExport, type ExportInspection } from './models/export';
+import { resizeFromTopLeft } from './models/geometry';
 import { exportLegacyDocument, importDocument } from './models/legacy-converter';
+import { TEXT_LAYOUT_KEYS } from './models/text';
 import {
+  GEOMETRY_EPSILON,
   createEmptyDocument,
   createRectElement,
   normalizeAngle,
@@ -26,6 +29,7 @@ import { createGuidesPlugin } from './plugins/guides';
 import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
 import { createHotkeysPlugin, type HotkeysPluginOptions } from './plugins/hotkeys';
 import { createShapesPlugin } from './plugins/shapes';
+import { createTextPlugin } from './plugins/text';
 import { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
 import type { ChangeSet, DocumentChange, ExportImageOptions, ExportOptions, Renderer, RendererInput, Viewport } from './renderer/types';
@@ -49,6 +53,7 @@ export { createFabricEffectsPlugin } from './plugins/fabric-effects';
 export { createGuidesPlugin } from './plugins/guides';
 export { createHotkeysPlugin, type HotkeyHandler, type HotkeysPluginOptions } from './plugins/hotkeys';
 export { createShapesPlugin } from './plugins/shapes';
+export { createTextPlugin } from './plugins/text';
 export { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 export { getSupportedStyles, type StyleKey, type StylePatch } from './models/style';
 export {
@@ -65,6 +70,7 @@ export {
 export { getLineDrawing, getLineEndpoints, getLineGeometry, type LineDrawing, type LineProps } from './models/line';
 export { getDrawBox, type DrawBox, type DrawBoxOptions, type DrawTool } from './models/draw';
 export {
+  DEFAULT_EXPORT_INSPECT_MAX_SIDE,
   DEFAULT_EXPORT_MAX_AREA,
   DEFAULT_MIN_IMAGE_DPI,
   inspectPageExport,
@@ -78,7 +84,18 @@ export {
   type LowResolutionImage,
   type PhysicalUnit,
 } from './models/export';
-export { getElementBounds, unionBounds, type Bounds } from './models/geometry';
+export { getElementBounds, resizeFromTopLeft, unionBounds, type Bounds } from './models/geometry';
+export {
+  applyTextStyle,
+  getTextStyle,
+  isTextToggleOn,
+  type TextCharKey,
+  type TextEditingState,
+  type TextRange,
+  type TextStylePatch,
+  type TextStyleSnapshot,
+  type TextToggle,
+} from './models/text';
 export {
   gradientToFabricOptions,
   isGradientPaint,
@@ -100,6 +117,7 @@ export interface DefaultPluginsConfig {
   history?: boolean | HistoryPluginOptions;
   editing?: boolean;
   shapes?: boolean;
+  text?: boolean;
   guides?: boolean;
   hotkeys?: boolean | HotkeysPluginOptions;
   viewport?: boolean | ViewportPluginOptions;
@@ -149,6 +167,9 @@ function resolveDefaultPlugins(config: CreateEditorOptions['defaultPlugins']): E
   }
   if (opts.shapes !== false) {
     list.push(createShapesPlugin());
+  }
+  if (opts.text !== false) {
+    list.push(createTextPlugin());
   }
   if (opts.guides !== false) {
     list.push(createGuidesPlugin());
@@ -264,6 +285,57 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     if (selectionChanged) emitter.emit('selection:changed', { ids: selectionIds });
   };
 
+  /**
+   * 文字高度由排版决定：用渲染器测量并返回需要修正的几何字段，保持左上角不动。
+   * 没有渲染器（如服务端）时保留文档中的数值，挂载后再修正。
+   */
+  const getLayoutPatch = (el: DesignElement): Partial<DesignElement> | null => {
+    if (el.type === 'group') {
+      const patches = el.children.map(getLayoutPatch);
+      return patches.some(Boolean) ? { children: el.children.map((child, i) => ({ ...child, ...patches[i] }) as DesignElement) } : null;
+    }
+    const size = el.type === 'text' ? renderer?.measureText?.(el) : null;
+    if (!size || (Math.abs(size.width - el.width) <= GEOMETRY_EPSILON && Math.abs(size.height - el.height) <= GEOMETRY_EPSILON)) return null;
+    return resizeFromTopLeft(el, size.width, size.height);
+  };
+
+  /** 修正整个文档的文字尺寸（直接修改传入的文档），返回对应的变更 */
+  const layoutDocument = (doc: EditorDocument): DocumentChange[] =>
+    doc.pages.flatMap(page =>
+      page.children.flatMap((el, i): DocumentChange[] => {
+        const patch = getLayoutPatch(el);
+        if (!patch) return [];
+        page.children[i] = { ...el, ...patch } as DesignElement;
+        return [{ type: 'element:update', pageId: page.id, id: el.id, patch }];
+      })
+    );
+
+  const syncTextLayout = () => {
+    const doc = deepClone(store.getState().document);
+    const changes = layoutDocument(doc);
+    if (changes.length > 0) commitDocument(doc, changes, 'layout');
+  };
+
+  /** 事务中新增或改动过排版的元素 */
+  const collectLayoutTargets = (doc: EditorDocument, changes: readonly DocumentChange[]) => {
+    const targets = new Map<string, { pageId: string; id: string }>();
+    for (const change of changes) {
+      const ids =
+        change.type === 'page:replace'
+          ? change.page.children.map(el => el.id)
+          : change.type === 'element:add'
+            ? [change.element.id]
+            : change.type === 'element:update' && ('children' in change.patch || TEXT_LAYOUT_KEYS.some(key => key in change.patch))
+              ? [change.id]
+              : [];
+      for (const id of ids) targets.set(`${change.pageId}/${id}`, { pageId: change.pageId, id });
+    }
+    return [...targets.values()].flatMap(({ pageId, id }) => {
+      const element = doc.pages.find(p => p.id === pageId)?.children.find(el => el.id === id);
+      return element ? [{ pageId, element }] : [];
+    });
+  };
+
   const transaction = (fn: (tx: TransactionDraft) => void, options?: TransactionOptions) => {
     const prevDoc = store.getState().document;
     const workingDoc = deepClone(prevDoc);
@@ -349,6 +421,10 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
 
     // 若 fn 抛错，workingDoc 直接丢弃，保证原子回滚
     fn(draft);
+    for (const { pageId, element } of collectLayoutTargets(workingDoc, changes)) {
+      const patch = getLayoutPatch(element);
+      if (patch) draft.updateElement(element.id, patch, pageId);
+    }
 
     if (changes.length === 0) return;
     commitDocument(workingDoc, changes, 'command', { mergeKey: options?.mergeKey });
@@ -437,15 +513,24 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       return;
     }
     if (input.type === 'text:commit') {
-      transaction(tx => {
-        tx.updateElement(input.id, {
-          text: input.text,
-          x: input.x,
-          y: input.y,
-          width: input.width,
-          height: input.height,
-        } as Partial<DesignElement>);
-      });
+      const { type: _type, id, finished, ...patch } = input;
+      transaction(
+        tx => {
+          // 空文字在画布上看不见也选不中
+          if (finished && input.text === '') tx.removeElement(id);
+          else tx.updateElement(id, patch as Partial<DesignElement>);
+        },
+        // 连续输入合并为一条历史
+        { mergeKey: `text-input:${id}` }
+      );
+      return;
+    }
+    if (input.type === 'text:editing') {
+      setOverlay({ textEditing: input.editing });
+      return;
+    }
+    if (input.type === 'text:layout') {
+      syncTextLayout();
       return;
     }
     if (input.type === 'viewport:change') {
@@ -590,13 +675,16 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       setActivePage,
       setViewport,
       setOverlay,
-      applyHistoryDocument(document, canUndo, canRedo) {
+      applyHistoryDocument(source, canUndo, canRedo) {
+        const document = deepClone(source);
+        // 历史快照保存后字体可能才加载完成
+        layoutDocument(document);
         const activeId = store.getState().session.activePageId;
         const page = document.pages.find(p => p.id === activeId);
         const changes: DocumentChange[] = page
           ? [{ type: 'page:replace', pageId: page.id, page: deepClone(page) }]
           : [];
-        commitDocument(deepClone(document), changes, 'history', { history: { canUndo, canRedo } });
+        commitDocument(document, changes, 'history', { history: { canUndo, canRedo } });
       },
       setHistoryStatus(canUndo, canRedo) {
         store.setState(prev => {
@@ -611,6 +699,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
 
   const loadDocument = (input: unknown) => {
     const { document, activePageId } = importDocument(input);
+    layoutDocument(document);
     const prevSnapshot = store.getState();
     const nextRevision = prevSnapshot.revision + 1;
     store.setState(prev => ({
@@ -641,6 +730,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     void renderer.mount(container);
     offRendererInput?.();
     offRendererInput = renderer.onInput(handleRendererInput);
+    syncTextLayout();
     const state = store.getState();
     const page = state.document.pages.find(p => p.id === state.session.activePageId) ?? state.document.pages[0];
     if (page) {
@@ -653,6 +743,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     return () => {
       offRendererInput?.();
       offRendererInput = null;
+      if (store.getState().session.overlay?.textEditing) setOverlay({ textEditing: null });
       if (store.getState().preview.active) {
         store.setState(prev => ({ ...prev, preview: { active: false, transforms: [] } }));
       }

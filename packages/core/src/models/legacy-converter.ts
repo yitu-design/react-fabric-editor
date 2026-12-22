@@ -19,9 +19,11 @@ import {
   type ShadowStyle,
   type ShapeElement,
   type ShapeGeometry,
+  type TextElement,
   type UnknownElement,
 } from './schema';
 import { normalizePaint, toLegacyPaint } from './paint';
+import { foldTextScale, fromFabricTextStyles, toFabricStyleList } from './text';
 import { getLineGeometry } from './line';
 import { getPolygonPoints, getStarPoints, movePathToOrigin, type PathCommand } from './shapes';
 import { roundGeometry } from './geometry';
@@ -65,6 +67,18 @@ const num = (value: unknown, fallback: number) => (typeof value === 'number' && 
 const legacyType = (type: unknown) => (typeof type === 'string' ? type.toLowerCase().replace(/-/g, '') : 'unknown');
 
 const legacyPaint = (value: unknown): Paint | undefined => (value ? normalizePaint(value, '#000000') : undefined);
+
+/** Fabric 文字的默认字号 */
+const FABRIC_FONT_SIZE = 40;
+
+/** 局部样式中的填充与描边可能是渐变，需与整体样式一样换算格式 */
+const convertPaints =
+  (convert: (paint: unknown) => unknown) =>
+  (style: Record<string, unknown>): Record<string, unknown> => ({
+    ...style,
+    ...(style.fill ? { fill: convert(style.fill) } : {}),
+    ...(style.stroke ? { stroke: convert(style.stroke) } : {}),
+  });
 
 const legacyFill = (value: unknown): Paint => (value === null || value === '' ? 'transparent' : normalizePaint(value, '#000000'));
 
@@ -239,13 +253,13 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
   }
 
   if (type === 'textbox' || type === 'itext' || type === 'text') {
-    return {
+    const text: TextElement = {
       ...base,
       ...stroke,
       type: 'text',
       text: typeof obj.text === 'string' ? obj.text : '',
-      fontFamily: typeof obj.fontFamily === 'string' ? obj.fontFamily : 'Arial',
-      fontSize: num(obj.fontSize, 16),
+      fontFamily: typeof obj.fontFamily === 'string' ? obj.fontFamily : 'Times New Roman',
+      fontSize: num(obj.fontSize, FABRIC_FONT_SIZE),
       fill: legacyFill(obj.fill),
       ...(obj.fontWeight !== undefined ? { fontWeight: obj.fontWeight as any } : {}),
       ...(obj.fontStyle === 'italic' || obj.fontStyle === 'normal' ? { fontStyle: obj.fontStyle } : {}),
@@ -253,9 +267,13 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
       ...(typeof obj.linethrough === 'boolean' ? { linethrough: obj.linethrough } : {}),
       ...(typeof obj.charSpacing === 'number' ? { charSpacing: obj.charSpacing } : {}),
       textAlign: obj.textAlign as any,
-      lineHeight: typeof obj.lineHeight === 'number' ? obj.lineHeight : undefined,
-      styles: obj.styles && typeof obj.styles === 'object' ? deepClone(obj.styles as Record<string, unknown>) : undefined,
+      // 旧编辑器省略的字段按 Fabric 的默认值显示，与 v2 的默认值不同
+      lineHeight: num(obj.lineHeight, 1.16),
+      splitByGrapheme: Boolean(obj.splitByGrapheme),
+      styles: fromFabricTextStyles(obj.styles, typeof obj.text === 'string' ? obj.text : '', convertPaints(legacyPaint)),
     };
+    const folded = foldTextScale({ ...text, ...size }, scaleX, scaleY);
+    return { ...text, ...folded, ...place(folded.width, folded.height) };
   }
 
   if (type === 'image') {
@@ -418,7 +436,8 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
       ...(el.charSpacing !== undefined ? { charSpacing: el.charSpacing } : {}),
       ...(el.textAlign !== undefined ? { textAlign: el.textAlign } : {}),
       ...(el.lineHeight !== undefined ? { lineHeight: el.lineHeight } : {}),
-      ...(el.styles !== undefined ? { styles: deepClone(el.styles) } : {}),
+      splitByGrapheme: el.splitByGrapheme ?? false,
+      ...(el.styles ? { styles: toFabricStyleList(el.styles, el.text, convertPaints(toLegacyPaint)) } : {}),
     };
   }
 
@@ -437,6 +456,17 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
   return { ...base, objects: el.children.map(child => elementToLegacyObject(child, size)) };
 }
 
+/** 开发阶段保存的 v2 文档直接存放 Fabric 的 `{ 行: { 列 } }` 局部样式，读入时换成位置范围 */
+function upgradeTextStyles(elements: DesignElement[]): void {
+  for (const el of elements) {
+    if (el.type === 'group') upgradeTextStyles(el.children);
+    else if (el.type === 'text' && el.styles && !Array.isArray(el.styles)) {
+      el.styles = fromFabricTextStyles(el.styles, el.text, convertPaints(legacyPaint));
+      if (!el.styles) delete el.styles;
+    }
+  }
+}
+
 /**
  * 将新版本 EditorDocument 或旧单页/多页/scenes JSON 统一读入为 EditorDocument。
  * 不修改原入参；不支持的 schemaVersion 明确抛 UnsupportedSchemaVersionError。
@@ -445,6 +475,7 @@ export function importDocument(input: unknown): { document: EditorDocument; acti
   if (isEditorDocument(input)) {
     assertSupportedVersion(input.schemaVersion);
     const cloned = deepClone(input);
+    for (const page of cloned.pages) upgradeTextStyles(page.children);
     return {
       document: cloned,
       activePageId: cloned.pages[0]?.id ?? '',

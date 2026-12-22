@@ -112,6 +112,29 @@ export interface LineElement extends BaseElement {
   endMarker?: LineMarker;
 }
 
+/** 部分文字的样式，只记录与整体不同的属性；其他引擎的附加属性会原样保留 */
+export interface TextCharStyle {
+  fill?: Paint;
+  stroke?: Paint;
+  strokeWidth?: number;
+  fontFamily?: string;
+  fontSize?: number;
+  fontWeight?: 'normal' | 'bold' | number;
+  fontStyle?: 'normal' | 'italic';
+  underline?: boolean;
+  linethrough?: boolean;
+}
+
+/** 从第 `start` 个字到第 `end` 个字之前；换行符算一个字，自动换行不影响位置 */
+export interface TextStyleRange {
+  start: number;
+  end: number;
+  style: TextCharStyle;
+}
+
+/**
+ * 文字框。`width` 决定自动换行；`height` 由排版结果决定，挂载渲染器后会自动更新，不需要手动设置。
+ */
 export interface TextElement extends BaseElement {
   type: 'text';
   text: string;
@@ -122,13 +145,17 @@ export interface TextElement extends BaseElement {
   fontStyle?: 'normal' | 'italic';
   underline?: boolean;
   linethrough?: boolean;
+  /** 字间距，单位为字号的千分之一 */
   charSpacing?: number;
   textAlign?: 'left' | 'center' | 'right' | 'justify';
+  /** 行高倍数，缺省 1.2 */
   lineHeight?: number;
+  /** 是否自动换行（可在任意字符处断行）；关闭时只在手动换行处断行，文字框至少与最长的一行同宽。缺省 false */
+  splitByGrapheme?: boolean;
   stroke?: Paint;
   strokeWidth?: number;
-  /** 保留局部富文本样式，避免跨引擎往返丢失 */
-  styles?: Record<string, unknown>;
+  /** 局部样式，按位置升序且互不重叠 */
+  styles?: TextStyleRange[];
 }
 
 export interface ImageCrop {
@@ -309,6 +336,7 @@ export function createTextElement(overrides: Partial<TextElement> & Pick<TextEle
     fill: '#111827',
     lineHeight: 1.2,
     textAlign: 'left',
+    splitByGrapheme: true,
     ...overrides,
     rotation: normalizeAngle(overrides.rotation ?? 0),
   };

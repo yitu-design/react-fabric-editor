@@ -1,4 +1,5 @@
 import type { DrawTool } from '../models/draw';
+import type { TextEditingState } from '../models/text';
 import type { EditorDocument } from '../models/schema';
 import type { TransformUpdate, Viewport } from '../renderer/types';
 
@@ -16,6 +17,8 @@ export interface OverlayState {
   croppingElementId?: string | null;
   /** 当前正在使用的绘制工具（null/undefined 表示未在绘制） */
   drawing?: DrawTool | null;
+  /** 正在编辑的文字及其选区（null/undefined 表示未在编辑文字） */
+  textEditing?: TextEditingState | null;
 }
 
 export interface SessionState {

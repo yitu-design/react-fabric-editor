@@ -45,11 +45,15 @@ export interface ExportInspection {
   /** 估算的 RGBA 原始位图内存占用（字节） */
   estimatedMemoryBytes: number;
   lowResolutionImages: LowResolutionImage[];
+  /** 尚未加载、无法判断清晰度的图片 id（如只加载了预览图，导出时才加载 `originalSrc`） */
+  unverifiedImages: string[];
 }
 
 export const DEFAULT_EXPORT_MAX_SIDE = 8000;
 /** 桌面端默认安全像素面积（约 6400 万像素 ≈ 8000×8000，单张 RGBA 约 256MB） */
 export const DEFAULT_EXPORT_MAX_AREA = 64_000_000;
+/** 主流桌面浏览器都支持的单边上限；多数情况下先达到面积上限 */
+export const DEFAULT_EXPORT_INSPECT_MAX_SIDE = 32767;
 export const DEFAULT_MIN_IMAGE_DPI = 150;
 
 /** 将物理长度换算为英寸 */
@@ -60,7 +64,10 @@ export function toInches(value: number, unit: PhysicalUnit, dpi: number): number
   return dpi > 0 ? value / dpi : 0;
 }
 
-/** 将页面尺寸 + 倍率或物理尺寸/DPI 统一换算为导出像素与倍率 */
+/**
+ * 将页面尺寸 + 倍率或物理尺寸/DPI 统一换算为导出像素与倍率。
+ * 目标尺寸与页面比例不同时，在目标范围内等比缩放，不拉伸也不裁切。
+ */
 export function resolveExportDimensions(
   page: Pick<DesignPage, 'width' | 'height'>,
   options: { multiplier?: number; size?: ExportPhysicalSize; dpi?: number } = {}
@@ -68,10 +75,15 @@ export function resolveExportDimensions(
   if (options.size) {
     const { width, height, unit, dpi } = options.size;
     const safeDpi = Math.max(1, Number.isFinite(dpi) ? dpi : 72);
-    const exportWidth = Math.max(1, Math.round(unit === 'px' ? width : toInches(width, unit, safeDpi) * safeDpi));
-    const exportHeight = Math.max(1, Math.round(unit === 'px' ? height : toInches(height, unit, safeDpi) * safeDpi));
-    const multiplier = page.width > 0 ? exportWidth / page.width : 1;
-    return { width: exportWidth, height: exportHeight, multiplier, dpi: safeDpi };
+    const toPixels = (length: number) => toInches(length, unit, safeDpi) * safeDpi;
+    const fitted = Math.min(toPixels(width) / page.width, toPixels(height) / page.height);
+    const multiplier = Number.isFinite(fitted) && fitted > 0 ? fitted : 1;
+    return {
+      width: Math.max(1, Math.round(page.width * multiplier)),
+      height: Math.max(1, Math.round(page.height * multiplier)),
+      multiplier,
+      dpi: safeDpi,
+    };
   }
   const multiplier = options.multiplier && options.multiplier > 0 ? options.multiplier : 1;
   const dpi = Math.max(1, Number.isFinite(options.dpi) ? options.dpi! : 72);
@@ -136,7 +148,7 @@ export function inspectPageExport(
   } = {}
 ): ExportInspection {
   const dims = resolveExportDimensions(page, options);
-  const maxSide = options.maxSide ?? 16384;
+  const maxSide = options.maxSide ?? DEFAULT_EXPORT_INSPECT_MAX_SIDE;
   const maxArea = options.maxArea ?? DEFAULT_EXPORT_MAX_AREA;
   const threshold = { maxSide, maxArea };
 
@@ -152,6 +164,7 @@ export function inspectPageExport(
 
   const minImageDpi = options.minImageDpi ?? DEFAULT_MIN_IMAGE_DPI;
   const lowResolutionImages: LowResolutionImage[] = [];
+  const unverifiedImages: string[] = [];
 
   if (options.getImageSize) {
     const scaleXRatio = page.width > 0 ? dims.width / page.width : dims.multiplier;
@@ -159,12 +172,17 @@ export function inspectPageExport(
     for (const { element, scaleX, scaleY } of collectVisibleImages(page.children)) {
       const targetWidth = Math.max(1, Math.round(element.width * scaleX * scaleXRatio));
       const targetHeight = Math.max(1, Math.round(element.height * scaleY * scaleYRatio));
-      const natural = options.getImageSize(element.originalSrc || element.src) ?? options.getImageSize(element.src);
-      if (!natural || !(natural.width > 0 && natural.height > 0)) continue;
-
-      // 若有裁剪，可用像素为裁剪框内的源图像素（若使用原图且仅有预览图尺寸，按自然尺寸估算）
-      const sourceWidth = element.crop && !element.originalSrc ? Math.min(natural.width, element.crop.width) : natural.width;
-      const sourceHeight = element.crop && !element.originalSrc ? Math.min(natural.height, element.crop.height) : natural.height;
+      const natural = options.getImageSize(element.originalSrc || element.src);
+      // 裁剪框以预览图像素记录，换算到原图需要两张图的尺寸
+      const preview = element.crop && element.originalSrc ? options.getImageSize(element.src) : natural;
+      if (!natural || !preview || !(natural.width > 0 && natural.height > 0)) {
+        unverifiedImages.push(element.id);
+        continue;
+      }
+      // 有裁剪时只有裁剪框内的像素可用
+      const crop = element.crop && scaleCropForOriginal(element.crop, preview, natural);
+      const sourceWidth = crop ? Math.min(natural.width, crop.width) : natural.width;
+      const sourceHeight = crop ? Math.min(natural.height, crop.height) : natural.height;
       const effectiveDpi = Math.round(Math.min((sourceWidth / targetWidth) * dims.dpi, (sourceHeight / targetHeight) * dims.dpi));
 
       if (effectiveDpi < minImageDpi) {
@@ -191,5 +209,6 @@ export function inspectPageExport(
     threshold,
     estimatedMemoryBytes: dims.width * dims.height * 4,
     lowResolutionImages,
+    unverifiedImages,
   };
 }

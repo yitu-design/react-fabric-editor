@@ -3,7 +3,7 @@
  * 核心不变量：文档模型描述的几何，必须与画布上看到的几何一致。
  */
 import { FabricRenderer, createCustomPlugin, createDrawPlugin, createShapeControlsPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
-import { createEditor, createFabricEffectsPlugin, getLineEndpoints, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
+import { createEditor, createFabricEffectsPlugin, getElementBounds, getLineEndpoints, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
 import { ActiveSelection, Circle, Ellipse, Gradient, Group, Path, Polygon, Rect, StaticCanvas, Textbox, Triangle, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -1063,8 +1063,20 @@ describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
     editor.commands.addImage({ id: 'hi', src: previewRed, originalSrc: originalBlue, x: 0, y: 0, width: 200, height: 200 });
     await load();
 
-    // 按物理尺寸 2.54 × 2.54 cm @ 300 DPI -> 300 × 300 px（page 为 720×480，按宽度比缩放）
+    // 导出前原图尚未加载，不能用预览图判断清晰度
+    expect(editor.commands.inspectExport()).toMatchObject({ lowResolutionImages: [], unverifiedImages: ['hi'] });
+
+    // 2.54 × 2.54 cm @ 300 DPI -> 300 × 300 px 范围内等比缩放（页面 720 × 480）
     const blob = await editor.commands.exportImage({ size: { width: 2.54, height: 2.54, unit: 'cm', dpi: 300 } });
+    const bitmap = await createImageBitmap(blob);
+    expect([bitmap.width, bitmap.height]).toEqual([300, 200]);
+    // PNG 的 pHYs：300 DPI = 11811 像素/米
+    const head = new DataView(await blob.slice(33, 54).arrayBuffer());
+    expect([head.getUint32(4), head.getUint32(8), head.getUint32(12), head.getUint8(16)]).toEqual([0x70485973, 11811, 11811, 1]);
+    const jpeg = await editor.commands.exportImage({ format: 'jpeg', multiplier: 1, dpi: 150 });
+    const jfif = new DataView(await jpeg.slice(0, 20).arrayBuffer());
+    expect([jfif.getUint8(13), jfif.getUint16(14), jfif.getUint16(16)]).toEqual([1, 150, 150]);
+    await expect(createImageBitmap(jpeg)).resolves.toMatchObject({ width: 720, height: 480 });
     // 导出的是蓝色原图，而不是红色预览图
     const [px] = await pixels(blob, [[20, 20]]);
     expect(px).toEqual([0, 0, 255, 255]);
@@ -1263,5 +1275,300 @@ describe('真实画布：直线、参数控制点与拖拽绘制', () => {
 
     const svg = await editor.commands.exportSVG();
     expect(svg).toContain('Hello YDesign');
+  });
+});
+
+describe('文字编辑', () => {
+  const LONG = 'Hello World 你好世界 ABCDEFG';
+  const addText = (editor: HeadlessEditor, extra = {}) => {
+    editor.commands.addText({ id: 't', text: LONG, x: 100, y: 100, width: 200, fontSize: 30, ...extra });
+    editor.select(['t']);
+  };
+  const box = (renderer: FabricRenderer, id = 't') => objectOf(renderer, id) as Textbox;
+  /** 元素左上角在页面上的位置（计入旋转） */
+  const corner = (el: any) => {
+    const rad = (el.rotation * Math.PI) / 180;
+    const [cx, cy, w, h] = [el.x + el.width / 2, el.y + el.height / 2, (el.width * el.scaleX) / 2, (el.height * el.scaleY) / 2];
+    return { x: cx - w * Math.cos(rad) + h * Math.sin(rad), y: cy - w * Math.sin(rad) - h * Math.cos(rad) };
+  };
+  const input = (obj: Textbox, value: string, caret = value.length) => {
+    const area = obj.hiddenTextarea!;
+    area.value = value;
+    area.setSelectionRange(caret, caret);
+    area.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  };
+  const edit = async (editor: HeadlessEditor, renderer: FabricRenderer, start?: number, end?: number) => {
+    expect(editor.commands.startTextEditing('t')).toBe(true);
+    const obj = box(renderer);
+    if (start !== undefined) {
+      obj.setSelectionStart(start);
+      obj.setSelectionEnd(end!);
+      await flush();
+    }
+    return obj;
+  };
+
+  it('高度始终等于实际排版高度：添加、改字号、行高、字间距、换行后文档与画布一致，且只有一条历史', () => {
+    const { editor, renderer } = setup();
+    addText(editor, { height: 999 });
+    expectInSync(editor, renderer, 't');
+    let last = element(editor, 't').height;
+    expect(last).toBeLessThan(200);
+    for (const patch of [{ fontSize: 45 }, { lineHeight: 2 }, { charSpacing: 300 }]) {
+      editor.commands.setTextStyle(patch);
+      expect(element(editor, 't').height).toBeGreaterThan(last);
+      expect(element(editor, 't')).toMatchObject({ x: 100, y: 100, ...patch });
+      expectInSync(editor, renderer, 't');
+      last = element(editor, 't').height;
+    }
+    editor.commands.setTextStyle({ splitByGrapheme: false });
+    expect(element(editor, 't').width).toBeGreaterThan(400);
+    expect(box(renderer)._textLines).toHaveLength(1);
+    for (let i = 0; i < 4; i += 1) editor.commands.undo();
+    expect(element(editor, 't')).toMatchObject({ fontSize: 30, width: 200 });
+    expectInSync(editor, renderer, 't');
+  });
+
+  it.each([0, 30])('旋转 %i° 时四角等比缩放：字号（含局部字号）与宽度同步放大，换行与左上角不变', rotation => {
+    const { editor, renderer } = setup();
+    addText(editor, { rotation, x: 250, y: 150, styles: [{ start: 0, end: 5, style: { fontSize: 40, fill: '#ff0000' } }] });
+    const before = element(editor, 't');
+    const lines = box(renderer).textLines;
+    const obj = box(renderer);
+    obj.setCoords();
+    const { br, tl } = obj.aCoords;
+    const { canUndo } = editor.getState().history;
+    expect(canUndo).toBe(true);
+    const revision = editor.getState().revision;
+    drag(renderer, [br.x, br.y], [tl.x + (br.x - tl.x) * 1.5, tl.y + (br.y - tl.y) * 1.5]);
+    const after = element(editor, 't');
+    const ratio = after.width / before.width;
+    expect(ratio).toBeGreaterThan(1.3);
+    expect(after.fontSize / before.fontSize).toBeCloseTo(ratio, 3);
+    expect(after.styles[0].style.fontSize / 40).toBeCloseTo(ratio, 3);
+    expect(after).toMatchObject({ scaleX: 1, scaleY: 1 });
+    expect(box(renderer).textLines).toEqual(lines);
+    expect(corner(after).x).toBeCloseTo(corner(before).x, 0);
+    expect(corner(after).y).toBeCloseTo(corner(before).y, 0);
+    expectInSync(editor, renderer, 't');
+    expect(editor.getState().revision).toBe(revision + 1);
+    editor.commands.undo();
+    expect(element(editor, 't')).toMatchObject({ width: before.width, fontSize: 30 });
+  });
+
+  it.each([0, 40])('旋转 %i° 时拖动右边改变宽度：字号不变，重新换行，顶部不动', rotation => {
+    const { editor, renderer } = setup();
+    addText(editor, { rotation, x: 250, y: 150 });
+    const before = element(editor, 't');
+    const { tr, br, tl } = box(renderer).aCoords;
+    const mid = [(tr.x + br.x) / 2, (tr.y + br.y) / 2];
+    const ux = (tr.x - tl.x) / before.width;
+    const uy = (tr.y - tl.y) / before.width;
+    drag(renderer, [mid[0], mid[1]], [mid[0] - ux * 80, mid[1] - uy * 80]);
+    const after = element(editor, 't');
+    expect(after.width).toBeLessThan(140);
+    expect(after.height).toBeGreaterThan(before.height);
+    expect(after.fontSize).toBe(30);
+    expect(corner(after).x).toBeCloseTo(corner(before).x, 1);
+    expect(corner(after).y).toBeCloseTo(corner(before).y, 1);
+    expectInSync(editor, renderer, 't');
+  });
+
+  it('文字与图形多选时等比缩放，字号同步；含文字的选区只有四角控制点', () => {
+    const { editor, renderer, canvas } = setup();
+    addText(editor);
+    editor.commands.addRect(rect('r', 100, 250));
+    editor.select(['t', 'r']);
+    const active = canvas.getActiveObject()!;
+    expect(active.isControlVisible('mr')).toBe(false);
+    active.setCoords();
+    const { br, tl } = active.aCoords;
+    drag(renderer, [br.x, br.y], [tl.x + (br.x - tl.x) * 1.4, tl.y + (br.y - tl.y) * 1.4]);
+    const ratio = element(editor, 't').width / 200;
+    expect(ratio).toBeGreaterThan(1.2);
+    expect(element(editor, 't').fontSize).toBeCloseTo(30 * ratio, 2);
+    expect(element(editor, 'r').width).toBeCloseTo(100 * ratio, 2);
+    expectInSync(editor, renderer, 't');
+    expectInSync(editor, renderer, 'r');
+  });
+
+  it('局部样式：编辑中只改选中部分并立即显示，选区与编辑状态保留；光标状态下改整体', async () => {
+    const { editor, renderer } = setup();
+    addText(editor);
+    const obj = await edit(editor, renderer, 0, 5);
+    expect(editor.getState().session.overlay?.textEditing).toEqual({ elementId: 't', start: 0, end: 5 });
+    editor.commands.setTextStyle({ fill: '#ff0000', fontSize: 50 });
+    editor.commands.toggleTextStyle('linethrough');
+    editor.commands.setSelectionStyle({ fill: '#00ff00' });
+    expect(element(editor, 't').styles).toEqual([{ start: 0, end: 5, style: { fill: '#00ff00', fontSize: 50, linethrough: true } }]);
+    expect(obj.getStyleAtPosition(4)).toMatchObject({ fill: '#00ff00', fontSize: 50, linethrough: true });
+    expect(obj.getStyleAtPosition(5)).toEqual({});
+    expect(obj).toMatchObject({ isEditing: true, selectionStart: 0, selectionEnd: 5 });
+    expectInSync(editor, renderer, 't');
+
+    obj.setSelectionStart(3);
+    obj.setSelectionEnd(3);
+    await flush();
+    editor.commands.setTextStyle({ fontSize: 20 });
+    expect(element(editor, 't')).toMatchObject({ fontSize: 20, styles: [{ start: 0, end: 5, style: { fill: '#00ff00', linethrough: true } }] });
+    editor.commands.stopTextEditing();
+    expect(editor.getState().session.overlay?.textEditing).toBeNull();
+  });
+
+  it('局部渐变色在画布上生效，继续输入与导出后仍保留', async () => {
+    const { editor, renderer } = setup();
+    addText(editor);
+    const obj = await edit(editor, renderer, 0, 5);
+    const fill = { type: 'linear' as const, angle: 90, stops: [{ offset: 0, color: '#ff0000' }, { offset: 1, color: '#0000ff' }] };
+    editor.commands.setTextStyle({ fill });
+    expect(obj.getStyleAtPosition(0).fill).toBeInstanceOf(Gradient);
+    obj.setSelectionStart(LONG.length);
+    obj.setSelectionEnd(LONG.length);
+    input(obj, `${LONG}!`);
+    expect(element(editor, 't')).toMatchObject({ text: `${LONG}!`, styles: [{ start: 0, end: 5, style: { fill } }] });
+    const svg: string = await editor.commands.exportSVG();
+    expect(svg.match(/<linearGradient/g)).toHaveLength(1);
+    expect(svg).toContain(`url(#${/<linearGradient id="([^"]+)"/.exec(svg)![1]})`);
+  });
+
+  it.each([0, 90])('旋转 %i° 时输入换行：顶部不动，文档实时更新，局部样式随文字移动', async rotation => {
+    const { editor, renderer } = setup();
+    addText(editor, { rotation, x: 250, y: 150, styles: [{ start: 6, end: 11, style: { fill: '#ff0000' } }] });
+    const before = element(editor, 't');
+    const obj = await edit(editor, renderer, 0, 0);
+    input(obj, `AB\n${LONG}`, 3);
+    const after = element(editor, 't');
+    expect(after.text).toBe(`AB\n${LONG}`);
+    expect(after.styles).toEqual([{ start: 9, end: 14, style: { fill: '#ff0000' } }]);
+    expect(after.height).toBeGreaterThan(before.height);
+    expect(corner(after).x).toBeCloseTo(corner(before).x, 1);
+    expect(corner(after).y).toBeCloseTo(corner(before).y, 1);
+    expectInSync(editor, renderer, 't');
+    expect(obj.isEditing).toBe(true);
+  });
+
+  it('输入法组字期间不写入文档，完成后一次写入', async () => {
+    const { editor, renderer } = setup();
+    addText(editor, { text: '你' });
+    const obj = await edit(editor, renderer, 1, 1);
+    const { revision } = editor.getState();
+    const area = obj.hiddenTextarea!;
+    area.dispatchEvent(new CompositionEvent('compositionstart'));
+    input(obj, '你h');
+    input(obj, '你hao');
+    expect(editor.getState().revision).toBe(revision);
+    input(obj, '你好');
+    area.dispatchEvent(new CompositionEvent('compositionend'));
+    expect(element(editor, 't').text).toBe('你好');
+    expect(editor.getState().revision).toBe(revision + 1);
+  });
+
+  it('编辑中撤销、重做：恢复内容并保持编辑状态', async () => {
+    const { editor, renderer } = setup();
+    addText(editor, { text: 'abc' });
+    const obj = await edit(editor, renderer, 3, 3);
+    input(obj, 'abcd');
+    editor.commands.undo();
+    expect(element(editor, 't').text).toBe('abc');
+    expect(box(renderer)).not.toBe(obj);
+    expect(box(renderer)).toMatchObject({ isEditing: true, text: 'abc', selectionStart: 3 });
+    expect(document.activeElement).toBe(box(renderer).hiddenTextarea);
+    editor.commands.redo();
+    expect(box(renderer)).toMatchObject({ isEditing: true, text: 'abcd' });
+    // 撤销到元素添加之前：编辑状态一并清除
+    editor.commands.undo();
+    editor.commands.undo();
+    expect(editor.getState().session.overlay?.textEditing).toBeNull();
+    expect(document.querySelectorAll('textarea[data-fabric]')).toHaveLength(0);
+  });
+
+  it('清空文字：编辑中可撤销，退出后删除元素；由切换选区触发的退出同样生效', async () => {
+    const { editor, renderer } = setup();
+    addText(editor, { text: 'abc' });
+    editor.commands.addRect(rect('r', 400, 300));
+    input(await edit(editor, renderer), '');
+    expect(element(editor, 't').text).toBe('');
+    editor.commands.undo();
+    expect(element(editor, 't').text).toBe('abc');
+    input(box(renderer), '');
+    editor.select(['r']);
+    await flush();
+    expect(elements(editor).map(el => el.id)).toEqual(['r']);
+  });
+
+  it('编辑中锁定、删除、切页都会结束编辑，且不留下输入框', async () => {
+    const { editor, renderer } = setup();
+    addText(editor);
+    const finished = () => {
+      expect(editor.getState().session.overlay?.textEditing).toBeNull();
+      expect(document.querySelectorAll('textarea[data-fabric]')).toHaveLength(0);
+    };
+    await edit(editor, renderer);
+    editor.commands.lockSelection();
+    finished();
+    expect(editor.commands.startTextEditing('t')).toBe(false);
+    expect(box(renderer).lockMovementX).toBe(true);
+    editor.commands.unlockSelection();
+    expect(box(renderer).lockMovementX).toBe(false);
+
+    await edit(editor, renderer);
+    const first = editor.getState().session.activePageId;
+    editor.commands.addPage({ id: 'p2', width: 720, height: 480, background: '#ffffff', children: [] });
+    expect(box(renderer).isEditing).toBe(true);
+    editor.setActivePage('p2');
+    finished();
+    editor.setActivePage(first);
+    editor.select(['t']);
+    await edit(editor, renderer);
+    editor.commands.deleteSelection();
+    await flush();
+    finished();
+    expect(elements(editor)).toHaveLength(0);
+  });
+
+  it('组内文字：组合、缩放组、解组后画面不变，字号折算正确', () => {
+    const { editor, renderer } = setup();
+    addText(editor);
+    editor.commands.addRect(rect('r', 100, 250));
+    editor.select(['t', 'r']);
+    editor.commands.groupSelection();
+    const [groupId] = editor.getState().session.selectionIds;
+    editor.commands.updateElement(groupId, { scaleX: 1.5, scaleY: 1.5 });
+    const group = objectOf(renderer, groupId) as Group;
+    const before = visual(group.getObjects().find(o => o instanceof Textbox)!);
+    editor.commands.ungroupSelection();
+    const after = visual(box(renderer));
+    for (const key of ['cx', 'cy', 'width', 'height'] as const) expect(after[key]).toBeCloseTo(before[key], 1);
+    expect(element(editor, 't')).toMatchObject({ fontSize: 45, width: 300, scaleX: 1 });
+  });
+
+  it('自定义字体加载完成后重新排版，不产生历史', async () => {
+    const { editor, renderer } = setup();
+    const family = `Late${Date.now()}`;
+    addText(editor, { text: 'iiiiiiiiiiiiiiiiiiii', fontFamily: family, splitByGrapheme: false, width: 20 });
+    const before = element(editor, 't').width;
+    editor.commands.undo();
+    editor.commands.redo();
+    const { history } = editor.getState();
+    const face = new FontFace(family, 'local("Courier New"), local("CourierNewPSMT"), local("Menlo")');
+    document.fonts.add(face);
+    await document.fonts.load(`16px "${family}"`);
+    await load();
+    expect(box(renderer).width).not.toBeCloseTo(before, 0);
+    expectInSync(editor, renderer, 't');
+    expect(editor.getState().history).toEqual(history);
+    document.fonts.delete(face);
+  });
+
+  it('旧格式往返：局部样式、换行、行高与字间距在画布上的结果一致', () => {
+    const { editor, renderer } = setup();
+    addText(editor, { text: '第一行\nHello', lineHeight: 1.6, charSpacing: 120, styles: [{ start: 1, end: 6, style: { fill: '#ff0000', linethrough: true } }] });
+    const before = element(editor, 't');
+    editor.loadDocument(editor.toLegacyJSON());
+    const after = element(editor, 't');
+    expect(after).toMatchObject({ text: before.text, styles: before.styles, lineHeight: 1.6, charSpacing: 120, splitByGrapheme: true });
+    for (const key of ['x', 'y', 'width', 'height']) expect(after[key]).toBeCloseTo(before[key], 2);
+    expect(box(renderer).styles[1][0]).toMatchObject({ fill: '#ff0000', linethrough: true });
+    expect(getElementBounds(after).minY).toBeCloseTo(100, 2);
   });
 });

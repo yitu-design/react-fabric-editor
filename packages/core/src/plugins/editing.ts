@@ -12,6 +12,7 @@ import {
   type TextElement,
 } from '../models/schema';
 import { resolveStylePatch, type StylePatch } from '../models/style';
+import { applyTextStyle } from '../models/text';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
 
 export type AlignMode = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
@@ -287,7 +288,7 @@ export function createEditingPlugin(): EditorPlugin {
       // 填充、描边、圆角、投影：只作用于支持该样式的元素；连续调整同一样式合并为一条历史
       ctx.registerCommand('setSelectionStyle', (patch: StylePatch) => {
         const updates = getSelected()
-          .map(el => ({ id: el.id, patch: resolveStylePatch(el, patch) }))
+          .map(el => ({ id: el.id, patch: el.type === 'text' ? resolveTextPatch(el, patch) : resolveStylePatch(el, patch) }))
           .filter(update => update.patch);
         if (updates.length === 0) return;
         ctx.transaction(
@@ -297,6 +298,14 @@ export function createEditingPlugin(): EditorPlugin {
           { mergeKey: `style:${Object.keys(patch).sort().join('+')}:${updates.map(u => u.id).join(',')}` }
         );
       });
+
+      /** 文字的颜色与描边可能只作用于正在编辑的选中部分，其余样式与普通元素一致 */
+      function resolveTextPatch(el: TextElement, { fill, stroke, strokeWidth, shadow }: StylePatch): Partial<DesignElement> | null {
+        const editing = ctx.getState().session.overlay?.textEditing;
+        const text = applyTextStyle(el, { fill, stroke, strokeWidth }, editing?.elementId === el.id ? editing : null);
+        const rest = resolveStylePatch(el, { shadow });
+        return text || rest ? ({ ...rest, ...text } as Partial<DesignElement>) : null;
+      }
 
       // 选区图层调整：多选时保持彼此的相对顺序
       ctx.registerCommand('arrangeSelection', (mode: ArrangeMode) => {

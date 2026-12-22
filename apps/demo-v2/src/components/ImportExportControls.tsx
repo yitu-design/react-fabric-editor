@@ -226,6 +226,11 @@ export function ImportExportControls() {
                   超出客户端安全预算（{inspection.reason === 'EXCEEDS_MAX_SIDE' ? `单边上限 ${inspection.threshold.maxSide}px` : '总像素面积超限'}），建议降低尺寸/DPI 或改用服务端导出。
                 </div>
               )}
+              {inspection && inspection.unverifiedImages.length > 0 && (
+                <div style={{ fontSize: 12, opacity: 0.75, whiteSpace: 'normal' }}>
+                  有 {inspection.unverifiedImages.length} 张图片的原图尚未加载，暂时无法检查清晰度。
+                </div>
+              )}
               {inspection && inspection.lowResolutionImages.length > 0 && (
                 <div style={{ fontSize: 12, color: '#b45309', whiteSpace: 'normal' }}>
                   有 {inspection.lowResolutionImages.length} 张图片分辨率偏低（最低 {Math.min(...inspection.lowResolutionImages.map(i => i.effectiveDpi))} DPI），放大后可能发糊。

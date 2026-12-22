@@ -29,7 +29,7 @@ afterEach(() => {
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const layers = () =>
   [...host.querySelectorAll('aside div')]
-    .filter(n => n.children.length === 0 && /^(rect|shape|line|image|group) · /.test(n.textContent ?? ''))
+    .filter(n => n.children.length === 0 && /^(rect|shape|line|image|group|text) · /.test(n.textContent ?? ''))
     .map(n => n.textContent!.trim());
 const zoomText = () => {
   const select = host.querySelector<HTMLSelectElement>('select[aria-label="缩放比例"]')!;
@@ -205,4 +205,42 @@ it('绘制菜单：选箭头后在画布拖出直线，并可调整端点样式'
   await button('交换两端').click();
   await expect.element(page.getByLabelText('起点')).toHaveValue('triangle');
   await expect.element(page.getByLabelText('终点')).toHaveValue('none');
+});
+
+it('文字：回车进入编辑、键盘选中部分文字后单独设置样式，再接着输入', async () => {
+  await button('+ 添加文字').click();
+  const canvas = host.querySelector<HTMLElement>('canvas.upper-canvas')!;
+  // 新建文字的位置随机，用回车进入编辑（自动全选）；先让焦点离开“添加文字”按钮
+  await page.getByText(/^text · /).click();
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => document.activeElement?.tagName).toBe('TEXTAREA');
+  await userEvent.keyboard('Hello World');
+  await userEvent.keyboard('{Home}{Shift>}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{/Shift}');
+  await expect.element(page.getByText('作用于选中的文字')).toBeVisible();
+
+  await button('删除线').click();
+  await expect.element(button('删除线')).toHaveAttribute('aria-pressed', 'true');
+  // 点击按钮不抢焦点，快捷键与方向键仍作用于文字
+  expect(document.activeElement?.tagName).toBe('TEXTAREA');
+  await userEvent.keyboard('{Meta>}b{/Meta}');
+  await expect.element(button('粗体')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabelText('字号', { exact: true }).fill('60');
+
+  await userEvent.click(canvas, { position: { x: 5, y: 5 } });
+  await expect.poll(() => host.querySelector('textarea')).toBeNull();
+  await page.getByText(/^text · /).click();
+  // 部分文字不同：字号显示混合，按钮不显示为开启
+  await expect.element(page.getByLabelText('字号', { exact: true })).toHaveAttribute('placeholder', '混合');
+  await expect.element(button('删除线')).toHaveAttribute('aria-pressed', 'false');
+  await button('删除线').click();
+  await expect.element(button('删除线')).toHaveAttribute('aria-pressed', 'true');
+
+  await button('间距').click();
+  await page.getByLabelText('行高', { exact: true }).fill('180');
+  await page.getByLabelText('字间距', { exact: true }).fill('12');
+  await expect.element(page.getByLabelText('行高滑杆')).toHaveValue('180');
+  await expect.element(page.getByLabelText('字间距滑杆')).toHaveValue('12');
+  await userEvent.keyboard('{Escape}');
+  await button('自动换行').click();
+  await expect.element(button('自动换行')).toHaveAttribute('aria-pressed', 'false');
 });

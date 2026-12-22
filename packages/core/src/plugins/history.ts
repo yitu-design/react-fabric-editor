@@ -25,6 +25,7 @@ export function createHistoryPlugin(options?: HistoryPluginOptions): EditorPlugi
       };
 
       const offDocChanged = ctx.on('document:changed', event => {
+        if (event.source === 'layout') return;
         const now = Date.now();
         const merging =
           event.source === 'command' &&

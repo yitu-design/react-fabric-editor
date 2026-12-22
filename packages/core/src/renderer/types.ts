@@ -1,5 +1,6 @@
 import type { ExportPhysicalSize } from '../models/export';
-import type { DesignElement, DesignPage } from '../models/schema';
+import type { DesignElement, DesignPage, TextElement, TextStyleRange } from '../models/schema';
+import type { TextEditingState } from '../models/text';
 
 export interface Viewport {
   zoom: number;
@@ -15,7 +16,8 @@ export type DocumentChange =
 
 export interface ChangeSet {
   revision: number;
-  source: 'command' | 'history' | 'load';
+  /** layout：字体加载等原因使文字尺寸变化，由渲染器触发，不进入历史 */
+  source: 'command' | 'history' | 'load' | 'layout';
   changes: readonly DocumentChange[];
 }
 
@@ -30,6 +32,9 @@ export interface TransformUpdate {
   scaleY?: number;
   flipX?: boolean;
   flipY?: boolean;
+  /** 文字等比缩放时，字号随之变化 */
+  fontSize?: number;
+  styles?: TextStyleRange[];
 }
 
 export interface WheelInput {
@@ -53,7 +58,21 @@ export type RendererInput =
       updates: readonly TransformUpdate[];
     }
   | { type: 'transform:cancel' }
-  | { type: 'text:commit'; id: string; text: string; width: number; height: number; x: number; y: number }
+  | {
+      type: 'text:commit';
+      id: string;
+      text: string;
+      styles?: TextStyleRange[];
+      width: number;
+      height: number;
+      x: number;
+      y: number;
+      /** 编辑已结束；此时内容为空的文字会被删除 */
+      finished?: boolean;
+    }
+  | { type: 'text:editing'; editing: TextEditingState | null }
+  /** 字体加载完成等原因使文字需要重新测量 */
+  | { type: 'text:layout' }
   | { type: 'viewport:change'; viewport: Viewport }
   | ({ type: 'wheel' } & WheelInput);
 
@@ -75,9 +94,9 @@ export interface ExportImageOptions extends ExportOptions {
   format?: 'png' | 'jpeg' | 'webp';
   quality?: number;
   multiplier?: number;
-  /** 目标物理尺寸与 DPI；传入时优先于 `multiplier` */
+  /** 目标物理尺寸与 DPI，优先于 `multiplier`；与页面比例不同时在该范围内等比缩放。DPI 会写入 PNG / JPEG 文件 */
   size?: ExportPhysicalSize;
-  /** 仅在使用 `multiplier` 时记录的目标 DPI（默认 72） */
+  /** 使用 `multiplier` 时写入文件的 DPI；缺省不写入，清晰度检查按 72 计算 */
   dpi?: number;
 }
 
@@ -129,6 +148,11 @@ export interface Renderer {
   exportSVG?(page: DesignPage, options?: ExportOptions): Promise<string>;
   /** 读取已缓存图片的自然像素尺寸，供 `inspectExport` 评估清晰度 */
   getImageNaturalSize?(src: string): { width: number; height: number } | null;
+  /** 按渲染器的排版结果测量文字尺寸；未挂载或无法测量时返回 null */
+  measureText?(el: TextElement): { width: number; height: number } | null;
+  /** 进入文字编辑；元素不存在或不可编辑时返回 false */
+  startTextEditing?(id: string): boolean;
+  stopTextEditing?(): void;
   onInput(listener: (input: RendererInput) => void): () => void;
   destroy(): void | Promise<void>;
 }
