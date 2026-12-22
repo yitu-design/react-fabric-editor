@@ -103,4 +103,30 @@ describe('绘制与路径几何', () => {
     const relative = [['M', 10, 10], ['l', 5, 5]] as any;
     expect(movePathToOrigin(relative)).toEqual(relative);
   });
+
+  it('setImageMask 设置、替换、移除图片蒙版，忽略锁定图片，并在旧格式往返中保留', () => {
+    const editor = createEditor({ width: 600, height: 400 });
+    editor.commands.addImage({ id: 'img1', src: 'a.png', x: 10, y: 20, width: 200, height: 200 });
+    editor.commands.addImage({ id: 'img2', src: 'b.png', x: 250, y: 20, width: 100, height: 100 });
+    editor.commands.updateElement('img2', { locked: true });
+    editor.select(['img1', 'img2']);
+
+    editor.commands.setImageMask({ kind: 'ellipse' });
+    const get = (id: string) => editor.getState().document.pages[0].children.find(el => el.id === id) as any;
+    expect(get('img1').mask).toEqual({ kind: 'ellipse' });
+    expect(get('img2').mask).toBeUndefined();
+
+    // 旧格式往返保留 mask
+    const back = importDocument(exportLegacyDocument(editor.getState().document)).document.pages[0].children[0] as any;
+    expect(back.mask).toEqual({ kind: 'ellipse' });
+
+    editor.commands.setImageMask({ kind: 'star', points: 5, innerRatio: 0.45 });
+    expect(get('img1').mask).toEqual({ kind: 'star', points: 5, innerRatio: 0.45 });
+
+    editor.commands.setImageMask(null);
+    expect(get('img1').mask).toBeUndefined();
+
+    editor.commands.undo();
+    expect(get('img1').mask).toEqual({ kind: 'star', points: 5, innerRatio: 0.45 });
+  });
 });

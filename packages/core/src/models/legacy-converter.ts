@@ -296,6 +296,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
         typeof obj.cropX === 'number' && typeof obj.cropY === 'number'
           ? { x: obj.cropX, y: obj.cropY, width: size.width, height: size.height }
           : undefined,
+      ...(obj.ydesignMask && typeof obj.ydesignMask === 'object' ? { mask: deepClone(obj.ydesignMask as ShapeGeometry) } : {}),
       filters: Array.isArray(obj.filters) ? deepClone(obj.filters as Record<string, unknown>[]) : undefined,
     };
   }
@@ -459,6 +460,7 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
       src: el.src,
       ...(el.originalSrc ? { originalSrc: el.originalSrc } : {}),
       ...(el.crop ? { cropX: el.crop.x, cropY: el.crop.y } : {}),
+      ...(el.mask ? { ydesignMask: deepClone(el.mask) } : {}),
       ...(el.filters ? { filters: deepClone(el.filters) } : {}),
     };
   }

@@ -93,6 +93,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
   const deleteSelection = useCommand('deleteSelection');
   const applyImageStroke = useCommand('applyImageStroke');
   const applyImageFilters = useCommand('applyImageFilters');
+  const setImageMask = useCommand<[ShapeGeometry | null], void>('setImageMask');
 
   const [angleInput, setAngleInput] = useState('0');
   useEffect(() => {
@@ -248,9 +249,9 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
           borderTop: '1px solid var(--yd-border)',
           fontSize: 13,
           whiteSpace: 'nowrap',
-          // 图形工具含弹出面板，不能被裁掉
-          overflowX: hasShape ? 'visible' : 'auto',
-          overflowY: hasShape ? 'visible' : 'hidden',
+          // 含弹出面板的工具栏不能被裁掉
+          overflowX: hasShape || selectedImage ? 'visible' : 'auto',
+          overflowY: hasShape || selectedImage ? 'visible' : 'hidden',
         }}
       >
         <strong>{selectedText ? '文字样式：' : hasShape ? '图形样式：' : '图片效果：'}</strong>
@@ -303,6 +304,28 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
             <button disabled={!toggles.imageCrop || !(selectedImage as any).crop} onClick={() => editor.commands.resetImageCrop?.(selectedImage.id)}>
               重置裁剪
             </button>
+            <span style={{ opacity: 0.3 }}>|</span>
+            <Popover label="蒙版">
+              {close => (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <button
+                    aria-pressed={!(selectedImage as any).mask}
+                    onClick={() => {
+                      setImageMask(null);
+                      close();
+                    }}
+                  >
+                    无蒙版
+                  </button>
+                  <ShapeGrid
+                    onPick={geometry => {
+                      setImageMask(geometry);
+                      close();
+                    }}
+                  />
+                </div>
+              )}
+            </Popover>
           </>
         ) : (
           <span style={{ opacity: 0.55 }}>选中图片或图形后可在此调整样式</span>

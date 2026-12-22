@@ -171,6 +171,8 @@ export interface ImageElement extends BaseElement {
   /** 高清原图地址：编辑画布用 `src` 预览，导出时自动替换为 `originalSrc` */
   originalSrc?: string;
   crop?: ImageCrop;
+  /** 蒙版形状：复用 `ShapeGeometry`，贴合图片包围盒裁剪；调整图片在蒙版内的构图请配合 `crop` */
+  mask?: ShapeGeometry;
   filters?: ReadonlyArray<Record<string, unknown>>;
   stroke?: Paint;
   strokeWidth?: number;

@@ -35,6 +35,7 @@ import {
   type GroupElement,
   type ImageElement,
   type ShapeElement,
+  type ShapeGeometry,
   type TextElement,
   type TextStyleRange,
 } from '../../models/schema';
@@ -893,6 +894,23 @@ export class FabricRenderer implements Renderer {
     });
   }
 
+  /** 在图片局部坐标系中创建贴合 `width × height` 的蒙版 clipPath */
+  private createMaskClipPath(mask: ShapeGeometry, width: number, height: number): FabricObject {
+    const common = { originX: 'center' as const, originY: 'center' as const, left: 0, top: 0 };
+    if (mask.kind === 'ellipse') {
+      return new Ellipse({ ...common, rx: width / 2, ry: height / 2 });
+    }
+    if (mask.kind === 'polygon') {
+      return new Polygon(getPolygonPoints(mask.sides, width, height), common);
+    }
+    if (mask.kind === 'star') {
+      return new Polygon(getStarPoints(mask.points, mask.innerRatio, width, height), common);
+    }
+    const path = new Path(mask.d, common);
+    path.set({ scaleX: width / (path.width || 1), scaleY: height / (path.height || 1) });
+    return path;
+  }
+
   /** Fabric 图片的 width/height 是源图像素（裁剪窗），显示尺寸通过 scale 体现 */
   private syncImageSize(img: FabricImage, el: ImageElement): void {
     const natural = img.getOriginalSize();
@@ -906,6 +924,8 @@ export class FabricRenderer implements Renderer {
       height,
       scaleX: (el.width * el.scaleX) / width,
       scaleY: (el.height * el.scaleY) / height,
+      clipPath: el.mask ? this.createMaskClipPath(el.mask, width, height) : undefined,
+      dirty: true,
     });
   }
 

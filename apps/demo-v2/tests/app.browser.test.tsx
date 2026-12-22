@@ -282,3 +282,15 @@ it('大尺寸 PNG 自动分条导出，可以取消', async () => {
   await page.getByLabelText('导出格式').selectOptions('jpeg');
   await expect.element(page.getByText(/建议改用 PNG/)).toBeVisible();
 });
+
+it('图片：蒙版选择与清除', async () => {
+  await page.getByText(/^image · /).click();
+  await button('蒙版').click();
+  await expect.element(button('无蒙版')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: '圆形' }).click();
+  await button('蒙版').click();
+  await expect.element(button('无蒙版')).toHaveAttribute('aria-pressed', 'false');
+  await button('无蒙版').click();
+  await button('蒙版').click();
+  await expect.element(button('无蒙版')).toHaveAttribute('aria-pressed', 'true');
+});

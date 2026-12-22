@@ -177,9 +177,9 @@ pnpm --filter demo typecheck
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
    - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。图层列表最上层在前（文档 `children` 仍为自下而上），已到顶/到底时对应的图层按钮禁用。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（105 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（107 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
-   - `pnpm build:libs`、`pnpm test`（127/127 通过：`core` 113 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+   - `pnpm build:libs`、`pnpm test`（128/128 通过：`core` 114 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
 9. **页面背景：纯色透明度、渐变与棋盘格底纹**
    - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。
@@ -250,5 +250,9 @@ pnpm --filter demo typecheck
    - **阴影**：`shadow` 是基础元素字段，与矩形、图片等完全共用一份逻辑，经 `setSelectionStyle({ shadow })` 设置、传 `null` 移除；文字工具栏与公共工具栏的投影面板操作的是同一份数据。
    - **描边**：`stroke` / `strokeWidth`（含局部样式）此前已在模型与命令层支持，本次补齐渲染与界面。渲染器固定先画描边、再画填充（Fabric `paintFirst: 'stroke'`）并使用圆角连接，粗描边向字外展开、不出尖角；导出旧格式时写入相同的 `paintFirst` / `strokeLineJoin`，旧编辑器打开效果一致，读回忽略、由渲染器固定。
    - **缩放**：描边粗细是文档像素（渲染时 `strokeUniform`），等比缩放折算字号时**不**折算粗细，与拖动预览一致；旧文件未开启 `strokeUniform` 时，整体与局部的描边粗细导入时按缩放换算为文档像素。demo 文字工具栏新增「描边」面板（开关、颜色、粗细，与旧版特效面板对应）。
+22. **图片蒙版**
+   - **数据**：`ImageElement` 新增可选字段 `mask?: ShapeGeometry`，直接复用圆形/椭圆、正多边形、星形与自由路径，零额外几何概念；旧格式往返通过 `ydesignMask` 保留。
+   - **渲染与裁剪配合**：`FabricRenderer` 在图片局部坐标系内创建贴合包围盒的 `clipPath`，图片缩放、旋转、翻转时蒙版自动跟随；调整图片在蒙版内的构图直接复用现有原地裁剪（`crop`），两者正交。
+   - **命令与界面**：`shapes` 插件新增 `setImageMask(mask | null)`；demo 图片效果栏新增「蒙版」面板（复用 `ShapeGrid` 与「无蒙版」）。位图导出、分条导出与 SVG 导出均已验证生效。
 
 **v1.0.0 前的已知缺口**：非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差。

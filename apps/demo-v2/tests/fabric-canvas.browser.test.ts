@@ -1087,6 +1087,31 @@ describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
     expect(report.lowResolutionImages.length).toBe(1);
     expect(report.lowResolutionImages[0].id).toBe('hi');
   });
+
+  it('图片蒙版：圆形蒙版裁掉四角保留中心，移除后恢复，SVG 导出包含 clipPath', async () => {
+    const { editor } = setup();
+    editor.commands.updatePage({ background: 'rgba(0,0,0,0)' });
+    editor.commands.addImage({ id: 'masked', src: SVG_GREEN, x: 0, y: 0, width: 200, height: 200 });
+    editor.select(['masked']);
+    await load();
+
+    editor.commands.setImageMask({ kind: 'ellipse' });
+    // 四个角落（距离圆心 > 100）应为透明，中心 (100, 100) 为绿色
+    const [corner, center] = await pixels(await editor.commands.exportImage(), [
+      [5, 5],
+      [100, 100],
+    ]);
+    expect(corner[3]).toBe(0);
+    expect(center).toEqual([0, 255, 0, 255]);
+
+    const svg: string = await editor.commands.exportSVG();
+    expect(svg).toContain('clipPath');
+
+    // 移除蒙版后，角落恢复不透明绿色
+    editor.commands.setImageMask(null);
+    const [restored] = await pixels(await editor.commands.exportImage(), [[5, 5]]);
+    expect(restored).toEqual([0, 255, 0, 255]);
+  });
 });
 
 describe('真实画布：直线、参数控制点与拖拽绘制', () => {
