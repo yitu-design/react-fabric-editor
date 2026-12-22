@@ -23,7 +23,7 @@ import { createEditingPlugin } from './plugins/editing';
 import { createFabricEffectsPlugin } from './plugins/fabric-effects';
 import { createGuidesPlugin } from './plugins/guides';
 import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
-import { createHotkeysPlugin } from './plugins/hotkeys';
+import { createHotkeysPlugin, type HotkeysPluginOptions } from './plugins/hotkeys';
 import { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
 import type { ChangeSet, DocumentChange, Renderer, RendererInput, Viewport } from './renderer/types';
@@ -45,7 +45,7 @@ export { createHistoryPlugin, type HistoryPluginOptions } from './plugins/histor
 export { createEditingPlugin, type AlignMode, type ArrangeMode, type DistributeDirection } from './plugins/editing';
 export { createFabricEffectsPlugin } from './plugins/fabric-effects';
 export { createGuidesPlugin } from './plugins/guides';
-export { createHotkeysPlugin } from './plugins/hotkeys';
+export { createHotkeysPlugin, type HotkeyHandler, type HotkeysPluginOptions } from './plugins/hotkeys';
 export { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 export { getElementBounds, unionBounds, type Bounds } from './models/geometry';
 export {
@@ -69,7 +69,7 @@ export interface DefaultPluginsConfig {
   history?: boolean | HistoryPluginOptions;
   editing?: boolean;
   guides?: boolean;
-  hotkeys?: boolean;
+  hotkeys?: boolean | HotkeysPluginOptions;
   viewport?: boolean | ViewportPluginOptions;
 }
 
@@ -122,7 +122,7 @@ function resolveDefaultPlugins(config: CreateEditorOptions['defaultPlugins']): E
     list.push(createViewportPlugin(typeof opts.viewport === 'object' ? opts.viewport : undefined));
   }
   if (opts.hotkeys !== false) {
-    list.push(createHotkeysPlugin());
+    list.push(createHotkeysPlugin(typeof opts.hotkeys === 'object' ? opts.hotkeys : undefined));
   }
   return list;
 }
@@ -403,6 +403,10 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     }
     if (input.type === 'viewport:change') {
       setViewport(input.viewport);
+      return;
+    }
+    if (input.type === 'wheel') {
+      emitter.emit('input:wheel', input);
     }
   };
 
@@ -452,7 +456,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
           }));
         }
       });
-      ctx.registerCommand('moveSelection', (dx: number, dy: number) => {
+      ctx.registerCommand('moveSelection', (dx: number, dy: number, mergeKey?: string) => {
         const state = store.getState();
         const page = state.document.pages.find(p => p.id === state.session.activePageId);
         if (!page) return;
@@ -461,11 +465,14 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
           .filter((el): el is DesignElement => Boolean(el && !el.locked));
         if (unlocked.length === 0) return;
 
-        transaction(tx => {
-          for (const el of unlocked) {
-            tx.updateElement(el.id, { x: el.x + dx, y: el.y + dy });
-          }
-        });
+        transaction(
+          tx => {
+            for (const el of unlocked) {
+              tx.updateElement(el.id, { x: el.x + dx, y: el.y + dy });
+            }
+          },
+          mergeKey ? { mergeKey } : undefined
+        );
       });
     },
   };

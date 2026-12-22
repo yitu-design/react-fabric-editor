@@ -51,8 +51,37 @@ editor.commands.undo();
 | `arrangeSelection(mode)` | `forward` / `backward` / `front` / `back` |
 | `duplicateSelection(offset?)` / `deleteSelection()` | 复制并选中副本 / 删除 |
 | `setSelectionOpacity(value)` | `0 ~ 1`，连续调用自动合并历史 |
-| `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom` |
+| `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom`，默认范围 0.1～3 |
+| `getZoomRange()` | 返回当前可缩放范围 `{ min, max }` |
+| `panViewport(dx, dy)` | 平移视口；页面完整可见时不移动并返回 `false` |
 | `updatePage({ background })` | 页面背景，接受 `Paint`：纯色字符串（含 `rgba`/`transparent`）或渐变对象 `{ type: 'linear' \| 'radial', angle?, stops }`（角度 0 = 左→右）；矩形/描边填充同理 |
+
+默认快捷键（`mod` = ⌘ 或 Ctrl；焦点在文字输入控件内或正在裁剪图片时不响应）：
+
+| 快捷键 | 行为 |
+| --- | --- |
+| `mod+A` / `Esc` | 全选 / 取消选中 |
+| `mod+Z` / `mod+Shift+Z`、`Ctrl+Y` | 撤销 / 重做 |
+| `mod+G` / `mod+Shift+G` | 组合 / 解组 |
+| `mod+D` | 复制 |
+| `Delete` / `Backspace` | 删除 |
+| 方向键 / `Shift` + 方向键 | 移动 2px / 15px |
+| `mod` + 滚轮 | 缩放；页面超出可视区域时，直接滚轮为平移 |
+
+自定义快捷键：
+
+```ts
+createEditor({
+  defaultPlugins: {
+    hotkeys: {
+      bindings: {
+        'mod+shift+l': ctx => ctx.executeCommand?.('lockSelection'), // 新增
+        'mod+d': false, // 禁用默认
+      },
+    },
+  },
+});
+```
 
 > 若只引入 `@ydesign/core/headless`（如服务端处理、纯数据测试或自研渲染器），构建产物与类型声明**零 `fabric` 依赖**。
 

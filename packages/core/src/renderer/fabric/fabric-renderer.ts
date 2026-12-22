@@ -213,6 +213,12 @@ export class FabricRenderer implements Renderer {
           objectCaching: false,
         });
         (this.checkerboard as any).id = '__ydesign_checkerboard__';
+        // excludeFromExport 只影响 JSON/SVG；导出位图时 Fabric 会换用另一个 context 绘制，在此跳过
+        const checker = this.checkerboard;
+        const render = checker.render.bind(checker);
+        checker.render = ctx => {
+          if (ctx === canvas.contextContainer) render(ctx);
+        };
       }
       this.checkerboard.set({ originX: 'left', originY: 'top', left: 0, top: 0, width: page.width, height: page.height });
       this.checkerboard.setCoords();
@@ -672,6 +678,18 @@ export class FabricRenderer implements Renderer {
       if (last && last.zoom === viewport.zoom && last.x === viewport.x && last.y === viewport.y) return;
       this.lastViewport = viewport;
       for (const listener of Array.from(this.inputListeners)) listener({ type: 'viewport:change', viewport });
+    });
+
+    canvas.on('mouse:wheel', ({ e }) => {
+      // Firefox 等按“行”上报滚动量，折算为像素
+      const unit = e.deltaMode === 1 ? 16 : 1;
+      this.emitInput({
+        type: 'wheel',
+        deltaX: e.deltaX * unit,
+        deltaY: e.deltaY * unit,
+        zoom: e.ctrlKey || e.metaKey,
+        preventDefault: () => e.preventDefault(),
+      });
     });
 
     const flushPreview = () => {

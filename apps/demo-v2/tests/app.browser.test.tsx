@@ -53,10 +53,19 @@ it('复制、图层、分布、删除与撤销', async () => {
 
   await page.getByText('rect · rect-1').click();
   await button('位置').click();
+  // 列表最上层在前；到顶/到底后对应按钮禁用
+  await expect.element(button('置底')).toBeDisabled();
   await button('置顶').click();
-  await expect.poll(() => layers().at(-1)).toBe('rect · rect-1');
-  await button('置底').click();
   await expect.poll(() => layers()[0]).toBe('rect · rect-1');
+  await expect.element(button('置顶')).toBeDisabled();
+  await expect.element(button('上移一层')).toBeDisabled();
+  await button('下移一层').click();
+  await expect.poll(() => layers()[1]).toBe('rect · rect-1');
+  await button('上移一层').click();
+  await expect.poll(() => layers()[0]).toBe('rect · rect-1');
+  await button('置底').click();
+  await expect.poll(() => layers().at(-1)).toBe('rect · rect-1');
+  await expect.element(button('下移一层')).toBeDisabled();
   await userEvent.keyboard('{Escape}');
   await expect.element(button('置顶')).not.toBeInTheDocument();
 

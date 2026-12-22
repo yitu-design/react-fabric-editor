@@ -132,6 +132,8 @@ class EventHandler extends Base {
 
   onMouseWheel = (opt: TEvent<WheelEvent>) => {
     const event = opt.e;
+    // 已由 v2 viewport 插件处理，避免同时启用时重复缩放
+    if (event.defaultPrevented) return;
 
     // 按住了 ctrl 键，进行缩放
     if (shourcutsManager.isCtrlKey(event)) {

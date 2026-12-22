@@ -2,7 +2,7 @@
  * 真实浏览器集成测试：从消费端引入包，挂载真实 Fabric Canvas，并用鼠标事件驱动交互。
  * 核心不变量：文档模型描述的几何，必须与画布上看到的几何一致。
  */
-import { FabricRenderer, createCustomPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin } from '@ydesign/core';
+import { FabricRenderer, createCustomPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
 import { createEditor, createFabricEffectsPlugin, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
 import { ActiveSelection, Gradient, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -558,5 +558,187 @@ describe('真实画布：页面背景', () => {
     const right = sample(canvas, 280, 150);
     expect(left[0] - left[2]).toBeGreaterThan(80);
     expect(right[2] - right[0]).toBeGreaterThan(80);
+  });
+});
+
+describe('真实画布：滚轮缩放与平移', () => {
+  const wheel = (canvas: any, init: WheelEventInit) => {
+    const e = new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: 400, clientY: 300, ...init });
+    canvas.upperCanvasEl.dispatchEvent(e);
+    return e;
+  };
+  const viewport = (editor: HeadlessEditor) => editor.getState().session.viewport;
+
+  it.each(['metaKey', 'ctrlKey'] as const)('%s + 滚轮缩放，页面能完整显示时保持居中', key => {
+    const { editor, canvas } = setup();
+    editor.commands.zoomToFit();
+    const before = canvas.getZoom();
+    const e = wheel(canvas, { deltaY: -100, [key]: true });
+    expect(e.defaultPrevented).toBe(true);
+    expect(canvas.getZoom()).toBeCloseTo(before * 0.999 ** -100, 6);
+    const { zoom, x, y } = viewport(editor);
+    expect(x + 360 * zoom).toBeCloseTo(VIEW_W / 2, 6);
+    expect(y + 240 * zoom).toBeCloseTo(VIEW_H / 2, 6);
+    wheel(canvas, { deltaY: 100, [key]: true });
+    expect(canvas.getZoom()).toBeCloseTo(before, 6);
+  });
+
+  it('滚轮缩放限制在 10% ~ 300%', () => {
+    const { canvas } = setup();
+    wheel(canvas, { deltaY: -9999, metaKey: true });
+    expect(canvas.getZoom()).toBe(3);
+    wheel(canvas, { deltaY: 99999, metaKey: true });
+    expect(canvas.getZoom()).toBe(0.1);
+  });
+
+  it('页面完整可见时滚轮不平移，也不拦截页面滚动', () => {
+    const { editor, canvas } = setup();
+    editor.commands.zoomToFit();
+    const before = viewport(editor);
+    const e = wheel(canvas, { deltaX: 50, deltaY: 50 });
+    expect(e.defaultPrevented).toBe(false);
+    expect(viewport(editor)).toEqual(before);
+  });
+
+  it('页面超出可视区域时滚轮上下左右平移，边缘不越过画布中线', () => {
+    const { editor, canvas } = setup();
+    editor.commands.setZoom(2);
+    const { x, y } = viewport(editor);
+    expect(wheel(canvas, { deltaX: 30, deltaY: 40 }).defaultPrevented).toBe(true);
+    expect(viewport(editor)).toMatchObject({ x: x - 30, y: y - 40 });
+    wheel(canvas, { deltaX: 99999, deltaY: 99999 });
+    expect(viewport(editor)).toMatchObject({ x: VIEW_W / 2 - 1440, y: VIEW_H / 2 - 960 });
+    // 一个方向到边界后，另一个方向仍可移动
+    wheel(canvas, { deltaX: 50, deltaY: -20 });
+    expect(viewport(editor)).toMatchObject({ x: VIEW_W / 2 - 1440, y: VIEW_H / 2 - 960 + 20 });
+    wheel(canvas, { deltaX: -99999, deltaY: -99999 });
+    expect(viewport(editor)).toMatchObject({ x: VIEW_W / 2, y: VIEW_H / 2 });
+  });
+
+  it('与旧版 fabric-event / fabric-zoom 插件同时启用时不会重复缩放', async () => {
+    const { canvas } = setup([createWorkareaPlugin(), createZoomPlugin(), createEventPlugin()]);
+    await flush();
+    const before = canvas.getZoom();
+    wheel(canvas, { deltaY: -100, metaKey: true });
+    expect(canvas.getZoom()).toBeCloseTo(before * 0.999 ** -100, 6);
+  });
+});
+
+describe('真实画布：快捷键', () => {
+  const press = (key: string, init: KeyboardEventInit = {}, target: EventTarget = document.body) => {
+    const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+    target.dispatchEvent(e);
+    return e;
+  };
+
+  it('方向键移动 2px，Shift 移动 15px，画布同步且连续按键只算一条历史', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.commands.addRect(rect('r2', 300, 200));
+    editor.select(['r1', 'r2']);
+    press('ArrowRight');
+    press('ArrowDown');
+    press('ArrowRight', { shiftKey: true });
+    press('ArrowUp', { shiftKey: true });
+    press('ArrowLeft');
+    expect(element(editor, 'r1')).toMatchObject({ x: 115, y: 87 });
+    expect(element(editor, 'r2')).toMatchObject({ x: 315, y: 187 });
+    expectInSync(editor, renderer, 'r1');
+    expectInSync(editor, renderer, 'r2');
+    press('z', { metaKey: true });
+    expect(element(editor, 'r1')).toMatchObject({ x: 100, y: 100 });
+    press('Z', { metaKey: true, shiftKey: true });
+    expect(element(editor, 'r1')).toMatchObject({ x: 115, y: 87 });
+  });
+
+  it.each(['metaKey', 'ctrlKey'] as const)('%s：全选、组合、解组、复制、撤销', key => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.commands.addRect(rect('r2', 300, 200));
+    press('a', { [key]: true });
+    expect(editor.getState().session.selectionIds).toEqual(['r1', 'r2']);
+    expect(press('g', { [key]: true }).defaultPrevented).toBe(true);
+    expect(elements(editor)).toHaveLength(1);
+    expect(elements(editor)[0].type).toBe('group');
+    press('G', { [key]: true, shiftKey: true });
+    expect(orderOf(renderer)).toEqual(['r1', 'r2']);
+    press('d', { [key]: true });
+    expect(elements(editor)).toHaveLength(4);
+    press('z', { [key]: true });
+    expect(elements(editor)).toHaveLength(2);
+  });
+
+  it('Esc 取消选中，Delete / Backspace 删除；无选中时不拦截按键', () => {
+    const { editor, canvas } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.commands.addRect(rect('r2', 300, 200));
+    editor.select(['r1']);
+    press('Escape');
+    expect(canvas.getActiveObject()).toBeFalsy();
+    for (const key of ['ArrowDown', 'Backspace', 'Escape']) expect(press(key).defaultPrevented).toBe(false);
+    editor.select(['r1']);
+    press('Delete');
+    editor.select(['r2']);
+    press('Backspace');
+    expect(elements(editor)).toHaveLength(0);
+  });
+
+  it('文字输入框内不响应；滑杆只放行组合键', () => {
+    const { editor } = setup();
+    editor.commands.addRect(rect('r1', 100, 100));
+    editor.select(['r1']);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    cleanups.push(() => input.remove());
+    press('ArrowRight', {}, input);
+    press('Backspace', {}, input);
+    press('z', { metaKey: true }, input);
+    expect(element(editor, 'r1').x).toBe(100);
+    input.type = 'range';
+    press('ArrowRight', {}, input);
+    expect(element(editor, 'r1').x).toBe(100);
+    press('z', { metaKey: true }, input);
+    expect(elements(editor)).toHaveLength(0);
+  });
+
+  it('裁剪图片时不响应快捷键，Esc 只结束裁剪', async () => {
+    const { editor } = setup([createImageCropPlugin()]);
+    editor.commands.addImage({ id: 'i1', src: IMAGE, x: 100, y: 100, width: 240, height: 160 });
+    await load();
+    editor.select(['i1']);
+    editor.commands.startImageCrop('i1');
+    expect(editor.getState().session.overlay?.croppingElementId).toBe('i1');
+    press('Backspace');
+    press('ArrowRight');
+    expect(element(editor, 'i1').x).toBe(100);
+    press('Escape');
+    expect(editor.getState().session.overlay?.croppingElementId).toBeFalsy();
+    expect(editor.getState().session.selectionIds).toEqual(['i1']);
+  });
+});
+
+describe('真实画布：背景与视口、导出', () => {
+  it('修改背景不会重置缩放和位置，修改页面尺寸才重新适配', async () => {
+    const { editor, canvas } = setup([createWorkareaPlugin()]);
+    await flush();
+    editor.commands.setZoom(2);
+    editor.commands.panViewport(-30, -40);
+    const before = [...canvas.viewportTransform];
+    editor.transaction(tx => tx.updatePage(editor.getState().session.activePageId, { background: '#ff000080' }));
+    await flush();
+    expect([...canvas.viewportTransform]).toEqual(before);
+    editor.transaction(tx => tx.updatePage(editor.getState().session.activePageId, { width: 1000 }));
+    await flush();
+    expect([...canvas.viewportTransform]).not.toEqual(before);
+  });
+
+  it('棋盘格显示在画布上，但不会进入导出的图片', async () => {
+    const { editor, canvas } = setup();
+    editor.transaction(tx => tx.updatePage(editor.getState().session.activePageId, { background: 'rgba(255,0,0,0)' }));
+    await flush();
+    canvas.renderAll();
+    const alphaAt = (el: HTMLCanvasElement) => el.getContext('2d')!.getImageData(20, 20, 1, 1).data[3];
+    expect(alphaAt(canvas.lowerCanvasEl)).toBe(255);
+    expect(alphaAt(canvas.toCanvasElement())).toBe(0);
   });
 });

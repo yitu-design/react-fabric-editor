@@ -157,7 +157,7 @@ pnpm --filter demo typecheck
    - `FabricRenderer.render(page)` 自动识别 `id === 'workarea'` 画板对象：保留全视口透明画布（承接外缘标尺与灰底工作区框选），仅将 `page.width`/`height`/`background` 同步到居中 `workarea` 并置底。
 3. **默认快捷键插件（`hotkeys`）与编辑命令补齐**
    - [`packages/core/src/plugins/editing.ts`](../../packages/core/src/plugins/editing.ts) 新增 `selectAll`、`addImage` 命令。
-   - [`packages/core/src/plugins/hotkeys.ts`](../../packages/core/src/plugins/hotkeys.ts) 新增 `createHotkeysPlugin()`，通过 `defaultPlugins` 默认启用（支持 `defaultPlugins: { hotkeys: false }` 关闭），统一处理 `⌘/Ctrl+A` 全选、`⌘/Ctrl+Z` 撤销、`⌘/Ctrl+Shift+Z`/`Ctrl+Y` 重做与 `Backspace`/`Delete` 删除，并在输入控件聚焦时自动放行。
+   - [`packages/core/src/plugins/hotkeys.ts`](../../packages/core/src/plugins/hotkeys.ts) 新增 `createHotkeysPlugin()`，通过 `defaultPlugins` 默认启用（支持 `defaultPlugins: { hotkeys: false }` 关闭），完整快捷键与自定义方式见 [`packages/core/README.md`](../../packages/core/README.md)。文字输入控件聚焦或正在裁剪图片时不响应。
 4. **独立 v2 验证应用（`apps/demo-v2`）**
    - 运行命令：`pnpm dev:v2`（端口 `5175`），**零 MobX / MST 依赖**，完全基于 `@ydesign/core` + `@ydesign/react-editor/hooks` + `EditorThemeScope` 构建。
    - 覆盖全视口 `workarea` + 外缘标尺、矩形/图片添加、图片描边与滤镜固定高度工具条、多页与图层管理、实例级亮暗主题切换以及侧边栏插件热插拔开关。
@@ -175,17 +175,23 @@ pnpm --filter demo typecheck
    - `editing` 插件：`alignSelection`（六向，按旋转/缩放后的包围盒）、`distributeSelection`、`arrangeSelection`、`duplicateSelection`、`deleteSelection`、`setSelectionOpacity`；解组会把组的位移、缩放、旋转、翻转、透明度折算到子元素。
    - 新增 [`viewport` 插件](../../packages/core/src/plugins/viewport.ts)：`setZoom` / `zoomIn` / `zoomOut` / `zoomToFit` / `zoomToActualSize`，与渲染器无关；画布侧的视口变化统一回报到 `session.viewport`。
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
-   - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。
+   - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。图层列表最上层在前（文档 `children` 仍为自下而上），已到顶/到底时对应的图层按钮禁用。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（32 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（46 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
-   - `pnpm build:libs`、`pnpm test`（83/83 通过：`core` 69 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+   - `pnpm build:libs`、`pnpm test`（84/84 通过：`core` 70 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
 9. **页面背景：纯色透明度、渐变与棋盘格底纹**
    - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。
    - `updatePage({ background })` 接受完整 `Paint` 并可带 `mergeKey`（背景透明度/角度滑杆连续调整合并为一条历史）；矩形与图片描边同样支持渐变填充。
-   - 渲染：画板模式下渐变写入 `workarea.fill`；非画板模式下百分比坐标的渐变不能直接用作画布 `backgroundColor`（Fabric 不按画布尺寸换算坐标，只在左上小区域渐变），改由页面尺寸的底色层承接。含透明成分时额外铺棋盘格底纹（`Pattern` 矩形，`excludeFromExport`，永不进入导出）。
+   - 渲染：画板模式下渐变写入 `workarea.fill`；非画板模式下百分比坐标的渐变不能直接用作画布 `backgroundColor`（Fabric 不按画布尺寸换算坐标，只在左上小区域渐变），改由页面尺寸的底色层承接。含透明成分时额外铺棋盘格底纹（`Pattern` 矩形，`excludeFromExport` 排除 JSON/SVG，导出位图时由自定义 `render` 跳过）。仅改背景不会重置缩放和位置，页面尺寸变化才重新适配。
    - `demo-v2` 新增背景控件：纯色/渐变切换、背景透明度滑杆（含一键透明）、渐变类型、起止色与各自透明度、角度；均只依赖公开 hooks 与 `updatePage` 命令。
 
-**v1.0.0 前的已知缺口**：`FabricRenderer` 尚不渲染 `text` 元素（`capabilities.textEditing` 目前声明为 `true`，与实际不符）；非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差。
+10. **滚轮与快捷键对齐旧版**
+   - 分工：渲染器只上报 `wheel` 输入（事件 `input:wheel`），缩放与平移规则集中在 `viewport` 插件，不依赖 Fabric；快捷键是“组合键 → 命令”的映射表。
+   - 与旧版一致：`⌘/Ctrl` + 滚轮缩放（`0.999 ** deltaY`）、范围 10%～300%、以画布中心缩放、页面能完整显示时自动居中；页面超出可视区域时滚轮才平移，页面边缘不越过画布中线。
+   - 与旧版的差异：到达边界时停在边界上，且两个方向独立判断（旧版任一方向越界则整次不动）；快捷键监听 `window`，不要求画布先获得焦点；连续方向键在 500ms 内合并为一条历史。
+   - 旧版 `EventHandler` 遇到已处理的滚轮事件会跳过，两者同时启用不会重复缩放。
+
+**v1.0.0 前的已知缺口**：`FabricRenderer` 尚不渲染 `text` 元素（`capabilities.textEditing` 目前声明为 `true`，与实际不符）；非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差；`react-editor` 构建时 `app.tsx`、`toolbar/toolbar.tsx` 的 styled-components 导出报 TS2742，缺少 `toolbar` 类型声明，导致根目录 `pnpm typecheck` 在 `demo-iframe` 失败。
 

@@ -31,6 +31,15 @@ export interface TransformUpdate {
   flipY?: boolean;
 }
 
+export interface WheelInput {
+  deltaX: number;
+  deltaY: number;
+  /** 按住 ⌘ / Ctrl（触控板双指捏合同样如此） */
+  zoom: boolean;
+  /** 已处理时调用，阻止浏览器滚动或缩放页面 */
+  preventDefault(): void;
+}
+
 export type RendererInput =
   | { type: 'selection:change'; ids: readonly string[] }
   | { type: 'transform:start'; ids: readonly string[] }
@@ -43,7 +52,8 @@ export type RendererInput =
       updates: readonly TransformUpdate[];
     }
   | { type: 'transform:cancel' }
-  | { type: 'viewport:change'; viewport: Viewport };
+  | { type: 'viewport:change'; viewport: Viewport }
+  | ({ type: 'wheel' } & WheelInput);
 
 export interface RendererCapabilities {
   textEditing?: boolean;

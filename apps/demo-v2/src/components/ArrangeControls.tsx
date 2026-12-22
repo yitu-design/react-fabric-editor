@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { AlignMode, ArrangeMode, DistributeDirection } from '@ydesign/core/headless';
-import { useCommand, useSelection } from '@ydesign/react-editor/hooks';
+import { useCommand, usePages, useSelection } from '@ydesign/react-editor/hooks';
 
 const ARRANGE: ReadonlyArray<[ArrangeMode, string]> = [
   ['forward', '上移一层'],
@@ -42,7 +42,10 @@ function Popover({ label, disabled, children }: { label: string; disabled: boole
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      // 只关闭面板，不触发编辑器的“取消选中”
+      e.stopPropagation();
+      setOpen(false);
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeyDown);
@@ -88,13 +91,21 @@ export function PositionPanel() {
   const arrange = useCommand<[ArrangeMode], void>('arrangeSelection');
   const align = useCommand<[AlignMode], void>('alignSelection');
   const distribute = useCommand<[DistributeDirection], void>('distributeSelection');
+  const { pages, activePageId } = usePages();
   const movable = elements.filter(el => !el.locked).length;
+
+  // 选中元素已连续占据最上/最下层时，继续上移/下移不会有变化
+  const layers = pages.find(p => p.id === activePageId)?.children ?? [];
+  const selected = new Set(elements.map(el => el.id));
+  const atTop = layers.slice(-selected.size).every(el => selected.has(el.id));
+  const atBottom = layers.slice(0, selected.size).every(el => selected.has(el.id));
+  const isArrangeDisabled = (mode: ArrangeMode) => (mode === 'forward' || mode === 'front' ? atTop : atBottom);
 
   return (
     <Popover label="位置" disabled={elements.length === 0}>
       <div style={gridStyle}>
         {ARRANGE.map(([mode, text]) => (
-          <button key={mode} onClick={() => arrange(mode)}>
+          <button key={mode} disabled={isArrangeDisabled(mode)} onClick={() => arrange(mode)}>
             {text}
           </button>
         ))}

@@ -189,3 +189,31 @@ describe('视口与多页', () => {
     expect(onPage).toHaveBeenCalledWith({ pageId: first });
   });
 });
+
+describe('快捷键扩展', () => {
+  it('可追加、覆盖、禁用默认快捷键', () => {
+    const target = new EventTarget();
+    vi.stubGlobal('window', target);
+    try {
+      const custom = vi.fn();
+      const e = createEditor({
+        defaultPlugins: { hotkeys: { bindings: { 'mod+e': custom, 'mod+a': false, escape: () => false } } },
+      });
+      e.commands.addRect({ id: 'a' });
+      const press = (key: string, init = {}) => {
+        const event = Object.assign(new Event('keydown', { cancelable: true }), { key, ...init });
+        target.dispatchEvent(event);
+        return event;
+      };
+      expect(press('e', { ctrlKey: true }).defaultPrevented).toBe(true);
+      expect(custom).toHaveBeenCalledTimes(1);
+      expect(press('a', { metaKey: true }).defaultPrevented).toBe(false);
+      expect(e.getState().session.selectionIds).toEqual([]);
+      e.select(['a']);
+      press('Escape');
+      expect(e.getState().session.selectionIds).toEqual(['a']);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

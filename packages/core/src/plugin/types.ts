@@ -1,5 +1,5 @@
 import type { DesignElement, DesignPage, EditorDocument } from '../models/schema';
-import type { ChangeSet, Renderer, Viewport } from '../renderer/types';
+import type { ChangeSet, Renderer, Viewport, WheelInput } from '../renderer/types';
 import type { EditorSnapshot, EqualityFn, OverlayState, Selector, StoreListener } from '../store/editor-store';
 
 export interface TransactionDraft {
@@ -32,6 +32,8 @@ export interface CoreEvents extends Record<string, unknown> {
   'page:changed': { pageId: string };
   'selection:changed': { ids: readonly string[] };
   'viewport:changed': { zoom: number; x: number; y: number };
+  /** 画布上的滚轮输入，由渲染器上报 */
+  'input:wheel': WheelInput;
   error: { message: string; cause?: unknown };
 }
 

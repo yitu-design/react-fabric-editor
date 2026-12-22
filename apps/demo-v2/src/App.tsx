@@ -387,7 +387,8 @@ function Sidebar({ toggles, onTogglePlugin }: { toggles: PluginToggles; onToggle
       <div>
         <strong style={{ display: 'block', marginBottom: 8 }}>图层 ({activePage?.children.length ?? 0})</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {(activePage?.children ?? []).map(el => (
+          {/* 文档按自下而上存储；列表与设计工具习惯一致，最上层排在最前 */}
+          {[...(activePage?.children ?? [])].reverse().map(el => (
             <div
               key={el.id}
               onClick={() => select([el.id])}
@@ -409,7 +410,7 @@ function Sidebar({ toggles, onTogglePlugin }: { toggles: PluginToggles; onToggle
         <div style={{ marginTop: 4, wordBreak: 'break-word' }}>
           已注册插件 ({installed.length}):{' '}
           {installed.map(item => (
-            <span style={{ display: 'inline-block', marginRight: 4, background: '#f0f0f0', padding: '2px 4px', borderRadius: 4 }}>{item}</span>
+            <span key={item} style={{ display: 'inline-block', marginRight: 4, background: '#f0f0f0', padding: '2px 4px', borderRadius: 4 }}>{item}</span>
           ))}
         </div>
       </div>

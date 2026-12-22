@@ -142,7 +142,8 @@ export const createWorkareaPlugin = (config?: Partial<EditorConfig>): EditorPlug
           nextState.document.pages.find(p => p.id === nextState.session.activePageId) ?? nextState.document.pages[0];
         if (!page) return;
         const backgroundKey = JSON.stringify(page.background);
-        if (page.width !== lastWidth || page.height !== lastHeight || backgroundKey !== lastBackground) {
+        const resized = page.width !== lastWidth || page.height !== lastHeight;
+        if (resized || backgroundKey !== lastBackground) {
           lastWidth = page.width;
           lastHeight = page.height;
           lastBackground = backgroundKey;
@@ -153,7 +154,8 @@ export const createWorkareaPlugin = (config?: Partial<EditorConfig>): EditorPlug
           };
           instance.workarea?.set({ width: page.width, height: page.height, fill });
           instance.workarea?.setCoords();
-          instance.auto();
+          // 只有尺寸变化才重新适配视口，改背景不应重置用户的缩放和位置
+          if (resized) instance.auto();
         }
       };
 
