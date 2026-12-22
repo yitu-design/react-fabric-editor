@@ -21,11 +21,12 @@ import {
 } from 'fabric';
 import { resolveExportDimensions, scaleCropForOriginal } from '../../models/export';
 import { embedDpi } from '../../models/image-dpi';
+import { collectFontFamilies, parseFontFamilies } from '../../models/fonts';
 import { resizeFromTopLeft, roundGeometry } from '../../models/geometry';
 import { gradientToFabricOptions, normalizePaint, paintHasAlpha } from '../../models/paint';
 import { getPolygonPoints, getStarPoints } from '../../models/shapes';
 import { foldTextScale, fromFabricTextStyles, toFabricTextStyles, type TextEditingState } from '../../models/text';
-import type { Paint } from '../../models/schema';
+import type { FontResource, Paint } from '../../models/schema';
 import {
   GEOMETRY_EPSILON,
   normalizeAngle,
@@ -37,9 +38,10 @@ import {
   type TextElement,
   type TextStyleRange,
 } from '../../models/schema';
+import { getFontFaceCss, getFontQueries, isFontReady, loadFontFace, registerFontFaces } from '../font-registry';
 import { LineObject } from './line-object';
 import { PARAM_ACTION } from './param-control';
-import type { ChangeSet, ExportImageOptions, ExportOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
+import type { ChangeSet, ExportImageOptions, ExportOptions, ExportSvgOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
 
 export interface FabricRendererOptions {
   width?: number;
@@ -184,6 +186,8 @@ export class FabricRenderer implements Renderer {
   private imageCache = new Map<string, HTMLImageElement>();
   /** 相同内容与样式的文字尺寸；字体加载后清空 */
   private textSizes = new Map<string, { width: number; height: number }>();
+  /** 已请求过的字体，避免加载失败后反复重试 */
+  private requestedFonts = new Set<string>();
   private editingText: Textbox | null = null;
   private reportedEditing: TextEditingState | null = null;
   private selectedIds: readonly string[] = [];
@@ -484,14 +488,16 @@ export class FabricRenderer implements Renderer {
     });
   }
 
-  public async exportSVG(page: DesignPage, options: ExportOptions = {}): Promise<string> {
+  public async exportSVG(page: DesignPage, options: ExportSvgOptions = {}): Promise<string> {
     return this.withExportCanvas(page, options, async canvas => {
       canvas.getObjects().forEach(includeCharGradients);
-      return canvas.toSVG({
+      const svg = canvas.toSVG({
         viewBox: { x: 0, y: 0, width: page.width, height: page.height },
         width: String(page.width),
         height: String(page.height),
       });
+      const css = await getFontFaceCss(collectFontFamilies(page.children), options.embedFonts ?? true);
+      return css ? svg.replace('<defs>', () => `<defs>\n<style type="text/css"><![CDATA[\n${css.replace(/]]>/g, ']]\\3e ')}\n]]></style>`) : svg;
     });
   }
 
@@ -560,26 +566,35 @@ export class FabricRenderer implements Renderer {
     }
   }
 
+  public registerFonts(fonts: readonly FontResource[]): void {
+    if (!registerFontFaces(fonts)) return;
+    this.requestedFonts.clear();
+    this.textSizes.clear();
+  }
+
+  public loadFont(fontFamily: string): Promise<void> {
+    return loadFontFace(fontFamily);
+  }
+
+  /** 下载文字用到的字体；完成后由 watchFonts 重新排版 */
+  private requestFonts(el: TextElement): void {
+    for (const query of getFontQueries(el)) {
+      if (this.requestedFonts.has(query) || isFontReady(query, el.text)) continue;
+      this.requestedFonts.add(query);
+      document.fonts.load(query, el.text).catch(cause => {
+        const [fontFamily] = parseFontFamilies(query.slice(query.indexOf('16px ') + 5));
+        this.emitInput({ type: 'font:error', fontFamily, cause });
+      });
+    }
+  }
+
   /** 等待文字用到的字体加载完成，避免导出成后备字体；加载失败或超时则按现状导出 */
   private async loadFonts(texts: readonly TextElement[]): Promise<void> {
-    if (!document.fonts || texts.length === 0) return;
-    const requests = new Map<string, string>();
-    for (const el of texts) {
-      for (const style of [{}, ...(el.styles ?? []).map(range => range.style)]) {
-        const { fontStyle, fontWeight, fontFamily } = { ...el, ...style };
-        requests.set(`${fontStyle ?? 'normal'} ${fontWeight ?? 'normal'} 16px "${fontFamily}"`, el.text);
-      }
-    }
-    const pending = [...requests].filter(([font, text]) => {
-      try {
-        return !document.fonts.check(font, text);
-      } catch {
-        return false;
-      }
-    });
+    if (!document.fonts) return;
+    const pending = texts.flatMap(el => getFontQueries(el).filter(query => !isFontReady(query, el.text)).map(query => [query, el.text]));
     if (pending.length === 0) return;
     await Promise.race([
-      Promise.allSettled(pending.map(([font, text]) => document.fonts.load(font, text))),
+      Promise.allSettled(pending.map(([query, text]) => document.fonts.load(query, text))),
       new Promise(resolve => setTimeout(resolve, FONT_TIMEOUT)),
     ]);
     cache.clearFontCache();
@@ -1134,6 +1149,7 @@ export class FabricRenderer implements Renderer {
     const key = JSON.stringify([text, width, fontFamily, fontSize, fontWeight, fontStyle, charSpacing, lineHeight, splitByGrapheme, styles]);
     let size = this.textSizes.get(key);
     if (!size) {
+      this.requestFonts(el);
       const { text: content, ...props } = toTextboxProps(el);
       const box = new Textbox(content, props as any);
       size = { width: roundGeometry(box.width), height: roundGeometry(box.height) };

@@ -25,6 +25,7 @@ import { PluginManager } from './plugin/manager';
 import type { CommandHandler, CoreEvents, EditorPlugin, TransactionDraft, TransactionOptions } from './plugin/types';
 import { createEditingPlugin } from './plugins/editing';
 import { createFabricEffectsPlugin } from './plugins/fabric-effects';
+import { createFontsPlugin, type FontsPluginOptions } from './plugins/fonts';
 import { createGuidesPlugin } from './plugins/guides';
 import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
 import { createHotkeysPlugin, type HotkeysPluginOptions } from './plugins/hotkeys';
@@ -32,7 +33,7 @@ import { createShapesPlugin } from './plugins/shapes';
 import { createTextPlugin } from './plugins/text';
 import { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
-import type { ChangeSet, DocumentChange, ExportImageOptions, ExportOptions, Renderer, RendererInput, Viewport } from './renderer/types';
+import type { ChangeSet, DocumentChange, ExportImageOptions, ExportSvgOptions, Renderer, RendererInput, Viewport } from './renderer/types';
 import {
   EditorStore,
   type EditorSnapshot,
@@ -50,6 +51,7 @@ export * from './plugin/types';
 export { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
 export { createEditingPlugin, type AlignMode, type ArrangeMode, type DistributeDirection, type FlipDirection } from './plugins/editing';
 export { createFabricEffectsPlugin } from './plugins/fabric-effects';
+export { createFontsPlugin, type FontsPluginOptions } from './plugins/fonts';
 export { createGuidesPlugin } from './plugins/guides';
 export { createHotkeysPlugin, type HotkeyHandler, type HotkeysPluginOptions } from './plugins/hotkeys';
 export { createShapesPlugin } from './plugins/shapes';
@@ -85,6 +87,7 @@ export {
   type PhysicalUnit,
 } from './models/export';
 export { getElementBounds, resizeFromTopLeft, unionBounds, type Bounds } from './models/geometry';
+export { collectFontFamilies, getFontSources, listFonts, type FontFaceSource, type FontOption } from './models/fonts';
 export {
   applyTextStyle,
   getTextStyle,
@@ -118,6 +121,7 @@ export interface DefaultPluginsConfig {
   editing?: boolean;
   shapes?: boolean;
   text?: boolean;
+  fonts?: boolean | FontsPluginOptions;
   guides?: boolean;
   hotkeys?: boolean | HotkeysPluginOptions;
   viewport?: boolean | ViewportPluginOptions;
@@ -171,6 +175,9 @@ function resolveDefaultPlugins(config: CreateEditorOptions['defaultPlugins']): E
   if (opts.text !== false) {
     list.push(createTextPlugin());
   }
+  if (opts.fonts !== false) {
+    list.push(createFontsPlugin(typeof opts.fonts === 'object' ? opts.fonts : undefined));
+  }
   if (opts.guides !== false) {
     list.push(createGuidesPlugin());
   }
@@ -216,6 +223,8 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
   const renderer = options.renderer ?? null;
   let offRendererInput: (() => void) | null = null;
   let destroyed = false;
+  const normalizers = new Set<(doc: EditorDocument) => DocumentChange[]>();
+  const normalizeDocument = (doc: EditorDocument) => [...normalizers].flatMap(normalize => normalize(doc));
 
   const findPage = (doc: EditorDocument, pageId?: string): DesignPage => {
     const id = pageId ?? store.getState().session.activePageId;
@@ -268,7 +277,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       renderer?.setSelection([]);
       renderer?.render(deepClone(activePage));
     } else {
-      const visible = changes.filter(change => change.pageId === activePageId);
+      const visible = changes.filter(change => 'pageId' in change && change.pageId === activePageId);
       if (visible.length > 0) renderer?.applyChanges({ revision: nextRevision, source, changes: visible });
       if (selectionChanged) renderer?.setSelection(selectionIds);
     }
@@ -320,6 +329,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
   const collectLayoutTargets = (doc: EditorDocument, changes: readonly DocumentChange[]) => {
     const targets = new Map<string, { pageId: string; id: string }>();
     for (const change of changes) {
+      if (change.type === 'fonts:replace') continue;
       const ids =
         change.type === 'page:replace'
           ? change.page.children.map(el => el.id)
@@ -417,10 +427,17 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         workingDoc.pages.splice(clamped, 0, page);
         changes.push({ type: 'page:replace', pageId: page.id, page: deepClone(page) });
       },
+      setFonts(fonts) {
+        workingDoc.fonts = deepClone([...fonts]);
+        changes.push({ type: 'fonts:replace', fonts: workingDoc.fonts });
+      },
     };
 
     // 若 fn 抛错，workingDoc 直接丢弃，保证原子回滚
     fn(draft);
+    if (changes.length > 0) changes.push(...normalizeDocument(workingDoc));
+    // 先注册字体再测量文字
+    if (changes.some(change => change.type === 'fonts:replace')) renderer?.registerFonts?.(workingDoc.fonts);
     for (const { pageId, element } of collectLayoutTargets(workingDoc, changes)) {
       const patch = getLayoutPatch(element);
       if (patch) draft.updateElement(element.id, patch, pageId);
@@ -533,6 +550,10 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       syncTextLayout();
       return;
     }
+    if (input.type === 'font:error') {
+      emitter.emit('font:error', { fontFamily: input.fontFamily, cause: input.cause });
+      return;
+    }
     if (input.type === 'viewport:change') {
       setViewport(input.viewport);
       return;
@@ -623,7 +644,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         const { pageId, ...rest } = options;
         return renderer.exportImage(deepClone(findPage(store.getState().document, pageId)), rest);
       });
-      ctx.registerCommand('exportSVG', async (options: ExportOptions & { pageId?: string } = {}): Promise<string> => {
+      ctx.registerCommand('exportSVG', async (options: ExportSvgOptions & { pageId?: string } = {}): Promise<string> => {
         if (!renderer?.exportSVG) throw new Error('Current renderer does not support exportSVG');
         const { pageId, ...rest } = options;
         return renderer.exportSVG(deepClone(findPage(store.getState().document, pageId)), rest);
@@ -671,12 +692,19 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         return off;
       },
       transaction,
+      registerNormalizer(normalize) {
+        normalizers.add(normalize);
+        const off = () => normalizers.delete(normalize);
+        trackCleanup(off);
+        return off;
+      },
       select,
       setActivePage,
       setViewport,
       setOverlay,
       applyHistoryDocument(source, canUndo, canRedo) {
         const document = deepClone(source);
+        renderer?.registerFonts?.(document.fonts);
         // 历史快照保存后字体可能才加载完成
         layoutDocument(document);
         const activeId = store.getState().session.activePageId;
@@ -697,8 +725,15 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     renderer?.name ?? null
   );
 
+  // 初始文档在插件安装之前就已存在，补做一次修正
+  const normalizedDoc = deepClone(initialDoc);
+  if (normalizeDocument(normalizedDoc).length > 0) store.setState(prev => ({ ...prev, document: normalizedDoc }));
+  renderer?.registerFonts?.(normalizedDoc.fonts);
+
   const loadDocument = (input: unknown) => {
     const { document, activePageId } = importDocument(input);
+    normalizeDocument(document);
+    renderer?.registerFonts?.(document.fonts);
     layoutDocument(document);
     const prevSnapshot = store.getState();
     const nextRevision = prevSnapshot.revision + 1;

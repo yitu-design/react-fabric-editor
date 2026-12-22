@@ -194,7 +194,14 @@ export type DesignElement = RectElement | ShapeElement | LineElement | TextEleme
 
 export interface FontResource {
   fontFamily: string;
+  /** 显示名称，缺省为 fontFamily */
+  name?: string;
+  /** 单个字体文件的地址；有多个字重或斜体时改用 `styles` */
   url?: string;
+  /** `src` 为 CSS 写法，如 `url("https://…/a.woff2")` */
+  styles?: Array<{ src: string; fontStyle?: string; fontWeight?: string | number }>;
+  /** 字体列表中的预览图 */
+  img?: string;
   [key: string]: unknown;
 }
 

@@ -3,7 +3,7 @@
  * 核心不变量：文档模型描述的几何，必须与画布上看到的几何一致。
  */
 import { FabricRenderer, createCustomPlugin, createDrawPlugin, createShapeControlsPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
-import { createEditor, createFabricEffectsPlugin, getElementBounds, getLineEndpoints, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
+import { createEditor, createFabricEffectsPlugin, getElementBounds, getLineEndpoints, type CreateEditorOptions, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
 import { ActiveSelection, Circle, Ellipse, Gradient, Group, Path, Polygon, Rect, StaticCanvas, Textbox, Triangle, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -15,7 +15,7 @@ afterEach(async () => {
   for (const fn of cleanups.splice(0).reverse()) await fn();
 });
 
-function setup(plugins: EditorPlugin[] = []) {
+function setup(plugins: EditorPlugin[] = [], options: Partial<CreateEditorOptions> = {}) {
   const container = document.createElement('div');
   Object.assign(container.style, { position: 'fixed', left: '0', top: '0', width: `${VIEW_W}px`, height: `${VIEW_H}px` });
   document.body.appendChild(container);
@@ -25,6 +25,7 @@ function setup(plugins: EditorPlugin[] = []) {
     height: 480,
     renderer,
     plugins: [createFabricEffectsPlugin(), ...plugins],
+    ...options,
   });
   const unmount = editor.mount(container);
   cleanups.push(async () => {
@@ -1570,5 +1571,109 @@ describe('文字编辑', () => {
     for (const key of ['x', 'y', 'width', 'height']) expect(after[key]).toBeCloseTo(before[key], 2);
     expect(box(renderer).styles[1][0]).toMatchObject({ fill: '#ff0000', linethrough: true });
     expect(getElementBounds(after).minY).toBeCloseTo(100, 2);
+  });
+});
+
+describe('文档字体', () => {
+  // 字体表是页面级的，每个用例使用不同的字体名
+  let serial = 0;
+  const fontName = () => `Font${Date.now()}${serial++}`;
+  const PACIFICO = '/fonts/pacifico-400.woff2';
+  const box = (renderer: FabricRenderer) => objectOf(renderer, 't') as Textbox;
+  const add = (editor: HeadlessEditor, props: Record<string, unknown> = {}) => {
+    editor.commands.addText({ id: 't', text: 'Wide enough to measure', x: 60, y: 60, width: 500, fontSize: 40, ...props });
+    editor.select(['t']);
+  };
+  const ready = (family: string) => expect.poll(() => [...document.fonts].filter(f => f.family.includes(family)).map(f => f.status)).toEqual(['loaded']);
+  const lineWidth = (renderer: FabricRenderer) => box(renderer).calcTextWidth();
+
+  it('载入文档后自动下载并重新排版，不产生历史', async () => {
+    const family = fontName();
+    const source = setup();
+    add(source.editor);
+    const file = { ...source.editor.toJSON(), fonts: [{ fontFamily: family, url: PACIFICO }] };
+    (file.pages[0].children[0] as any).fontFamily = family;
+
+    const { editor, renderer } = setup();
+    editor.loadDocument(file);
+    const fallback = lineWidth(renderer);
+    await ready(family);
+    await expect.poll(() => lineWidth(renderer)).not.toBeCloseTo(fallback, 0);
+    expect(editor.getState().history.canUndo).toBe(false);
+    expect(element(editor, 't').height).toBeCloseTo(box(renderer).height, 1);
+    expect(getElementBounds(element(editor, 't')).minY).toBeCloseTo(60, 1);
+  });
+
+  it('只下载用到的字体；选择目录字体后生效，撤销恢复', async () => {
+    const [used, unused] = [fontName(), fontName()];
+    const { editor, renderer } = setup([], { defaultPlugins: { fonts: { catalog: [used, unused].map(fontFamily => ({ fontFamily, url: PACIFICO })) } } });
+    add(editor);
+    const before = lineWidth(renderer);
+    editor.commands.setTextStyle({ fontFamily: used });
+    await ready(used);
+    await expect.poll(() => lineWidth(renderer)).not.toBeCloseTo(before, 0);
+    expect([...document.fonts].find(f => f.family.includes(unused))!.status).toBe('unloaded');
+    editor.commands.undo();
+    expect(lineWidth(renderer)).toBeCloseTo(before, 1);
+    expect(editor.toJSON().fonts).toEqual([]);
+    editor.commands.redo();
+    expect(lineWidth(renderer)).not.toBeCloseTo(before, 0);
+  });
+
+  it('局部字体与粗体字形分别加载', async () => {
+    const family = fontName();
+    const { editor } = setup();
+    editor.commands.addFont({
+      fontFamily: family,
+      styles: [
+        { src: 'url("/fonts/oswald-400.woff2")', fontWeight: 'normal' },
+        { src: 'url("/fonts/oswald-700.woff2")', fontWeight: 'bold' },
+      ],
+    });
+    add(editor, { styles: [{ start: 0, end: 4, style: { fontFamily: family, fontWeight: 'bold' } }] });
+    const status = () => Object.fromEntries([...document.fonts].filter(f => f.family.includes(family)).map(f => [f.weight, f.status]));
+    await expect.poll(status).toEqual({ normal: 'unloaded', bold: 'loaded' });
+  });
+
+  it('加载失败时触发一次 font:error，文字仍可编辑和导出', async () => {
+    const family = fontName();
+    const { editor } = setup();
+    const errors: string[] = [];
+    editor.on('font:error', event => errors.push(event.fontFamily));
+    editor.commands.addFont({ fontFamily: family, url: '/fonts/missing.woff2' });
+    add(editor, { fontFamily: family });
+    await expect.poll(() => errors).toEqual([family]);
+    editor.commands.setTextStyle({ fontSize: 50 });
+    await flush();
+    expect(errors).toEqual([family]);
+    expect((await editor.commands.exportImage()).size).toBeGreaterThan(0);
+    await expect(editor.commands.loadFont(family)).rejects.toBeTruthy();
+    // 换成可用的地址后恢复
+    editor.commands.addFont({ fontFamily: family, url: PACIFICO });
+    await editor.commands.loadFont(family);
+    await ready(family);
+  });
+
+  it('立即导出也使用正确字体；SVG 默认内嵌字体，也可只写绝对地址', async () => {
+    const family = fontName();
+    const { editor } = setup();
+    editor.commands.addFont({ fontFamily: family, url: PACIFICO });
+    add(editor, { fontFamily: family });
+    const pixels = async () => {
+      const bitmap = await createImageBitmap(await editor.commands.exportImage());
+      const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+      ctx.drawImage(bitmap, 0, 0);
+      return ctx.getImageData(0, 0, bitmap.width, bitmap.height).data.reduce((sum, v) => sum + v, 0);
+    };
+    const first = await pixels();
+    await ready(family);
+    await flush();
+    expect(await pixels()).toBe(first);
+
+    expect(await editor.commands.exportSVG()).toMatch(/src: url\("data:[^"]+;base64,/);
+    const svg: string = await editor.commands.exportSVG({ embedFonts: false });
+    const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    expect(parsed.querySelector('parsererror')).toBeNull();
+    expect(parsed.querySelector('style')!.textContent).toContain(`url("${location.origin}${PACIFICO}")`);
   });
 });

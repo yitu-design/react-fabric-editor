@@ -1,5 +1,5 @@
 import type { ExportPhysicalSize } from '../models/export';
-import type { DesignElement, DesignPage, TextElement, TextStyleRange } from '../models/schema';
+import type { DesignElement, DesignPage, FontResource, TextElement, TextStyleRange } from '../models/schema';
 import type { TextEditingState } from '../models/text';
 
 export interface Viewport {
@@ -12,7 +12,9 @@ export type DocumentChange =
   | { type: 'page:replace'; pageId: string; page: DesignPage }
   | { type: 'element:add'; pageId: string; element: DesignElement; index?: number }
   | { type: 'element:update'; pageId: string; id: string; patch: Partial<DesignElement> }
-  | { type: 'element:remove'; pageId: string; id: string };
+  | { type: 'element:remove'; pageId: string; id: string }
+  /** 文档级变更，不下发给渲染器的 applyChanges */
+  | { type: 'fonts:replace'; fonts: readonly FontResource[] };
 
 export interface ChangeSet {
   revision: number;
@@ -73,6 +75,7 @@ export type RendererInput =
   | { type: 'text:editing'; editing: TextEditingState | null }
   /** 字体加载完成等原因使文字需要重新测量 */
   | { type: 'text:layout' }
+  | { type: 'font:error'; fontFamily: string; cause?: unknown }
   | { type: 'viewport:change'; viewport: Viewport }
   | ({ type: 'wheel' } & WheelInput);
 
@@ -88,6 +91,11 @@ export interface RendererCapabilities {
 export interface ExportOptions {
   /** 图片加载失败时默认中止导出；设为 true 则以灰色占位继续 */
   ignoreMissingImages?: boolean;
+}
+
+export interface ExportSvgOptions extends ExportOptions {
+  /** 把用到的字体文件内嵌进 SVG，单独打开也能正常显示；设为 false 则只写字体地址，文件更小。缺省 true */
+  embedFonts?: boolean;
 }
 
 export interface ExportImageOptions extends ExportOptions {
@@ -145,11 +153,15 @@ export interface Renderer {
   /** 将指定页面导出为位图 Blob（不含选区框与棋盘格底纹） */
   exportImage?(page: DesignPage, options?: ExportImageOptions): Promise<Blob>;
   /** 将指定页面导出为 SVG 字符串 */
-  exportSVG?(page: DesignPage, options?: ExportOptions): Promise<string>;
+  exportSVG?(page: DesignPage, options?: ExportSvgOptions): Promise<string>;
   /** 读取已缓存图片的自然像素尺寸，供 `inspectExport` 评估清晰度 */
   getImageNaturalSize?(src: string): { width: number; height: number } | null;
   /** 按渲染器的排版结果测量文字尺寸；未挂载或无法测量时返回 null */
   measureText?(el: TextElement): { width: number; height: number } | null;
+  /** 注册字体地址，文字用到时才下载；同名字体以最后注册的为准 */
+  registerFonts?(fonts: readonly FontResource[]): void;
+  /** 立即加载指定字体，失败时 reject */
+  loadFont?(fontFamily: string): Promise<void>;
   /** 进入文字编辑；元素不存在或不可编辑时返回 false */
   startTextEditing?(id: string): boolean;
   stopTextEditing?(): void;

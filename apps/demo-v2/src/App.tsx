@@ -33,6 +33,7 @@ import { Popover } from './components/Popover';
 import { DrawControl, FlipControl, LineStyleBar, ShadowControl, ShapeGrid, ShapeStyleBar } from './components/StyleControls';
 import { TextStyleBar } from './components/TextControls';
 import { ZoomBar } from './components/ZoomBar';
+import { FONT_CATALOG } from './fonts';
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
@@ -507,7 +508,7 @@ export const App: React.FC = () => {
       height: 480,
       background: '#ffffff',
       renderer: new FabricRenderer(),
-      defaultPlugins: { history: toggles.history },
+      defaultPlugins: { history: toggles.history, fonts: { catalog: FONT_CATALOG } },
       plugins,
     });
     instance.commands.addRect({ id: 'rect-1', x: 80, y: 80, width: 160, height: 100, fill: '#2563eb' });

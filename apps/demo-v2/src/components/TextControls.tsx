@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getTextStyle, isTextToggleOn, type Paint, type TextElement, type TextStylePatch, type TextToggle } from '@ydesign/core/headless';
+import { getTextStyle, isTextToggleOn, type FontOption, type Paint, type TextElement, type TextStylePatch, type TextToggle } from '@ydesign/core/headless';
 import { useCommand, useEditorState } from '@ydesign/react-editor/hooks';
 import { PaintEditor } from './PaintEditor';
 import { Popover } from './Popover';
@@ -76,6 +76,45 @@ const ALIGNS: ReadonlyArray<[NonNullable<TextElement['textAlign']>, string]> = [
   ['justify', '两端对齐'],
 ];
 
+/** 以字体自身的样式显示名称；打开列表时才加载 */
+function FontList({ current, onSelect }: { current: string; onSelect: (fontFamily: string) => void }) {
+  const getFonts = useCommand<[], FontOption[]>('getFonts');
+  const loadFont = useCommand<[string], Promise<void>>('loadFont');
+  const [failed, setFailed] = useState<readonly string[]>([]);
+  // 文档字体变化时刷新
+  useEditorState(s => s.document.fonts);
+  const fonts = getFonts();
+  const families = fonts.map(font => font.fontFamily).join('\n');
+
+  useEffect(() => {
+    let active = true;
+    for (const family of families.split('\n').filter(Boolean)) {
+      loadFont(family).catch(() => active && setFailed(prev => (prev.includes(family) ? prev : [...prev, family])));
+    }
+    return () => {
+      active = false;
+    };
+  }, [families]);
+
+  return (
+    <div role="listbox" aria-label="字体列表" style={{ display: 'grid', gap: 4, maxHeight: 280, overflow: 'auto' }}>
+      {[{ fontFamily: 'sans-serif', name: '系统默认' }, ...fonts].map(({ fontFamily, name }) => (
+        <button
+          key={fontFamily}
+          role="option"
+          aria-selected={fontFamily === current}
+          aria-pressed={fontFamily === current}
+          onClick={() => onSelect(fontFamily)}
+          style={{ textAlign: 'left', fontSize: 16, fontFamily: fontFamily === 'sans-serif' ? fontFamily : JSON.stringify(fontFamily) }}
+        >
+          {name}
+          {failed.includes(fontFamily) && <small style={{ color: '#dc2626', fontFamily: 'sans-serif' }}>（加载失败）</small>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** 文字样式：编辑中选中部分文字时只改选中部分，否则修改全部选中的文字元素；显示第一个文字的值 */
 export function TextStyleBar({ text }: { text: TextElement }) {
   const editing = useEditorState(s => s.session.overlay?.textEditing ?? null);
@@ -95,6 +134,17 @@ export function TextStyleBar({ text }: { text: TextElement }) {
     >
       <Popover label="颜色">
         <PaintEditor name="文字颜色" value={style.fill as Paint} onChange={fill => setStyle({ fill })} />
+      </Popover>
+      <Popover label="字体">
+        {close => (
+          <FontList
+            current={mixed.includes('fontFamily') ? '' : style.fontFamily}
+            onSelect={fontFamily => {
+              setStyle({ fontFamily });
+              close();
+            }}
+          />
+        )}
       </Popover>
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
         字号

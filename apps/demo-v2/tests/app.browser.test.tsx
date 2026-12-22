@@ -244,3 +244,15 @@ it('文字：回车进入编辑、键盘选中部分文字后单独设置样式�
   await button('自动换行').click();
   await expect.element(button('自动换行')).toHaveAttribute('aria-pressed', 'false');
 });
+
+it('文字：从字体列表选择字体，列表以各自字体显示', async () => {
+  await button('+ 添加文字').click();
+  await button('字体').click();
+  const option = page.getByRole('option', { name: 'Pacifico' });
+  await expect.element(option).toBeVisible();
+  await expect.poll(() => [...document.fonts].find(f => f.family.includes('Pacifico'))?.status).toBe('loaded');
+  await option.click();
+  await expect.element(page.getByRole('listbox')).not.toBeInTheDocument();
+  await button('字体').click();
+  await expect.element(option).toHaveAttribute('aria-selected', 'true');
+});

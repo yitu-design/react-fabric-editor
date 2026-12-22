@@ -53,7 +53,7 @@ editor.commands.undo();
 | `setSelectionOpacity(value)` | `0 ~ 1`，连续调用自动合并历史 |
 | `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom`，默认范围 0.1～3 |
 | `exportJSON(opts?)` / `importJSON(input)` | 导出标准 v2 JSON Schema / 导入 JSON（兼容旧版）并重新渲染 |
-| `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；支持 `multiplier` 或物理尺寸 `size: { width, height, unit, dpi }`（在该范围内等比缩放，DPI 写入 PNG / JPEG 文件）；有图片加载失败时中止，`ignoreMissingImages: true` 则用灰色占位继续；自动用 `originalSrc` 替换预览图；缺省为当前页，`pageId` 指定其他页 |
+| `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；支持 `multiplier` 或物理尺寸 `size: { width, height, unit, dpi }`（在该范围内等比缩放，DPI 写入 PNG / JPEG 文件）；有图片加载失败时中止，`ignoreMissingImages: true` 则用灰色占位继续；SVG 默认内嵌字体，`embedFonts: false` 只写地址；自动用 `originalSrc` 替换预览图；缺省为当前页，`pageId` 指定其他页 |
 | `inspectExport(opts?)` | 导出前诊断：返回最终像素、预估内存、是否超出客户端安全预算，分辨率偏低的图片（`lowResolutionImages`）与尚未加载、无法判断的图片（`unverifiedImages`） |
 | `addShape(props)` / `replaceShape(geometry)` | 添加或替换图形（`ellipse` / `polygon` / `star` / `path`），替换保留位置与样式 |
 | `updateShapeGeometry(patch)` | 调整选中图形的 `sides`（3～20）/ `points`（3～20）/ `innerRatio`（0.1～0.95） |
@@ -65,6 +65,9 @@ editor.commands.undo();
 | `setTextStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `fontFamily` / `fontSize` / `fontWeight` / `fontStyle` / `underline` / `linethrough`：编辑中选中部分文字时只改选中部分，否则修改全部选中的文字元素并清除同名局部样式。`textAlign` / `lineHeight`（倍数）/ `charSpacing`（千分之一字号）/ `splitByGrapheme`（自动换行）始终整体生效 |
 | `toggleTextStyle(name)` | `bold` / `italic` / `underline` / `linethrough` |
 | `startTextEditing(id?)` / `stopTextEditing()` | 进入或结束文字编辑，缺省为当前选中的文字 |
+| `getFonts()` | 可选字体列表（文档内 → 字体目录 → 来源未知），`source` 标明来源 |
+| `addFont(font)` / `removeFont(fontFamily)` | 增加或替换文档字体；仍有文字使用时不删除并返回 `false` |
+| `loadFont(fontFamily)` | 提前加载字体（用于列表预览），失败时 reject |
 | `getZoomRange()` | 返回当前可缩放范围 `{ min, max }` |
 | `panViewport(dx, dy)` | 平移视口；页面完整可见时不移动并返回 `false` |
 | `updatePage({ background })` | 页面背景，接受 `Paint`：纯色字符串（含 `rgba`/`transparent`）或渐变对象 `{ type: 'linear' \| 'radial', angle?, stops }`（角度 0 = 左→右）；矩形/描边填充同理 |
@@ -92,6 +95,26 @@ const { style, mixed } = getTextStyle(el, editing?.elementId === el.id ? editing
 ```
 
 工具栏按钮应在 `mousedown` 时阻止默认行为，避免输入框失去焦点。
+
+字体目录：
+
+```ts
+createEditor({
+  renderer,
+  defaultPlugins: {
+    fonts: {
+      catalog: [
+        { fontFamily: 'ZCOOL KuaiLe', name: '站酷快乐体', url: 'https://cdn.example.com/kuaile.woff2' },
+        { fontFamily: 'Oswald', styles: [{ src: 'url("https://…/400.woff2")' }, { src: 'url("https://…/700.woff2")', fontWeight: 'bold' }] },
+      ],
+    },
+  },
+});
+editor.commands.setTextStyle({ fontFamily: 'Oswald' });
+editor.on('font:error', ({ fontFamily }) => {});
+```
+
+文字用到目录中的字体时，字体地址自动写入文档的 `fonts`，导出的 JSON 可独立还原。字体用到时才下载，完成后自动重新排版且不进入历史。字体服务器需允许跨域（CORS）。用户上传的字体请先传到服务器，再以地址调用 `addFont`；不要写入 base64，否则每次修改都会复制整个字体。
 
 自定义快捷键：
 

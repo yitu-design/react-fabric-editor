@@ -1,5 +1,5 @@
-import type { DesignElement, DesignPage, EditorDocument } from '../models/schema';
-import type { ChangeSet, Renderer, Viewport, WheelInput } from '../renderer/types';
+import type { DesignElement, DesignPage, EditorDocument, FontResource } from '../models/schema';
+import type { ChangeSet, DocumentChange, Renderer, Viewport, WheelInput } from '../renderer/types';
 import type { EditorSnapshot, EqualityFn, OverlayState, Selector, StoreListener } from '../store/editor-store';
 
 export interface TransactionDraft {
@@ -11,6 +11,7 @@ export interface TransactionDraft {
   updatePage(pageId: string, patch: Partial<Pick<DesignPage, 'width' | 'height' | 'background' | 'name'>>): void;
   removePage(pageId: string): void;
   movePage(fromIndex: number, toIndex: number): void;
+  setFonts(fonts: readonly FontResource[]): void;
 }
 
 export interface TransactionOptions {
@@ -34,6 +35,8 @@ export interface CoreEvents extends Record<string, unknown> {
   'viewport:changed': { zoom: number; x: number; y: number };
   /** 画布上的滚轮输入，由渲染器上报 */
   'input:wheel': WheelInput;
+  /** 字体文件加载失败，文字以后备字体显示 */
+  'font:error': { fontFamily: string; cause?: unknown };
   error: { message: string; cause?: unknown };
 }
 
@@ -50,6 +53,11 @@ export interface PluginContext {
   executeCommand?(name: string, ...args: any[]): any;
   on<Key extends keyof CoreEvents>(type: Key, listener: (payload: CoreEvents[Key]) => void): () => void;
   transaction(fn: (tx: TransactionDraft) => void, options?: TransactionOptions): void;
+  /**
+   * 注册文档修正函数：在载入与每次提交前运行，直接修改传入的文档并返回对应的变更。
+   * 修正与触发它的操作属于同一条历史。
+   */
+  registerNormalizer(normalize: (doc: EditorDocument) => DocumentChange[]): () => void;
   select(ids: readonly string[]): void;
   setActivePage(pageId: string): void;
   setViewport(viewport: Viewport): void;
