@@ -7,6 +7,7 @@
 
 import { deepClone } from './document/document';
 import { TypedEventEmitter } from './events/typed-emitter';
+import { inspectPageExport, type ExportInspection } from './models/export';
 import { exportLegacyDocument, importDocument } from './models/legacy-converter';
 import {
   createEmptyDocument,
@@ -63,6 +64,20 @@ export {
 } from './models/shapes';
 export { getLineDrawing, getLineEndpoints, getLineGeometry, type LineDrawing, type LineProps } from './models/line';
 export { getDrawBox, type DrawBox, type DrawBoxOptions, type DrawTool } from './models/draw';
+export {
+  DEFAULT_EXPORT_MAX_AREA,
+  DEFAULT_MIN_IMAGE_DPI,
+  inspectPageExport,
+  resolveExportDimensions,
+  scaleCropForOriginal,
+  toInches,
+  type ExportBudget,
+  type ExportDimensions,
+  type ExportInspection,
+  type ExportPhysicalSize,
+  type LowResolutionImage,
+  type PhysicalUnit,
+} from './models/export';
 export { getElementBounds, unionBounds, type Bounds } from './models/geometry';
 export {
   gradientToFabricOptions,
@@ -516,6 +531,19 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         const { pageId, ...rest } = options;
         return renderer.exportSVG(deepClone(findPage(store.getState().document, pageId)), rest);
       });
+      ctx.registerCommand(
+        'inspectExport',
+        (
+          options: ExportImageOptions & { pageId?: string; minImageDpi?: number; maxSide?: number; maxArea?: number } = {}
+        ): ExportInspection => {
+          const { pageId, ...rest } = options;
+          const page = findPage(store.getState().document, pageId);
+          return inspectPageExport(page, {
+            ...rest,
+            getImageSize: renderer?.getImageNaturalSize ? src => renderer.getImageNaturalSize!(src) : undefined,
+          });
+        }
+      );
     },
   };
 

@@ -1,3 +1,4 @@
+import type { ExportPhysicalSize } from '../models/export';
 import type { DesignElement, DesignPage } from '../models/schema';
 
 export interface Viewport {
@@ -73,6 +74,10 @@ export interface ExportImageOptions extends ExportOptions {
   format?: 'png' | 'jpeg' | 'webp';
   quality?: number;
   multiplier?: number;
+  /** 目标物理尺寸与 DPI；传入时优先于 `multiplier` */
+  size?: ExportPhysicalSize;
+  /** 仅在使用 `multiplier` 时记录的目标 DPI（默认 72） */
+  dpi?: number;
 }
 
 export interface ExportFeasibility {
@@ -121,6 +126,8 @@ export interface Renderer {
   exportImage?(page: DesignPage, options?: ExportImageOptions): Promise<Blob>;
   /** 将指定页面导出为 SVG 字符串 */
   exportSVG?(page: DesignPage, options?: ExportOptions): Promise<string>;
+  /** 读取已缓存图片的自然像素尺寸，供 `inspectExport` 评估清晰度 */
+  getImageNaturalSize?(src: string): { width: number; height: number } | null;
   onInput(listener: (input: RendererInput) => void): () => void;
   destroy(): void | Promise<void>;
 }

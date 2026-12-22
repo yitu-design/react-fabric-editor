@@ -58,7 +58,7 @@ editor.commands.inspectExport(options);
 
 ## 5. 实施顺序
 
-1. **预算与检查**：按面积和单边判断、物理尺寸与 DPI、低分辨率图片提示、`originalSrc`。改动小，对成品质量帮助最大。
+1. **预算与检查（已完成）**：按面积和单边判断、物理尺寸与 DPI、`inspectExport` 低分辨率图片提示、`ImageElement.originalSrc` 导出原图替换（含裁剪比例换算）。
 2. **分条导出 PNG**：基于现有离屏导出扩展。需验证投影、半透明组、滤镜在条与条之间没有接缝。
 3. **服务端与矢量 PDF**：先补齐 `text` 渲染。涉及字体、出血、CMYK，需要按印刷厂要求单独设计。
 

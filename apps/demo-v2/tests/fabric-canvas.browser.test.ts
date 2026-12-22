@@ -1055,6 +1055,25 @@ describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
     for (let i = 0; i < data.length; i += 4) if (data[i] > 5 && data[i] < 250) soft += 1;
     expect(soft).toBeLessThan(8);
   });
+
+  it('导出时自动将 originalSrc 替换为高清原图，且支持按物理尺寸/DPI 导出与清晰度检查', async () => {
+    const { editor } = setup();
+    const previewRed = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect width="50" height="50" fill="#ff0000"/></svg>')}`;
+    const originalBlue = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#0000ff"/></svg>')}`;
+    editor.commands.addImage({ id: 'hi', src: previewRed, originalSrc: originalBlue, x: 0, y: 0, width: 200, height: 200 });
+    await load();
+
+    // 按物理尺寸 2.54 × 2.54 cm @ 300 DPI -> 300 × 300 px（page 为 720×480，按宽度比缩放）
+    const blob = await editor.commands.exportImage({ size: { width: 2.54, height: 2.54, unit: 'cm', dpi: 300 } });
+    // 导出的是蓝色原图，而不是红色预览图
+    const [px] = await pixels(blob, [[20, 20]]);
+    expect(px).toEqual([0, 0, 255, 255]);
+
+    // 低分辨率检测：originalBlue 200px 放到目标 ~500px @ 150 DPI 会触发提示
+    const report = editor.commands.inspectExport({ multiplier: 2.5, dpi: 150 });
+    expect(report.lowResolutionImages.length).toBe(1);
+    expect(report.lowResolutionImages[0].id).toBe('hi');
+  });
 });
 
 describe('真实画布：直线、参数控制点与拖拽绘制', () => {

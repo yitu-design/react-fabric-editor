@@ -134,6 +134,8 @@ export interface ImageCrop {
 export interface ImageElement extends BaseElement {
   type: 'image';
   src: string;
+  /** 高清原图地址：编辑画布用 `src` 预览，导出时自动替换为 `originalSrc` */
+  originalSrc?: string;
   crop?: ImageCrop;
   filters?: ReadonlyArray<Record<string, unknown>>;
   stroke?: Paint;

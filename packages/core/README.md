@@ -53,7 +53,8 @@ editor.commands.undo();
 | `setSelectionOpacity(value)` | `0 ~ 1`，连续调用自动合并历史 |
 | `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom`，默认范围 0.1～3 |
 | `exportJSON(opts?)` / `importJSON(input)` | 导出标准 v2 JSON Schema / 导入 JSON（兼容旧版）并重新渲染 |
-| `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；缺省为当前页，`pageId` 指定其他页；图片加载失败时报错，`ignoreMissingImages` 可忽略 |
+| `await exportImage(opts?)` / `await exportSVG(opts?)` | 导出位图 Blob（PNG/JPEG/WebP）或矢量 SVG；支持 `multiplier` 或物理尺寸 `size: { width, height, unit, dpi }`；自动用 `originalSrc` 替换预览图；缺省为当前页，`pageId` 指定其他页 |
+| `inspectExport(opts?)` | 导出前诊断：返回最终像素、预估内存、是否超出客户端安全预算，以及分辨率偏低的图片列表 |
 | `addShape(props)` / `replaceShape(geometry)` | 添加或替换图形（`ellipse` / `polygon` / `star` / `path`），替换保留位置与样式 |
 | `updateShapeGeometry(patch)` | 调整选中图形的 `sides`（3～20）/ `points`（3～20）/ `innerRatio`（0.1～0.95） |
 | `addLine(props)` / `swapLineMarkers()` | 添加直线或箭头，可用 `start` / `end` 两个端点；交换两端样式 |

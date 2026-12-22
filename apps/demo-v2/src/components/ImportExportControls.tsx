@@ -1,11 +1,18 @@
 import React, { useRef, useState } from 'react';
-import { checkExportFeasibility, SCHEMA_VERSION, type ExportImageOptions } from '@ydesign/core/headless';
+import {
+  SCHEMA_VERSION,
+  type ExportImageOptions,
+  type ExportInspection,
+  type PhysicalUnit,
+} from '@ydesign/core/headless';
 import { useCommand, usePages } from '@ydesign/react-editor/hooks';
 import { Popover } from './Popover';
 
 type DownloadFormat = 'json' | 'png' | 'jpeg' | 'svg';
+type SizeMode = 'multiplier' | 'physical';
 
 const MULTIPLIERS = [1, 1.5, 2, 3] as const;
+const DPI_PRESETS = [72, 150, 300] as const;
 
 function triggerDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -18,6 +25,11 @@ function triggerDownload(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+function formatMemory(bytes: number): string {
+  const mb = bytes / (1024 * 1024);
+  return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
+}
+
 /** 顶部栏导入 JSON 与下载（JSON Schema / PNG / JPEG / SVG） */
 export function ImportExportControls() {
   const { pages, activePageId } = usePages();
@@ -26,16 +38,26 @@ export function ImportExportControls() {
   const importJSON = useCommand<[string], { pageCount: number; elementCount: number }>('importJSON');
   const exportImage = useCommand<[ExportImageOptions?], Promise<Blob>>('exportImage');
   const exportSVG = useCommand<[], Promise<string>>('exportSVG');
+  const inspectExport = useCommand<[ExportImageOptions?], ExportInspection>('inspectExport');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [format, setFormat] = useState<DownloadFormat>('json');
+  const [sizeMode, setSizeMode] = useState<SizeMode>('multiplier');
   const [multiplier, setMultiplier] = useState<number>(1);
+  const [unit, setUnit] = useState<PhysicalUnit>('cm');
+  const [physWidth, setPhysWidth] = useState<number>(30);
+  const [physHeight, setPhysHeight] = useState<number>(20);
+  const [dpi, setDpi] = useState<number>(150);
   const [quality, setQuality] = useState<number>(0.92);
   const [status, setStatus] = useState<string>('');
   const [busy, setBusy] = useState(false);
 
   const isRaster = format === 'png' || format === 'jpeg';
-  const feasibility = page ? checkExportFeasibility(page.width, page.height, multiplier) : null;
+  const rasterOptions: ExportImageOptions =
+    sizeMode === 'physical'
+      ? { format: format === 'jpeg' ? 'jpeg' : 'png', quality, size: { width: physWidth, height: physHeight, unit, dpi } }
+      : { format: format === 'jpeg' ? 'jpeg' : 'png', quality, multiplier };
+  const inspection = page && isRaster ? inspectExport(rasterOptions) : null;
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -63,7 +85,7 @@ export function ImportExportControls() {
         triggerDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'design.svg');
         setStatus('已下载 design.svg');
       } else {
-        const blob = await exportImage({ format, multiplier, quality });
+        const blob = await exportImage(rasterOptions);
         triggerDownload(blob, `design.${format}`);
         setStatus(`已下载 design.${format}`);
       }
@@ -110,16 +132,74 @@ export function ImportExportControls() {
 
           {isRaster && (
             <>
-              <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <span>倍率</span>
-                <select aria-label="导出倍率" value={multiplier} onChange={e => setMultiplier(Number(e.target.value))}>
-                  {MULTIPLIERS.map(m => (
-                    <option key={m} value={m}>
-                      {m}x
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div style={{ display: 'flex', gap: 4 }}>
+                <button
+                  style={{ flex: 1 }}
+                  aria-pressed={sizeMode === 'multiplier'}
+                  onClick={() => setSizeMode('multiplier')}
+                >
+                  按倍率
+                </button>
+                <button
+                  style={{ flex: 1 }}
+                  aria-pressed={sizeMode === 'physical'}
+                  onClick={() => setSizeMode('physical')}
+                >
+                  按尺寸 / DPI
+                </button>
+              </div>
+
+              {sizeMode === 'multiplier' ? (
+                <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span>倍率</span>
+                  <select aria-label="导出倍率" value={multiplier} onChange={e => setMultiplier(Number(e.target.value))}>
+                    {MULTIPLIERS.map(m => (
+                      <option key={m} value={m}>
+                        {m}x
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <input
+                      type="number"
+                      aria-label="物理宽度"
+                      min={1}
+                      value={physWidth}
+                      onChange={e => setPhysWidth(Math.max(1, Number(e.target.value) || 1))}
+                      style={{ width: 62 }}
+                    />
+                    <span>×</span>
+                    <input
+                      type="number"
+                      aria-label="物理高度"
+                      min={1}
+                      value={physHeight}
+                      onChange={e => setPhysHeight(Math.max(1, Number(e.target.value) || 1))}
+                      style={{ width: 62 }}
+                    />
+                    <select aria-label="物理单位" value={unit} onChange={e => setUnit(e.target.value as PhysicalUnit)}>
+                      <option value="cm">cm</option>
+                      <option value="mm">mm</option>
+                      <option value="in">in</option>
+                      <option value="px">px</option>
+                    </select>
+                  </div>
+                  <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span>DPI</span>
+                    <select aria-label="导出 DPI" value={dpi} onChange={e => setDpi(Number(e.target.value))}>
+                      {DPI_PRESETS.map(d => (
+                        <option key={d} value={d}>
+                          {d} DPI
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
+
               {format === 'jpeg' && (
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ width: 40 }}>质量</span>
@@ -135,14 +215,20 @@ export function ImportExportControls() {
                   <span style={{ width: 36, textAlign: 'right' }}>{Math.round(quality * 100)}%</span>
                 </label>
               )}
-              {feasibility && (
+
+              {inspection && (
                 <div style={{ fontSize: 12, opacity: 0.75 }}>
-                  尺寸：{feasibility.exportWidth} × {feasibility.exportHeight} px
+                  尺寸：{inspection.width} × {inspection.height} px · 约 {formatMemory(inspection.estimatedMemoryBytes)}
                 </div>
               )}
-              {feasibility && !feasibility.feasible && (
+              {inspection && !inspection.feasible && (
                 <div style={{ fontSize: 12, color: '#b45309', whiteSpace: 'normal' }}>
-                  导出尺寸超过客户端建议上限（{feasibility.threshold.maxSide}px），建议降低倍率或导出 SVG。
+                  超出客户端安全预算（{inspection.reason === 'EXCEEDS_MAX_SIDE' ? `单边上限 ${inspection.threshold.maxSide}px` : '总像素面积超限'}），建议降低尺寸/DPI 或改用服务端导出。
+                </div>
+              )}
+              {inspection && inspection.lowResolutionImages.length > 0 && (
+                <div style={{ fontSize: 12, color: '#b45309', whiteSpace: 'normal' }}>
+                  有 {inspection.lowResolutionImages.length} 张图片分辨率偏低（最低 {Math.min(...inspection.lowResolutionImages.map(i => i.effectiveDpi))} DPI），放大后可能发糊。
                 </div>
               )}
             </>

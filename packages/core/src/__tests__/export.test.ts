@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createEditor,
+  exportLegacyDocument,
+  importDocument,
+  inspectPageExport,
+  resolveExportDimensions,
+  scaleCropForOriginal,
+} from '../headless';
+
+describe('导出尺寸、预算与清晰度诊断', () => {
+  it('物理尺寸与 DPI 正确换算为导出像素', () => {
+    const page = { width: 600, height: 900 };
+    // 60 × 90 cm @ 150 DPI -> 3543 × 5315 px
+    const cm = resolveExportDimensions(page, { size: { width: 60, height: 90, unit: 'cm', dpi: 150 } });
+    expect(cm.width).toBe(3543);
+    expect(cm.height).toBe(5315);
+    expect(cm.dpi).toBe(150);
+
+    // 254 mm = 10 in @ 300 DPI -> 3000 px
+    const mm = resolveExportDimensions(page, { size: { width: 254, height: 254, unit: 'mm', dpi: 300 } });
+    expect(mm.width).toBe(3000);
+    expect(mm.height).toBe(3000);
+  });
+
+  it('按单边与总像素面积分别判断预算，长条形设计不会误报', () => {
+    const banner = { id: 'p1', width: 12000, height: 1000, background: '#fff', children: [] };
+    // 12000 × 1000 = 12M 像素，未超 16384 单边和 64M 面积
+    const ok = inspectPageExport(banner);
+    expect(ok.feasible).toBe(true);
+    expect(ok.estimatedMemoryBytes).toBe(12000 * 1000 * 4);
+
+    // 9000 × 9000 = 81M > 64M -> EXCEEDS_MAX_AREA
+    const square = { id: 'p2', width: 9000, height: 9000, background: '#fff', children: [] };
+    expect(inspectPageExport(square)).toMatchObject({ feasible: false, reason: 'EXCEEDS_MAX_AREA' });
+
+    // 20000 × 500 -> EXCEEDS_MAX_SIDE
+    const tooWide = { id: 'p3', width: 20000, height: 500, background: '#fff', children: [] };
+    expect(inspectPageExport(tooWide)).toMatchObject({ feasible: false, reason: 'EXCEEDS_MAX_SIDE' });
+  });
+
+  it('检测低分辨率图片（含组合内），并忽略隐藏图片', () => {
+    const editor = createEditor({ width: 1000, height: 1000 });
+    editor.commands.addImage({ id: 'low', src: 'low.png', x: 0, y: 0, width: 500, height: 500 });
+    editor.commands.addImage({ id: 'high', src: 'preview.png', originalSrc: 'high.png', x: 0, y: 0, width: 500, height: 500 });
+    editor.commands.addImage({ id: 'hidden', src: 'low.png', x: 0, y: 0, width: 500, height: 500 });
+    editor.commands.updateElement('hidden', { visible: false });
+
+    const page = editor.getState().document.pages[0];
+    const sizes: Record<string, { width: number; height: number }> = {
+      'low.png': { width: 400, height: 400 },
+      'preview.png': { width: 400, height: 400 },
+      'high.png': { width: 3000, height: 3000 },
+    };
+    // 导出目标 2000×2000 @ 300 DPI：500px 图占 1000px 目标
+    // low.png: 400/1000 * 300 = 120 DPI < 150；high.png 用 originalSrc: 3000/1000 * 300 = 900 DPI >= 150
+    const report = inspectPageExport(page, {
+      multiplier: 2,
+      dpi: 300,
+      getImageSize: src => sizes[src] ?? null,
+    });
+    expect(report.lowResolutionImages).toHaveLength(1);
+    expect(report.lowResolutionImages[0]).toMatchObject({ id: 'low', effectiveDpi: 120 });
+  });
+
+  it('scaleCropForOriginal 按预览图与原图比例换算裁剪框', () => {
+    expect(
+      scaleCropForOriginal({ x: 10, y: 20, width: 100, height: 50 }, { width: 200, height: 100 }, { width: 1000, height: 500 })
+    ).toEqual({ x: 50, y: 100, width: 500, height: 250 });
+  });
+
+  it('originalSrc 在旧格式往返中保留', () => {
+    const editor = createEditor({ width: 500, height: 500 });
+    editor.commands.addImage({ id: 'img1', src: 'preview.jpg', originalSrc: 'full.jpg', x: 10, y: 20, width: 100, height: 80 });
+    const back = importDocument(exportLegacyDocument(editor.getState().document)).document.pages[0].children[0] as any;
+    expect(back).toMatchObject({ type: 'image', src: 'preview.jpg', originalSrc: 'full.jpg' });
+  });
+});

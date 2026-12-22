@@ -54,12 +54,13 @@ export function createEditingPlugin(): EditorPlugin {
       // 添加图片元素
       ctx.registerCommand(
         'addImage',
-        (props: { id: string; src: string; x?: number; y?: number; width?: number; height?: number }) => {
+        (props: { id: string; src: string; originalSrc?: string; x?: number; y?: number; width?: number; height?: number }) => {
           ctx.transaction(tx => {
             tx.addElement({
               id: props.id,
               type: 'image',
               src: props.src,
+              ...(props.originalSrc ? { originalSrc: props.originalSrc } : {}),
               x: props.x ?? 100,
               y: props.y ?? 100,
               width: props.width ?? 180,

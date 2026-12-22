@@ -258,6 +258,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
       ...stroke,
       type: 'image',
       src: typeof obj.src === 'string' ? obj.src : '',
+      ...(typeof obj.originalSrc === 'string' && obj.originalSrc ? { originalSrc: obj.originalSrc } : {}),
       // 旧格式图片的 width/height 是源图像素（裁剪窗）
       crop:
         typeof obj.cropX === 'number' && typeof obj.cropY === 'number'
@@ -414,6 +415,7 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
       ...base,
       ...stroke,
       src: el.src,
+      ...(el.originalSrc ? { originalSrc: el.originalSrc } : {}),
       ...(el.crop ? { cropX: el.crop.x, cropY: el.crop.y } : {}),
       ...(el.filters ? { filters: deepClone(el.filters) } : {}),
     };

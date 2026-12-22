@@ -17,6 +17,7 @@ import {
   type FabricObject,
   type TMat2D,
 } from 'fabric';
+import { resolveExportDimensions, scaleCropForOriginal } from '../../models/export';
 import { roundGeometry } from '../../models/geometry';
 import { gradientToFabricOptions, normalizePaint, paintHasAlpha } from '../../models/paint';
 import { getPolygonPoints, getStarPoints } from '../../models/shapes';
@@ -355,15 +356,23 @@ export class FabricRenderer implements Renderer {
     return this.canvas ? { width: this.canvas.getWidth(), height: this.canvas.getHeight() } : null;
   }
 
+  public getImageNaturalSize(src: string): { width: number; height: number } | null {
+    const img = this.imageCache.get(src);
+    if (!img) return null;
+    const width = img.naturalWidth || img.width;
+    const height = img.naturalHeight || img.height;
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
+
   public async exportImage(page: DesignPage, options: ExportImageOptions = {}): Promise<Blob> {
     const format = options.format ?? 'png';
-    const multiplier = options.multiplier ?? 1;
+    const dims = resolveExportDimensions(page, options);
     return this.withExportCanvas(page, options, async canvas => {
       // JPEG 没有透明通道，不铺底会变成黑色
       if (format === 'jpeg') {
         canvas.insertAt(0, new Rect({ originX: 'left', originY: 'top', left: 0, top: 0, width: page.width, height: page.height, strokeWidth: 0, fill: '#ffffff' }));
       }
-      const output = canvas.toCanvasElement(multiplier);
+      const output = canvas.toCanvasElement(dims.multiplier);
       try {
         return await new Promise<Blob>((resolve, reject) => {
           output.toBlob(
@@ -389,12 +398,49 @@ export class FabricRenderer implements Renderer {
     );
   }
 
+  /** 导出前将带 `originalSrc` 的图片替换为高清原图；若有裁剪，按两图尺寸比例换算裁剪框 */
+  private async resolveExportElements(elements: readonly DesignElement[], ignoreMissingImages?: boolean): Promise<DesignElement[]> {
+    const loadSize = async (src: string): Promise<{ width: number; height: number } | null> => {
+      const cached = this.getImageNaturalSize(src);
+      if (cached) return cached;
+      try {
+        const img = await util.loadImage(src, { crossOrigin: 'anonymous' });
+        this.imageCache.set(src, img);
+        return { width: img.naturalWidth || img.width, height: img.naturalHeight || img.height };
+      } catch {
+        return null;
+      }
+    };
+
+    const result: DesignElement[] = [];
+    for (const el of elements) {
+      if (el.type === 'group') {
+        result.push({ ...el, children: await this.resolveExportElements(el.children, ignoreMissingImages) });
+      } else if (el.type === 'image' && el.originalSrc && el.originalSrc !== el.src) {
+        let crop = el.crop;
+        if (crop) {
+          const [previewSize, originalSize] = await Promise.all([loadSize(el.src), loadSize(el.originalSrc)]);
+          if (previewSize && originalSize) {
+            crop = scaleCropForOriginal(crop, previewSize, originalSize);
+          } else if (!originalSize && !ignoreMissingImages) {
+            throw new Error('有 1 张图片加载失败，已停止导出');
+          }
+        }
+        result.push({ ...el, src: el.originalSrc, crop });
+      } else {
+        result.push(el);
+      }
+    }
+    return result;
+  }
+
   /**
    * 在独立的离屏画布上绘制页面，再交给 `run` 输出。
    * 与编辑画布互不影响，因此可以导出任意页，也不会带上选区、画板和棋盘格。
    */
   private async withExportCanvas<T>(page: DesignPage, options: ExportOptions, run: (canvas: StaticCanvas) => Promise<T>): Promise<T> {
-    const objects = page.children
+    const resolvedChildren = await this.resolveExportElements(page.children, options.ignoreMissingImages);
+    const objects = resolvedChildren
       .map(el => this.createObject(el))
       .filter((obj): obj is FabricObject => Boolean(obj));
     const skipped = listUnrendered(page.children);
