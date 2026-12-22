@@ -2,7 +2,16 @@ import { nanoid } from 'nanoid';
 import { deepClone } from '../document/document';
 import { detachFromGroup, getElementBounds, mirrorElement, roundGeometry, unionBounds } from '../models/geometry';
 import { normalizePaint } from '../models/paint';
-import { GEOMETRY_EPSILON, type DesignElement, type DesignPage, type GroupElement, type Paint } from '../models/schema';
+import {
+  GEOMETRY_EPSILON,
+  createShapeElement,
+  type DesignElement,
+  type DesignPage,
+  type GroupElement,
+  type Paint,
+  type ShapeElement,
+  type ShapeGeometry,
+} from '../models/schema';
 import { resolveStylePatch, type StylePatch } from '../models/style';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
 
@@ -43,6 +52,22 @@ export function createEditingPlugin(): EditorPlugin {
         if (!page) return;
         const ids = page.children.filter(el => el.visible).map(el => el.id);
         ctx.select(ids);
+      });
+
+      // 添加图形元素
+      ctx.registerCommand('addShape', (props: Partial<ShapeElement> & Pick<ShapeElement, 'id' | 'geometry'>) => {
+        ctx.transaction(tx => {
+          tx.addElement(createShapeElement(props));
+        });
+      });
+
+      // 替换选中图形的几何（保留位置、尺寸、旋转与全部样式）
+      ctx.registerCommand('replaceShape', (geometry: ShapeGeometry) => {
+        const targets = getSelected().filter(el => el.type === 'shape' && !el.locked);
+        if (targets.length === 0) return;
+        ctx.transaction(tx => {
+          for (const el of targets) tx.updateElement(el.id, { geometry } as Partial<DesignElement>);
+        });
       });
 
       // 添加图片元素

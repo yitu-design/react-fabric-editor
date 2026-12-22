@@ -52,6 +52,7 @@ editor.commands.undo();
 | `duplicateSelection(offset?)` / `deleteSelection()` | 复制并选中副本 / 删除 |
 | `setSelectionOpacity(value)` | `0 ~ 1`，连续调用自动合并历史 |
 | `setZoom(value)` / `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToActualSize()` | 当前比例读取 `state.session.viewport.zoom`，默认范围 0.1～3 |
+| `addShape(props)` / `replaceShape(geometry)` | 添加或替换图形（`ellipse` / `polygon` / `star` / `path`），替换保留位置与样式 |
 | `flipSelection(direction)` | `horizontal` / `vertical`；单选原地翻转，多选整体镜像 |
 | `setSelectionStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `strokeDash`（描边宽度的倍数）/ `cornerRadius` / `shadow`；后者与 `strokeDash` 传 `null` 移除 |
 | `getZoomRange()` | 返回当前可缩放范围 `{ min, max }` |

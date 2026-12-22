@@ -16,9 +16,11 @@ import {
   type Paint,
   type RectElement,
   type ShadowStyle,
+  type ShapeElement,
   type UnknownElement,
 } from './schema';
 import { normalizePaint, toLegacyPaint } from './paint';
+import { getPolygonPoints, getStarPoints } from './shapes';
 
 const SUPPORTED_MAJOR = 2;
 
@@ -85,6 +87,45 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number): Des
       ry: typeof obj.ry === 'number' ? obj.ry : undefined,
     };
     return rect;
+  }
+
+  if (obj.type === 'circle' || obj.type === 'ellipse' || obj.type === 'triangle' || obj.type === 'path') {
+    const width =
+      obj.type === 'circle' && typeof obj.radius === 'number'
+        ? obj.radius * 2
+        : obj.type === 'ellipse' && typeof obj.rx === 'number'
+          ? obj.rx * 2
+          : base.width;
+    const height =
+      obj.type === 'circle' && typeof obj.radius === 'number'
+        ? obj.radius * 2
+        : obj.type === 'ellipse' && typeof obj.ry === 'number'
+          ? obj.ry * 2
+          : base.height;
+    const pathString =
+      typeof obj.path === 'string'
+        ? obj.path
+        : Array.isArray(obj.path)
+          ? (obj.path as unknown[]).map(cmd => (Array.isArray(cmd) ? cmd.join(' ') : String(cmd))).join(' ')
+          : '';
+    const geometry: ShapeElement['geometry'] =
+      obj.type === 'circle' || obj.type === 'ellipse'
+        ? { kind: 'ellipse' }
+        : obj.type === 'triangle'
+          ? { kind: 'polygon', sides: 3 }
+          : { kind: 'path', d: pathString, viewBox: [width || 100, height || 100] };
+    const shape: ShapeElement = {
+      ...base,
+      width,
+      height,
+      type: 'shape',
+      geometry,
+      fill: normalizePaint(obj.fill, '#000000'),
+      stroke: obj.stroke as Paint | undefined,
+      strokeWidth: typeof obj.strokeWidth === 'number' ? obj.strokeWidth : undefined,
+      strokeDash: legacyStrokeDash(obj),
+    };
+    return shape;
   }
 
   if (obj.type === 'textbox' || obj.type === 'i-text' || obj.type === 'text') {
@@ -182,6 +223,30 @@ function elementToLegacyObject(el: DesignElement): Record<string, unknown> {
       ...(el.rx !== undefined ? { rx: el.rx } : {}),
       ...(el.ry !== undefined ? { ry: el.ry } : {}),
     };
+  }
+
+  if (el.type === 'shape') {
+    const style = {
+      fill: toLegacyPaint(el.fill, '#000000'),
+      ...(el.stroke !== undefined ? { stroke: toLegacyPaint(el.stroke) } : {}),
+      ...(el.strokeWidth !== undefined ? { strokeWidth: el.strokeWidth } : {}),
+      ...(el.strokeDash ? { strokeDashArray: el.strokeDash.map(n => n * (el.strokeWidth ?? 0)) } : {}),
+    };
+    const g = el.geometry;
+    if (g.kind === 'ellipse') {
+      return { ...base, ...style, type: 'ellipse', rx: el.width / 2, ry: el.height / 2 };
+    }
+    if (g.kind === 'polygon' && g.sides === 3) {
+      return { ...base, ...style, type: 'triangle' };
+    }
+    if (g.kind === 'polygon' || g.kind === 'star') {
+      const points =
+        g.kind === 'polygon'
+          ? getPolygonPoints(g.sides, el.width, el.height)
+          : getStarPoints(g.points, g.innerRatio, el.width, el.height);
+      return { ...base, ...style, type: 'polygon', points };
+    }
+    return { ...base, ...style, type: 'path', path: g.d };
   }
 
   if (el.type === 'text') {

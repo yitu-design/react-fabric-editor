@@ -1,10 +1,14 @@
 import React from 'react';
 import {
+  SHAPE_PRESETS,
+  getShapePreview,
   getSupportedStyles,
   type FlipDirection,
   type Paint,
   type RectElement,
   type ShadowStyle,
+  type ShapeElement,
+  type ShapeGeometry,
   type StyleKey,
   type StylePatch,
 } from '@ydesign/core/headless';
@@ -105,10 +109,43 @@ export function ShadowControl() {
   );
 }
 
-/** 选中图形时的填充、描边、圆角；多选时统一修改，显示第一个图形的值 */
+/** 形状网格：插入或替换共用 */
+export function ShapeGrid({ onPick }: { onPick: (geometry: ShapeGeometry, aspect: number) => void }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+      {SHAPE_PRESETS.map(preset => {
+        const { viewBox, d } = getShapePreview(preset.geometry);
+        return (
+          <button
+            key={preset.id}
+            title={preset.name}
+            aria-label={preset.name}
+            onClick={() => onPick(preset.geometry, preset.aspect ?? 1)}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 4,
+              padding: '6px 4px',
+              cursor: 'pointer',
+            }}
+          >
+            <svg width={26} height={26} viewBox={`0 0 ${viewBox[0]} ${viewBox[1]}`} aria-hidden>
+              <path d={d} fill="currentColor" opacity={0.75} />
+            </svg>
+            <span style={{ fontSize: 11 }}>{preset.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 选中图形时的填充、描边、圆角、替换形状；多选时统一修改，显示第一个图形的值 */
 export function ShapeStyleBar() {
   const setStyle = useSetStyle();
-  const shape = useStyleTarget('fill') as RectElement | undefined;
+  const replaceShape = useCommand<[ShapeGeometry], void>('replaceShape');
+  const shape = useStyleTarget('fill') as RectElement | ShapeElement | undefined;
   if (!shape) return null;
 
   const supported = getSupportedStyles(shape);
@@ -141,9 +178,14 @@ export function ShapeStyleBar() {
           {strokeWidth > 0 && <PaintEditor name="描边" value={stroke} onChange={next => setStyle({ stroke: next })} />}
         </Popover>
       )}
-      {supported.includes('cornerRadius') && (
+      {supported.includes('cornerRadius') && shape.type === 'rect' && (
         <Popover label="圆角">
           <Slider label="圆角大小" max={maxRadius} value={shape.rx ?? 0} onChange={v => setStyle({ cornerRadius: v })} />
+        </Popover>
+      )}
+      {shape.type === 'shape' && (
+        <Popover label="替换形状">
+          <ShapeGrid onPick={geometry => replaceShape(geometry)} />
         </Popover>
       )}
     </>

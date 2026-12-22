@@ -16,6 +16,7 @@ export type StyleKey = keyof StylePatch;
 /** 各类元素支持的样式：命令据此过滤，UI 据此决定显示哪些控件；新增图形类型时只需在此登记 */
 const SUPPORTED_STYLES: Record<DesignElement['type'], readonly StyleKey[]> = {
   rect: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'cornerRadius', 'shadow'],
+  shape: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'shadow'],
   image: ['stroke', 'strokeWidth', 'strokeDash', 'shadow'],
   text: ['fill', 'shadow'],
   group: ['shadow'],

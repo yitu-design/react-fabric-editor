@@ -40,7 +40,7 @@ interface ShapeElement extends BaseElement, ShapeStyle {
 | `models/shapes.ts` | 几何参数 → 路径（纯函数） | 否 |
 | `models/style.ts`（已有） | 每类元素支持哪些样式 | 否 |
 | `plugins/shapes.ts` | `addShape` / `updateShapeGeometry` / `replaceShape` 命令，形状注册表 | 否 |
-| `renderer/fabric` | 一个 `ShapeObject` 绘制所有 `shape`，按元素宽高缩放路径 | 是 |
+| `renderer/fabric` | 按 `geometry.kind` 映射到 Fabric 原生类（`Ellipse` / `Polygon` / `Path`），同步尺寸到文档宽高 | 是 |
 | `plugins/fabric/shape-controls` | 画布上的参数控制点、节点编辑 | 是 |
 
 形状库是数据：业务通过注册表追加自己的形状，不改内核。

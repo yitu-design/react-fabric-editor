@@ -4,7 +4,7 @@
  */
 import { FabricRenderer, createCustomPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
 import { createEditor, createFabricEffectsPlugin, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
-import { ActiveSelection, Gradient, type FabricObject } from 'fabric';
+import { ActiveSelection, Ellipse, Gradient, Path, Polygon, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const VIEW_W = 800;
@@ -835,5 +835,56 @@ describe('真实画布：翻转与图形样式', () => {
     document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 300, clientY: 300 }));
     expect(obj).toMatchObject({ scaleX: 1, rx: 20, ry: 20 });
     expect(element(editor, 'r1')).toMatchObject({ rx: 20, ry: 20 });
+  });
+});
+
+describe('真实画布：统一 shape 模型与 Fabric 原生渲染', () => {
+  const ARROW = 'M 0 40 L 120 40 L 120 0 L 200 70 L 120 140 L 120 100 L 0 100 Z';
+
+  it('四类几何分别映射为原生 Ellipse / Polygon / Path，且几何与文档严格同步', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addShape({ id: 'e1', geometry: { kind: 'ellipse' }, x: 40, y: 40, width: 120, height: 80, fill: '#2563eb' });
+    editor.commands.addShape({ id: 'p1', geometry: { kind: 'polygon', sides: 5 }, x: 200, y: 40, width: 100, height: 100, fill: '#10b981' });
+    editor.commands.addShape({ id: 's1', geometry: { kind: 'star', points: 5, innerRatio: 0.45 }, x: 340, y: 40, width: 110, height: 110, fill: '#f59e0b' });
+    editor.commands.addShape({ id: 'a1', geometry: { kind: 'path', d: ARROW, viewBox: [200, 140] }, x: 40, y: 200, width: 160, height: 112, fill: '#ef4444' });
+
+    expect(objectOf(renderer, 'e1')).toBeInstanceOf(Ellipse);
+    expect(objectOf(renderer, 'p1')).toBeInstanceOf(Polygon);
+    expect(objectOf(renderer, 's1')).toBeInstanceOf(Polygon);
+    expect(objectOf(renderer, 'a1')).toBeInstanceOf(Path);
+
+    for (const id of ['e1', 'p1', 's1', 'a1']) expectInSync(editor, renderer, id);
+  });
+
+  it('拖拽缩放 ellipse / polygon / path 后，文档与画布尺寸保持一致', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addShape({ id: 'e1', geometry: { kind: 'ellipse' }, x: 100, y: 100, width: 100, height: 100, fill: '#2563eb' });
+    editor.commands.addShape({ id: 'p1', geometry: { kind: 'polygon', sides: 3 }, x: 250, y: 100, width: 100, height: 100, fill: '#10b981' });
+    editor.commands.addShape({ id: 'a1', geometry: { kind: 'path', d: ARROW, viewBox: [200, 140] }, x: 400, y: 100, width: 100, height: 100, fill: '#ef4444' });
+
+    for (const [id, x] of [['e1', 100], ['p1', 250], ['a1', 400]] as const) {
+      editor.select([id]);
+      drag(renderer, [x + 100, 200], [x + 160, 250]);
+      expect(element(editor, id).width).toBeGreaterThan(140);
+      expect(element(editor, id).height).toBeGreaterThan(130);
+      expectInSync(editor, renderer, id);
+    }
+  });
+
+  it('replaceShape 切换底层原生类，保持图层顺序与样式，可撤销', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 20, 20));
+    editor.commands.addShape({ id: 's1', geometry: { kind: 'ellipse' }, x: 100, y: 100, width: 120, height: 120, fill: '#8b5cf6', stroke: '#000', strokeWidth: 4 });
+    editor.commands.addRect(rect('r2', 300, 20));
+
+    editor.select(['s1']);
+    editor.commands.replaceShape({ kind: 'path', d: ARROW, viewBox: [200, 140] });
+    expect(objectOf(renderer, 's1')).toBeInstanceOf(Path);
+    expect(orderOf(renderer)).toEqual(['r1', 's1', 'r2']);
+    expectInSync(editor, renderer, 's1');
+
+    editor.commands.undo();
+    expect(objectOf(renderer, 's1')).toBeInstanceOf(Ellipse);
+    expect(orderOf(renderer)).toEqual(['r1', 's1', 'r2']);
   });
 });

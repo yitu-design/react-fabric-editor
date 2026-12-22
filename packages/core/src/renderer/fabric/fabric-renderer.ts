@@ -1,11 +1,14 @@
 import {
   ActiveSelection,
   Canvas,
+  Ellipse,
   FabricImage,
   Gradient,
   Group,
   LayoutManager,
+  Path,
   Pattern,
+  Polygon,
   Rect,
   Shadow,
   filters,
@@ -15,6 +18,7 @@ import {
 } from 'fabric';
 import { roundGeometry } from '../../models/geometry';
 import { gradientToFabricOptions, normalizePaint, paintHasAlpha } from '../../models/paint';
+import { getPolygonPoints, getStarPoints } from '../../models/shapes';
 import type { Paint } from '../../models/schema';
 import {
   GEOMETRY_EPSILON,
@@ -23,6 +27,7 @@ import {
   type DesignPage,
   type GroupElement,
   type ImageElement,
+  type ShapeElement,
 } from '../../models/schema';
 import type { ChangeSet, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
 
@@ -416,8 +421,8 @@ export class FabricRenderer implements Renderer {
     const prev = obj && this.models.get(obj);
     if (!obj || !prev) return;
     const next = { ...prev, ...patch } as DesignElement;
-    if ('children' in patch) {
-      // 子元素结构变化时重建整个组
+    if ('children' in patch || 'geometry' in patch) {
+      // 子元素或图形几何变化时重建对应 Fabric 对象，保持图层位置不变
       const index = this.canvas!.getObjects()
         .filter(o => idOf(o))
         .indexOf(obj);
@@ -432,6 +437,8 @@ export class FabricRenderer implements Renderer {
     let obj: FabricObject;
     if (el.type === 'rect') {
       obj = new Rect();
+    } else if (el.type === 'shape') {
+      obj = this.createShape(el);
     } else if (el.type === 'group') {
       const children = el.children
         .map(child => this.createObject(child, el))
@@ -460,7 +467,7 @@ export class FabricRenderer implements Renderer {
     });
     this.setLocked(obj, el.locked);
 
-    if (el.type === 'rect' || el.type === 'image') {
+    if (el.type === 'rect' || el.type === 'shape' || el.type === 'image') {
       const strokeWidth = el.strokeWidth ?? 0;
       obj.set({
         stroke: el.stroke ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
@@ -472,6 +479,9 @@ export class FabricRenderer implements Renderer {
     }
     if (el.type === 'rect') {
       obj.set({ fill: toFabricFill(el.fill, '#cccccc'), rx: el.rx ?? 0, ry: el.ry ?? 0 });
+    }
+    if (el.type === 'shape') {
+      obj.set({ fill: toFabricFill(el.fill, '#cccccc') });
     }
     if (obj instanceof FabricImage && el.type === 'image') {
       const prevImage = prev as ImageElement | undefined;
@@ -497,10 +507,47 @@ export class FabricRenderer implements Renderer {
     });
     if (obj instanceof FabricImage && el.type === 'image') {
       this.syncImageSize(obj, el);
+    } else if (el.type === 'shape') {
+      this.syncShapeSize(obj, el);
     } else {
       obj.set({ width: el.width, height: el.height, scaleX: el.scaleX, scaleY: el.scaleY });
     }
     obj.setCoords();
+  }
+
+  /** 按 geometry.kind 映射到 Fabric 原生图形类 */
+  private createShape(el: ShapeElement): FabricObject {
+    const g = el.geometry;
+    if (g.kind === 'ellipse') return new Ellipse({ rx: el.width / 2, ry: el.height / 2 });
+    if (g.kind === 'polygon') return new Polygon(getPolygonPoints(g.sides, el.width, el.height));
+    if (g.kind === 'star') return new Polygon(getStarPoints(g.points, g.innerRatio, el.width, el.height));
+    return new Path(g.d);
+  }
+
+  /** 同步原生图形尺寸到文档 width/height，使包围盒与模型严格一致 */
+  private syncShapeSize(obj: FabricObject, el: ShapeElement): void {
+    const g = el.geometry;
+    if (obj instanceof Ellipse && g.kind === 'ellipse') {
+      obj.set({ rx: el.width / 2, ry: el.height / 2, scaleX: el.scaleX, scaleY: el.scaleY });
+      return;
+    }
+    if (obj instanceof Polygon && (g.kind === 'polygon' || g.kind === 'star')) {
+      const points =
+        g.kind === 'polygon'
+          ? getPolygonPoints(g.sides, el.width, el.height)
+          : getStarPoints(g.points, g.innerRatio, el.width, el.height);
+      obj.set({ points });
+      obj.setDimensions();
+      obj.set({ scaleX: el.scaleX, scaleY: el.scaleY, dirty: true });
+      return;
+    }
+    // Path 的 width/height 是路径原始包围盒，通过 scale 映射到文档尺寸（与图片一致）
+    const baseW = obj.width || 1;
+    const baseH = obj.height || 1;
+    obj.set({
+      scaleX: (el.width * el.scaleX) / baseW,
+      scaleY: (el.height * el.scaleY) / baseH,
+    });
   }
 
   /** 拖动缩放期间抵消 scale 对圆角的拉伸，使圆角始终等于文档中的数值 */

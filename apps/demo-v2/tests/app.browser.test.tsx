@@ -29,7 +29,7 @@ afterEach(() => {
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const layers = () =>
   [...host.querySelectorAll('aside div')]
-    .filter(n => n.children.length === 0 && /^(rect|image|group) · /.test(n.textContent ?? ''))
+    .filter(n => n.children.length === 0 && /^(rect|shape|image|group) · /.test(n.textContent ?? ''))
     .map(n => n.textContent!.trim());
 const zoomText = () => {
   const select = host.querySelector<HTMLSelectElement>('select[aria-label="缩放比例"]')!;
@@ -156,4 +156,13 @@ it('翻转、投影与图形样式', async () => {
   await page.getByRole('checkbox', { name: '启用投影' }).click();
   await page.getByRole('slider', { name: '水平偏移' }).fill('40');
   await expect.element(page.getByRole('slider', { name: '水平偏移' })).toHaveValue('40');
+});
+
+it('添加形状与替换形状', async () => {
+  await button('+ 添加形状').click();
+  await button('五角星').click();
+  await expect.poll(() => layers()[0]).toMatch(/^shape · /);
+  await button('替换形状').click();
+  await button('对话气泡').click();
+  await expect.element(button('撤销 (⌘Z)')).toBeEnabled();
 });

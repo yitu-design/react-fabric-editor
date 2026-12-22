@@ -67,6 +67,23 @@ export interface RectElement extends BaseElement {
   ry?: number;
 }
 
+/** 参数化或自由路径封闭图形的几何定义 */
+export type ShapeGeometry =
+  | { kind: 'ellipse' }
+  | { kind: 'polygon'; sides: number }
+  | { kind: 'star'; points: number; innerRatio: number }
+  | { kind: 'path'; d: string; viewBox: [number, number] };
+
+export interface ShapeElement extends BaseElement {
+  type: 'shape';
+  geometry: ShapeGeometry;
+  fill: Paint;
+  stroke?: Paint;
+  strokeWidth?: number;
+  /** 虚线的实线段与间隔，单位为描边宽度的倍数（粗细变化时比例不变）；缺省为实线 */
+  strokeDash?: number[];
+}
+
 export interface TextElement extends BaseElement {
   type: 'text';
   text: string;
@@ -109,7 +126,7 @@ export interface UnknownElement extends BaseElement {
   raw: Record<string, unknown>;
 }
 
-export type DesignElement = RectElement | TextElement | ImageElement | GroupElement | UnknownElement;
+export type DesignElement = RectElement | ShapeElement | TextElement | ImageElement | GroupElement | UnknownElement;
 
 export interface FontResource {
   fontFamily: string;
@@ -187,6 +204,26 @@ export function createRectElement(
     y: 0,
     width: 100,
     height: 100,
+    scaleX: 1,
+    scaleY: 1,
+    opacity: 1,
+    visible: true,
+    locked: false,
+    fill: '#cccccc',
+    ...overrides,
+    rotation: normalizeAngle(overrides.rotation ?? 0),
+  };
+}
+
+export function createShapeElement(
+  overrides: Partial<ShapeElement> & Pick<ShapeElement, 'id' | 'geometry'>
+): ShapeElement {
+  return {
+    type: 'shape',
+    x: 0,
+    y: 0,
+    width: 120,
+    height: 120,
     scaleX: 1,
     scaleY: 1,
     opacity: 1,

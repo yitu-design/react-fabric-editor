@@ -48,6 +48,15 @@ export { createGuidesPlugin } from './plugins/guides';
 export { createHotkeysPlugin, type HotkeyHandler, type HotkeysPluginOptions } from './plugins/hotkeys';
 export { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
 export { getSupportedStyles, type StyleKey, type StylePatch } from './models/style';
+export {
+  SHAPE_PRESETS,
+  getPolygonPoints,
+  getShapePreview,
+  getStarPoints,
+  shapeGeometryToSvgPath,
+  type Point2D,
+  type ShapePreset,
+} from './models/shapes';
 export { getElementBounds, unionBounds, type Bounds } from './models/geometry';
 export {
   gradientToFabricOptions,

@@ -254,3 +254,62 @@ describe('图形样式', () => {
     expect(json).toContain('"blur":4');
   });
 });
+
+describe('统一 shape 模型与旧格式导入导出', () => {
+  it('addShape 与 replaceShape 保留样式与几何，可撤销，锁定元素不替换', () => {
+    const e = createEditor();
+    e.commands.addShape({
+      id: 's1',
+      geometry: { kind: 'ellipse' },
+      x: 40,
+      y: 50,
+      width: 120,
+      height: 80,
+      fill: '#2563eb',
+      stroke: '#000000',
+      strokeWidth: 4,
+    });
+    e.select(['s1']);
+    e.commands.replaceShape({ kind: 'star', points: 5, innerRatio: 0.45 });
+    expect(e.getState().document.pages[0].children[0]).toMatchObject({
+      type: 'shape',
+      x: 40,
+      y: 50,
+      width: 120,
+      height: 80,
+      fill: '#2563eb',
+      strokeWidth: 4,
+      geometry: { kind: 'star', points: 5, innerRatio: 0.45 },
+    });
+    e.commands.undo();
+    expect((e.getState().document.pages[0].children[0] as any).geometry).toEqual({ kind: 'ellipse' });
+    e.commands.lockSelection();
+    e.commands.replaceShape({ kind: 'polygon', sides: 6 });
+    expect((e.getState().document.pages[0].children[0] as any).geometry).toEqual({ kind: 'ellipse' });
+  });
+
+  it('旧版 circle / ellipse / triangle / path 可导入为 shape 并导出还原', () => {
+    const legacy = {
+      version: '7.4.0',
+      objects: [
+        { id: 'workarea', type: 'rect', width: 500, height: 500, fill: '#fff' },
+        { id: 'c1', type: 'circle', left: 10, top: 20, radius: 50, fill: '#f00' },
+        { id: 'e1', type: 'ellipse', left: 30, top: 40, rx: 60, ry: 30, fill: '#0f0' },
+        { id: 't1', type: 'triangle', left: 50, top: 60, width: 80, height: 70, fill: '#00f' },
+        { id: 'p1', type: 'path', left: 70, top: 80, width: 100, height: 100, path: [['M', 0, 0], ['L', 100, 100], ['Z']], fill: '#ff0' },
+      ],
+    };
+    const { document } = importDocument(legacy);
+    const children = document.pages[0].children as any[];
+    expect(children[0]).toMatchObject({ type: 'shape', width: 100, height: 100, geometry: { kind: 'ellipse' } });
+    expect(children[1]).toMatchObject({ type: 'shape', width: 120, height: 60, geometry: { kind: 'ellipse' } });
+    expect(children[2]).toMatchObject({ type: 'shape', width: 80, height: 70, geometry: { kind: 'polygon', sides: 3 } });
+    expect(children[3]).toMatchObject({ type: 'shape', width: 100, height: 100, geometry: { kind: 'path', d: 'M 0 0 L 100 100 Z' } });
+
+    const exported = exportLegacyDocument(document) as any;
+    const objs = exported.pages[0].objects.filter((o: any) => o.id !== 'workarea');
+    expect(objs.map((o: any) => o.type)).toEqual(['ellipse', 'ellipse', 'triangle', 'path']);
+    expect(objs[0]).toMatchObject({ rx: 50, ry: 50 });
+    expect(objs[3]).toMatchObject({ path: 'M 0 0 L 100 100 Z' });
+  });
+});
