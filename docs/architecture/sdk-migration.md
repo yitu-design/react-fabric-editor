@@ -14,6 +14,7 @@
 - **优先阅读**：[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[无头内核入口](../../packages/core/src/headless.ts)。
 - **未决事项**：默认 React UI 仍使用 legacy 入口；P0 4 项已知缺陷的修复排期。
 - **当前回退点**：旧界面继续从 `@ydesign/core/legacy` 创建 `Editor`。v2 文件不能再导出为旧 Fabric JSON。
+- **更新日志**：`packages/core/CHANGELOG.md` 的 Unreleased 已记录这次公开入口、存储格式和图片能力变更；正式版本号仍待 `pnpm version` 写入。
 
 每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：
 

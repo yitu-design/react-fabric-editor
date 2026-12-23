@@ -1,6 +1,6 @@
 ---
-"@ydesign/core": minor
+"@ydesign/core": major
 "@ydesign/react-editor": minor
 ---
 
-设计文档 JSON 和撤销算法改由 `@ydesign/core` 导出，MobX store 收回 `@ydesign/react-editor`。不再发布 `@ydesign/editor-store`。`createStore` 仍从 `@ydesign/react-editor/model/store` 引入。
+`@ydesign/core` 公开入口改为 v2：`createEditor`、文档、命令、`FabricRenderer` 与 Fabric 插件。旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。存储只接受 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集、轮廓描边和消除笔命令写入文档。

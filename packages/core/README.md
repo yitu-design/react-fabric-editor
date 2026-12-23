@@ -209,6 +209,8 @@ const plugin = defineFabricPlugin({
 
 示例：仓库根目录运行 `pnpm dev:v2`。
 
+更新记录见 [CHANGELOG.md](./CHANGELOG.md)。
+
 ## License
 
 [MIT](./LICENSE) © junhaoliao
