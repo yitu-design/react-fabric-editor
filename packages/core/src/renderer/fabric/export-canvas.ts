@@ -1,4 +1,6 @@
-import { Group, type FabricObject, type StaticCanvas } from 'fabric';
+import { FabricImage, Group, type FabricObject, type StaticCanvas } from 'fabric';
+import type { ImageElement } from '../../models/schema';
+import { paintMaskStroke } from './image-mask';
 import { EXPORT_TILE_MAX_SIDE, getExportBandHeight, type ExportDimensions } from '../../models/export';
 import { PngWriter } from '../../models/png';
 
@@ -49,6 +51,13 @@ function renderOnLayer(obj: FabricObject): void {
       obj.clipPath = undefined;
       draw(layerCtx);
       if (clipPath) applyClipPath(layerCtx, obj, clipPath);
+      const mask = (obj as FabricObject & { maskGeometry?: ImageElement['mask'] }).maskGeometry;
+      if (mask && obj instanceof FabricImage) {
+        layerCtx.save();
+        obj.transform(layerCtx);
+        paintMaskStroke(layerCtx, obj, mask);
+        layerCtx.restore();
+      }
     } finally {
       obj.opacity = opacity;
       obj.shadow = shadow;

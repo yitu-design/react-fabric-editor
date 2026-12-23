@@ -94,6 +94,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
   const applyImageStroke = useCommand('applyImageStroke');
   const applyImageFilters = useCommand('applyImageFilters');
   const setImageMask = useCommand<[ShapeGeometry | null], void>('setImageMask');
+  const cropSelectedImagesToSquare = useCommand('cropSelectedImagesToSquare');
 
   const [angleInput, setAngleInput] = useState('0');
   useEffect(() => {
@@ -318,7 +319,8 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
                     无蒙版
                   </button>
                   <ShapeGrid
-                    onPick={geometry => {
+                    onPick={(geometry, _aspect, id) => {
+                      if (id === 'circle') cropSelectedImagesToSquare();
                       setImageMask(geometry);
                       close();
                     }}

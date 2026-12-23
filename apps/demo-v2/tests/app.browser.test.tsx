@@ -27,6 +27,22 @@ afterEach(() => {
 });
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
+const imageFromApp = () => {
+  const seen = new Set<unknown>();
+  const walk = (fiber: any): any => {
+    if (!fiber || seen.has(fiber)) return undefined;
+    seen.add(fiber);
+    for (let hook = fiber.memoizedState; hook; hook = hook.next) {
+      const value = hook.memoizedState;
+      if (value?.getState && value?.commands) {
+        return value.getState().document.pages[0].children.find((el: any) => el.type === 'image');
+      }
+    }
+    return walk(fiber.child) ?? walk(fiber.sibling);
+  };
+  const key = Object.keys(host).find(name => name.startsWith('__reactFiber') || name.startsWith('__reactContainer'));
+  return walk(key ? (host as any)[key] : undefined);
+};
 const layers = () =>
   [...host.querySelectorAll('aside div')]
     .filter(n => n.children.length === 0 && /^(rect|shape|line|image|group|text) · /.test(n.textContent ?? ''))
@@ -288,6 +304,9 @@ it('图片：蒙版选择与清除', async () => {
   await button('蒙版').click();
   await expect.element(button('无蒙版')).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: '圆形' }).click();
+  const image = imageFromApp();
+  expect(image.width).toBe(image.height);
+  expect(image.mask).toEqual({ kind: 'ellipse' });
   await button('蒙版').click();
   await expect.element(button('无蒙版')).toHaveAttribute('aria-pressed', 'false');
   await button('无蒙版').click();

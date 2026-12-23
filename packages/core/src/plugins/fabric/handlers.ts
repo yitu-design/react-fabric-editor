@@ -6,7 +6,7 @@ import type { Paint } from '../../models/schema';
 import { createImageCroppingControls } from 'fabric/extensions';
 import { DEFAULT_CONTROL_THEME } from '../../handlers/CustomHandler';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
-import { createMaskPath2D } from '../../renderer/fabric/image-mask';
+import { createMaskPath2D, paintMaskStroke } from '../../renderer/fabric/image-mask';
 import AlignmentHandler from '../../handlers/AlignmentHandler';
 import CustomHandler from '../../handlers/CustomHandler';
 import EventHandler from '../../handlers/EventHandler';
@@ -319,6 +319,7 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         const model = renderer.getElement(this);
         if (model?.type !== 'image' || !model.mask) return;
         const shape = createMaskPath2D(model.mask, this.width, this.height);
+        paintMaskStroke(ctx2d, this, model.mask);
         // 内半边会被图片盖住，线宽加倍后露出的外半边与裁剪框边线同粗
         ctx2d.lineWidth *= 2;
         ctx2d.stroke(shape);
@@ -494,6 +495,44 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         return true;
       };
 
+      const cropSelectedImagesToSquare = () => {
+        const canvas = renderer.getCanvas();
+        if (!canvas) return false;
+        const patches: Array<{ id: string; patch: Record<string, unknown> }> = [];
+        for (const id of ctx.getState().session.selectionIds) {
+          const obj = canvas.getObjects().find(item => (item as any).__ydesignId === id);
+          const el = obj ? renderer.getElement(obj) : undefined;
+          if (!(obj instanceof FabricImage) || el?.type !== 'image' || el.locked || (obj as any).__ydesignLoading) continue;
+          if (Math.abs(el.width - el.height) < 0.5) continue;
+          const natural = obj.getOriginalSize();
+          const crop = el.crop ?? { x: 0, y: 0, width: natural.width || obj.width, height: natural.height || obj.height };
+          const side = Math.min(el.width, el.height);
+          const width = crop.width * (side / el.width);
+          const height = crop.height * (side / el.height);
+          patches.push({
+            id,
+            patch: {
+              x: Math.round(el.x + (el.width - side) / 2),
+              y: Math.round(el.y + (el.height - side) / 2),
+              width: Math.round(side),
+              height: Math.round(side),
+              crop: {
+                x: Math.round(crop.x + (crop.width - width) / 2),
+                y: Math.round(crop.y + (crop.height - height) / 2),
+                width: Math.round(width),
+                height: Math.round(height),
+              },
+            },
+          });
+        }
+        if (patches.length === 0) return false;
+        ctx.transaction(tx => {
+          for (const { id, patch } of patches) tx.updateElement(id, patch as any);
+        });
+        return true;
+      };
+
+      ctx.registerCommand('cropSelectedImagesToSquare', cropSelectedImagesToSquare);
       ctx.registerCommand('startImageCrop', startCrop);
       ctx.registerCommand('finishImageCrop', finishCrop);
       ctx.registerCommand('resetImageCrop', resetCrop);

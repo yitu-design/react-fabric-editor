@@ -117,7 +117,7 @@ export function ShadowControl() {
 }
 
 /** 形状网格：插入或替换共用 */
-export function ShapeGrid({ onPick }: { onPick: (geometry: ShapeGeometry, aspect: number) => void }) {
+export function ShapeGrid({ onPick }: { onPick: (geometry: ShapeGeometry, aspect: number, id: string) => void }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
       {SHAPE_PRESETS.map(preset => {
@@ -127,7 +127,7 @@ export function ShapeGrid({ onPick }: { onPick: (geometry: ShapeGeometry, aspect
             key={preset.id}
             title={preset.name}
             aria-label={preset.name}
-            onClick={() => onPick(preset.geometry, preset.aspect ?? 1)}
+            onClick={() => onPick(preset.geometry, preset.aspect ?? 1, preset.id)}
             style={{
               display: 'flex',
               flexDirection: 'column',

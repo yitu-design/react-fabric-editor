@@ -116,9 +116,20 @@ describe('绘制与路径几何', () => {
     expect(get('img1').mask).toEqual({ kind: 'ellipse' });
     expect(get('img2').mask).toBeUndefined();
 
-    // 旧格式往返保留 mask
-    const back = importDocument(exportLegacyDocument(editor.getState().document)).document.pages[0].children[0] as any;
+    // 旧格式同时写出 clipPath，旧编辑器能显示蒙版；往返仍保留 mask
+    const legacy = exportLegacyDocument(editor.getState().document);
+    const exported = legacy.pages[0].objects.find((obj: any) => obj.id === 'img1') as any;
+    expect(exported.ydesignMask).toEqual({ kind: 'ellipse' });
+    expect(exported.clipPath).toMatchObject({ type: 'ellipse', rx: 100, ry: 100, originX: 'center', originY: 'center' });
+    const back = importDocument(legacy).document.pages[0].children[0] as any;
     expect(back.mask).toEqual({ kind: 'ellipse' });
+
+    // 只有 clipPath、没有 ydesignMask 的旧文件也能还原蒙版
+    const clipOnly = structuredClone(legacy);
+    const clipImage = clipOnly.pages[0].objects.find((obj: any) => obj.id === 'img1') as any;
+    delete clipImage.ydesignMask;
+    delete clipImage.clipPath.ydesignGeometry;
+    expect((importDocument(clipOnly).document.pages[0].children[0] as any).mask).toEqual({ kind: 'ellipse' });
 
     editor.commands.setImageMask({ kind: 'star', points: 5, innerRatio: 0.45 });
     expect(get('img1').mask).toEqual({ kind: 'star', points: 5, innerRatio: 0.45 });

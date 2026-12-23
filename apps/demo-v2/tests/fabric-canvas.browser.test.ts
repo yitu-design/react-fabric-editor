@@ -552,6 +552,33 @@ describe('真实画布：图片裁剪', () => {
       expect(normal.filter(isGreen).length).toBeGreaterThan(20);
       expect(wrong.length).toBeLessThanOrEqual(3);
     });
+
+    it('带蒙版的描边沿形状轮廓，不会被裁成矩形', async () => {
+      const { editor, renderer } = await open();
+      editor.commands.updateElement('i', { stroke: '#ff0000', strokeWidth: 10 });
+      // 包围盒上边中点外侧是描边；左上角在椭圆外，矩形描边会在这里留下颜色
+      expectColor(colorAt(renderer, 200, 96), [255, 0, 0]);
+      expectColor(colorAt(renderer, 110, 100), WHITE);
+      expectColor(colorAt(renderer, 200, 200), GREEN);
+    });
+
+    it('选圆形时先居中裁成正方形，蒙版才是圆', async () => {
+      const { editor, renderer } = setup([createImageCropPlugin()]);
+      editor.commands.updatePage({ background: '#ffffff' });
+      editor.commands.addImage({ id: 'i', src: IMAGE, x: 100, y: 100, width: 240, height: 160 });
+      await load();
+      editor.select(['i']);
+      expect(editor.commands.cropSelectedImagesToSquare()).toBe(true);
+      expect(element(editor, 'i')).toMatchObject({ x: 140, y: 100, width: 160, height: 160, crop: { x: 40, y: 0, width: 160, height: 160 } });
+      editor.commands.setImageMask({ kind: 'ellipse' });
+      expectInSync(editor, renderer, 'i');
+      expectColor(colorAt(renderer, 148, 108), WHITE);
+      expectColor(colorAt(renderer, 220, 180), [56, 189, 248]);
+      editor.commands.undo();
+      editor.commands.undo();
+      expect(element(editor, 'i')).toMatchObject({ x: 100, y: 100, width: 240, height: 160 });
+      expect(element(editor, 'i').crop).toBeUndefined();
+    });
   });
 });
 
@@ -1117,6 +1144,27 @@ describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
     expect((elements(editor)[0] as any).geometry).toEqual({ kind: 'star', points: 6, innerRatio: 0.3 });
   });
 
+  it('带蒙版的图片导出旧格式后，Fabric 直接加载也能裁掉四角', async () => {
+    const { editor } = setup();
+    editor.commands.updatePage({ background: '#ffffff' });
+    const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#00ff00"/></svg>')}`;
+    editor.commands.addImage({ id: 'masked', src: PHOTO, x: 40, y: 40, width: 200, height: 200 });
+    await load();
+    editor.select(['masked']);
+    editor.commands.setImageMask({ kind: 'ellipse' });
+    const legacy: any = editor.toLegacyJSON();
+    const exported = legacy.pages[0].objects.find((obj: any) => obj.id === 'masked');
+    expect(exported.clipPath).toMatchObject({ type: 'ellipse', rx: 100, ry: 100 });
+
+    const target = new StaticCanvas(undefined, { width: 720, height: 480 });
+    await target.loadFromJSON({ version: '7.4.0', objects: legacy.pages[0].objects });
+    target.renderAll();
+    const ratio = target.lowerCanvasEl.width / target.getWidth();
+    const at = (x: number, y: number) => Array.from(target.getContext().getImageData(Math.round(x * ratio), Math.round(y * ratio), 1, 1).data.slice(0, 3));
+    expect(at(45, 45)).toEqual([255, 255, 255]);
+    expect(at(140, 140)).toEqual([0, 255, 0]);
+  });
+
   it('导出会等待图片加载；加载失败时中止并说明原因', async () => {
     const { editor } = setup();
     editor.commands.addImage({ id: 'i', src: SVG_GREEN, x: 0, y: 0, width: 50, height: 50 });
@@ -1213,9 +1261,22 @@ describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
     const svg: string = await editor.commands.exportSVG();
     expect(svg).toContain('clipPath');
 
+    editor.commands.updateElement('masked', { x: 40, y: 40, stroke: '#ff0000', strokeWidth: 10 });
+    const stroked: string = await editor.commands.exportSVG();
+    expect(stroked).toContain('clipPath');
+    expect(stroked).toMatch(/<path d="M /);
+    expect(stroked).toMatch(/stroke: rgb\(255,\s*0,\s*0\)/);
+    expect(stroked).toMatch(/stroke-width: 10/);
+    const [pngEdge, pngCorner] = await pixels(await editor.commands.exportImage(), [
+      [140, 36],
+      [45, 45],
+    ]);
+    expect(pngEdge.slice(0, 3)).toEqual([255, 0, 0]);
+    expect(pngCorner[3]).toBe(0);
+
     // 移除蒙版后，角落恢复不透明绿色
     editor.commands.setImageMask(null);
-    const [restored] = await pixels(await editor.commands.exportImage(), [[5, 5]]);
+    const [restored] = await pixels(await editor.commands.exportImage(), [[140, 140]]);
     expect(restored).toEqual([0, 255, 0, 255]);
   });
 });

@@ -40,7 +40,7 @@ import {
 } from '../../models/schema';
 import { getFontFaceCss, getFontQueries, isFontReady, loadFontFace, registerFontFaces } from '../font-registry';
 import { assertCanvasSize, exportTiledPng, prepareForExport, renderRegion } from './export-canvas';
-import { createMaskClipPath } from './image-mask';
+import { bindMaskedImageStroke, createMaskClipPath } from './image-mask';
 import { LineObject } from './line-object';
 import { PARAM_ACTION } from './param-control';
 import type { ChangeSet, ExportImageOptions, ExportOptions, ExportSvgOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
@@ -918,6 +918,7 @@ export class FabricRenderer implements Renderer {
       clipPath: el.mask ? createMaskClipPath(el.mask, width, height) : undefined,
       dirty: true,
     });
+    (img as FabricImage & { maskGeometry?: ImageElement['mask'] }).maskGeometry = el.mask;
   }
 
   /**
@@ -929,6 +930,10 @@ export class FabricRenderer implements Renderer {
     placeholder.width = Math.max(1, Math.min(2048, Math.round(el.width)));
     placeholder.height = Math.max(1, Math.min(2048, Math.round(el.height)));
     const img = new FabricImage(placeholder);
+    bindMaskedImageStroke(img, () => {
+      const model = this.models.get(img);
+      return model?.type === 'image' ? model.mask : undefined;
+    });
     this.loadImage(img, el.src);
     return img;
   }

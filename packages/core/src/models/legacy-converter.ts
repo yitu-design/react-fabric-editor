@@ -25,7 +25,7 @@ import {
 import { normalizePaint, toLegacyPaint } from './paint';
 import { foldTextScale, fromFabricTextStyles, toFabricStyleList } from './text';
 import { getLineGeometry } from './line';
-import { getPolygonPoints, getStarPoints, movePathToOrigin, type PathCommand } from './shapes';
+import { getPolygonPoints, getStarPoints, movePathToOrigin, shapeGeometryToSvgPath, type PathCommand } from './shapes';
 import { roundGeometry } from './geometry';
 
 const SUPPORTED_MAJOR = 2;
@@ -148,6 +148,38 @@ function legacyGeometry(obj: Record<string, unknown>, type: string, size: Size):
     return { kind: 'path', d: movePathToOrigin(commands).map(cmd => cmd.join(' ')).join(' '), viewBox };
   }
   return null;
+}
+
+/** 旧编辑器靠 Fabric `clipPath` 显示蒙版；同时保留 `ydesignMask` 供读回 */
+function maskToLegacyClipPath(mask: ShapeGeometry, width: number, height: number): Record<string, unknown> {
+  const common = { originX: 'center', originY: 'center', left: 0, top: 0, ydesignGeometry: deepClone(mask) };
+  if (mask.kind === 'ellipse') return { ...common, type: 'ellipse', rx: width / 2, ry: height / 2, width, height };
+  if (mask.kind === 'polygon' || mask.kind === 'star') {
+    const points = mask.kind === 'polygon' ? getPolygonPoints(mask.sides, width, height) : getStarPoints(mask.points, mask.innerRatio, width, height);
+    return { ...common, type: 'polygon', width, height, points };
+  }
+  const [boxW, boxH] = mask.viewBox;
+  return {
+    ...common,
+    type: 'path',
+    path: mask.d,
+    width: boxW,
+    height: boxH,
+    scaleX: width / (boxW || 1),
+    scaleY: height / (boxH || 1),
+  };
+}
+
+function legacyImageMask(obj: Record<string, unknown>, size: Size): { mask?: ShapeGeometry } {
+  if (obj.ydesignMask && typeof obj.ydesignMask === 'object') return { mask: deepClone(obj.ydesignMask as ShapeGeometry) };
+  const clip = obj.clipPath;
+  if (!clip || typeof clip !== 'object') return {};
+  const raw = clip as Record<string, unknown>;
+  if (raw.ydesignGeometry && typeof raw.ydesignGeometry === 'object') return { mask: deepClone(raw.ydesignGeometry as ShapeGeometry) };
+  const type = legacyType(raw.type);
+  const clipSize = legacySize(raw, type);
+  const geometry = legacyGeometry(raw, type, clipSize.width && clipSize.height ? clipSize : size);
+  return geometry ? { mask: geometry } : {};
 }
 
 /** `parent` 为所在组的尺寸：旧格式组内坐标以组中心为原点，v2 以组左上角为原点 */
@@ -296,7 +328,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
         typeof obj.cropX === 'number' && typeof obj.cropY === 'number'
           ? { x: obj.cropX, y: obj.cropY, width: size.width, height: size.height }
           : undefined,
-      ...(obj.ydesignMask && typeof obj.ydesignMask === 'object' ? { mask: deepClone(obj.ydesignMask as ShapeGeometry) } : {}),
+      ...legacyImageMask(obj, size),
       filters: Array.isArray(obj.filters) ? deepClone(obj.filters as Record<string, unknown>[]) : undefined,
     };
   }
@@ -460,7 +492,7 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
       src: el.src,
       ...(el.originalSrc ? { originalSrc: el.originalSrc } : {}),
       ...(el.crop ? { cropX: el.crop.x, cropY: el.crop.y } : {}),
-      ...(el.mask ? { ydesignMask: deepClone(el.mask) } : {}),
+      ...(el.mask ? { ydesignMask: deepClone(el.mask), clipPath: maskToLegacyClipPath(el.mask, width, height) } : {}),
       ...(el.filters ? { filters: deepClone(el.filters) } : {}),
     };
   }

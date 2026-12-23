@@ -58,7 +58,8 @@ editor.commands.undo();
 | `addShape(props)` / `replaceShape(geometry)` | 添加或替换图形（`ellipse` / `polygon` / `star` / `path`），替换保留位置与样式 |
 | `updateShapeGeometry(patch)` | 调整选中图形的 `sides`（3～20）/ `points`（3～20）/ `innerRatio`（0.1～0.95） |
 | `addLine(props)` / `swapLineMarkers()` | 添加直线或箭头，可用 `start` / `end` 两个端点；交换两端样式 |
-| `setImageMask(mask)` | 为选中的未锁定图片设置或移除（传 `null`）蒙版形状，复用 `ShapeGeometry`。配合原地裁剪调整构图：裁剪时完整显示半透明原图，裁剪框内按蒙版高亮，形状随裁剪框变化 |
+| `setImageMask(mask)` | 为选中的未锁定图片设置或移除（传 `null`）蒙版形状，复用 `ShapeGeometry`。配合原地裁剪调整构图：裁剪时完整显示半透明原图，裁剪框内按蒙版高亮，形状随裁剪框变化。有蒙版时描边沿形状轮廓绘制 |
+| `cropSelectedImagesToSquare()` | 把选中的未锁定图片居中裁成正方形，供「圆形」蒙版使用；需安装图片裁剪插件 |
 | `startDrawing(tool)` / `cancelDrawing()` | 拖拽绘制，需安装 `createDrawPlugin()`；`tool` 为 `{ type: 'rect' \| 'line' \| 'shape', geometry?, aspect?, style? }` |
 | `flipSelection(direction)` | `horizontal` / `vertical`；单选原地翻转，多选整体镜像 |
 | `setSelectionStyle(patch)` | `fill` / `stroke` / `strokeWidth` / `strokeDash`（描边宽度的倍数）/ `strokeCap` / `strokeJoin` / `startMarker` / `endMarker` / `cornerRadius` / `shadow`；后者与 `strokeDash` 传 `null` 移除 |
