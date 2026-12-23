@@ -288,6 +288,84 @@ describe('真实画布：选区、历史与参考线', () => {
   });
 });
 
+describe('真实画布：hover 外框高亮', () => {
+  const hoverAt = (renderer: FabricRenderer, x: number, y: number) => {
+    const canvas = renderer.getCanvas()!;
+    const vpt = canvas.viewportTransform;
+    canvas.upperCanvasEl.dispatchEvent(
+      new MouseEvent('mousemove', {
+        bubbles: true,
+        cancelable: true,
+        clientX: x * vpt[0] + vpt[4],
+        clientY: y * vpt[3] + vpt[5],
+      }),
+    );
+    canvas.renderAll();
+  };
+  const topHasPaint = (canvas: ReturnType<FabricRenderer['getCanvas']>) =>
+    canvas!.contextTop.getImageData(0, 0, canvas!.upperCanvasEl.width, canvas!.upperCanvasEl.height).data.some(v => v !== 0);
+  /** 外框线宽约 2px，采样点附近有不透明像素即视为描到 */
+  const edgePainted = (canvas: NonNullable<ReturnType<FabricRenderer['getCanvas']>>, x: number, y: number) => {
+    const ratio = canvas.upperCanvasEl.width / canvas.getWidth();
+    const [a, , , d, e, f] = canvas.viewportTransform;
+    const cx = Math.round((x * a + e) * ratio);
+    const cy = Math.round((y * d + f) * ratio);
+    const radius = Math.max(2, Math.ceil(3 * ratio));
+    const { data } = canvas.contextTop.getImageData(cx - radius, cy - radius, radius * 2 + 1, radius * 2 + 1);
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 0) return [data[i], data[i + 1], data[i + 2], data[i + 3]];
+    }
+    return [0, 0, 0, 0];
+  };
+
+  it('未选中元素 hover 时画出外框，移开后消失；已选中元素不再叠一层', () => {
+    const { editor, renderer, canvas } = setup([createCustomPlugin()]);
+    editor.commands.addRect(rect('r1', 100, 100, 120, 80));
+    canvas.discardActiveObject();
+    canvas.renderAll();
+    expect(topHasPaint(canvas)).toBe(false);
+
+    hoverAt(renderer, 160, 140);
+    expect(topHasPaint(canvas)).toBe(true);
+    const edge = edgePainted(canvas, 100, 140);
+    expect(edge[3]).toBeGreaterThan(0);
+    expect(edge[2]).toBeGreaterThan(edge[0]);
+
+    hoverAt(renderer, 20, 20);
+    expect(topHasPaint(canvas)).toBe(false);
+
+    editor.select(['r1']);
+    canvas.renderAll();
+    hoverAt(renderer, 160, 140);
+    const selectedPaint = canvas.contextTop.getImageData(0, 0, canvas.upperCanvasEl.width, canvas.upperCanvasEl.height).data;
+    hoverAt(renderer, 160, 140);
+    const again = canvas.contextTop.getImageData(0, 0, canvas.upperCanvasEl.width, canvas.upperCanvasEl.height).data;
+    expect(again).toEqual(selectedPaint);
+  });
+
+  it('蒙版图片 hover 时高亮的是矩形外框，直线也会画出外框', async () => {
+    const { editor, renderer, canvas } = setup([createCustomPlugin()]);
+    editor.commands.addImage({ id: 'i1', src: IMAGE, x: 80, y: 80, width: 200, height: 134 });
+    await load();
+    editor.commands.updateElement('i1', { mask: { kind: 'ellipse' } });
+    editor.select([]);
+    canvas.renderAll();
+
+    hoverAt(renderer, 180, 147);
+    // 椭圆蒙版左右两侧被裁掉，外框仍落在图片包围盒的左右边上
+    expect(edgePainted(canvas, 80, 147)[3]).toBeGreaterThan(0);
+    expect(edgePainted(canvas, 280, 147)[3]).toBeGreaterThan(0);
+    hoverAt(renderer, 20, 20);
+    expect(topHasPaint(canvas)).toBe(false);
+
+    editor.commands.addLine({ id: 'l1', x: 320, y: 200, width: 120, stroke: '#111827', strokeWidth: 4 });
+    editor.select([]);
+    canvas.renderAll();
+    hoverAt(renderer, 380, 200);
+    expect(topHasPaint(canvas)).toBe(true);
+  });
+});
+
 describe('真实画布：编辑命令', () => {
   const three = (editor: HeadlessEditor) => {
     editor.commands.addRect(rect('r1', 20, 30));

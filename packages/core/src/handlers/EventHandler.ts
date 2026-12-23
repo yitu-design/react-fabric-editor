@@ -94,35 +94,31 @@ class EventHandler extends Base {
     const target = event.target;
     // 判断是不是裁剪模式
     const isCroping = this.editor.imageCropHandler.isCroping();
-    if (target && target.id !== 'workarea' && !isCroping) {
+    if (target && target.id !== 'workarea' && !isCroping && target.type === 'textbox') {
       const ctx = this.canvas.getContext();
-      let drawText = '双击编辑文字';
-      if (target.type === 'textbox') {
-        const vpt = this.canvas.viewportTransform;
-        // 获取对象坐标（不含 viewport 变换）
-        const bound = target.getBoundingRect();
-        // 应用 viewport 变换后的实际屏幕坐标
-        const left = bound.left * vpt[0] + vpt[4];
-        const top = bound.top * vpt[3] + vpt[5];
-        const tooltipPadding = 17.5;
-        const tooltipHeight = 30;
-        const tooltipGap = 10;
+      const drawText = '双击编辑文字';
+      const vpt = this.canvas.viewportTransform;
+      // 获取对象坐标（不含 viewport 变换）
+      const bound = target.getBoundingRect();
+      // 应用 viewport 变换后的实际屏幕坐标
+      const left = bound.left * vpt[0] + vpt[4];
+      const top = bound.top * vpt[3] + vpt[5];
+      const tooltipPadding = 17.5;
+      const tooltipHeight = 30;
+      const tooltipGap = 10;
 
-        ctx.save();
-        ctx.font = '14px Microsoft YaHei';
-        const { width } = ctx.measureText(drawText);
-        const tooltipWidth = width + tooltipPadding * 2;
-        const tooltipX = left;
-        const tooltipY = top - tooltipHeight - tooltipGap;
+      ctx.save();
+      ctx.font = '14px Microsoft YaHei';
+      const { width } = ctx.measureText(drawText);
+      const tooltipWidth = width + tooltipPadding * 2;
+      const tooltipX = left;
+      const tooltipY = top - tooltipHeight - tooltipGap;
 
-        this.roundRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight, 4);
-        ctx.fillStyle = '#fff';
-        ctx.textBaseline = 'top';
-        ctx.fillText(drawText, tooltipX + tooltipPadding, tooltipY + 8);
-        ctx.restore();
-      }
-
-      target._renderControls(ctx, { hasControls: false });
+      this.roundRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight, 4);
+      ctx.fillStyle = '#fff';
+      ctx.textBaseline = 'top';
+      ctx.fillText(drawText, tooltipX + tooltipPadding, tooltipY + 8);
+      ctx.restore();
     }
   };
 

@@ -297,7 +297,7 @@ export {
 除旧版 `Editor` 外，本包已提供无框架依赖的 v2 内核与可插拔插件体系：
 
 - **纯 Headless 入口（零 `fabric` 静态依赖）**：`import { createEditor, definePlugin, createHotkeysPlugin } from '@ydesign/core/headless'`
-- **默认 Fabric 渲染与插件**：`import { FabricRenderer, createWorkareaPlugin, createRulerPlugin, createGuidelinesPlugin, createImageStrokePlugin, createImageFiltersPlugin, defineFabricPlugin } from '@ydesign/core'`
+- **默认 Fabric 渲染与插件**：`import { FabricRenderer, createWorkareaPlugin, createRulerPlugin, createGuidelinesPlugin, createImageStrokePlugin, createImageFiltersPlugin, createCustomPlugin, defineFabricPlugin } from '@ydesign/core'`。`createCustomPlugin` 负责选框主题、Shift 旋转吸附，以及悬停未选中元素时的外框高亮。
 - **全视口 `workarea` 模式**：注册 `createWorkareaPlugin({ workareaConfig: { width, height, background } })` 并让 `FabricRenderer` 铺满外层工作区容器，即可获得外缘标尺 + 居中画板 + 画板外拖拽框选体验。
 - **独立 v2 验证示例**：根目录运行 `pnpm dev:v2`（`apps/demo-v2`，端口 `5175`）即可交互体验插件开关、快捷键、图片描边/滤镜、多页与实例主题。
 

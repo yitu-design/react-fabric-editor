@@ -164,6 +164,7 @@ pnpm --filter demo typecheck
 5. **Fabric 7.4.0 升级与交互插件重构**
    - `fabric` 从 `6.9.1` 升级至 **`7.4.0`**，并适配 Fabric 6 → 7 的变更 API（`WorkareaHandler` / `ZoomHandler` / `InpaintHandler` / `text-toolbar`）。
    - `createWorkareaPlugin` 默认从当前活动页同步 `width` / `height` / `background`（支持侧边栏实时改画布尺寸并同步 `canvas.clipPath` 与 `workareaHandler.auto()`）；`createResizePlugin`（四边拖拽）与 `createCustomPlugin`（Shift 10° 吸附旋转）已在 `demo-v2` 默认启用。
+   - `createCustomPlugin` 在指针悬停到未选中元素上时绘制与选框同色的外框，不显示控制点；移开、按下开始变换或对象已被选中时不重复绘制。画板、参考线和背景层不参与。蒙版图片按包围盒高亮，直线即使选中时不画边框，悬停时仍给出外框。旧版 `EventHandler` 不再在主画布上临时描边，避免与这层高亮叠画。
    - `createImageCropPlugin` 改为基于官方 `fabric/extensions` 的 `createImageCroppingControls()` 与原地 ghost 渲染 / `cropPanMoveHandler` 生命周期实现，裁剪态通过 `OverlayState.croppingElementId` 同步给 React 工具栏，并支持 `resetImageCrop`；裁剪控件不再硬编码紫色，统一读取 `CustomHandler` 导出的 `DEFAULT_CONTROL_THEME` / 运行时 `InteractiveFabricObject.ownDefaults`（默认主色 `#3782F7`），与普通选框、多选虚线框风格保持一致。
 6. **对齐、多选 `ActiveSelection` 与拖动性能修复**
    - `FabricRenderer` 以文档模型为唯一事实来源：创建、更新、图片加载完成都走 `syncObject`，用户交互只经 `readTransforms` 读回。几何约定集中在 [`models/geometry.ts`](../../packages/core/src/models/geometry.ts)：中心为 `(x + width/2, y + height/2)`，视觉尺寸为 `width*|scaleX| × height*|scaleY|`，不含描边。早先用 `getScaledWidth()` / `getScaledHeight()` 读写的做法会计入描边，并导致缩放松手后二次放大，已废弃。
@@ -177,7 +178,7 @@ pnpm --filter demo typecheck
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
    - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。图层列表最上层在前（文档 `children` 仍为自下而上），已到顶/到底时对应的图层按钮禁用。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（117 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（119 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
    - `pnpm build:libs`、`pnpm test`（128/128 通过：`core` 114 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 

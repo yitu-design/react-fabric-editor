@@ -8,6 +8,7 @@ import {
   controlsUtils,
   type Control,
   type TPointerEvent,
+  type TPointerEventInfo,
   type Transform,
   type TransformActionHandler,
 } from 'fabric';
@@ -196,6 +197,7 @@ export const DEFAULT_CONTROL_THEME = {
 
 class CustomHandler extends Base {
   private isRotating = false;
+  private hovered: FabricObject | null = null;
   private static controlsPatched = false;
 
   constructor(props: HandlersOptions) {
@@ -254,6 +256,18 @@ class CustomHandler extends Base {
     };
 
     this.bindRotationEvents();
+    this.bindHoverEvents();
+  }
+
+  destroy() {
+    const canvas = this.canvas;
+    canvas.off('object:rotating', this.onObjectRotating);
+    canvas.off('mouse:up', this.onRotateEnd);
+    canvas.off('after:render', this.drawRotateAngleLabel);
+    canvas.off('mouse:over', this.onHoverOver);
+    canvas.off('mouse:out', this.onHoverOut);
+    canvas.off('after:render', this.drawHoverOutline);
+    this.hovered = null;
   }
 
   private bindRotationEvents() {
@@ -262,6 +276,61 @@ class CustomHandler extends Base {
     canvas.on('mouse:up', this.onRotateEnd);
     canvas.on('after:render', this.drawRotateAngleLabel);
   }
+
+  private bindHoverEvents() {
+    const canvas = this.canvas;
+    canvas.on('mouse:over', this.onHoverOver);
+    canvas.on('mouse:out', this.onHoverOut);
+    canvas.on('after:render', this.drawHoverOutline);
+  }
+
+  /** 画板、参考线和背景层没有可操作外框；已选中的对象由选框本身高亮 */
+  private canHighlight(target: FabricObject | null | undefined): target is FabricObject {
+    if (!target || !target.visible || target.evented === false) return false;
+    const id = (target as FabricObject & { id?: string; isGuideline?: boolean }).id;
+    if (id === 'workarea' || id?.startsWith('__ydesign_') || (target as FabricObject & { isGuideline?: boolean }).isGuideline) {
+      return false;
+    }
+    const active = this.canvas.getActiveObject();
+    if (!active) return true;
+    if (active === target) return false;
+    return !(active instanceof ActiveSelection && active.getObjects().includes(target));
+  }
+
+  private setHovered(target: FabricObject | null) {
+    if (this.hovered === target) return;
+    this.hovered = target;
+    this.canvas.requestRenderAll();
+  }
+
+  private onHoverOver = (event: TPointerEventInfo) => {
+    if (this.canvas.skipTargetFind || (this.canvas as { _currentTransform?: unknown })._currentTransform) {
+      this.setHovered(null);
+      return;
+    }
+    this.setHovered(this.canHighlight(event.target) ? event.target : null);
+  };
+
+  private onHoverOut = (event: TPointerEventInfo) => {
+    if (event.target && this.hovered && event.target !== this.hovered) return;
+    this.setHovered(null);
+  };
+
+  /** 只画外框，不画控制点；直线默认不画选框，hover 时仍给出外框 */
+  private drawHoverOutline = () => {
+    const target = this.hovered;
+    if (!target || !this.canHighlight(target) || this.canvas.skipTargetFind) return;
+    if ((this.canvas as { _currentTransform?: unknown })._currentTransform) return;
+    if (!this.canvas.getObjects().includes(target) && !target.group) {
+      this.hovered = null;
+      return;
+    }
+    const ctx = this.canvas.contextTop;
+    if (!ctx) return;
+    target.setCoords();
+    target._renderControls(ctx, { hasControls: false, hasBorders: true });
+    this.canvas.contextTopDirty = true;
+  };
 
   /** 仅标记旋转中；吸附已在 mtr.actionHandler 内完成，切勿在这里改 angle */
   private onObjectRotating = () => {
