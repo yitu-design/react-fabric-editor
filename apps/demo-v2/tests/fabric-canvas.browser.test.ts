@@ -206,7 +206,9 @@ describe('真实画布：变换回写', () => {
     canvas.renderAll();
     expect(sample(96, 140)[0]).toBeGreaterThan(200);
     expect(sample(104, 140)).toEqual([37, 99, 235]);
-    expect(sample(102, 102)).toEqual([255, 0, 0]);
+    // 圆角外侧应贴着图片，外轮廓保持圆角；方形外角或内缩描边都会让这两点失败
+    expect(sample(105, 105)[0]).toBeGreaterThan(200);
+    expect(sample(96, 96)).toEqual([255, 255, 255]);
     expect(sample(196, 140)).toEqual([255, 255, 255]);
     const imageBox = objectOf(renderer, 'i');
     imageBox.setCoords();

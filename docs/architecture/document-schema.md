@@ -132,7 +132,7 @@ styles: { start: number; end: number; style: TextCharStyle }[]
 | `mask` | 复用 `ShapeGeometry`，贴合当前图片包围盒。构图配合 `crop` |
 | `filters` | 见下。未知 `type` 原样保存，渲染时跳过 |
 | `rx` / `ry` | 圆角，文档像素。与蒙版同时存在时取交集裁切 |
-| `stroke` / `strokeWidth` / `strokeDash` | 描边只接受纯色。无蒙版且无圆角时沿透明像素轮廓外侧描边；有圆角时沿圆角外侧描边；有蒙版时沿蒙版轮廓居中描边 |
+| `stroke` / `strokeWidth` / `strokeDash` | 描边只接受纯色。无蒙版且无圆角时沿透明像素轮廓外侧描边；有圆角时沿圆角外侧描边，描边内沿贴合圆角、外轮廓保持圆角；有蒙版时沿蒙版轮廓居中描边 |
 
 渲染器认识的滤镜 `type`：`Grayscale`、`BlackWhite`、`Sepia`、`Brownie`、`Vintage`、`Kodachrome`、`Technicolor`、`Polaroid`、`Invert`、`Brightness`、`Contrast`、`Saturation`、`Vibrance`、`HueRotation`、`Noise`、`Pixelate`、`Blur`、`RemoveColor`。参数名与 Fabric 滤镜构造参数一致，例如 `{ type: 'Blur', blur: 0.3 }`、`{ type: 'Brightness', brightness: 0.1 }`。每项都是带 `type` 的对象；未知 `type` 与附加字段原样保存。
 

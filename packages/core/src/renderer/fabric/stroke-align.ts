@@ -141,9 +141,14 @@ export function bindStrokeGeometryBox(obj: FabricObject): void {
     const dims = originalCache();
     const stroke = obj.stroke && obj.strokeWidth ? obj.strokeWidth : 0;
     if (!stroke) return dims;
-    // 外部描边会伸出几何一整圈，缓存按两侧各留 strokeWidth
-    const pad = Math.ceil(stroke * 2 + 2);
-    return { ...dims, width: dims.width + pad, height: dims.height + pad, x: dims.x + pad, y: dims.y + pad };
+    // 缓存尺寸是画布像素。描边宽度是文档像素，要乘上 zoom × retina，否则外角会被缓存裁成直角
+    const scaling = obj.getObjectScaling();
+    const total = obj.getTotalObjectScaling();
+    const zx = scaling.x ? total.x / scaling.x : 1;
+    const zy = scaling.y ? total.y / scaling.y : 1;
+    const padX = Math.ceil(stroke * zx * 2 + 4);
+    const padY = Math.ceil(stroke * zy * 2 + 4);
+    return { ...dims, width: dims.width + padX, height: dims.height + padY, x: dims.x + padX, y: dims.y + padY };
   };
 }
 

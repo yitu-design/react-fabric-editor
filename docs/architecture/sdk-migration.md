@@ -2,12 +2,12 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-23，**core 公开入口已切到 v2**。`@ydesign/core` 导出无头内核、`FabricRenderer` 与 Fabric 插件；旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。文档只读写 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集、透明图轮廓描边和消除笔命令已接到 v2。图片圆角已加入，矩形和图形可设置描边位置，`schemaVersion` 升到 `2.1.0`。描边相对控制器框绘制。图片描边只接受纯色，不提供位置设置。
+- **当前阶段**：2026-12-23，**core 公开入口已切到 v2**。`@ydesign/core` 导出无头内核、`FabricRenderer` 与 Fabric 插件；旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。文档只读写 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集、透明图轮廓描边和消除笔命令已接到 v2。图片圆角已加入，矩形和图形可设置描边位置，`schemaVersion` 升到 `2.1.0`。描边相对控制器框绘制。图片描边只接受纯色，不提供位置设置。圆角图片的外侧描边贴合圆角。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。实验目录 `apps/demo-react-fabric` 已移除，不再作为验证入口。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
-  - `pnpm test` 全部通过（133/133）：`core` 119 + `react-editor` 10 + `psd-import` 4。文档格式往返见 [document-schema.test.ts](../../packages/core/src/__tests__/document-schema.test.ts)。
-  - `pnpm typecheck`、`pnpm build:libs` 与 `pnpm --filter demo-v2 build` 全部通过。真实浏览器集成测试 122/122 通过。
+  - `pnpm test` 全部通过（135/135）：`core` 121 + `react-editor` 10 + `psd-import` 4。文档格式往返见 [document-schema.test.ts](../../packages/core/src/__tests__/document-schema.test.ts)。
+  - `pnpm typecheck`、`pnpm build:libs` 与 `pnpm --filter demo-v2 build` 全部通过。真实浏览器集成测试 123/123 通过。圆角图片加粗描边后，外轮廓保持圆角，描边贴合圆角。
   - `packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用；根入口 `@ydesign/core` 导出 `createEditor` 与 `FabricRenderer`；旧界面改从 `@ydesign/core/legacy` 引用。
   - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败，详见 [P0 验收记录](#p0-验收记录)。
 - **下一项最小任务**：把 `@ydesign/react-editor` 默认 UI 从 `@ydesign/core/legacy` 迁到 v2 命令与 Hooks。上传和 PSD 仍由上层应用负责，不是 core 职责。

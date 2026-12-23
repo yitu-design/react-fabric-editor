@@ -181,12 +181,55 @@ export function paintMaskStroke(ctx: CanvasRenderingContext2D, img: FabricImage,
   paintImageStroke(ctx, img, { type: 'image', mask } as ImageElement);
 }
 
+/** 描边宽度换到图片局部坐标。strokeUniform 时文档像素不随图片缩放变粗 */
+function localStrokePad(img: FabricImage): { x: number; y: number } {
+  const strokeWidth = img.strokeWidth || 0;
+  if (!img.strokeUniform) return { x: strokeWidth, y: strokeWidth };
+  return {
+    x: strokeWidth / (Math.abs(img.scaleX) || 1),
+    y: strokeWidth / (Math.abs(img.scaleY) || 1),
+  };
+}
+
+/**
+ * 圆角外侧描边。内沿与裁切圆角重合，外沿半径加上描边宽度，避免圆角和描边之间留缝、外角被画成直角。
+ * 实线用环形填充；虚线仍沿中线描边。
+ */
+function paintRoundedOutsideStroke(ctx: CanvasRenderingContext2D, img: FabricImage, el: ImageElement): void {
+  const sx = Math.abs(img.scaleX) || 1;
+  const sy = Math.abs(img.scaleY) || 1;
+  const { rx, ry } = imageRadius(el);
+  const localRx = rx / sx;
+  const localRy = ry / sy;
+  const pad = localStrokePad(img);
+  const dashed = Boolean(img.strokeDashArray?.length);
+  ctx.save();
+  try {
+    if (dashed) {
+      const mid = roundedRectPath(img.width + pad.x, img.height + pad.y, localRx + pad.x / 2, localRy + pad.y / 2);
+      strokeImagePath(ctx, img, mid, (pad.x + pad.y) / 2);
+      return;
+    }
+    const ring = new Path2D();
+    ring.addPath(roundedRectPath(img.width + pad.x * 2, img.height + pad.y * 2, localRx + pad.x, localRy + pad.y));
+    ring.addPath(roundedRectPath(img.width, img.height, localRx, localRy));
+    ctx.fillStyle = typeof img.stroke === 'string' ? img.stroke : '#000000';
+    ctx.fill(ring, 'evenodd');
+  } finally {
+    ctx.restore();
+  }
+}
+
 /**
  * 沿蒙版或圆角轮廓做简单描边。
  * 圆角图片把描边画在轮廓外侧，避免再重绘整图；蒙版图片沿轮廓居中描边。
  */
 export function paintImageStroke(ctx: CanvasRenderingContext2D, img: FabricImage, el: ImageElement): void {
   if (!img.stroke || !img.strokeWidth) return;
+  if (!el.mask && hasImageCornerRadius(el)) {
+    paintRoundedOutsideStroke(ctx, img, el);
+    return;
+  }
   const shape = imageStrokePath(el, img);
   if (!shape) return;
   const fill = img.fill;
@@ -196,28 +239,14 @@ export function paintImageStroke(ctx: CanvasRenderingContext2D, img: FabricImage
     const strokeWidth = img.strokeWidth;
     if (img.strokeUniform) {
       const scaling = img.getObjectScaling();
-      if (el.mask) {
-        const sx = scaling.x || 1;
-        const sy = scaling.y || 1;
-        ctx.scale(1 / sx, 1 / sy);
-        const scaled = new Path2D();
-        scaled.addPath(shape, new DOMMatrix().scaleSelf(sx, sy));
-        strokeImagePath(ctx, img, scaled, strokeWidth);
-      } else {
-        const sx = Math.abs(scaling.x) || 1;
-        const sy = Math.abs(scaling.y) || 1;
-        ctx.scale(1 / sx, 1 / sy);
-        const { rx, ry } = imageRadius(el);
-        const pad = strokeWidth / 2;
-        strokeImagePath(ctx, img, roundedRectPath(img.width * sx + strokeWidth, img.height * sy + strokeWidth, rx + pad, ry + pad), strokeWidth);
-      }
-    } else if (el.mask) {
-      strokeImagePath(ctx, img, shape, strokeWidth);
+      const sx = scaling.x || 1;
+      const sy = scaling.y || 1;
+      ctx.scale(1 / sx, 1 / sy);
+      const scaled = new Path2D();
+      scaled.addPath(shape, new DOMMatrix().scaleSelf(sx, sy));
+      strokeImagePath(ctx, img, scaled, strokeWidth);
     } else {
-      const { rx, ry } = imageRadius(el);
-      const padX = strokeWidth / 2 / Math.abs(img.scaleX || 1);
-      const padY = strokeWidth / 2 / Math.abs(img.scaleY || 1);
-      strokeImagePath(ctx, img, roundedRectPath(img.width + padX * 2, img.height + padY * 2, rx / Math.abs(img.scaleX || 1) + padX, ry / Math.abs(img.scaleY || 1) + padY), strokeWidth);
+      strokeImagePath(ctx, img, shape, strokeWidth);
     }
   } finally {
     img.fill = fill;
