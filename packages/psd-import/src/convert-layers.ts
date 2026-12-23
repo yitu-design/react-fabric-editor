@@ -1,9 +1,7 @@
 import type { Color, Layer, LayerTextData } from 'ag-psd';
+import type { DesignElement, FontResource, ImageElement, TextElement } from '@ydesign/schema';
 
 import { createId } from './id';
-import type { DesignFont, FabricObjectJSON } from './types';
-
-const FABRIC_VERSION = '6.9.1';
 
 type CanvasLike = {
   width: number;
@@ -44,60 +42,55 @@ function colorToCss(color: Color | undefined, fallback = '#000000'): string {
   return fallback;
 }
 
-function layerBounds(layer: Layer): { left: number; top: number; width: number; height: number } {
-  const left = layer.left ?? 0;
-  const top = layer.top ?? 0;
-  const right = layer.right ?? left;
-  const bottom = layer.bottom ?? top;
+function layerBounds(layer: Layer): { x: number; y: number; width: number; height: number } {
+  const x = layer.left ?? 0;
+  const y = layer.top ?? 0;
+  const right = layer.right ?? x;
+  const bottom = layer.bottom ?? y;
   return {
-    left,
-    top,
-    width: Math.max(1, right - left),
-    height: Math.max(1, bottom - top),
+    x,
+    y,
+    width: Math.max(1, right - x),
+    height: Math.max(1, bottom - y),
   };
 }
 
-export function createWorkarea(background: string, width: number, height: number): FabricObjectJSON {
+function baseGeometry(layer: Layer, bounds: { x: number; y: number; width: number; height: number }) {
   return {
-    id: 'workarea',
-    name: 'workarea',
-    type: 'rect',
-    version: FABRIC_VERSION,
-    originX: 'left',
-    originY: 'top',
-    left: 0,
-    top: 0,
-    width,
-    height,
-    fill: background,
-    selectable: false,
-    evented: false,
-    lockMovementX: true,
-    lockMovementY: true,
-    lockRotation: true,
-    lockScalingX: true,
-    lockScalingY: true,
-    hasControls: false,
+    name: layer.name || undefined,
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
+    rotation: 0,
+    scaleX: 1,
+    scaleY: 1,
+    opacity: layer.opacity ?? 1,
+    visible: layer.hidden !== true,
+    locked: false,
   };
 }
 
-function convertTextLayer(layer: Layer, text: LayerTextData): FabricObjectJSON {
+function convertTextLayer(layer: Layer, text: LayerTextData): TextElement {
   const bounds = layerBounds(layer);
   const style = text.style || {};
   const fontSize = style.fontSize ?? 16;
   const fontName = style.font?.name || 'Arial';
+  const justification = text.paragraphStyle?.justification;
+  const textAlign =
+    justification === 'center' || justification === 'justify-center'
+      ? 'center'
+      : justification === 'right' || justification === 'justify-right'
+        ? 'right'
+        : justification === 'justify-left' || justification === 'justify-all'
+          ? 'justify'
+          : 'left';
 
   return {
     id: createId('text'),
+    type: 'text',
+    ...baseGeometry(layer, bounds),
     name: layer.name || 'Text',
-    type: 'textbox',
-    version: FABRIC_VERSION,
-    originX: 'left',
-    originY: 'top',
-    left: bounds.left,
-    top: bounds.top,
-    width: bounds.width,
-    height: bounds.height,
     text: text.text || '',
     fontSize,
     fontFamily: fontName,
@@ -106,16 +99,13 @@ function convertTextLayer(layer: Layer, text: LayerTextData): FabricObjectJSON {
     underline: Boolean(style.underline),
     linethrough: Boolean(style.strikethrough),
     fill: colorToCss(style.fillColor),
-    textAlign: (text.paragraphStyle?.justification as string | undefined) || 'left',
+    textAlign,
     lineHeight: style.leading && fontSize ? style.leading / fontSize : 1.16,
     charSpacing: style.tracking ?? 0,
-    opacity: layer.opacity ?? 1,
-    visible: layer.hidden !== true,
-    angle: 0,
   };
 }
 
-function convertRasterLayer(layer: Layer): FabricObjectJSON | null {
+function convertRasterLayer(layer: Layer): ImageElement | null {
   const canvas = (layer as Layer & { canvas?: unknown }).canvas;
   if (!isCanvasLike(canvas) || canvas.width <= 0 || canvas.height <= 0) {
     return null;
@@ -125,63 +115,52 @@ function convertRasterLayer(layer: Layer): FabricObjectJSON | null {
   const src = canvas.toDataURL('image/png');
   const scaleX = bounds.width / canvas.width;
   const scaleY = bounds.height / canvas.height;
+  const useScale = Number.isFinite(scaleX) && scaleX > 0 && Number.isFinite(scaleY) && scaleY > 0;
+  const sameSize = Math.abs(bounds.width - canvas.width) < 1e-4 && Math.abs(bounds.height - canvas.height) < 1e-4;
 
   return {
     id: createId('image'),
-    name: layer.name || 'Image',
     type: 'image',
-    version: FABRIC_VERSION,
-    originX: 'left',
-    originY: 'top',
-    left: bounds.left,
-    top: bounds.top,
-    width: canvas.width,
-    height: canvas.height,
-    scaleX: Number.isFinite(scaleX) && scaleX > 0 ? scaleX : 1,
-    scaleY: Number.isFinite(scaleY) && scaleY > 0 ? scaleY : 1,
+    ...baseGeometry(layer, bounds),
+    name: layer.name || 'Image',
+    width: sameSize || !useScale ? bounds.width : canvas.width,
+    height: sameSize || !useScale ? bounds.height : canvas.height,
+    scaleX: sameSize || !useScale ? 1 : scaleX,
+    scaleY: sameSize || !useScale ? 1 : scaleY,
     src,
-    crossOrigin: 'anonymous',
-    opacity: layer.opacity ?? 1,
-    visible: layer.hidden !== true,
-    angle: 0,
   };
 }
 
 /**
  * Walk PSD layers (document order is bottom → top in ag-psd children).
- * Fabric objects are appended in the same order so later items paint above.
+ * Elements are appended in the same order so later items paint above.
+ * Layer groups are flattened.
  */
-export function convertLayers(
-  layers: Layer[] | undefined,
-  fonts: Map<string, DesignFont>
-): FabricObjectJSON[] {
+export function convertLayers(layers: Layer[] | undefined, fonts: Map<string, FontResource>): DesignElement[] {
   if (!layers?.length) return [];
 
-  const objects: FabricObjectJSON[] = [];
+  const children: DesignElement[] = [];
 
   for (const layer of layers) {
     if (layer.children?.length) {
-      objects.push(...convertLayers(layer.children, fonts));
+      children.push(...convertLayers(layer.children, fonts));
       continue;
     }
 
     if (layer.hidden && layer.opacity === 0) continue;
 
     if (layer.text) {
-      const obj = convertTextLayer(layer, layer.text);
-      const family = typeof obj.fontFamily === 'string' ? obj.fontFamily : undefined;
-      if (family && family !== 'Arial') {
-        fonts.set(family, { fontFamily: family });
-      }
-      objects.push(obj);
+      const element = convertTextLayer(layer, layer.text);
+      fonts.set(element.fontFamily, { fontFamily: element.fontFamily });
+      children.push(element);
       continue;
     }
 
     const raster = convertRasterLayer(layer);
     if (raster) {
-      objects.push(raster);
+      children.push(raster);
     }
   }
 
-  return objects;
+  return children;
 }

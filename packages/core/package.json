@@ -59,6 +59,7 @@
     "vitest": "^4.1.10"
   },
   "dependencies": {
+    "@ydesign/schema": "workspace:*",
     "colord": "^2.9.3",
     "fabric": "^7.4.0",
     "gradient-parser": "^1.1.1",

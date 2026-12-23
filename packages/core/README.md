@@ -6,7 +6,7 @@
 - `@ydesign/core/headless`：无 DOM、无 Fabric 的内核，适合服务端、测试和自定义渲染器
 - `@ydesign/core/legacy`：旧版 `Editor + Handlers`，只给尚未迁移的界面使用
 
-存储格式见 [document-schema.md](../../docs/architecture/document-schema.md)。`schemaVersion` 为 `2.1.0`，`2.0.0` 文件仍可读取。
+存储格式见 [document-schema.md](../../docs/architecture/document-schema.md)。结构定义在 [`@ydesign/schema`](../schema)，本包从现有入口再导出类型。`schemaVersion` 为 `2.1.0`，`2.0.0` 文件仍可读取。
 
 ## 安装
 

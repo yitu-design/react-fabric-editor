@@ -215,18 +215,28 @@ it('replace-page 只取传入工程的活动页，替换非活动页时不覆盖
   expect(store.toJSON()?.objects).toMatchObject([{ id: 'workarea', fill: '#112233' }, { id: 'box' }]);
 });
 
-it('真实 PSD 转换结果经 Fabric 导入、保存、重载后仍保留工作区与文本', async () => {
-  const store = mountEditor();
+it('真实 PSD 转换结果是 schemaVersion 2 文档，页面使用 children 与 text', async () => {
   const psd = await psdToJson({ psd: buildMinimalPsd(), pageName: 'From PSD' });
-  await store.loadJSON(psd);
-  const saved = store.toDocumentJSON()!;
-  expect(saved.activePageId).toBe(psd.activePageId);
-  expect(saved.fonts).toEqual(expect.arrayContaining([expect.objectContaining({ fontFamily: 'ArialMT' })]));
-  await store.loadJSON(JSON.parse(JSON.stringify(saved)));
-  expect(store.toJSON()?.objects).toMatchObject([
-    { id: 'workarea', width: 200, height: 100 },
-    { text: 'Hello Ydesign', fontFamily: 'ArialMT', fontSize: 24 },
-  ]);
+  expect(psd.schemaVersion).toBe('2.1.0');
+  expect(psd.pages).toHaveLength(1);
+  expect(psd.pages[0].name).toBe('From PSD');
+  expect(psd.pages[0].width).toBe(200);
+  expect(psd.pages[0].height).toBe(100);
+  expect(psd.pages[0].children).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        type: 'text',
+        text: 'Hello Ydesign',
+        fontFamily: 'ArialMT',
+        fontSize: 24,
+        x: 10,
+        y: 20,
+      }),
+    ])
+  );
+  expect(psd.fonts).toEqual(expect.arrayContaining([expect.objectContaining({ fontFamily: 'ArialMT' })]));
+  expect(psd).not.toHaveProperty('activePageId');
+  expect(psd.pages[0]).not.toHaveProperty('objects');
 });
 
 it('旧原生入口可添加分组，change 只通知实际变化并可解绑', async () => {

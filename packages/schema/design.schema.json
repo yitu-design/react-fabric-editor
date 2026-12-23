@@ -1,0 +1,1927 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "pages": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "fonts": {
+      "$ref": "#/$defs/__schema190"
+    },
+    "unit": {
+      "$ref": "#/$defs/__schema201"
+    },
+    "dpi": {
+      "$ref": "#/$defs/__schema203"
+    },
+    "custom": {
+      "$ref": "#/$defs/__schema205"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "pages",
+    "fonts"
+  ],
+  "additionalProperties": {
+    "$ref": "#/$defs/__schema207"
+  },
+  "description": "YDesign 设计稿。坐标原点在页面左上角；旋转绕元素中心顺时针；组内坐标相对组左上角。图片不提供圆角。",
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "enum": [
+        "2.0.0",
+        "2.1.0"
+      ],
+      "description": "文档格式版本。AI 与转换器应写出 2.1.0。2.0.0 仍可被完整校验接受。"
+    },
+    "__schema1": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema2"
+      },
+      "description": "页面列表，至少一页"
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "width": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "height": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "background": {
+          "$ref": "#/$defs/__schema8"
+        },
+        "children": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "custom": {
+          "$ref": "#/$defs/__schema188"
+        }
+      },
+      "required": [
+        "id",
+        "width",
+        "height",
+        "background",
+        "children"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema189"
+      },
+      "description": "设计稿页面"
+    },
+    "__schema3": {
+      "type": "string",
+      "description": "页 ID，必填"
+    },
+    "__schema4": {
+      "description": "页名",
+      "$ref": "#/$defs/__schema5"
+    },
+    "__schema5": {
+      "type": "string"
+    },
+    "__schema6": {
+      "type": "number",
+      "description": "页面宽度，必填"
+    },
+    "__schema7": {
+      "type": "number",
+      "description": "页面高度，必填"
+    },
+    "__schema8": {
+      "description": "页面背景，纯色或渐变，必填",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema9": {
+      "type": "string"
+    },
+    "__schema10": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "angle": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "stops": {
+          "$ref": "#/$defs/__schema14"
+        }
+      },
+      "required": [
+        "type",
+        "stops"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema19"
+      },
+      "description": "渐变填充"
+    },
+    "__schema11": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "radial"
+      ],
+      "description": "线性或径向渐变"
+    },
+    "__schema12": {
+      "description": "线性渐变方向角（度）。0 为左到右，90 为上到下，顺时针。径向渐变忽略此字段",
+      "$ref": "#/$defs/__schema13"
+    },
+    "__schema13": {
+      "type": "number"
+    },
+    "__schema14": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema15"
+      },
+      "description": "渐变停靠点，至少一项"
+    },
+    "__schema15": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "color": {
+          "$ref": "#/$defs/__schema17"
+        }
+      },
+      "required": [
+        "offset",
+        "color"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema18"
+      },
+      "description": "渐变停靠点"
+    },
+    "__schema16": {
+      "type": "number",
+      "description": "渐变停靠点位置，0 到 1"
+    },
+    "__schema17": {
+      "type": "string",
+      "description": "该停靠点的 CSS 颜色"
+    },
+    "__schema18": {},
+    "__schema19": {},
+    "__schema20": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema9"
+        },
+        {
+          "$ref": "#/$defs/__schema10"
+        }
+      ],
+      "description": "纯色 CSS 字符串（含 rgba / transparent），或线性/径向渐变"
+    },
+    "__schema21": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema22"
+      },
+      "description": "自下而上，末尾在最上层"
+    },
+    "__schema22": {
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema23"
+                },
+                "name": {
+                  "$ref": "#/$defs/__schema24"
+                },
+                "x": {
+                  "$ref": "#/$defs/__schema26"
+                },
+                "y": {
+                  "$ref": "#/$defs/__schema27"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema28"
+                },
+                "height": {
+                  "$ref": "#/$defs/__schema29"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema30"
+                },
+                "scaleX": {
+                  "$ref": "#/$defs/__schema32"
+                },
+                "scaleY": {
+                  "$ref": "#/$defs/__schema33"
+                },
+                "opacity": {
+                  "$ref": "#/$defs/__schema34"
+                },
+                "visible": {
+                  "$ref": "#/$defs/__schema35"
+                },
+                "locked": {
+                  "$ref": "#/$defs/__schema37"
+                },
+                "flipX": {
+                  "$ref": "#/$defs/__schema38"
+                },
+                "flipY": {
+                  "$ref": "#/$defs/__schema40"
+                },
+                "skewX": {
+                  "$ref": "#/$defs/__schema42"
+                },
+                "skewY": {
+                  "$ref": "#/$defs/__schema44"
+                },
+                "shadow": {
+                  "$ref": "#/$defs/__schema46"
+                },
+                "custom": {
+                  "$ref": "#/$defs/__schema52"
+                },
+                "type": {
+                  "$ref": "#/$defs/__schema56"
+                },
+                "fill": {
+                  "$ref": "#/$defs/__schema57"
+                },
+                "stroke": {
+                  "$ref": "#/$defs/__schema58"
+                },
+                "strokeWidth": {
+                  "$ref": "#/$defs/__schema59"
+                },
+                "strokeDash": {
+                  "$ref": "#/$defs/__schema61"
+                },
+                "strokeCap": {
+                  "$ref": "#/$defs/__schema63"
+                },
+                "strokeJoin": {
+                  "$ref": "#/$defs/__schema65"
+                },
+                "strokeAlign": {
+                  "$ref": "#/$defs/__schema66"
+                },
+                "rx": {
+                  "$ref": "#/$defs/__schema68"
+                },
+                "ry": {
+                  "$ref": "#/$defs/__schema70"
+                }
+              },
+              "required": [
+                "id",
+                "x",
+                "y",
+                "width",
+                "height",
+                "rotation",
+                "scaleX",
+                "scaleY",
+                "opacity",
+                "visible",
+                "locked",
+                "type",
+                "fill"
+              ],
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema72"
+              },
+              "description": "矩形。可设置圆角和描边位置"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema23"
+                },
+                "name": {
+                  "$ref": "#/$defs/__schema24"
+                },
+                "x": {
+                  "$ref": "#/$defs/__schema26"
+                },
+                "y": {
+                  "$ref": "#/$defs/__schema27"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema28"
+                },
+                "height": {
+                  "$ref": "#/$defs/__schema29"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema30"
+                },
+                "scaleX": {
+                  "$ref": "#/$defs/__schema32"
+                },
+                "scaleY": {
+                  "$ref": "#/$defs/__schema33"
+                },
+                "opacity": {
+                  "$ref": "#/$defs/__schema34"
+                },
+                "visible": {
+                  "$ref": "#/$defs/__schema35"
+                },
+                "locked": {
+                  "$ref": "#/$defs/__schema37"
+                },
+                "flipX": {
+                  "$ref": "#/$defs/__schema38"
+                },
+                "flipY": {
+                  "$ref": "#/$defs/__schema40"
+                },
+                "skewX": {
+                  "$ref": "#/$defs/__schema42"
+                },
+                "skewY": {
+                  "$ref": "#/$defs/__schema44"
+                },
+                "shadow": {
+                  "$ref": "#/$defs/__schema46"
+                },
+                "custom": {
+                  "$ref": "#/$defs/__schema52"
+                },
+                "type": {
+                  "$ref": "#/$defs/__schema73"
+                },
+                "geometry": {
+                  "$ref": "#/$defs/__schema74"
+                },
+                "fill": {
+                  "$ref": "#/$defs/__schema95"
+                },
+                "stroke": {
+                  "$ref": "#/$defs/__schema58"
+                },
+                "strokeWidth": {
+                  "$ref": "#/$defs/__schema59"
+                },
+                "strokeDash": {
+                  "$ref": "#/$defs/__schema61"
+                },
+                "strokeCap": {
+                  "$ref": "#/$defs/__schema63"
+                },
+                "strokeJoin": {
+                  "$ref": "#/$defs/__schema65"
+                },
+                "strokeAlign": {
+                  "$ref": "#/$defs/__schema66"
+                }
+              },
+              "required": [
+                "id",
+                "x",
+                "y",
+                "width",
+                "height",
+                "rotation",
+                "scaleX",
+                "scaleY",
+                "opacity",
+                "visible",
+                "locked",
+                "type",
+                "geometry",
+                "fill"
+              ],
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema96"
+              },
+              "description": "参数化或自由路径封闭图形。没有圆角字段"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema23"
+                },
+                "name": {
+                  "$ref": "#/$defs/__schema24"
+                },
+                "x": {
+                  "$ref": "#/$defs/__schema26"
+                },
+                "y": {
+                  "$ref": "#/$defs/__schema27"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema28"
+                },
+                "height": {
+                  "$ref": "#/$defs/__schema29"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema30"
+                },
+                "scaleX": {
+                  "$ref": "#/$defs/__schema32"
+                },
+                "scaleY": {
+                  "$ref": "#/$defs/__schema33"
+                },
+                "opacity": {
+                  "$ref": "#/$defs/__schema34"
+                },
+                "visible": {
+                  "$ref": "#/$defs/__schema35"
+                },
+                "locked": {
+                  "$ref": "#/$defs/__schema37"
+                },
+                "flipX": {
+                  "$ref": "#/$defs/__schema38"
+                },
+                "flipY": {
+                  "$ref": "#/$defs/__schema40"
+                },
+                "skewX": {
+                  "$ref": "#/$defs/__schema42"
+                },
+                "skewY": {
+                  "$ref": "#/$defs/__schema44"
+                },
+                "shadow": {
+                  "$ref": "#/$defs/__schema46"
+                },
+                "custom": {
+                  "$ref": "#/$defs/__schema52"
+                },
+                "type": {
+                  "$ref": "#/$defs/__schema97"
+                },
+                "stroke": {
+                  "$ref": "#/$defs/__schema98"
+                },
+                "strokeWidth": {
+                  "$ref": "#/$defs/__schema99"
+                },
+                "strokeDash": {
+                  "$ref": "#/$defs/__schema100"
+                },
+                "strokeCap": {
+                  "$ref": "#/$defs/__schema102"
+                },
+                "startMarker": {
+                  "$ref": "#/$defs/__schema103"
+                },
+                "endMarker": {
+                  "$ref": "#/$defs/__schema105"
+                }
+              },
+              "required": [
+                "id",
+                "x",
+                "y",
+                "width",
+                "height",
+                "rotation",
+                "scaleX",
+                "scaleY",
+                "opacity",
+                "visible",
+                "locked",
+                "type",
+                "stroke",
+                "strokeWidth"
+              ],
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema106"
+              },
+              "description": "直线与箭头。width 为长度，height 恒为 0，方向由 rotation 表示"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema23"
+                },
+                "name": {
+                  "$ref": "#/$defs/__schema24"
+                },
+                "x": {
+                  "$ref": "#/$defs/__schema26"
+                },
+                "y": {
+                  "$ref": "#/$defs/__schema27"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema28"
+                },
+                "height": {
+                  "$ref": "#/$defs/__schema29"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema30"
+                },
+                "scaleX": {
+                  "$ref": "#/$defs/__schema32"
+                },
+                "scaleY": {
+                  "$ref": "#/$defs/__schema33"
+                },
+                "opacity": {
+                  "$ref": "#/$defs/__schema34"
+                },
+                "visible": {
+                  "$ref": "#/$defs/__schema35"
+                },
+                "locked": {
+                  "$ref": "#/$defs/__schema37"
+                },
+                "flipX": {
+                  "$ref": "#/$defs/__schema38"
+                },
+                "flipY": {
+                  "$ref": "#/$defs/__schema40"
+                },
+                "skewX": {
+                  "$ref": "#/$defs/__schema42"
+                },
+                "skewY": {
+                  "$ref": "#/$defs/__schema44"
+                },
+                "shadow": {
+                  "$ref": "#/$defs/__schema46"
+                },
+                "custom": {
+                  "$ref": "#/$defs/__schema52"
+                },
+                "type": {
+                  "$ref": "#/$defs/__schema107"
+                },
+                "text": {
+                  "$ref": "#/$defs/__schema108"
+                },
+                "fontFamily": {
+                  "$ref": "#/$defs/__schema109"
+                },
+                "fontSize": {
+                  "$ref": "#/$defs/__schema110"
+                },
+                "fill": {
+                  "$ref": "#/$defs/__schema111"
+                },
+                "fontWeight": {
+                  "$ref": "#/$defs/__schema112"
+                },
+                "fontStyle": {
+                  "$ref": "#/$defs/__schema114"
+                },
+                "underline": {
+                  "$ref": "#/$defs/__schema116"
+                },
+                "linethrough": {
+                  "$ref": "#/$defs/__schema118"
+                },
+                "charSpacing": {
+                  "$ref": "#/$defs/__schema120"
+                },
+                "textAlign": {
+                  "$ref": "#/$defs/__schema122"
+                },
+                "lineHeight": {
+                  "$ref": "#/$defs/__schema124"
+                },
+                "splitByGrapheme": {
+                  "$ref": "#/$defs/__schema126"
+                },
+                "stroke": {
+                  "$ref": "#/$defs/__schema128"
+                },
+                "strokeWidth": {
+                  "$ref": "#/$defs/__schema129"
+                },
+                "styles": {
+                  "$ref": "#/$defs/__schema130"
+                }
+              },
+              "required": [
+                "id",
+                "x",
+                "y",
+                "width",
+                "height",
+                "rotation",
+                "scaleX",
+                "scaleY",
+                "opacity",
+                "visible",
+                "locked",
+                "type",
+                "text",
+                "fontFamily",
+                "fontSize",
+                "fill"
+              ],
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema146"
+              },
+              "description": "文字框。width 决定自动换行；height 由排版结果决定"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema23"
+                },
+                "name": {
+                  "$ref": "#/$defs/__schema24"
+                },
+                "x": {
+                  "$ref": "#/$defs/__schema26"
+                },
+                "y": {
+                  "$ref": "#/$defs/__schema27"
+                },
+                "width": {
+                  "$ref": "#/$defs/__schema28"
+                },
+                "height": {
+                  "$ref": "#/$defs/__schema29"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema30"
+                },
+                "scaleX": {
+                  "$ref": "#/$defs/__schema32"
+                },
+                "scaleY": {
+                  "$ref": "#/$defs/__schema33"
+                },
+                "opacity": {
+                  "$ref": "#/$defs/__schema34"
+                },
+                "visible": {
+                  "$ref": "#/$defs/__schema35"
+                },
+                "locked": {
+                  "$ref": "#/$defs/__schema37"
+                },
+                "flipX": {
+                  "$ref": "#/$defs/__schema38"
+                },
+                "flipY": {
+                  "$ref": "#/$defs/__schema40"
+                },
+                "skewX": {
+                  "$ref": "#/$defs/__schema42"
+                },
+                "skewY": {
+                  "$ref": "#/$defs/__schema44"
+                },
+                "shadow": {
+                  "$ref": "#/$defs/__schema46"
+                },
+                "custom": {
+                  "$ref": "#/$defs/__schema52"
+                },
+                "type": {
+                  "$ref": "#/$defs/__schema147"
+                },
+                "src": {
+                  "$ref": "#/$defs/__schema148"
+                },
+                "originalSrc": {
+                  "$ref": "#/$defs/__schema149"
+                },
+                "crop": {
+                  "$ref": "#/$defs/__schema151"
+                },
+                "mask": {
+                  "$ref": "#/$defs/__schema157"
+                },
+                "filters": {
+                  "$ref": "#/$defs/__schema158"
+                },
+                "stroke": {
+                  "$ref": "#/$defs/__schema173"
+                },
+                "strokeWidth": {
+                  "$ref": "#/$defs/__schema174"
+                },
+                "strokeDash": {
+                  "$ref": "#/$defs/__schema175"
+                },
+                "strokeAlign": {
+                  "$ref": "#/$defs/__schema176"
+                }
+              },
+              "required": [
+                "id",
+                "x",
+                "y",
+                "width",
+                "height",
+                "rotation",
+                "scaleX",
+                "scaleY",
+                "opacity",
+                "visible",
+                "locked",
+                "type",
+                "src"
+              ],
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema177"
+              },
+              "description": "图片。不提供圆角。无蒙版用原生矩形描边，有蒙版沿轮廓描边"
+            },
+            {
+              "$ref": "#/$defs/__schema178"
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema23"
+            },
+            "name": {
+              "$ref": "#/$defs/__schema24"
+            },
+            "x": {
+              "$ref": "#/$defs/__schema26"
+            },
+            "y": {
+              "$ref": "#/$defs/__schema27"
+            },
+            "width": {
+              "$ref": "#/$defs/__schema28"
+            },
+            "height": {
+              "$ref": "#/$defs/__schema29"
+            },
+            "rotation": {
+              "$ref": "#/$defs/__schema30"
+            },
+            "scaleX": {
+              "$ref": "#/$defs/__schema32"
+            },
+            "scaleY": {
+              "$ref": "#/$defs/__schema33"
+            },
+            "opacity": {
+              "$ref": "#/$defs/__schema34"
+            },
+            "visible": {
+              "$ref": "#/$defs/__schema35"
+            },
+            "locked": {
+              "$ref": "#/$defs/__schema37"
+            },
+            "flipX": {
+              "$ref": "#/$defs/__schema38"
+            },
+            "flipY": {
+              "$ref": "#/$defs/__schema40"
+            },
+            "skewX": {
+              "$ref": "#/$defs/__schema42"
+            },
+            "skewY": {
+              "$ref": "#/$defs/__schema44"
+            },
+            "shadow": {
+              "$ref": "#/$defs/__schema46"
+            },
+            "custom": {
+              "$ref": "#/$defs/__schema52"
+            },
+            "type": {
+              "$ref": "#/$defs/__schema185"
+            },
+            "children": {
+              "$ref": "#/$defs/__schema186"
+            }
+          },
+          "required": [
+            "id",
+            "x",
+            "y",
+            "width",
+            "height",
+            "rotation",
+            "scaleX",
+            "scaleY",
+            "opacity",
+            "visible",
+            "locked",
+            "type",
+            "children"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema187"
+          },
+          "description": "组合。可有缩放、旋转、翻转、斜切"
+        },
+        {
+          "$ref": "#/$defs/__schema178"
+        }
+      ]
+    },
+    "__schema23": {
+      "type": "string",
+      "description": "元素 ID，必填"
+    },
+    "__schema24": {
+      "description": "图层名",
+      "$ref": "#/$defs/__schema25"
+    },
+    "__schema25": {
+      "type": "string"
+    },
+    "__schema26": {
+      "type": "number",
+      "description": "未旋转包围盒左上角 x。原点在页面左上角，组内相对组左上角"
+    },
+    "__schema27": {
+      "type": "number",
+      "description": "未旋转包围盒左上角 y。原点在页面左上角，组内相对组左上角"
+    },
+    "__schema28": {
+      "type": "number",
+      "description": "未缩放宽度。直线的 width 为长度"
+    },
+    "__schema29": {
+      "type": "number",
+      "description": "未缩放高度。直线的 height 恒为 0"
+    },
+    "__schema30": {
+      "description": "绕元素中心顺时针旋转角度，规范化到 [0, 360)。缺省 0",
+      "$ref": "#/$defs/__schema31"
+    },
+    "__schema31": {
+      "type": "number"
+    },
+    "__schema32": {
+      "description": "绕中心水平缩放。缺省 1",
+      "$ref": "#/$defs/__schema31"
+    },
+    "__schema33": {
+      "description": "绕中心垂直缩放。缺省 1",
+      "$ref": "#/$defs/__schema31"
+    },
+    "__schema34": {
+      "description": "不透明度，0 到 1。缺省 1",
+      "$ref": "#/$defs/__schema31"
+    },
+    "__schema35": {
+      "description": "是否可见。缺省 true",
+      "$ref": "#/$defs/__schema36"
+    },
+    "__schema36": {
+      "type": "boolean"
+    },
+    "__schema37": {
+      "description": "是否锁定。缺省 false",
+      "$ref": "#/$defs/__schema36"
+    },
+    "__schema38": {
+      "description": "水平翻转。为 false 时可省略",
+      "$ref": "#/$defs/__schema39"
+    },
+    "__schema39": {
+      "type": "boolean"
+    },
+    "__schema40": {
+      "description": "垂直翻转。为 false 时可省略",
+      "$ref": "#/$defs/__schema41"
+    },
+    "__schema41": {
+      "type": "boolean"
+    },
+    "__schema42": {
+      "description": "水平斜切角度（度），缺省 0。变换顺序：先 skewY，再 skewX，再缩放与翻转",
+      "$ref": "#/$defs/__schema43"
+    },
+    "__schema43": {
+      "type": "number"
+    },
+    "__schema44": {
+      "description": "垂直斜切角度（度），缺省 0。为 0 时可省略",
+      "$ref": "#/$defs/__schema45"
+    },
+    "__schema45": {
+      "type": "number"
+    },
+    "__schema46": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/__schema47"
+        },
+        "blur": {
+          "$ref": "#/$defs/__schema48"
+        },
+        "offsetX": {
+          "$ref": "#/$defs/__schema49"
+        },
+        "offsetY": {
+          "$ref": "#/$defs/__schema50"
+        }
+      },
+      "required": [
+        "color",
+        "blur",
+        "offsetX",
+        "offsetY"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema51"
+      },
+      "description": "投影"
+    },
+    "__schema47": {
+      "type": "string",
+      "description": "投影颜色"
+    },
+    "__schema48": {
+      "type": "number",
+      "description": "模糊半径，单位为页面像素，不随元素缩放旋转翻转变化"
+    },
+    "__schema49": {
+      "type": "number",
+      "description": "水平偏移，单位为页面像素"
+    },
+    "__schema50": {
+      "type": "number",
+      "description": "垂直偏移，单位为页面像素"
+    },
+    "__schema51": {},
+    "__schema52": {
+      "$ref": "#/$defs/__schema53"
+    },
+    "__schema53": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/__schema54"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema55"
+      },
+      "description": "业务自定义数据，内核不解释"
+    },
+    "__schema54": {
+      "type": "string"
+    },
+    "__schema55": {},
+    "__schema56": {
+      "type": "string",
+      "const": "rect"
+    },
+    "__schema57": {
+      "description": "填充，必填",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema58": {
+      "description": "描边颜色或渐变",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema59": {
+      "description": "描边宽度，文档像素，不随元素缩放",
+      "$ref": "#/$defs/__schema60"
+    },
+    "__schema60": {
+      "type": "number"
+    },
+    "__schema61": {
+      "description": "虚线实线段与间隔，单位为描边宽度的倍数。缺省为实线",
+      "$ref": "#/$defs/__schema62"
+    },
+    "__schema62": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "__schema63": {
+      "$ref": "#/$defs/__schema64"
+    },
+    "__schema64": {
+      "type": "string",
+      "enum": [
+        "butt",
+        "round",
+        "square"
+      ],
+      "description": "虚线段端点形状，缺省 butt"
+    },
+    "__schema65": {
+      "type": "string",
+      "enum": [
+        "miter",
+        "round",
+        "bevel"
+      ],
+      "description": "拐角形状，缺省 miter"
+    },
+    "__schema66": {
+      "$ref": "#/$defs/__schema67"
+    },
+    "__schema67": {
+      "type": "string",
+      "enum": [
+        "inside",
+        "center",
+        "outside"
+      ],
+      "description": "封闭轮廓描边位置，相对元素几何框。矩形和图形缺省 center。图片、直线和文字不使用"
+    },
+    "__schema68": {
+      "description": "水平圆角，文档像素",
+      "$ref": "#/$defs/__schema69"
+    },
+    "__schema69": {
+      "type": "number"
+    },
+    "__schema70": {
+      "description": "垂直圆角，文档像素",
+      "$ref": "#/$defs/__schema71"
+    },
+    "__schema71": {
+      "type": "number"
+    },
+    "__schema72": {},
+    "__schema73": {
+      "type": "string",
+      "const": "shape"
+    },
+    "__schema74": {
+      "description": "图形几何，必填",
+      "$ref": "#/$defs/__schema94"
+    },
+    "__schema75": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema76"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema77"
+      },
+      "description": "椭圆，贴合元素包围盒"
+    },
+    "__schema76": {
+      "type": "string",
+      "const": "ellipse"
+    },
+    "__schema77": {},
+    "__schema78": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema79"
+        },
+        "sides": {
+          "$ref": "#/$defs/__schema80"
+        }
+      },
+      "required": [
+        "kind",
+        "sides"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema81"
+      },
+      "description": "正多边形"
+    },
+    "__schema79": {
+      "type": "string",
+      "const": "polygon"
+    },
+    "__schema80": {
+      "type": "number",
+      "description": "边数。三角形为 3，范围 3 到 20"
+    },
+    "__schema81": {},
+    "__schema82": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema83"
+        },
+        "points": {
+          "$ref": "#/$defs/__schema84"
+        },
+        "innerRatio": {
+          "$ref": "#/$defs/__schema85"
+        }
+      },
+      "required": [
+        "kind",
+        "points",
+        "innerRatio"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema86"
+      },
+      "description": "星形"
+    },
+    "__schema83": {
+      "type": "string",
+      "const": "star"
+    },
+    "__schema84": {
+      "type": "number",
+      "description": "角数，范围 3 到 20"
+    },
+    "__schema85": {
+      "type": "number",
+      "description": "内径比例，范围 0.1 到 0.95"
+    },
+    "__schema86": {},
+    "__schema87": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema88"
+        },
+        "d": {
+          "$ref": "#/$defs/__schema89"
+        },
+        "viewBox": {
+          "$ref": "#/$defs/__schema90"
+        }
+      },
+      "required": [
+        "kind",
+        "d",
+        "viewBox"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema93"
+      },
+      "description": "自由路径"
+    },
+    "__schema88": {
+      "type": "string",
+      "const": "path"
+    },
+    "__schema89": {
+      "type": "string",
+      "description": "SVG path 的 d 属性"
+    },
+    "__schema90": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/__schema91"
+        },
+        {
+          "$ref": "#/$defs/__schema92"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "路径自身尺寸。元素 width / height 负责拉伸"
+    },
+    "__schema91": {
+      "type": "number"
+    },
+    "__schema92": {
+      "type": "number"
+    },
+    "__schema93": {},
+    "__schema94": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/__schema75"
+        },
+        {
+          "$ref": "#/$defs/__schema78"
+        },
+        {
+          "$ref": "#/$defs/__schema82"
+        },
+        {
+          "$ref": "#/$defs/__schema87"
+        }
+      ],
+      "description": "参数化或自由路径封闭图形"
+    },
+    "__schema95": {
+      "description": "填充，必填",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema96": {},
+    "__schema97": {
+      "type": "string",
+      "const": "line"
+    },
+    "__schema98": {
+      "type": "string",
+      "description": "直线描边，仅支持纯色，必填"
+    },
+    "__schema99": {
+      "type": "number",
+      "description": "描边宽度，必填"
+    },
+    "__schema100": {
+      "description": "虚线，单位为描边宽度的倍数",
+      "$ref": "#/$defs/__schema101"
+    },
+    "__schema101": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "__schema102": {
+      "$ref": "#/$defs/__schema64"
+    },
+    "__schema103": {
+      "$ref": "#/$defs/__schema104"
+    },
+    "__schema104": {
+      "type": "string",
+      "enum": [
+        "none",
+        "arrow",
+        "triangle",
+        "circle"
+      ],
+      "description": "直线端点样式"
+    },
+    "__schema105": {
+      "$ref": "#/$defs/__schema104"
+    },
+    "__schema106": {},
+    "__schema107": {
+      "type": "string",
+      "const": "text"
+    },
+    "__schema108": {
+      "type": "string",
+      "description": "文字内容，必填"
+    },
+    "__schema109": {
+      "type": "string",
+      "description": "字体家族，必填"
+    },
+    "__schema110": {
+      "type": "number",
+      "description": "字号，必填"
+    },
+    "__schema111": {
+      "description": "文字填充，必填",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema112": {
+      "description": "缺省 'normal'",
+      "$ref": "#/$defs/__schema113"
+    },
+    "__schema113": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "normal"
+        },
+        {
+          "type": "string",
+          "const": "bold"
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "__schema114": {
+      "description": "缺省 'normal'",
+      "$ref": "#/$defs/__schema115"
+    },
+    "__schema115": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "italic"
+      ]
+    },
+    "__schema116": {
+      "description": "缺省 false",
+      "$ref": "#/$defs/__schema117"
+    },
+    "__schema117": {
+      "type": "boolean"
+    },
+    "__schema118": {
+      "description": "缺省 false",
+      "$ref": "#/$defs/__schema119"
+    },
+    "__schema119": {
+      "type": "boolean"
+    },
+    "__schema120": {
+      "description": "字间距，单位为字号的千分之一。缺省 0",
+      "$ref": "#/$defs/__schema121"
+    },
+    "__schema121": {
+      "type": "number"
+    },
+    "__schema122": {
+      "description": "缺省 'left'",
+      "$ref": "#/$defs/__schema123"
+    },
+    "__schema123": {
+      "type": "string",
+      "enum": [
+        "left",
+        "center",
+        "right",
+        "justify"
+      ]
+    },
+    "__schema124": {
+      "description": "行高倍数，缺省 1.2",
+      "$ref": "#/$defs/__schema125"
+    },
+    "__schema125": {
+      "type": "number"
+    },
+    "__schema126": {
+      "description": "是否可在任意字符处断行。新建缺省 true",
+      "$ref": "#/$defs/__schema127"
+    },
+    "__schema127": {
+      "type": "boolean"
+    },
+    "__schema128": {
+      "description": "文字描边。先画描边再画填充",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema129": {
+      "type": "number"
+    },
+    "__schema130": {
+      "description": "局部样式，按位置升序且互不重叠",
+      "$ref": "#/$defs/__schema131"
+    },
+    "__schema131": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "$ref": "#/$defs/__schema132"
+          },
+          "end": {
+            "$ref": "#/$defs/__schema133"
+          },
+          "style": {
+            "$ref": "#/$defs/__schema134"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "style"
+        ],
+        "additionalProperties": {
+          "$ref": "#/$defs/__schema145"
+        },
+        "description": "局部文字样式区间"
+      }
+    },
+    "__schema132": {
+      "type": "number",
+      "description": "起始字下标，含"
+    },
+    "__schema133": {
+      "type": "number",
+      "description": "结束字下标，不含。换行符算一个字"
+    },
+    "__schema134": {
+      "type": "object",
+      "properties": {
+        "fill": {
+          "$ref": "#/$defs/__schema135"
+        },
+        "stroke": {
+          "$ref": "#/$defs/__schema136"
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/__schema137"
+        },
+        "fontFamily": {
+          "$ref": "#/$defs/__schema138"
+        },
+        "fontSize": {
+          "$ref": "#/$defs/__schema139"
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/__schema140"
+        },
+        "fontStyle": {
+          "$ref": "#/$defs/__schema141"
+        },
+        "underline": {
+          "$ref": "#/$defs/__schema142"
+        },
+        "linethrough": {
+          "$ref": "#/$defs/__schema143"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema144"
+      },
+      "description": "部分文字样式，只记录与整体不同的属性"
+    },
+    "__schema135": {
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema136": {
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema137": {
+      "type": "number"
+    },
+    "__schema138": {
+      "type": "string"
+    },
+    "__schema139": {
+      "type": "number"
+    },
+    "__schema140": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "normal"
+        },
+        {
+          "type": "string",
+          "const": "bold"
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "__schema141": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "italic"
+      ]
+    },
+    "__schema142": {
+      "type": "boolean"
+    },
+    "__schema143": {
+      "type": "boolean"
+    },
+    "__schema144": {},
+    "__schema145": {},
+    "__schema146": {},
+    "__schema147": {
+      "type": "string",
+      "const": "image"
+    },
+    "__schema148": {
+      "type": "string",
+      "description": "图片地址，必填。可为 URL 或 data URL"
+    },
+    "__schema149": {
+      "description": "高清原图地址。画布用 src 预览，导出时替换",
+      "$ref": "#/$defs/__schema150"
+    },
+    "__schema150": {
+      "type": "string"
+    },
+    "__schema151": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/__schema152"
+        },
+        "y": {
+          "$ref": "#/$defs/__schema153"
+        },
+        "width": {
+          "$ref": "#/$defs/__schema154"
+        },
+        "height": {
+          "$ref": "#/$defs/__schema155"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema156"
+      },
+      "description": "图片裁剪"
+    },
+    "__schema152": {
+      "type": "number",
+      "description": "裁剪框左上角，源图像素坐标"
+    },
+    "__schema153": {
+      "type": "number",
+      "description": "裁剪框左上角，源图像素坐标"
+    },
+    "__schema154": {
+      "type": "number",
+      "description": "裁剪宽度，源图像素"
+    },
+    "__schema155": {
+      "type": "number",
+      "description": "裁剪高度，源图像素"
+    },
+    "__schema156": {},
+    "__schema157": {
+      "description": "蒙版形状，贴合图片包围盒。有蒙版时描边沿轮廓绘制",
+      "$ref": "#/$defs/__schema94"
+    },
+    "__schema158": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/$defs/__schema159"
+          },
+          "blur": {
+            "$ref": "#/$defs/__schema160"
+          },
+          "brightness": {
+            "$ref": "#/$defs/__schema162"
+          },
+          "contrast": {
+            "$ref": "#/$defs/__schema163"
+          },
+          "saturation": {
+            "$ref": "#/$defs/__schema164"
+          },
+          "vibrance": {
+            "$ref": "#/$defs/__schema165"
+          },
+          "rotation": {
+            "$ref": "#/$defs/__schema166"
+          },
+          "noise": {
+            "$ref": "#/$defs/__schema167"
+          },
+          "blocksize": {
+            "$ref": "#/$defs/__schema168"
+          },
+          "color": {
+            "$ref": "#/$defs/__schema169"
+          },
+          "distance": {
+            "$ref": "#/$defs/__schema170"
+          },
+          "mode": {
+            "$ref": "#/$defs/__schema171"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": {
+          "$ref": "#/$defs/__schema172"
+        },
+        "description": "图片滤镜。参数名与 Fabric 滤镜构造参数一致"
+      }
+    },
+    "__schema159": {
+      "type": "string",
+      "description": "滤镜类型。未知 type 原样保存，渲染时跳过"
+    },
+    "__schema160": {
+      "description": "Blur 强度，缺省 0.3",
+      "$ref": "#/$defs/__schema161"
+    },
+    "__schema161": {
+      "type": "number"
+    },
+    "__schema162": {
+      "type": "number"
+    },
+    "__schema163": {
+      "type": "number"
+    },
+    "__schema164": {
+      "type": "number"
+    },
+    "__schema165": {
+      "type": "number"
+    },
+    "__schema166": {
+      "type": "number"
+    },
+    "__schema167": {
+      "type": "number"
+    },
+    "__schema168": {
+      "type": "number"
+    },
+    "__schema169": {
+      "type": "string"
+    },
+    "__schema170": {
+      "type": "number"
+    },
+    "__schema171": {
+      "type": "string"
+    },
+    "__schema172": {},
+    "__schema173": {
+      "description": "图片描边只接受纯色。无蒙版为原生矩形描边，有蒙版沿轮廓居中描边",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema174": {
+      "type": "number"
+    },
+    "__schema175": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "__schema176": {
+      "description": "已写出的文件可能带此字段。图片渲染忽略它",
+      "$ref": "#/$defs/__schema67"
+    },
+    "__schema177": {},
+    "__schema178": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema24"
+        },
+        "x": {
+          "$ref": "#/$defs/__schema26"
+        },
+        "y": {
+          "$ref": "#/$defs/__schema27"
+        },
+        "width": {
+          "$ref": "#/$defs/__schema28"
+        },
+        "height": {
+          "$ref": "#/$defs/__schema29"
+        },
+        "rotation": {
+          "$ref": "#/$defs/__schema30"
+        },
+        "scaleX": {
+          "$ref": "#/$defs/__schema32"
+        },
+        "scaleY": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "opacity": {
+          "$ref": "#/$defs/__schema34"
+        },
+        "visible": {
+          "$ref": "#/$defs/__schema35"
+        },
+        "locked": {
+          "$ref": "#/$defs/__schema37"
+        },
+        "flipX": {
+          "$ref": "#/$defs/__schema38"
+        },
+        "flipY": {
+          "$ref": "#/$defs/__schema40"
+        },
+        "skewX": {
+          "$ref": "#/$defs/__schema42"
+        },
+        "skewY": {
+          "$ref": "#/$defs/__schema44"
+        },
+        "shadow": {
+          "$ref": "#/$defs/__schema46"
+        },
+        "custom": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "type": {
+          "$ref": "#/$defs/__schema179"
+        },
+        "originalType": {
+          "$ref": "#/$defs/__schema180"
+        },
+        "raw": {
+          "$ref": "#/$defs/__schema181"
+        }
+      },
+      "required": [
+        "id",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "scaleX",
+        "scaleY",
+        "opacity",
+        "visible",
+        "locked",
+        "type",
+        "originalType",
+        "raw"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema184"
+      },
+      "description": "无法识别的元素。画布不渲染"
+    },
+    "__schema179": {
+      "type": "string",
+      "const": "unknown"
+    },
+    "__schema180": {
+      "type": "string",
+      "description": "原始类型名"
+    },
+    "__schema181": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/__schema182"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema183"
+      },
+      "description": "原始对象，再导出时原样写回"
+    },
+    "__schema182": {
+      "type": "string"
+    },
+    "__schema183": {},
+    "__schema184": {},
+    "__schema185": {
+      "type": "string",
+      "const": "group"
+    },
+    "__schema186": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema22"
+      },
+      "description": "子元素。坐标相对组左上角，必填"
+    },
+    "__schema187": {},
+    "__schema188": {
+      "$ref": "#/$defs/__schema53"
+    },
+    "__schema189": {},
+    "__schema190": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema191"
+      },
+      "description": "文档用到的字体"
+    },
+    "__schema191": {
+      "type": "object",
+      "properties": {
+        "fontFamily": {
+          "$ref": "#/$defs/__schema192"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema193"
+        },
+        "url": {
+          "$ref": "#/$defs/__schema195"
+        },
+        "styles": {
+          "$ref": "#/$defs/__schema197"
+        },
+        "img": {
+          "$ref": "#/$defs/__schema198"
+        }
+      },
+      "required": [
+        "fontFamily"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema200"
+      },
+      "description": "文档字体资源。旧文件多出来的字段会原样保留"
+    },
+    "__schema192": {
+      "type": "string",
+      "description": "字体家族名，必填"
+    },
+    "__schema193": {
+      "description": "显示名称，缺省为 fontFamily",
+      "$ref": "#/$defs/__schema194"
+    },
+    "__schema194": {
+      "type": "string"
+    },
+    "__schema195": {
+      "description": "单个字体文件地址。有多个字重或斜体时改用 styles",
+      "$ref": "#/$defs/__schema196"
+    },
+    "__schema196": {
+      "type": "string"
+    },
+    "__schema197": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "string",
+            "description": "CSS 写法，如 url(\"https://…/a.woff2\")"
+          },
+          "fontStyle": {
+            "type": "string"
+          },
+          "fontWeight": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "src"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "__schema198": {
+      "description": "字体列表中的预览图",
+      "$ref": "#/$defs/__schema199"
+    },
+    "__schema199": {
+      "type": "string"
+    },
+    "__schema200": {},
+    "__schema201": {
+      "description": "页面尺寸单位，缺省 px",
+      "$ref": "#/$defs/__schema202"
+    },
+    "__schema202": {
+      "type": "string"
+    },
+    "__schema203": {
+      "description": "文档 DPI，缺省 72",
+      "$ref": "#/$defs/__schema204"
+    },
+    "__schema204": {
+      "type": "number"
+    },
+    "__schema205": {
+      "description": "业务自定义数据，缺省 null",
+      "$ref": "#/$defs/__schema206"
+    },
+    "__schema206": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema53"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema207": {}
+  }
+}

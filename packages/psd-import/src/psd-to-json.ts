@@ -1,9 +1,10 @@
 import { readPsd, type Psd } from 'ag-psd';
+import { SCHEMA_VERSION, parseDesign, type DesignDocument, type FontResource } from '@ydesign/schema';
 
-import { convertLayers, createWorkarea } from './convert-layers';
+import { convertLayers } from './convert-layers';
 import { PsdImportError } from './errors';
 import { createId } from './id';
-import type { DesignDocumentJSON, DesignFont, PsdToJsonOptions } from './types';
+import type { PsdToJsonOptions } from './types';
 
 function toArrayBuffer(psd: ArrayBuffer | Uint8Array): ArrayBuffer {
   if (psd instanceof ArrayBuffer) return psd;
@@ -29,10 +30,9 @@ function readDocument(buffer: ArrayBuffer): Psd {
 }
 
 /**
- * Convert Photoshop PSD bytes into a Ydesign design document JSON
- * suitable for `store.loadJSON()`.
+ * Convert Photoshop PSD bytes into a Ydesign schemaVersion 2 document.
  */
-export async function psdToJson(options: PsdToJsonOptions): Promise<DesignDocumentJSON> {
+export async function psdToJson(options: PsdToJsonOptions): Promise<DesignDocument> {
   if (!options?.psd) {
     throw new PsdImportError('Missing required option: psd');
   }
@@ -52,30 +52,23 @@ export async function psdToJson(options: PsdToJsonOptions): Promise<DesignDocume
     });
   }
 
-  const fontMap = new Map<string, DesignFont>();
-  const layerObjects = convertLayers(psd.children, fontMap);
-  const background = '#ffffff';
-  const objects = [createWorkarea(background, width, height), ...layerObjects];
-
+  const fontMap = new Map<string, FontResource>();
+  const children = convertLayers(psd.children, fontMap);
   const pageId = createId('page');
-  const fonts = Array.from(fontMap.values());
 
-  return {
-    width,
-    height,
-    fonts,
+  const document: DesignDocument = {
+    schemaVersion: SCHEMA_VERSION,
     pages: [
       {
         id: pageId,
         name: options.pageName || 'Page 1',
-        objects,
         width,
         height,
-        background,
-        version: '6.9.1',
+        background: '#ffffff',
+        children,
       },
     ],
-    activePageId: pageId,
+    fonts: Array.from(fontMap.values()),
     unit: options.unit || 'px',
     dpi: options.dpi ?? 72,
     custom: {
@@ -86,4 +79,6 @@ export async function psdToJson(options: PsdToJsonOptions): Promise<DesignDocume
       },
     },
   };
+
+  return parseDesign(document, { mode: 'canonical' });
 }

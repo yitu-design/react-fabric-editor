@@ -1,13 +1,14 @@
 # 文档数据格式（v1.0.0 定稿）
 
-v2 JSON 是唯一的存储格式。源码以 [`packages/core/src/models/schema.ts`](../../packages/core/src/models/schema.ts) 为准；本文把会写入用户文件的字段一次列清，作为 v1.0.0 的冻结清单。
+v2 JSON 是唯一的存储格式。结构定义以 [`@ydesign/schema`](../../packages/schema) 为准：Zod schema、TypeScript 类型和 [`design.schema.json`](../../packages/schema/design.schema.json)。`@ydesign/core` 继续从现有入口再导出这些类型。本文把会写入用户文件的字段一次列清，作为 v1.0.0 的冻结清单。
 
 - **当前版本**：`schemaVersion: "2.1.0"`。产品版本号与 schema 版本分开。`2.0.0` 文件继续可读。
 - **读写入口**：`exportJSON` / `importJSON` / `editor.toJSON()`。只接受 `schemaVersion` 主版本为 2 的 JSON。
+- **校验**：编辑器加载用 `@ydesign/schema` 的宽松模式；AI 生成和 PSD 等转换器输出用完整模式。JSON Schema 给外部工具和模型使用。
 - **兼容规则**：读取时忽略未知字段；未知元素写成 `type: "unknown"` 并保留 `raw`。只新增可选字段时升次版本（如 `2.1.0`）；改已有字段含义或删除字段时升主版本。
 - **缺省**：值为默认且可省略的字段，写出时可以不出现。读取时按本文缺省值解释。
 
-几何约定见 schema 文件头：原点在页面左上角，旋转绕元素中心、顺时针、`[0, 360)`，组内坐标相对组左上角。斜切顺序与 Fabric 一致：先 `skewY`，再 `skewX`，再缩放与翻转。
+几何约定：原点在页面左上角，旋转绕元素中心、顺时针、`[0, 360)`，组内坐标相对组左上角。斜切顺序与 Fabric 一致：先 `skewY`，再 `skewX`，再缩放与翻转。
 
 ## 1. 文档根
 
