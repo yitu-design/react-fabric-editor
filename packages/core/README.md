@@ -142,7 +142,7 @@ editor.commands.applyImageFilters(id, [
 ]);
 ```
 
-未知 `type` 会留在文档里，画布跳过。矩形可用 `setSelectionStyle({ cornerRadius })` 设置圆角。图片不提供圆角。图片描边只接受纯色：无蒙版时沿透明像素轮廓外侧绘制；有蒙版时沿蒙版轮廓居中绘制。矩形和图形可用 `strokeAlign` 设置描边位置：`inside`、`center`、`outside`。描边相对元素几何框绘制，控制器框不随描边加宽。
+未知 `type` 会留在文档里，画布跳过。矩形可用 `setSelectionStyle({ cornerRadius })` 设置圆角。图片不提供圆角。图片描边只接受纯色，由 Fabric 按图片包围盒绘制原生矩形描边，支持虚线；有蒙版时描边随蒙版一起裁切。矩形和图形可用 `strokeAlign` 设置描边位置：`inside`、`center`、`outside`。描边相对元素几何框绘制，控制器框不随描边加宽。
 
 消除笔需要 `createInpaintPlugin()`：
 

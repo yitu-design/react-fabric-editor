@@ -206,24 +206,24 @@ export interface ImageElement extends BaseElement {
   /** 高清原图地址：编辑画布用 `src` 预览，导出时自动替换为 `originalSrc` */
   originalSrc?: string;
   crop?: ImageCrop;
-  /** 蒙版形状：复用 `ShapeGeometry`，贴合图片包围盒裁剪；调整图片在蒙版内的构图请配合 `crop`。描边沿蒙版轮廓绘制 */
+  /** 蒙版形状：复用 `ShapeGeometry`，贴合图片包围盒裁剪；调整图片在蒙版内的构图请配合 `crop` */
   mask?: ShapeGeometry;
   filters?: ReadonlyArray<ImageFilter>;
   stroke?: Paint;
   strokeWidth?: number;
   /** 虚线的实线段与间隔，单位为描边宽度的倍数（粗细变化时比例不变）；缺省为实线 */
   strokeDash?: number[];
-  /** 已写出的文件可能带此字段。图片渲染忽略它：无蒙版沿外侧描边，有蒙版沿轮廓居中描边 */
+  /** 已写出的文件可能带此字段。图片渲染忽略它，描边走 Fabric 原生矩形描边 */
   strokeAlign?: StrokeAlign;
 }
 
-/** 解析元素实际使用的描边位置。图片不提供位置设置：有蒙版为 center，否则为 outside */
+/** 解析元素实际使用的描边位置。图片不提供位置设置，使用 Fabric 原生居中描边 */
 export function resolveStrokeAlign(el: {
   type: string;
   strokeAlign?: StrokeAlign;
   mask?: unknown;
 }): StrokeAlign {
-  if (el.type === 'image') return el.mask ? 'center' : 'outside';
+  if (el.type === 'image') return 'center';
   if (el.strokeAlign === 'inside' || el.strokeAlign === 'center' || el.strokeAlign === 'outside') return el.strokeAlign;
   return 'center';
 }

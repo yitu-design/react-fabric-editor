@@ -158,7 +158,7 @@ describe('真实画布：变换回写', () => {
     expectInSync(editor, renderer, 'i1');
   });
 
-  it('无蒙版图片描边沿透明轮廓，不画矩形框', async () => {
+  it('无蒙版图片使用 Fabric 原生矩形描边', async () => {
     const { editor, renderer } = setup();
     editor.commands.updatePage({ background: '#ffffff' });
     const CIRCLE = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><circle cx="100" cy="100" r="60" fill="#00ff00"/></svg>')}`;
@@ -167,19 +167,20 @@ describe('真实画布：变换回写', () => {
     editor.commands.applyImageStroke('i', '#ff0000', 10);
     await flush();
     const obj = objectOf(renderer, 'i') as any;
-    expect(obj.strokeWidth || 0).toBe(0);
+    expect(obj).toMatchObject({ stroke: '#ff0000', strokeWidth: 10, strokeUniform: true });
     const canvas = renderer.getCanvas()!;
     canvas.discardActiveObject();
     canvas.renderAll();
     const ratio = canvas.lowerCanvasEl.width / canvas.getWidth();
     const [a, , , d, e, f] = canvas.viewportTransform;
     const at = (x: number, y: number) => Array.from(canvas.getContext().getImageData(Math.round((x * a + e) * ratio), Math.round((y * d + f) * ratio), 1, 1).data.slice(0, 3));
-    expect(at(105, 105)).toEqual([255, 255, 255]);
-    expect(at(200, 132)[0]).toBeGreaterThan(200);
+    expect(at(105, 105)[0]).toBeGreaterThan(200);
+    expect(at(200, 96)[0]).toBeGreaterThan(200);
+    expect(at(200, 132)).toEqual([255, 255, 255]);
     expect(at(200, 200)).toEqual([0, 255, 0]);
   });
 
-  it('图片描边画在外侧且忽略位置设置；矩形仍可设置描边位置', async () => {
+  it('图片描边走 Fabric 原生居中描边并忽略位置设置；矩形仍可设置描边位置', async () => {
     const { editor, renderer } = setup();
     editor.commands.updatePage({ background: '#ffffff' });
     const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#2563eb"/></svg>')}`;
@@ -197,17 +198,21 @@ describe('真实画布：变换回写', () => {
     editor.commands.setSelectionStyle({ cornerRadius: 24, stroke: '#ff0000', strokeWidth: 10, strokeAlign: 'inside' });
     canvas.discardActiveObject();
     canvas.renderAll();
-    expect(sample(102, 102)).toEqual([37, 99, 235]);
     expect(sample(96, 140)[0]).toBeGreaterThan(200);
-    expect(sample(104, 140)).toEqual([37, 99, 235]);
+    expect(sample(104, 140)[0]).toBeGreaterThan(200);
+    expect(sample(140, 140)).toEqual([37, 99, 235]);
     expect(sample(196, 140)).toEqual([255, 255, 255]);
     const imageBox = objectOf(renderer, 'i');
+    expect(imageBox).toMatchObject({ stroke: '#ff0000', strokeWidth: 10, strokeUniform: true });
     imageBox.setCoords();
     expect(imageBox.getScaledWidth()).toBeCloseTo(80);
     expect(imageBox.getScaledHeight()).toBeCloseTo(80);
     expect(element(editor, 'i')).toMatchObject({ stroke: '#ff0000', strokeWidth: 10 });
     expect(element(editor, 'i')).not.toHaveProperty('rx');
     expect(element(editor, 'i')).not.toHaveProperty('strokeAlign');
+    editor.select(['i']);
+    editor.commands.setSelectionStyle({ strokeDash: [2, 1] });
+    expect(objectOf(renderer, 'i').strokeDashArray).toEqual([20, 10]);
 
     editor.commands.addRect(rect('r', 240, 100, 80, 80, { fill: '#2563eb' }));
     editor.select(['r']);
@@ -760,12 +765,15 @@ describe('真实画布：图片裁剪', () => {
       expect(wrong.length).toBeLessThanOrEqual(3);
     });
 
-    it('带蒙版的描边沿形状轮廓，不会被裁成矩形', async () => {
+    it('带蒙版的图片使用 Fabric 原生描边，描边随蒙版一起裁切', async () => {
       const { editor, renderer } = await open();
       editor.commands.updateElement('i', { stroke: '#ff0000', strokeWidth: 10 });
-      // 包围盒上边中点外侧是描边；左上角在椭圆外，矩形描边会在这里留下颜色
-      expectColor(colorAt(renderer, 200, 96), [255, 0, 0]);
+      const obj = objectOf(renderer, 'i');
+      expect(obj).toMatchObject({ stroke: '#ff0000', strokeWidth: 10, strokeUniform: true });
+      // 原生矩形描边画在包围盒上，蒙版会把椭圆外的描边一起裁掉
+      expectColor(colorAt(renderer, 200, 96), WHITE);
       expectColor(colorAt(renderer, 110, 100), WHITE);
+      expectColor(colorAt(renderer, 200, 103), [255, 0, 0]);
       expectColor(colorAt(renderer, 200, 200), GREEN);
     });
 
@@ -1429,15 +1437,16 @@ describe('v2 文档往返与离屏导出', () => {
     editor.commands.updateElement('masked', { x: 40, y: 40, stroke: '#ff0000', strokeWidth: 10 });
     const stroked: string = await editor.commands.exportSVG();
     expect(stroked).toContain('clipPath');
-    expect(stroked).toMatch(/<path d="M /);
-    expect(stroked).toMatch(/stroke: rgb\(255,\s*0,\s*0\)/);
-    expect(stroked).toMatch(/stroke-width: 10/);
-    const [pngEdge, pngCorner] = await pixels(await editor.commands.exportImage(), [
+    expect(stroked).toMatch(/stroke/);
+    expect(stroked).toMatch(/stroke-width/);
+    const [pngOutside, pngCorner, pngInside] = await pixels(await editor.commands.exportImage(), [
       [140, 36],
       [45, 45],
+      [140, 44],
     ]);
-    expect(pngEdge.slice(0, 3)).toEqual([255, 0, 0]);
+    expect(pngOutside[3]).toBe(0);
     expect(pngCorner[3]).toBe(0);
+    expect(pngInside.slice(0, 3)).toEqual([255, 0, 0]);
 
     // 移除蒙版后，角落恢复不透明绿色
     editor.commands.setImageMask(null);
