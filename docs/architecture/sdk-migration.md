@@ -7,7 +7,7 @@
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
   - `pnpm test` 全部通过（135/135）：`core` 121 + `react-editor` 10 + `psd-import` 4。文档格式往返见 [document-schema.test.ts](../../packages/core/src/__tests__/document-schema.test.ts)。
-  - `pnpm typecheck`、`pnpm build:libs` 与 `pnpm --filter demo-v2 build` 全部通过。真实浏览器集成测试通过。图片不提供圆角；矩形圆角仍可用。
+  - `pnpm typecheck`、`pnpm build:libs` 与 `pnpm --filter demo-v2 build` 全部通过。真实浏览器集成测试 123 项通过。图片不提供圆角；矩形圆角仍可用。无蒙版图片用 Fabric 原生矩形描边，有蒙版时沿轮廓居中描边。
   - `packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用；根入口 `@ydesign/core` 导出 `createEditor` 与 `FabricRenderer`；旧界面改从 `@ydesign/core/legacy` 引用。
   - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败，详见 [P0 验收记录](#p0-验收记录)。
 - **下一项最小任务**：把 `@ydesign/react-editor` 默认 UI 从 `@ydesign/core/legacy` 迁到 v2 命令与 Hooks。上传和 PSD 仍由上层应用负责，不是 core 职责。
@@ -179,9 +179,9 @@ pnpm --filter demo typecheck
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
    - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。图层列表最上层在前（文档 `children` 仍为自下而上），已到顶/到底时对应的图层按钮禁用。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（120 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
-   - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
-   - `pnpm build:libs`、`pnpm test`（134/134 通过：`core` 120 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+  - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（123 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+  - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
+  - `pnpm build:libs`、`pnpm test`（135/135 通过：`core` 121 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
 9. **页面背景：纯色透明度、渐变与棋盘格底纹**
    - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。
@@ -273,4 +273,4 @@ pnpm --filter demo typecheck
    - 图形内文字、多边形/星形圆角、节点编辑、布尔运算以后只以新增可选字段加入。矩形和图形的描边位置已作为可选字段加入 `2.1.0`。图片不提供圆角。
    - 往返测试见 [`packages/core/src/__tests__/document-schema.test.ts`](../../packages/core/src/__tests__/document-schema.test.ts)。
 
-**v1.0.0 前的已知缺口**：默认入口仍是旧 Fabric + MST 路径；`demo-v2` 尚未接入消除笔、上传与 PSD。图形内文字、节点编辑与布尔运算可放到之后。
+**v1.0.0 前的已知缺口**：`@ydesign/core` 公开入口已切到 v2，但 `@ydesign/react-editor` 默认 UI、`apps/demo`、iframe 和脚手架仍走 `@ydesign/core/legacy`。`demo-v2` 已接入消除笔；上传和 PSD 由上层应用负责，不是 core 职责。图形内文字、节点编辑与布尔运算可放到之后。P0 仍有 4 项旧路径已知缺陷，见上方验收记录。
