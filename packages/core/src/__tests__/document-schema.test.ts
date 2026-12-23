@@ -62,8 +62,6 @@ describe('v1.0.0 文档格式定稿', () => {
       crop: { x: 10, y: 8, width: 100, height: 70 },
       mask: { kind: 'ellipse' },
       filters: [{ type: 'Blur', blur: 0.4 }],
-      rx: 12,
-      ry: 12,
       strokeAlign: 'outside',
     });
     editor.commands.updateElement('r1', { strokeAlign: 'inside' });
@@ -93,10 +91,9 @@ describe('v1.0.0 文档格式定稿', () => {
       crop: { x: 10, y: 8, width: 100, height: 70 },
       mask: { kind: 'ellipse' },
       filters: [{ type: 'Blur', blur: 0.4 }],
-      rx: 12,
-      ry: 12,
       strokeAlign: 'outside',
     });
+    expect(image).not.toHaveProperty('rx');
 
     const loaded = importDocument(parsed).document;
     expect(loaded).toEqual(parsed);

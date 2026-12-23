@@ -157,6 +157,8 @@ it('翻转、投影与图形样式', async () => {
   await button('水平翻转').click();
   await expect.element(button('撤销 (⌘Z)')).toBeEnabled();
   await expect.element(button('填充')).not.toBeInTheDocument();
+  await expect.element(button('圆角')).not.toBeInTheDocument();
+  await expect.element(button('描边')).toBeInTheDocument();
 
   await page.getByText('rect · rect-1').click();
   await button('填充').click();

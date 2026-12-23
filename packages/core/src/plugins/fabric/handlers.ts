@@ -7,8 +7,7 @@ import { createImageCroppingControls } from 'fabric/extensions';
 import { DEFAULT_CONTROL_THEME } from '../../handlers/CustomHandler';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
 import type { FabricRenderer } from '../../renderer/fabric/fabric-renderer';
-import { createMaskPath2D, hasImageCornerRadius, paintImageStroke } from '../../renderer/fabric/image-mask';
-import { roundedRectPath } from '../../renderer/fabric/stroke-align';
+import { createMaskPath2D, paintImageStroke } from '../../renderer/fabric/image-mask';
 import AlignmentHandler from '../../handlers/AlignmentHandler';
 import CustomHandler from '../../handlers/CustomHandler';
 import EventHandler from '../../handlers/EventHandler';
@@ -319,10 +318,8 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         ctx2d.shadowColor = shadowColor;
 
         const model = renderer.getElement(this);
-        if (model?.type !== 'image' || (!model.mask && !hasImageCornerRadius(model))) return;
-        const shape = model.mask
-          ? createMaskPath2D(model.mask, this.width, this.height)
-          : roundedRectPath(this.width, this.height, (model.rx ?? 0) / (this.scaleX || 1), (model.ry ?? model.rx ?? 0) / (this.scaleY || 1));
+        if (model?.type !== 'image' || !model.mask) return;
+        const shape = createMaskPath2D(model.mask, this.width, this.height);
         paintImageStroke(ctx2d, this, model);
         // 内半边会被图片盖住，线宽加倍后露出的外半边与裁剪框边线同粗
         ctx2d.lineWidth *= 2;

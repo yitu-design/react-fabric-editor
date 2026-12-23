@@ -41,7 +41,7 @@ import {
 import { getFontFaceCss, getFontQueries, isFontReady, loadFontFace, registerFontFaces } from '../font-registry';
 import { assertCanvasSize, exportTiledPng, prepareForExport, renderRegion } from './export-canvas';
 import { createFabricFilters } from './image-filters';
-import { bindMaskedImageStroke, createImageClipPath, hasImageCornerRadius } from './image-mask';
+import { bindMaskedImageStroke, createImageClipPath } from './image-mask';
 import { bindStrokeAlign, bindStrokeGeometryBox, setObjectStrokeAlign } from './stroke-align';
 import { patchImageRender } from '../../handlers/ImageStrokeHandler';
 import { LineObject } from './line-object';
@@ -769,7 +769,7 @@ export class FabricRenderer implements Renderer {
     if (el.locked && obj === this.editingText) this.editingText.exitEditing();
     if (obj !== this.editingText) this.setLocked(obj, el.locked);
 
-    if (el.type === 'rect' || el.type === 'shape' || el.type === 'line' || el.type === 'text' || (el.type === 'image' && (el.mask || hasImageCornerRadius(el)))) {
+    if (el.type === 'rect' || el.type === 'shape' || el.type === 'line' || el.type === 'text' || (el.type === 'image' && el.mask)) {
       const strokeWidth = el.strokeWidth ?? 0;
       const imageStroke = el.type === 'image' ? (typeof el.stroke === 'string' ? el.stroke : el.stroke?.stops[0]?.color) : undefined;
       obj.set({
@@ -901,14 +901,7 @@ export class FabricRenderer implements Renderer {
       if (el?.type === 'rect' && (el.rx || el.ry)) {
         const scaling = obj.getObjectScaling();
         obj.set({ rx: ((el.rx ?? 0) * el.scaleX) / scaling.x, ry: ((el.ry ?? 0) * el.scaleY) / scaling.y });
-        continue;
       }
-      if (el?.type !== 'image' || !(el.rx || el.ry) || !(obj instanceof FabricImage) || isCropping(obj)) continue;
-      const scaling = obj.getObjectScaling();
-      obj.set({
-        clipPath: createImageClipPath(el, obj.width, obj.height, scaling.x, scaling.y),
-        dirty: true,
-      });
     }
   }
 
@@ -935,9 +928,9 @@ export class FabricRenderer implements Renderer {
       height,
       scaleX: (el.width * el.scaleX) / width,
       scaleY: (el.height * el.scaleY) / height,
-      clipPath: createImageClipPath(el, width, height, (el.width * el.scaleX) / width, (el.height * el.scaleY) / height),
-      // 圆角和蒙版每帧都要重绘裁切，关掉缓存可避免拖动圆角时反复重建缓存
-      objectCaching: !(el.mask || hasImageCornerRadius(el)),
+      clipPath: createImageClipPath(el, width, height),
+      // 蒙版每帧都要重绘裁切，关掉缓存可避免拖动时反复重建缓存
+      objectCaching: !el.mask,
       dirty: true,
     });
     const imageObj = img as FabricImage & { maskGeometry?: ImageElement['mask']; __ydesignImage?: ImageElement };
@@ -1016,9 +1009,9 @@ export class FabricRenderer implements Renderer {
     this.canvas?.requestRenderAll();
   }
 
-  /** 无蒙版且无圆角时沿透明像素轮廓描边；有蒙版或圆角时沿可见形状描边 */
+  /** 无蒙版时沿透明像素轮廓描边；有蒙版时沿蒙版轮廓描边 */
   private syncImageContour(img: FabricImage, el: ImageElement): void {
-    if (el.mask || hasImageCornerRadius(el)) {
+    if (el.mask) {
       patchImageRender(img, { enabled: false, color: '#000000', width: 0 });
       return;
     }

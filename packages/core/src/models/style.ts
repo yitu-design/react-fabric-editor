@@ -23,7 +23,7 @@ const SUPPORTED_STYLES: Record<DesignElement['type'], readonly StyleKey[]> = {
   rect: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'strokeAlign', 'cornerRadius', 'shadow'],
   shape: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'strokeAlign', 'shadow'],
   line: ['stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'startMarker', 'endMarker', 'shadow'],
-  image: ['stroke', 'strokeWidth', 'strokeDash', 'cornerRadius', 'shadow'],
+  image: ['stroke', 'strokeWidth', 'strokeDash', 'shadow'],
   text: ['fill', 'stroke', 'strokeWidth', 'shadow'],
   group: ['shadow'],
   unknown: [],

@@ -228,7 +228,8 @@ describe('图形样式', () => {
     e.commands.setSelectionStyle({ cornerRadius: 8, strokeAlign: 'inside' });
     const [a, b] = e.getState().document.pages[0].children as any[];
     expect(a).toMatchObject({ strokeWidth: 3, stroke: '#000000', rx: 8, ry: 8, strokeAlign: 'inside' });
-    expect(b).toMatchObject({ strokeWidth: 3, rx: 8, ry: 8 });
+    expect(b).toMatchObject({ strokeWidth: 3 });
+    expect(b).not.toHaveProperty('rx');
     expect(b).not.toHaveProperty('strokeAlign');
     e.commands.undo();
     e.commands.undo();

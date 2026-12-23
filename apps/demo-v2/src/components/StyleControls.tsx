@@ -362,39 +362,33 @@ export function ShapeStyleBar() {
   );
 }
 
-/** 选中图片时的纯色描边与圆角 */
+/** 选中图片时的纯色描边 */
 export function ImageStyleBar() {
   const setStyle = useSetStyle();
   const image = useStyleTarget('stroke') as ImageElement | undefined;
   if (!image || image.type !== 'image') return null;
 
   const strokeWidth = image.strokeWidth ?? 0;
-  const maxRadius = Math.round(Math.min(image.width * image.scaleX, image.height * image.scaleY) / 2);
   const stroke: Paint = typeof image.stroke === 'string' ? image.stroke : (image.stroke?.stops[0]?.color ?? '#000000');
 
   return (
-    <>
-      <Popover label="描边">
-        <div style={rowStyle}>
-          <button aria-pressed={strokeWidth === 0} onClick={() => setStyle({ strokeWidth: 0 })}>
-            无
+    <Popover label="描边">
+      <div style={rowStyle}>
+        <button aria-pressed={strokeWidth === 0} onClick={() => setStyle({ strokeWidth: 0 })}>
+          无
+        </button>
+        {DASHES.map(([label, strokeDash]) => (
+          <button
+            key={label}
+            aria-pressed={strokeWidth > 0 && String(image.strokeDash ?? '') === String(strokeDash ?? '')}
+            onClick={() => setStyle({ strokeDash, strokeWidth: strokeWidth || 10 })}
+          >
+            {label}
           </button>
-          {DASHES.map(([label, strokeDash]) => (
-            <button
-              key={label}
-              aria-pressed={strokeWidth > 0 && String(image.strokeDash ?? '') === String(strokeDash ?? '')}
-              onClick={() => setStyle({ strokeDash, strokeWidth: strokeWidth || 10 })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <Slider label="描边宽度" max={100} value={strokeWidth} onChange={v => setStyle({ strokeWidth: v })} />
-        {strokeWidth > 0 && <PaintEditor name="描边" value={stroke} solidOnly onChange={next => setStyle({ stroke: next })} />}
-      </Popover>
-      <Popover label="圆角">
-        <Slider label="圆角大小" max={maxRadius} value={image.rx ?? 0} onChange={v => setStyle({ cornerRadius: v })} />
-      </Popover>
-    </>
+        ))}
+      </div>
+      <Slider label="描边宽度" max={100} value={strokeWidth} onChange={v => setStyle({ strokeWidth: v })} />
+      {strokeWidth > 0 && <PaintEditor name="描边" value={stroke} solidOnly onChange={next => setStyle({ stroke: next })} />}
+    </Popover>
   );
 }

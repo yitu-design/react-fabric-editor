@@ -215,9 +215,6 @@ export interface ImageElement extends BaseElement {
   strokeDash?: number[];
   /** 已写出的文件可能带此字段。图片渲染忽略它：无蒙版沿外侧描边，有蒙版沿轮廓居中描边 */
   strokeAlign?: StrokeAlign;
-  /** 圆角，文档像素。与蒙版同时存在时取交集裁切 */
-  rx?: number;
-  ry?: number;
 }
 
 /** 解析元素实际使用的描边位置。图片不提供位置设置：有蒙版为 center，否则为 outside */
@@ -225,8 +222,6 @@ export function resolveStrokeAlign(el: {
   type: string;
   strokeAlign?: StrokeAlign;
   mask?: unknown;
-  rx?: number;
-  ry?: number;
 }): StrokeAlign {
   if (el.type === 'image') return el.mask ? 'center' : 'outside';
   if (el.strokeAlign === 'inside' || el.strokeAlign === 'center' || el.strokeAlign === 'outside') return el.strokeAlign;

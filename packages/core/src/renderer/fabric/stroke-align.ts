@@ -28,12 +28,6 @@ export function addRoundedRectPath(path: Path2D, x: number, y: number, w: number
   path.closePath();
 }
 
-export function roundedRectPath(width: number, height: number, rx: number, ry: number): Path2D {
-  const path = new Path2D();
-  addRoundedRectPath(path, -width / 2, -height / 2, width, height, rx, ry);
-  return path;
-}
-
 function objectPath(obj: FabricObject): Path2D | null {
   const path = new Path2D();
   if (obj instanceof Rect) {
