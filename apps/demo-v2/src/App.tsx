@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { createEditor, createFabricEffectsPlugin, getSupportedStyles, type HeadlessEditor, type LineElement, type ShapeGeometry, type TextElement } from '@ydesign/core/headless';
+import {
+  createEditor,
+  createFabricEffectsPlugin,
+  getSupportedStyles,
+  type HeadlessEditor,
+  type LineElement,
+  type ShapeGeometry,
+  type TextElement,
+} from '@ydesign/core/headless';
 import {
   FabricRenderer,
   createCustomPlugin,
@@ -529,7 +537,9 @@ function Sidebar({ toggles, onTogglePlugin }: { toggles: PluginToggles; onToggle
         <div style={{ marginTop: 4, wordBreak: 'break-word' }}>
           已注册插件 ({installed.length}):{' '}
           {installed.map(item => (
-            <span key={item} style={{ display: 'inline-block', marginRight: 4, background: '#f0f0f0', padding: '2px 4px', borderRadius: 4 }}>{item}</span>
+            <span key={item} style={{ display: 'inline-block', marginRight: 4, background: '#f0f0f0', padding: '2px 4px', borderRadius: 4 }}>
+              {item}
+            </span>
           ))}
         </div>
       </div>
@@ -554,7 +564,13 @@ export const App: React.FC = () => {
   const [editor, setEditor] = useState<HeadlessEditor | null>(null);
 
   useEffect(() => {
-    const plugins = [createWorkareaPlugin(), createDrawPlugin(), createShapeControlsPlugin(), customSelectionStylePlugin, createFabricEffectsPlugin()];
+    const plugins = [
+      createWorkareaPlugin(),
+      createDrawPlugin(),
+      createShapeControlsPlugin(),
+      customSelectionStylePlugin,
+      createFabricEffectsPlugin(),
+    ];
     if (toggles.custom) plugins.push(createCustomPlugin());
     if (toggles.resize) plugins.push(createResizePlugin());
     if (toggles.guidelines) plugins.push(createGuidelinesPlugin());
@@ -574,6 +590,7 @@ export const App: React.FC = () => {
     });
     instance.commands.addRect({ id: 'rect-1', x: 80, y: 80, width: 160, height: 100, fill: '#2563eb' });
     instance.commands.addImage({ id: 'img-1', src: DEMO_IMAGE_SVG, x: 300, y: 120, width: 200, height: 134 });
+    instance.commands.addText({ id: 'text-1', text: 'Hello World', x: 100, y: 300, fontSize: 24, fill: '#000000' });
     setEditor(instance);
 
     return () => {
