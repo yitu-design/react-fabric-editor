@@ -166,6 +166,7 @@ pnpm --filter demo typecheck
 5. **Fabric 7.4.0 升级与交互插件重构**
    - `fabric` 从 `6.9.1` 升级至 **`7.4.0`**，并适配 Fabric 6 → 7 的变更 API（`WorkareaHandler` / `ZoomHandler` / `InpaintHandler` / `text-toolbar`）。
    - `createWorkareaPlugin` 默认从当前活动页同步 `width` / `height` / `background`（支持侧边栏实时改画布尺寸并同步 `canvas.clipPath` 与 `workareaHandler.auto()`）；`createResizePlugin`（四边拖拽）与 `createCustomPlugin`（Shift 10° 吸附旋转）已在 `demo-v2` 默认启用。
+   - `FabricRenderer` 创建画布时打开 `controlsAboveOverlay`。画板 `clipPath` 继续裁掉工作区外的元素内容，选框和控制点画在裁剪之后，元素拖出画板后仍能看见外框并拖回来。
    - `createCustomPlugin` 在指针悬停到未选中元素上时绘制与选框同色的外框，不显示控制点；移开、按下开始变换或对象已被选中时不重复绘制。画板、参考线和背景层不参与。蒙版图片按包围盒高亮，直线即使选中时不画边框，悬停时仍给出外框。旧版 `EventHandler` 不再在主画布上临时描边，避免与这层高亮叠画。
    - `createImageCropPlugin` 改为基于官方 `fabric/extensions` 的 `createImageCroppingControls()` 与原地 ghost 渲染 / `cropPanMoveHandler` 生命周期实现，裁剪态通过 `OverlayState.croppingElementId` 同步给 React 工具栏，并支持 `resetImageCrop`；裁剪控件不再硬编码紫色，统一读取 `CustomHandler` 导出的 `DEFAULT_CONTROL_THEME` / 运行时 `InteractiveFabricObject.ownDefaults`（默认主色 `#3782F7`），与普通选框、多选虚线框风格保持一致。
 6. **对齐、多选 `ActiveSelection` 与拖动性能修复**

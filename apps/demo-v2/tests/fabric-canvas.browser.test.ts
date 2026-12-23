@@ -389,6 +389,55 @@ describe('真实画布：选区、历史与参考线', () => {
     expect(vpt[0]).not.toBe(1);
     expect(editor.getState().session.viewport).toEqual({ zoom: vpt[0], x: vpt[4], y: vpt[5] });
   });
+
+  it('元素拖出画板后内容被裁掉，选框和控制点仍可见', async () => {
+    const { editor, canvas } = setup([createWorkareaPlugin(), createCustomPlugin()]);
+    await flush();
+    await expect.poll(() => Boolean(canvas.clipPath)).toBe(true);
+
+    editor.commands.addRect(rect('r1', 80, 120, 100, 60, { fill: '#2563eb' }));
+    editor.select(['r1']);
+    editor.commands.updateElement('r1', { x: -180, y: 140 });
+    canvas.requestRenderAll();
+    await flush();
+
+    const sampleScene = (x: number, y: number) => {
+      const vpt = canvas.viewportTransform;
+      const scaleX = canvas.lowerCanvasEl.width / canvas.getWidth();
+      const scaleY = canvas.lowerCanvasEl.height / canvas.getHeight();
+      const px = Math.round((x * vpt[0] + vpt[4]) * scaleX);
+      const py = Math.round((y * vpt[3] + vpt[5]) * scaleY);
+      return [...canvas.getContext().getImageData(px, py, 1, 1).data];
+    };
+    const controlPainted = (point: { x: number; y: number }) => {
+      const scaleX = canvas.lowerCanvasEl.width / canvas.getWidth();
+      const scaleY = canvas.lowerCanvasEl.height / canvas.getHeight();
+      const cx = Math.round(point.x * scaleX);
+      const cy = Math.round(point.y * scaleY);
+      const radius = Math.max(4, Math.ceil(6 * scaleX));
+      const { data } = canvas.getContext().getImageData(cx - radius, cy - radius, radius * 2 + 1, radius * 2 + 1);
+      for (let i = 0; i < data.length; i += 4) {
+        // 选框主色 #3782F7，或控制点白底；透明/灰底都不算
+        const [r, g, b, a] = [data[i], data[i + 1], data[i + 2], data[i + 3]];
+        if (a < 200) continue;
+        if (b > 180 && r < 120 && g > 80 && g < 190) return true;
+        if (r > 240 && g > 240 && b > 240) return true;
+      }
+      return false;
+    };
+
+    const active = canvas.getActiveObject()!;
+    expect(canvas.controlsAboveOverlay).toBe(true);
+    expect((active as any).__ydesignId).toBe('r1');
+    // 画板外的矩形填充被 clipPath 裁掉
+    const outsideFill = sampleScene(-130, 170);
+    expect(outsideFill[2] > 180 && outsideFill[0] < 80).toBe(false);
+    // 上中、右中控制点都在画板外，必须还能看见
+    expect(active.oCoords.mt.x).toBeLessThan(canvas.viewportTransform[4]);
+    expect(active.oCoords.mr.x).toBeLessThan(canvas.viewportTransform[4]);
+    expect(controlPainted(active.oCoords.mt)).toBe(true);
+    expect(controlPainted(active.oCoords.mr)).toBe(true);
+  });
 });
 
 describe('真实画布：hover 外框高亮', () => {

@@ -125,6 +125,6 @@ const editor = createEditor({ renderer, defaultPlugins: false });
 - [SidePanel](../../packages/react-editor/src/side-panel/side-panel.tsx) 已支持 Section 对象和名称，顶层应用仍按名称过滤。目标是按实例传入有稳定 ID 的有序列表，支持插入、替换和移除，不修改共享的 `DEFAULT_SECTIONS`。
 - [Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 当前用模块级类型注册表和 `components`。目标是实例级工具栏映射和有类型的 Slots：`undefined` 用默认值，`null` 隐藏，组件值替换。业务面板可复用[基础控件](../../packages/react-editor/src/components/ui)，不必访问 Renderer。
 - [全局样式](../../packages/react-editor/src/styles/globals.css) 使用 `:root` 和 `.dark`，[主题模块](../../packages/react-editor/src/theme/themes.ts) 写 `document.documentElement`。目标是在编辑器根节点设置模式和 `--yd-*` 变量，局部映射现有语义变量。提供预设 CSS、稳定的 `data-slot` 及实例内 Portal 容器，覆盖[弹出层](../../packages/react-editor/src/components/ui/popover.tsx)等脱离原 DOM 层级的内容。
-- 选框、控制点、标尺和参考线通过语义化画布样式传给 Renderer。样式变更不改设计稿、不入历史。**页面背景色是设计内容，工作区底色是主题**。
+- 选框、控制点、标尺和参考线通过语义化画布样式传给 Renderer。样式变更不改设计稿、不入历史。**页面背景色是设计内容，工作区底色是主题**。画板会裁掉工作区外的元素内容，选框和控制点保持可见，避免元素拖出画板后找不回来。
 
 可延后决定：External Store 的内部库、快照与增量历史的取舍、是否移除 MST 或 styled-components。先验证数据同步、插件生命周期和实例隔离，再按实际成本选择实现。

@@ -157,7 +157,7 @@ editor.commands.applyInpaintResult(resultUrl);
 
 | 插件 | 作用 |
 | --- | --- |
-| `createWorkareaPlugin` | 画板、背景、工作区外框选 |
+| `createWorkareaPlugin` | 画板、背景、工作区外框选。画板外的元素内容会被裁掉，选框和控制点仍显示在画板外 |
 | `createCustomPlugin` | 选框主题、Shift 旋转吸附、hover 外框 |
 | `createZoomPlugin` / `createResizePlugin` | 画布缩放与容器尺寸 |
 | `createRulerPlugin` / `createGuidelinesPlugin` | 标尺、参考线、吸附 |

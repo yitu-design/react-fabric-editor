@@ -255,6 +255,8 @@ export class FabricRenderer implements Renderer {
       width,
       height,
       preserveObjectStacking: true,
+      // 画板 clipPath 会裁掉工作区外的内容；控制点画在裁剪之后，拖出画板后仍能看到选框并拖回来。
+      controlsAboveOverlay: true,
     });
     this.canvas = canvas;
     this.bindCanvasEvents(canvas);
