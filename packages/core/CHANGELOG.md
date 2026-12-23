@@ -10,6 +10,7 @@
 - 图片能力接到文档：滤镜覆盖旧版全集，未知 `type` 原样保存；无蒙版描边沿透明像素轮廓绘制；消除笔提供 `startInpaint` / `exportInpaint` / `applyInpaintResult`，结果写回 `src` 并可撤销。
 - 开发者 API 见包内 README。
 - 图片支持圆角。矩形、图形和图片支持描边位置 `inside` / `center` / `outside`。存储格式升到 `schemaVersion: "2.1.0"`，`2.0.0` 文件继续可读。
+- 描边位置相对元素几何框（控制器框）。外部描边时，圆角图片仍按圆角裁切。
 
 ## 0.4.4
 

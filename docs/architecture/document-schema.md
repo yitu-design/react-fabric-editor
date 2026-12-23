@@ -73,7 +73,7 @@ v2 JSON 是唯一的存储格式。源码以 [`packages/core/src/models/schema.t
 | `strokeDash` | 实线段与间隔，单位为描边宽度的倍数；缺省为实线 |
 | `strokeCap` | `butt` / `round` / `square`，缺省 `butt` |
 | `strokeJoin` | `miter` / `round` / `bevel`，缺省 `miter` |
-| `strokeAlign` | `inside` / `center` / `outside`。矩形和图形缺省 `center`；无蒙版图片缺省 `outside`；有蒙版图片缺省 `center`。直线和文字不使用 |
+| `strokeAlign` | `inside` / `center` / `outside`。位置相对元素几何框（控制器框），不随描边加宽选框。矩形和图形缺省 `center`；无蒙版图片缺省 `outside`；有蒙版图片缺省 `center`。直线和文字不使用 |
 
 ## 5. 元素类型
 

@@ -42,7 +42,7 @@ import { getFontFaceCss, getFontQueries, isFontReady, loadFontFace, registerFont
 import { assertCanvasSize, exportTiledPng, prepareForExport, renderRegion } from './export-canvas';
 import { createFabricFilters } from './image-filters';
 import { bindMaskedImageStroke, createImageClipPath, hasImageCornerRadius } from './image-mask';
-import { bindStrokeAlign, setObjectStrokeAlign } from './stroke-align';
+import { bindStrokeAlign, bindStrokeGeometryBox, setObjectStrokeAlign } from './stroke-align';
 import { patchImageRender } from '../../handlers/ImageStrokeHandler';
 import { LineObject } from './line-object';
 import { PARAM_ACTION } from './param-control';
@@ -728,9 +728,11 @@ export class FabricRenderer implements Renderer {
     if (el.type === 'rect') {
       obj = new Rect();
       bindStrokeAlign(obj);
+      bindStrokeGeometryBox(obj);
     } else if (el.type === 'shape') {
       obj = this.createShape(el);
       bindStrokeAlign(obj);
+      bindStrokeGeometryBox(obj);
     } else if (el.type === 'line') {
       obj = new LineObject();
     } else if (el.type === 'group') {
@@ -949,6 +951,7 @@ export class FabricRenderer implements Renderer {
     placeholder.width = Math.max(1, Math.min(2048, Math.round(el.width)));
     placeholder.height = Math.max(1, Math.min(2048, Math.round(el.height)));
     const img = new FabricImage(placeholder);
+    bindStrokeGeometryBox(img);
     bindMaskedImageStroke(img, () => {
       const model = this.models.get(img);
       return model?.type === 'image' ? model : undefined;

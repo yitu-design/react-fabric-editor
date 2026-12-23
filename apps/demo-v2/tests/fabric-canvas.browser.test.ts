@@ -206,6 +206,11 @@ describe('真实画布：变换回写', () => {
     canvas.renderAll();
     expect(sample(96, 140)[0]).toBeGreaterThan(200);
     expect(sample(104, 140)).toEqual([37, 99, 235]);
+    expect(sample(102, 102)).toEqual([255, 0, 0]);
+    const imageBox = objectOf(renderer, 'i');
+    imageBox.setCoords();
+    expect(imageBox.getScaledWidth()).toBeCloseTo(80);
+    expect(imageBox.getScaledHeight()).toBeCloseTo(80);
 
     editor.select(['i']);
     editor.commands.setSelectionStyle({ strokeAlign: 'inside' });
@@ -233,6 +238,10 @@ describe('真实画布：变换回写', () => {
     canvas.renderAll();
     expect(sample(238, 140)[0]).toBeGreaterThan(200);
     expect(sample(242, 140)[0]).toBeGreaterThan(200);
+    const rectBox = objectOf(renderer, 'r');
+    rectBox.setCoords();
+    expect(rectBox.getScaledWidth()).toBeCloseTo(80);
+    expect(rectBox.getScaledHeight()).toBeCloseTo(80);
     expect(element(editor, 'i')).toMatchObject({ rx: 24, ry: 24, strokeAlign: 'inside' });
     expect(element(editor, 'r')).toMatchObject({ strokeAlign: 'center' });
   });

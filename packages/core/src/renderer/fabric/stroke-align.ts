@@ -1,12 +1,14 @@
-import { Ellipse, Path, Polygon, Rect, type FabricObject } from 'fabric';
+import { Ellipse, Path, Point, Polygon, Rect, type FabricObject } from 'fabric';
 import type { StrokeAlign } from '../../models/schema';
 
 const ALIGN_KEY = '__ydesignStrokeAlign';
 const BOUND_KEY = '__ydesignStrokeAlignBound';
+const BOX_KEY = '__ydesignStrokeBox';
 
 type AlignObject = FabricObject & {
   [ALIGN_KEY]?: StrokeAlign;
   [BOUND_KEY]?: boolean;
+  [BOX_KEY]?: boolean;
 };
 
 /** 把文档圆角画成与 Fabric Rect 相同的路径，供裁切和描边共用 */
@@ -114,6 +116,35 @@ export function setObjectStrokeAlign(obj: FabricObject, align: StrokeAlign): voi
 
 export function getObjectStrokeAlign(obj: FabricObject): StrokeAlign {
   return (obj as AlignObject)[ALIGN_KEY] ?? 'center';
+}
+
+/**
+ * 控制器框始终等于元素几何。描边只画在框的内部、中线或外部，
+ * 不把 strokeWidth 计入包围盒，否则外部/内部/居中都会相对选框错位。
+ */
+export function bindStrokeGeometryBox(obj: FabricObject): void {
+  const state = obj as AlignObject;
+  if (state[BOX_KEY]) return;
+  state[BOX_KEY] = true;
+  const target = obj as FabricObject & {
+    isStrokeAccountedForInDimensions: () => boolean;
+    _getTransformedDimensions: (options?: Record<string, unknown>) => Point;
+    _getNonTransformedDimensions: () => Point;
+    _getCacheCanvasDimensions: () => { width: number; height: number; x: number; y: number; zoomX: number; zoomY: number };
+  };
+  target.isStrokeAccountedForInDimensions = () => true;
+  const originalDims = target._getTransformedDimensions.bind(target);
+  target._getTransformedDimensions = (options = {}) => originalDims({ ...options, strokeWidth: 0 });
+  target._getNonTransformedDimensions = () => new Point(obj.width, obj.height);
+  const originalCache = target._getCacheCanvasDimensions.bind(target);
+  target._getCacheCanvasDimensions = () => {
+    const dims = originalCache();
+    const stroke = obj.stroke && obj.strokeWidth ? obj.strokeWidth : 0;
+    if (!stroke) return dims;
+    // 外部描边会伸出几何一整圈，缓存按两侧各留 strokeWidth
+    const pad = Math.ceil(stroke * 2 + 2);
+    return { ...dims, width: dims.width + pad, height: dims.height + pad, x: dims.x + pad, y: dims.y + pad };
+  };
 }
 
 /** 矩形和图形的内部 / 外部描边；居中时走 Fabric 默认绘制 */

@@ -187,7 +187,13 @@ export function paintImageStroke(
     ctx.restore();
   }
   if (align === 'outside' && options.coverInside !== false) {
+    // 重绘必须继续裁在可见形状内，否则圆角四角会被矩形原图盖回去
     ctx.save();
+    ctx.clip(shape);
+    if (el.mask && hasImageCornerRadius(el)) {
+      const { rx, ry } = imageRadius(el);
+      ctx.clip(roundedRectPath(img.width, img.height, rx / (img.scaleX || 1), ry / (img.scaleY || 1)));
+    }
     img._renderFill(ctx);
     ctx.restore();
   }

@@ -142,7 +142,7 @@ editor.commands.applyImageFilters(id, [
 ]);
 ```
 
-未知 `type` 会留在文档里，画布跳过。图片可用 `setSelectionStyle({ cornerRadius })` 设置圆角。无蒙版且无圆角时，图片描边沿透明像素轮廓绘制；有蒙版或圆角时沿可见形状绘制。矩形、图形和图片可用 `strokeAlign` 设置描边位置：`inside`、`center`、`outside`。
+未知 `type` 会留在文档里，画布跳过。图片可用 `setSelectionStyle({ cornerRadius })` 设置圆角。无蒙版且无圆角时，图片描边沿透明像素轮廓绘制；有蒙版或圆角时沿可见形状绘制。矩形、图形和图片可用 `strokeAlign` 设置描边位置：`inside`、`center`、`outside`。描边相对元素几何框绘制，控制器框不随描边加宽。
 
 消除笔需要 `createInpaintPlugin()`：
 
