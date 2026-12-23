@@ -228,13 +228,22 @@ describe('图形样式', () => {
     e.commands.setSelectionStyle({ cornerRadius: 8, strokeAlign: 'inside' });
     const [a, b] = e.getState().document.pages[0].children as any[];
     expect(a).toMatchObject({ strokeWidth: 3, stroke: '#000000', rx: 8, ry: 8, strokeAlign: 'inside' });
-    expect(b).toMatchObject({ strokeWidth: 3, rx: 8, ry: 8, strokeAlign: 'inside' });
+    expect(b).toMatchObject({ strokeWidth: 3, rx: 8, ry: 8 });
+    expect(b).not.toHaveProperty('strokeAlign');
     e.commands.undo();
     e.commands.undo();
     expect((e.getState().document.pages[0].children[0] as any).strokeWidth).toBeUndefined();
     const { revision } = e.getState();
     e.commands.setSelectionStyle({ shadow: null });
     expect(e.getState().revision).toBe(revision);
+  });
+
+  it('图片描边只接受纯色，渐变取首个颜色', () => {
+    const e = createEditor();
+    e.commands.addImage({ id: 'b', src: 'x' });
+    e.select(['b']);
+    e.commands.setSelectionStyle({ stroke: { type: 'linear', stops: [{ offset: 0, color: '#00ff00' }, { offset: 1, color: '#000000' }] }, strokeWidth: 4 });
+    expect(e.getState().document.pages[0].children[0]).toMatchObject({ stroke: '#00ff00', strokeWidth: 4 });
   });
 
   it('投影与虚线经 v2 JSON 往返保持不变', () => {

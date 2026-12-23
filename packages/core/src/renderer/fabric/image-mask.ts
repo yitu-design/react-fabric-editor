@@ -1,7 +1,7 @@
 import { Ellipse, FabricImage, Path, Polygon, Rect, type FabricObject } from 'fabric';
-import { resolveStrokeAlign, type ImageElement, type ShapeGeometry } from '../../models/schema';
+import type { ImageElement, ShapeGeometry } from '../../models/schema';
 import { getPolygonPoints, getStarPoints, shapeGeometryToSvgPath } from '../../models/shapes';
-import { roundedRectPath, strokePathAligned } from './stroke-align';
+import { roundedRectPath } from './stroke-align';
 
 const imageRadius = (el: Pick<ImageElement, 'rx' | 'ry' | 'width' | 'height' | 'scaleX' | 'scaleY'>) => {
   const maxRx = (el.width * (el.scaleX || 1)) / 2;
@@ -122,10 +122,7 @@ export function bindMaskedImageStroke(img: FabricImage, elementOf: () => ImageEl
       if (!stroke || !strokeWidth) return svg;
       img.stroke = stroke;
       img.strokeWidth = strokeWidth;
-      const path = el.mask
-        ? shapeGeometryToSvgPath(el.mask, img.width, img.height)
-        : roundedRectSvgPath(img.width, img.height, (el.rx ?? 0) / (img.scaleX || 1), (el.ry ?? el.rx ?? 0) / (img.scaleY || 1));
-      const shift = el.mask?.kind === 'path' ? pathShift(el.mask, img.width, img.height) : `translate(${-img.width / 2} ${-img.height / 2})`;
+      const { path, shift } = imageStrokeSvg(el, img);
       const fill = img.fill;
       img.fill = null;
       const style = img.getSvgStyles();
@@ -153,48 +150,77 @@ function pathShift(mask: Extract<ShapeGeometry, { kind: 'path' }>, width: number
   return `translate(${-path.pathOffset.x * sx} ${-path.pathOffset.y * sy}) scale(${sx} ${sy})`;
 }
 
-/** 沿蒙版轮廓描边。调用时上下文已处于图片局部坐标，且蒙版裁切已经完成 */
-export function paintMaskStroke(ctx: CanvasRenderingContext2D, img: FabricImage, mask: ShapeGeometry): void {
-  paintImageStroke(ctx, img, { type: 'image', mask, strokeAlign: undefined } as ImageElement);
+/** 无蒙版时描边画在圆角外侧；有蒙版时沿蒙版轮廓居中描边 */
+function imageStrokeSvg(el: ImageElement, img: FabricImage): { path: string; shift: string } {
+  if (el.mask) {
+    return {
+      path: shapeGeometryToSvgPath(el.mask, img.width, img.height),
+      shift: el.mask.kind === 'path' ? pathShift(el.mask, img.width, img.height) : `translate(${-img.width / 2} ${-img.height / 2})`,
+    };
+  }
+  const sx = Math.abs(img.scaleX || 1);
+  const sy = Math.abs(img.scaleY || 1);
+  const padX = (img.strokeWidth || 0) / 2 / sx;
+  const padY = (img.strokeWidth || 0) / 2 / sy;
+  const { rx, ry } = imageRadius(el);
+  return {
+    path: roundedRectSvgPath(img.width + padX * 2, img.height + padY * 2, rx / sx + padX, ry / sy + padY),
+    shift: `translate(${-img.width / 2 - padX} ${-img.height / 2 - padY})`,
+  };
 }
 
-/** 沿蒙版或圆角轮廓描边。外部描边画完后重绘图片，盖住伸进画面的一半 */
-export function paintImageStroke(
-  ctx: CanvasRenderingContext2D,
-  img: FabricImage,
-  el: ImageElement,
-  options: { coverInside?: boolean } = {}
-): void {
+function strokeImagePath(ctx: CanvasRenderingContext2D, img: FabricImage, path: Path2D, strokeWidth: number): void {
+  img._setLineDash(ctx, img.strokeDashArray ?? []);
+  img._setStrokeStyles(ctx, img);
+  ctx.lineWidth = strokeWidth;
+  ctx.stroke(path);
+}
+
+/** 沿蒙版轮廓描边。调用时上下文已处于图片局部坐标，且蒙版裁切已经完成 */
+export function paintMaskStroke(ctx: CanvasRenderingContext2D, img: FabricImage, mask: ShapeGeometry): void {
+  paintImageStroke(ctx, img, { type: 'image', mask } as ImageElement);
+}
+
+/**
+ * 沿蒙版或圆角轮廓做简单描边。
+ * 圆角图片把描边画在轮廓外侧，避免再重绘整图；蒙版图片沿轮廓居中描边。
+ */
+export function paintImageStroke(ctx: CanvasRenderingContext2D, img: FabricImage, el: ImageElement): void {
   if (!img.stroke || !img.strokeWidth) return;
   const shape = imageStrokePath(el, img);
   if (!shape) return;
-  const align = resolveStrokeAlign(el);
   const fill = img.fill;
   img.fill = null;
   ctx.save();
   try {
+    const strokeWidth = img.strokeWidth;
     if (img.strokeUniform) {
       const scaling = img.getObjectScaling();
-      ctx.scale(1 / (scaling.x || 1), 1 / (scaling.y || 1));
-      const scaled = new Path2D();
-      scaled.addPath(shape, new DOMMatrix().scaleSelf(scaling.x || 1, scaling.y || 1));
-      strokePathAligned(ctx, img, scaled, align);
+      if (el.mask) {
+        const sx = scaling.x || 1;
+        const sy = scaling.y || 1;
+        ctx.scale(1 / sx, 1 / sy);
+        const scaled = new Path2D();
+        scaled.addPath(shape, new DOMMatrix().scaleSelf(sx, sy));
+        strokeImagePath(ctx, img, scaled, strokeWidth);
+      } else {
+        const sx = Math.abs(scaling.x) || 1;
+        const sy = Math.abs(scaling.y) || 1;
+        ctx.scale(1 / sx, 1 / sy);
+        const { rx, ry } = imageRadius(el);
+        const pad = strokeWidth / 2;
+        strokeImagePath(ctx, img, roundedRectPath(img.width * sx + strokeWidth, img.height * sy + strokeWidth, rx + pad, ry + pad), strokeWidth);
+      }
+    } else if (el.mask) {
+      strokeImagePath(ctx, img, shape, strokeWidth);
     } else {
-      strokePathAligned(ctx, img, shape, align);
+      const { rx, ry } = imageRadius(el);
+      const padX = strokeWidth / 2 / Math.abs(img.scaleX || 1);
+      const padY = strokeWidth / 2 / Math.abs(img.scaleY || 1);
+      strokeImagePath(ctx, img, roundedRectPath(img.width + padX * 2, img.height + padY * 2, rx / Math.abs(img.scaleX || 1) + padX, ry / Math.abs(img.scaleY || 1) + padY), strokeWidth);
     }
   } finally {
     img.fill = fill;
-    ctx.restore();
-  }
-  if (align === 'outside' && options.coverInside !== false) {
-    // 重绘必须继续裁在可见形状内，否则圆角四角会被矩形原图盖回去
-    ctx.save();
-    ctx.clip(shape);
-    if (el.mask && hasImageCornerRadius(el)) {
-      const { rx, ry } = imageRadius(el);
-      ctx.clip(roundedRectPath(img.width, img.height, rx / (img.scaleX || 1), ry / (img.scaleY || 1)));
-    }
-    img._renderFill(ctx);
     ctx.restore();
   }
 }

@@ -23,7 +23,7 @@ const SUPPORTED_STYLES: Record<DesignElement['type'], readonly StyleKey[]> = {
   rect: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'strokeAlign', 'cornerRadius', 'shadow'],
   shape: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'strokeAlign', 'shadow'],
   line: ['stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'startMarker', 'endMarker', 'shadow'],
-  image: ['stroke', 'strokeWidth', 'strokeDash', 'strokeAlign', 'cornerRadius', 'shadow'],
+  image: ['stroke', 'strokeWidth', 'strokeDash', 'cornerRadius', 'shadow'],
   text: ['fill', 'stroke', 'strokeWidth', 'shadow'],
   group: ['shadow'],
   unknown: [],
@@ -45,8 +45,8 @@ export function resolveStylePatch(el: DesignElement, patch: StylePatch): Partial
   if (has('fill')) next.fill = normalizePaint(patch.fill, '#cccccc');
   if (has('stroke')) {
     const stroke = normalizePaint(patch.stroke, '#000000');
-    // 直线只支持纯色，多选时设置渐变取其首个颜色
-    next.stroke = el.type === 'line' && typeof stroke !== 'string' ? (stroke.stops[0]?.color ?? '#000000') : stroke;
+    // 直线和图片只支持纯色描边，多选时设置渐变取其首个颜色
+    next.stroke = (el.type === 'line' || el.type === 'image') && typeof stroke !== 'string' ? (stroke.stops[0]?.color ?? '#000000') : stroke;
   }
   if (has('strokeWidth')) {
     next.strokeWidth = nonNegative(patch.strokeWidth!);

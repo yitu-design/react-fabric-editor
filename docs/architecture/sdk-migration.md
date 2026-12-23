@@ -2,7 +2,7 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-23，**core 公开入口已切到 v2**。`@ydesign/core` 导出无头内核、`FabricRenderer` 与 Fabric 插件；旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。文档只读写 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集、透明图轮廓描边和消除笔命令已接到 v2。图片圆角与封闭轮廓的描边位置已加入，`schemaVersion` 升到 `2.1.0`。描边相对控制器框绘制；外部描边时圆角图片保持圆角裁切。
+- **当前阶段**：2026-12-23，**core 公开入口已切到 v2**。`@ydesign/core` 导出无头内核、`FabricRenderer` 与 Fabric 插件；旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。文档只读写 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集、透明图轮廓描边和消除笔命令已接到 v2。图片圆角已加入，矩形和图形可设置描边位置，`schemaVersion` 升到 `2.1.0`。描边相对控制器框绘制。图片描边只接受纯色，不提供位置设置。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。实验目录 `apps/demo-react-fabric` 已移除，不再作为验证入口。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
@@ -185,7 +185,7 @@ pnpm --filter demo typecheck
 
 9. **页面背景：纯色透明度、渐变与棋盘格底纹**
    - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。
-   - `updatePage({ background })` 接受完整 `Paint` 并可带 `mergeKey`（背景透明度/角度滑杆连续调整合并为一条历史）；矩形与图片描边同样支持渐变填充。
+   - `updatePage({ background })` 接受完整 `Paint` 并可带 `mergeKey`（背景透明度/角度滑杆连续调整合并为一条历史）；矩形描边支持渐变，图片描边只接受纯色。
    - 渲染：画板模式下渐变写入 `workarea.fill`；非画板模式下百分比坐标的渐变不能直接用作画布 `backgroundColor`（Fabric 不按画布尺寸换算坐标，只在左上小区域渐变），改由页面尺寸的底色层承接。含透明成分时额外铺棋盘格底纹（`Pattern` 矩形，`excludeFromExport` 排除 JSON/SVG，导出位图时由自定义 `render` 跳过）。仅改背景不会重置缩放和位置，页面尺寸变化才重新适配。
    - `demo-v2` 新增背景控件：纯色/渐变切换、背景透明度滑杆（含一键透明）、渐变类型、起止色与各自透明度、角度；均只依赖公开 hooks 与 `updatePage` 命令。
 
@@ -270,7 +270,7 @@ pnpm --filter demo typecheck
 25. **文档格式定稿**
    - v1.0.0 的存储格式定为 `schemaVersion: "2.0.0"`。字段清单、缺省值和兼容规则见 [`document-schema.md`](./document-schema.md)。
    - 本次冻结：公共几何（含 `skewX` / `skewY`）、`rect` / `shape` / `line` / `text` / `image` / `group`、`geometry`、`originalSrc`、`crop`、`mask`、已知滤镜、字体与 `custom`。
-   - 图形内文字、多边形/星形圆角、节点编辑、布尔运算以后只以新增可选字段加入。图片圆角与描边位置已作为可选字段加入 `2.1.0`。
+   - 图形内文字、多边形/星形圆角、节点编辑、布尔运算以后只以新增可选字段加入。图片圆角，以及矩形和图形的描边位置，已作为可选字段加入 `2.1.0`。
    - 往返测试见 [`packages/core/src/__tests__/document-schema.test.ts`](../../packages/core/src/__tests__/document-schema.test.ts)。
 
 **v1.0.0 前的已知缺口**：默认入口仍是旧 Fabric + MST 路径；`demo-v2` 尚未接入消除笔、上传与 PSD。图形内文字、节点编辑与布尔运算可放到之后。

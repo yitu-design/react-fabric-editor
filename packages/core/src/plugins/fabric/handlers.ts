@@ -323,7 +323,7 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         const shape = model.mask
           ? createMaskPath2D(model.mask, this.width, this.height)
           : roundedRectPath(this.width, this.height, (model.rx ?? 0) / (this.scaleX || 1), (model.ry ?? model.rx ?? 0) / (this.scaleY || 1));
-        paintImageStroke(ctx2d, this, model, { coverInside: false });
+        paintImageStroke(ctx2d, this, model);
         // 内半边会被图片盖住，线宽加倍后露出的外半边与裁剪框边线同粗
         ctx2d.lineWidth *= 2;
         ctx2d.stroke(shape);

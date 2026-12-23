@@ -179,7 +179,7 @@ describe('真实画布：变换回写', () => {
     expect(at(200, 200)).toEqual([0, 255, 0]);
   });
 
-  it('图片圆角裁掉四角，描边位置可设为内部、居中或外部', async () => {
+  it('图片圆角裁掉四角，描边画在圆角外侧；矩形仍可设置描边位置', async () => {
     const { editor, renderer } = setup();
     editor.commands.updatePage({ background: '#ffffff' });
     const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#2563eb"/></svg>')}`;
@@ -201,23 +201,19 @@ describe('真实画布：变换回写', () => {
     expect(sample(140, 140)).toEqual([37, 99, 235]);
 
     editor.select(['i']);
-    editor.commands.setSelectionStyle({ stroke: '#ff0000', strokeWidth: 10, strokeAlign: 'outside' });
+    editor.commands.setSelectionStyle({ stroke: '#ff0000', strokeWidth: 10, strokeAlign: 'inside' });
     canvas.discardActiveObject();
     canvas.renderAll();
     expect(sample(96, 140)[0]).toBeGreaterThan(200);
     expect(sample(104, 140)).toEqual([37, 99, 235]);
     expect(sample(102, 102)).toEqual([255, 0, 0]);
+    expect(sample(196, 140)).toEqual([255, 255, 255]);
     const imageBox = objectOf(renderer, 'i');
     imageBox.setCoords();
     expect(imageBox.getScaledWidth()).toBeCloseTo(80);
     expect(imageBox.getScaledHeight()).toBeCloseTo(80);
-
-    editor.select(['i']);
-    editor.commands.setSelectionStyle({ strokeAlign: 'inside' });
-    canvas.discardActiveObject();
-    canvas.renderAll();
-    expect(sample(96, 140)).toEqual([255, 255, 255]);
-    expect(sample(104, 140)[0]).toBeGreaterThan(200);
+    expect(element(editor, 'i')).toMatchObject({ rx: 24, ry: 24, stroke: '#ff0000', strokeWidth: 10 });
+    expect(element(editor, 'i')).not.toHaveProperty('strokeAlign');
 
     editor.commands.addRect(rect('r', 240, 100, 80, 80, { fill: '#2563eb' }));
     editor.select(['r']);
@@ -242,7 +238,6 @@ describe('真实画布：变换回写', () => {
     rectBox.setCoords();
     expect(rectBox.getScaledWidth()).toBeCloseTo(80);
     expect(rectBox.getScaledHeight()).toBeCloseTo(80);
-    expect(element(editor, 'i')).toMatchObject({ rx: 24, ry: 24, strokeAlign: 'inside' });
     expect(element(editor, 'r')).toMatchObject({ strokeAlign: 'center' });
   });
 

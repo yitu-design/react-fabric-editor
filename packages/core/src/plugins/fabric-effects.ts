@@ -24,8 +24,9 @@ export function createFabricEffectsPlugin(): EditorPlugin {
       });
 
       ctx.registerCommand('applyImageStroke', (id: string, stroke: Paint, strokeWidth: number) => {
+        const color = typeof stroke === 'string' ? stroke : (stroke.stops[0]?.color ?? '#000000');
         ctx.transaction(tx => {
-          tx.updateElement(id, { stroke, strokeWidth } as any);
+          tx.updateElement(id, { stroke: color, strokeWidth } as any);
         });
       });
     },

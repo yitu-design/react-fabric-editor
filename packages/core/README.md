@@ -109,7 +109,7 @@ editor.loadDocument(editor.toJSON());
 | `lockSelection` / `unlockSelection` | 锁定 / 解锁 |
 | `flipSelection('horizontal' \| 'vertical')` | 翻转 |
 | `rotateSelection(angle)` | 绕选区中心旋转 |
-| `setSelectionStyle(patch)` | 填充、描边、虚线、描边位置、圆角、投影 |
+| `setSelectionStyle(patch)` | 填充、描边、虚线、圆角、投影；矩形和图形还可设置描边位置 |
 | `setSelectionOpacity(value)` | `0 ~ 1` |
 | `setTextStyle` / `toggleTextStyle` | 文字整体或局部样式 |
 | `startTextEditing` / `stopTextEditing` | 进入或结束文字编辑 |
@@ -142,7 +142,7 @@ editor.commands.applyImageFilters(id, [
 ]);
 ```
 
-未知 `type` 会留在文档里，画布跳过。图片可用 `setSelectionStyle({ cornerRadius })` 设置圆角。无蒙版且无圆角时，图片描边沿透明像素轮廓绘制；有蒙版或圆角时沿可见形状绘制。矩形、图形和图片可用 `strokeAlign` 设置描边位置：`inside`、`center`、`outside`。描边相对元素几何框绘制，控制器框不随描边加宽。
+未知 `type` 会留在文档里，画布跳过。图片可用 `setSelectionStyle({ cornerRadius })` 设置圆角。图片描边只接受纯色：无蒙版且无圆角时沿透明像素轮廓外侧绘制；有圆角时沿圆角外侧绘制；有蒙版时沿蒙版轮廓居中绘制。矩形和图形可用 `strokeAlign` 设置描边位置：`inside`、`center`、`outside`。描边相对元素几何框绘制，控制器框不随描边加宽。
 
 消除笔需要 `createInpaintPlugin()`：
 

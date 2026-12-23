@@ -771,15 +771,16 @@ export class FabricRenderer implements Renderer {
 
     if (el.type === 'rect' || el.type === 'shape' || el.type === 'line' || el.type === 'text' || (el.type === 'image' && (el.mask || hasImageCornerRadius(el)))) {
       const strokeWidth = el.strokeWidth ?? 0;
+      const imageStroke = el.type === 'image' ? (typeof el.stroke === 'string' ? el.stroke : el.stroke?.stops[0]?.color) : undefined;
       obj.set({
-        stroke: el.stroke ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
+        stroke: el.type === 'image' ? imageStroke : el.stroke ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
         strokeWidth,
         strokeDashArray: 'strokeDash' in el ? (el.strokeDash?.map(n => n * strokeWidth) ?? null) : null,
         // 缩放过程中描边保持文档中的粗细
         strokeUniform: true,
       });
     }
-    if (el.type === 'rect' || el.type === 'shape' || el.type === 'image') {
+    if (el.type === 'rect' || el.type === 'shape') {
       setObjectStrokeAlign(obj, resolveStrokeAlign(el));
     }
     if (el.type === 'rect' || el.type === 'shape' || el.type === 'line') {
@@ -935,6 +936,8 @@ export class FabricRenderer implements Renderer {
       scaleX: (el.width * el.scaleX) / width,
       scaleY: (el.height * el.scaleY) / height,
       clipPath: createImageClipPath(el, width, height, (el.width * el.scaleX) / width, (el.height * el.scaleY) / height),
+      // 圆角和蒙版每帧都要重绘裁切，关掉缓存可避免拖动圆角时反复重建缓存
+      objectCaching: !(el.mask || hasImageCornerRadius(el)),
       dirty: true,
     });
     const imageObj = img as FabricImage & { maskGeometry?: ImageElement['mask']; __ydesignImage?: ImageElement };
@@ -1026,7 +1029,7 @@ export class FabricRenderer implements Renderer {
       enabled: Boolean(color && width > 0),
       color: color || '#000000',
       width,
-      align: resolveStrokeAlign(el),
+      align: 'outside',
     });
   }
 

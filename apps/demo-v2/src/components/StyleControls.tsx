@@ -362,7 +362,7 @@ export function ShapeStyleBar() {
   );
 }
 
-/** 选中图片时的描边位置与圆角 */
+/** 选中图片时的纯色描边与圆角 */
 export function ImageStyleBar() {
   const setStyle = useSetStyle();
   const image = useStyleTarget('stroke') as ImageElement | undefined;
@@ -370,7 +370,7 @@ export function ImageStyleBar() {
 
   const strokeWidth = image.strokeWidth ?? 0;
   const maxRadius = Math.round(Math.min(image.width * image.scaleX, image.height * image.scaleY) / 2);
-  const stroke: Paint = image.stroke ?? '#000000';
+  const stroke: Paint = typeof image.stroke === 'string' ? image.stroke : (image.stroke?.stops[0]?.color ?? '#000000');
 
   return (
     <>
@@ -390,8 +390,7 @@ export function ImageStyleBar() {
           ))}
         </div>
         <Slider label="描边宽度" max={100} value={strokeWidth} onChange={v => setStyle({ strokeWidth: v })} />
-        {strokeWidth > 0 && <StrokeAlignButtons value={resolveStrokeAlign(image)} onChange={strokeAlign => setStyle({ strokeAlign })} />}
-        {strokeWidth > 0 && <PaintEditor name="描边" value={stroke} onChange={next => setStyle({ stroke: next })} />}
+        {strokeWidth > 0 && <PaintEditor name="描边" value={stroke} solidOnly onChange={next => setStyle({ stroke: next })} />}
       </Popover>
       <Popover label="圆角">
         <Slider label="圆角大小" max={maxRadius} value={image.rx ?? 0} onChange={v => setStyle({ cornerRadius: v })} />

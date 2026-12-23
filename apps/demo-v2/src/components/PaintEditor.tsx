@@ -68,11 +68,13 @@ interface PaintEditorProps {
   value: Paint;
   /** continuous 为 true 表示滑杆等连续输入，可合并历史 */
   onChange: (paint: Paint, continuous: boolean) => void;
+  /** 只编辑纯色，不提供渐变 */
+  solidOnly?: boolean;
 }
 
 /** 通用填充编辑：纯色（含透明度）/ 渐变起止色、角度与类型 */
-export function PaintEditor({ name, value: paint, onChange }: PaintEditorProps) {
-  const gradient: GradientPaint | null = typeof paint === 'string' ? null : paint;
+export function PaintEditor({ name, value: paint, onChange, solidOnly = false }: PaintEditorProps) {
+  const gradient: GradientPaint | null = solidOnly || typeof paint === 'string' ? null : paint;
   const solid: ColorParts = gradient ? parseColor(gradient.stops[0]?.color ?? '#ffffff') : parseColor(paint as string);
   const stops: [ColorParts, ColorParts] = gradient
     ? [parseColor(gradient.stops[0]?.color ?? '#ffffff'), parseColor(gradient.stops[gradient.stops.length - 1]?.color ?? '#2563eb')]
@@ -120,28 +122,30 @@ export function PaintEditor({ name, value: paint, onChange }: PaintEditorProps) 
 
   return (
     <div style={{ marginBottom: 8 }}>
-      <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-        <button aria-pressed={!gradient} style={tabStyle(!gradient)} onClick={() => !gradient || setSolid(solid.hex, solid.alpha)}>
-          纯色
-        </button>
-        <button
-          aria-pressed={Boolean(gradient)}
-          style={tabStyle(Boolean(gradient))}
-          onClick={() =>
-            gradient ||
-            setPaint({
-              type: 'linear',
-              angle: 0,
-              stops: [
-                { offset: 0, color: toCssColor(solid) },
-                { offset: 1, color: '#2563eb' },
-              ],
-            })
-          }
-        >
-          渐变
-        </button>
-      </div>
+      {!solidOnly && (
+        <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+          <button aria-pressed={!gradient} style={tabStyle(!gradient)} onClick={() => !gradient || setSolid(solid.hex, solid.alpha)}>
+            纯色
+          </button>
+          <button
+            aria-pressed={Boolean(gradient)}
+            style={tabStyle(Boolean(gradient))}
+            onClick={() =>
+              gradient ||
+              setPaint({
+                type: 'linear',
+                angle: 0,
+                stops: [
+                  { offset: 0, color: toCssColor(solid) },
+                  { offset: 1, color: '#2563eb' },
+                ],
+              })
+            }
+          >
+            渐变
+          </button>
+        </div>
+      )}
 
       <div
         role="img"
