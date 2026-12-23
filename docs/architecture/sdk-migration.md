@@ -2,15 +2,15 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-21，**P0–P5.2 全部完成**（P5.3 默认入口切换与旧 API 弃用窗口按规则保留显式确认，未删除旧兼容层）。全套无头内核、内置 `FabricRenderer`、通用/专用插件、React Hooks 绑定、实例级主题隔离与跨包集成测试均已就绪并通过验证。
-- **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。
+- **当前阶段**：2026-12-23，**P0–P5.2 与 v2 功能收口进行中**。无头内核、`FabricRenderer`、插件、React Hooks 与 `demo-v2` 已可用；文档格式已按 v1.0.0 定稿（见 [document-schema.md](./document-schema.md)）。P5.3 默认入口切换与旧 API 弃用窗口仍待确认，旧兼容层未删除。
+- **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。实验目录 `apps/demo-react-fabric` 已移除，不再作为验证入口。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
-  - `pnpm test` 全部通过（40/40）：[core 文档兼容测试](../../packages/core/src/document/__tests__/document-compat.test.ts) 8/8、[core P1 无头内核测试](../../packages/core/src/__tests__/headless-core.test.ts) 8/8、[core P2 渲染与变换测试](../../packages/core/src/__tests__/p2-renderer-transform.test.ts) 5/5、[core P3 插件与多页测试](../../packages/core/src/__tests__/p3-plugins-multipage.test.ts) 5/5、[react-editor Store 兼容测试](../../packages/react-editor/src/store/__tests__/store-compat.test.ts) 5/5、[react-editor P4 Hooks 与主题测试](../../packages/react-editor/src/hooks/__tests__/hooks-and-theme.test.tsx) 3/3、[react-editor P5 端到端集成测试](../../packages/react-editor/src/__tests__/p5-integration.test.tsx) 2/2、[PSD 转换测试](../../packages/psd-import/src/psd-to-json.test.ts) 4/4。
-  - `pnpm --filter @ydesign/core --filter @ydesign/react-editor --filter @ydesign/psd-import typecheck` 与 `pnpm build:libs` 全部通过。
-  - 已通过 P5.1 自动化断言验证 `packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用；根入口 `@ydesign/core` 正常导出 `FabricRenderer`；`@ydesign/react-editor/hooks` 与旧 `createStore` 并存可用。
+  - `pnpm test` 全部通过（134/134）：`core` 120 + `react-editor` 10 + `psd-import` 4。文档格式往返见 [document-schema.test.ts](../../packages/core/src/__tests__/document-schema.test.ts)。
+  - `pnpm typecheck`、`pnpm build:libs` 与 `pnpm --filter demo-v2 build` 全部通过。真实浏览器集成测试 120/120 通过。
+  - `packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用；根入口 `@ydesign/core` 正常导出 `FabricRenderer`；`@ydesign/react-editor/hooks` 与旧 `createStore` 并存可用。
   - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败，详见 [P0 验收记录](#p0-验收记录)。
-- **下一项最小任务**：P5.3（由业务侧确认弃用窗口、剩余调用方与是否将默认入口切换至 v2 无头内核；同时可安排修复 P0 记录的 4 项旧运行时缺陷）。
+- **下一项最小任务**：确认 v1.0.0 是否切换默认入口到 v2；在此之前可继续补 `demo-v2` 相对旧编辑器的缺口（消除笔、上传、PSD）。
 - **优先阅读**：[P5 集成测试](../../packages/react-editor/src/__tests__/p5-integration.test.tsx)、[React Hooks 入口](../../packages/react-editor/src/hooks/index.tsx)、[无头内核入口](../../packages/core/src/headless.ts)。
 - **未决事项**：P0 4 项已知缺陷的修复排期；P5.3 默认入口切换与旧 API 弃用窗口确认。
 - **当前回退点**：原有 Fabric + MST 路径仍为默认入口，新旧入口完全并行兼容。
@@ -180,7 +180,7 @@ pnpm --filter demo typecheck
 8. **最新验证基线**
    - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（120 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
-   - `pnpm build:libs`、`pnpm test`（132/132 通过：`core` 118 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+   - `pnpm build:libs`、`pnpm test`（134/134 通过：`core` 120 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
 9. **页面背景：纯色透明度、渐变与棋盘格底纹**
    - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。
@@ -266,4 +266,10 @@ pnpm --filter demo typecheck
    - **解组**：用与 Fabric 一致的矩阵合成与分解写回子元素；直线仍变换两端点，不引入斜切。对齐、组合包围盒与多选镜像计入斜切。
    - **渲染与导入导出**：渲染器同步并回写斜切；拖动后不会丢掉。v2 JSON 原样保存；旧格式读写 `skewX` / `skewY`，有斜切时不再把缩放折进宽高。画布回写按 Fabric 的分解结果保存为 `skewX`（`skewY` 折算进去）。
 
-**v1.0.0 前的已知缺口**：数据字段（含 `geometry` / `line` / `originalSrc` / `skewX` / `skewY`）需在发布前定稿；图形内文字、节点编辑与布尔运算可放到之后。
+25. **文档格式定稿**
+   - v1.0.0 的存储格式定为 `schemaVersion: "2.0.0"`。字段清单、缺省值和兼容规则见 [`document-schema.md`](./document-schema.md)。
+   - 本次冻结：公共几何（含 `skewX` / `skewY`）、`rect` / `shape` / `line` / `text` / `image` / `group`、`geometry`、`originalSrc`、`crop`、`mask`、已知滤镜、字体与 `custom`。
+   - 图形内文字、多边形/星形圆角、节点编辑、描边居内/居外、布尔运算以后只以新增可选字段加入，届时升到 `2.1.0`。
+   - 往返测试见 [`packages/core/src/__tests__/document-schema.test.ts`](../../packages/core/src/__tests__/document-schema.test.ts)。
+
+**v1.0.0 前的已知缺口**：默认入口仍是旧 Fabric + MST 路径；`demo-v2` 尚未接入消除笔、上传与 PSD。图形内文字、节点编辑与布尔运算可放到之后。
