@@ -988,7 +988,7 @@ export class FabricRenderer implements Renderer {
     this.canvas?.requestRenderAll();
   }
 
-  private applyFiltersToImage(img: FabricImage, specs?: ReadonlyArray<Record<string, unknown>>): void {
+  private applyFiltersToImage(img: FabricImage, specs?: ImageElement['filters']): void {
     if (!specs || specs.length === 0) {
       img.filters = [];
       img.applyFilters();

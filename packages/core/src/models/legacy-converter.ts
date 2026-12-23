@@ -13,6 +13,7 @@ import {
   type DesignPage,
   type EditorDocument,
   type GroupElement,
+  type ImageFilter,
   type LineElement,
   type Paint,
   type RectElement,
@@ -62,6 +63,21 @@ function legacyStrokeDash(obj: Record<string, unknown>): number[] | undefined {
 }
 
 const num = (value: unknown, fallback: number) => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
+
+/** 旧格式滤镜原样读入；缺少 `type` 的项补成 `unknown`，避免丢掉附加字段 */
+function cloneImageFilters(value: unknown): ImageFilter[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const filters: ImageFilter[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const raw = deepClone(item as Record<string, unknown>);
+    filters.push({
+      ...raw,
+      type: typeof raw.type === 'string' && raw.type ? raw.type : 'unknown',
+    });
+  }
+  return filters;
+}
 
 /** Fabric 6+ 序列化的类型名首字母大写（`Rect`、`IText`），更早版本为小写或带连字符，统一后再判断 */
 const legacyType = (type: unknown) => (typeof type === 'string' ? type.toLowerCase().replace(/-/g, '') : 'unknown');
@@ -364,7 +380,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
           ? { x: obj.cropX, y: obj.cropY, width: size.width, height: size.height }
           : undefined,
       ...legacyImageMask(obj, size),
-      filters: Array.isArray(obj.filters) ? deepClone(obj.filters as Record<string, unknown>[]) : undefined,
+      filters: cloneImageFilters(obj.filters),
     };
   }
 

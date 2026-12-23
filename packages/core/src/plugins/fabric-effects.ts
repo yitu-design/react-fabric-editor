@@ -1,4 +1,4 @@
-import type { ImageCrop, Paint } from '../models/schema';
+import type { ImageCrop, ImageFilter, Paint } from '../models/schema';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
 
 /**
@@ -17,7 +17,7 @@ export function createFabricEffectsPlugin(): EditorPlugin {
         });
       });
 
-      ctx.registerCommand('applyImageFilters', (id: string, filters: ReadonlyArray<Record<string, unknown>>) => {
+      ctx.registerCommand('applyImageFilters', (id: string, filters: ReadonlyArray<ImageFilter>) => {
         ctx.transaction(tx => {
           tx.updateElement(id, { filters: [...filters] } as any);
         });

@@ -1,5 +1,6 @@
 /**
  * YDesign v2 无引擎依赖的文档数据模型（Schema）。
+ * 这是 v1.0.0 的存储格式，字段清单见 docs/architecture/document-schema.md。
  *
  * 几何约定（跨渲染器统一规范）：
  * - 坐标原点：页面左上角 (0, 0)，x 向右，y 向下。
@@ -7,6 +8,8 @@
  * - 斜切：`skewX` / `skewY` 为度数，缺省 0；变换顺序与 Fabric 一致（先 skewY，再 skewX，再缩放与翻转）。
  * - 父子坐标：Group 子元素坐标相对于 Group 原点。
  * - 浮点容差：1e-4（用于跨引擎几何断言与去重）。
+ *
+ * 兼容：读取时忽略未知字段。只新增可选字段时升次版本；改已有字段含义时升主版本。
  */
 
 export const SCHEMA_VERSION = '2.0.0' as const;
@@ -170,6 +173,17 @@ export interface ImageCrop {
   height: number;
 }
 
+/**
+ * 图片滤镜。`type` 必填；已知类型为 `Grayscale` / `Sepia` / `Blur`。
+ * 未知 `type` 与附加字段原样保存，当前渲染器忽略。
+ */
+export interface ImageFilter {
+  type: string;
+  /** `Blur` 强度，缺省 0.3 */
+  blur?: number;
+  [key: string]: unknown;
+}
+
 export interface ImageElement extends BaseElement {
   type: 'image';
   src: string;
@@ -178,7 +192,7 @@ export interface ImageElement extends BaseElement {
   crop?: ImageCrop;
   /** 蒙版形状：复用 `ShapeGeometry`，贴合图片包围盒裁剪；调整图片在蒙版内的构图请配合 `crop`。描边沿蒙版轮廓绘制 */
   mask?: ShapeGeometry;
-  filters?: ReadonlyArray<Record<string, unknown>>;
+  filters?: ReadonlyArray<ImageFilter>;
   stroke?: Paint;
   strokeWidth?: number;
   /** 虚线的实线段与间隔，单位为描边宽度的倍数（粗细变化时比例不变）；缺省为实线 */
