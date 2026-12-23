@@ -7,7 +7,7 @@ import { createImageCroppingControls } from 'fabric/extensions';
 import { DEFAULT_CONTROL_THEME } from '../../handlers/CustomHandler';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
 import type { FabricRenderer } from '../../renderer/fabric/fabric-renderer';
-import { createMaskPath2D } from '../../renderer/fabric/image-mask';
+import { createMaskPath2D, paintImageStroke } from '../../renderer/fabric/image-mask';
 import AlignmentHandler from '../../handlers/AlignmentHandler';
 import CustomHandler from '../../handlers/CustomHandler';
 import EventHandler from '../../handlers/EventHandler';
@@ -320,6 +320,7 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         const model = renderer.getElement(this);
         if (model?.type !== 'image' || !model.mask) return;
         const shape = createMaskPath2D(model.mask, this.width, this.height);
+        paintImageStroke(ctx2d, this, model);
         // 内半边会被图片盖住，线宽加倍后露出的外半边与裁剪框边线同粗
         ctx2d.lineWidth *= 2;
         ctx2d.stroke(shape);

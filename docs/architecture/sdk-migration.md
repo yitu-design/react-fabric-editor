@@ -2,7 +2,7 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-23，**core 公开入口已切到 v2**。`@ydesign/core` 导出无头内核、`FabricRenderer` 与 Fabric 插件；旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。文档只读写 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集和消除笔命令已接到 v2。矩形和图形可设置描边位置，`schemaVersion` 升到 `2.1.0`。描边相对控制器框绘制。图片描边只接受纯色，使用 Fabric 原生矩形描边，不提供位置设置，也不提供圆角。
+- **当前阶段**：2026-12-23，**core 公开入口已切到 v2**。`@ydesign/core` 导出无头内核、`FabricRenderer` 与 Fabric 插件；旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。文档只读写 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集和消除笔命令已接到 v2。矩形和图形可设置描边位置，`schemaVersion` 升到 `2.1.0`。描边相对控制器框绘制。图片描边只接受纯色：无蒙版使用 Fabric 原生矩形描边，有蒙版沿轮廓居中描边，不提供位置设置，也不提供圆角。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。实验目录 `apps/demo-react-fabric` 已移除，不再作为验证入口。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
@@ -254,7 +254,7 @@ pnpm --filter demo typecheck
    - **缩放**：描边粗细是文档像素（渲染时 `strokeUniform`），等比缩放折算字号时**不**折算粗细，与拖动预览一致；旧文件未开启 `strokeUniform` 时，整体与局部的描边粗细导入时按缩放换算为文档像素。demo 文字工具栏新增「描边」面板（开关、颜色、粗细，与旧版特效面板对应）。
 22. **图片蒙版**
    - **数据**：`ImageElement` 新增可选字段 `mask?: ShapeGeometry`，直接复用圆形/椭圆、正多边形、星形与自由路径，零额外几何概念。旧格式导出同时写入 `ydesignMask` 与 Fabric `clipPath`，旧编辑器打开即可看到蒙版；导入优先读 `ydesignMask`，没有时从 `clipPath` 还原。
-   - **渲染**：`FabricRenderer` 在图片局部坐标系内创建贴合当前裁剪框的 `clipPath`，图片缩放、旋转、翻转时蒙版自动跟随。图片描边使用 Fabric 原生矩形描边；有蒙版时描边随蒙版一起裁切。
+   - **渲染**：`FabricRenderer` 在图片局部坐标系内创建贴合当前裁剪框的 `clipPath`，图片缩放、旋转、翻转时蒙版自动跟随。无蒙版图片描边使用 Fabric 原生矩形描边；有蒙版时描边沿形状轮廓绘制，完整露在形状外侧；位图、SVG 与放大导出都走同一套描边。
    - **命令与界面**：`shapes` 插件新增 `setImageMask(mask | null)`；demo 图片效果栏新增「蒙版」面板（复用 `ShapeGrid` 与「无蒙版」）。选「圆形」时先调用 `cropSelectedImagesToSquare()` 把图片居中裁成正方形，再套椭圆蒙版，结果是圆；选「椭圆」仍贴合当前包围盒。普通位图与 SVG 导出已验证；放大与分条导出见第 23 条。
 
 23. **蒙版与裁剪、放大导出**

@@ -765,15 +765,12 @@ describe('真实画布：图片裁剪', () => {
       expect(wrong.length).toBeLessThanOrEqual(3);
     });
 
-    it('带蒙版的图片使用 Fabric 原生描边，描边随蒙版一起裁切', async () => {
+    it('带蒙版的描边沿形状轮廓，不会被裁成矩形', async () => {
       const { editor, renderer } = await open();
       editor.commands.updateElement('i', { stroke: '#ff0000', strokeWidth: 10 });
-      const obj = objectOf(renderer, 'i');
-      expect(obj).toMatchObject({ stroke: '#ff0000', strokeWidth: 10, strokeUniform: true });
-      // 原生矩形描边画在包围盒上，蒙版会把椭圆外的描边一起裁掉
-      expectColor(colorAt(renderer, 200, 96), WHITE);
+      // 包围盒上边中点外侧是描边；左上角在椭圆外，矩形描边会在这里留下颜色
+      expectColor(colorAt(renderer, 200, 96), [255, 0, 0]);
       expectColor(colorAt(renderer, 110, 100), WHITE);
-      expectColor(colorAt(renderer, 200, 103), [255, 0, 0]);
       expectColor(colorAt(renderer, 200, 200), GREEN);
     });
 
@@ -1437,16 +1434,15 @@ describe('v2 文档往返与离屏导出', () => {
     editor.commands.updateElement('masked', { x: 40, y: 40, stroke: '#ff0000', strokeWidth: 10 });
     const stroked: string = await editor.commands.exportSVG();
     expect(stroked).toContain('clipPath');
-    expect(stroked).toMatch(/stroke/);
-    expect(stroked).toMatch(/stroke-width/);
-    const [pngOutside, pngCorner, pngInside] = await pixels(await editor.commands.exportImage(), [
+    expect(stroked).toMatch(/<path d="M /);
+    expect(stroked).toMatch(/stroke: rgb\(255,\s*0,\s*0\)/);
+    expect(stroked).toMatch(/stroke-width: 10/);
+    const [pngEdge, pngCorner] = await pixels(await editor.commands.exportImage(), [
       [140, 36],
       [45, 45],
-      [140, 44],
     ]);
-    expect(pngOutside[3]).toBe(0);
+    expect(pngEdge.slice(0, 3)).toEqual([255, 0, 0]);
     expect(pngCorner[3]).toBe(0);
-    expect(pngInside.slice(0, 3)).toEqual([255, 0, 0]);
 
     // 移除蒙版后，角落恢复不透明绿色
     editor.commands.setImageMask(null);

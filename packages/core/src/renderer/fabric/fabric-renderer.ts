@@ -41,7 +41,7 @@ import {
 import { getFontFaceCss, getFontQueries, isFontReady, loadFontFace, registerFontFaces } from '../font-registry';
 import { assertCanvasSize, exportTiledPng, prepareForExport, renderRegion } from './export-canvas';
 import { createFabricFilters } from './image-filters';
-import { createImageClipPath } from './image-mask';
+import { bindMaskedImageStroke, createImageClipPath } from './image-mask';
 import { bindStrokeAlign, bindStrokeGeometryBox, setObjectStrokeAlign } from './stroke-align';
 import { LineObject } from './line-object';
 import { PARAM_ACTION } from './param-control';
@@ -931,6 +931,9 @@ export class FabricRenderer implements Renderer {
       objectCaching: !el.mask,
       dirty: true,
     });
+    const imageObj = img as FabricImage & { maskGeometry?: ImageElement['mask']; __ydesignImage?: ImageElement };
+    imageObj.maskGeometry = el.mask;
+    imageObj.__ydesignImage = el;
   }
 
   /**
@@ -943,6 +946,10 @@ export class FabricRenderer implements Renderer {
     placeholder.height = Math.max(1, Math.min(2048, Math.round(el.height)));
     const img = new FabricImage(placeholder);
     bindStrokeGeometryBox(img);
+    bindMaskedImageStroke(img, () => {
+      const model = this.models.get(img);
+      return model?.type === 'image' ? model : undefined;
+    });
     this.loadImage(img, el.src);
     return img;
   }
