@@ -167,20 +167,20 @@ pnpm --filter demo typecheck
    - `createCustomPlugin` 在指针悬停到未选中元素上时绘制与选框同色的外框，不显示控制点；移开、按下开始变换或对象已被选中时不重复绘制。画板、参考线和背景层不参与。蒙版图片按包围盒高亮，直线即使选中时不画边框，悬停时仍给出外框。旧版 `EventHandler` 不再在主画布上临时描边，避免与这层高亮叠画。
    - `createImageCropPlugin` 改为基于官方 `fabric/extensions` 的 `createImageCroppingControls()` 与原地 ghost 渲染 / `cropPanMoveHandler` 生命周期实现，裁剪态通过 `OverlayState.croppingElementId` 同步给 React 工具栏，并支持 `resetImageCrop`；裁剪控件不再硬编码紫色，统一读取 `CustomHandler` 导出的 `DEFAULT_CONTROL_THEME` / 运行时 `InteractiveFabricObject.ownDefaults`（默认主色 `#3782F7`），与普通选框、多选虚线框风格保持一致。
 6. **对齐、多选 `ActiveSelection` 与拖动性能修复**
-   - `FabricRenderer` 以文档模型为唯一事实来源：创建、更新、图片加载完成都走 `syncObject`，用户交互只经 `readTransforms` 读回。几何约定集中在 [`models/geometry.ts`](../../packages/core/src/models/geometry.ts)：中心为 `(x + width/2, y + height/2)`，视觉尺寸为 `width*|scaleX| × height*|scaleY|`，不含描边。早先用 `getScaledWidth()` / `getScaledHeight()` 读写的做法会计入描边，并导致缩放松手后二次放大，已废弃。
+   - `FabricRenderer` 以文档模型为唯一事实来源：创建、更新、图片加载完成都走 `syncObject`，用户交互只经 `readTransforms` 读回。几何约定集中在 [`models/geometry.ts`](../../packages/core/src/models/geometry.ts)：中心为 `(x + width/2, y + height/2)`，视觉尺寸为 `width*|scaleX| × height*|scaleY|`，斜切顺序与 Fabric 一致（先 `skewY` 再 `skewX` 再缩放），不含描边。早先用 `getScaledWidth()` / `getScaledHeight()` 读写的做法会计入描边，并导致缩放松手后二次放大，已废弃。
    - 应用补丁前先拆开 `ActiveSelection`，之后按 `selectedIds` 重建；多选回写直接使用子对象的 `calcTransformMatrix()`（Fabric 7 已包含选区变换，早先再乘一次选区矩阵会让坐标重复变换）。
    - 图片先以占位对象同步进入画布，加载后原地替换像素，图层顺序、选中、加载期间的修改与删除均与普通元素一致。
    - `FabricRenderer` 将 `object:moving` / `object:scaling` / `object:rotating` 的 `transform:preview` 改为 `requestAnimationFrame` 每帧合并；`GuidelinesHandler` 默认吸附阈值收紧为 `snapThreshold: 4`（`showThreshold: 8`）并避免禁用态或 `mouse:up` 触发多余重绘。
    - 修复上述重绘优化引入的两处回归：松手后智能参考线残留、旋转时角度标签叠成一串。角度标签此前隐式依赖 `GuidelinesHandler` 每帧清空 `contextTop`。现约定：任何插件在 `contextTop` 上绘制后都设置 `canvas.contextTopDirty = true`，由 Fabric 在下一次渲染前统一清空，插件之间互不依赖。
 7. **编辑命令与视口补齐**
-   - `editing` 插件：`alignSelection`（六向，按旋转/缩放后的包围盒）、`distributeSelection`、`arrangeSelection`、`duplicateSelection`、`deleteSelection`、`setSelectionOpacity`；解组会把组的位移、缩放、旋转、翻转、透明度折算到子元素。
+   - `editing` 插件：`alignSelection`（六向，按旋转/缩放/斜切后的包围盒）、`distributeSelection`、`arrangeSelection`、`duplicateSelection`、`deleteSelection`、`setSelectionOpacity`；解组会把组的位移、缩放、旋转、翻转、斜切、透明度折算到子元素。
    - 新增 [`viewport` 插件](../../packages/core/src/plugins/viewport.ts)：`setZoom` / `zoomIn` / `zoomOut` / `zoomToFit` / `zoomToActualSize`，与渲染器无关；画布侧的视口变化统一回报到 `session.viewport`。
    - `transaction(fn, { mergeKey })`：短时间内相同 `mergeKey` 的提交合并为一条历史（如拖动透明度滑杆）。
    - `demo-v2` 新增位置面板、透明度、复制与底部缩放条，组件只依赖公开 hooks。图层列表最上层在前（文档 `children` 仍为自下而上），已到顶/到底时对应的图层按钮禁用。
 8. **最新验证基线**
-   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（119 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
+   - 真实浏览器集成测试 [`apps/demo-v2/tests`](../../apps/demo-v2/tests)（120 个用例，`pnpm --filter demo-v2 test:browser`，默认使用本机 Chrome，可用 `PLAYWRIGHT_CHANNEL` 指定）：用真实鼠标事件操作画布，断言文档几何与画布几何一致；并挂载真实 `App` 点击 UI。
    - 命令层集成测试 [`packages/core/src/__tests__/v2-e2e-integration.test.ts`](../../packages/core/src/__tests__/v2-e2e-integration.test.ts)（覆盖添加矩形/图片 → 全选 → 组合/解组 → 图片描边/滤镜 → 撤销/重做 → 多页切换及 `window.keydown` 快捷键；不挂载画布）。
-   - `pnpm build:libs`、`pnpm test`（128/128 通过：`core` 114 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
+   - `pnpm build:libs`、`pnpm test`（132/132 通过：`core` 118 + `react-editor` 10 + `psd-import` 4）、`typecheck`（`core` / `react-editor` / `psd-import` / `demo-v2`）与 `pnpm --filter demo-v2 build` 全部通过；`packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用。
 
 9. **页面背景：纯色透明度、渐变与棋盘格底纹**
    - 填充与背景统一为 `Paint`（[`models/paint.ts`](../../packages/core/src/models/paint.ts)）：纯色字符串或 `GradientPaint`（线性角度约定为方向向量角，0° 左→右、90° 上→下）；`normalizePaint` 统一模型/旧 Fabric 序列化两种输入，`toLegacyPaint` 负责旧格式导出，`paintHasAlpha` 判断是否需要底纹。
@@ -211,7 +211,7 @@ pnpm --filter demo typecheck
    - 导出前等待全部图片加载；有图片加载失败时中止并报错，传 `ignoreMissingImages: true` 可用灰色占位继续。JPEG 自动铺白底。
    - 导出时关闭叶子对象的缓存：Fabric 的缓存有尺寸上限，大倍率下会先画小图再放大而发糊。半透明或带投影的组仍保留缓存，以保证效果正确，这类组在大倍率下仍可能偏软。
    - 旧格式导入（[`models/legacy-converter.ts`](../../packages/core/src/models/legacy-converter.ts)）按 Fabric 的约定换算：类型名大小写均可（Fabric 6+ 序列化为 `Rect`）；`left/top` 是含描边外框上原点的位置，需经中心点换算；组内坐标以组中心为原点；缩放折算进宽高、描边和圆角。早先直接把 `left/top` 赋给 `x/y`，且只识别小写类型，真实旧文件会错位或整个元素不显示。
-   - 限制：旧格式的斜切（`skewX/skewY`）不支持；未裁剪过的图片在 v2 中不记录源图像素尺寸，导出为旧格式时以显示尺寸代替，旧编辑器打开后可能只显示图片的一部分；未知类型尚不渲染，导出时会在控制台列出。
+   - 限制：未裁剪过的图片在 v2 中不记录源图像素尺寸，导出为旧格式时以显示尺寸代替，旧编辑器打开后可能只显示图片的一部分；未知类型尚不渲染，导出时会在控制台列出。斜切见第 24 条。
 
 14. **图形参数、直线与拖拽绘制（图形工具第 2 期）**
    - `shape` 命令从 `editing` 移到独立的 `shapes` 插件（默认启用），新增 `updateShapeGeometry`、`addLine`、`swapLineMarkers`；样式新增 `strokeCap`、`strokeJoin`、`startMarker`、`endMarker`。
@@ -260,4 +260,10 @@ pnpm --filter demo typecheck
    - **裁剪**：带蒙版的图片进入原地裁剪时，先去掉 `clipPath`，避免半透明原图被蒙版和对象缓存一起切掉。半透明整图完整显示；裁剪框内按当前蒙版高亮，并描出形状轮廓。拖动边框、平移图片，或裁剪中更换、移除蒙版时，形状按当前裁剪框即时重绘。结束时按文档重建 `clipPath`；没有改动、文档未变化时也会恢复蒙版。
    - **导出**：带 `clipPath` 的图片此前直接沿用 Fabric 缓存，放大后边缘发糊，分条导出也未验证。现在与半透明组一样改到与输出同尺寸的图层上绘制，再按蒙版形状裁切；投影和透明度按形状生效。10 倍分条导出的椭圆边缘保持清晰，旋转、翻转、投影和半透明组内的蒙版图片，分条结果与一次绘制一致。
 
-**v1.0.0 前的已知缺口**：非等比缩放的组合中若含旋转子元素，解组时无法表达斜切，画面会有偏差。
+24. **解组斜切**
+   - **问题**：组被非等比缩放且子元素带旋转时，合成变换含斜切。旧解组只折算位移、缩放、旋转和翻转，画面会偏。
+   - **数据**：`BaseElement` 新增可选 `skewX` / `skewY`（度，缺省 0，为 0 时可省略）。斜切发生在缩放之前，带斜切的叶子元素缩放时保留 `scaleX` / `scaleY`，不折进宽高。
+   - **解组**：用与 Fabric 一致的矩阵合成与分解写回子元素；直线仍变换两端点，不引入斜切。对齐、组合包围盒与多选镜像计入斜切。
+   - **渲染与导入导出**：渲染器同步并回写斜切；拖动后不会丢掉。v2 JSON 原样保存；旧格式读写 `skewX` / `skewY`，有斜切时不再把缩放折进宽高。画布回写按 Fabric 的分解结果保存为 `skewX`（`skewY` 折算进去）。
+
+**v1.0.0 前的已知缺口**：数据字段（含 `geometry` / `line` / `originalSrc` / `skewX` / `skewY`）需在发布前定稿；图形内文字、节点编辑与布尔运算可放到之后。

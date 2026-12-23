@@ -97,13 +97,41 @@ interface Size {
  * 旧格式的 `left/top` 是「含描边外框」上原点位置的坐标，v2 的 `x/y` 则由元素中心推算。
  * 二者在有描边、缩放、旋转时都不相等，必须经由中心点换算。
  */
+function legacySkew(obj: Record<string, unknown>): { skewX: number; skewY: number } {
+  return { skewX: num(obj.skewX, 0), skewY: num(obj.skewY, 0) };
+}
+
+function hasSkew(skewX: number, skewY: number): boolean {
+  return Math.abs(skewX) > 1e-4 || Math.abs(skewY) > 1e-4;
+}
+
+/** 局部向量经斜切与缩放；顺序与 Fabric 一致 */
+function transformLegacyVector(x: number, y: number, scaleX: number, scaleY: number, skewX: number, skewY: number) {
+  let px = x;
+  let py = y;
+  if (skewY) py += Math.tan((skewY * Math.PI) / 180) * px;
+  if (skewX) px += Math.tan((skewX * Math.PI) / 180) * py;
+  return { x: px * scaleX, y: py * scaleY };
+}
+
 function legacyCenter(obj: Record<string, unknown>, size: Size): { x: number; y: number } {
   const strokeWidth = num(obj.strokeWidth, 0);
   const extent = (length: number, scale: number) =>
     obj.strokeUniform ? length * scale + strokeWidth : (length + strokeWidth) * scale;
-  const dx = -originOffset(obj.originX) * extent(size.width, Math.abs(num(obj.scaleX, 1)));
-  const dy = -originOffset(obj.originY) * extent(size.height, Math.abs(num(obj.scaleY, 1)));
+  const scaleX = Math.abs(num(obj.scaleX, 1));
+  const scaleY = Math.abs(num(obj.scaleY, 1));
+  const { skewX, skewY } = legacySkew(obj);
   const rad = (num(obj.angle, 0) * Math.PI) / 180;
+  let dx: number;
+  let dy: number;
+  if (!hasSkew(skewX, skewY)) {
+    dx = -originOffset(obj.originX) * extent(size.width, scaleX);
+    dy = -originOffset(obj.originY) * extent(size.height, scaleY);
+  } else {
+    const localX = -originOffset(obj.originX) * (obj.strokeUniform ? size.width + strokeWidth / (scaleX || 1) : size.width + strokeWidth);
+    const localY = -originOffset(obj.originY) * (obj.strokeUniform ? size.height + strokeWidth / (scaleY || 1) : size.height + strokeWidth);
+    ({ x: dx, y: dy } = transformLegacyVector(localX, localY, scaleX, scaleY, skewX, skewY));
+  }
   return {
     x: num(obj.left, 0) + dx * Math.cos(rad) - dy * Math.sin(rad),
     y: num(obj.top, 0) + dx * Math.sin(rad) + dy * Math.cos(rad),
@@ -222,10 +250,13 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
     locked: Boolean(obj.locked || (obj.lockMovementX && obj.lockMovementY)),
     flipX: flipX || undefined,
     flipY: flipY || undefined,
+    ...(hasSkew(num(obj.skewX, 0), 0) ? { skewX: num(obj.skewX, 0) } : {}),
+    ...(hasSkew(0, num(obj.skewY, 0)) ? { skewY: num(obj.skewY, 0) } : {}),
     shadow,
   };
-  // 矩形、图形与图片的缩放直接折算进宽高，与画布上拖动缩放后的结果一致
-  const flattened = { ...base, ...place(size.width * scaleX, size.height * scaleY), scaleX: 1, scaleY: 1 };
+  const skewed = hasSkew(num(obj.skewX, 0), num(obj.skewY, 0));
+  // 矩形、图形与图片的缩放直接折算进宽高；有斜切时缩放必须留在 scale 上，否则画面会变
+  const flattened = skewed ? base : { ...base, ...place(size.width * scaleX, size.height * scaleY), scaleX: 1, scaleY: 1 };
   const stroke = {
     stroke: legacyPaint(obj.stroke),
     strokeWidth:
@@ -254,11 +285,12 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
     const dx = ((num(obj.x2, 0) - num(obj.x1, 0)) * scaleX) / 2;
     const dy = ((num(obj.y2, 0) - num(obj.y1, 0)) * scaleY * (flipY ? -1 : 1)) / 2;
     const vx = flipX ? -dx : dx;
+    const skewedEnd = transformLegacyVector(vx / (scaleX || 1), dy / (scaleY || 1), scaleX, scaleY, num(obj.skewX, 0), num(obj.skewY, 0));
     const rad = (base.rotation * Math.PI) / 180;
     const cx = base.x + base.width / 2;
     const cy = base.y + base.height / 2;
-    const ex = vx * Math.cos(rad) - dy * Math.sin(rad);
-    const ey = vx * Math.sin(rad) + dy * Math.cos(rad);
+    const ex = skewedEnd.x * Math.cos(rad) - skewedEnd.y * Math.sin(rad);
+    const ey = skewedEnd.x * Math.sin(rad) + skewedEnd.y * Math.cos(rad);
     const markers = (obj.ydesignLine ?? {}) as Pick<LineElement, 'startMarker' | 'endMarker'>;
     const { strokeJoin: _join, ...lineStroke } = stroke;
     const line: LineElement = {
@@ -269,6 +301,8 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
       scaleY: 1,
       flipX: undefined,
       flipY: undefined,
+      skewX: undefined,
+      skewY: undefined,
       type: 'line',
       stroke: typeof stroke.stroke === 'string' ? stroke.stroke : (stroke.stroke?.stops[0]?.color ?? '#000000'),
       strokeWidth: stroke.strokeWidth ?? 1,
@@ -312,6 +346,7 @@ function legacyObjectToElement(obj: Record<string, unknown>, index: number, pare
       splitByGrapheme: Boolean(obj.splitByGrapheme),
       styles,
     };
+    if (skewed) return text;
     const folded = foldTextScale({ ...text, ...size }, scaleX, scaleY);
     return { ...text, ...folded, ...place(folded.width, folded.height) };
   }
@@ -364,8 +399,21 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
 
   // legacyCenter 的逆运算：由中心求「含描边外框」左上角
   const rad = (el.rotation * Math.PI) / 180;
-  const dx = (width * Math.abs(scaleX) + strokeWidth * (strokeUniform ? 1 : Math.abs(scaleX))) / 2;
-  const dy = (height * Math.abs(scaleY) + strokeWidth * (strokeUniform ? 1 : Math.abs(scaleY))) / 2;
+  const halfW = (width * Math.abs(scaleX) + strokeWidth * (strokeUniform ? 1 : Math.abs(scaleX))) / 2;
+  const halfH = (height * Math.abs(scaleY) + strokeWidth * (strokeUniform ? 1 : Math.abs(scaleY))) / 2;
+  const skewed = hasSkew(el.skewX ?? 0, el.skewY ?? 0);
+  const corner = skewed
+    ? transformLegacyVector(
+        -(width + strokeWidth * (strokeUniform ? 1 / (Math.abs(scaleX) || 1) : 1)) / 2,
+        -(height + strokeWidth * (strokeUniform ? 1 / (Math.abs(scaleY) || 1) : 1)) / 2,
+        Math.abs(scaleX),
+        Math.abs(scaleY),
+        el.skewX ?? 0,
+        el.skewY ?? 0
+      )
+    : { x: -halfW, y: -halfH };
+  const dx = -corner.x;
+  const dy = -corner.y;
   const cx = el.x + el.width / 2 - (parent ? parent.width / 2 : 0);
   const cy = el.y + el.height / 2 - (parent ? parent.height / 2 : 0);
 
@@ -390,6 +438,8 @@ function elementToLegacyObject(el: DesignElement, parent?: Size): Record<string,
     locked: el.locked,
     ...(el.flipX !== undefined ? { flipX: el.flipX } : {}),
     ...(el.flipY !== undefined ? { flipY: el.flipY } : {}),
+    ...(el.skewX ? { skewX: el.skewX } : {}),
+    ...(el.skewY ? { skewY: el.skewY } : {}),
     ...(el.shadow ? { shadow: { ...el.shadow, nonScaling: true } } : {}),
   };
 

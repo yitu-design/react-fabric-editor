@@ -805,8 +805,8 @@ export class FabricRenderer implements Renderer {
       left: el.x + el.width / 2 - (parent ? parent.width / 2 : 0),
       top: el.y + el.height / 2 - (parent ? parent.height / 2 : 0),
       angle: normalizeAngle(el.rotation),
-      skewX: 0,
-      skewY: 0,
+      skewX: el.skewX ?? 0,
+      skewY: el.skewY ?? 0,
       flipX: el.flipX ?? false,
       flipY: el.flipY ?? false,
     });
@@ -1016,19 +1016,24 @@ export class FabricRenderer implements Renderer {
     const signX = obj.flipX ? -1 : 1;
     const signY = obj.flipY ? -1 : 1;
     const matrix: TMat2D = [a * signX, b * signX, c * signY, d * signY, 0, 0];
-    const { angle, scaleX, scaleY } = util.qrDecompose(matrix);
+    const { angle, scaleX, scaleY, skewX } = util.qrDecompose(matrix);
     const mirrored = scaleY < 0;
+    const absScaleX = Math.abs(scaleX);
+    const absScaleY = Math.abs(scaleY);
+    const nextSkewX = Math.abs(skewX) > GEOMETRY_EPSILON ? roundGeometry(skewX) : 0;
+    const skewed = nextSkewX !== 0 || Math.abs(el.skewX ?? 0) > GEOMETRY_EPSILON || Math.abs(el.skewY ?? 0) > GEOMETRY_EPSILON;
 
     const update: TransformUpdate = { id: el.id, x: 0, y: 0, rotation: normalizeAngle(roundGeometry(angle)) };
-    const visualW = obj.width * Math.abs(scaleX);
-    const visualH = obj.height * Math.abs(scaleY);
+    const visualW = obj.width * absScaleX;
+    const visualH = obj.height * absScaleY;
     const resized = Math.abs(visualW - el.width * el.scaleX) > GEOMETRY_EPSILON || Math.abs(visualH - el.height * el.scaleY) > GEOMETRY_EPSILON;
     let { width, height } = el;
-    if (el.type === 'group') {
-      if (Math.abs(visualW - width * el.scaleX) > GEOMETRY_EPSILON) update.scaleX = Math.abs(scaleX);
-      if (Math.abs(visualH - height * el.scaleY) > GEOMETRY_EPSILON) update.scaleY = Math.abs(scaleY);
+    if (el.type === 'group' || skewed) {
+      // 斜切发生在缩放之前，不能把缩放折进宽高
+      if (Math.abs(absScaleX - el.scaleX) > GEOMETRY_EPSILON) update.scaleX = absScaleX;
+      if (Math.abs(absScaleY - el.scaleY) > GEOMETRY_EPSILON) update.scaleY = absScaleY;
     } else if (resized && el.type === 'text') {
-      const folded = foldTextScale({ ...el, width: obj.width, height: obj.height }, Math.abs(scaleX), Math.abs(scaleY));
+      const folded = foldTextScale({ ...el, width: obj.width, height: obj.height }, absScaleX, absScaleY);
       ({ width, height } = folded);
       Object.assign(update, folded);
     } else if (resized) {
@@ -1044,6 +1049,8 @@ export class FabricRenderer implements Renderer {
     const flipY = Boolean(obj.flipY) !== mirrored;
     if (flipX !== Boolean(el.flipX)) update.flipX = flipX;
     if (flipY !== Boolean(el.flipY)) update.flipY = flipY;
+    if (nextSkewX !== (el.skewX ?? 0)) update.skewX = nextSkewX || undefined;
+    if ((el.skewY ?? 0) !== 0) update.skewY = undefined;
     return update;
   }
 

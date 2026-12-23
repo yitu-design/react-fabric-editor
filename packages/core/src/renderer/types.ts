@@ -34,6 +34,8 @@ export interface TransformUpdate {
   scaleY?: number;
   flipX?: boolean;
   flipY?: boolean;
+  skewX?: number;
+  skewY?: number;
   /** 文字等比缩放时，字号随之变化 */
   fontSize?: number;
   styles?: TextStyleRange[];

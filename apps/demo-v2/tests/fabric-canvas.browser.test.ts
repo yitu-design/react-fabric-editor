@@ -3,7 +3,7 @@
  * 核心不变量：文档模型描述的几何，必须与画布上看到的几何一致。
  */
 import { FabricRenderer, createCustomPlugin, createDrawPlugin, createShapeControlsPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
-import { createEditor, createFabricEffectsPlugin, getElementBounds, getLineEndpoints, type CreateEditorOptions, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
+import { createEditor, createFabricEffectsPlugin, getElementBounds, getElementCorners, getLineEndpoints, type CreateEditorOptions, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
 import { ActiveSelection, Circle, Ellipse, Gradient, Group, Path, Polygon, Rect, StaticCanvas, Textbox, Triangle, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -65,13 +65,22 @@ function visual(obj: FabricObject) {
   };
 }
 
+function objectCorners(obj: FabricObject) {
+  const m = obj.calcTransformMatrix();
+  return ([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]] as const).map(([x, y]) => ({
+    x: m[0] * x * obj.width + m[2] * y * obj.height + m[4],
+    y: m[1] * x * obj.width + m[3] * y * obj.height + m[5],
+  }));
+}
+
 function expectInSync(editor: HeadlessEditor, renderer: FabricRenderer, id: string) {
   const el = element(editor, id);
-  const v = visual(objectOf(renderer, id));
-  expect(v.cx).toBeCloseTo(el.x + el.width / 2, 2);
-  expect(v.cy).toBeCloseTo(el.y + el.height / 2, 2);
-  expect(v.width).toBeCloseTo(el.width * el.scaleX, 2);
-  expect(v.height).toBeCloseTo(el.height * el.scaleY, 2);
+  const expected = getElementCorners(el);
+  const actual = objectCorners(objectOf(renderer, id));
+  expected.forEach((p, i) => {
+    expect(actual[i].x).toBeCloseTo(p.x, 2);
+    expect(actual[i].y).toBeCloseTo(p.y, 2);
+  });
 }
 
 /** 用真实鼠标事件在场景坐标间拖拽 */
@@ -408,6 +417,37 @@ describe('真实画布：编辑命令', () => {
       for (const key of ['cx', 'cy', 'width', 'height'] as const) expect(after[key]).toBeCloseTo(before[i][key], 2);
       expectInSync(editor, renderer, id);
     });
+  });
+
+  it('非等比缩放的组合里，旋转子元素解组后四个角位置不变', () => {
+    const { editor, renderer } = setup();
+    editor.commands.addRect(rect('r1', 100, 100, 120, 80));
+    editor.commands.addRect(rect('r2', 280, 180, 90, 70));
+    editor.commands.updateElement('r1', { rotation: 35 });
+    editor.select(['r1', 'r2']);
+    editor.commands.groupSelection('g1');
+    editor.commands.updateElement('g1', { scaleX: 1.8, scaleY: 0.7, rotation: 20 });
+    const child = (objectOf(renderer, 'g1') as Group).getObjects().find(o => (o as any).__ydesignId === 'r1')!;
+    const corners = (obj: FabricObject) => {
+      const m = obj.calcTransformMatrix();
+      return ([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]] as const).map(([x, y]) => ({
+        x: m[0] * x * obj.width + m[2] * y * obj.height + m[4],
+        y: m[1] * x * obj.width + m[3] * y * obj.height + m[5],
+      }));
+    };
+    const before = corners(child);
+    editor.commands.ungroupSelection();
+    const after = corners(objectOf(renderer, 'r1'));
+    before.forEach((p, i) => {
+      expect(after[i].x).toBeCloseTo(p.x, 1);
+      expect(after[i].y).toBeCloseTo(p.y, 1);
+    });
+    expectInSync(editor, renderer, 'r1');
+    expect(element(editor, 'r1').skewX).toBeDefined();
+    const skewed = element(editor, 'r1');
+    drag(renderer, [skewed.x + skewed.width / 2, skewed.y + skewed.height / 2], [skewed.x + skewed.width / 2 + 24, skewed.y + skewed.height / 2 + 16]);
+    expect(element(editor, 'r1').skewX).toBeCloseTo(skewed.skewX, 2);
+    expectInSync(editor, renderer, 'r1');
   });
 
   it('图层命令同步到画布层级，画板始终在最底层', async () => {

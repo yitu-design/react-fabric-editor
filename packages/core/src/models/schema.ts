@@ -4,6 +4,7 @@
  * 几何约定（跨渲染器统一规范）：
  * - 坐标原点：页面左上角 (0, 0)，x 向右，y 向下。
  * - 旋转角度：顺时针度数，规范化到 [0, 360)，旋转中心为元素自身包围盒中心。
+ * - 斜切：`skewX` / `skewY` 为度数，缺省 0；变换顺序与 Fabric 一致（先 skewY，再 skewX，再缩放与翻转）。
  * - 父子坐标：Group 子元素坐标相对于 Group 原点。
  * - 浮点容差：1e-4（用于跨引擎几何断言与去重）。
  */
@@ -51,6 +52,10 @@ export interface BaseElement {
   locked: boolean;
   flipX?: boolean;
   flipY?: boolean;
+  /** 水平斜切角度（度），缺省 0；为 0 时可省略 */
+  skewX?: number;
+  /** 垂直斜切角度（度），缺省 0；为 0 时可省略。画布回写时会折算为等价的 skewX */
+  skewY?: number;
   /** 投影，数值为页面像素，不随元素缩放、旋转或翻转变化 */
   shadow?: ShadowStyle;
   custom?: Record<string, unknown>;

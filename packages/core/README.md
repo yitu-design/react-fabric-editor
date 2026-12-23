@@ -167,7 +167,7 @@ editor.historyHandler.init();
 | 目录 / 文件 | 所属层 | 职责 |
 | --- | --- | --- |
 | `headless.ts` | v2 内核 | `@ydesign/core/headless` 入口（`createEditor`），**零 `fabric` 依赖** |
-| `models/` | v2 内核 | 无引擎依赖的版本化文档 Schema（`schema.ts`）与旧格式双向转换（`legacy-converter.ts`） |
+| `models/` | v2 内核 | 无引擎依赖的版本化文档 Schema（`schema.ts`）与旧格式双向转换（`legacy-converter.ts`）。元素可选 `skewX` / `skewY`（度）；非等比缩放的组合解组后，旋转子元素靠斜切保持画面 |
 | `store/` | v2 内核 | 实例级快照与选择器订阅（`EditorStore`），分离 `document` / `session` / `preview` / `history` |
 | `events/` | v2 内核 | 类型安全事件总线（`TypedEventEmitter`） |
 | `plugin/` | v2 内核 | 插件运行时（`definePlugin`、`PluginManager`：依赖排序、循环/冲突检测、逆序卸载） |
