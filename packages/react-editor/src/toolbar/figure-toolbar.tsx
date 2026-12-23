@@ -1,7 +1,7 @@
 import type { StoreType } from '@/model/store';
-import type { FabricObject } from '@ydesign/core';
+import type { FabricObject } from '@ydesign/core/legacy';
 
-import { cssGradient2FabricGradient } from '@ydesign/core';
+import { cssGradient2FabricGradient } from '@ydesign/core/legacy';
 import { observer } from 'mobx-react-lite';
 import { extendToolbar, ElementContainer } from './element-container';
 import { convertFillToPickerValue } from '@/utils';

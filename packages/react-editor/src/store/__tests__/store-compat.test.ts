@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { createStore } from '../../model/store';
-import type { DesignDocument, ITemplate, LegacyYdesignDocument } from '@ydesign/core';
+import type { DesignDocument, ITemplate, LegacyYdesignDocument } from '@ydesign/core/legacy';
 
 const originalDocument = (globalThis as any).document;
 

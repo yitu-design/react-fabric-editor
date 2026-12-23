@@ -17,7 +17,7 @@ import { reaction } from 'mobx';
 import { Button } from '@ydesign/react-editor/components/ui/button';
 import { toast } from '@ydesign/react-editor/components/ui/sonner';
 import { Loader2 } from 'lucide-react';
-import { Rect, FabricObject, Group, generateObjectId } from '@ydesign/core';
+import { Rect, FabricObject, Group, generateObjectId } from '@ydesign/core/legacy';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { unitToPx } from '@ydesign/react-editor/utils/unit';
 import { translate } from '@ydesign/react-editor/utils/l10n';

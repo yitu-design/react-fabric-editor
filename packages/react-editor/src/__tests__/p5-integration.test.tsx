@@ -4,7 +4,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect, vi } from 'vitest';
 import {
   createEditor,
-  exportLegacyDocument,
   importDocument,
   type Renderer,
   type RendererInput,
@@ -58,7 +57,7 @@ function EditorSummary() {
   );
 }
 
-describe('P5 端到端集成回归：子路径解析、零 Fabric 依赖图与新旧格式往返', () => {
+describe('P5 端到端集成回归：子路径解析、零 Fabric 依赖图与 v2 文档往返', () => {
   it('P5.1：@ydesign/core/headless 构建产物与类型声明零 fabric 静态引用；根入口正常导出 FabricRenderer', () => {
     const coreDistDir = resolve(__dirname, '../../../core/dist');
     const headlessJs = resolve(coreDistDir, 'headless.js');
@@ -77,13 +76,10 @@ describe('P5 端到端集成回归：子路径解析、零 Fabric 依赖图与�
     expect(fabricRenderer.name).toBe('fabric');
   });
 
-  it('P5.2：全链路集成（旧多页输入 → headless 编辑/多页/撤销/参考线 → React Hooks & 主题渲染 → 还原旧格式并由旧 Store 重载）', () => {
-    // 1. 旧多页工程输入
-    const legacyInput = {
-      width: 800,
-      height: 600,
+  it('P5.2：全链路集成（v2 文档 → headless 编辑/多页/撤销/参考线 → React Hooks & 主题渲染 → 读回文档）', () => {
+    const input = {
+      schemaVersion: '2.0.0',
       fonts: [{ fontFamily: 'Inter' }],
-      activePageId: 'page-a',
       unit: 'px',
       dpi: 72,
       custom: { source: 'p5-integration' },
@@ -94,19 +90,31 @@ describe('P5 端到端集成回归：子路径解析、零 Fabric 依赖图与�
           width: 800,
           height: 600,
           background: '#fafafa',
-          objects: [
-            { id: 'workarea', type: 'rect', left: 0, top: 0, width: 800, height: 600, fill: '#fafafa' },
-            { id: 'r1', type: 'rect', left: 20, top: 30, width: 100, height: 60, fill: '#2563eb' },
+          children: [
+            {
+              id: 'r1',
+              type: 'rect',
+              x: 20,
+              y: 30,
+              width: 100,
+              height: 60,
+              rotation: 0,
+              scaleX: 1,
+              scaleY: 1,
+              opacity: 1,
+              visible: true,
+              locked: false,
+              fill: '#2563eb',
+            },
           ],
         },
       ],
     };
 
-    // 2. 用自定义 Renderer 启动无头内核并加载旧文档
     const consumer = createConsumerRenderer();
     const editor = createEditor({ renderer: consumer.renderer });
     editor.mount({} as HTMLElement);
-    editor.loadDocument(legacyInput);
+    editor.loadDocument(input);
 
     // 3. 通过统一命令编辑、加页、加辅助参考线（不污染导出）
     editor.commands.addRect({ id: 'r2', x: 150, y: 80, width: 120, height: 80, fill: '#10b981' });
@@ -137,13 +145,11 @@ describe('P5 端到端集成回归：子路径解析、零 Fabric 依赖图与�
     expect(html).toContain('data-yd-mode="dark"');
     expect(html).toContain('pages=2;active=page-a;count=2;canUndo=true');
 
-    // 5. 导出回旧多页契约（不含辅助参考线），再喂给旧 createStore 重载验证兼容性
-    const exportedLegacy = exportLegacyDocument(editor.toJSON(), editor.getState().session.activePageId);
-    expect(exportedLegacy.pages).toHaveLength(2);
-    expect(exportedLegacy.pages[0].objects.map((o: any) => o.id)).toEqual(['workarea', 'r1', 'r2']);
-
-    // 验证旧 importDocument 也能无损读回
-    const reimported = importDocument(exportedLegacy);
+    // 5. 导出 v2 文档（不含辅助参考线），再读回
+    const exported = editor.toJSON();
+    expect(exported.pages).toHaveLength(2);
+    expect(exported.pages[0].children.map(el => el.id)).toEqual(['r1', 'r2']);
+    const reimported = importDocument(exported);
     expect(reimported.document.pages).toHaveLength(2);
     expect(reimported.document.pages[0].children).toHaveLength(2);
 

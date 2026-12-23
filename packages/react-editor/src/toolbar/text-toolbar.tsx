@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Textbox, cssGradient2FabricGradient } from '@ydesign/core';
+import { Textbox, cssGradient2FabricGradient } from '@ydesign/core/legacy';
 import { globalFonts } from '@/utils/fonts';
 import { convertFillToPickerValue, getJSONFontFamily } from '@/utils';
 import {

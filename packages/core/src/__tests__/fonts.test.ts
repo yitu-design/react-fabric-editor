@@ -42,14 +42,14 @@ describe('字体', () => {
     expect(createEditor({ document: file, defaultPlugins: { fonts: { catalog } } }).toJSON().fonts).toHaveLength(2);
   });
 
-  it('文档内已有的同名字体不被目录覆盖，新旧格式往返保留', () => {
+  it('文档内已有的同名字体不被目录覆盖，v2 JSON 往返保留', () => {
     const editor = create();
     const own = { fontFamily: 'Brand', url: '/own.woff2', vendor: { id: 1 } };
     editor.commands.addFont(own);
     editor.commands.addText({ id: 't', text: 'Hi', fontFamily: 'Brand' });
     expect(editor.toJSON().fonts).toEqual([own]);
     const next = createEditor();
-    next.loadDocument(editor.toLegacyJSON());
+    next.loadDocument(editor.toJSON());
     expect(next.toJSON().fonts).toEqual([own]);
   });
 

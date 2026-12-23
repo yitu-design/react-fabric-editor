@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   createEditor,
   createFabricEffectsPlugin,
-  exportLegacyDocument,
   importDocument,
   type Renderer,
   type RendererInput,
@@ -103,50 +102,26 @@ describe('P3.2：统一多页时间线与切页清暂态', () => {
 });
 
 describe('P3.3 & P3.4：Text/Image 模型往返、Fabric 专用插件与不污染导出的辅助层', () => {
-  it('Text（含局部样式）与 Image（含裁剪/滤镜）往返旧格式不丢字段', () => {
-    const legacy = {
-      width: 600,
-      height: 400,
-      fonts: [{ fontFamily: 'PingFang SC' }],
-      activePageId: 'p1',
-      pages: [
-        {
-          id: 'p1',
-          width: 600,
-          height: 400,
-          background: '#ffffff',
-          objects: [
-            { id: 'workarea', type: 'rect', left: 0, top: 0, width: 600, height: 400, fill: '#ffffff' },
-            {
-              id: 't1',
-              type: 'textbox',
-              left: 20,
-              top: 30,
-              width: 200,
-              height: 40,
-              text: 'Hello',
-              fontFamily: 'PingFang SC',
-              fontSize: 24,
-              styles: { 0: { 0: { fill: '#ff0000' } } },
-            },
-            {
-              id: 'img1',
-              type: 'image',
-              left: 100,
-              top: 100,
-              width: 120,
-              height: 80,
-              src: 'https://example.com/a.png',
-              cropX: 10,
-              cropY: 20,
-              filters: [{ type: 'Blur', blur: 0.2 }],
-            },
-          ],
-        },
-      ],
-    };
+  it('Text（含局部样式）与 Image（含裁剪/滤镜）往返 v2 JSON 不丢字段', () => {
+    const editor = createEditor({ width: 600, height: 400 });
+    editor.commands.addFont({ fontFamily: 'PingFang SC' });
+    editor.commands.addText({
+      id: 't1',
+      x: 20,
+      y: 30,
+      width: 200,
+      text: 'Hello',
+      fontFamily: 'PingFang SC',
+      fontSize: 24,
+      styles: [{ start: 0, end: 1, style: { fill: '#ff0000' } }],
+    });
+    editor.commands.addImage({ id: 'img1', src: 'https://example.com/a.png', x: 100, y: 100, width: 120, height: 80 });
+    editor.commands.updateElement('img1', {
+      crop: { x: 10, y: 20, width: 120, height: 80 },
+      filters: [{ type: 'Blur', blur: 0.2 }],
+    });
 
-    const { document, activePageId } = importDocument(legacy);
+    const { document } = importDocument(editor.toJSON());
     expect(document.pages[0].children[0]).toMatchObject({
       id: 't1',
       type: 'text',
@@ -160,10 +135,6 @@ describe('P3.3 & P3.4：Text/Image 模型往返、Fabric 专用插件与不污�
       crop: { x: 10, y: 20, width: 120, height: 80 },
       filters: [{ type: 'Blur', blur: 0.2 }],
     });
-
-    const back = exportLegacyDocument(document, activePageId);
-    expect(back.pages[0].objects[1]).toMatchObject({ type: 'textbox', styles: [{ start: 0, end: 1, style: { fill: '#ff0000' } }] });
-    expect(back.pages[0].objects[2]).toMatchObject({ type: 'image', cropX: 10, cropY: 20, filters: [{ type: 'Blur', blur: 0.2 }] });
   });
 
   it('Fabric 专用插件仅在 fabric renderer 下安装，且通过统一事务写入文档', () => {
@@ -218,8 +189,8 @@ describe('P3.3 & P3.4：Text/Image 模型往返、Fabric 专用插件与不污�
       guides: [{ id: 'g1', axis: 'x', position: 120 }],
     });
 
-    // 导出文档与旧 JSON 均不含辅助参考线
+    // 导出文档不含辅助参考线
     expect(editor.toJSON().pages[0].children).toHaveLength(0);
-    expect(editor.toLegacyJSON().pages[0].objects).toHaveLength(1); // 仅 workarea
+    expect(JSON.stringify(editor.toJSON())).not.toContain('g1');
   });
 });

@@ -174,13 +174,23 @@ export interface ImageCrop {
 }
 
 /**
- * 图片滤镜。`type` 必填；已知类型为 `Grayscale` / `Sepia` / `Blur`。
- * 未知 `type` 与附加字段原样保存，当前渲染器忽略。
+ * 图片滤镜。`type` 必填，其余字段是该滤镜的参数。
+ * 已知类型见 `KNOWN_IMAGE_FILTERS`；未知 `type` 原样保存，渲染时跳过。
  */
 export interface ImageFilter {
   type: string;
   /** `Blur` 强度，缺省 0.3 */
   blur?: number;
+  brightness?: number;
+  contrast?: number;
+  saturation?: number;
+  vibrance?: number;
+  rotation?: number;
+  noise?: number;
+  blocksize?: number;
+  color?: string;
+  distance?: number;
+  mode?: string;
   [key: string]: unknown;
 }
 

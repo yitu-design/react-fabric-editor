@@ -14,7 +14,6 @@ import {
   StaticCanvas,
   Textbox,
   cache,
-  filters,
   util,
   type FabricObject,
   type TMat2D,
@@ -40,7 +39,9 @@ import {
 } from '../../models/schema';
 import { getFontFaceCss, getFontQueries, isFontReady, loadFontFace, registerFontFaces } from '../font-registry';
 import { assertCanvasSize, exportTiledPng, prepareForExport, renderRegion } from './export-canvas';
+import { createFabricFilters } from './image-filters';
 import { bindMaskedImageStroke, createMaskClipPath } from './image-mask';
+import { patchImageRender } from '../../handlers/ImageStrokeHandler';
 import { LineObject } from './line-object';
 import { PARAM_ACTION } from './param-control';
 import type { ChangeSet, ExportImageOptions, ExportOptions, ExportSvgOptions, Renderer, RendererCapabilities, RendererInput, TransformUpdate, Viewport } from '../types';
@@ -762,7 +763,7 @@ export class FabricRenderer implements Renderer {
     if (el.locked && obj === this.editingText) this.editingText.exitEditing();
     if (obj !== this.editingText) this.setLocked(obj, el.locked);
 
-    if (el.type === 'rect' || el.type === 'shape' || el.type === 'image' || el.type === 'line' || el.type === 'text') {
+    if (el.type === 'rect' || el.type === 'shape' || el.type === 'line' || el.type === 'text' || (el.type === 'image' && el.mask)) {
       const strokeWidth = el.strokeWidth ?? 0;
       obj.set({
         stroke: el.stroke ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
@@ -794,6 +795,7 @@ export class FabricRenderer implements Renderer {
       if ((prevImage?.filters ?? []) !== (el.filters ?? []) && (prevImage?.filters || el.filters)) {
         this.applyFiltersToImage(obj, el.filters);
       }
+      this.syncImageContour(obj, el);
     }
 
     // 裁剪过程中几何由裁剪插件接管，结束后以完整补丁写回
@@ -981,26 +983,34 @@ export class FabricRenderer implements Renderer {
 
   private refreshImage(img: FabricImage): void {
     const el = this.models.get(img);
-    if (el?.type === 'image' && !isCropping(img)) this.syncImageSize(img, el);
+    if (el?.type === 'image' && !isCropping(img)) {
+      this.syncImageSize(img, el);
+      this.syncImageContour(img, el);
+    }
     img.set('dirty', true);
     img.group?.set('dirty', true);
     img.setCoords();
     this.canvas?.requestRenderAll();
   }
 
-  private applyFiltersToImage(img: FabricImage, specs?: ImageElement['filters']): void {
-    if (!specs || specs.length === 0) {
-      img.filters = [];
-      img.applyFilters();
+  /** 无蒙版的图片描边沿透明像素轮廓绘制；有蒙版时沿蒙版形状绘制 */
+  private syncImageContour(img: FabricImage, el: ImageElement): void {
+    if (el.mask) {
+      patchImageRender(img, { enabled: false, color: '#000000', width: 0 });
       return;
     }
-    const built: any[] = [];
-    for (const spec of specs) {
-      if (spec.type === 'Grayscale') built.push(new filters.Grayscale());
-      else if (spec.type === 'Sepia') built.push(new filters.Sepia());
-      else if (spec.type === 'Blur') built.push(new filters.Blur({ blur: Number(spec.blur ?? 0.3) }));
-    }
-    img.filters = built;
+    img.set({ stroke: undefined, strokeWidth: 0, strokeDashArray: null });
+    const color = typeof el.stroke === 'string' ? el.stroke : el.stroke?.stops[0]?.color;
+    const width = el.strokeWidth ?? 0;
+    patchImageRender(img, {
+      enabled: Boolean(color && width > 0),
+      color: color || '#000000',
+      width,
+    });
+  }
+
+  private applyFiltersToImage(img: FabricImage, specs?: ImageElement['filters']): void {
+    img.filters = createFabricFilters(specs);
     img.applyFilters();
   }
 

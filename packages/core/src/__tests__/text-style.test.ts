@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyTextStyle, createEditor, createTextElement, exportLegacyDocument, getElementBounds, getTextStyle, importDocument, isTextToggleOn, resizeFromTopLeft, type TextElement } from '../headless';
+import { applyTextStyle, createEditor, createTextElement, getElementBounds, getTextStyle, importDocument, isTextToggleOn, resizeFromTopLeft, type TextElement } from '../headless';
 import { foldTextScale, fromFabricTextStyles, toFabricStyleList, toFabricTextStyles } from '../models/text';
 
 const text = (extra: Partial<TextElement> = {}) => createTextElement({ id: 't', text: 'Hello World', ...extra });
@@ -82,56 +82,23 @@ describe('局部样式格式互转', () => {
     expect(fromFabricTextStyles(list, content)).toEqual(ranges);
   });
 
-  it('旧格式导入导出：局部渐变、自动换行、缺省行高与缩放', () => {
-    const gradient = { type: 'linear', coords: { x1: 0, y1: 0, x2: 1, y2: 0 }, gradientUnits: 'percentage', colorStops: [{ offset: 0, color: '#f00' }, { offset: 1, color: '#00f' }] };
-    const { document } = importDocument({
-      objects: [
-        { id: 'workarea', type: 'rect', width: 500, height: 400 },
-        {
-          id: 't', type: 'Textbox', text: 'Hi\nYou', left: 50, top: 60, width: 100, height: 50, strokeWidth: 0, fontSize: 20, scaleX: 2, scaleY: 2, splitByGrapheme: true,
-          styles: [{ start: 2, end: 4, style: { fill: gradient, fontSize: 30 } }],
-        },
-      ],
+  it('局部渐变、自动换行与描边经 v2 JSON 往返保持不变', () => {
+    const editor = createEditor({ width: 500, height: 400 });
+    editor.commands.addText({
+      id: 't',
+      text: 'Hi\nYou',
+      x: 50,
+      y: 60,
+      width: 200,
+      fontSize: 40,
+      splitByGrapheme: true,
+      stroke: '#ff0000',
+      strokeWidth: 6,
+      styles: [{ start: 3, end: 5, style: { fontSize: 60, fill: { type: 'linear', angle: 0, stops: [{ offset: 0, color: '#f00' }, { offset: 1, color: '#00f' }] } } }],
     });
-    const el = document.pages[0].children[0] as TextElement;
-    expect(el).toMatchObject({ x: 50, y: 60, width: 200, height: 100, scaleX: 1, fontSize: 40, lineHeight: 1.16, splitByGrapheme: true });
+    const el = importDocument(editor.toJSON()).document.pages[0].children[0] as TextElement;
+    expect(el).toMatchObject({ x: 50, y: 60, width: 200, fontSize: 40, splitByGrapheme: true, stroke: '#ff0000', strokeWidth: 6 });
     expect(el.styles).toEqual([{ start: 3, end: 5, style: { fontSize: 60, fill: expect.objectContaining({ type: 'linear', stops: expect.any(Array) }) } }]);
-
-    const legacy = exportLegacyDocument(document) as any;
-    const out = legacy.pages[0].objects.find((o: any) => o.id === 't');
-    expect(out).toMatchObject({ splitByGrapheme: true, styles: [{ start: 2, end: 4, style: { fontSize: 60, fill: { gradientUnits: 'percentage' } } }] });
-    expect((importDocument(legacy).document.pages[0].children[0] as TextElement).styles).toEqual(el.styles);
-  });
-
-  it('旧格式描边：未开启 strokeUniform 时整体与局部粗细随缩放换算；导出写入先画描边', () => {
-    const legacy = (extra: Record<string, unknown>) => ({
-      objects: [
-        { id: 'workarea', type: 'rect', width: 500, height: 400 },
-        {
-          id: 't', type: 'Textbox', text: 'Hi', left: 0, top: 0, width: 100, height: 50,
-          fontSize: 20, scaleX: 2, scaleY: 2, stroke: '#ff0000', strokeWidth: 3,
-          styles: [{ start: 0, end: 1, style: { stroke: '#00ff00', strokeWidth: 2 } }],
-          ...extra,
-        },
-      ],
-    });
-    const el = importDocument(legacy({})).document.pages[0].children[0] as TextElement;
-    expect(el).toMatchObject({ stroke: '#ff0000', strokeWidth: 6, fontSize: 40 });
-    expect(el.styles).toEqual([{ start: 0, end: 1, style: { stroke: '#00ff00', strokeWidth: 4 } }]);
-
-    const uniform = importDocument(legacy({ strokeUniform: true })).document.pages[0].children[0] as TextElement;
-    expect(uniform.strokeWidth).toBe(3);
-    expect(uniform.styles?.[0].style.strokeWidth).toBe(2);
-
-    const out = (exportLegacyDocument(importDocument(legacy({})).document) as any).pages[0].objects.find((o: any) => o.id === 't');
-    expect(out).toMatchObject({ paintFirst: 'stroke', strokeLineJoin: 'round', stroke: '#ff0000', strokeWidth: 6 });
-    expect(out.styles).toEqual([{ start: 0, end: 1, style: { stroke: '#00ff00', strokeWidth: 4 } }]);
-  });
-
-  it('读入开发阶段保存的 v2 文档时升级局部样式', () => {
-    const doc = createEditor().toJSON();
-    doc.pages[0].children.push({ ...text(), styles: { 0: { 0: { fill: '#f00' } } } } as any);
-    expect((importDocument(doc).document.pages[0].children[0] as TextElement).styles).toEqual([{ start: 0, end: 1, style: { fill: '#f00' } }]);
   });
 });
 

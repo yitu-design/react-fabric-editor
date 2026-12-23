@@ -1,4 +1,4 @@
-export type { FONT } from '@ydesign/core';
+export type { FONT } from '@ydesign/core/legacy';
 export {
   getGoogleFontsUrl,
   getGoogleFontsVariants,
@@ -9,5 +9,5 @@ export {
   setFontLoadTimeoutCallback,
   setGoogleFontsVariants,
   setTimeoutGetter,
-} from '@ydesign/core';
+} from '@ydesign/core/legacy';
 export { addGlobalFont, globalFonts, removeGlobalFont, replaceGlobalFonts } from '../store/global-fonts';

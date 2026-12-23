@@ -5,7 +5,6 @@ import {
   createEditor,
   createRectElement,
   definePlugin,
-  exportLegacyDocument,
   importDocument,
   normalizeAngle,
   type ChangeSet,
@@ -53,7 +52,7 @@ function createTestRenderer(name = 'test-renderer') {
   };
 }
 
-describe('P1.1 & P1.2：数据协议与旧格式双向转换', () => {
+describe('P1.1 & P1.2：数据协议与文档读写', () => {
   it('normalizeAngle 规范化到 [0, 360)', () => {
     expect(normalizeAngle(0)).toBe(0);
     expect(normalizeAngle(-90)).toBe(270);
@@ -61,46 +60,22 @@ describe('P1.1 & P1.2：数据协议与旧格式双向转换', () => {
     expect(normalizeAngle(450)).toBe(90);
   });
 
-  it('旧多页 JSON（含 workarea 与未知元素）双向转换不丢数据且不修改原入参', () => {
-    const legacy = {
-      width: 800,
-      height: 600,
-      fonts: [{ fontFamily: 'Inter' }],
-      activePageId: 'p1',
-      unit: 'px',
-      dpi: 72,
-      custom: { tag: 'v1' },
-      pages: [
-        {
-          id: 'p1',
-          name: '首页',
-          width: 800,
-          height: 600,
-          background: '#f0f0f0',
-          objects: [
-            { id: 'workarea', type: 'rect', left: 0, top: 0, width: 800, height: 600, fill: '#f0f0f0' },
-            { id: 'r1', type: 'rect', left: 10, top: 20, width: 100, height: 50, angle: -90, fill: '#ff0000' },
-            { id: 's1', type: 'custom-star', left: 30, top: 40, width: 200, height: 40, spikes: 5 },
-          ],
-        },
-      ],
-    };
-    const before = JSON.stringify(legacy);
+  it('v2 文档读入不修改原入参，并保留未知字段', () => {
+    const editor = createEditor({ width: 800, height: 600, background: '#f0f0f0' });
+    editor.commands.addRect({ id: 'r1', x: 10, y: 20, width: 100, height: 50, fill: '#ff0000' });
+    editor.commands.updateElement('r1', { rotation: 270 });
+    const source = editor.toJSON() as any;
+    source.pages[0].children[0].futureFlag = true;
+    const before = JSON.stringify(source);
 
-    const { document, activePageId } = importDocument(legacy);
-    expect(JSON.stringify(legacy)).toBe(before);
+    const { document, activePageId } = importDocument(source);
+    expect(JSON.stringify(source)).toBe(before);
     expect(document.schemaVersion).toBe(SCHEMA_VERSION);
-    expect(activePageId).toBe('p1');
+    expect(activePageId).toBe(document.pages[0].id);
     expect(document.pages[0].width).toBe(800);
     expect(document.pages[0].background).toBe('#f0f0f0');
-    expect(document.pages[0].children).toHaveLength(2);
-    expect(document.pages[0].children[0]).toMatchObject({ id: 'r1', type: 'rect', rotation: 270 });
-    expect(document.pages[0].children[1]).toMatchObject({ id: 's1', type: 'unknown', originalType: 'custom-star' });
-
-    const back = exportLegacyDocument(document, activePageId);
-    expect(back.pages[0].objects[0]).toMatchObject({ id: 'workarea', width: 800, height: 600, fill: '#f0f0f0' });
-    expect(back.pages[0].objects[1]).toMatchObject({ id: 'r1', type: 'rect', angle: 270 });
-    expect(back.pages[0].objects[2]).toMatchObject({ id: 's1', type: 'custom-star', spikes: 5 });
+    expect(document.pages[0].children[0]).toMatchObject({ id: 'r1', type: 'rect', rotation: 270, futureFlag: true });
+    expect(() => importDocument({ objects: [] })).toThrow(/Unrecognized/);
   });
 
   it('不支持的 schemaVersion 明确抛错，且不修改当前文档', () => {

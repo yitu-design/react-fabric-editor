@@ -2,9 +2,9 @@
  * 真实浏览器集成测试：从消费端引入包，挂载真实 Fabric Canvas，并用鼠标事件驱动交互。
  * 核心不变量：文档模型描述的几何，必须与画布上看到的几何一致。
  */
-import { FabricRenderer, createCustomPlugin, createDrawPlugin, createShapeControlsPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
+import { FabricRenderer, createCustomPlugin, createDrawPlugin, createInpaintPlugin, createShapeControlsPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
 import { createEditor, createFabricEffectsPlugin, getElementBounds, getElementCorners, getLineEndpoints, type CreateEditorOptions, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
-import { ActiveSelection, Circle, Ellipse, Gradient, Group, Path, Polygon, Rect, StaticCanvas, Textbox, Triangle, type FabricObject } from 'fabric';
+import { ActiveSelection, Ellipse, Gradient, Group, Path, Polygon, Rect, Textbox, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const VIEW_W = 800;
@@ -156,6 +156,39 @@ describe('真实画布：变换回写', () => {
     expect(element(editor, 'i1').width).toBeCloseTo(200, 2);
     expect(element(editor, 'i1').height).toBeCloseTo(134, 2);
     expectInSync(editor, renderer, 'i1');
+  });
+
+  it('无蒙版图片描边沿透明轮廓，不画矩形框', async () => {
+    const { editor, renderer } = setup();
+    editor.commands.updatePage({ background: '#ffffff' });
+    const CIRCLE = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><circle cx="100" cy="100" r="60" fill="#00ff00"/></svg>')}`;
+    editor.commands.addImage({ id: 'i', src: CIRCLE, x: 100, y: 100, width: 200, height: 200 });
+    await load();
+    editor.commands.applyImageStroke('i', '#ff0000', 10);
+    await flush();
+    const obj = objectOf(renderer, 'i') as any;
+    expect(obj.strokeWidth || 0).toBe(0);
+    const canvas = renderer.getCanvas()!;
+    canvas.discardActiveObject();
+    canvas.renderAll();
+    const ratio = canvas.lowerCanvasEl.width / canvas.getWidth();
+    const [a, , , d, e, f] = canvas.viewportTransform;
+    const at = (x: number, y: number) => Array.from(canvas.getContext().getImageData(Math.round((x * a + e) * ratio), Math.round((y * d + f) * ratio), 1, 1).data.slice(0, 3));
+    expect(at(105, 105)).toEqual([255, 255, 255]);
+    expect(at(200, 132)[0]).toBeGreaterThan(200);
+    expect(at(200, 200)).toEqual([0, 255, 0]);
+  });
+
+  it('文档滤镜会应用到画布，未知类型保留但不绘制', async () => {
+    const { editor, renderer } = setup();
+    const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#3366ff"/></svg>')}`;
+    editor.commands.addImage({ id: 'i', src: PHOTO, x: 40, y: 40, width: 40, height: 40 });
+    await load();
+    editor.commands.applyImageFilters('i', [{ type: 'Grayscale' }, { type: 'Brightness', brightness: 0.2 }, { type: 'UnknownFx' }]);
+    await flush();
+    const img = objectOf(renderer, 'i') as any;
+    expect(img.filters.map((f: any) => f.type)).toEqual(['Grayscale', 'Brightness']);
+    expect(element(editor, 'i').filters).toEqual([{ type: 'Grayscale' }, { type: 'Brightness', brightness: 0.2 }, { type: 'UnknownFx' }]);
   });
 
   it('多选整体拖动后，每个元素都写回全局坐标', () => {
@@ -1173,8 +1206,28 @@ describe('真实画布：JSON / 图片 / SVG 导出与重新导入', () => {
   });
 });
 
-describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
-  const L = { originX: 'left', originY: 'top', strokeWidth: 0, fill: '#f00' } as const;
+describe('消除笔', () => {
+  it('开始、导出遮罩，并把结果写回文档 src', async () => {
+    const { editor } = setup([createInpaintPlugin()]);
+    const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#22c55e"/></svg>')}`;
+    const NEXT = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#ef4444"/></svg>')}`;
+    editor.commands.addImage({ id: 'i', src: PHOTO, x: 40, y: 40, width: 80, height: 80 });
+    await load();
+    editor.select(['i']);
+    expect(editor.commands.startInpaint('i')).toBe(true);
+    editor.commands.setInpaintMode('rect');
+    editor.commands.setInpaintBrush(24);
+    const exported = await editor.commands.exportInpaint();
+    expect(exported?.mask.startsWith('data:image')).toBe(true);
+    expect(exported?.image.startsWith('data:image')).toBe(true);
+    expect(editor.commands.applyInpaintResult(NEXT)).toBe(true);
+    expect(element(editor, 'i').src).toBe(NEXT);
+    editor.commands.undo();
+    expect(element(editor, 'i').src).toBe(PHOTO);
+  });
+});
+
+describe('v2 文档往返与离屏导出', () => {
   const SVG_GREEN = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect width="50" height="50" fill="#00ff00"/></svg>')}`;
 
   async function pixels(blob: Blob, points: Array<[number, number]>) {
@@ -1187,82 +1240,24 @@ describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
     return points.map(([x, y]) => Array.from(ctx.getImageData(x, y, 1, 1).data));
   }
 
-  /** 不含描边的页面坐标角点范围；描边归属不同，单独比较 */
-  function innerBox(obj: FabricObject) {
-    const m = obj.calcTransformMatrix();
-    const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => {
-      const x = (sx * obj.width) / 2;
-      const y = (sy * obj.height) / 2;
-      return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
-    });
-    const xs = pts.map(p => p[0]);
-    const ys = pts.map(p => p[1]);
-    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  }
-
-  const makeObjects = (): FabricObject[] => {
-    const list: FabricObject[] = [
-      new Rect({ ...L, left: 0, top: 0, width: 720, height: 480 }),
-      new Rect({ ...L, left: 100, top: 100, width: 100, height: 50, scaleX: 2, scaleY: 2 }),
-      new Rect({ ...L, left: 100, top: 100, width: 100, height: 50, angle: 30, stroke: '#000', strokeWidth: 8, scaleX: 1.5, scaleY: 1.5 }),
-      new Circle({ ...L, left: 50, top: 60, radius: 40, scaleX: 1.5, scaleY: 1.5 }),
-      new Ellipse({ ...L, left: 50, top: 60, rx: 40, ry: 20, angle: 45 }),
-      new Triangle({ ...L, left: 50, top: 60, width: 80, height: 60, scaleX: 2 }),
-      new Path('M 20 20 C 60 -30 90 90 120 20 L 120 90 Z', { ...L, left: 200, top: 100, scaleX: 2, scaleY: 1.5 }),
-      new Polygon([{ x: 10, y: 5 }, { x: 110, y: 5 }, { x: 60, y: 85 }], { ...L, left: 200, top: 100, scaleX: 2 }),
-      new Rect({ ...L, originX: 'center', originY: 'center', left: 300, top: 200, width: 100, height: 50, angle: 20 }),
-      new Group(
-        [new Rect({ ...L, left: 300, top: 100, width: 50, height: 50 }), new Rect({ ...L, left: 400, top: 200, width: 60, height: 40, angle: 15 })],
-        { originX: 'left', originY: 'top', scaleX: 1.2, scaleY: 1.2, angle: 10 }
-      ),
-    ];
-    list.forEach((obj, i) => ((obj as any).id = i ? `o${i}` : 'workarea'));
-    return list;
-  };
-
-  it('Fabric 导出的旧文件导入后，每个对象的位置和尺寸与原画布一致', () => {
-    const source = new StaticCanvas(undefined, { width: 720, height: 480 });
-    source.add(...makeObjects());
-    const { editor, renderer } = setup();
-    editor.loadDocument((source as any).toObject(['id']));
-
-    const compare = (want: FabricObject, got: FabricObject, name: string) => {
-      const a = innerBox(want);
-      const b = innerBox(got);
-      a.forEach((v, i) => expect(Math.abs(v - b[i]), `${name}[${i}] 期望 ${a} 实际 ${b}`).toBeLessThan(0.05));
-    };
-    const originals = source.getObjects().slice(1);
-    expect(orderOf(renderer)).toEqual(originals.map((o: any) => o.id));
-    for (const original of originals) {
-      const got = objectOf(renderer, (original as any).id);
-      compare(original, got, original.type);
-      if (original instanceof Group) {
-        original.getObjects().forEach((child, i) => compare(child, (got as Group).getObjects()[i], `组内 ${i}`));
-      }
-    }
-    // 描边原本随缩放变粗，导入后保存为最终粗细
-    expect((elements(editor)[1] as any).strokeWidth).toBeCloseTo(12);
-  });
-
-  it('导出的旧格式再由 Fabric 直接加载，位置与编辑画布一致；星形参数可读回', async () => {
+  it('v2 JSON 往返后，几何与画布保持一致', () => {
     const { editor, renderer } = setup();
     editor.commands.addShape({ id: 's', geometry: { kind: 'star', points: 6, innerRatio: 0.3 }, x: 60, y: 70, width: 120, height: 90, rotation: 25, stroke: '#000', strokeWidth: 6, fill: '#f00' });
     editor.commands.addShape({ id: 'p', geometry: { kind: 'path', d: 'M 0 0 L 100 0 L 50 80 Z', viewBox: [100, 80] }, x: 300, y: 70, width: 200, height: 60, rotation: 40, fill: '#f00' });
-    editor.commands.addRect({ ...rect('r', 200, 260, 90, 50), rotation: 70 });
-    const legacy: any = editor.toLegacyJSON();
-
-    const target = new StaticCanvas(undefined, { width: 720, height: 480 });
-    await target.loadFromJSON({ version: '7.4.0', objects: legacy.pages[0].objects });
-    target.getObjects().slice(1).forEach((obj, i) => {
-      const want = innerBox(objectOf(renderer, ['s', 'p', 'r'][i]));
-      innerBox(obj).forEach((v, k) => expect(Math.abs(v - want[k])).toBeLessThan(0.05));
-    });
-
-    editor.loadDocument(legacy);
+    editor.commands.addRect({ ...rect('r', 200, 260, 90, 50), rotation: 70, stroke: '#000', strokeWidth: 12 });
+    const json = editor.commands.exportJSON();
+    editor.commands.selectAll();
+    editor.commands.deleteSelection();
+    editor.commands.importJSON(json);
+    expect(orderOf(renderer)).toEqual(['s', 'p', 'r']);
     expect((elements(editor)[0] as any).geometry).toEqual({ kind: 'star', points: 6, innerRatio: 0.3 });
+    expect((elements(editor)[2] as any).strokeWidth).toBe(12);
+    expectInSync(editor, renderer, 's');
+    expectInSync(editor, renderer, 'p');
+    expectInSync(editor, renderer, 'r');
   });
 
-  it('带蒙版的图片导出旧格式后，Fabric 直接加载也能裁掉四角', async () => {
+  it('带蒙版的图片经 v2 JSON 往返后仍裁掉四角', async () => {
     const { editor } = setup();
     editor.commands.updatePage({ background: '#ffffff' });
     const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#00ff00"/></svg>')}`;
@@ -1270,17 +1265,13 @@ describe('真实 Fabric 序列化的旧 JSON 与离屏导出', () => {
     await load();
     editor.select(['masked']);
     editor.commands.setImageMask({ kind: 'ellipse' });
-    const legacy: any = editor.toLegacyJSON();
-    const exported = legacy.pages[0].objects.find((obj: any) => obj.id === 'masked');
-    expect(exported.clipPath).toMatchObject({ type: 'ellipse', rx: 100, ry: 100 });
-
-    const target = new StaticCanvas(undefined, { width: 720, height: 480 });
-    await target.loadFromJSON({ version: '7.4.0', objects: legacy.pages[0].objects });
-    target.renderAll();
-    const ratio = target.lowerCanvasEl.width / target.getWidth();
-    const at = (x: number, y: number) => Array.from(target.getContext().getImageData(Math.round(x * ratio), Math.round(y * ratio), 1, 1).data.slice(0, 3));
-    expect(at(45, 45)).toEqual([255, 255, 255]);
-    expect(at(140, 140)).toEqual([0, 255, 0]);
+    const json = editor.commands.exportJSON();
+    editor.loadDocument(JSON.parse(json));
+    await load();
+    expect(await pixels(await editor.commands.exportImage(), [[45, 45], [140, 140]])).toEqual([
+      [255, 255, 255, 255],
+      [0, 255, 0, 255],
+    ]);
   });
 
   it('导出会等待图片加载；加载失败时中止并说明原因', async () => {
@@ -1640,7 +1631,7 @@ describe('文字编辑', () => {
     expectInSync(editor, renderer, 't');
   });
 
-  it('文字描边：先画描边再画填充（像素验证）、局部描边与旧格式往返', async () => {
+  it('文字描边：先画描边再画填充（像素验证）、局部描边与 v2 JSON 往返', async () => {
     const { editor, renderer } = setup();
     addText(editor, { text: 'II', width: 500, fontSize: 240, fill: '#0000ff', stroke: '#ff0000', strokeWidth: 12 });
     const obj = box(renderer);
@@ -1676,12 +1667,10 @@ describe('文字编辑', () => {
     expect(box(renderer).styles[0][0]).toMatchObject({ stroke: '#00ff00', strokeWidth: 30 });
     editor.commands.stopTextEditing();
 
-    // 旧格式往返保留整体与局部描边，导出写入先画描边
-    const out = (editor.toLegacyJSON() as any).pages[0].objects.find((o: any) => o.id === 't');
-    expect(out).toMatchObject({ paintFirst: 'stroke', strokeLineJoin: 'round', stroke: '#ff0000', strokeWidth: 12 });
-    editor.loadDocument(editor.toLegacyJSON());
+    editor.loadDocument(editor.toJSON());
     expect(element(editor, 't')).toMatchObject({ stroke: '#ff0000', strokeWidth: 12 });
     expect(element(editor, 't').styles).toEqual([{ start: 0, end: 1, style: { stroke: '#00ff00', strokeWidth: 30 } }]);
+    expect(box(renderer)).toMatchObject({ paintFirst: 'stroke', strokeLineJoin: 'round', stroke: '#ff0000', strokeWidth: 12 });
     expectInSync(editor, renderer, 't');
   });
 
@@ -1916,11 +1905,11 @@ describe('文字编辑', () => {
     document.fonts.delete(face);
   });
 
-  it('旧格式往返：局部样式、换行、行高与字间距在画布上的结果一致', () => {
+  it('v2 JSON 往返：局部样式、换行、行高与字间距在画布上的结果一致', () => {
     const { editor, renderer } = setup();
     addText(editor, { text: '第一行\nHello', lineHeight: 1.6, charSpacing: 120, styles: [{ start: 1, end: 6, style: { fill: '#ff0000', linethrough: true } }] });
     const before = element(editor, 't');
-    editor.loadDocument(editor.toLegacyJSON());
+    editor.loadDocument(editor.toJSON());
     const after = element(editor, 't');
     expect(after).toMatchObject({ text: before.text, styles: before.styles, lineHeight: 1.6, charSpacing: 120, splitByGrapheme: true });
     for (const key of ['x', 'y', 'width', 'height']) expect(after[key]).toBeCloseTo(before[key], 2);

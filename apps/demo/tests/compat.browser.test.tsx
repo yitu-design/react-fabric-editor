@@ -2,7 +2,7 @@ import { expect, it, onTestFinished, vi } from 'vitest';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { runInAction } from 'mobx';
-import { Group, Rect, type DesignDocument } from '@ydesign/core';
+import { Group, Rect, type DesignDocument } from '@ydesign/core/legacy';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { createStore } from '@ydesign/react-editor/model/store';
 import { psdToJson } from '../../../packages/psd-import/src';

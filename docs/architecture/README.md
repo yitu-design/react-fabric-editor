@@ -4,10 +4,10 @@
 
 这份文档解释**为什么这样拆、改动应该归谁**。[迁移路线图](./sdk-migration.md) 是唯一的进度记录，包含下一项任务、验收和回退点。[文档数据格式](./document-schema.md) 是 v1.0.0 写入用户文件的字段清单。接手时先读路线图顶部，再按任务核对下面的源码入口。不要根据目标设计推断某个包、命令或测试已经存在。
 
-- **现有架构**：`@ydesign/core` 创建 Fabric 画布并安装 Handler。`@ydesign/react-editor` 的 MobX-State-Tree（MST）管理多页和统一撤销顺序，`CanvasView` 从画布提取部分 UI 快照。
-- **目标架构**：一个 `@ydesign/core`，一套数据模型和插件系统。Core 内置默认 `FabricRenderer`，开发者实现 `Renderer` 接口即可替换。优先解决数据同步和插件化，不单独发布 Adapter、插件、预设或 React 绑定包。
-- **迁移原则**：同一操作只有一个写入方。未迁移功能走旧实现；已迁移功能的旧入口转发给新实现。禁止用互相监听的两个可写 Store 保持同步。
-- **兼容红线**：保留旧调用入口，区分单页 `toJSON()`、多页 `toDocumentJSON()` 和草稿 `toDraftJSON()`。不能用新 Schema 直接替换已有输出，也不能把原生 Fabric 对象当成跨引擎协议。
+- **公开架构**：`@ydesign/core` 提供 `createEditor`、文档模型、命令和插件；`FabricRenderer` 把文档投影到画布。`@ydesign/core/headless` 不含 Fabric。开发者文档见 [packages/core/README.md](../../packages/core/README.md)。
+- **旧界面**：`@ydesign/react-editor` 默认 UI 仍走 `@ydesign/core/legacy` 的 `Editor + Handlers`。新项目不要从根入口引用旧 API。
+- **迁移原则**：同一操作只有一个写入方。文档是唯一事实来源。禁止用互相监听的两个可写 Store 保持同步。
+- **存储格式**：只读写 `schemaVersion` 主版本为 2 的 JSON，见 [document-schema.md](./document-schema.md)。
 
 排查时先判断问题属于哪条链路：画布交互看 [EventHandler](../../packages/core/src/handlers/EventHandler.ts)，切页与保存看 [MST Store](../../packages/react-editor/src/store/store.ts)，工具栏读数看 [CanvasView](../../packages/react-editor/src/canvas-view/canvas-view.ts)，扩展 UI 看 [React SDK 使用说明](../../packages/react-editor/README.md)。
 

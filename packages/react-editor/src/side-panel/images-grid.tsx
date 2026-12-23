@@ -1,4 +1,4 @@
-import type { FabricObject } from '@ydesign/core';
+import type { FabricObject } from '@ydesign/core/legacy';
 import styled from 'styled-components';
 import { useRef, useEffect } from 'react';
 import { Spinner } from '@/components/ui/spinner';

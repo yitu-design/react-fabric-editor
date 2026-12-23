@@ -1,4 +1,4 @@
-import type { Editor } from '@ydesign/core';
+import type { Editor } from '@ydesign/core/legacy';
 
 /**
  * 工具栏 / 图层面板在渲染时读取的纯数据。

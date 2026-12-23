@@ -1,4 +1,4 @@
-import { Editor } from '..';
+import type { Editor } from '../editor';
 import { EditorConfig, EditorState, FabricCanvas, HandlersOptions } from '../common';
 
 // 公共基础类

@@ -1,4 +1,4 @@
-import type { ITemplate } from '@ydesign/core';
+import type { ITemplate } from '@ydesign/core/legacy';
 import type { StoreType } from '../model/store';
 
 import { useState } from 'react';
@@ -11,7 +11,7 @@ import { Search } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { ImagesGrid } from './images-grid';
 import { translate } from '@/utils/l10n';
-import { parseDocumentInput, singleTemplateFromParsedInput } from '@ydesign/core';
+import { parseDocumentInput, singleTemplateFromParsedInput } from '@ydesign/core/legacy';
 
 interface TemplateItem {
   thumb: string;

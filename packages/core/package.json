@@ -2,7 +2,7 @@
   "name": "@ydesign/core",
   "version": "0.4.4",
   "type": "module",
-  "description": "编辑器画布渲染库，汇集操作画布的所有方法",
+  "description": "设计编辑器内核：文档模型、命令、插件与 Fabric 渲染器",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -13,6 +13,10 @@
     "./headless": {
       "import": "./dist/headless.js",
       "types": "./dist/headless.d.ts"
+    },
+    "./legacy": {
+      "import": "./dist/legacy.js",
+      "types": "./dist/legacy.d.ts"
     },
     "./package.json": "./package.json"
   },

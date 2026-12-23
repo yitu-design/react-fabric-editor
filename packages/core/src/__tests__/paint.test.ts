@@ -6,8 +6,7 @@ import {
   parseColorAlpha,
   toLegacyPaint,
 } from '../models/paint';
-import { exportLegacyDocument, importDocument } from '../models/legacy-converter';
-import { createEditor, type GradientPaint } from '../headless';
+import { createEditor, importDocument, type GradientPaint } from '../headless';
 
 const linear = (angle = 0): GradientPaint => ({
   type: 'linear',
@@ -84,26 +83,18 @@ describe('渐变归一化与换算', () => {
   });
 });
 
-describe('旧格式往返', () => {
-  it('渐变背景与矩形填充导出为 Fabric 对象格式，导入后保持模型渐变', () => {
+describe('文档往返', () => {
+  it('渐变背景与矩形填充经 v2 JSON 往返后保持模型渐变', () => {
     const editor = createEditor({ width: 720, height: 480 });
     editor.commands.updatePage({ background: linear(90) });
     editor.commands.addRect({ id: 'r1', x: 0, y: 0, width: 10, height: 10, fill: { type: 'radial', stops: [{ offset: 0, color: '#fff' }, { offset: 1, color: '#000' }] } });
-    const legacy = editor.toLegacyJSON();
-    const page = legacy.pages[0] as any;
-    expect(page.background).toMatchObject({ gradientUnits: 'percentage', coords: { x1: 0.5, y1: 0 } });
-    expect(page.objects[0].fill).toMatchObject({ type: 'linear' });
-    expect(page.objects[1].fill).toMatchObject({ type: 'radial' });
-
-    const { document } = importDocument(legacy);
+    const { document } = importDocument(editor.toJSON());
     expect(document.pages[0].background).toEqual(linear(90));
     expect((document.pages[0].children[0] as any).fill).toMatchObject({ type: 'radial' });
   });
 
   it('纯色与透明字符串原样往返', () => {
     expect(toLegacyPaint('rgba(1,2,3,0.4)')).toBe('rgba(1,2,3,0.4)');
-    const legacy = exportLegacyDocument(createEditor({ background: 'transparent' }).toJSON());
-    expect((legacy.pages[0].objects[0] as any).fill).toBe('transparent');
-    expect(importDocument(legacy).document.pages[0].background).toBe('transparent');
+    expect(importDocument(createEditor({ background: 'transparent' }).toJSON()).document.pages[0].background).toBe('transparent');
   });
 });

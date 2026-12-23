@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEditor, exportLegacyDocument, getDrawBox, getLineEndpoints, getLineGeometry, importDocument } from '../headless';
+import { createEditor, getDrawBox, getLineEndpoints, getLineGeometry, importDocument } from '../headless';
 import { getStarInnerRatio, getStarPoints, movePathToOrigin } from '../models/shapes';
 
 const setup = () => {
@@ -54,26 +54,15 @@ describe('图形参数与直线', () => {
     expect(children()[0]).toMatchObject({ startMarker: 'arrow', endMarker: 'none' });
   });
 
-  it('直线、线头与拐角在旧格式中往返；旧版斜线按两端点导入', () => {
+  it('直线、线头与拐角经 v2 JSON 往返', () => {
     const { editor } = setup();
     editor.commands.addLine({ id: 'l', start: { x: 40, y: 50 }, end: { x: 140, y: 170 }, strokeWidth: 6, strokeCap: 'round', startMarker: 'circle' });
     editor.commands.addRect({ id: 'r', x: 10, y: 10, width: 50, height: 50, stroke: '#000', strokeWidth: 4, strokeJoin: 'bevel' });
-    const [line, rect] = importDocument(exportLegacyDocument(editor.getState().document)).document.pages[0].children as any[];
+    const [line, rect] = importDocument(editor.toJSON()).document.pages[0].children as any[];
     expect(line).toMatchObject({ type: 'line', strokeWidth: 6, strokeCap: 'round', startMarker: 'circle' });
     expect(getLineEndpoints(line).start.x).toBeCloseTo(40, 2);
     expect(getLineEndpoints(line).end.y).toBeCloseTo(170, 2);
     expect(rect).toMatchObject({ x: 10, y: 10, width: 50, strokeJoin: 'bevel' });
-
-    // 左下 → 右上的斜线，缩放 2 倍
-    const legacy = { objects: [
-      { id: 'workarea', type: 'rect', width: 500, height: 500 },
-      { id: 'd', type: 'Line', originX: 'left', originY: 'top', left: 100, top: 100, width: 50, height: 30, x1: -25, y1: 15, x2: 25, y2: -15, scaleX: 2, scaleY: 2, strokeWidth: 0, stroke: '#000' },
-    ] };
-    const points = getLineEndpoints(importDocument(legacy).document.pages[0].children[0] as any);
-    expect(points.start.x).toBeCloseTo(100, 2);
-    expect(points.start.y).toBeCloseTo(160, 2);
-    expect(points.end.x).toBeCloseTo(200, 2);
-    expect(points.end.y).toBeCloseTo(100, 2);
   });
 });
 
@@ -104,7 +93,7 @@ describe('绘制与路径几何', () => {
     expect(movePathToOrigin(relative)).toEqual(relative);
   });
 
-  it('setImageMask 设置、替换、移除图片蒙版，忽略锁定图片，并在旧格式往返中保留', () => {
+  it('setImageMask 设置、替换、移除图片蒙版，忽略锁定图片，并在 v2 JSON 往返中保留', () => {
     const editor = createEditor({ width: 600, height: 400 });
     editor.commands.addImage({ id: 'img1', src: 'a.png', x: 10, y: 20, width: 200, height: 200 });
     editor.commands.addImage({ id: 'img2', src: 'b.png', x: 250, y: 20, width: 100, height: 100 });
@@ -116,20 +105,8 @@ describe('绘制与路径几何', () => {
     expect(get('img1').mask).toEqual({ kind: 'ellipse' });
     expect(get('img2').mask).toBeUndefined();
 
-    // 旧格式同时写出 clipPath，旧编辑器能显示蒙版；往返仍保留 mask
-    const legacy = exportLegacyDocument(editor.getState().document);
-    const exported = legacy.pages[0].objects.find((obj: any) => obj.id === 'img1') as any;
-    expect(exported.ydesignMask).toEqual({ kind: 'ellipse' });
-    expect(exported.clipPath).toMatchObject({ type: 'ellipse', rx: 100, ry: 100, originX: 'center', originY: 'center' });
-    const back = importDocument(legacy).document.pages[0].children[0] as any;
+    const back = importDocument(editor.toJSON()).document.pages[0].children[0] as any;
     expect(back.mask).toEqual({ kind: 'ellipse' });
-
-    // 只有 clipPath、没有 ydesignMask 的旧文件也能还原蒙版
-    const clipOnly = structuredClone(legacy);
-    const clipImage = clipOnly.pages[0].objects.find((obj: any) => obj.id === 'img1') as any;
-    delete clipImage.ydesignMask;
-    delete clipImage.clipPath.ydesignGeometry;
-    expect((importDocument(clipOnly).document.pages[0].children[0] as any).mask).toEqual({ kind: 'ellipse' });
 
     editor.commands.setImageMask({ kind: 'star', points: 5, innerRatio: 0.45 });
     expect(get('img1').mask).toEqual({ kind: 'star', points: 5, innerRatio: 0.45 });

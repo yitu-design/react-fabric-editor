@@ -9,7 +9,7 @@ import { deepClone } from './document/document';
 import { TypedEventEmitter } from './events/typed-emitter';
 import { inspectPageExport, type ExportInspection } from './models/export';
 import { resizeFromTopLeft } from './models/geometry';
-import { exportLegacyDocument, importDocument } from './models/legacy-converter';
+import { importDocument } from './models/document-io';
 import { TEXT_LAYOUT_KEYS } from './models/text';
 import {
   GEOMETRY_EPSILON,
@@ -44,7 +44,7 @@ import {
 } from './store/editor-store';
 
 export * from './models/schema';
-export * from './models/legacy-converter';
+export { importDocument } from './models/document-io';
 export * from './renderer/types';
 export * from './store/editor-store';
 export * from './plugin/types';
@@ -108,7 +108,6 @@ export {
   normalizePaint,
   paintHasAlpha,
   parseColorAlpha,
-  toLegacyPaint,
 } from './models/paint';
 export {
   computeRotationPatches,
@@ -155,7 +154,6 @@ export interface HeadlessEditor {
   setViewport(viewport: Viewport): void;
   loadDocument(input: unknown): void;
   toJSON(): EditorDocument;
-  toLegacyJSON(): ReturnType<typeof exportLegacyDocument>;
   mount(container: HTMLElement): () => void;
   getInstalledPlugins(): string[];
   destroy(): Promise<void>;
@@ -809,7 +807,6 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     setViewport,
     loadDocument,
     toJSON: () => deepClone(store.getState().document),
-    toLegacyJSON: () => exportLegacyDocument(store.getState().document, store.getState().session.activePageId),
     mount,
     getInstalledPlugins: () => pluginManager.getInstalledNames(),
     destroy,

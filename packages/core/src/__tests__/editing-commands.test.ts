@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkExportFeasibility, createEditor, exportLegacyDocument, importDocument, getElementBounds, type HeadlessEditor } from '../headless';
+import { checkExportFeasibility, createEditor, importDocument, getElementBounds, type HeadlessEditor } from '../headless';
 
 const setup = (rects: Array<Record<string, unknown>>) => {
   const editor = createEditor({ width: 1000, height: 800 });
@@ -238,24 +238,16 @@ describe('图形样式', () => {
     expect(e.getState().revision).toBe(revision);
   });
 
-  it('投影与虚线可与旧格式互转', () => {
+  it('投影与虚线经 v2 JSON 往返保持不变', () => {
     const shadow = { color: '#000000', blur: 4, offsetX: 2, offsetY: 3 };
-    const legacy = {
-      version: '7.4.0',
-      objects: [
-        { id: 'workarea', type: 'rect', width: 100, height: 100, fill: '#fff' },
-        { id: 'a', type: 'rect', width: 10, height: 10, fill: '#f00', stroke: '#000', strokeWidth: 5, strokeDashArray: [10, 5], shadow },
-      ],
-    };
-    const { document } = importDocument(legacy);
+    const editor = createEditor({ width: 100, height: 100 });
+    editor.commands.addRect({ id: 'a', x: 0, y: 0, width: 10, height: 10, fill: '#f00', stroke: '#000', strokeWidth: 5, strokeDash: [2, 1], shadow });
+    const { document } = importDocument(editor.toJSON());
     expect(document.pages[0].children[0]).toMatchObject({ strokeDash: [2, 1], shadow });
-    const json = JSON.stringify(exportLegacyDocument(document));
-    expect(json).toContain('"strokeDashArray":[10,5]');
-    expect(json).toContain('"blur":4');
   });
 });
 
-describe('统一 shape 模型与旧格式导入导出', () => {
+describe('统一 shape 模型与文档导入导出', () => {
   it('addShape 与 replaceShape 保留样式与几何，可撤销，锁定元素不替换', () => {
     const e = createEditor();
     e.commands.addShape({
@@ -288,29 +280,15 @@ describe('统一 shape 模型与旧格式导入导出', () => {
     expect((e.getState().document.pages[0].children[0] as any).geometry).toEqual({ kind: 'ellipse' });
   });
 
-  it('旧版 circle / ellipse / triangle / path 可导入为 shape 并导出还原', () => {
-    const legacy = {
-      version: '7.4.0',
-      objects: [
-        { id: 'workarea', type: 'rect', width: 500, height: 500, fill: '#fff' },
-        { id: 'c1', type: 'circle', left: 10, top: 20, radius: 50, fill: '#f00' },
-        { id: 'e1', type: 'ellipse', left: 30, top: 40, rx: 60, ry: 30, fill: '#0f0' },
-        { id: 't1', type: 'triangle', left: 50, top: 60, width: 80, height: 70, fill: '#00f' },
-        { id: 'p1', type: 'path', left: 70, top: 80, width: 100, height: 100, path: [['M', 0, 0], ['L', 100, 100], ['Z']], fill: '#ff0' },
-      ],
-    };
-    const { document } = importDocument(legacy);
-    const children = document.pages[0].children as any[];
+  it('椭圆、多边形与路径经 v2 JSON 往返保持几何', () => {
+    const editor = createEditor({ width: 500, height: 500 });
+    editor.commands.addShape({ id: 'c1', geometry: { kind: 'ellipse' }, x: 10, y: 20, width: 100, height: 100, fill: '#f00' });
+    editor.commands.addShape({ id: 't1', geometry: { kind: 'polygon', sides: 3 }, x: 50, y: 60, width: 80, height: 70, fill: '#00f' });
+    editor.commands.addShape({ id: 'p1', geometry: { kind: 'path', d: 'M 0 0 L 100 100 Z' }, x: 70, y: 80, width: 100, height: 100, fill: '#ff0' });
+    const children = importDocument(editor.toJSON()).document.pages[0].children as any[];
     expect(children[0]).toMatchObject({ type: 'shape', width: 100, height: 100, geometry: { kind: 'ellipse' } });
-    expect(children[1]).toMatchObject({ type: 'shape', width: 120, height: 60, geometry: { kind: 'ellipse' } });
-    expect(children[2]).toMatchObject({ type: 'shape', width: 80, height: 70, geometry: { kind: 'polygon', sides: 3 } });
-    expect(children[3]).toMatchObject({ type: 'shape', width: 100, height: 100, geometry: { kind: 'path', d: 'M 0 0 L 100 100 Z' } });
-
-    const exported = exportLegacyDocument(document) as any;
-    const objs = exported.pages[0].objects.filter((o: any) => o.id !== 'workarea');
-    expect(objs.map((o: any) => o.type)).toEqual(['ellipse', 'ellipse', 'triangle', 'path']);
-    expect(objs[0]).toMatchObject({ rx: 50, ry: 50 });
-    expect(objs[3]).toMatchObject({ path: 'M 0 0 L 100 100 Z' });
+    expect(children[1]).toMatchObject({ type: 'shape', width: 80, height: 70, geometry: { kind: 'polygon', sides: 3 } });
+    expect(children[2]).toMatchObject({ type: 'shape', width: 100, height: 100, geometry: { kind: 'path', d: 'M 0 0 L 100 100 Z' } });
   });
 });
 

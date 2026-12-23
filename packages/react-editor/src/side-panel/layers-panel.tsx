@@ -1,4 +1,4 @@
-import type { FabricObject } from '@ydesign/core';
+import type { FabricObject } from '@ydesign/core/legacy';
 import { observer } from 'mobx-react-lite';
 import { ReactSortable } from 'react-sortablejs';
 import { useState } from 'react';

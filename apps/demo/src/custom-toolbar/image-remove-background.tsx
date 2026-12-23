@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
-import type { FabricImage } from '@ydesign/core';
+import type { FabricImage } from '@ydesign/core/legacy';
 import { Button } from '@ydesign/react-editor/components/ui/button';
 import {
   Dialog,

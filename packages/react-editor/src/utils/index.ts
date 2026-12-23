@@ -1,7 +1,7 @@
-import type { FabricObject } from '@ydesign/core';
+import type { FabricObject } from '@ydesign/core/legacy';
 
-export { getJSONFontFamily } from '@ydesign/core';
-export type { FONT } from '@ydesign/core';
+export { getJSONFontFamily } from '@ydesign/core/legacy';
+export type { FONT } from '@ydesign/core/legacy';
 
 /**
  * 将 fill 值转换为 ColorPicker 可识别的格式

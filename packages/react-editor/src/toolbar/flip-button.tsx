@@ -1,4 +1,4 @@
-import type { FabricObject } from '@ydesign/core';
+import type { FabricObject } from '@ydesign/core/legacy';
 import type { StoreType } from '@/model/store';
 import { buttonVariants } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';

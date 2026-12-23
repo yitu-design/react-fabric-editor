@@ -7,7 +7,7 @@ import { ColorPicker } from '@/components/ui/color-picker';
 import { observer } from 'mobx-react-lite';
 import { Sparkles } from 'lucide-react';
 import type { StoreType } from '../model/store';
-import type { FabricObject, Textbox, FabricImage } from '@ydesign/core';
+import type { FabricObject, Textbox, FabricImage } from '@ydesign/core/legacy';
 // import { isVectorShape } from '../utils';
 import { useEffect, useState } from 'react';
 

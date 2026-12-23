@@ -3,7 +3,7 @@
 v2 JSON 是唯一的存储格式。源码以 [`packages/core/src/models/schema.ts`](../../packages/core/src/models/schema.ts) 为准；本文把会写入用户文件的字段一次列清，作为 v1.0.0 的冻结清单。
 
 - **当前版本**：`schemaVersion: "2.0.0"`。产品版本号 v1.0.0 与 schema 版本分开；首次对外发布时文件格式就是 `2.0.0`。
-- **读写入口**：`exportJSON` / `importJSON` / `editor.toJSON()`。旧 Fabric JSON 只用于导入导出兼容，不是存储格式。
+- **读写入口**：`exportJSON` / `importJSON` / `editor.toJSON()`。只接受 `schemaVersion` 主版本为 2 的 JSON。
 - **兼容规则**：读取时忽略未知字段；未知元素写成 `type: "unknown"` 并保留 `raw`。只新增可选字段时升次版本（如 `2.1.0`）；改已有字段含义或删除字段时升主版本。
 - **缺省**：值为默认且可省略的字段，写出时可以不出现。读取时按本文缺省值解释。
 
@@ -129,18 +129,10 @@ styles: { start: number; end: number; style: TextCharStyle }[]
 | `originalSrc` | 高清原图。画布用 `src` 预览，导出时替换 |
 | `crop` | `{ x, y, width, height }`，源图像素坐标 |
 | `mask` | 复用 `ShapeGeometry`，贴合当前图片包围盒。构图配合 `crop` |
-| `filters` | 见下。未知 `type` 原样保存，当前渲染器忽略 |
-| `stroke` / `strokeWidth` / `strokeDash` | 有蒙版时描边沿轮廓绘制 |
+| `filters` | 见下。未知 `type` 原样保存，渲染时跳过 |
+| `stroke` / `strokeWidth` / `strokeDash` | 无蒙版时沿透明像素轮廓描边；有蒙版时沿蒙版形状描边 |
 
-当前渲染的滤镜：
-
-```ts
-{ type: 'Grayscale' }
-{ type: 'Sepia' }
-{ type: 'Blur'; blur?: number }  // 缺省 0.3
-```
-
-每项都是带 `type` 的对象；未知 `type` 与附加字段原样保存。
+渲染器认识的滤镜 `type`：`Grayscale`、`BlackWhite`、`Sepia`、`Brownie`、`Vintage`、`Kodachrome`、`Technicolor`、`Polaroid`、`Invert`、`Brightness`、`Contrast`、`Saturation`、`Vibrance`、`HueRotation`、`Noise`、`Pixelate`、`Blur`、`RemoveColor`。参数名与 Fabric 滤镜构造参数一致，例如 `{ type: 'Blur', blur: 0.3 }`、`{ type: 'Brightness', brightness: 0.1 }`。每项都是带 `type` 的对象；未知 `type` 与附加字段原样保存。
 
 ### `group`
 
@@ -148,7 +140,7 @@ styles: { start: number; end: number; style: TextCharStyle }[]
 
 ### `unknown`
 
-导入时无法识别的类型。`originalType` 为原始类型名，`raw` 为原始对象。画布不渲染，再导出旧格式时写回 `raw`。
+导入时无法识别的类型。`originalType` 为原始类型名，`raw` 为原始对象。画布不渲染，再导出时原样写回。
 
 ## 6. 字体 `FontResource`
 

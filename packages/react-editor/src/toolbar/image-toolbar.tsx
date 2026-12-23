@@ -1,4 +1,4 @@
-import type { FabricImage } from '@ydesign/core';
+import type { FabricImage } from '@ydesign/core/legacy';
 import type { PathPoolItem } from '@/config';
 import type { StoreType } from '../model/store';
 

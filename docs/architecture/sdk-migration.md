@@ -2,18 +2,18 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-23，**P0–P5.2 与 v2 功能收口进行中**。无头内核、`FabricRenderer`、插件、React Hooks 与 `demo-v2` 已可用；文档格式已按 v1.0.0 定稿（见 [document-schema.md](./document-schema.md)）。P5.3 默认入口切换与旧 API 弃用窗口仍待确认，旧兼容层未删除。
+- **当前阶段**：2026-12-23，**core 公开入口已切到 v2**。`@ydesign/core` 导出无头内核、`FabricRenderer` 与 Fabric 插件；旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。文档只读写 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集、透明图轮廓描边和消除笔命令已接到 v2。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。实验目录 `apps/demo-react-fabric` 已移除，不再作为验证入口。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
-  - `pnpm test` 全部通过（134/134）：`core` 120 + `react-editor` 10 + `psd-import` 4。文档格式往返见 [document-schema.test.ts](../../packages/core/src/__tests__/document-schema.test.ts)。
-  - `pnpm typecheck`、`pnpm build:libs` 与 `pnpm --filter demo-v2 build` 全部通过。真实浏览器集成测试 120/120 通过。
-  - `packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用；根入口 `@ydesign/core` 正常导出 `FabricRenderer`；`@ydesign/react-editor/hooks` 与旧 `createStore` 并存可用。
+  - `pnpm test` 全部通过（133/133）：`core` 119 + `react-editor` 10 + `psd-import` 4。文档格式往返见 [document-schema.test.ts](../../packages/core/src/__tests__/document-schema.test.ts)。
+  - `pnpm typecheck`、`pnpm build:libs` 与 `pnpm --filter demo-v2 build` 全部通过。真实浏览器集成测试 122/122 通过。
+  - `packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用；根入口 `@ydesign/core` 导出 `createEditor` 与 `FabricRenderer`；旧界面改从 `@ydesign/core/legacy` 引用。
   - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败，详见 [P0 验收记录](#p0-验收记录)。
-- **下一项最小任务**：确认 v1.0.0 是否切换默认入口到 v2；在此之前可继续补 `demo-v2` 相对旧编辑器的缺口（消除笔、上传、PSD）。
-- **优先阅读**：[P5 集成测试](../../packages/react-editor/src/__tests__/p5-integration.test.tsx)、[React Hooks 入口](../../packages/react-editor/src/hooks/index.tsx)、[无头内核入口](../../packages/core/src/headless.ts)。
-- **未决事项**：P0 4 项已知缺陷的修复排期；P5.3 默认入口切换与旧 API 弃用窗口确认。
-- **当前回退点**：原有 Fabric + MST 路径仍为默认入口，新旧入口完全并行兼容。
+- **下一项最小任务**：把 `@ydesign/react-editor` 默认 UI 从 `@ydesign/core/legacy` 迁到 v2 命令与 Hooks。上传和 PSD 仍由上层应用负责，不是 core 职责。
+- **优先阅读**：[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[无头内核入口](../../packages/core/src/headless.ts)。
+- **未决事项**：默认 React UI 仍使用 legacy 入口；P0 4 项已知缺陷的修复排期。
+- **当前回退点**：旧界面继续从 `@ydesign/core/legacy` 创建 `Editor`。v2 文件不能再导出为旧 Fabric JSON。
 
 每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：
 

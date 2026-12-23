@@ -1,5 +1,5 @@
 import { observable, type IObservableArray } from 'mobx';
-import type { FONT } from '@ydesign/core';
+import type { FONT } from '@ydesign/core/legacy';
 
 /** 字体库：团队/公共字体目录。当前设计稿用到的字体在 store.fonts。 */
 export const globalFonts: IObservableArray<FONT> = observable([]);

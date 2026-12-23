@@ -18,7 +18,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@ydesign/react-editor/c
 import { toast } from '@ydesign/react-editor/components/ui/sonner';
 import { Plus, Minus, Trash2, Pointer, SquareDashed, CircleDashed, Eraser, Undo2, Redo2 } from 'lucide-react';
 import type { StoreType } from '@ydesign/react-editor/model/store';
-import type { InpaintMode } from '@ydesign/core';
+import type { InpaintMode } from '@ydesign/core/legacy';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 import { inpaint } from '../utils/api';
 import axios from '../utils/use-axios';

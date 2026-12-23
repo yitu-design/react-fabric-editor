@@ -1,11 +1,12 @@
 import type { EditorConfig } from '../../common/interfaces';
 import type { EditorPlugin } from '../../plugin/types';
-import { FabricImage, Gradient, InteractiveFabricObject, Point, util } from 'fabric';
+import { FabricImage, Gradient, InteractiveFabricObject, Point, util, type FabricObject } from 'fabric';
 import { gradientToFabricOptions, normalizePaint } from '../../models/paint';
 import type { Paint } from '../../models/schema';
 import { createImageCroppingControls } from 'fabric/extensions';
 import { DEFAULT_CONTROL_THEME } from '../../handlers/CustomHandler';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';
+import type { FabricRenderer } from '../../renderer/fabric/fabric-renderer';
 import { createMaskPath2D, paintMaskStroke } from '../../renderer/fabric/image-mask';
 import AlignmentHandler from '../../handlers/AlignmentHandler';
 import CustomHandler from '../../handlers/CustomHandler';
@@ -595,8 +596,91 @@ export const createImageStrokePlugin = (config?: Partial<EditorConfig>) =>
 export const createImageFiltersPlugin = (config?: Partial<EditorConfig>) =>
   createHandlerPlugin({ name: 'fabric-image-filters', handlerKey: 'imageFiltersHandler', HandlerClass: ImageFiltersHandler, config });
 
-export const createInpaintPlugin = (config?: Partial<EditorConfig>) =>
-  createHandlerPlugin({ name: 'fabric-inpaint', handlerKey: 'inpaintHandler', HandlerClass: InpaintHandler, config });
+export const createInpaintPlugin = (config?: Partial<EditorConfig>): EditorPlugin => {
+  let activeId: string | null = null;
+  const getHandler = (renderer: FabricRenderer): InpaintHandler | null => {
+    const canvas = renderer.getCanvas();
+    if (!canvas) return null;
+    return (getOrCreateFabricHandlerRuntime(renderer, canvas, config).handlers.inpaintHandler as InpaintHandler | undefined) ?? null;
+  };
+  const findImage = (renderer: FabricRenderer, id: string) =>
+    renderer.getCanvas()?.getObjects().find(obj => (obj as FabricObject & { __ydesignId?: string }).__ydesignId === id);
+
+  return defineFabricPlugin({
+    name: 'fabric-inpaint',
+    setup(ctx, renderer) {
+      ctx.registerCommand('get:fabric-inpaint', () => getHandler(renderer));
+      ctx.registerCommand('startInpaint', (id?: string) => {
+        const targetId = id ?? ctx.getState().session.selectionIds[0];
+        if (!targetId) return false;
+        const element = ctx.getState().document.pages
+          .find(page => page.id === ctx.getState().session.activePageId)
+          ?.children.find(el => el.id === targetId);
+        if (!element || element.type !== 'image') return false;
+        const image = findImage(renderer, targetId);
+        const handler = getHandler(renderer);
+        if (!handler || !image) return false;
+        handler.activate(image as FabricImage);
+        activeId = targetId;
+        return true;
+      });
+      ctx.registerCommand('stopInpaint', () => {
+        getHandler(renderer)?.deactivate();
+        activeId = null;
+      });
+      ctx.registerCommand('setInpaintMode', (mode: 'brush' | 'rect' | 'lasso' | 'eraser') => {
+        getHandler(renderer)?.setMode(mode);
+      });
+      ctx.registerCommand('setInpaintBrush', (size: number) => {
+        getHandler(renderer)?.setBrushSize(size);
+      });
+      ctx.registerCommand('undoInpaint', () => {
+        getHandler(renderer)?.undo();
+      });
+      ctx.registerCommand('redoInpaint', () => {
+        getHandler(renderer)?.redo();
+      });
+      ctx.registerCommand('exportInpaint', async () => getHandler(renderer)?.exportMaskAndImage() ?? null);
+      ctx.registerCommand('applyInpaintResult', (src: string) => {
+        if (!activeId || !src) return false;
+        const id = activeId;
+        getHandler(renderer)?.deactivate();
+        activeId = null;
+        ctx.transaction(tx => tx.updateElement(id, { src }));
+        return true;
+      });
+    },
+    setupCanvas(canvas, ctx, renderer) {
+      const state = ctx.getState();
+      const activePage =
+        state.document.pages.find(p => p.id === state.session.activePageId) ?? state.document.pages[0];
+      const mergedConfig: Partial<EditorConfig> = activePage
+        ? {
+            ...config,
+            workareaConfig: {
+              width: activePage.width,
+              height: activePage.height,
+              background: toWorkareaBackground(activePage.background),
+              ...config?.workareaConfig,
+            },
+          }
+        : config ?? {};
+      const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, mergedConfig);
+      const instance = new InpaintHandler({
+        canvas,
+        config: runtime.config,
+        editor: runtime.editorProxy as any,
+        state: runtime.state,
+      });
+      runtime.handlers.inpaintHandler = instance;
+      return () => {
+        instance.deactivate();
+        if (runtime.handlers.inpaintHandler === instance) delete runtime.handlers.inpaintHandler;
+        activeId = null;
+      };
+    },
+  });
+};
 
 // --- 输入、历史与导出类 Fabric 插件 ---
 export const createEventPlugin = (config?: Partial<EditorConfig>) =>

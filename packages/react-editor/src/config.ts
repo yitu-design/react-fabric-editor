@@ -9,7 +9,7 @@ import {
   speechBubblePath,
   crossPath,
 } from '@/utils/figure-to-svg';
-import { XY } from '@ydesign/core';
+import { XY } from '@ydesign/core/legacy';
 
 export const enum ShapePathFormulasKeys {
   ROUND_RECT = 'roundRect',

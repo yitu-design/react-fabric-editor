@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
 import { ChangeEvent, useEffect, useState, useRef, useMemo } from 'react';
-import { cssGradient2FabricGradient } from '@ydesign/core';
+import { cssGradient2FabricGradient } from '@ydesign/core/legacy';
 import { localFileToURL } from '@/utils/file';
 import { convertFillToPickerValue } from '@/utils';
 import { observer } from 'mobx-react-lite';

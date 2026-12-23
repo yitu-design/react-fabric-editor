@@ -33,7 +33,7 @@ import {
   type PageSnapshot,
   type ParsedDocumentInput,
   type UnifiedHistoryItem,
-} from '@ydesign/core';
+} from '@ydesign/core/legacy';
 
 import { types, Instance, cast, flow, destroy, getSnapshot, onSnapshot } from 'mobx-state-tree';
 import { downloadFile } from '../utils/download';
@@ -42,8 +42,8 @@ import { observable, toJS, reaction } from 'mobx';
 import { isEqual } from 'es-toolkit/compat';
 import { globalFonts } from './global-fonts';
 
-export type { DesignDocument, PageSnapshot, LegacyYdesignDocument as YdesignDocument, LoadJSONMode, LoadJSONOptions } from '@ydesign/core';
-export type { DocumentHistoryEntry, DocumentHistoryType, UnifiedHistoryItem } from '@ydesign/core';
+export type { DesignDocument, PageSnapshot, LegacyYdesignDocument as YdesignDocument, LoadJSONMode, LoadJSONOptions } from '@ydesign/core/legacy';
+export type { DocumentHistoryEntry, DocumentHistoryType, UnifiedHistoryItem } from '@ydesign/core/legacy';
 export { isLegacyYdesignDocument as isYdesignDocument };
 export {
   deepClone,
@@ -58,7 +58,7 @@ export {
   pagesFromParsedInput,
   singleTemplateFromParsedInput,
   fontsFromParsedInput,
-} from '@ydesign/core';
+} from '@ydesign/core/legacy';
 
 export interface ExportOptions {
   multiplier: number;

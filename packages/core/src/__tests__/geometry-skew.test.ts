@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   createEditor,
-  exportLegacyDocument,
   getElementBounds,
   getElementCorners,
   importDocument,
@@ -96,18 +95,13 @@ describe('斜切几何与解组', () => {
     expect(afterEnd.y).toBeCloseTo(end.y, 3);
   });
 
-  it('带斜切的元素可经 v2 JSON 与旧格式往返', () => {
+  it('带斜切的元素可经 v2 JSON 往返', () => {
     const editor = createEditor({ width: 400, height: 300 });
     editor.commands.addRect({ id: 'r1', x: 40, y: 50, width: 80, height: 40, rotation: 10 });
     editor.commands.updateElement('r1', { skewX: 18, scaleX: 1.2, scaleY: 0.8 });
     const json = editor.commands.exportJSON();
     const roundtrip = importDocument(JSON.parse(json)).document.pages[0].children[0] as RectElement;
     expect(roundtrip).toMatchObject({ skewX: 18, scaleX: 1.2, scaleY: 0.8, rotation: 10 });
-
-    const legacy = exportLegacyDocument(editor.getState().document) as any;
-    const obj = legacy.pages[0].objects.find((o: any) => o.id === 'r1');
-    expect(obj.skewX).toBe(18);
-    const imported = importDocument(legacy).document.pages[0].children[0] as RectElement;
-    cornersClose(getElementCorners(roundtrip), getElementCorners(imported));
+    cornersClose(getElementCorners(editor.getState().document.pages[0].children[0]), getElementCorners(roundtrip));
   });
 });

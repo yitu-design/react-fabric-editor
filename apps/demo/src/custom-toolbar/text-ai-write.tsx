@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import type { Textbox } from '@ydesign/core';
+import type { Textbox } from '@ydesign/core/legacy';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { Button } from '@ydesign/react-editor/components/ui/button';
 import { Input } from '@ydesign/react-editor/components/ui/input';

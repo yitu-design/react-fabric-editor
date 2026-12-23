@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   createEditor,
-  exportLegacyDocument,
   importDocument,
   inspectPageExport,
   resolveExportDimensions,
@@ -94,10 +93,10 @@ describe('导出尺寸、预算与清晰度诊断', () => {
     ).toEqual({ x: 50, y: 100, width: 500, height: 250 });
   });
 
-  it('originalSrc 在旧格式往返中保留', () => {
+  it('originalSrc 在 v2 JSON 往返中保留', () => {
     const editor = createEditor({ width: 500, height: 500 });
     editor.commands.addImage({ id: 'img1', src: 'preview.jpg', originalSrc: 'full.jpg', x: 10, y: 20, width: 100, height: 80 });
-    const back = importDocument(exportLegacyDocument(editor.getState().document)).document.pages[0].children[0] as any;
+    const back = importDocument(editor.toJSON()).document.pages[0].children[0] as any;
     expect(back).toMatchObject({ type: 'image', src: 'preview.jpg', originalSrc: 'full.jpg' });
   });
 });

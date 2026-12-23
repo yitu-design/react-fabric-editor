@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useLayoutEffect } from 'react';
-import { Editor } from '@ydesign/core';
+import { Editor } from '@ydesign/core/legacy';
 import type { StoreType } from '../model/store';
 import { observer } from 'mobx-react-lite';
 import { canvasView } from '@/canvas-view';

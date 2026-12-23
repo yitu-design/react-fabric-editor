@@ -8,6 +8,7 @@ import {
   createImageCropPlugin,
   createImageFiltersPlugin,
   createImageStrokePlugin,
+  createInpaintPlugin,
   createResizePlugin,
   createRulerPlugin,
   createShapeControlsPlugin,
@@ -72,6 +73,7 @@ interface PluginToggles {
   imageCrop: boolean;
   imageStroke: boolean;
   imageFilters: boolean;
+  inpaint: boolean;
 }
 
 function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onToggleMode: () => void; toggles: PluginToggles }) {
@@ -93,6 +95,12 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
   const deleteSelection = useCommand('deleteSelection');
   const applyImageStroke = useCommand('applyImageStroke');
   const applyImageFilters = useCommand('applyImageFilters');
+  const startInpaint = useCommand('startInpaint');
+  const stopInpaint = useCommand('stopInpaint');
+  const setInpaintMode = useCommand('setInpaintMode');
+  const exportInpaint = useCommand('exportInpaint');
+  const applyInpaintResult = useCommand('applyInpaintResult');
+  const [inpainting, setInpainting] = useState(false);
   const setImageMask = useCommand<[ShapeGeometry | null], void>('setImageMask');
   const cropSelectedImagesToSquare = useCommand('cropSelectedImagesToSquare');
 
@@ -288,6 +296,41 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
             <button disabled={!toggles.imageFilters} onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Blur', blur: 0.35 }])}>
               模糊
             </button>
+            <button disabled={!toggles.imageFilters} onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Invert' }])}>
+              反相
+            </button>
+            <button disabled={!toggles.imageFilters} onClick={() => applyImageFilters(selectedImage.id, [{ type: 'Brightness', brightness: 0.15 }])}>
+              提亮
+            </button>
+            <span style={{ opacity: 0.3 }}>|</span>
+            <span>消除笔</span>
+            <button
+              disabled={!toggles.inpaint}
+              onClick={() => {
+                if (inpainting) {
+                  stopInpaint();
+                  setInpainting(false);
+                } else if (startInpaint(selectedImage.id)) {
+                  setInpainting(true);
+                  setInpaintMode('brush');
+                }
+              }}
+            >
+              {inpainting ? '退出消除笔' : '消除笔'}
+            </button>
+            <button disabled={!toggles.inpaint || !inpainting} onClick={() => setInpaintMode('rect')}>
+              框选
+            </button>
+            <button
+              disabled={!toggles.inpaint || !inpainting}
+              onClick={async () => {
+                const payload = await exportInpaint();
+                if (payload?.image) applyInpaintResult(payload.image);
+                setInpainting(false);
+              }}
+            >
+              应用消除结果
+            </button>
             <span style={{ opacity: 0.3 }}>|</span>
             <span>裁剪</span>
             <button
@@ -373,6 +416,7 @@ function Sidebar({ toggles, onTogglePlugin }: { toggles: PluginToggles; onToggle
             ['imageCrop', 'Fabric 插件：图片裁剪'],
             ['imageStroke', 'Fabric 插件：图片描边'],
             ['imageFilters', 'Fabric 插件：图片滤镜'],
+            ['inpaint', 'Fabric 插件：消除笔'],
           ] as Array<[keyof PluginToggles, string]>
         ).map(([key, label]) => (
           <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, cursor: 'pointer' }}>
@@ -514,6 +558,7 @@ export const App: React.FC = () => {
     imageCrop: true,
     imageStroke: true,
     imageFilters: true,
+    inpaint: true,
   });
 
   const [editor, setEditor] = useState<HeadlessEditor | null>(null);
@@ -527,6 +572,7 @@ export const App: React.FC = () => {
     if (toggles.imageCrop) plugins.push(createImageCropPlugin());
     if (toggles.imageStroke) plugins.push(createImageStrokePlugin());
     if (toggles.imageFilters) plugins.push(createImageFiltersPlugin());
+    if (toggles.inpaint) plugins.push(createInpaintPlugin());
 
     const instance = createEditor({
       width: 720,
