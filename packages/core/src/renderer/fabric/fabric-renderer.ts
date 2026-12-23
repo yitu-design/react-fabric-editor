@@ -29,6 +29,7 @@ import type { FontResource, Paint } from '../../models/schema';
 import {
   GEOMETRY_EPSILON,
   normalizeAngle,
+  resolveStrokeAlign,
   type DesignElement,
   type DesignPage,
   type GroupElement,
@@ -40,7 +41,8 @@ import {
 import { getFontFaceCss, getFontQueries, isFontReady, loadFontFace, registerFontFaces } from '../font-registry';
 import { assertCanvasSize, exportTiledPng, prepareForExport, renderRegion } from './export-canvas';
 import { createFabricFilters } from './image-filters';
-import { bindMaskedImageStroke, createMaskClipPath } from './image-mask';
+import { bindMaskedImageStroke, createImageClipPath, hasImageCornerRadius } from './image-mask';
+import { bindStrokeAlign, setObjectStrokeAlign } from './stroke-align';
 import { patchImageRender } from '../../handlers/ImageStrokeHandler';
 import { LineObject } from './line-object';
 import { PARAM_ACTION } from './param-control';
@@ -725,8 +727,10 @@ export class FabricRenderer implements Renderer {
     let obj: FabricObject;
     if (el.type === 'rect') {
       obj = new Rect();
+      bindStrokeAlign(obj);
     } else if (el.type === 'shape') {
       obj = this.createShape(el);
+      bindStrokeAlign(obj);
     } else if (el.type === 'line') {
       obj = new LineObject();
     } else if (el.type === 'group') {
@@ -763,7 +767,7 @@ export class FabricRenderer implements Renderer {
     if (el.locked && obj === this.editingText) this.editingText.exitEditing();
     if (obj !== this.editingText) this.setLocked(obj, el.locked);
 
-    if (el.type === 'rect' || el.type === 'shape' || el.type === 'line' || el.type === 'text' || (el.type === 'image' && el.mask)) {
+    if (el.type === 'rect' || el.type === 'shape' || el.type === 'line' || el.type === 'text' || (el.type === 'image' && (el.mask || hasImageCornerRadius(el)))) {
       const strokeWidth = el.strokeWidth ?? 0;
       obj.set({
         stroke: el.stroke ? (toFabricFill(el.stroke, '#000000') as any) : undefined,
@@ -772,6 +776,9 @@ export class FabricRenderer implements Renderer {
         // 缩放过程中描边保持文档中的粗细
         strokeUniform: true,
       });
+    }
+    if (el.type === 'rect' || el.type === 'shape' || el.type === 'image') {
+      setObjectStrokeAlign(obj, resolveStrokeAlign(el));
     }
     if (el.type === 'rect' || el.type === 'shape' || el.type === 'line') {
       obj.set({ strokeLineCap: el.strokeCap ?? 'butt' });
@@ -888,9 +895,17 @@ export class FabricRenderer implements Renderer {
     const objects = target instanceof ActiveSelection ? target.getObjects() : [target];
     for (const obj of objects) {
       const el = this.models.get(obj);
-      if (el?.type !== 'rect' || !(el.rx || el.ry)) continue;
+      if (el?.type === 'rect' && (el.rx || el.ry)) {
+        const scaling = obj.getObjectScaling();
+        obj.set({ rx: ((el.rx ?? 0) * el.scaleX) / scaling.x, ry: ((el.ry ?? 0) * el.scaleY) / scaling.y });
+        continue;
+      }
+      if (el?.type !== 'image' || !(el.rx || el.ry) || !(obj instanceof FabricImage) || isCropping(obj)) continue;
       const scaling = obj.getObjectScaling();
-      obj.set({ rx: (el.rx ?? 0) * el.scaleX / scaling.x, ry: (el.ry ?? 0) * el.scaleY / scaling.y });
+      obj.set({
+        clipPath: createImageClipPath(el, obj.width, obj.height, scaling.x, scaling.y),
+        dirty: true,
+      });
     }
   }
 
@@ -917,10 +932,12 @@ export class FabricRenderer implements Renderer {
       height,
       scaleX: (el.width * el.scaleX) / width,
       scaleY: (el.height * el.scaleY) / height,
-      clipPath: el.mask ? createMaskClipPath(el.mask, width, height) : undefined,
+      clipPath: createImageClipPath(el, width, height, (el.width * el.scaleX) / width, (el.height * el.scaleY) / height),
       dirty: true,
     });
-    (img as FabricImage & { maskGeometry?: ImageElement['mask'] }).maskGeometry = el.mask;
+    const imageObj = img as FabricImage & { maskGeometry?: ImageElement['mask']; __ydesignImage?: ImageElement };
+    imageObj.maskGeometry = el.mask;
+    imageObj.__ydesignImage = el;
   }
 
   /**
@@ -934,7 +951,7 @@ export class FabricRenderer implements Renderer {
     const img = new FabricImage(placeholder);
     bindMaskedImageStroke(img, () => {
       const model = this.models.get(img);
-      return model?.type === 'image' ? model.mask : undefined;
+      return model?.type === 'image' ? model : undefined;
     });
     this.loadImage(img, el.src);
     return img;
@@ -993,9 +1010,9 @@ export class FabricRenderer implements Renderer {
     this.canvas?.requestRenderAll();
   }
 
-  /** 无蒙版的图片描边沿透明像素轮廓绘制；有蒙版时沿蒙版形状绘制 */
+  /** 无蒙版且无圆角时沿透明像素轮廓描边；有蒙版或圆角时沿可见形状描边 */
   private syncImageContour(img: FabricImage, el: ImageElement): void {
-    if (el.mask) {
+    if (el.mask || hasImageCornerRadius(el)) {
       patchImageRender(img, { enabled: false, color: '#000000', width: 0 });
       return;
     }
@@ -1006,6 +1023,7 @@ export class FabricRenderer implements Renderer {
       enabled: Boolean(color && width > 0),
       color: color || '#000000',
       width,
+      align: resolveStrokeAlign(el),
     });
   }
 

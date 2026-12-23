@@ -1,5 +1,5 @@
 import { normalizePaint } from './paint';
-import type { DesignElement, LineMarker, Paint, ShadowStyle, StrokeCap, StrokeJoin } from './schema';
+import type { DesignElement, LineMarker, Paint, ShadowStyle, StrokeAlign, StrokeCap, StrokeJoin } from './schema';
 
 /** 选区样式补丁；`strokeDash` / `shadow` 传 null 表示移除 */
 export interface StylePatch {
@@ -12,6 +12,7 @@ export interface StylePatch {
   startMarker?: LineMarker;
   endMarker?: LineMarker;
   cornerRadius?: number;
+  strokeAlign?: StrokeAlign;
   shadow?: ShadowStyle | null;
 }
 
@@ -19,10 +20,10 @@ export type StyleKey = keyof StylePatch;
 
 /** 各类元素支持的样式：命令据此过滤，UI 据此决定显示哪些控件；新增图形类型时只需在此登记 */
 const SUPPORTED_STYLES: Record<DesignElement['type'], readonly StyleKey[]> = {
-  rect: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'cornerRadius', 'shadow'],
-  shape: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'shadow'],
+  rect: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'strokeAlign', 'cornerRadius', 'shadow'],
+  shape: ['fill', 'stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'strokeJoin', 'strokeAlign', 'shadow'],
   line: ['stroke', 'strokeWidth', 'strokeDash', 'strokeCap', 'startMarker', 'endMarker', 'shadow'],
-  image: ['stroke', 'strokeWidth', 'strokeDash', 'shadow'],
+  image: ['stroke', 'strokeWidth', 'strokeDash', 'strokeAlign', 'cornerRadius', 'shadow'],
   text: ['fill', 'stroke', 'strokeWidth', 'shadow'],
   group: ['shadow'],
   unknown: [],
@@ -54,6 +55,9 @@ export function resolveStylePatch(el: DesignElement, patch: StylePatch): Partial
   }
   if (has('strokeDash')) next.strokeDash = patch.strokeDash?.length ? [...patch.strokeDash] : undefined;
   for (const key of ['strokeCap', 'strokeJoin', 'startMarker', 'endMarker'] as const) if (has(key)) next[key] = patch[key];
+  if (has('strokeAlign') && (patch.strokeAlign === 'inside' || patch.strokeAlign === 'center' || patch.strokeAlign === 'outside')) {
+    next.strokeAlign = patch.strokeAlign;
+  }
   if (has('cornerRadius')) next.rx = next.ry = nonNegative(patch.cornerRadius!);
   if (has('shadow')) next.shadow = patch.shadow ? { ...patch.shadow, blur: nonNegative(patch.shadow.blur) } : undefined;
 

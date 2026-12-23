@@ -225,11 +225,10 @@ describe('图形样式', () => {
     e.commands.addImage({ id: 'b', src: 'x' });
     e.select(['a', 'b']);
     for (const strokeWidth of [1, 2, 3]) e.commands.setSelectionStyle({ strokeWidth });
-    e.commands.setSelectionStyle({ cornerRadius: 8 });
+    e.commands.setSelectionStyle({ cornerRadius: 8, strokeAlign: 'inside' });
     const [a, b] = e.getState().document.pages[0].children as any[];
-    expect(a).toMatchObject({ strokeWidth: 3, stroke: '#000000', rx: 8, ry: 8 });
-    expect(b).toMatchObject({ strokeWidth: 3 });
-    expect(b.rx).toBeUndefined();
+    expect(a).toMatchObject({ strokeWidth: 3, stroke: '#000000', rx: 8, ry: 8, strokeAlign: 'inside' });
+    expect(b).toMatchObject({ strokeWidth: 3, rx: 8, ry: 8, strokeAlign: 'inside' });
     e.commands.undo();
     e.commands.undo();
     expect((e.getState().document.pages[0].children[0] as any).strokeWidth).toBeUndefined();
@@ -299,7 +298,7 @@ describe('JSON 导入导出与导出阈值检测', () => {
     e1.commands.addRect({ id: 'r1', x: 10, y: 20, width: 100, height: 50, fill: '#f00' });
     e1.commands.addShape({ id: 's1', geometry: { kind: 'star', points: 5, innerRatio: 0.45 }, x: 50, y: 60, width: 120, height: 120, fill: '#0f0' });
     const json = e1.commands.exportJSON();
-    expect(JSON.parse(json).schemaVersion).toBe('2.0.0');
+    expect(JSON.parse(json).schemaVersion).toBe('2.1.0');
 
     const e2 = createEditor();
     const res = e2.commands.importJSON(json);

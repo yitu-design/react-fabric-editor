@@ -2,7 +2,7 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-23，**core 公开入口已切到 v2**。`@ydesign/core` 导出无头内核、`FabricRenderer` 与 Fabric 插件；旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。文档只读写 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集、透明图轮廓描边和消除笔命令已接到 v2。
+- **当前阶段**：2026-12-23，**core 公开入口已切到 v2**。`@ydesign/core` 导出无头内核、`FabricRenderer` 与 Fabric 插件；旧 `Editor + Handlers` 改到 `@ydesign/core/legacy`。文档只读写 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集、透明图轮廓描边和消除笔命令已接到 v2。图片圆角与封闭轮廓的描边位置已加入，`schemaVersion` 升到 `2.1.0`。
 - **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。本轮不新增 npm 包、不开发完整第二引擎、不强制通用化 Fabric 特有功能。实验目录 `apps/demo-react-fabric` 已移除，不再作为验证入口。
 - **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
 - **已验证行为与证据**：
@@ -270,7 +270,7 @@ pnpm --filter demo typecheck
 25. **文档格式定稿**
    - v1.0.0 的存储格式定为 `schemaVersion: "2.0.0"`。字段清单、缺省值和兼容规则见 [`document-schema.md`](./document-schema.md)。
    - 本次冻结：公共几何（含 `skewX` / `skewY`）、`rect` / `shape` / `line` / `text` / `image` / `group`、`geometry`、`originalSrc`、`crop`、`mask`、已知滤镜、字体与 `custom`。
-   - 图形内文字、多边形/星形圆角、节点编辑、描边居内/居外、布尔运算以后只以新增可选字段加入，届时升到 `2.1.0`。
+   - 图形内文字、多边形/星形圆角、节点编辑、布尔运算以后只以新增可选字段加入。图片圆角与描边位置已作为可选字段加入 `2.1.0`。
    - 往返测试见 [`packages/core/src/__tests__/document-schema.test.ts`](../../packages/core/src/__tests__/document-schema.test.ts)。
 
 **v1.0.0 前的已知缺口**：默认入口仍是旧 Fabric + MST 路径；`demo-v2` 尚未接入消除笔、上传与 PSD。图形内文字、节点编辑与布尔运算可放到之后。

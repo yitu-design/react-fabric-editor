@@ -46,10 +46,11 @@ describe('图形参数与直线', () => {
     const { editor, children } = setup();
     editor.commands.addLine({ id: 'l', start: { x: 0, y: 0 }, end: { x: 100, y: 0 }, endMarker: 'arrow' });
     editor.select(['l']);
-    editor.commands.setSelectionStyle({ fill: '#f00', cornerRadius: 8, strokeCap: 'round', stroke: { type: 'linear', stops: [{ offset: 0, color: '#00ff00' }, { offset: 1, color: '#000' }] } });
+    editor.commands.setSelectionStyle({ fill: '#f00', cornerRadius: 8, strokeAlign: 'inside', strokeCap: 'round', stroke: { type: 'linear', stops: [{ offset: 0, color: '#00ff00' }, { offset: 1, color: '#000' }] } });
     expect(children()[0]).toMatchObject({ stroke: '#00ff00', strokeCap: 'round', height: 0 });
     expect(children()[0]).not.toHaveProperty('fill');
     expect(children()[0]).not.toHaveProperty('rx');
+    expect(children()[0]).not.toHaveProperty('strokeAlign');
     editor.commands.swapLineMarkers();
     expect(children()[0]).toMatchObject({ startMarker: 'arrow', endMarker: 'none' });
   });

@@ -2,7 +2,7 @@
 
 v2 JSON 是唯一的存储格式。源码以 [`packages/core/src/models/schema.ts`](../../packages/core/src/models/schema.ts) 为准；本文把会写入用户文件的字段一次列清，作为 v1.0.0 的冻结清单。
 
-- **当前版本**：`schemaVersion: "2.0.0"`。产品版本号 v1.0.0 与 schema 版本分开；首次对外发布时文件格式就是 `2.0.0`。
+- **当前版本**：`schemaVersion: "2.1.0"`。产品版本号与 schema 版本分开。`2.0.0` 文件继续可读。
 - **读写入口**：`exportJSON` / `importJSON` / `editor.toJSON()`。只接受 `schemaVersion` 主版本为 2 的 JSON。
 - **兼容规则**：读取时忽略未知字段；未知元素写成 `type: "unknown"` 并保留 `raw`。只新增可选字段时升次版本（如 `2.1.0`）；改已有字段含义或删除字段时升主版本。
 - **缺省**：值为默认且可省略的字段，写出时可以不出现。读取时按本文缺省值解释。
@@ -13,7 +13,7 @@ v2 JSON 是唯一的存储格式。源码以 [`packages/core/src/models/schema.t
 
 | 字段 | 类型 | 缺省 | 说明 |
 | --- | --- | --- | --- |
-| `schemaVersion` | `"2.0.0"` | 必填 | 主版本不是 2 时拒绝加载 |
+| `schemaVersion` | `"2.1.0"` | 必填 | 主版本不是 2 时拒绝加载。`2.0.0` 仍可读 |
 | `pages` | `DesignPage[]` | 必填 | 至少一页才能编辑 |
 | `fonts` | `FontResource[]` | `[]` | 文档用到的字体 |
 | `unit` | `string` | `"px"` | 页面尺寸单位 |
@@ -73,16 +73,17 @@ v2 JSON 是唯一的存储格式。源码以 [`packages/core/src/models/schema.t
 | `strokeDash` | 实线段与间隔，单位为描边宽度的倍数；缺省为实线 |
 | `strokeCap` | `butt` / `round` / `square`，缺省 `butt` |
 | `strokeJoin` | `miter` / `round` / `bevel`，缺省 `miter` |
+| `strokeAlign` | `inside` / `center` / `outside`。矩形和图形缺省 `center`；无蒙版图片缺省 `outside`；有蒙版图片缺省 `center`。直线和文字不使用 |
 
 ## 5. 元素类型
 
 ### `rect`
 
-`fill` 必填。可选：`stroke`、`strokeWidth`、`strokeDash`、`strokeCap`、`strokeJoin`、`rx`、`ry`（圆角，文档像素）。
+`fill` 必填。可选：`stroke`、`strokeWidth`、`strokeDash`、`strokeCap`、`strokeJoin`、`strokeAlign`、`rx`、`ry`（圆角，文档像素）。
 
 ### `shape`
 
-`geometry` 与 `fill` 必填。描边字段同矩形，但没有 `rx` / `ry`。
+`geometry` 与 `fill` 必填。描边字段同矩形，但没有 `rx` / `ry`。可选 `strokeAlign`。
 
 ```ts
 geometry:
@@ -130,7 +131,8 @@ styles: { start: number; end: number; style: TextCharStyle }[]
 | `crop` | `{ x, y, width, height }`，源图像素坐标 |
 | `mask` | 复用 `ShapeGeometry`，贴合当前图片包围盒。构图配合 `crop` |
 | `filters` | 见下。未知 `type` 原样保存，渲染时跳过 |
-| `stroke` / `strokeWidth` / `strokeDash` | 无蒙版时沿透明像素轮廓描边；有蒙版时沿蒙版形状描边 |
+| `rx` / `ry` | 圆角，文档像素。与蒙版同时存在时取交集裁切 |
+| `stroke` / `strokeWidth` / `strokeDash` / `strokeAlign` | 无蒙版且无圆角时沿透明像素轮廓描边；有蒙版或圆角时沿可见形状描边 |
 
 渲染器认识的滤镜 `type`：`Grayscale`、`BlackWhite`、`Sepia`、`Brownie`、`Vintage`、`Kodachrome`、`Technicolor`、`Polaroid`、`Invert`、`Brightness`、`Contrast`、`Saturation`、`Vibrance`、`HueRotation`、`Noise`、`Pixelate`、`Blur`、`RemoveColor`。参数名与 Fabric 滤镜构造参数一致，例如 `{ type: 'Blur', blur: 0.3 }`、`{ type: 'Brightness', brightness: 0.1 }`。每项都是带 `type` 的对象；未知 `type` 与附加字段原样保存。
 
@@ -156,20 +158,19 @@ styles: { start: number; end: number; style: TextCharStyle }[]
 
 ## 7. v1.0.0 冻结与后续扩展
 
-**本次冻结、会写入用户文件：**
+**会写入用户文件：**
 
 - 根字段、页面、公共几何（含 `skewX` / `skewY`）
 - `rect` / `shape` / `line` / `text` / `image` / `group` / `unknown`
 - `geometry` 四种 `kind`、直线端点、文字局部样式
-- `originalSrc`、`crop`、`mask`、已知滤镜
-- `Paint`、`shadow`、`custom`、`fonts`
+- `originalSrc`、`crop`、`mask`、已知滤镜、图片圆角 `rx` / `ry`
+- `Paint`、`shadow`、`custom`、`fonts`、描边位置 `strokeAlign`
 
-**不进入 v1.0.0 文件格式、以后只以新增可选字段加入：**
+**以后只以新增可选字段加入：**
 
 - 图形内文字
 - 多边形 / 星形圆角 `cornerRadius`
 - 节点编辑产生的逐点路径（现有 `path` 仍可用）
-- 描边居内 / 居外
 - 布尔运算结果（结果仍应落成 `shape` 或 `path`）
 
-这些扩展不得改已有字段含义。加入后把 `schemaVersion` 升到 `2.1.0`，旧的 `2.0.0` 文件继续可读。
+这些扩展不得改已有字段含义。`2.1.0` 已加入图片圆角 `rx` / `ry` 与描边位置 `strokeAlign`。旧的 `2.0.0` 文件继续可读。

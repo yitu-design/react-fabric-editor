@@ -24,6 +24,8 @@ export interface ImageStrokeOptions {
   width: number;
   /** alpha 阈值，0-255，大于此值的像素被认为是不透明的 */
   alphaThreshold?: number;
+  /** 描边位置，缺省 outside，与旧版轮廓描边一致 */
+  align?: 'inside' | 'center' | 'outside';
 }
 
 /** 默认描边配置 */
@@ -199,6 +201,22 @@ function dilateMaskFast(mask: Uint8Array, width: number, height: number, radius:
   return dilated;
 }
 
+function dilateBy(mask: Uint8Array, width: number, height: number, radius: number): Uint8Array {
+  if (radius <= 0) return mask;
+  return radius <= 10 ? dilateMask(mask, width, height, radius) : dilateMaskFast(mask, width, height, radius);
+}
+
+/** 腐蚀：不透明区域向内收缩 radius 像素 */
+function erodeMask(mask: Uint8Array, width: number, height: number, radius: number): Uint8Array {
+  if (radius <= 0) return mask;
+  const inverted = new Uint8Array(mask.length);
+  for (let i = 0; i < mask.length; i++) inverted[i] = mask[i] ? 0 : 1;
+  const dilated = dilateBy(inverted, width, height, radius);
+  const eroded = new Uint8Array(mask.length);
+  for (let i = 0; i < mask.length; i++) eroded[i] = mask[i] && !dilated[i] ? 1 : 0;
+  return eroded;
+}
+
 /**
  * 生成轮廓描边的 Canvas
  *
@@ -208,7 +226,13 @@ function dilateMaskFast(mask: Uint8Array, width: number, height: number, radius:
  * @param alphaThreshold alpha 阈值
  * @returns 描边的 offscreen canvas
  */
-function generateStrokeCanvas(imageData: ImageData, strokeWidth: number, strokeColor: string, alphaThreshold: number): HTMLCanvasElement {
+function generateStrokeCanvas(
+  imageData: ImageData,
+  strokeWidth: number,
+  strokeColor: string,
+  alphaThreshold: number,
+  align: 'inside' | 'center' | 'outside' = 'outside'
+): HTMLCanvasElement {
   const { width, height } = imageData;
 
   // 描边需要扩展画布
@@ -227,17 +251,24 @@ function generateStrokeCanvas(imageData: ImageData, strokeWidth: number, strokeC
     }
   }
 
-  // 2. 膨胀蒙版
-  // 根据 radius 选择算法：小 radius 用精确圆形膨胀，大 radius 用快速距离变换
-  const dilatedMask =
-    strokeWidth <= 10
-      ? dilateMask(expandedMask, expandedWidth, expandedHeight, strokeWidth)
-      : dilateMaskFast(expandedMask, expandedWidth, expandedHeight, strokeWidth);
-
-  // 3. 描边区域 = 膨胀区域 - 原始不透明区域
   const strokeMask = new Uint8Array(expandedWidth * expandedHeight);
-  for (let i = 0; i < expandedWidth * expandedHeight; i++) {
-    strokeMask[i] = dilatedMask[i] === 1 && expandedMask[i] === 0 ? 1 : 0;
+  if (align === 'inside') {
+    const eroded = erodeMask(expandedMask, expandedWidth, expandedHeight, strokeWidth);
+    for (let i = 0; i < expandedWidth * expandedHeight; i++) {
+      strokeMask[i] = expandedMask[i] === 1 && eroded[i] === 0 ? 1 : 0;
+    }
+  } else if (align === 'center') {
+    const radius = Math.max(1, Math.round(strokeWidth / 2));
+    const dilated = dilateBy(expandedMask, expandedWidth, expandedHeight, radius);
+    const eroded = erodeMask(expandedMask, expandedWidth, expandedHeight, radius);
+    for (let i = 0; i < expandedWidth * expandedHeight; i++) {
+      strokeMask[i] = dilated[i] === 1 && eroded[i] === 0 ? 1 : 0;
+    }
+  } else {
+    const dilated = dilateBy(expandedMask, expandedWidth, expandedHeight, strokeWidth);
+    for (let i = 0; i < expandedWidth * expandedHeight; i++) {
+      strokeMask[i] = dilated[i] === 1 && expandedMask[i] === 0 ? 1 : 0;
+    }
   }
 
   // 4. 生成描边 canvas
@@ -265,7 +296,7 @@ function generateStrokeCanvas(imageData: ImageData, strokeWidth: number, strokeC
  * 生成缓存 key，用于判断缓存是否失效
  */
 function getCacheKey(options: ImageStrokeOptions): string {
-  return `${options.color}_${options.width}_${options.alphaThreshold}`;
+  return `${options.color}_${options.width}_${options.alphaThreshold}_${options.align ?? 'outside'}`;
 }
 
 // 存储原始 _render 方法的引用
@@ -300,7 +331,8 @@ export function patchImageRender(image: FabricImage, options: ImageStrokeOptions
   if (!imageData) return;
 
   // 生成描边 canvas
-  const strokeCanvas = generateStrokeCanvas(imageData, options.width, options.color, options.alphaThreshold ?? 10);
+  const align = options.align ?? 'outside';
+  const strokeCanvas = generateStrokeCanvas(imageData, options.width, options.color, options.alphaThreshold ?? 10, align);
 
   // 缓存描边 canvas
   strokeCacheMap.set(image, {
@@ -314,13 +346,12 @@ export function patchImageRender(image: FabricImage, options: ImageStrokeOptions
   }
   const originalRender = originalRenderMap.get(image)!;
 
-  // 重写 _render：在原图之前先画轮廓描边
+  // 外部描边画在原图下面；内部和居中描边画在原图上面，否则会被图片盖住
   image._render = function (ctx: CanvasRenderingContext2D) {
     const cache = strokeCacheMap.get(image);
-    if (cache) {
+    const drawStroke = () => {
+      if (!cache) return;
       const padding = options.width;
-      // image._render 的坐标系中，(0,0) 是图片中心
-      // 描边 canvas 比原图大 padding*2，所以需要偏移
       const w = this.width;
       const h = this.height;
       ctx.drawImage(
@@ -334,9 +365,10 @@ export function patchImageRender(image: FabricImage, options: ImageStrokeOptions
         w + padding * 2,
         h + padding * 2
       );
-    }
-    // 渲染原图
+    };
+    if (align === 'outside') drawStroke();
     originalRender.call(this, ctx);
+    if (align !== 'outside') drawStroke();
   };
 
   // 设置 dirty 以触发重新渲染

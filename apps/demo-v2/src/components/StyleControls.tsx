@@ -4,8 +4,10 @@ import {
   SHAPE_PRESETS,
   getShapePreview,
   getSupportedStyles,
+  resolveStrokeAlign,
   type DrawTool,
   type FlipDirection,
+  type ImageElement,
   type LineElement,
   type LineMarker,
   type Paint,
@@ -14,6 +16,7 @@ import {
   type ShapeElement,
   type ShapeGeometry,
   type ShapeGeometryPatch,
+  type StrokeAlign,
   type StrokeCap,
   type StrokeJoin,
   type StyleKey,
@@ -32,6 +35,25 @@ const DASHES: ReadonlyArray<[string, number[] | null]> = [
   ['虚线', [2, 1]],
   ['点线', [1, 1]],
 ];
+
+const ALIGNS: ReadonlyArray<[string, StrokeAlign]> = [
+  ['内部', 'inside'],
+  ['居中', 'center'],
+  ['外部', 'outside'],
+];
+
+function StrokeAlignButtons({ value, onChange }: { value: StrokeAlign; onChange: (align: StrokeAlign) => void }) {
+  return (
+    <div style={rowStyle}>
+      <span style={{ width: 56 }}>位置</span>
+      {ALIGNS.map(([label, align]) => (
+        <button key={align} aria-pressed={value === align} aria-label={`描边${label}`} onClick={() => onChange(align)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 };
 
@@ -315,6 +337,9 @@ export function ShapeStyleBar() {
             ))}
           </div>
           <Slider label="描边宽度" max={100} value={strokeWidth} onChange={v => setStyle({ strokeWidth: v })} />
+          {strokeWidth > 0 && supported.includes('strokeAlign') && (
+            <StrokeAlignButtons value={resolveStrokeAlign(shape)} onChange={strokeAlign => setStyle({ strokeAlign })} />
+          )}
           {strokeWidth > 0 && <Select label="拐角" value={shape.strokeJoin ?? 'miter'} options={JOINS} onChange={strokeJoin => setStyle({ strokeJoin })} />}
           {strokeWidth > 0 && shape.strokeDash && (
             <Select label="线头" value={shape.strokeCap ?? 'butt'} options={CAPS} onChange={strokeCap => setStyle({ strokeCap })} />
@@ -333,6 +358,44 @@ export function ShapeStyleBar() {
           <ShapeGrid onPick={geometry => replaceShape(geometry)} />
         </Popover>
       )}
+    </>
+  );
+}
+
+/** 选中图片时的描边位置与圆角 */
+export function ImageStyleBar() {
+  const setStyle = useSetStyle();
+  const image = useStyleTarget('stroke') as ImageElement | undefined;
+  if (!image || image.type !== 'image') return null;
+
+  const strokeWidth = image.strokeWidth ?? 0;
+  const maxRadius = Math.round(Math.min(image.width * image.scaleX, image.height * image.scaleY) / 2);
+  const stroke: Paint = image.stroke ?? '#000000';
+
+  return (
+    <>
+      <Popover label="描边">
+        <div style={rowStyle}>
+          <button aria-pressed={strokeWidth === 0} onClick={() => setStyle({ strokeWidth: 0 })}>
+            无
+          </button>
+          {DASHES.map(([label, strokeDash]) => (
+            <button
+              key={label}
+              aria-pressed={strokeWidth > 0 && String(image.strokeDash ?? '') === String(strokeDash ?? '')}
+              onClick={() => setStyle({ strokeDash, strokeWidth: strokeWidth || 10 })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <Slider label="描边宽度" max={100} value={strokeWidth} onChange={v => setStyle({ strokeWidth: v })} />
+        {strokeWidth > 0 && <StrokeAlignButtons value={resolveStrokeAlign(image)} onChange={strokeAlign => setStyle({ strokeAlign })} />}
+        {strokeWidth > 0 && <PaintEditor name="描边" value={stroke} onChange={next => setStyle({ stroke: next })} />}
+      </Popover>
+      <Popover label="圆角">
+        <Slider label="圆角大小" max={maxRadius} value={image.rx ?? 0} onChange={v => setStyle({ cornerRadius: v })} />
+      </Popover>
     </>
   );
 }

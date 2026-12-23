@@ -7,7 +7,7 @@
 - **公开架构**：`@ydesign/core` 提供 `createEditor`、文档模型、命令和插件；`FabricRenderer` 把文档投影到画布。`@ydesign/core/headless` 不含 Fabric。开发者文档见 [packages/core/README.md](../../packages/core/README.md)。
 - **旧界面**：`@ydesign/react-editor` 默认 UI 仍走 `@ydesign/core/legacy` 的 `Editor + Handlers`。新项目不要从根入口引用旧 API。
 - **迁移原则**：同一操作只有一个写入方。文档是唯一事实来源。禁止用互相监听的两个可写 Store 保持同步。
-- **存储格式**：只读写 `schemaVersion` 主版本为 2 的 JSON，见 [document-schema.md](./document-schema.md)。
+- **存储格式**：只读写 `schemaVersion` 主版本为 2 的 JSON，当前写出 `2.1.0`，见 [document-schema.md](./document-schema.md)。
 
 排查时先判断问题属于哪条链路：画布交互看 [EventHandler](../../packages/core/src/handlers/EventHandler.ts)，切页与保存看 [MST Store](../../packages/react-editor/src/store/store.ts)，工具栏读数看 [CanvasView](../../packages/react-editor/src/canvas-view/canvas-view.ts)，扩展 UI 看 [React SDK 使用说明](../../packages/react-editor/README.md)。
 

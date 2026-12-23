@@ -179,6 +179,64 @@ describe('真实画布：变换回写', () => {
     expect(at(200, 200)).toEqual([0, 255, 0]);
   });
 
+  it('图片圆角裁掉四角，描边位置可设为内部、居中或外部', async () => {
+    const { editor, renderer } = setup();
+    editor.commands.updatePage({ background: '#ffffff' });
+    const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#2563eb"/></svg>')}`;
+    editor.commands.addImage({ id: 'i', src: PHOTO, x: 100, y: 100, width: 80, height: 80 });
+    await load();
+    editor.select(['i']);
+    editor.commands.setSelectionStyle({ cornerRadius: 24 });
+    await flush();
+    const canvas = renderer.getCanvas()!;
+    canvas.discardActiveObject();
+    canvas.renderAll();
+    const sample = (x: number, y: number) => {
+      const vpt = canvas.viewportTransform;
+      const ratio = canvas.getRetinaScaling();
+      const d = canvas.lowerCanvasEl.getContext('2d')!.getImageData(Math.round((x * vpt[0] + vpt[4]) * ratio), Math.round((y * vpt[3] + vpt[5]) * ratio), 1, 1).data;
+      return [d[0], d[1], d[2]];
+    };
+    expect(sample(102, 102)).toEqual([255, 255, 255]);
+    expect(sample(140, 140)).toEqual([37, 99, 235]);
+
+    editor.select(['i']);
+    editor.commands.setSelectionStyle({ stroke: '#ff0000', strokeWidth: 10, strokeAlign: 'outside' });
+    canvas.discardActiveObject();
+    canvas.renderAll();
+    expect(sample(96, 140)[0]).toBeGreaterThan(200);
+    expect(sample(104, 140)).toEqual([37, 99, 235]);
+
+    editor.select(['i']);
+    editor.commands.setSelectionStyle({ strokeAlign: 'inside' });
+    canvas.discardActiveObject();
+    canvas.renderAll();
+    expect(sample(96, 140)).toEqual([255, 255, 255]);
+    expect(sample(104, 140)[0]).toBeGreaterThan(200);
+
+    editor.commands.addRect(rect('r', 240, 100, 80, 80, { fill: '#2563eb' }));
+    editor.select(['r']);
+    editor.commands.setSelectionStyle({ stroke: '#ff0000', strokeWidth: 10, strokeAlign: 'inside' });
+    canvas.discardActiveObject();
+    canvas.renderAll();
+    expect(sample(236, 140)).toEqual([255, 255, 255]);
+    expect(sample(244, 140)[0]).toBeGreaterThan(200);
+    editor.select(['r']);
+    editor.commands.setSelectionStyle({ strokeAlign: 'outside' });
+    canvas.discardActiveObject();
+    canvas.renderAll();
+    expect(sample(244, 140)).toEqual([37, 99, 235]);
+    expect(sample(236, 140)[0]).toBeGreaterThan(200);
+    editor.select(['r']);
+    editor.commands.setSelectionStyle({ strokeAlign: 'center' });
+    canvas.discardActiveObject();
+    canvas.renderAll();
+    expect(sample(238, 140)[0]).toBeGreaterThan(200);
+    expect(sample(242, 140)[0]).toBeGreaterThan(200);
+    expect(element(editor, 'i')).toMatchObject({ rx: 24, ry: 24, strokeAlign: 'inside' });
+    expect(element(editor, 'r')).toMatchObject({ strokeAlign: 'center' });
+  });
+
   it('文档滤镜会应用到画布，未知类型保留但不绘制', async () => {
     const { editor, renderer } = setup();
     const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#3366ff"/></svg>')}`;

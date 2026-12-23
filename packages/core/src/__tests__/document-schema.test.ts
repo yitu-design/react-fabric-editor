@@ -62,7 +62,11 @@ describe('v1.0.0 文档格式定稿', () => {
       crop: { x: 10, y: 8, width: 100, height: 70 },
       mask: { kind: 'ellipse' },
       filters: [{ type: 'Blur', blur: 0.4 }],
+      rx: 12,
+      ry: 12,
+      strokeAlign: 'outside',
     });
+    editor.commands.updateElement('r1', { strokeAlign: 'inside' });
     editor.commands.addRect({ id: 'r2', x: 360, y: 40, width: 60, height: 40, fill: '#00f' });
     editor.select(['s1', 'r2']);
     editor.commands.groupSelection('g1');
@@ -80,7 +84,7 @@ describe('v1.0.0 文档格式定稿', () => {
     const line = page.children.find(el => el.id === 'l1') as LineElement;
     const text = page.children.find(el => el.id === 't1') as TextElement;
     const image = page.children.find(el => el.id === 'i1') as ImageElement;
-    expect(rect).toMatchObject({ type: 'rect', skewX: 12, strokeDash: [2, 1], rx: 4 });
+    expect(rect).toMatchObject({ type: 'rect', skewX: 12, strokeDash: [2, 1], rx: 4, strokeAlign: 'inside' });
     expect((group.children.find(el => el.id === 's1') as ShapeElement).geometry).toEqual({ kind: 'star', points: 5, innerRatio: 0.45 });
     expect(line).toMatchObject({ type: 'line', height: 0, startMarker: 'circle', endMarker: 'arrow' });
     expect(text.styles).toEqual([{ start: 0, end: 1, style: { fill: '#00f', fontWeight: 'bold' } }]);
@@ -89,6 +93,9 @@ describe('v1.0.0 文档格式定稿', () => {
       crop: { x: 10, y: 8, width: 100, height: 70 },
       mask: { kind: 'ellipse' },
       filters: [{ type: 'Blur', blur: 0.4 }],
+      rx: 12,
+      ry: 12,
+      strokeAlign: 'outside',
     });
 
     const loaded = importDocument(parsed).document;
@@ -106,5 +113,27 @@ describe('v1.0.0 文档格式定稿', () => {
     doc.pages[0].children[0].futureFlag = true;
     expect((importDocument(doc).document.pages[0].children[0] as RectElement & { futureFlag?: boolean }).futureFlag).toBe(true);
     expect(() => importDocument({ ...doc, schemaVersion: '3.0.0' })).toThrow(/schemaVersion/);
+  });
+
+  it('读取 2.0.0 文件时保持原版本，缺省描边位置按类型解释', () => {
+    const loaded = importDocument({
+      schemaVersion: '2.0.0',
+      fonts: [],
+      pages: [
+        {
+          id: 'p1',
+          width: 100,
+          height: 100,
+          background: '#fff',
+          children: [
+            { id: 'r1', type: 'rect', x: 0, y: 0, width: 10, height: 10, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, visible: true, locked: false, fill: '#000' },
+            { id: 'i1', type: 'image', src: 'a.png', x: 0, y: 0, width: 10, height: 10, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, visible: true, locked: false },
+          ],
+        },
+      ],
+    }).document;
+    expect(loaded.schemaVersion).toBe('2.0.0');
+    expect(loaded.pages[0].children[0]).not.toHaveProperty('strokeAlign');
+    expect(loaded.pages[0].children[1]).not.toHaveProperty('rx');
   });
 });

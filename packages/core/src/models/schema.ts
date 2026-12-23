@@ -12,7 +12,7 @@
  * 兼容：读取时忽略未知字段。只新增可选字段时升次版本；改已有字段含义时升主版本。
  */
 
-export const SCHEMA_VERSION = '2.0.0' as const;
+export const SCHEMA_VERSION = '2.1.0' as const;
 export const GEOMETRY_EPSILON = 1e-4;
 
 export type JsonPrimitive = string | number | boolean | null;
@@ -66,6 +66,8 @@ export interface BaseElement {
 
 export type StrokeCap = 'butt' | 'round' | 'square';
 export type StrokeJoin = 'miter' | 'round' | 'bevel';
+/** 封闭轮廓描边的位置：内部、居中、外部 */
+export type StrokeAlign = 'inside' | 'center' | 'outside';
 
 export interface RectElement extends BaseElement {
   type: 'rect';
@@ -78,6 +80,8 @@ export interface RectElement extends BaseElement {
   strokeCap?: StrokeCap;
   /** 拐角形状，缺省 miter */
   strokeJoin?: StrokeJoin;
+  /** 描边位置，缺省 center */
+  strokeAlign?: StrokeAlign;
   rx?: number;
   ry?: number;
 }
@@ -99,6 +103,8 @@ export interface ShapeElement extends BaseElement {
   strokeDash?: number[];
   strokeCap?: StrokeCap;
   strokeJoin?: StrokeJoin;
+  /** 描边位置，缺省 center */
+  strokeAlign?: StrokeAlign;
 }
 
 /** 直线端点样式：arrow 为开放箭头，triangle 为实心箭头 */
@@ -207,6 +213,24 @@ export interface ImageElement extends BaseElement {
   strokeWidth?: number;
   /** 虚线的实线段与间隔，单位为描边宽度的倍数（粗细变化时比例不变）；缺省为实线 */
   strokeDash?: number[];
+  /** 描边位置。无蒙版且无圆角时缺省 outside；有蒙版时缺省 center；仅圆角时缺省 outside */
+  strokeAlign?: StrokeAlign;
+  /** 圆角，文档像素。与蒙版同时存在时取交集裁切 */
+  rx?: number;
+  ry?: number;
+}
+
+/** 解析元素实际使用的描边位置；缺省值保持 2.0.0 的画面 */
+export function resolveStrokeAlign(el: {
+  type: string;
+  strokeAlign?: StrokeAlign;
+  mask?: unknown;
+  rx?: number;
+  ry?: number;
+}): StrokeAlign {
+  if (el.strokeAlign === 'inside' || el.strokeAlign === 'center' || el.strokeAlign === 'outside') return el.strokeAlign;
+  if (el.type === 'image') return el.mask ? 'center' : 'outside';
+  return 'center';
 }
 
 export interface GroupElement extends BaseElement {

@@ -31,7 +31,7 @@ import { OpacityControl, PositionPanel } from './components/ArrangeControls';
 import { BackgroundControls } from './components/BackgroundControls';
 import { ImportExportControls } from './components/ImportExportControls';
 import { Popover } from './components/Popover';
-import { DrawControl, FlipControl, LineStyleBar, ShadowControl, ShapeGrid, ShapeStyleBar } from './components/StyleControls';
+import { DrawControl, FlipControl, ImageStyleBar, LineStyleBar, ShadowControl, ShapeGrid, ShapeStyleBar } from './components/StyleControls';
 import { TextStyleBar } from './components/TextControls';
 import { ZoomBar } from './components/ZoomBar';
 import { FONT_CATALOG } from './fonts';
@@ -93,7 +93,6 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
   const ungroupSelection = useCommand('ungroupSelection');
   const duplicateSelection = useCommand('duplicateSelection');
   const deleteSelection = useCommand('deleteSelection');
-  const applyImageStroke = useCommand('applyImageStroke');
   const applyImageFilters = useCommand('applyImageFilters');
   const startInpaint = useCommand('startInpaint');
   const stopInpaint = useCommand('stopInpaint');
@@ -272,16 +271,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
           <ShapeStyleBar />
         ) : selectedImage ? (
           <>
-            <span>描边</span>
-            <button disabled={!toggles.imageStroke} onClick={() => applyImageStroke(selectedImage.id, '#000000', 0)}>
-              无描边
-            </button>
-            <button disabled={!toggles.imageStroke} onClick={() => applyImageStroke(selectedImage.id, '#ef4444', 6)}>
-              红 6px
-            </button>
-            <button disabled={!toggles.imageStroke} onClick={() => applyImageStroke(selectedImage.id, '#2563eb', 10)}>
-              蓝 10px
-            </button>
+            <ImageStyleBar />
             <span style={{ opacity: 0.3 }}>|</span>
             <span>滤镜</span>
             <button disabled={!toggles.imageFilters} onClick={() => applyImageFilters(selectedImage.id, [])}>
