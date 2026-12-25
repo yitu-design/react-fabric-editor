@@ -84,7 +84,8 @@ core 的快捷键监听 `window`。同一页面有多个编辑器时，`Store.bi
 - 滑杆等连续输入要合并为一条历史。`setSelectionStyle`、`setSelectionOpacity`、`setTextStyle` 会自动合并，`updatePage` 需要传 `mergeKey`。
 - 图层列表和样式控件读已提交的数据。只有显示实时几何的控件使用 `usePreviewSelection`。
 - 组内元素和锁定元素的处理放在 core 命令里，工具栏不单独判断。
-- `ElementContainer` 占满工具栏的剩余宽度，须直接放在 flex 容器里。折叠数量只随可用宽度和工具宽度变化，改属性不能卸载工具；「更多」打开时不把里面的工具移回外面。
+- `ElementContainer` 用 `react-overflow-list` 折叠工具，须直接放在 flex 容器里。它在 `items` 引用变化时会重新折叠并卸载「更多」，所以引用只能随工具名单或工具宽度变化，改属性时必须保持不变；不要给它加随宽度变化的 `key`。
+- 工具的总宽度不能参与外层布局。画布区容器需要 `min-width: 0`，否则会被撑出屏幕，也不会触发折叠。折叠测试要用完整布局，不能只用固定宽度的容器。
 - 订阅范围尽量小：只在点击时用到的数据，在事件里读 `store.activePage`；只要当前页的尺寸或背景，用 `useActivePageValue`。`useActivePage` 会在页内任何元素变化时重渲染。
 - 已提交的文档不可变。core 每次提交只替换改动的元素及其所在页面，其余引用不变，历史也直接保存这些引用。不能原地修改 `getState()` 返回的对象。
 - 公开函数返回文档类型时显式标注 `@ydesign/core` 导出的类型。靠推断会让声明文件引用本包未依赖的 `@ydesign/schema`，使用者拿到的类型会变成 `any`。`apps/demo-v2/src/commands.types.ts` 负责检查。

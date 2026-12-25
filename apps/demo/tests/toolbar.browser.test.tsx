@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { defineFabricPlugin, type GroupElement, type ImageElement } from '@ydesign/core';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { Toolbar, type ElementToolbarProps } from '@ydesign/react-editor/toolbar';
+import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import { SidePanel } from '@ydesign/react-editor/side-panel';
 import { PagesTimeline } from '@ydesign/react-editor/pages-timeline';
 import { EditorThemeScope } from '@ydesign/react-editor/hooks';
@@ -353,4 +354,63 @@ it('EditorThemeScope 按实例换肤，弹层跟随所属实例，不改宿主�
   // 宿主页面切到深色后，浅色实例仍保持浅色
   html.classList.add('dark');
   await check();
+});
+
+it('完整布局中工具排不下时收进「更多」，不撑宽画布区', async () => {
+  await page.viewport(1280, 800);
+  const store = createStore({ key: 'layout', width: 600, height: 400 });
+  const host = document.createElement('div');
+  host.style.cssText = 'width:1280px;height:700px';
+  document.body.append(host);
+  const root = createRoot(host);
+  onTestFinished(async () => {
+    root.unmount();
+    host.remove();
+    await store.editor.destroy();
+  });
+  // 业务工具加长图片工具栏，与 demo 的「移除背景」「橡皮擦」一致
+  const ImageExtraA = () => <button type="button" style={{ width: 90 }}>业务工具 A</button>;
+  const ImageExtraB = () => <button type="button" style={{ width: 90 }}>业务工具 B</button>;
+  root.render(
+    <DesignEditorContainer>
+      <SidePanelWrap><SidePanel store={store} /></SidePanelWrap>
+      <WorkspaceWrap>
+        <Toolbar store={store} downloadButtonEnabled components={{ ImageExtraA, ImageExtraB }} />
+        <Workspace store={store} />
+      </WorkspaceWrap>
+    </DesignEditorContainer>
+  );
+  const { commands } = store.editor;
+  commands.addImage({ id: 'i', src: IMAGE, x: 100, y: 100, width: 100, height: 100 });
+  commands.addText({ id: 't', text: 'Hello', x: 20, y: 20 });
+  for (const width of [1280, 1130, 1280]) {
+    host.style.width = `${width}px`;
+    for (const id of ['i', 't']) {
+      commands.select([id]);
+      await expect.element(button('更多工具')).toBeVisible();
+      await new Promise(resolve => setTimeout(resolve, 200));
+      const right = host.getBoundingClientRect().right;
+      const bar = host.querySelector('.design-toolbar')!;
+      expect(bar.getBoundingClientRect().right, `${id}@${width}`).toBeLessThanOrEqual(right + 0.5);
+      for (const el of bar.querySelectorAll('button')) expect(el.getBoundingClientRect().right, el.textContent ?? '').toBeLessThanOrEqual(right + 0.5);
+    }
+  }
+});
+
+it('当前工具变宽后重新折叠，不超出可用宽度', async () => {
+  const { store, host, commands } = await mount(1010);
+  commands.addText({ id: 'a', text: 'Hello', x: 20, y: 20, fontFamily: 'Arial' });
+  commands.select(['a']);
+  const visibleTools = () => [...host.querySelectorAll<HTMLElement>('.design-toolbar [data-tool]')];
+  await vi.waitFor(() => expect(visibleTools().length).toBeGreaterThan(0));
+  await new Promise(resolve => setTimeout(resolve, 200));
+  const before = visibleTools().find(el => el.dataset.tool === 'TextFontFamily')!;
+  commands.setTextStyle({ fontFamily: 'WWWWWWWWWWWWWWW' });
+  await new Promise(resolve => setTimeout(resolve, 300));
+  expect(visibleTools().find(el => el.dataset.tool === 'TextFontFamily')).toBe(before);
+  const more = button('更多工具').query();
+  const last = more ?? visibleTools().at(-1)!;
+  const rotation = host.querySelector('.design-toolbar input[type=number]:not([data-tool] input)');
+  if (rotation) expect(last.getBoundingClientRect().right).toBeLessThanOrEqual(rotation.getBoundingClientRect().left);
+  expect(store.activePage.children).toHaveLength(1);
 });

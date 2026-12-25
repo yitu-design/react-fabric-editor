@@ -53,6 +53,8 @@ export const WorkspaceWrap: DivComponent = styled.div`
   display: flex;
   height: 100%;
   width: 100%;
+  /* 允许收缩到剩余宽度，否则内容会把画布区撑出屏幕 */
+  min-width: 0;
   flex: 1;
   flex-direction: column;
   position: relative;

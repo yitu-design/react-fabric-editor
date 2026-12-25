@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState, type MouseEventHandler, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEventHandler, type ReactNode, type RefObject } from 'react';
 import { Ellipsis } from 'lucide-react';
+import { OverflowList } from 'react-overflow-list';
 import { buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ToolbarComponents } from './registry';
@@ -38,87 +39,113 @@ type ElementContainerProps = {
   onMouseDown?: MouseEventHandler<HTMLDivElement>;
 };
 
-const GAP = 8;
-/** 「更多」按钮宽度，对应 size: 'icon' */
-const MORE_WIDTH = 32;
+const TOOL_CLASS = 'flex shrink-0 items-center empty:hidden';
 
-/** 从左到右能完整放下的工具数量，放不下时为「更多」按钮留出位置 */
-function countFitting(widths: number[], available: number) {
-  let used = 0;
-  let fitting = 0;
-  for (const [index, width] of widths.entries()) {
-    // 不渲染内容的工具不占位置
-    if (width > 0) used += (used > 0 ? GAP : 0) + width;
-    if (used + GAP + MORE_WIDTH <= available) fitting = index + 1;
-  }
-  return used <= available ? widths.length : fitting;
+/** 排在工具栏上的工具。自身宽度变化时（如字体名变长）通知容器重新折叠 */
+function VisibleTool({ name, onResize, children }: { name: string; onResize: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let width: number | undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.width);
+      if (width !== undefined && width !== next) onResize();
+      width = next;
+    });
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, [onResize]);
+  return (
+    <div ref={ref} data-tool={name} className={TOOL_CLASS}>
+      {children}
+    </div>
+  );
+}
+
+function MoreTools({ openRef, onClose, children }: { openRef: RefObject<boolean>; onClose: () => void; children: ReactNode }) {
+  // 窗口变宽等情况会直接卸载「更多」，此时不会触发 onOpenChange
+  useEffect(() => () => void (openRef.current = false), [openRef]);
+  return (
+    <Popover
+      onOpenChange={open => {
+        openRef.current = open;
+        if (!open) onClose();
+      }}
+    >
+      <PopoverTrigger
+        className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'shrink-0' })}
+        aria-label="更多工具"
+        onMouseDownCapture={event => event.preventDefault()}
+      >
+        <Ellipsis />
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="center" className="w-auto p-2">
+        <div className="flex gap-1.5">{children}</div>
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 /**
- * 占满工具栏的剩余宽度，放不下的工具收进「更多」。须放在 flex 容器里。
- * 折叠数量只随可用宽度和工具宽度变化；修改元素属性只更新现有控件，不会卸载它们和已打开的弹层。
+ * 占满工具栏的剩余宽度，放不下的工具由 OverflowList 收进「更多」。须放在 flex 容器里。
+ *
+ * OverflowList 在 items 引用变化时会清空折叠结果重新计算，「更多」和其中打开的弹层随之卸载。
+ * 因此只有工具名单或工具宽度变化时才更换引用，修改元素属性时沿用旧引用，只更新现有控件。
  */
 export const ElementContainer = ({ items, itemRender, onMouseDown }: ElementContainerProps) => {
+  const [revision, setRevision] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
-  const widthsRef = useRef(new Map<string, number>());
-  const [visibleCount, setVisibleCount] = useState(items.length);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const moreOpenRef = useRef(false);
+  const pendingRef = useRef(false);
   const itemsKey = items.join('\n');
-  const visible = items.slice(0, visibleCount);
-  const overflow = items.slice(visibleCount);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- revision 用于强制重新折叠
+  const stableItems = useMemo(() => (itemsKey ? itemsKey.split('\n') : []), [itemsKey, revision]);
 
+  const refold = useCallback(() => {
+    // 「更多」打开时推迟到关闭后，避免拆掉正在使用的控件
+    pendingRef.current = moreOpenRef.current;
+    if (!moreOpenRef.current) setRevision(value => value + 1);
+  }, []);
+  const handleMoreClose = useCallback(() => {
+    if (pendingRef.current) refold();
+  }, [refold]);
+
+  // OverflowList 会忽略首次测量前的宽度变化（如挂载后侧栏才展开），这里补一次；之后的变化由它自己处理
   useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    const names = itemsKey ? itemsKey.split('\n') : [];
-    const tools = [...container.querySelectorAll<HTMLElement>(':scope > [data-tool]')];
-    const measure = () => {
-      const widths = widthsRef.current;
-      for (const tool of tools) widths.set(tool.dataset.tool!, Math.ceil(tool.getBoundingClientRect().width));
-      // 新工具先全部展开量一次宽度；布局副作用在绘制前完成，不会闪烁
-      if (names.some(name => !widths.has(name))) {
-        setVisibleCount(names.length);
-        return;
-      }
-      const next = countFitting(names.map(name => widths.get(name)!), container.clientWidth);
-      // 「更多」打开时不把里面的工具移回外面，否则正在使用的控件会被卸载；关闭后再重算
-      setVisibleCount(current => (moreOpen ? Math.min(current, next) : next));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
+    const container = containerRef.current!;
+    const mountedWidth = container.getBoundingClientRect().width;
+    const observer = new ResizeObserver(() => {
+      observer.disconnect();
+      if (container.getBoundingClientRect().width !== mountedWidth) refold();
+    });
     observer.observe(container);
-    for (const tool of tools) observer.observe(tool);
     return () => observer.disconnect();
-  }, [itemsKey, visibleCount, moreOpen]);
-
-  const renderTool = (name: string) => (
-    <div key={name} data-tool={name} className="flex shrink-0 items-center empty:hidden">
-      {itemRender(name)}
-    </div>
-  );
+  }, [refold]);
 
   return (
-    <div
-      ref={containerRef}
-      className="flex h-[50px] flex-[1_1_0] items-center gap-2 overflow-hidden"
-      style={{ minWidth: MORE_WIDTH }}
-      onMouseDown={onMouseDown}
-    >
-      {visible.map(renderTool)}
-      {overflow.length > 0 && (
-        <Popover open={moreOpen} onOpenChange={setMoreOpen}>
-          <PopoverTrigger
-            className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'shrink-0' })}
-            aria-label="更多工具"
-            onMouseDownCapture={event => event.preventDefault()}
-          >
-            <Ellipsis />
-          </PopoverTrigger>
-          <PopoverContent side="bottom" align="center" className="w-auto p-2">
-            <div className="flex gap-1.5">{overflow.map(renderTool)}</div>
-          </PopoverContent>
-        </Popover>
-      )}
+    <div ref={containerRef} className="relative h-[50px] min-w-8 flex-[1_1_0] overflow-hidden" onMouseDown={onMouseDown}>
+      {/* 绝对定位使工具的总宽度不参与外层布局，否则会撑宽画布区，永远不触发折叠 */}
+      <div className="absolute inset-0 flex items-center">
+        <OverflowList
+          className="w-full items-center gap-2"
+          collapseFrom="end"
+          minVisibleItems={0}
+          items={stableItems}
+          itemRenderer={name => (
+            <VisibleTool key={name} name={name} onResize={refold}>
+              {itemRender(name)}
+            </VisibleTool>
+          )}
+          overflowRenderer={names => (
+            <MoreTools openRef={moreOpenRef} onClose={handleMoreClose}>
+              {names.map(name => (
+                <div key={name} data-tool={name} className={TOOL_CLASS}>
+                  {itemRender(name)}
+                </div>
+              ))}
+            </MoreTools>
+          )}
+        />
+      </div>
     </div>
   );
 };
