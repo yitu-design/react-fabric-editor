@@ -56,6 +56,8 @@ it('未选中时编辑按钮禁用；少于 3 个元素时分布禁用', async (
   await expect.element(button('位置')).toBeDisabled();
   await expect.element(button('透明度')).toBeDisabled();
   await expect.element(button('复制 (⌘D)')).toBeDisabled();
+  await page.getByText('text · text-1').click();
+  await button('删除 (⌫)').click();
   await button('全选 (⌘A)').click();
   await button('位置').click();
   await expect.element(button('向上对齐')).toBeEnabled();
@@ -65,7 +67,7 @@ it('未选中时编辑按钮禁用；少于 3 个元素时分布禁用', async (
 it('复制、图层、分布、删除与撤销', async () => {
   await button('全选 (⌘A)').click();
   await button('复制 (⌘D)').click();
-  await expect.poll(() => layers().length).toBe(4);
+  await expect.poll(() => layers().length).toBe(6);
 
   await page.getByText('rect · rect-1').click();
   await button('位置').click();
@@ -97,7 +99,7 @@ it('复制、图层、分布、删除与撤销', async () => {
   await button('删除 (⌫)').click();
   await expect.poll(() => layers().length).toBe(0);
   await button('撤销 (⌘Z)').click();
-  await expect.poll(() => layers().length).toBe(4);
+  await expect.poll(() => layers().length).toBe(6);
 });
 
 it('透明度滑杆修改选中元素，可撤销', async () => {
@@ -226,6 +228,8 @@ it('绘制菜单：选箭头后在画布拖出直线，并可调整端点样式'
 });
 
 it('文字：回车进入编辑、键盘选中部分文字后单独设置样式，再接着输入', async () => {
+  await page.getByText('text · text-1').click();
+  await button('删除 (⌫)').click();
   await button('+ 添加文字').click();
   const canvas = host.querySelector<HTMLElement>('canvas.upper-canvas')!;
   // 新建文字的位置随机，用回车进入编辑（自动全选）；先让焦点离开“添加文字”按钮

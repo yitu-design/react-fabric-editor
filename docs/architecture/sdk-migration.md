@@ -2,19 +2,21 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-25，**默认 React UI 已切到 v2**。`@ydesign/react-editor`、`apps/demo`、`apps/demo-iframe` 和六套脚手架模板不再使用 `@ydesign/core/legacy`、mobx-state-tree 和 `CanvasView`。应用户要求一次切换，没有保留兼容层。改动尚未提交。
+- **最终目标**：先完成 `@ydesign/core` 重构，再完成 `@ydesign/react-editor` 重构。系统稳定后两个包都发布 v1.0.0，因此现在确定的公开 API 须保持稳定。每次关键修改都提交 Git 并同步文档。
+- **当前阶段**：2026-12-25，**默认 React UI 已切到 v2**。`@ydesign/react-editor`、`apps/demo`、`apps/demo-iframe` 和六套脚手架模板不再使用 `@ydesign/core/legacy`、mobx-state-tree 和 `CanvasView`。应用户要求一次切换，没有保留兼容层，提交 `d556484`。
 - **当前唯一写入方**：`editor.commands`。MobX 只保存侧栏状态和公共字体目录，见 [React Editor UI 架构](./react-editor-ui.md)。
 - **已验证**：
-  - `pnpm test`：`schema` 5、`core` 121、`react-editor` 5、`psd-import` 4，全部通过。
+  - `pnpm test`：`schema` 5、`core` 125、`react-editor` 5、`psd-import` 4，全部通过。
   - `pnpm typecheck` 全部通过。`create-ydesign` 测试 2 项、`demo-iframe` 测试 3 项通过。
-  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：6 项通过，覆盖多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复和初始海报。
+  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：10 项通过，覆盖多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复、初始海报、裁剪完成与取消、单个文字和文字组的工具栏。
+  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo-v2 test:browser`：124 项通过。
 - **未验证**：
-  - 正式界面上的拖拽、图片裁剪、滤镜、消除笔和多页操作没有浏览器测试。
+  - 正式界面上的拖拽、滤镜、消除笔和多页操作没有浏览器测试。
   - 脚手架测试只检查源码和依赖声明，没有安装并构建生成的项目。
   - 登录后的云端保存、上传和远程模板。
-- **已知缺口**：裁剪工具栏的「取消」不可用，core 缺少放弃本次裁剪的命令。
-- **下一项最小任务**：在 core 增加 `cancelImageCrop`，并为正式界面补裁剪、滤镜、消除笔和多页的浏览器测试。
-- **回退点**：提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
+- **已知缺口**：`editor.commands` 没有类型约束；`@ydesign/core` 根入口仍导出旧 Handler 包装插件和 `get:fabric-*` 命令。界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。
+- **下一项最小任务**：为 v1.0.0 审查公开 API，先给 `editor.commands` 补类型，再收敛根入口导出。起读 `packages/core/src/headless.ts` 和 `packages/core/src/index.ts`。
+- **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)。
 
 每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：

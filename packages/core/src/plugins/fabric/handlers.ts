@@ -351,8 +351,9 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         fabricImage.top = original.top;
       };
 
-      const finishCrop = () => {
-        if (!activeCrop) return false;
+      /** 恢复普通控件并退出裁剪态，不写文档 */
+      const leaveCrop = () => {
+        if (!activeCrop) return null;
         const {
           img,
           elementId,
@@ -385,7 +386,23 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
           canvas.setActiveObject(img);
           canvas.requestRenderAll();
         }
+        return { img, elementId };
+      };
 
+      /** 放弃本次裁剪：按文档还原图片，不产生历史。裁剪期间通过其他命令做的修改保留 */
+      const cancelCrop = () => {
+        const left = leaveCrop();
+        if (!left) return false;
+        renderer.refreshObject(left.img);
+        ctx.select([left.elementId]);
+        ctx.setOverlay({ croppingElementId: null });
+        return true;
+      };
+
+      const finishCrop = () => {
+        const left = leaveCrop();
+        if (!left) return false;
+        const { img, elementId } = left;
         const displayW = Math.max(1, Math.round((img.width || 1) * (img.scaleX || 1)));
         const displayH = Math.max(1, Math.round((img.height || 1) * (img.scaleY || 1)));
         const center = img.getCenterPoint();
@@ -536,11 +553,13 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
       ctx.registerCommand('cropSelectedImagesToSquare', cropSelectedImagesToSquare);
       ctx.registerCommand('startImageCrop', startCrop);
       ctx.registerCommand('finishImageCrop', finishCrop);
+      ctx.registerCommand('cancelImageCrop', cancelCrop);
       ctx.registerCommand('resetImageCrop', resetCrop);
       ctx.registerCommand('isImageCropping', () => Boolean(activeCrop));
       ctx.registerCommand('get:fabric-image-crop', () => ({
         start: startCrop,
         finish: finishCrop,
+        cancel: cancelCrop,
         reset: resetCrop,
         isCropping: () => Boolean(activeCrop),
       }));

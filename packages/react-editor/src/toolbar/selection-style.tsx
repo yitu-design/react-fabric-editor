@@ -1,27 +1,7 @@
 import { useMemo, useState } from 'react';
-import { isGradientPaint, type DesignElement, type Paint } from '@ydesign/core/headless';
+import { isGradientPaint, type Paint } from '@ydesign/core/headless';
 import { ColorPicker, type Color } from '@/components/ui/color-picker';
 import { Input } from '@/components/ui/input';
-import type { StoreType } from '../model/store';
-
-/** v2 样式命令只处理顶层元素；组内叶子需通过所属顶层组提交，不能直接按叶子 id 更新。 */
-export function updateSelectedGroups(
-  store: StoreType,
-  elements: DesignElement[],
-  updateLeaf: (element: DesignElement) => DesignElement
-) {
-  const visit = (element: DesignElement): DesignElement => {
-    if (element.type !== 'group') return updateLeaf(element);
-    const children = element.children.map(visit);
-    return children.some((child, index) => child !== element.children[index]) ? { ...element, children } : element;
-  };
-
-  for (const element of elements) {
-    if (element.type !== 'group') continue;
-    const next = visit(element);
-    if (next !== element && next.type === 'group') store.editor.commands.updateElement(element.id, { children: next.children });
-  }
-}
 
 export function PaintPicker({ value, onChange, solidOnly }: { value: Paint; onChange: (paint: Paint) => void; solidOnly?: boolean }) {
   const [draft, setDraft] = useState<Color>();

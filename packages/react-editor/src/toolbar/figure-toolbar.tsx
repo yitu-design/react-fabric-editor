@@ -5,14 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Slider } from '@/components/ui/slider';
 import { translate } from '@/utils/l10n';
-import { useLeafSelection, useSelection } from '../hooks';
+import { useLeafSelection } from '../hooks';
 import type { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import { FiltersPicker } from './filters-picker';
-import { PaintPicker, StyleNumberInput, updateSelectedGroups } from './selection-style';
+import { PaintPicker, StyleNumberInput } from './selection-style';
 
 type Figure = RectElement | ShapeElement | LineElement;
-type FigureStyle = Pick<StylePatch, 'fill' | 'stroke' | 'strokeWidth' | 'strokeDash' | 'cornerRadius'>;
 type ButtonProps = {
   element?: DesignElement;
   store: StoreType;
@@ -26,37 +25,8 @@ type Props = {
 const isFigure = (element: DesignElement): element is Figure => element.type === 'rect' || element.type === 'shape' || element.type === 'line';
 export const getFillKey = (fill: unknown): string => (typeof fill === 'string' ? fill : JSON.stringify(fill) ?? '');
 
-// 与 setSelectionStyle 的图形规则一致：实线移除虚线设置，直线描边只接受纯色。
-function styleGroupFigure(element: DesignElement, patch: FigureStyle): DesignElement {
-  if (!isFigure(element)) return element;
-  const next = { ...element };
-  if (patch.fill !== undefined && next.type !== 'line') next.fill = patch.fill;
-  if (patch.stroke !== undefined) {
-    if (next.type === 'line') next.stroke = typeof patch.stroke === 'string' ? patch.stroke : (patch.stroke.stops[0]?.color ?? '#000000');
-    else next.stroke = patch.stroke;
-  }
-  if (patch.strokeWidth !== undefined) {
-    next.strokeWidth = patch.strokeWidth;
-    if (next.strokeWidth && !next.stroke) next.stroke = '#000000';
-  }
-  if (patch.strokeDash !== undefined) {
-    if (patch.strokeDash?.length) next.strokeDash = [...patch.strokeDash];
-    else delete next.strokeDash;
-  }
-  if (patch.cornerRadius !== undefined && next.type === 'rect') next.rx = next.ry = patch.cornerRadius;
-  return JSON.stringify(next) === JSON.stringify(element) ? element : next;
-}
-
-function useFigureStyle(store: StoreType) {
-  const { elements } = useSelection(store);
-  return (patch: FigureStyle) => {
-    if (elements.some(isFigure)) store.editor.commands.setSelectionStyle(patch);
-    updateSelectedGroups(store, elements, element => styleGroupFigure(element, patch));
-  };
-}
-
 export function FigureFill({ store, elements }: ButtonProps) {
-  const setStyle = useFigureStyle(store);
+  const setStyle = (patch: StylePatch) => store.editor.commands.setSelectionStyle(patch);
   const target = elements.find(element => element.type === 'rect' || element.type === 'shape');
   return target ? <PaintPicker key={target.id} value={target.fill} onChange={fill => setStyle({ fill })} /> : null;
 }
@@ -92,7 +62,7 @@ function FigureSlider({ id, label, value, max, onChange }: FigureSliderProps) {
 }
 
 export function FigureSettings({ store, elements, element }: ButtonProps) {
-  const setStyle = useFigureStyle(store);
+  const setStyle = (patch: StylePatch) => store.editor.commands.setSelectionStyle(patch);
   const target = element && isFigure(element) ? element : elements.find(isFigure);
   if (!target) return null;
   const strokeWidth = target.strokeWidth ?? 0;
@@ -160,7 +130,7 @@ export function FigureSettings({ store, elements, element }: ButtonProps) {
 }
 
 export function FigureStroke({ store, elements }: ButtonProps) {
-  const setStyle = useFigureStyle(store);
+  const setStyle = (patch: StylePatch) => store.editor.commands.setSelectionStyle(patch);
   const target = elements.find(isFigure);
   // 不显示描边时仍占位，避免 OverflowList 反复计算布局。
   if (!target?.strokeWidth) return <span style={{ display: 'inline-block', width: 32, height: 32, flexShrink: 0 }} aria-hidden />;

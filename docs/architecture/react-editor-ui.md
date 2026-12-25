@@ -83,13 +83,15 @@ core 的快捷键监听 `window`。同一页面有多个编辑器时，`Store.bi
 - 不把文档、选区或历史复制到 MobX 或 React state。输入框草稿除外。
 - 滑杆等连续输入要合并为一条历史。`setSelectionStyle`、`setSelectionOpacity`、`setTextStyle` 会自动合并，`updatePage` 需要传 `mergeKey`。
 - 图层列表和样式控件读已提交的数据。只有显示实时几何的控件使用 `usePreviewSelection`。
+- 组内元素和锁定元素的处理放在 core 命令里，工具栏不单独判断。
+- `ElementContainer` 按父元素宽度折叠工具，外面不能包 `display: contents`，否则宽度为 0，工具全部折叠。
 - 不引用 `@ydesign/core/legacy`。
 - 上传、PSD 和云端保存留在宿主应用。
 
 ## 已知缺口
 
-- 裁剪工具栏的「取消」一直不可用：core 只有 `finishImageCrop` 和 `resetImageCrop`，没有放弃本次裁剪的命令。
+- 选中只含图片的组时没有图片工具：`ImageToolbar` 和图片命令只处理顶层图片。
 - 默认界面不支持实例级主题：内置样式和弹层没有使用 `EditorThemeScope` 的变量与容器。
 - `Toolbar` 的 `components` 没有类型约束，注册表由页面上所有编辑器共用。
 - `Store` 和 `SidePanel` 还没有用上 `hooks/ui-config.ts` 里的 `resolveSections`、`resolveToolbarSlots`。
-- 图片裁剪、滤镜、消除笔和拖拽没有针对正式界面的浏览器测试。
+- 滤镜、消除笔、拖拽和多页操作没有针对正式界面的浏览器测试。裁剪、单个文字和文字组的工具栏已覆盖，见 [`toolbar.browser.test.tsx`](../../apps/demo/tests/toolbar.browser.test.tsx)。

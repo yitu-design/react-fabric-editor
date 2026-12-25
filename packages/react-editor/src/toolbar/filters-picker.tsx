@@ -1,10 +1,8 @@
 import {
-  applyTextStyle,
   getTextStyle,
   type DesignElement,
   type ImageElement,
   type ShadowStyle,
-  type TextStylePatch,
   type TextStyleSnapshot,
 } from '@ydesign/core/headless';
 import { observer } from 'mobx-react-lite';
@@ -26,7 +24,6 @@ type Props = {
   element?: DesignElement;
   store: StoreType;
   snapshot?: TextStyleSnapshot;
-  setStyle?: (patch: TextStylePatch) => void;
 };
 type NumberProps = {
   label: string;
@@ -188,7 +185,7 @@ const ShadowControls = observer(({ shadow, setShadow }: ShadowProps) => {
   );
 });
 
-export const FiltersPicker = observer(({ element, elements, store, snapshot, setStyle }: Props) => {
+export const FiltersPicker = observer(({ element, elements, store, snapshot }: Props) => {
   const { elements: roots } = useSelection(store);
   const editing = useOverlay(store)?.textEditing;
   const targets = elements ?? (element ? [element] : roots);
@@ -198,26 +195,10 @@ export const FiltersPicker = observer(({ element, elements, store, snapshot, set
   const { commands } = store.editor;
   const rangeOf = (id: string) => (editing?.elementId === id ? editing : null);
   const text = current.type === 'text' ? (current === element && snapshot ? snapshot : getTextStyle(current, rangeOf(current.id))) : null;
-  // 样式命令作用于整个选区。混选含锁定元素时只按 id 更新可编辑目标。
-  const hasLocked = roots.some(item => item.locked);
-  const setStroke = (patch: StrokePatch) => {
-    if (hasLocked) {
-      for (const item of roots) {
-        if (item.locked || item.type !== current.type) continue;
-        const update = item.type === 'text' ? applyTextStyle(item, patch, rangeOf(item.id)) : patch;
-        if (update) commands.updateElement(item.id, update);
-      }
-    } else if (text) {
-      if (setStyle) setStyle(patch);
-      else commands.setTextStyle(patch);
-    } else commands.setSelectionStyle(patch);
-  };
-  const setShadow = (shadow: ShadowStyle | null) => {
-    if (!hasLocked) return commands.setSelectionStyle({ shadow });
-    for (const item of roots) {
-      if (!item.locked) commands.updateElement(item.id, { shadow: shadow ?? undefined });
-    }
-  };
+  const setStroke = (patch: StrokePatch) => (text ? commands.setTextStyle(patch) : commands.setSelectionStyle(patch));
+  // 投影属于组整体，读取选中的顶层元素而不是组内元素。
+  const shadowTarget = roots.find(item => !item.locked) ?? current;
+  const setShadow = (shadow: ShadowStyle | null) => commands.setSelectionStyle({ shadow });
 
   return (
     <Popover>
@@ -232,7 +213,7 @@ export const FiltersPicker = observer(({ element, elements, store, snapshot, set
           )}
           {current.type === 'image' && <StrokeControls style={current} setStroke={setStroke} />}
           {text && <StrokeControls style={text.style} setStroke={setStroke} />}
-          <ShadowControls shadow={current.shadow} setShadow={setShadow} />
+          <ShadowControls shadow={shadowTarget.shadow} setShadow={setShadow} />
         </div>
       </PopoverContent>
     </Popover>

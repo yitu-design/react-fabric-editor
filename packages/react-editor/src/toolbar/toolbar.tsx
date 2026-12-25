@@ -54,15 +54,13 @@ export const NavBarGroup: IStyledComponent<'web', React.HTMLAttributes<HTMLDivEl
 // 裁剪确定的UI
 const CropImageToolbar = ({ store }: { store: StoreType }) => {
   const { commands } = store.editor;
-  const canCancel = 'cancelImageCrop' in commands;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 50 }}>
       <Button variant="outline" onClick={() => commands.finishImageCrop()}>
         <Check size={16} />
         完成
       </Button>
-      {/* resetImageCrop 会删除原有裁剪，不能用它取消本次编辑。 */}
-      <Button variant="outline" disabled={!canCancel} onClick={() => commands.cancelImageCrop()}>
+      <Button variant="outline" onClick={() => commands.cancelImageCrop()}>
         <X size={16} />
         取消
       </Button>
@@ -108,10 +106,10 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
   const isCrop = Boolean(useOverlay(store)?.croppingElementId);
   const isLocked = elements.length > 0 && elements.every(element => element.locked);
   const first = elements[0];
-  const type = first && getToolbarType(first);
-  const mixed = elements.some(element => getToolbarType(element) !== type);
-  const mixedGroup = type === 'group' && !toolbarComponents.group && new Set(leaves.map(getToolbarType)).size > 1;
-  const CurrentToolbar = isCrop ? toolbarComponents.cropimage : mixed || mixedGroup ? toolbarComponents.many : toolbarComponents[type];
+  // 没有为组单独注册工具栏时，按组内元素的类型选择
+  const types = new Set((toolbarComponents.group ? elements : leaves).map(getToolbarType));
+  const [type] = types;
+  const CurrentToolbar = isCrop ? toolbarComponents.cropimage : types.size > 1 ? toolbarComponents.many : toolbarComponents[type];
 
   const ActionControls = components.ActionControls || (downloadButtonEnabled ? DownloadButton : null);
   const Position = components.Position || PositionPicker;

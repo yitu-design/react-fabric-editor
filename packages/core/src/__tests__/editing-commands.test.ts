@@ -321,3 +321,57 @@ describe('JSON 导入导出与导出阈值检测', () => {
     expect(checkExportFeasibility(5000, 1000, 2)).toMatchObject({ feasible: false, reason: 'EXCEEDS_MAX_SIDE' });
   });
 });
+
+describe('组内与锁定元素的样式', () => {
+  const grouped = () => {
+    const e = setup([{ id: 'r', x: 0, y: 0 }, { id: 'r-locked', x: 200, y: 0 }]);
+    e.commands.addText({ id: 't1', text: 'A' });
+    e.commands.addText({ id: 't2', text: 'B', fontWeight: 'bold' });
+    e.commands.updateElement('r-locked', { locked: true });
+    e.select(['r', 'r-locked', 't1', 't2']);
+    e.commands.groupSelection('g');
+    e.select(['g']);
+    const child = (id: string) => el(e, 'g').children.find((c: any) => c.id === id);
+    return { e, child };
+  };
+
+  it('选中组时样式作用于组内未锁定的元素，只产生一条历史', () => {
+    const { e, child } = grouped();
+    const before = child('r-locked').fill;
+    e.commands.setSelectionStyle({ fill: '#ff0000' });
+    expect([child('r').fill, child('t1').fill, child('r-locked').fill]).toEqual(['#ff0000', '#ff0000', before]);
+    e.commands.setSelectionStyle({ fill: '#00ff00' });
+    e.commands.undo();
+    expect(child('r').fill).not.toBe('#ff0000');
+    expect(el(e, 'g').children).toHaveLength(4);
+  });
+
+  it('投影只设置在组上', () => {
+    const { e, child } = grouped();
+    const shadow = { offsetX: 1, offsetY: 1, blur: 2, color: '#000000' };
+    e.commands.setSelectionStyle({ shadow });
+    expect(el(e, 'g').shadow).toEqual(shadow);
+    expect(child('r').shadow).toBeUndefined();
+  });
+
+  it('文字样式与切换包含组内文字', () => {
+    const { e, child } = grouped();
+    expect(e.commands.setTextStyle({ fontSize: 40 })).toBe(true);
+    expect([child('t1').fontSize, child('t2').fontSize]).toEqual([40, 40]);
+    e.commands.toggleTextStyle('bold');
+    expect([child('t1').fontWeight, child('t2').fontWeight]).toEqual(['bold', 'bold']);
+    e.commands.toggleTextStyle('bold');
+    expect([child('t1').fontWeight, child('t2').fontWeight]).toEqual(['normal', 'normal']);
+  });
+
+  it('锁定的元素不改样式与透明度', () => {
+    const e = setup([{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 0, y: 0 }]);
+    e.commands.updateElement('b', { locked: true });
+    e.select(['a', 'b']);
+    e.commands.setSelectionStyle({ strokeWidth: 4 });
+    e.commands.setSelectionOpacity(0.5);
+    expect(el(e, 'a')).toMatchObject({ strokeWidth: 4, opacity: 0.5 });
+    expect(el(e, 'b').strokeWidth).not.toBe(4);
+    expect(el(e, 'b').opacity).toBe(1);
+  });
+});

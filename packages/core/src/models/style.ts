@@ -33,6 +33,28 @@ export function getSupportedStyles(el: Pick<DesignElement, 'type'>): readonly St
   return SUPPORTED_STYLES[el.type] ?? [];
 }
 
+/**
+ * 计算元素自身及组内后代的补丁，合并为顶层元素的一个补丁；锁定的元素（含组内）不修改，没有变化时返回 null。
+ * `nested` 表示该元素位于选中的组内。
+ */
+export function resolveUnlockedPatch(
+  el: DesignElement,
+  resolve: (el: DesignElement, nested: boolean) => Partial<DesignElement> | null,
+  nested = false
+): Partial<DesignElement> | null {
+  if (el.locked) return null;
+  const own = resolve(el, nested);
+  if (el.type !== 'group') return own;
+  let changed = false;
+  const children = el.children.map(child => {
+    const patch = resolveUnlockedPatch(child, resolve, true);
+    if (!patch) return child;
+    changed = true;
+    return { ...child, ...patch } as DesignElement;
+  });
+  return changed ? ({ ...own, children } as Partial<DesignElement>) : own;
+}
+
 const nonNegative = (value: number) => Math.max(0, Number.isFinite(value) ? value : 0);
 
 /** 样式补丁 → 该元素的字段补丁；没有实际变化时返回 null */

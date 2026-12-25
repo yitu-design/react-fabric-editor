@@ -95,7 +95,7 @@ editor.loadDocument(editor.toJSON());
 
 ## 常用命令
 
-选区类命令每次调用只产生一条历史。
+选区类命令每次调用只产生一条历史。样式、不透明度和文字样式命令会跳过锁定元素。
 
 | 命令 | 说明 |
 | --- | --- |
@@ -109,13 +109,13 @@ editor.loadDocument(editor.toJSON());
 | `lockSelection` / `unlockSelection` | 锁定 / 解锁 |
 | `flipSelection('horizontal' \| 'vertical')` | 翻转 |
 | `rotateSelection(angle)` | 绕选区中心旋转 |
-| `setSelectionStyle(patch)` | 填充、描边、虚线、圆角、投影；矩形和图形还可设置描边位置 |
+| `setSelectionStyle(patch)` | 填充、描边、虚线、圆角、投影；矩形和图形还可设置描边位置。选中组时作用于组内元素，投影只设在组上 |
 | `setSelectionOpacity(value)` | `0 ~ 1` |
-| `setTextStyle` / `toggleTextStyle` | 文字整体或局部样式 |
+| `setTextStyle` / `toggleTextStyle` | 文字整体或局部样式，包含组内文字 |
 | `startTextEditing` / `stopTextEditing` | 进入或结束文字编辑 |
 | `setImageMask(mask)` | 图片蒙版，传 `null` 移除 |
 | `applyImageCrop` / `applyImageFilters` / `applyImageStroke` | 裁剪、滤镜、描边写入文档 |
-| `startImageCrop` / `finishImageCrop` / `resetImageCrop` | 进入、完成、重置裁剪，需安装裁剪插件 |
+| `startImageCrop` / `finishImageCrop` / `cancelImageCrop` / `resetImageCrop` | 进入、完成、放弃本次、重置裁剪，需安装裁剪插件。放弃时不产生历史 |
 | `cropSelectedImagesToSquare()` | 居中裁成正方形 |
 | `startInpaint(id?)` / `stopInpaint()` | 进入或退出消除笔 |
 | `setInpaintMode('brush' \| 'rect' \| 'lasso' \| 'eraser')` | 消除笔模式 |

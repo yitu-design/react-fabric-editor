@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import {
-  applyTextStyle,
   collectFontFamilies,
   getTextStyle,
   isTextToggleOn,
@@ -36,11 +35,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 import { globalFonts, type FONT } from '@/utils/fonts';
 import { translate } from '@/utils/l10n';
-import { useEditorState, useLeafSelection, useOverlay, useSelection } from '../hooks';
+import { useEditorState, useLeafSelection, useOverlay } from '../hooks';
 import type { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import { FiltersPicker } from './filters-picker';
-import { PaintPicker, StyleNumberInput, updateSelectedGroups } from './selection-style';
+import { PaintPicker, StyleNumberInput } from './selection-style';
 
 type SlotProps = {
   elements: TextElement[];
@@ -298,7 +297,6 @@ const PROPS_MAP: Record<string, ComponentType<InputProps>> = {
 };
 
 export function TextToolbar({ store, components = {} }: PageProps) {
-  const { elements: roots } = useSelection(store);
   const elements = useLeafSelection(store).filter(el => el.type === 'text');
   const editing = useOverlay(store)?.textEditing;
   if (!elements.length) return null;
@@ -306,46 +304,26 @@ export function TextToolbar({ store, components = {} }: PageProps) {
   const snapshots = elements.map(element => getTextStyle(element, rangeOf(element)));
   const snapshot = snapshots[0];
   const isActive = (toggle: TextToggle) => snapshots.every(style => isTextToggleOn(style, toggle));
-  const setStyle = (patch: TextStylePatch) => {
-    if (roots.some(root => root.type === 'text')) store.editor.commands.setTextStyle(patch);
-    updateSelectedGroups(store, roots, element => {
-      if (element.type !== 'text') return element;
-      const update = applyTextStyle(element, patch, rangeOf(element));
-      return update ? { ...element, ...update } : element;
-    });
-  };
-  const toggleStyle = (toggle: TextToggle) => {
-    if (!roots.some(root => root.type === 'group')) {
-      store.editor.commands.toggleTextStyle(toggle);
-      return;
-    }
-    // 组内和顶层的文字须按同一个“是否全部开启”结果切换。
-    const on = !isActive(toggle);
-    if (toggle === 'bold') setStyle({ fontWeight: on ? 'bold' : 'normal' });
-    else if (toggle === 'italic') setStyle({ fontStyle: on ? 'italic' : 'normal' });
-    else setStyle({ [toggle]: on });
-  };
+  const { commands } = store.editor;
+  const setStyle = (patch: TextStylePatch) => commands.setTextStyle(patch);
+  const toggleStyle = (toggle: TextToggle) => commands.toggleTextStyle(toggle);
   const items = extendToolbar({ type: 'text', usedItems: Object.keys(PROPS_MAP), components });
   const props = { store, elements, element: elements[0] };
 
   return (
-    <div
-      style={{ display: 'contents' }}
+    <ElementContainer
       onMouseDown={event => {
         // 点击按钮不打断画布上的文字输入和范围选区；数值框、搜索框仍可获得焦点。
         if (editing && !(event.target as Element).closest('input, textarea, select, [contenteditable]')) event.preventDefault();
       }}
-    >
-      <ElementContainer
-        items={items}
-        itemRender={(name: string) => {
-          const Custom = components[name];
-          if (Custom) return <Custom key={name} {...props} />;
-          const Control = PROPS_MAP[name];
-          return Control && <Control key={name} {...props} snapshot={snapshot} setStyle={setStyle} isActive={isActive} toggleStyle={toggleStyle} />;
-        }}
-      />
-    </div>
+      items={items}
+      itemRender={(name: string) => {
+        const Custom = components[name];
+        if (Custom) return <Custom key={name} {...props} />;
+        const Control = PROPS_MAP[name];
+        return Control && <Control key={name} {...props} snapshot={snapshot} setStyle={setStyle} isActive={isActive} toggleStyle={toggleStyle} />;
+      }}
+    />
   );
 }
 

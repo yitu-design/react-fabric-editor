@@ -11,7 +11,7 @@ import {
   type Paint,
   type TextElement,
 } from '../models/schema';
-import { resolveStylePatch, type StylePatch } from '../models/style';
+import { resolveStylePatch, resolveUnlockedPatch, type StylePatch } from '../models/style';
 import { applyTextStyle } from '../models/text';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
 
@@ -29,7 +29,7 @@ function cloneWithNewIds(el: DesignElement): DesignElement {
 /**
  * 通用编辑插件（与渲染器无关）：
  * 组合/解组、锁定/解锁、图层排序、对齐/分布、复制/删除、翻转、样式、透明度以及多页管理。
- * 选区类命令每次调用只产生一条历史；锁定元素不参与移动、对齐与分布。
+ * 选区类命令每次调用只产生一条历史；锁定元素不参与移动、对齐、分布、样式与透明度调整。
  */
 export function createEditingPlugin(): EditorPlugin {
   return definePlugin({
@@ -260,7 +260,7 @@ export function createEditingPlugin(): EditorPlugin {
       ctx.registerCommand('setSelectionOpacity', (value: number) => {
         if (!Number.isFinite(value)) return;
         const opacity = Math.max(0, Math.min(1, value));
-        const targets = getSelected().filter(el => el.opacity !== opacity);
+        const targets = getSelected().filter(el => !el.locked && el.opacity !== opacity);
         if (targets.length === 0) return;
         ctx.transaction(
           tx => {
@@ -285,10 +285,17 @@ export function createEditingPlugin(): EditorPlugin {
         });
       });
 
-      // 填充、描边、圆角、投影：只作用于支持该样式的元素；连续调整同一样式合并为一条历史
+      // 填充、描边、圆角、投影：只作用于支持该样式的未锁定元素；连续调整同一样式合并为一条历史。
+      // 选中组时作用于组内元素，投影属于组整体，不下发给组内元素
       ctx.registerCommand('setSelectionStyle', (patch: StylePatch) => {
         const updates = getSelected()
-          .map(el => ({ id: el.id, patch: el.type === 'text' ? resolveTextPatch(el, patch) : resolveStylePatch(el, patch) }))
+          .map(root => ({
+            id: root.id,
+            patch: resolveUnlockedPatch(root, (el, nested) => {
+              const own = nested ? { ...patch, shadow: undefined } : patch;
+              return el.type === 'text' ? resolveTextPatch(el, own) : resolveStylePatch(el, own);
+            }),
+          }))
           .filter(update => update.patch);
         if (updates.length === 0) return;
         ctx.transaction(

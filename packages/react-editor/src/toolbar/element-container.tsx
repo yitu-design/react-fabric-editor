@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useLayoutEffect, type MouseEventHandler } from 'react';
 import styled from 'styled-components';
 import { mobileStyle } from '../utils/screen';
 import { OverflowList } from 'react-overflow-list';
@@ -42,7 +42,10 @@ export const extendToolbar = ({ type, usedItems, components }: { type: string; u
   return usedItems.filter(item => Boolean(item)).concat(newItems);
 };
 
-export const ElementContainer = ({ items, itemRender }: { items: any; itemRender: any }) => {
+type ElementContainerProps = { items: any; itemRender: any; onMouseDown?: MouseEventHandler<HTMLDivElement> };
+
+/** 按父元素的剩余宽度折叠工具，须直接放在有布局宽度的父元素里（不能是 display: contents）。 */
+export const ElementContainer = ({ items, itemRender, onMouseDown }: ElementContainerProps) => {
   const [containerWidth, setContainerWidth] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -108,7 +111,12 @@ export const ElementContainer = ({ items, itemRender }: { items: any; itemRender
   //   console.log('containerWidth ---> ', containerWidth);
 
   return (
-    <Container ref={containerRef} style={{ width: containerWidth ?? 'auto' }} className="flex-shrink-0 overflow-hidden">
+    <Container
+      ref={containerRef}
+      style={{ width: containerWidth ?? 'auto' }}
+      className="flex-shrink-0 overflow-hidden"
+      onMouseDown={onMouseDown}
+    >
       {containerWidth !== null && (
         <OverflowList
           key={containerWidth} // ✅ 宽度变化时强制重新渲染
