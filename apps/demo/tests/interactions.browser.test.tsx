@@ -173,3 +173,96 @@ it('标尺菜单可显示/隐藏标尺，拖出的参考线可清除', async () 
   await vi.waitFor(() => expect(store.editor.getState().session.overlay?.guides).toEqual([]));
   expect(guideCount()).toBe(0);
 });
+
+it('标尺光标只在标尺区内显示，离开后不残留', async () => {
+  window.localStorage.removeItem('ydesign:ruler-enabled');
+  const { store, commands, canvas } = await mount();
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.showRuler).toBe(true));
+  const target = canvas.upperCanvasEl;
+  const move = (x: number, y: number) => userEvent.hover(target, { position: { x, y } } as never);
+  const cursor = () => target.style.cursor;
+
+  // 只移动一次就停下
+  await move(10, 300);
+  expect(cursor()).toBe('ew-resize');
+  await move(60, 300);
+  expect(cursor()).toBe('default');
+  await move(300, 10);
+  expect(cursor()).toBe('ns-resize');
+  await move(300, 60);
+  expect(cursor()).toBe('default');
+
+  // 从标尺滑到左侧面板，在那里开始绘制
+  await move(200, 300);
+  await move(10, 300);
+  await userEvent.hover(document.querySelector('.design-toolbar')!);
+  commands.startDrawing({ type: 'rect' });
+  await move(10, 300);
+  expect(cursor()).toBe('crosshair');
+  await userEvent.dragAndDrop(target, target, { sourcePosition: { x: 10, y: 200 }, targetPosition: { x: 200, y: 300 }, steps: 5 } as never);
+  await vi.waitFor(() => expect(store.activePage.children).toHaveLength(1));
+  // 绘制从标尺区起笔时不应同时拖出参考线
+  expect(store.editor.getState().session.overlay?.guides ?? []).toEqual([]);
+  commands.select([]);
+  await move(60, 500);
+  await move(70, 500);
+  expect(cursor()).toBe('default');
+  expect(canvas.defaultCursor).toBe('default');
+});
+
+it('参考线拖回标尺显示删除光标并删除，松手后光标恢复', async () => {
+  window.localStorage.removeItem('ydesign:ruler-enabled');
+  const { store, canvas } = await mount();
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.showRuler).toBe(true));
+  const target = canvas.upperCanvasEl;
+  const guides = () => store.editor.getState().session.overlay?.guides ?? [];
+  const drag = (from: [number, number], to: [number, number]) =>
+    userEvent.dragAndDrop(target, target, { sourcePosition: { x: from[0], y: from[1] }, targetPosition: { x: to[0], y: to[1] }, steps: 6 } as never);
+  const cursors = new Set<string>();
+  canvas.on('mouse:move', () => void queueMicrotask(() => cursors.add(target.style.cursor)));
+
+  await drag([10, 300], [60, 300]);
+  await vi.waitFor(() => expect(guides()).toHaveLength(1));
+  await drag([60, 300], [8, 300]);
+  await vi.waitFor(() => expect(guides()).toHaveLength(0));
+  expect([...cursors]).toContain('not-allowed');
+  await userEvent.hover(target, { position: { x: 120, y: 300 } } as never);
+  expect(target.style.cursor).toBe('default');
+
+  // 在标尺上单击不留下看不见的参考线
+  await userEvent.click(target, { position: { x: 10, y: 300 } } as never);
+  expect(guides()).toEqual([]);
+  expect(canvas.getObjects().some(obj => (obj as { isGuideline?: boolean }).isGuideline)).toBe(false);
+});
+
+it('重新挂载画布后，新参考线不与恢复的参考线重名', async () => {
+  window.localStorage.removeItem('ydesign:ruler-enabled');
+  const { store, canvas } = await mount();
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.showRuler).toBe(true));
+  const guides = () => store.editor.getState().session.overlay?.guides ?? [];
+  const pull = (el: HTMLElement, x: number) =>
+    userEvent.dragAndDrop(el, el, { sourcePosition: { x: 10, y: 300 }, targetPosition: { x, y: 300 }, steps: 6 } as never);
+  await pull(canvas.upperCanvasEl, 100);
+  await vi.waitFor(() => expect(guides()).toHaveLength(1));
+
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;width:900px;height:600px;z-index:99;background:#fff';
+  document.body.append(box);
+  onTestFinished(() => box.remove());
+  store.editor.mount(box);
+  await new Promise(resolve => setTimeout(resolve, 300));
+  await pull(box.querySelector<HTMLElement>('canvas.upper-canvas')!, 200);
+  await vi.waitFor(() => expect(guides()).toHaveLength(2));
+  expect(new Set(guides().map(guide => guide.id)).size).toBe(2);
+});
+
+it('元素延伸到标尺下方时，从标尺仍能拖出参考线，不移动元素', async () => {
+  window.localStorage.removeItem('ydesign:ruler-enabled');
+  const { store, commands, canvas } = await mount();
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.showRuler).toBe(true));
+  commands.addRect({ id: 'big', x: -2000, y: -2000, width: 5000, height: 5000, fill: '#ff0000' });
+  const target = canvas.upperCanvasEl;
+  await userEvent.dragAndDrop(target, target, { sourcePosition: { x: 10, y: 300 }, targetPosition: { x: 200, y: 300 }, steps: 6 } as never);
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.guides).toHaveLength(1));
+  expect(store.activePage.children[0]).toMatchObject({ x: -2000, y: -2000 });
+});
