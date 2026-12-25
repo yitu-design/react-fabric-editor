@@ -3,45 +3,26 @@ import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
-import { observer } from 'mobx-react-lite';
-import { useState, useEffect } from 'react';
-
-import type { StoreType } from '@/model/store';
+import type { StoreType } from '../model/store';
+import { useSelection } from '../hooks';
 
 import { translate } from '@/utils/l10n';
-import { canvasView, useCanvasShapes } from '@/canvas-view';
 
-export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
-  const shapes = useCanvasShapes();
-  const element = shapes[0];
-  const hasElements = shapes.length > 0;
+export const OpacityPicker = ({ store }: { store: StoreType }) => {
+  // setSelectionOpacity 调整组本身，不能从第一个子元素回读。
+  const { elements } = useSelection(store);
+  const opacity = Math.round(100 * (elements[0]?.opacity ?? 1));
+  const disabled = !elements.length || elements.some(element => element.locked);
 
-  const [opacity, setOpacity] = useState(() => {
-    return Math.round(100 * (element?.opacity ?? 1));
-  });
-
-  // 监听外部元素变化，同步到本地状态
-  useEffect(() => {
-    if (element) {
-      setOpacity(Math.round(100 * element.opacity));
-    }
-  }, [element]);
-
-  const onChange = (newValue: number | null) => {
-    if (newValue == null || Number.isNaN(newValue)) return;
-    const val = Math.max(0, Math.min(newValue, 100));
-    setOpacity(val);
-    store.set({
-      opacity: val / 100,
-    });
-    canvasView.refresh('opacity');
+  const onChange = (newValue: number) => {
+    if (!disabled && Number.isFinite(newValue)) store.editor.commands.setSelectionOpacity(newValue / 100);
   };
 
   return (
     <Popover>
       <PopoverTrigger
         className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-        disabled={!hasElements}
+        disabled={disabled}
         aria-label={translate('toolbar.transparency')}
       >
         <Blend size={16} />
@@ -80,4 +61,4 @@ export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
       </PopoverContent>
     </Popover>
   );
-});
+};

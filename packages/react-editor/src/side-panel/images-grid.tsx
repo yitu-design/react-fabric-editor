@@ -1,6 +1,6 @@
-import type { FabricObject } from '@ydesign/core/legacy';
+import type { DesignElement } from '@ydesign/core';
 import styled from 'styled-components';
-import { useRef, useEffect } from 'react';
+import type { ImgHTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { Spinner } from '@/components/ui/spinner';
 import { observer } from 'mobx-react-lite';
 
@@ -26,7 +26,7 @@ const ImgWrapDiv = styled.div`
   ${mobileStyle(`.credit {opacity: 1;}`)}
 `;
 
-const ImgContainerDiv = styled.div<{ $dataShadowenabled?: boolean; $spacing?: string }>`
+const ImgContainerDiv = styled.div<{ $dataShadowenabled?: boolean; $spacing?: number }>`
   border-radius: 5px;
   position: relative;
   overflow: hidden;
@@ -62,20 +62,28 @@ const NoResults = styled.p`
   padding: 30px;
 `;
 
-const ImageCol = ({ url, onSelect, shadowEnabled, className, itemHeight, crossOrigin, onLoad, credit, spacing }: any) => {
+type ImageColProps = {
+  url: string;
+  onSelect: (event: MouseEvent<HTMLDivElement>) => void;
+  shadowEnabled?: boolean;
+  className?: string;
+  itemHeight?: number;
+  crossOrigin?: ImgHTMLAttributes<HTMLImageElement>['crossOrigin'];
+  credit?: ReactNode;
+  spacing?: number;
+};
+
+const ImageCol = ({ url, onSelect, shadowEnabled, className, itemHeight, crossOrigin, credit, spacing }: ImageColProps) => {
   return (
     <ImgWrapDiv className="ydesign-close-panel" onClick={onSelect}>
       <ImgContainerDiv $spacing={spacing} $dataShadowenabled={shadowEnabled} className="border-1 border-gray-200">
         <Img
           className={className}
-          style={{
-            height: null != itemHeight ? itemHeight : 'auto ',
-          }}
+          style={{ height: itemHeight ?? 'auto' }}
           src={url}
           draggable={true}
           loading="lazy"
           crossOrigin={crossOrigin}
-          onLoad={onLoad}
         />
         {credit && <ExtraWrap className="credit">{credit}</ExtraWrap>}
       </ImgContainerDiv>
@@ -91,20 +99,20 @@ type Props<ImageType> = {
       x: number;
       y: number;
     },
-    element?: FabricObject | undefined,
-    event?: any
+    element?: DesignElement,
+    event?: MouseEvent<HTMLDivElement>
   ) => void;
   isLoading: boolean;
   getPreview: (image: ImageType) => string;
   loadMore?: false | undefined | null | (() => void);
-  getCredit?: (image: ImageType) => any;
+  getCredit?: (image: ImageType) => ReactNode;
   getImageClassName?: (image: ImageType) => string;
   rowsNumber?: number;
-  crossOrigin?: string;
+  crossOrigin?: ImgHTMLAttributes<HTMLImageElement>['crossOrigin'];
   shadowEnabled?: boolean;
   itemHeight?: number;
   spacing?: number;
-  error?: any;
+  error?: unknown;
   hideNoResults?: boolean;
 };
 export const ImagesGrid = observer(
@@ -116,6 +124,7 @@ export const ImagesGrid = observer(
     getCredit,
     getImageClassName,
     onSelect,
+    loadMore,
     crossOrigin = 'anonymous',
     shadowEnabled,
     itemHeight,
@@ -123,32 +132,18 @@ export const ImagesGrid = observer(
     hideNoResults = false,
     spacing,
   }: Props<ImageType>) => {
-    const rows = rowsNumber || 2;
-    const imgListContainerRef = useRef(null);
-    const renderList = [];
-    for (let f = 0; f < rows; f++) {
-      //@ts-ignore
-      renderList.push((images || []).filter((e, t) => t % rows === f)); // 注意 image || [] 表达式 从右往左边执行
-    }
-
-    const H = useRef(null);
-    const j = () => {};
-    const S = () => {
-      j();
-    };
-
-    useEffect(() => {
-      j();
-      return () => {
-        if (H.current) {
-          window.clearTimeout(H.current);
-          H.current = null;
-        }
-      };
-    }, [images?.length, isLoading]);
+    const rows = Math.max(1, Math.floor(rowsNumber || 2));
+    const renderList = Array.from({ length: rows }, (): ImageType[] => []);
+    images?.forEach((image, i) => renderList[i % rows].push(image));
 
     return (
-      <ImagesListContainer className="no-scrollbar" ref={imgListContainerRef} onScroll={() => {}}>
+      <ImagesListContainer
+        className="no-scrollbar"
+        onScroll={({ currentTarget }) => {
+          const { scrollHeight, scrollTop, clientHeight } = currentTarget;
+          if (loadMore && !isLoading && scrollHeight - scrollTop - clientHeight < 100) loadMore();
+        }}
+      >
         <style>{`
         .no-scrollbar::-webkit-scrollbar {
           display: none;
@@ -165,17 +160,13 @@ export const ImagesGrid = observer(
                 return (
                   <ImageCol
                     key={j}
-                    image={child}
                     url={getPreview(child)}
-                    onSelect={(e?: any, r?: any, o?: any) => {
-                      onSelect(child, e, r, o);
-                    }}
+                    onSelect={event => onSelect(child, undefined, undefined, event)}
                     credit={getCredit && getCredit(child)}
                     crossOrigin={crossOrigin}
                     shadowEnabled={shadowEnabled}
                     itemHeight={itemHeight}
                     className={getImageClassName && getImageClassName(child)}
-                    onLoad={S}
                     spacing={spacing}
                   />
                 );
@@ -189,7 +180,7 @@ export const ImagesGrid = observer(
           );
         })}
         {!isLoading && (!images || !images.length) && !error && !hideNoResults && <NoResults>{translate('sidePanel.noResults')}</NoResults>}
-        {error && <NoResults>{translate('sidePanel.error')}</NoResults>}
+        {!!error && <NoResults>{translate('sidePanel.error')}</NoResults>}
       </ImagesListContainer>
     );
   }

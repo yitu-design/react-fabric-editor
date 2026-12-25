@@ -5,37 +5,23 @@
 这份文档解释**为什么这样拆、改动应该归谁**。[迁移路线图](./sdk-migration.md) 是唯一的进度记录，包含下一项任务、验收和回退点。[文档数据格式](./document-schema.md) 是 v1.0.0 写入用户文件的字段清单。接手时先读路线图顶部，再按任务核对下面的源码入口。不要根据目标设计推断某个包、命令或测试已经存在。
 
 - **公开架构**：`@ydesign/core` 提供 `createEditor`、文档模型、命令和插件；`FabricRenderer` 把文档投影到画布。`@ydesign/core/headless` 不含 Fabric。开发者文档见 [packages/core/README.md](../../packages/core/README.md)。
-- **旧界面**：`@ydesign/react-editor` 默认 UI 仍走 `@ydesign/core/legacy` 的 `Editor + Handlers`。新项目不要从根入口引用旧 API。
+- **默认界面**：`@ydesign/react-editor` 已切到 v2 命令和快照，结构与规则见 [React Editor UI 架构](./react-editor-ui.md)。旧的 `Editor + Handlers` 只在 `@ydesign/core/legacy` 保留，新代码不要引用。
 - **迁移原则**：同一操作只有一个写入方。文档是唯一事实来源。禁止用互相监听的两个可写 Store 保持同步。
 - **存储格式**：只读写 `schemaVersion` 主版本为 2 的 JSON，当前写出 `2.1.0`。结构定义在 [`@ydesign/schema`](../../packages/schema)，字段清单见 [document-schema.md](./document-schema.md)。
 
-排查时先判断问题属于哪条链路：画布交互看 [EventHandler](../../packages/core/src/handlers/EventHandler.ts)，切页与保存看 [MST Store](../../packages/react-editor/src/store/store.ts)，工具栏读数看 [CanvasView](../../packages/react-editor/src/canvas-view/canvas-view.ts)，扩展 UI 看 [React SDK 使用说明](../../packages/react-editor/README.md)。
+排查时先判断问题属于哪条链路：画布显示和交互看 [FabricRenderer](../../packages/core/src/renderer/fabric/fabric-renderer.ts)，编辑规则看 [core 插件](../../packages/core/src/plugins)，工具栏读数看 [React Hooks](../../packages/react-editor/src/hooks/index.tsx)，保存看 [Store](../../packages/react-editor/src/store/store.ts) 的 `on('change')`。
 
 ## 现状：一次编辑经过哪些地方
 
-### 初始化和状态归属
+1. [`createStore`](../../packages/react-editor/src/store/store.ts) 创建 v2 编辑器并安装 Fabric 插件。[Workspace](../../packages/react-editor/src/canvas/workspace.tsx) 只提供挂载容器。
+2. **工具栏操作**：组件调用 `store.editor.commands`，命令在一次事务里修改文档并记录历史，渲染器按变更更新画布，Hooks 通知受影响的组件。
+3. **画布拖拽**：移动时渲染器按帧上报 `preview`，不改文档；松手后提交一次，产生一条历史。
+4. **保存**：文档变化触发 `document:changed`。`store.on('change')` 只转发命令和历史引起的变化，宿主再调用 `store.toJSON()`。
+5. **多页和撤销**：所有页面都在同一份文档里，页面操作与元素操作共用一条历史。切页只改会话，不进历史。
 
-1. [应用入口](../../packages/react-editor/src/app.tsx) 组合侧栏、工具栏、工作区和缩放控件。公开的 [`model/store`](../../packages/react-editor/src/model/store.ts) 是兼容导出，实际 `createStore` 和多页逻辑在 [`store/store.ts`](../../packages/react-editor/src/store/store.ts)。
-2. [WorkspaceCanvas](../../packages/react-editor/src/canvas/workspace-canvas.tsx) 挂载固定 ID 的 `<canvas>`，创建 `Editor`，注入 MST 的 setter，调用 `setupEditorListeners()` 并绑定共享的 `canvasView`。它还在 Fabric 的 `after:render` 中计算透明棋盘格位置。
-3. [Editor](../../packages/core/src/editor.ts) 继承 [EventManager](../../packages/core/src/event-manager.ts)，初始化 [CustomCanvas](../../packages/core/src/canvas.ts) 和所有 Handler。[Base](../../packages/core/src/handlers/Base.ts) 把 Fabric 画布、编辑器、配置和状态传给每个 Handler。[公共类型](../../packages/core/src/common/interfaces.ts) 的 `ILayer`、`ITemplate` 也依赖 Fabric，单换初始化代码无法替换引擎。
-4. 没有注入外部状态时，[State](../../packages/core/src/state.ts) 只保存字段。注入 MST 时，`setActiveObject` 写选中 ID，`setObjects` 写当前页对象镜像，`setZoomRatio` 写显示比例。`store.selectElements(ids)` 本身不改变真实画布选区，`store.setScale()` 也不执行画布缩放。
-5. [CanvasView](../../packages/react-editor/src/canvas-view/canvas-view.ts) 同时订阅 Fabric 和 Editor 事件。[React Hooks](../../packages/react-editor/src/canvas-view/use-canvas-view.ts) 用 `useSyncExternalStore` 读取快照。`selection` 保留组，`shapes` 展开到叶子，`selectionAngle` 来自整个活动对象。当前 `canvasView` 是模块单例，第二次 `attach` 会解绑前一个实例。
+## 设计依据：单个 Core，按接口替换渲染器
 
-### 工具栏输入角度与画布拖拽
-
-**输入角度**：[AnglePicker](../../packages/react-editor/src/toolbar/angle-picker.tsx) 将显示角度转换到 `[0, 360)`，调用 [ObjectsHandler.setAngle](../../packages/core/src/handlers/ObjectsHandler.ts)，再手动 `canvasView.refresh('set-angle')`。Handler 检查 `lockRotation`，对活动对象执行 `rotate()`、`setCoords()` 和 `requestRenderAll()`，防抖保存历史。直接设置 `angle` 可能改变旋转中心；多选也不能把同一绝对角度赋给每个元素。
-
-**拖动画布元素**：Fabric 先改变活动对象。`CanvasView` 对移动、缩放、旋转按帧合并，只更新实时选区相关数据，不在每帧重建图层列表。结束时 `EventHandler.objectModified` 分流裁剪、参考线和文本缩放等情况；普通编辑调用 [HistoryHandler.save](../../packages/core/src/handlers/HistoryHandler.ts)。它保存旧状态、读取画布 JSON，再调用 `updateContextObjects()` 更新镜像。历史保存目前还承担状态同步职责。
-
-### 多页、持久化和撤销
-
-- 当前页未提交的变化可能只在画布上；非当前页的完整内容在 `pages[].data`。`_commitActivePage()` 通过 [SceneHandler](../../packages/core/src/handlers/SceneHandler.ts) 导出当前页。切页需处理裁剪、选区、缩略图和页内历史，不能把加载中的空画布保存成用户内容。
-- [文档转换](../../packages/core/src/document/document.ts) 识别 `objects[]`、`pages[]` 和旧 `ydesign-document` 的 `scenes[]`。内存 `PageSnapshot.data` 仍是 `ITemplate`，`workarea` 是特殊矩形，参与尺寸和背景转换。工程导出省略页名和缩略图，草稿保留。
-- [历史数据结构](../../packages/core/src/document/history.ts) 中，`document` 条目存页面快照，`canvas` 条目只存 `pageId`。实际页内栈由 `HistoryHandler` 和 MST 的按页缓存维护。MST 根据 `history:changed` 协调时间线。不能只调用底层画布撤销来替代跨页 `store.undo()`。
-
-## 目标设计：单个 Core，按接口替换渲染器
-
-以下目录、子路径和 API 是**拟议设计**，不是当前可用的接口。实际导出以 [Core](../../packages/core/package.json) 和 [React Editor](../../packages/react-editor/package.json) 的包配置为准。
+本节记录拆分时的设计依据，主体已经落地，个别细节可能与实现不同。实际导出以 [Core](../../packages/core/package.json) 和 [React Editor](../../packages/react-editor/package.json) 的包配置为准。
 
 ### 包内分层与入口
 
@@ -122,9 +108,9 @@ const editor = createEditor({ renderer, defaultPlugins: false });
 
 ### React 扩展与主题
 
-- [SidePanel](../../packages/react-editor/src/side-panel/side-panel.tsx) 已支持 Section 对象和名称，顶层应用仍按名称过滤。目标是按实例传入有稳定 ID 的有序列表，支持插入、替换和移除，不修改共享的 `DEFAULT_SECTIONS`。
-- [Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 当前用模块级类型注册表和 `components`。目标是实例级工具栏映射和有类型的 Slots：`undefined` 用默认值，`null` 隐藏，组件值替换。业务面板可复用[基础控件](../../packages/react-editor/src/components/ui)，不必访问 Renderer。
-- [全局样式](../../packages/react-editor/src/styles/globals.css) 使用 `:root` 和 `.dark`，[主题模块](../../packages/react-editor/src/theme/themes.ts) 写 `document.documentElement`。目标是在编辑器根节点设置模式和 `--yd-*` 变量，局部映射现有语义变量。提供预设 CSS、稳定的 `data-slot` 及实例内 Portal 容器，覆盖[弹出层](../../packages/react-editor/src/components/ui/popover.tsx)等脱离原 DOM 层级的内容。
+- [SidePanel](../../packages/react-editor/src/side-panel/side-panel.tsx) 接收 Section 对象或名称数组。扩展时传入新数组，不修改共享的 `DEFAULT_SECTIONS`。
+- [Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 使用模块级[注册表](../../packages/react-editor/src/toolbar/registry.ts)和 `components`。目标是改成实例级映射和有类型的 Slots，尚未完成。
+- [ThemeSwitcher](../../packages/react-editor/src/theme/theme-switcher.tsx) 修改整个页面的主题。[EditorThemeScope](../../packages/react-editor/src/hooks/theme-scope.tsx) 在根节点设置 `--yd-*` 变量，但内置组件的样式和弹层还没有使用它，默认界面的实例级主题尚未完成。
 - 选框、控制点、标尺和参考线通过语义化画布样式传给 Renderer。样式变更不改设计稿、不入历史。**页面背景色是设计内容，工作区底色是主题**。画板会裁掉工作区外的元素内容，选框和控制点保持可见，避免元素拖出画板后找不回来。
 
-可延后决定：External Store 的内部库、快照与增量历史的取舍、是否移除 MST 或 styled-components。先验证数据同步、插件生命周期和实例隔离，再按实际成本选择实现。
+可延后决定：是否移除 `styled-components`。

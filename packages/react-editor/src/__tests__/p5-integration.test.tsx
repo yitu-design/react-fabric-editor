@@ -153,10 +153,12 @@ describe('P5 端到端集成回归：子路径解析、零 Fabric 依赖图与 v
     expect(reimported.document.pages).toHaveLength(2);
     expect(reimported.document.pages[0].children).toHaveLength(2);
 
-    // 验证旧 Store 入口仍可正常创建
-    const legacyStore = createStore({ key: 'p5-test' });
-    expect(typeof legacyStore.loadJSON).toBe('function');
-    expect(typeof legacyStore.toDocumentJSON).toBe('function');
-    expect(typeof legacyStore.toDraftJSON).toBe('function');
+    // 验证新 Store 入口可正常创建与读写 v2 文档
+    const store = createStore({ key: 'p5-test' });
+    expect(typeof store.loadJSON).toBe('function');
+    expect(typeof store.toJSON).toBe('function');
+    expect(typeof store.on).toBe('function');
+    expect(store.pages).toHaveLength(1);
+    void store.destroy();
   });
 });

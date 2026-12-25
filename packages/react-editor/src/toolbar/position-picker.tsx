@@ -6,8 +6,8 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
-import { observer } from 'mobx-react-lite';
-import { StoreType } from '@/model/store';
+import type { StoreType } from '../model/store';
+import { useActivePage, useSelection } from '../hooks';
 import {
   Layers,
   ChevronUp,
@@ -26,7 +26,6 @@ import {
 
 import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
-import { useCanvasSelection } from '@/canvas-view';
 
 const SectionTitle = ({ children }: { children: ReactNode }) => (
   <div className="flex items-center gap-2 py-1">
@@ -61,12 +60,20 @@ const ActionButton = ({
   );
 };
 
-export const PositionPicker = observer(({ store }: { store: StoreType }) => {
-  const selection = useCanvasSelection();
-  const hasSelection = selection.length > 0;
-  const selectedIds = selection.map(item => item.id);
-  const allLocked = selection.every(item => item.locked);
-  const isMultiLocked = !allLocked && selection.length > 1;
+export const PositionPicker = ({ store }: { store: StoreType }) => {
+  const { elements, selectionIds } = useSelection(store);
+  const { children } = useActivePage(store);
+  const { commands } = store.editor;
+  const unlockedCount = elements.filter(element => !element.locked).length;
+  const selectedIds = new Set(selectionIds);
+  // 图层自下而上排列；多选时只要存在一处可越过的相邻非选中图层即可移动。
+  const canMove = (step: 1 | -1) =>
+    children.some((element, index) => {
+      const neighbor = children[index + step];
+      return selectedIds.has(element.id) && neighbor && !selectedIds.has(neighbor.id);
+    });
+  const canMoveUp = canMove(1);
+  const canMoveDown = canMove(-1);
 
   return (
     <Popover>
@@ -77,7 +84,7 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
             className: 'gap-1.5',
           })
         )}
-        disabled={!hasSelection}
+        disabled={!elements.length}
         aria-label={translate('toolbar.position')}
       >
         <Layers size={16} />
@@ -90,32 +97,32 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
             <ActionButton
               icon={<ChevronUp size={16} />}
               label={translate('toolbar.up')}
-              disabled={!store.canMoveElementsUp(selectedIds)}
-              onClick={() => store.moveElementsUp(selectedIds)}
+              disabled={!canMoveUp}
+              onClick={() => commands.arrangeSelection('forward')}
             />
             <ActionButton
               icon={<ChevronsUp size={16} />}
               label={translate('toolbar.toForward')}
-              disabled={!store.canMoveElementsTop(selectedIds)}
-              onClick={() => store.moveElementsTop(selectedIds)}
+              disabled={!canMoveUp}
+              onClick={() => commands.arrangeSelection('front')}
             />
           </div>
           <div className="flex flex-col">
             <ActionButton
               icon={<ChevronDown size={16} />}
               label={translate('toolbar.down')}
-              disabled={!store.canMoveElementsDown(selectedIds)}
-              onClick={() => store.moveElementsDown(selectedIds)}
+              disabled={!canMoveDown}
+              onClick={() => commands.arrangeSelection('backward')}
             />
             <ActionButton
               icon={<ChevronsDown size={16} />}
               label={translate('toolbar.toBottom')}
-              disabled={!store.canMoveElementsBottom(selectedIds)}
-              onClick={() => store.moveElementsBottom(selectedIds)}
+              disabled={!canMoveDown}
+              onClick={() => commands.arrangeSelection('back')}
             />
           </div>
         </div>
-        {!allLocked && (
+        {unlockedCount > 0 && (
           <>
             <SectionTitle>{translate('toolbar.position')}</SectionTitle>
             <div className="grid grid-cols-2 gap-x-1">
@@ -123,52 +130,54 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
                 <ActionButton
                   icon={<AlignStartVertical size={16} />}
                   label={translate('toolbar.alignLeft')}
-                  onClick={() => store.editor?.alignmentHandler.alignLeft()}
+                  onClick={() => commands.alignSelection('left')}
                 />
                 <ActionButton
                   icon={<AlignCenterVertical size={16} />}
                   label={translate('toolbar.alignCenter')}
-                  onClick={() => store.editor?.alignmentHandler.alignCenter()}
+                  onClick={() => commands.alignSelection('center')}
                 />
                 <ActionButton
                   icon={<AlignEndVertical size={16} />}
                   label={translate('toolbar.alignRight')}
-                  onClick={() => store.editor?.alignmentHandler.alignRight()}
+                  onClick={() => commands.alignSelection('right')}
                 />
               </div>
               <div className="flex flex-col">
                 <ActionButton
                   icon={<AlignStartHorizontal size={16} />}
                   label={translate('toolbar.alignTop')}
-                  onClick={() => store.editor?.alignmentHandler.alignTop()}
+                  onClick={() => commands.alignSelection('top')}
                 />
                 <ActionButton
                   icon={<AlignCenterHorizontal size={16} />}
                   label={translate('toolbar.alignMiddle')}
-                  onClick={() => store.editor?.alignmentHandler.alignMiddle()}
+                  onClick={() => commands.alignSelection('middle')}
                 />
                 <ActionButton
                   icon={<AlignEndHorizontal size={16} />}
                   label={translate('toolbar.alignBottom')}
-                  onClick={() => store.editor?.alignmentHandler.alignBottom()}
+                  onClick={() => commands.alignSelection('bottom')}
                 />
               </div>
             </div>
           </>
         )}
-        {isMultiLocked && (
+        {unlockedCount > 0 && elements.length > 1 && (
           <>
             <SectionTitle>{translate('toolbar.spaceEvenly')}</SectionTitle>
             <div className="grid grid-cols-2 gap-x-1">
               <ActionButton
                 icon={<AlignVerticalSpaceAround size={16} />}
                 label={translate('toolbar.verticalDistribution')}
-                onClick={() => store.editor?.alignmentHandler.yequation()}
+                disabled={unlockedCount < 3}
+                onClick={() => commands.distributeSelection('vertical')}
               />
               <ActionButton
                 icon={<AlignHorizontalSpaceAround size={16} />}
                 label={translate('toolbar.horizontalDistribution')}
-                onClick={() => store.editor?.alignmentHandler.xequation()}
+                disabled={unlockedCount < 3}
+                onClick={() => commands.distributeSelection('horizontal')}
               />
             </div>
           </>
@@ -176,4 +185,4 @@ export const PositionPicker = observer(({ store }: { store: StoreType }) => {
       </PopoverContent>
     </Popover>
   );
-});
+};

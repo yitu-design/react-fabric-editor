@@ -16,6 +16,7 @@ import Toolbar from './toolbar/toolbar.js';
 import SidePanel, { DEFAULT_SECTIONS } from './side-panel/side-panel.js';
 import type { Section } from './side-panel/side-panel.js';
 import ZoomButtons from './toolbar/zoom-buttons.js';
+import { PagesTimeline } from './pages/pages.js';
 import { DownloadButton } from './toolbar/download-button.js';
 import { mobileStyle } from '@/utils/screen';
 import { createStore } from './model/store.js';
@@ -101,6 +102,7 @@ export const DesignEditorApp: React.FC<DesignEditorAppProps> = ({ store, style, 
         />
         <Workspace store={store} />
         <ZoomButtons store={store} />
+        <PagesTimeline store={store} />
       </WorkspaceWrap>
     </DesignEditorContainer>
   );

@@ -1,36 +1,24 @@
-import { StoreType } from '../model/store';
+import type { StoreType } from '../model/store';
 import { Button } from '@/components/ui/button';
-import { observer } from 'mobx-react-lite';
+import { useSelection } from '../hooks';
 
 import { translate } from '@/utils/l10n';
-import { useCanvasSelection } from '@/canvas-view';
 
-export const GroupButton = observer(({ store }: { store: StoreType }) => {
-  const selection = useCanvasSelection();
-  const isGroup = selection.length > 1;
-  const isUnGroup = 1 === selection.length && 'group' === selection[0]?.type;
+export const GroupButton = ({ store }: { store: StoreType }) => {
+  const { elements } = useSelection(store);
+  const ungroup = elements.length === 1 && elements[0].type === 'group';
+  if (!ungroup && elements.length < 2) return null;
+
   return (
-    <>
-      {isGroup && (
-        <Button
-          variant="ghost"
-          onClick={() => {
-            store.editor?.objectsHandler.group();
-          }}
-        >
-          {translate('toolbar.groupElements')}
-        </Button>
-      )}
-      {isUnGroup && (
-        <Button
-          variant="ghost"
-          onClick={() => {
-            store.editor?.objectsHandler.ungroup();
-          }}
-        >
-          {translate('toolbar.ungroupElements')}
-        </Button>
-      )}
-    </>
+    <Button
+      variant="ghost"
+      disabled={elements.some(element => element.locked)}
+      onClick={() => {
+        if (ungroup) store.editor.commands.ungroupSelection();
+        else store.editor.commands.groupSelection();
+      }}
+    >
+      {translate(ungroup ? 'toolbar.ungroupElements' : 'toolbar.groupElements')}
+    </Button>
   );
-});
+};

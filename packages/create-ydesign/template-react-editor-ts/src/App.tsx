@@ -8,6 +8,7 @@ import { SidePanel } from '@ydesign/react-editor/side-panel';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
+import { PagesTimeline } from '@ydesign/react-editor/pages-timeline';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { setTranslations } from '@ydesign/react-editor/config';
@@ -16,7 +17,7 @@ import { ThemeSwitcher } from '@ydesign/react-editor/theme';
 import { Spinner } from '@ydesign/react-editor/components/ui/spinner';
 import { Toaster } from '@ydesign/react-editor/components/ui/sonner';
 
-import '@ydesign/react-editor/style.css';
+import '@ydesign/react-editor/ui.css';
 
 import zhCh from './translations/zh-ch.json';
 import enUs from './translations/en.json';
@@ -25,31 +26,8 @@ function App({ store }: { store: StoreType }) {
   const project = useProject();
 
   useEffect(() => {
-    const init = async () => {
-      store.setSize({ width: 1080, height: 1080 });
-      store.setUnit({ unit: 'px', dpi: 72 });
-      store.setBackgroundColor('#ffffff', false);
-
-      await store.addElement(
-        {
-          type: 'textbox',
-          fontFamily: 'Roboto',
-          text: '双击编辑文字',
-          left: 340,
-          top: 500,
-          width: 400,
-          fontSize: 64,
-          splitByGrapheme: true,
-        },
-        false,
-      );
-
-      store.editor?.objectsHandler.updateContextObjects();
-      store.editor?.historyHandler.init();
-      project.status = 'save';
-      project.getGlobalFont();
-    };
-    init();
+    void project.firstLoad();
+    void project.getGlobalFont();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -93,6 +71,7 @@ function App({ store }: { store: StoreType }) {
             <Workspace store={store} />
             <ZoomButtons store={store} />
             <RulerButton store={store} />
+            <PagesTimeline store={store} />
           </WorkspaceWrap>
         </DesignEditorContainer>
       </div>

@@ -1,7 +1,7 @@
 import type { StoreType } from '../model/store';
+import type { DesignElement } from '@ydesign/core';
 import type React from 'react';
 import styled, { type IStyledComponent } from 'styled-components';
-import { useRef } from 'react';
 import TextToolbar from './text-toolbar';
 import { HistoryButtons } from './history-buttons';
 import { observer } from 'mobx-react-lite';
@@ -25,7 +25,8 @@ import { Check, X } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
 
 import { mobileStyle } from '@/utils/screen';
-import { useCanvasSelection } from '@/canvas-view';
+import { useLeafSelection, useOverlay, useSelection } from '../hooks';
+import { registerToolbarComponent, toolbarComponents } from './registry';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -52,23 +53,16 @@ export const NavBarGroup: IStyledComponent<'web', React.HTMLAttributes<HTMLDivEl
 
 // 裁剪确定的UI
 const CropImageToolbar = ({ store }: { store: StoreType }) => {
+  const { commands } = store.editor;
+  const canCancel = 'cancelImageCrop' in commands;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 50 }}>
-      <Button
-        variant="outline"
-        onClick={() => {
-          store.editor?.imageCropHandler.cropImg?.onDeselectEvent?.();
-        }}
-      >
+      <Button variant="outline" onClick={() => commands.finishImageCrop()}>
         <Check size={16} />
         完成
       </Button>
-      <Button
-        variant="outline"
-        onClick={() => {
-          store.editor?.imageCropHandler.cropCancel();
-        }}
-      >
+      {/* resetImageCrop 会删除原有裁剪，不能用它取消本次编辑。 */}
+      <Button variant="outline" disabled={!canCancel} onClick={() => commands.cancelImageCrop()}>
         <X size={16} />
         取消
       </Button>
@@ -76,21 +70,30 @@ const CropImageToolbar = ({ store }: { store: StoreType }) => {
   );
 };
 
-const ComponentsTypes: Record<string, React.FC<any>> = {
-  textbox: TextToolbar,
+// 默认工具栏在模块初始化时注册。注册表是独立叶子模块，宿主也可以经 config 的
+// unstable_registerToolbarComponent 提前注册同名组件，提前注册的优先，不被默认值覆盖。
+for (const [type, component] of Object.entries({
+  text: TextToolbar,
   image: ImageToolbar,
-  path: FigureToolbar,
+  shape: FigureToolbar,
+  line: FigureToolbar,
   rect: FigureToolbar,
-  circle: FigureToolbar,
-  ellipse: FigureToolbar,
-  triangle: FigureToolbar,
   cropimage: CropImageToolbar,
   many: ManyToolbar,
-};
+} satisfies Record<string, React.FC<any>>)) {
+  if (!toolbarComponents[type]) registerToolbarComponent(type, component);
+}
 
-// 可以作为某些元素全部替换工具栏的场景
-export function registerToolbarComponent(type: string, reactComponent: any) {
-  ComponentsTypes[type] = reactComponent;
+export { registerToolbarComponent };
+
+function getToolbarType(element: DesignElement) {
+  if (element.type === 'unknown' && Object.hasOwn(toolbarComponents, element.originalType)) return element.originalType;
+  if (element.type !== 'shape') return element.type;
+  // 继续支持按具体图形注册工具栏；未单独注册时共用 shape 工具栏。
+  const { geometry } = element;
+  if (geometry.kind === 'polygon' && geometry.sides === 3 && toolbarComponents.triangle) return 'triangle';
+  if (geometry.kind === 'ellipse' && element.width === element.height && toolbarComponents.circle) return 'circle';
+  return toolbarComponents[geometry.kind] ? geometry.kind : 'shape';
 }
 
 type ToolbarProps = {
@@ -99,37 +102,26 @@ type ToolbarProps = {
   components?: any;
 };
 export const Toolbar = observer(({ store, downloadButtonEnabled, components = {} }: ToolbarProps) => {
-  // 消除笔模式下隐藏整个顶部工具栏（只保留侧边 InpaintPanel 的操作）
   const isInpaintMode = store.openedSidePanel === 'inpaint';
-  // if (store.openedSidePanel === 'inpaint') {
-  //   return null;
-  // }
+  const { elements } = useSelection(store);
+  const leaves = useLeafSelection(store);
+  const isCrop = Boolean(useOverlay(store)?.croppingElementId);
+  const isLocked = elements.length > 0 && elements.every(element => element.locked);
+  const first = elements[0];
+  const type = first && getToolbarType(first);
+  const mixed = elements.some(element => getToolbarType(element) !== type);
+  const mixedGroup = type === 'group' && !toolbarComponents.group && new Set(leaves.map(getToolbarType)).size > 1;
+  const CurrentToolbar = isCrop ? toolbarComponents.cropimage : mixed || mixedGroup ? toolbarComponents.many : toolbarComponents[type];
 
-  const selection = useCanvasSelection();
-  const oneType = 1 === new Set(selection.map(e => e.type)).size; // 去重后是否只有一个类型（这里的目的为了可以多个设置）
-  const oneElement = 1 === selection.length; // 是否只有一个元素
-  const currentElement = selection[0]; // 当前选中的元素
-  const isLocked = selection.length > 0 && selection.every(e => e.locked); // 是否有锁
-  const isCrop = oneElement && currentElement?.isCropping; // 是否启动裁剪模式
-  let CurrentToolbar = oneElement && ComponentsTypes[currentElement?.type];
-  // 这里的目的为了可以多个同类型的元素设置
-  oneType ? (CurrentToolbar = ComponentsTypes[currentElement?.type]) : selection.length > 1 && (CurrentToolbar = ComponentsTypes.many);
-
-  const customComponents = useRef(components);
-  (Object.keys(components).some(e => components[e] !== customComponents.current[e]) ||
-    Object.keys(customComponents.current).some(e => !(e in components))) &&
-    (customComponents.current = Object.assign({}, components));
-
-  const jsComponents = customComponents.current;
-  const ActionControls = (null == jsComponents ? void 0 : jsComponents.ActionControls) || (downloadButtonEnabled ? DownloadButton : null);
-  const Position = (null == jsComponents ? void 0 : jsComponents.Position) || PositionPicker;
-  const Opacity = (null == jsComponents ? void 0 : jsComponents.Opacity) || OpacityPicker;
-  const Angle = (null == jsComponents ? void 0 : jsComponents.Angle) || AnglePicker;
-  const Lock = (null == jsComponents ? void 0 : jsComponents.Lock) || LockButton;
-  const Duplicate = (null == jsComponents ? void 0 : jsComponents.Duplicate) || DuplicateButton;
-  const Remove = (null == jsComponents ? void 0 : jsComponents.Remove) || RemoveButton;
-  const History = (null == jsComponents ? void 0 : jsComponents.History) || HistoryButtons;
-  const Group = (null == jsComponents ? void 0 : jsComponents.Group) || GroupButton;
+  const ActionControls = components.ActionControls || (downloadButtonEnabled ? DownloadButton : null);
+  const Position = components.Position || PositionPicker;
+  const Opacity = components.Opacity || OpacityPicker;
+  const Angle = components.Angle || AnglePicker;
+  const Lock = components.Lock || LockButton;
+  const Duplicate = components.Duplicate || DuplicateButton;
+  const Remove = components.Remove || RemoveButton;
+  const History = components.History || HistoryButtons;
+  const Group = components.Group || GroupButton;
 
   return (
     <>
@@ -138,9 +130,9 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
           {/* 左侧公共 */}
           {!isCrop && <History store={store} />}
           {/* 默认的工具栏 */}
-          {!currentElement && !isInpaintMode && <DefaultToolbar store={store} components={jsComponents} />}
+          {!first && !isCrop && !isInpaintMode && <DefaultToolbar store={store} components={components} />}
           {/* 当前选中的元素的工具栏 */}
-          {CurrentToolbar && !isLocked && <CurrentToolbar store={store} components={jsComponents}></CurrentToolbar>}
+          {CurrentToolbar && (isCrop || !isLocked) && <CurrentToolbar store={store} components={components} />}
           {/* 右侧公共 */}
           {!isCrop && (
             <NavBarGroup style={{ float: 'right' }}>

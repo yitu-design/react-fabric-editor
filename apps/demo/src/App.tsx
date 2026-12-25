@@ -5,19 +5,16 @@ import type { StoreType } from '@ydesign/react-editor/model/store';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
-import { Pages } from '@ydesign/react-editor/pages';
+import { PagesTimeline } from '@ydesign/react-editor/pages-timeline';
 import { useProject } from './project';
 import { Topbar } from './topbar/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
 import { ThemeSwitcher } from '@ydesign/react-editor/theme';
 import { Spinner } from '@ydesign/react-editor/components/ui/spinner';
-import { Toaster } from '@ydesign/react-editor/components/ui/sonner';
-
-import type { ParamsType } from './main';
+import { toast, Toaster } from '@ydesign/react-editor/components/ui/sonner';
 
 import { useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
-import { unitToPx } from '@ydesign/react-editor/utils/unit';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 
 // 样式在 main.tsx 引入（react-editor + demo Tailwind）
@@ -28,103 +25,21 @@ import enUs from './translations/en.json';
 import { resolveSections } from './sections';
 import { toolbarComponents } from './custom-toolbar';
 
-function App({ store, params }: { store: StoreType; params: ParamsType }) {
+function App({ store, params }: { store: StoreType; params: URLSearchParams }) {
   const project = useProject();
-  /**
-   * 接入 @ydesign/react-editor/theme（明暗 + 主色预设，同时驱动 shadcn 与过渡期 ui-tokens）。
-   */
-
-  const loadData = async () => {
-    /**
-     * Demo 启动加载：
-     * 1) createEmptyPoster → 空白画布（尺寸/背景/默认文案或 open 图）
-     * 2) 否则 → project.firstLoad（远程 id 或本地多页草稿）
-     * 3) 拉全局字体
-     * 4) ensurePagesInitialized：把当前画布登记为至少 1 页（供 Pages UI / toDocumentJSON）
-     */
-    if (params.createEmptyPoster) {
-      console.log('params.createEmptyPoster', params.createEmptyPoster);
-      // 创建空白模式
-      project.createEmptyPoster = params.createEmptyPoster;
-      const rawWidth = Number(params.width) || 1000;
-      const rawHeight = Number(params.height) || 1000;
-      const unit = params.unit || 'px';
-      const dpi = Number(params.dpi || store.dpi || 72);
-      // 传入的宽高是对应单位的值，需要转换为 px 存储
-      const widthPx = unitToPx({ unitVal: rawWidth, dpi, unit });
-      const heightPx = unitToPx({ unitVal: rawHeight, dpi, unit });
-      let bgColor = '#ffffff';
-      try {
-        const info = params.createInfo ? JSON.parse(params.createInfo) : {};
-        bgColor = info?.bg?.backgroundColor || '#ffffff';
-      } catch {}
-      store.setSize({ width: Math.round(widthPx), height: Math.round(heightPx) });
-      store.setUnit({ unit, dpi });
-      store.setBackgroundColor(bgColor, false); // 会有个延迟保存的操作
-
-      // 判断是否为图片打开模式（open 参数双重编码）
-      const openParam = params.open;
-      if (openParam) {
-        const imageUrl = decodeURIComponent(decodeURIComponent(openParam));
-        await store.addElement(
-          {
-            type: 'image',
-            src: imageUrl,
-            left: 0,
-            top: 0,
-            width: Math.round(widthPx),
-            height: Math.round(heightPx),
-          },
-          false, // 是否添加历史记录
-          false // 是否默认选中
-        );
-        // 这个很重要，为了出触发isOne的判断
-        store.editor?.objectsHandler.updateContextObjects();
-        store.editor?.historyHandler.init();
-        project.status = 'save';
-      } else {
-        // 默认添加一个文字
-        const fontSize = 44;
-        const size = (widthPx + heightPx) / 2160;
-        const minSide = Math.min(widthPx, heightPx);
-        const scaledFontSize = Math.min(fontSize * size, minSide / 3);
-        const textWidth = widthPx / 2;
-        const x = widthPx / 2 - textWidth / 2;
-        const y = heightPx / 2 - scaledFontSize / 2;
-        await store.addElement(
-          {
-            type: 'textbox',
-            fontFamily: 'Roboto',
-            text: '双击编辑文字',
-            left: x,
-            top: y,
-            width: textWidth,
-            fontSize: fontSize * size,
-            splitByGrapheme: true,
-          },
-          false
-        );
-        // 这个很重要，为了出触发isOne的判断
-        store.editor?.objectsHandler.updateContextObjects();
-        store.editor?.historyHandler.init();
-        project.status = 'save';
-      }
-    } else {
-      project.firstLoad();
-    }
-
-    // 加载全局字体（直接使用从主入口导入的 replaceGlobalFonts）
-    project.getGlobalFont();
-
-    // 空白/远程加载完成后，确保多页列表已有当前画布这一页
-    if (store.editor) {
-      store.ensurePagesInitialized();
-    }
-  };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    void project.firstLoad().catch(error => {
+      console.error('工程加载失败', error);
+      toast.error('无法加载设计，请确认文档为 v2 格式');
+    });
+    void project.getGlobalFont().catch(error => console.warn('字体目录加载失败', error));
+    const flush = () => {
+      if (project.status === 'has-changes' || project.status === 'saving') project.persistDraft();
+    };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, [project]);
 
   useEffect(() => {
     if (project.language.startsWith('zh')) {
@@ -162,14 +77,14 @@ function App({ store, params }: { store: StoreType; params: ParamsType }) {
       <div style={{ height: 'calc(100% - 116px)', width: '100vw' }}>
         <DesignEditorContainer className="design-app-container">
           <SidePanelWrap>
-            <SidePanel store={store} defaultSection={params.defaultSection || 'templates'} sections={resolveSections(params.sections ?? undefined)} />
+            <SidePanel store={store} defaultSection={params.get('defaultSection') || 'templates'} sections={resolveSections(params.get('sections') ?? undefined)} />
           </SidePanelWrap>
           <WorkspaceWrap>
             <Toolbar store={store} downloadButtonEnabled components={toolbarComponents} />
             <Workspace store={store} />
             <ZoomButtons store={store} />
             <RulerButton store={store} />
-            <Pages store={store} />
+            <PagesTimeline store={store} />
           </WorkspaceWrap>
         </DesignEditorContainer>
       </div>

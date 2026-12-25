@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
+import { useActivePage, useEditorState } from '@ydesign/react-editor/hooks';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { DownloadButton } from './download-button';
 import { FileMenu } from './file-menu';
@@ -12,7 +13,7 @@ import { Button } from '@ydesign/react-editor/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ydesign/react-editor/components/ui/tooltip';
 import { CloudUpload, Loader, Check } from 'lucide-react';
 import { translate } from '@ydesign/react-editor/utils/l10n';
-import { pxToUnitRounded } from '@ydesign/react-editor/utils/unit';
+import { pxToUnitRounded, type UnitType } from '@ydesign/react-editor/utils/unit';
 
 import { DEFAULT_LOGO } from '../assets/logo';
 
@@ -84,9 +85,7 @@ const Status = observer(({ project }: { project: ProjectType }) => {
             variant="ghost"
             style={{ marginLeft: 14, color: config.color }}
             onClick={() => {
-              if (project.status === 'save' || project.status === 'saved') {
-                project.save();
-              }
+              void project.save();
             }}
           />
         }
@@ -98,6 +97,15 @@ const Status = observer(({ project }: { project: ProjectType }) => {
     </Tooltip>
   );
 });
+
+function PageSize({ store }: { store: StoreType }) {
+  const { width, height } = useActivePage(store);
+  const unit = useEditorState(state => state.document.unit ?? 'px', store) as UnitType;
+  const dpi = useEditorState(state => state.document.dpi ?? 72, store);
+  const format = (px: number) => pxToUnitRounded({ px, unit, dpi, precious: 0 });
+  return <>{format(width)} x {format(height)} {unit}</>;
+}
+
 export interface TopbarProps {
   store: StoreType;
   /**
@@ -162,14 +170,13 @@ export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
             ></Input>
           </div>
           <div style={{ paddingLeft: 16, fontSize: 14 }} className="text-gray-600">
-            {pxToUnitRounded({ px: store.width, unit: store.unit as any, dpi: store.dpi, precious: 0 })} x{' '}
-            {pxToUnitRounded({ px: store.height, unit: store.unit as any, dpi: store.dpi, precious: 0 })} {store.unit}
+            <PageSize store={store} />
           </div>
 
           <Status project={project}></Status>
         </NavbarLeft>
         <NavbarRight>
-          <DownloadButton store={store}></DownloadButton>
+          <DownloadButton store={store} name={project.name} />
         </NavbarRight>
       </NavInner>
     </NavbarContainer>

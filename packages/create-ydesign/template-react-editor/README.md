@@ -18,7 +18,7 @@ npm run build
 
 ## 配置说明
 
-在 `src/main.jsx` 替换 License Key；后端地址在 `src/utils/api.ts` 中配置。详见 TypeScript 版 README。
+在 `src/main.jsx` 替换 License Key；云端保存鉴权在 `src/utils/use-axios.ts` 中接入，后端地址在 `src/utils/api.ts` 中配置。详见 TypeScript 版 README。
 
 ## 依赖说明
 

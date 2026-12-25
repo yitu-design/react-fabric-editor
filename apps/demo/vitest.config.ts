@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   esbuild: { jsx: 'automatic' },
   optimizeDeps: { include: ['react/jsx-dev-runtime'] },
-  resolve: { dedupe: ['react', 'react-dom', 'mobx', 'mobx-state-tree'] },
+  resolve: { dedupe: ['react', 'react-dom', 'mobx'] },
   test: {
     include: ['tests/**/*.browser.test.tsx'],
     browser: {

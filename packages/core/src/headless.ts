@@ -329,7 +329,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
   const collectLayoutTargets = (doc: EditorDocument, changes: readonly DocumentChange[]) => {
     const targets = new Map<string, { pageId: string; id: string }>();
     for (const change of changes) {
-      if (change.type === 'fonts:replace') continue;
+      if (!('pageId' in change)) continue;
       const ids =
         change.type === 'page:replace'
           ? change.page.children.map(el => el.id)
@@ -426,6 +426,14 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
         const [page] = workingDoc.pages.splice(fromIndex, 1);
         workingDoc.pages.splice(clamped, 0, page);
         changes.push({ type: 'page:replace', pageId: page.id, page: deepClone(page) });
+      },
+      setDocumentSettings({ unit = workingDoc.unit, dpi = workingDoc.dpi }) {
+        if (unit === workingDoc.unit && dpi === workingDoc.dpi) return;
+        if (unit !== undefined && !unit.trim()) throw new Error('Invalid document unit');
+        if (dpi !== undefined && (!Number.isFinite(dpi) || dpi <= 0)) throw new Error('Invalid document DPI');
+        if (unit !== undefined) workingDoc.unit = unit;
+        if (dpi !== undefined) workingDoc.dpi = dpi;
+        changes.push({ type: 'document:settings', unit, dpi });
       },
       setFonts(fonts) {
         workingDoc.fonts = deepClone([...fonts]);
@@ -764,7 +772,8 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     }
     void renderer.mount(container);
     offRendererInput?.();
-    offRendererInput = renderer.onInput(handleRendererInput);
+    const detach = renderer.onInput(handleRendererInput);
+    offRendererInput = detach;
     syncTextLayout();
     const state = store.getState();
     const page = state.document.pages.find(p => p.id === state.session.activePageId) ?? state.document.pages[0];
@@ -776,8 +785,10 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     if (selectionIds.length > 0) renderer.setSelection(selectionIds);
     if (viewport.zoom !== 1 || viewport.x !== 0 || viewport.y !== 0) renderer.setViewport(viewport);
     return () => {
-      offRendererInput?.();
+      if (offRendererInput !== detach) return;
+      detach();
       offRendererInput = null;
+      renderer.unmount?.();
       if (store.getState().session.overlay?.textEditing) setOverlay({ textEditing: null });
       if (store.getState().preview.active) {
         store.setState(prev => ({ ...prev, preview: { active: false, transforms: [] } }));

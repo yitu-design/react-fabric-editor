@@ -2,20 +2,20 @@
 
 ## 接手记录（唯一进度来源）
 
-- **当前阶段**：2026-12-23，**schema 包与 PSD 输出已对齐 v2**。新增 `@ydesign/schema`，用 Zod 定义 schemaVersion 2，并导出 `design.schema.json`。`@ydesign/core` 从该包再导出类型。`@ydesign/psd-import` 输出 `schemaVersion: "2.1.0"` 的 `children` / `text` / `image` 文档。core 公开入口仍是 v2；旧 `Editor + Handlers` 仍在 `@ydesign/core/legacy`。图片描边规则不变。
-- **已定范围**：在 `@ydesign/core` 内优先做好数据同步和插件机制，内置 `FabricRenderer`，允许注入自定义 `Renderer`。默认插件和预设留在 Core，React 绑定留在 `@ydesign/react-editor`。文档结构定义独立为 `@ydesign/schema`。不开发完整第二引擎、不强制通用化 Fabric 特有功能。实验目录 `apps/demo-react-fabric` 已移除，不再作为验证入口。
-- **已核对**：从源码确认了现有 Handler、MST、CanvasView 的调用关系和三种保存入口。详见[架构与 AI 接手指南](./README.md)。
-- **已验证行为与证据**：
-  - `pnpm test` 全部通过（140/140）：`schema` 5 + `core` 121 + `react-editor` 10 + `psd-import` 4。文档格式往返见 [document-schema.test.ts](../../packages/core/src/__tests__/document-schema.test.ts)。schema 校验见 [schema.test.ts](../../packages/schema/src/__tests__/schema.test.ts)。
-  - `pnpm typecheck`、`pnpm build:libs` 与 `pnpm --filter demo-v2 build` 全部通过。图片不提供圆角；矩形圆角仍可用。无蒙版图片用 Fabric 原生矩形描边，有蒙版时沿轮廓居中描边。
-  - `packages/core/dist/headless.js` 与 `headless.d.ts` 零 `fabric` 静态引用；根入口 `@ydesign/core` 导出 `createEditor` 与 `FabricRenderer`；旧界面改从 `@ydesign/core/legacy` 引用。
-  - 最小 PSD 转出的 JSON 带 `schemaVersion: "2.1.0"`，页面是 `children`，文字是 `text`，并能被 `parseDesign` 与 `importDocument` 读入。
-  - P0 浏览器基线（[浏览器兼容测试](../../apps/demo/tests/compat.browser.test.tsx)）13 项通过、4 项预期失败。PSD 用例改为断言 v2 结构，不再要求旧编辑器直接 `loadJSON`。
-- **下一项最小任务**：把 `@ydesign/react-editor` 默认 UI 从 `@ydesign/core/legacy` 迁到 v2 命令与 Hooks。上传和 PSD 仍由上层应用负责，不是 core 职责。
-- **优先阅读**：[Schema 包](../../packages/schema/README.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[无头内核入口](../../packages/core/src/headless.ts)。
-- **未决事项**：默认 React UI 仍使用 legacy 入口；P0 4 项已知缺陷的修复排期。
-- **当前回退点**：旧界面继续从 `@ydesign/core/legacy` 创建 `Editor`。v2 文件不能再导出为旧 Fabric JSON。
-- **更新日志**：`packages/core/CHANGELOG.md` 的 Unreleased 已记录这次公开入口、存储格式和图片能力变更；正式版本号仍待 `pnpm version` 写入。
+- **当前阶段**：2026-12-25，**默认 React UI 已切到 v2**。`@ydesign/react-editor`、`apps/demo`、`apps/demo-iframe` 和六套脚手架模板不再使用 `@ydesign/core/legacy`、mobx-state-tree 和 `CanvasView`。应用户要求一次切换，没有保留兼容层。改动尚未提交。
+- **当前唯一写入方**：`editor.commands`。MobX 只保存侧栏状态和公共字体目录，见 [React Editor UI 架构](./react-editor-ui.md)。
+- **已验证**：
+  - `pnpm test`：`schema` 5、`core` 121、`react-editor` 5、`psd-import` 4，全部通过。
+  - `pnpm typecheck` 全部通过。`create-ydesign` 测试 2 项、`demo-iframe` 测试 3 项通过。
+  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：6 项通过，覆盖多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复和初始海报。
+- **未验证**：
+  - 正式界面上的拖拽、图片裁剪、滤镜、消除笔和多页操作没有浏览器测试。
+  - 脚手架测试只检查源码和依赖声明，没有安装并构建生成的项目。
+  - 登录后的云端保存、上传和远程模板。
+- **已知缺口**：裁剪工具栏的「取消」不可用，core 缺少放弃本次裁剪的命令。
+- **下一项最小任务**：在 core 增加 `cancelImageCrop`，并为正式界面补裁剪、滤镜、消除笔和多页的浏览器测试。
+- **回退点**：提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
+- **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)。
 
 每次推进后更新上面的记录。只在验收通过后勾选下方任务；失败、未跑或仅做过代码阅读要分开写。交接时附上以下信息，不要求下一个人翻查对话：
 
@@ -35,6 +35,8 @@
 新旧路径按实例或明确的功能边界选择，不能让同一操作写入两套历史。回退前保留原始输入和最后一次验证可重载的兼容快照；无法无损降级时保留新数据副本并阻止覆盖，不把重新加载旧快照当作无损回退。
 
 ## P0 固定兼容基线
+
+> 历史记录。P0 验收的是旧入口。默认界面切到 v2 后，浏览器测试已改写为 v2 用例，下面的用例数量、`VITE_STRICT_COMPAT` 严格模式和 4 项已知缺陷都只对应旧实现，不再作为待办。
 
 **前置**：使用未切换的旧入口。参照 [Core 公共导出](../../packages/core/src/index.ts)、[React 子路径导出](../../packages/react-editor/package.json) 和 [Store](../../packages/react-editor/src/store/store.ts)。
 
@@ -91,7 +93,7 @@ pnpm --filter demo typecheck
 
 ## P2 用矩形验证默认 Fabric 和自定义 Renderer
 
-**前置**：P1 协议可独立运行。对照 [ObjectsHandler](../../packages/core/src/handlers/ObjectsHandler.ts)、[EventHandler](../../packages/core/src/handlers/EventHandler.ts)、[AnglePicker](../../packages/react-editor/src/toolbar/angle-picker.tsx) 和 [CanvasView](../../packages/react-editor/src/canvas-view/canvas-view.ts)。
+**前置**：P1 协议可独立运行。对照 [ObjectsHandler](../../packages/core/src/handlers/ObjectsHandler.ts)、[EventHandler](../../packages/core/src/handlers/EventHandler.ts)、[AnglePicker](../../packages/react-editor/src/toolbar/angle-picker.tsx) 和 CanvasView（已删除）。
 
 - [x] **P2.1 内置与注入**：在 Core 的 `renderer/fabric/` 实现默认 `FabricRenderer` 的矩形渲染。用一个只记录变更并能模拟输入的测试 Renderer 验证注入，无须开发或发布 SVG 引擎。两条路径共用同一套文档、命令、通用插件和选择器。
 - [x] **P2.2 两种输入**：工具栏输入角度和指针拖拽共用变换命令。移动按帧预览，结束提交一次，取消恢复初始状态。回写的原生事件不得再次产生用户命令。
@@ -125,7 +127,7 @@ pnpm --filter demo typecheck
 
 ## P4 迁移 React 绑定与实例主题
 
-**前置**：P3 对应命令和选择器可用。起点是 [WorkspaceCanvas](../../packages/react-editor/src/canvas/workspace-canvas.tsx)、[选区 Hooks](../../packages/react-editor/src/canvas-view/use-canvas-view.ts)、[SidePanel](../../packages/react-editor/src/side-panel/side-panel.tsx)、[Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 和 [主题模块](../../packages/react-editor/src/theme/themes.ts)。
+**前置**：P3 对应命令和选择器可用。起点是 WorkspaceCanvas（已删除）、选区 Hooks（已删除）、[SidePanel](../../packages/react-editor/src/side-panel/side-panel.tsx)、[Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 和 [主题模块](../../packages/react-editor/src/theme/themes.ts)。
 
 - [x] **P4.1 包内 React 绑定**：在 `@ydesign/react-editor` 内提供实例级 Provider 和 `@ydesign/react-editor/hooks` 子路径，Workspace 只提供挂载容器。把角度、图层、文本和图片等控件迁至命令及选择器，移除新路径里的全局 `canvasView`、原生访问和强制刷新。
 - [x] **P4.2 UI 扩展**：验证 Section 排序、替换、移除与默认面板回退；工具栏 Slots 支持默认、隐藏和替换。公开可复用的基础控件，保留旧 `store`、`sections` 和 `components` 的迁移入口。
@@ -141,7 +143,7 @@ pnpm --filter demo typecheck
 
 - [x] **P5.1 发布前验证**：用独立消费项目验证 `@ydesign/core` 默认创建 Fabric 和内置插件，也能接收自定义 `renderer`。再从 `@ydesign/core/headless` 注入测试 Renderer，仅使用通用插件，检查构建产物、运行时依赖图与类型声明均不引入 Fabric。核对子路径和旧入口均可解析。Fabric 仍是 Core 的安装依赖，本轮不要求从安装树中移除。
 - [x] **P5.2 集成回归**：重跑 P0 样例，验证 Demo、iframe、JS/TS 脚手架、PSD 和证件照路径。对单页、工程、草稿分别做旧读新写再旧读，记录无法无损降级的功能。
-- [ ] **P5.3 切换与弃用**：附迁移示例和旧入口映射，先切默认实现并保留显式旧入口。另行确认弃用版本、窗口、剩余调用方和回退条件后才能移除。不得在同一次切换中删除兼容层。
+- [x] **P5.3 切换与弃用**（默认入口已切换；经用户确认不保留 React 侧兼容层，`@ydesign/core/legacy` 仍在，弃用时间未定）：附迁移示例和旧入口映射，先切默认实现并保留显式旧入口。另行确认弃用版本、窗口、剩余调用方和回退条件后才能移除。不得在同一次切换中删除兼容层。
 
 **验收证据**：归档构建结果、消费者依赖检查、旧工程往返记录和回退演练。当前仓库已有 `pnpm typecheck`、`pnpm build:libs`、`pnpm --filter @ydesign/psd-import test`；它们分别检查类型、当前库构建和 PSD 转换，不代替 Renderer 注入、浏览器或消费者验收。新增脚本在实际落地后再记录。
 
@@ -213,7 +215,7 @@ pnpm --filter demo typecheck
    - 图片与 SVG 在独立的离屏 `StaticCanvas` 上绘制，不改动编辑画布，因此可用 `pageId` 导出任意页，也不会带上选区、画板、棋盘格。
    - 导出前等待全部图片加载；有图片加载失败时中止并报错，传 `ignoreMissingImages: true` 可用灰色占位继续。JPEG 自动铺白底。
    - 导出时关闭叶子对象的缓存：Fabric 的缓存有尺寸上限，大倍率下会先画小图再放大而发糊。半透明或带投影的组仍保留缓存，以保证效果正确，这类组在大倍率下仍可能偏软。
-   - 旧格式导入（[`models/legacy-converter.ts`](../../packages/core/src/models/legacy-converter.ts)）按 Fabric 的约定换算：类型名大小写均可（Fabric 6+ 序列化为 `Rect`）；`left/top` 是含描边外框上原点的位置，需经中心点换算；组内坐标以组中心为原点；缩放折算进宽高、描边和圆角。早先直接把 `left/top` 赋给 `x/y`，且只识别小写类型，真实旧文件会错位或整个元素不显示。
+   - 旧格式导入（`models/legacy-converter.ts`，已删除）按 Fabric 的约定换算：类型名大小写均可（Fabric 6+ 序列化为 `Rect`）；`left/top` 是含描边外框上原点的位置，需经中心点换算；组内坐标以组中心为原点；缩放折算进宽高、描边和圆角。早先直接把 `left/top` 赋给 `x/y`，且只识别小写类型，真实旧文件会错位或整个元素不显示。
    - 限制：未裁剪过的图片在 v2 中不记录源图像素尺寸，导出为旧格式时以显示尺寸代替，旧编辑器打开后可能只显示图片的一部分；未知类型尚不渲染，导出时会在控制台列出。斜切见第 24 条。
 
 14. **图形参数、直线与拖拽绘制（图形工具第 2 期）**
@@ -275,4 +277,9 @@ pnpm --filter demo typecheck
    - 图形内文字、多边形/星形圆角、节点编辑、布尔运算以后只以新增可选字段加入。矩形和图形的描边位置已作为可选字段加入 `2.1.0`。图片不提供圆角。
    - 往返测试见 [`packages/core/src/__tests__/document-schema.test.ts`](../../packages/core/src/__tests__/document-schema.test.ts)。
 
-**v1.0.0 前的已知缺口**：`@ydesign/core` 公开入口已切到 v2，但 `@ydesign/react-editor` 默认 UI、`apps/demo`、iframe 和脚手架仍走 `@ydesign/core/legacy`。`demo-v2` 已接入消除笔；上传和 PSD 由上层应用负责，不是 core 职责。图形内文字、节点编辑与布尔运算可放到之后。P0 仍有 4 项旧路径已知缺陷，见上方验收记录。
+26. **默认 React UI 切到 v2**
+   - `Store` 改为普通 MobX 类，删除 mobx-state-tree、`CanvasView` 和旧 `WorkspaceCanvas`。侧栏、工具栏和页条改用 Hooks 与命令。
+   - core 配合新增：`updatePage` 支持 `unit` / `dpi`、`setFontCatalog` 命令、快捷键的 `isActive` 选项、渲染器可选的 `unmount`。
+   - 设计决定与规则见 [react-editor-ui.md](./react-editor-ui.md)。
+
+**v1.0.0 前的已知缺口**：见顶部接手记录。上传和 PSD 由上层应用负责，不是 core 职责。图形内文字、节点编辑与布尔运算可放到之后。

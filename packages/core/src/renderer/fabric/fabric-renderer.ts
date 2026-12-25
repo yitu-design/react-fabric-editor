@@ -240,7 +240,7 @@ export class FabricRenderer implements Renderer {
   public mount(container: HTMLElement): void {
     // 若同一 renderer 重复挂载（如 React StrictMode），先清理旧 canvas 与事件，避免叠加双画布
     if (this.canvas || this.canvasEl) {
-      this.cleanupMountedCanvas();
+      this.unmount();
     }
 
     this.container = container;
@@ -616,7 +616,7 @@ export class FabricRenderer implements Renderer {
     };
   }
 
-  private cleanupMountedCanvas(): void {
+  public unmount(): void {
     this.cancelPendingPreview();
     for (let i = this.mountCleanups.length - 1; i >= 0; i -= 1) {
       this.mountCleanups[i]();

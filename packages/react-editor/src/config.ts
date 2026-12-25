@@ -9,7 +9,7 @@ import {
   speechBubblePath,
   crossPath,
 } from '@/utils/figure-to-svg';
-import { XY } from '@ydesign/core/legacy';
+type XY = { x: number; y: number };
 
 export const enum ShapePathFormulasKeys {
   ROUND_RECT = 'roundRect',
@@ -448,4 +448,4 @@ export const PathLineLibs: PresetLine[] = [
 
 // ========================================================================
 export { setTranslations, getTranslations } from './utils/l10n';
-export { registerToolbarComponent as unstable_registerToolbarComponent } from './toolbar/toolbar'; // 可以作为某些元素全部替换工具栏的场景
+export { registerToolbarComponent as unstable_registerToolbarComponent } from './toolbar/registry'; // 可以作为某些元素全部替换工具栏的场景；注册表是独立叶子模块，避免与 toolbar 循环引用

@@ -1,7 +1,6 @@
-import type { FabricObject } from '@ydesign/core/legacy';
+import type { DesignElement, FontResource } from '@ydesign/core';
 
-export { getJSONFontFamily } from '@ydesign/core/legacy';
-export type { FONT } from '@ydesign/core/legacy';
+export type { FontResource as FONT };
 
 /**
  * 将 fill 值转换为 ColorPicker 可识别的格式
@@ -11,6 +10,13 @@ export const convertFillToPickerValue = (fill: any) => {
 
   if (typeof fill === 'string') {
     return fill;
+  }
+
+  if (typeof fill === 'object' && 'stops' in fill && Array.isArray(fill.stops)) {
+    return fill.stops.map((stop: { color: string; offset: number }) => ({
+      color: stop.color,
+      percent: stop.offset * 100,
+    }));
   }
 
   if (typeof fill === 'object' && 'colorStops' in fill && Array.isArray(fill.colorStops)) {
@@ -33,8 +39,8 @@ export const getRandomColor = () => {
   return color;
 };
 
-const VECTOR_SHAPE_TYPES = new Set(['ellipse', 'triangle', 'rect', 'line', 'circle', 'polygon', 'polyline', 'path']);
+const VECTOR_SHAPE_TYPES = new Set(['rect', 'shape', 'line']);
 
-export function isVectorShape(obj?: FabricObject) {
+export function isVectorShape(obj?: Pick<DesignElement, 'type'> | null) {
   return !!obj && VECTOR_SHAPE_TYPES.has(obj.type);
 }

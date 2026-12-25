@@ -74,14 +74,14 @@ pnpm create ydesign my-editor --template react-photo-ts
 | 包 | 在 `@ydesign/react-editor` 中 | 模板 `package.json` | 原因 |
 | --- | --- | --- | --- |
 | `react` / `react-dom` | peer | ✅ 显式声明 | peer 依赖需由宿主项目提供 |
-| `mobx` / `mobx-react-lite` / `mobx-state-tree` / `styled-components` | peer | ✅ 显式声明 | 同上 |
-| shadcn 组件 / 语义 CSS 变量 | react-editor 内置 | ❌ 无独立包 | 主题与业务层 UI 随编辑器样式一同提供 |
+| `mobx` / `mobx-react-lite` / `styled-components` | peer | ✅ 显式声明 | 同上 |
+| shadcn 组件 / 语义 CSS 变量 | react-editor 内置 | ❌ 无独立包 | 主题与业务层 UI 随 `@ydesign/react-editor/ui.css` 一同提供 |
 | `@ydesign/react-editor` | — | ✅ 显式声明 | 编辑器 UI 库本体 |
-| `@ydesign/core` | dependencies（传递依赖） | ❌ 不声明 | 安装 UI 库时自动带入 |
+| `@ydesign/core` | dependencies（传递依赖） | `editor` 声明 / `minimal`、`photo` 不声明 | 完整模板直接调用 `@ydesign/core/headless` 构建初始文档 |
 
-### 为什么 `@ydesign/core` 不在模板里？
+### 为什么 `minimal` / `photo` 模板不声明 `@ydesign/core`？
 
-`@ydesign/core` 是画布渲染核心（基于 fabric.js）。模板业务代码**只从 `@ydesign/react-editor` 导入**，不直接 `import from '@ydesign/core'`。
+`@ydesign/core` 是画布渲染核心。`minimal` 和 `photo` 模板只从 `@ydesign/react-editor` 导入；`editor` 模板在 `project.ts` 中直接使用了 `@ydesign/core/headless` 的文档工厂和类型，因此已显式声明 `@ydesign/core`。
 
 它在 `@ydesign/react-editor` 的 **`dependencies`** 中声明，执行 `npm install` 时会作为**传递依赖自动安装**——这在所有 npm 版本上都成立，与 peer 依赖不同。
 
@@ -100,7 +100,7 @@ pnpm create ydesign my-editor --template react-photo-ts
 当你的业务代码需要直接引用画布核心 API 时，例如：
 
 ```ts
-import { generateObjectId, Base, type ITemplate } from '@ydesign/core';
+import { createEmptyDocument, createTextElement, type EditorDocument } from '@ydesign/core/headless';
 ```
 
 请自行添加依赖（pnpm 严格模式下，传递依赖不能在你的源码中直接 import）：

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { localFileToURL } from '@/utils/file';
 import { ImagesGrid } from './images-grid';
@@ -17,6 +18,7 @@ export type UploadAsset = {
   id?: string;
 };
 
+// 默认只读取本地文件，远端存储由宿主通过 setUploadFunc 接入。
 let uploadFunc: (file: File) => Promise<string> = async file => {
   const url = await localFileToURL(file);
   return String(url);
@@ -93,15 +95,11 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
                   const type = getType(file);
                   const preview = url;
                   const item = { url, type, preview, id: String(Math.random() * 1000) };
-                  setList(prev => {
-                    const next = prev.concat([item]);
-                    assetsList = next;
-                    return next;
-                  });
+                  setUploadAssets([...assetsList, item]);
                 }
               }
-            } catch (err) {
-              console.error(err);
+            } catch {
+              toast.error(translate('sidePanel.error'));
             }
             setLoading(false);
             target.value = '';
@@ -116,12 +114,11 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
         loadMore={false}
         onSelect={async item => {
           if (!item?.url) return;
-          await store.addElement({
-            type: 'image',
-            src: item.url,
-            left: 0,
-            top: 0,
-          });
+          try {
+            await store.addImage({ src: item.url });
+          } catch {
+            toast.error(translate('sidePanel.error'));
+          }
         }}
         getCredit={item => {
           return (
@@ -133,11 +130,7 @@ export const UploadPanel = observer(({ store }: { store: StoreType }) => {
                 aria-label="删除上传文件"
                 onClick={e => {
                   e.stopPropagation();
-                  setList(prev => {
-                    const next = prev.filter(e => e.id !== item.id);
-                    assetsList = next;
-                    return next;
-                  });
+                  setUploadAssets(assetsList.filter(e => e.id !== item.id));
                 }}
               >
                 <Trash size={16} />

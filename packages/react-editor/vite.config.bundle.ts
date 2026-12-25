@@ -2,7 +2,7 @@
  * Vite library build config - Bundle 产物（自包含，类似 Polotno）
  *
  * 设计目标：
- * 1. **完全自包含** —— 所有依赖（React/mobx/antd/styled-components）都打进一个文件
+ * 1. **完全自包含** —— 所有依赖（React/mobx/styled-components）都打进一个文件
  * 2. **单文件** —— 用户只需加载 react-editor.bundle.js + style.css
  * 3. **UMD 格式** —— 支持 CommonJS/AMD/<script>
  * 4. **全局变量** —— 通过 window.YDesignEditor 访问
@@ -30,7 +30,7 @@ export default defineConfig({
     // Bundle 产物不需要 .d.ts（CDN 用不到类型）
   ],
   // 关键：定义浏览器环境变量（替换 process.env.NODE_ENV 等引用）
-  // 某些依赖（mobx-state-tree 等）使用了 process.env，需要在这里定义
+  // 某些依赖（React、mobx 等）使用了 process.env，需要在这里定义
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
     // 兼容性：某些库可能直接访问 process

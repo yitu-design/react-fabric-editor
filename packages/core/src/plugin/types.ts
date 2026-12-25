@@ -11,6 +11,7 @@ export interface TransactionDraft {
   updatePage(pageId: string, patch: Partial<Pick<DesignPage, 'width' | 'height' | 'background' | 'name'>>): void;
   removePage(pageId: string): void;
   movePage(fromIndex: number, toIndex: number): void;
+  setDocumentSettings(settings: Pick<EditorDocument, 'unit' | 'dpi'>): void;
   setFonts(fonts: readonly FontResource[]): void;
 }
 

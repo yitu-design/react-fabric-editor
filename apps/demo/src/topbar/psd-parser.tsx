@@ -11,27 +11,14 @@ import { Spinner } from '@ydesign/react-editor/components/ui/spinner';
 import { toast } from '@ydesign/react-editor/components/ui/sonner';
 import { Inbox } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { v4 as uuidv4 } from 'uuid';
+import { psdToJson } from '@ydesign/psd-import';
 
-import type { ApiResponse } from '../utils/use-axios';
-import { psdParse, createRecord } from '../utils/api';
-import axios from '../utils/use-axios';
 import { useProject } from '../project';
 
 interface PSDParserProps {
   visible: boolean;
   onClose: () => void;
 }
-
-type ParserResult = {
-  thumbnailUrl: string;
-  content: unknown;
-  name: string;
-  width: number;
-  height: number;
-  filename: string;
-  parseUrl: string;
-};
 
 export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
   const [uploading, setUploading] = useState(false);
@@ -48,29 +35,13 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
     setUploading(true);
     const loadingToast = toast.loading('PSD 文件解析中，请稍候...');
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('isTemporary', 'true');
-      const parserRes = (await axios.post(psdParse().url, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })) as { result: ParserResult };
-
+      const pageName = file.name.replace(/\.psd$/i, '') || 'PSD';
+      const document = await psdToJson({ psd: await file.arrayBuffer(), pageName });
       toast.success(`${file.name} 解析成功`);
-      const { thumbnailUrl, content, name, width, height, filename, parseUrl } = parserRes.result;
-      const postData = createRecord({
-        sourceResourcesId: uuidv4(),
-        content,
-        width,
-        height,
-        parseUrl,
-        thumbnailUrl,
-        filename,
-        name,
-      });
-      const res = (await axios.post(postData.url, postData.data)) as ApiResponse;
-      const record = res.result;
-      const newWindow = window.open(`${project.urls.editorUrl}?id=${record.id}&type=record`, '_blank');
+      const url = await project.importPsd(document, file.name);
+      const newWindow = window.open(url, '_blank');
       if (!newWindow || newWindow.closed) setPopupHelpOpen(true);
+      else onClose();
     } catch (error) {
       const message = error instanceof Error ? error.message : '解析失败，请重试';
       toast.error(message);

@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Info, Instagram, Linkedin, Twitter, Video, Printer, AlertTriangle } from 'lucide-react';
 
 import type { StoreType } from '../model/store';
+import { useActivePage, useEditorState } from '../hooks';
 import { pxToUnit, pxToUnitRounded, unitToPx } from '@/utils/unit';
 import { translate } from '@/utils/l10n';
 
@@ -76,13 +77,13 @@ const NumericInputDelayed = ({ value, onChange, min = 0, max, ...props }: Numeri
   valRef.current = val;
   const setNum = () => {
     const parsed = Number.parseFloat(valRef.current);
-    if (Number.isNaN(parsed)) {
+    if (!Number.isFinite(parsed)) {
       setVal(String(value));
       return;
     }
     const next = Math.min(typeof max === 'number' ? max : Number.POSITIVE_INFINITY, Math.max(Number(min), parsed));
     setVal(String(next));
-    onChange(next);
+    if (next !== value) onChange(next);
   };
 
   useEffect(() => {
@@ -108,20 +109,56 @@ const NumericInputDelayed = ({ value, onChange, min = 0, max, ...props }: Numeri
 };
 
 export const SizePanel = observer(({ store }: { store: StoreType }) => {
+  const page = useActivePage(store);
+  const documentUnit = useEditorState(state => state.document.unit, store);
+  const dpi = useEditorState(state => state.document.dpi ?? 72, store);
+  const unit = documentUnit === 'cm' || documentUnit === 'mm' || documentUnit === 'in' ? documentUnit : 'px';
+  const minUnit = pxToUnit({ px: 100, unit, dpi });
+  const maxUnit = pxToUnit({ px: 8000, unit, dpi });
   const [isMagic, setIsMagic] = useState(true);
-  const [computedWidth, setComputedWidth] = useState(store.width);
-  const [computedHeight, setComputedHeight] = useState(store.height);
-  const minUnit = pxToUnit({ px: 40, unit: store.unit as any, dpi: store.dpi });
-
-  const W = store.width;
-  const H = store.height;
+  const [widthDraft, setWidthDraft] = useState<number>();
+  const [heightDraft, setHeightDraft] = useState<number>();
 
   useEffect(() => {
-    setComputedWidth(pxToUnitRounded({ px: W, unit: store.unit as any, dpi: store.dpi, precious: 0 }));
-  }, [W, store.unit, store.dpi]);
-  useEffect(() => {
-    setComputedHeight(pxToUnitRounded({ px: H, unit: store.unit as any, dpi: store.dpi, precious: 0 }));
-  }, [H, store.unit, store.dpi]);
+    setWidthDraft(undefined);
+    setHeightDraft(undefined);
+  }, [page.id, page.width, page.height, unit, dpi]);
+
+  const resize = (width: number, height: number, nextUnit = unit) => {
+    // 与 updatePage 保持一致，预设和手动输入都按最终像素尺寸计算。
+    const limit = (px: number) => Math.min(8000, Math.max(100, Math.round(px)));
+    const size = { width: limit(width), height: limit(height), unit: nextUnit, dpi };
+    const unchanged = size.width === page.width && size.height === page.height;
+    if (unchanged && nextUnit === unit) return;
+    if (!isMagic || unchanged || !page.children.length) {
+      store.setSize(size);
+      return;
+    }
+
+    // 等比适配到新页面，保持组内坐标和旋转。尺寸、单位、元素变换一起撤销。
+    const ratio = Math.min(size.width / page.width, size.height / page.height);
+    store.editor.transaction(tx => {
+      tx.setDocumentSettings({ unit: nextUnit, dpi });
+      tx.updatePage(page.id, { width: size.width, height: size.height });
+      for (const el of page.children) {
+        if (el.locked) continue;
+        tx.updateElement(
+          el.id,
+          {
+            x: (el.x + el.width / 2 - page.width / 2) * ratio + (size.width - el.width) / 2,
+            y: (el.y + el.height / 2 - page.height / 2) * ratio + (size.height - el.height) / 2,
+            scaleX: el.scaleX * ratio,
+            scaleY: el.scaleY * ratio,
+          },
+          page.id
+        );
+      }
+    });
+  };
+
+  const displayWidth = widthDraft ?? pxToUnitRounded({ px: page.width, unit, dpi });
+  const displayHeight = heightDraft ?? pxToUnitRounded({ px: page.height, unit, dpi });
+  const isOverExportThreshold = page.width > 8000 || page.height > 8000;
 
   return (
     <div className="no-scrollbar h-full overflow-auto pr-[3px]">
@@ -150,38 +187,21 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
           <Switch checked={isMagic} onCheckedChange={setIsMagic} aria-label={translate('sidePanel.useMagicResize')} />
         </div>
         <div className="grid grid-cols-2 items-center gap-2">
-          <span>{`${translate('sidePanel.width')} (${store.unit})`}</span>
-          <NumericInputDelayed
-            min={minUnit}
-            value={computedWidth}
-            onChange={(e: number) => {
-              e || (e = computedWidth);
-              setComputedWidth(e);
-            }}
-          />
+          <span>{`${translate('sidePanel.width')} (${unit})`}</span>
+          <NumericInputDelayed min={minUnit} max={maxUnit} step="any" value={displayWidth} onChange={setWidthDraft} />
         </div>
       </div>
       <div className="grid grid-cols-2 items-center gap-2 pb-[15px]">
-        <span>{`${translate('sidePanel.height')} (${store.unit})`}</span>
-        <NumericInputDelayed
-          min={minUnit}
-          value={computedHeight}
-          onChange={(e: number) => {
-            e || (e = computedHeight);
-            setComputedHeight(e);
-          }}
-        />
+        <span>{`${translate('sidePanel.height')} (${unit})`}</span>
+        <NumericInputDelayed min={minUnit} max={maxUnit} step="any" value={displayHeight} onChange={setHeightDraft} />
       </div>
       <div className="grid grid-cols-2 items-center gap-2 pb-[15px]">
         <span>{translate('sidePanel.units')}</span>
         <Select
-          value={store.unit}
+          value={unit}
           onValueChange={value => {
             if (!value) return;
-            store.setUnit({
-              unit: value,
-              dpi: store.dpi,
-            });
+            store.setUnit({ unit: value, dpi });
           }}
         >
           <SelectTrigger className="w-full" aria-label={translate('sidePanel.units')}>
@@ -191,6 +211,7 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
             <SelectItem value="px">px</SelectItem>
             <SelectItem value="cm">cm</SelectItem>
             <SelectItem value="mm">mm</SelectItem>
+            <SelectItem value="in">in</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -199,10 +220,10 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         <NumericInputDelayed
           min={1}
           max={1200}
-          value={store.dpi}
+          value={dpi}
           onChange={(value: number) => {
             if (value) {
-              store.setUnit({ unit: store.unit, dpi: value });
+              store.setUnit({ unit, dpi: value });
             }
           }}
         />
@@ -211,22 +232,18 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
         <Button
           className="w-full"
           onClick={() => {
-            const newWidth = unitToPx({ unitVal: computedWidth, dpi: store.dpi, unit: store.unit });
-            const newHeight = unitToPx({ unitVal: computedHeight, dpi: store.dpi, unit: store.unit });
-            if (newWidth === store.width && newHeight === store.height) return;
-            store.setSize({ width: newWidth, height: newHeight, useMagic: isMagic });
-            store.editor?.historyHandler.save('update');
+            const newWidth = unitToPx({ unitVal: displayWidth, dpi, unit });
+            const newHeight = unitToPx({ unitVal: displayHeight, dpi, unit });
+            resize(newWidth, newHeight);
           }}
         >
           {translate('sidePanel.resize')}
         </Button>
       </div>
-      {store.isOverExportThreshold && (
+      {isOverExportThreshold && (
         <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
           <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-          <span>
-            画布超过 8000 px，PNG/JPEG 导出可能失败。建议导出 SVG，或使用服务端渲染方案。
-          </span>
+          <span>画布超过 8000 px，PNG/JPEG 导出可能失败。建议导出 SVG，或使用服务端渲染方案。</span>
         </div>
       )}
       {SIZE_CATEGORIES.map(item => {
@@ -238,25 +255,23 @@ export const SizePanel = observer(({ store }: { store: StoreType }) => {
             </div>
             <div className="mb-2.5 grid grid-cols-3 gap-2">
               {item.sizes.map(size => {
-                const [name, width, height, unit, icon] = size;
+                const [name, width, height, presetUnit, icon] = size;
+                const nextUnit = presetUnit === 'cm' || presetUnit === 'mm' || presetUnit === 'in' ? presetUnit : 'px';
                 return (
                   <Button
                     variant="ghost"
                     key={name as string}
                     className="h-20 w-full max-w-[103px] flex-col items-center justify-center gap-1 text-center text-[13px] [&_svg]:size-6"
                     onClick={() => {
-                      const newWidth = unitToPx({ unitVal: width, dpi: store.dpi, unit: unit });
-                      const newHeight = unitToPx({ unitVal: height, dpi: store.dpi, unit: unit });
-                      if (newHeight === store.height && newWidth === store.width) return;
-                      store.setUnit({ unit: unit, dpi: store.dpi });
-                      store.setSize({ width: newWidth, height: newHeight, useMagic: isMagic });
-                      store.editor?.historyHandler.save('update');
+                      const newWidth = unitToPx({ unitVal: width, dpi, unit: nextUnit });
+                      const newHeight = unitToPx({ unitVal: height, dpi, unit: nextUnit });
+                      resize(newWidth, newHeight, nextUnit);
                     }}
                   >
                     {icon}
                     <span className="text-xs">{name}</span>
                     <span className="text-[0.7rem] text-muted-foreground">
-                      {width}x{height} {unit}
+                      {width}x{height} {presetUnit}
                     </span>
                   </Button>
                 );

@@ -1,12 +1,13 @@
 import type { StoreType } from '@ydesign/react-editor/model/store';
+import type { DesignPage } from '@ydesign/core';
+import { usePages } from '@ydesign/react-editor/hooks';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { Button } from '@ydesign/react-editor/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@ydesign/react-editor/components/ui/popover';
 import { Separator } from '@ydesign/react-editor/components/ui/separator';
 import { cn } from '../lib/utils';
-import { observer } from 'mobx-react-lite';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 
 type DownloadPageSelectorProps = {
@@ -53,13 +54,30 @@ function PageCheckRow({
   );
 }
 
-export const DownloadPageSelector = observer(({ store, selectedIds, onChange }: DownloadPageSelectorProps) => {
+function Thumbnail({ store, page }: { store: StoreType; page: DesignPage }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    let current = true;
+    const pixelRatio = Math.min(1, 80 / Math.max(page.width, page.height));
+    void store.toDataURL({ pageId: page.id, pixelRatio }).then(url => {
+      if (current) setSrc(url);
+    }).catch(() => {
+      if (current) setSrc('');
+    });
+    return () => { current = false; };
+  }, [store, page]);
+  return src
+    ? <img src={src} alt="" className="size-10 shrink-0 rounded border border-border object-contain bg-muted/30" />
+    : <span className="size-10 shrink-0 rounded border border-dashed border-border bg-muted/20" />;
+}
+
+export function DownloadPageSelector({ store, selectedIds, onChange }: DownloadPageSelectorProps) {
   const [open, setOpen] = useState(false);
-  const pages = store.pages;
+  const { pages, activePageId } = usePages(store);
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const hasSelection = selectedIds.length > 0;
 
-  const activeIndex = pages.findIndex(page => page.id === store.activePageId);
+  const activeIndex = pages.findIndex(page => page.id === activePageId);
   const activePageNumber = activeIndex >= 0 ? activeIndex + 1 : 1;
 
   const summary = useMemo(() => {
@@ -69,11 +87,11 @@ export const DownloadPageSelector = observer(({ store, selectedIds, onChange }: 
     if (selectedIds.length === pages.length) {
       return t('toolbar.allPages', { from: 1, to: pages.length });
     }
-    if (selectedIds.length === 1 && selectedIds[0] === store.activePageId) {
+    if (selectedIds.length === 1 && selectedIds[0] === activePageId) {
       return t('toolbar.currentPage', { page: activePageNumber });
     }
     return t('toolbar.selectedPagesCount', { count: selectedIds.length });
-  }, [activePageNumber, pages.length, selectedIds, store.activePageId]);
+  }, [activePageNumber, pages.length, selectedIds, activePageId]);
 
   const setChecked = (id: string, checked: boolean) => {
     const next = new Set(selectedIds);
@@ -113,13 +131,13 @@ export const DownloadPageSelector = observer(({ store, selectedIds, onChange }: 
               {t('toolbar.allPages', { from: 1, to: pages.length })}
             </PageCheckRow>
             <PageCheckRow
-              checked={selectedIds.length === 1 && selectedIds[0] === store.activePageId}
+              checked={selectedIds.length === 1 && selectedIds[0] === activePageId}
               onCheckedChange={checked => {
-                if (checked && store.activePageId) {
-                  onChange([store.activePageId]);
+                if (checked && activePageId) {
+                  onChange([activePageId]);
                   return;
                 }
-                onChange(selectedIds.filter(id => id !== store.activePageId));
+                onChange(selectedIds.filter(id => id !== activePageId));
               }}
             >
               {t('toolbar.currentPage', { page: activePageNumber })}
@@ -140,15 +158,7 @@ export const DownloadPageSelector = observer(({ store, selectedIds, onChange }: 
                 onCheckedChange={checked => setChecked(page.id, checked)}
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  {page.thumbnail ? (
-                    <img
-                      src={page.thumbnail}
-                      alt=""
-                      className="size-10 shrink-0 rounded border border-border object-contain bg-muted/30"
-                    />
-                  ) : (
-                    <span className="size-10 shrink-0 rounded border border-dashed border-border bg-muted/20" />
-                  )}
+                  <Thumbnail store={store} page={page} />
                   <span className="min-w-0">
                     <span className="block truncate">{t('toolbar.pageNumber', { page: index + 1 })}</span>
                     <span className="block truncate text-xs text-muted-foreground">
@@ -172,54 +182,12 @@ export const DownloadPageSelector = observer(({ store, selectedIds, onChange }: 
       ) : null}
     </div>
   );
-});
+}
 
 export function useDownloadPageSelection(store: StoreType) {
-  const pageIdsKey = store.pages.map(page => page.id).join('|');
-  const prevPageIdsKeyRef = useRef('');
-  const [selectedPageIds, setSelectedPageIds] = useState<string[]>(() => store.pages.map(page => page.id));
-
-  const syncSelectionWithPages = useCallback(
-    (options?: { selectAll?: boolean }) => {
-      const allIds = store.pages.map(page => page.id);
-      if (options?.selectAll) {
-        setSelectedPageIds(allIds);
-        return;
-      }
-      setSelectedPageIds(prev => {
-        const kept = prev.filter(id => allIds.includes(id));
-        return kept.length > 0 ? kept : allIds;
-      });
-    },
-    [store.pages],
-  );
-
-  useEffect(() => {
-    const allIds = store.pages.map(page => page.id);
-    if (allIds.length === 0) {
-      setSelectedPageIds([]);
-      prevPageIdsKeyRef.current = '';
-      return;
-    }
-
-    setSelectedPageIds(prev => {
-      const kept = prev.filter(id => allIds.includes(id));
-      const prevKey = prevPageIdsKeyRef.current;
-      prevPageIdsKeyRef.current = pageIdsKey;
-
-      if (!prevKey) {
-        return allIds;
-      }
-
-      if (prevKey !== pageIdsKey) {
-        const prevAllIds = prevKey.split('|').filter(Boolean);
-        const hadAllSelected = prevAllIds.length > 0 && kept.length === prevAllIds.length;
-        return hadAllSelected ? allIds : kept;
-      }
-
-      return prev;
-    });
-  }, [pageIdsKey, store.pages]);
-
-  return { selectedPageIds, setSelectedPageIds, syncSelectionWithPages };
+  const { pages } = usePages(store);
+  const [selection, setSelection] = useState<Set<string> | null>(null);
+  const selectedPageIds = pages.filter(page => !selection || selection.has(page.id)).map(page => page.id);
+  const setSelectedPageIds = (ids: string[]) => setSelection(ids.length === pages.length ? null : new Set(ids));
+  return { pages, selectedPageIds, setSelectedPageIds };
 }

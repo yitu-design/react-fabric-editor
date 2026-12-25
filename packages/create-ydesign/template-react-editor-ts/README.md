@@ -32,7 +32,7 @@ const store = createStore({
 
 ### 云端保存（可选）
 
-在 `createStore` 时传入 `token`，并在 `src/utils/api.ts` 配置后端地址：
+在 `src/utils/use-axios.ts` 的 `getAccessToken()` 中返回业务登录态，并在 `src/utils/api.ts` 配置后端地址：
 
 ```ts
 import { setBaseURL } from './utils/api';
@@ -57,6 +57,6 @@ src/
 
 ## 依赖说明
 
-`react`、`mobx`、`styled-components` 等是 `@ydesign/react-editor` 的 **peer 依赖**，需由项目显式安装。主题与业务层 UI 使用 `react-editor` 内置的 shadcn 组件和语义 CSS 变量，无需额外 UI 包。`@ydesign/core` 会随 `react-editor` 作为传递依赖自动安装。
+`react`、`mobx`、`styled-components` 等是 `@ydesign/react-editor` 的 **peer 依赖**，需由项目显式安装；`@ydesign/core` 已作为直接依赖声明，供 `project.ts` 构建初始 v2 文档与引用文档类型。主题与业务层 UI 使用 `react-editor` 内置的 shadcn 组件和语义 CSS 变量，无需额外 UI 包。
 
 详见 [create-ydesign · 依赖说明](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/create-ydesign/README.md#依赖说明)。

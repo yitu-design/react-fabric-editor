@@ -14,6 +14,7 @@ export type DocumentChange =
   | { type: 'element:update'; pageId: string; id: string; patch: Partial<DesignElement> }
   | { type: 'element:remove'; pageId: string; id: string }
   /** 文档级变更，不下发给渲染器的 applyChanges */
+  | { type: 'document:settings'; unit?: string; dpi?: number }
   | { type: 'fonts:replace'; fonts: readonly FontResource[] };
 
 export interface ChangeSet {
@@ -154,6 +155,8 @@ export interface Renderer {
   readonly name: string;
   readonly capabilities?: RendererCapabilities;
   mount(container: HTMLElement): void | Promise<void>;
+  /** 释放当前容器及交互资源，保留插件注册和重新挂载能力。 */
+  unmount?(): void;
   render(page: DesignPage): void;
   applyChanges(changeSet: ChangeSet): void;
   setSelection(ids: readonly string[]): void;

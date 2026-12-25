@@ -11,6 +11,8 @@ export * from './ui-config';
 export * from './theme-scope';
 
 const EditorContext = createContext<HeadlessEditor | null>(null);
+/** 结构类型让无头绑定不依赖 React Store 或 Fabric。 */
+export type EditorSource = { readonly editor: HeadlessEditor };
 
 export interface EditorProviderProps {
   editor: HeadlessEditor;
@@ -21,10 +23,11 @@ export const EditorProvider: React.FC<EditorProviderProps> = ({ editor, children
   return <EditorContext.Provider value={editor}>{children}</EditorContext.Provider>;
 };
 
-export function useEditor(): HeadlessEditor {
-  const editor = useContext(EditorContext);
+export function useEditor(store?: EditorSource): HeadlessEditor {
+  const context = useContext(EditorContext);
+  const editor = store?.editor ?? context;
   if (!editor) {
-    throw new Error('useEditor must be used within an <EditorProvider>');
+    throw new Error('Pass a store or wrap this component in <EditorProvider>');
   }
   return editor;
 }
@@ -33,33 +36,26 @@ export function useEditor(): HeadlessEditor {
  * 基于 React useSyncExternalStore 的实例级状态切片订阅。
  * 切片值未变化时不触发组件重渲染。
  */
-export function useEditorState<T>(selector: (state: EditorSnapshot) => T): T {
-  const editor = useEditor();
-  const selectorRef = useRef(selector);
-  selectorRef.current = selector;
-
-  const cacheRef = useRef<{ state: EditorSnapshot; value: T } | null>(null);
-
-  const subscribe = useCallback(
-    (onStoreChange: () => void) => editor.subscribe(() => onStoreChange()),
-    [editor]
-  );
-
-  const getSnapshot = useCallback(() => {
-    const nextState = editor.getState();
-    if (cacheRef.current && Object.is(cacheRef.current.state, nextState)) {
-      return cacheRef.current.value;
-    }
-    const nextValue = selectorRef.current(nextState);
-    cacheRef.current = { state: nextState, value: nextValue };
-    return nextValue;
-  }, [editor]);
-
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+export function useEditorState<T>(selector: (state: EditorSnapshot) => T, store?: EditorSource): T {
+  const editor = useEditor(store);
+  // 在同一次渲染内缓存派生值；选择器闭包（如 pageId）改变时，即使快照未变也要重算。
+  const read = useMemo(() => {
+    let previous: EditorSnapshot | undefined;
+    let value: T;
+    return () => {
+      const state = editor.getState();
+      if (previous !== state) {
+        value = selector(state);
+        previous = state;
+      }
+      return value;
+    };
+  }, [editor, selector]);
+  return useSyncExternalStore(editor.subscribe, read, read);
 }
 
-export function useCommand<Args extends any[] = any[], Result = any>(name: string): (...args: Args) => Result {
-  const editor = useEditor();
+export function useCommand<Args extends any[] = any[], Result = any>(name: string, store?: EditorSource): (...args: Args) => Result {
+  const editor = useEditor(store);
   return useCallback(
     (...args: Args) => {
       const fn = editor.commands[name];
@@ -69,51 +65,97 @@ export function useCommand<Args extends any[] = any[], Result = any>(name: strin
   );
 }
 
-export function useSelection() {
-  const selectionIds = useEditorState(s => s.session.selectionIds);
-  const activePageId = useEditorState(s => s.session.activePageId);
-  const pages = useEditorState(s => s.document.pages);
-  const angle = useEditorState(selectSelectionAngle);
+export function useActivePage(store?: EditorSource) {
+  return useEditorState(s => s.document.pages.find(p => p.id === s.session.activePageId)!, store);
+}
+
+export function useLayers(store?: EditorSource) {
+  return useActivePage(store).children;
+}
+
+export function useOverlay(store?: EditorSource) {
+  return useEditorState(s => s.session.overlay, store);
+}
+
+export function useViewport(store?: EditorSource) {
+  return useEditorState(s => s.session.viewport, store);
+}
+
+function useSelectedElements(store?: EditorSource) {
+  const selectionIds = useEditorState(s => s.session.selectionIds, store);
+  const layers = useLayers(store);
   const elements = useMemo(() => {
     if (selectionIds.length === 0) return [] as DesignElement[];
-    const page = pages.find(p => p.id === activePageId);
-    if (!page) return [] as DesignElement[];
+    const byId = new Map(layers.map(element => [element.id, element]));
     return selectionIds
-      .map(id => page.children.find(el => el.id === id))
+      .map(id => byId.get(id))
       .filter((el): el is DesignElement => Boolean(el));
-  }, [selectionIds, activePageId, pages]);
-  const select = useCommand<[readonly string[]], void>('select');
+  }, [selectionIds, layers]);
+  return { selectionIds, elements };
+}
 
+export function useSelection(store?: EditorSource) {
+  const { selectionIds, elements } = useSelectedElements(store);
+  const angle = useEditorState(selectSelectionAngle, store);
+  const select = useCommand<[readonly string[]], void>('select', store);
   return { selectionIds, elements, angle, select };
 }
 
-export function useHistory() {
-  const history = useEditorState(s => s.history);
-  const undo = useCommand<[], boolean>('undo');
-  const redo = useCommand<[], boolean>('redo');
+export function useLeafSelection(store?: EditorSource) {
+  const { elements } = useSelectedElements(store);
+  return useMemo(() => {
+    const leaves: DesignElement[] = [];
+    function visit(element: DesignElement) {
+      if (element.type === 'group') element.children.forEach(visit);
+      else leaves.push(element);
+    }
+    elements.forEach(visit);
+    return leaves;
+  }, [elements]);
+}
+
+/** 只有显示实时几何的控件才按帧订阅预览。图层和样式面板始终读已提交的数据。 */
+export function usePreviewSelection(store?: EditorSource) {
+  const { elements } = useSelectedElements(store);
+  const preview = useEditorState(s => s.preview, store);
+  return useMemo(() => {
+    if (!preview.active) return elements;
+    const transforms = new Map(preview.transforms.map(t => [t.id, t]));
+    return elements.map(element => {
+      const transform = transforms.get(element.id);
+      return transform ? { ...element, ...transform } : element;
+    });
+  }, [elements, preview]);
+}
+
+export function useHistory(store?: EditorSource) {
+  const history = useEditorState(s => s.history, store);
+  const undo = useCommand<[], boolean>('undo', store);
+  const redo = useCommand<[], boolean>('redo', store);
   return { ...history, undo, redo };
 }
 
-export function usePages() {
-  const pages = useEditorState(s => s.document.pages);
-  const activePageId = useEditorState(s => s.session.activePageId);
-  const setActivePage = useCommand<[string], void>('setActivePage');
-  const addPage = useCommand<[DesignPage, number?], void>('addPage');
-  const removePage = useCommand<[string], void>('removePage');
-  const movePage = useCommand<[number, number], void>('movePage');
+export function usePages(store?: EditorSource) {
+  const pages = useEditorState(s => s.document.pages, store);
+  const activePageId = useEditorState(s => s.session.activePageId, store);
+  const setActivePage = useCommand<[string], void>('setActivePage', store);
+  const addPage = useCommand<[DesignPage, number?], void>('addPage', store);
+  const removePage = useCommand<[string], void>('removePage', store);
+  const movePage = useCommand<[number, number], void>('movePage', store);
   return { pages, activePageId, setActivePage, addPage, removePage, movePage };
 }
 
 export interface EditorCanvasProps {
+  store?: EditorSource;
   className?: string;
   style?: React.CSSProperties;
 }
 
 /**
- * 轻量画布挂载容器：仅负责将容器 DOM 交给 editor.mount()，不依赖全局 canvasView。
+ * 轻量画布挂载容器：仅负责将容器 DOM 交给 editor.mount()。
  */
-export const EditorCanvas: React.FC<EditorCanvasProps> = ({ className, style }) => {
-  const editor = useEditor();
+export const EditorCanvas: React.FC<EditorCanvasProps> = ({ store, className, style }) => {
+  const editor = useEditor(store);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

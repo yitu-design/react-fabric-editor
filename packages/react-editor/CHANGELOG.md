@@ -1,5 +1,16 @@
 # 更新日志
 
+## Unreleased
+
+**不兼容升级**，迁移对照见 [README](./README.md#从-08x-迁移)。
+
+- 默认界面改用 `@ydesign/core` v2：文档、选区和历史由 core 管理，修改统一走 `store.editor.commands`。
+- `createStore` 不再基于 mobx-state-tree，宿主可以移除该依赖。`selectedElements` 返回文档元素，不再是 Fabric 对象。
+- `store.on('change')` 只在编辑、撤销和重做时通知，载入和切页不再触发。
+- 删除 `@ydesign/react-editor/canvas-view`，改用 `@ydesign/react-editor/hooks`。
+- 新增 `@ydesign/react-editor/pages-timeline` 和 `@ydesign/react-editor/ui.css`。
+- 旧版 Fabric JSON 不能直接载入。
+
 ## 0.8.2
 
 ### Patch Changes

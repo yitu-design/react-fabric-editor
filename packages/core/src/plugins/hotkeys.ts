@@ -5,6 +5,8 @@ import { definePlugin, type EditorPlugin, type PluginContext } from '../plugin/t
 export type HotkeyHandler = (ctx: PluginContext, event: KeyboardEvent) => unknown;
 
 export interface HotkeysPluginOptions {
+  /** 宿主有多个工作区时，仅活动实例响应快捷键。 */
+  isActive?: () => boolean;
   /**
    * 追加或覆盖快捷键；设为 false 则禁用对应的默认快捷键。
    * 组合键写法：修饰键按 `mod/ctrl`、`alt`、`shift` 的顺序，再接 `KeyboardEvent.key` 的小写形式，
@@ -111,7 +113,7 @@ export function createHotkeysPlugin(options: HotkeysPluginOptions = {}): EditorP
       if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
 
       const onKeyDown = (event: KeyboardEvent) => {
-        if (!event.key || isHandledByControl(event)) return;
+        if (!event.key || options.isActive?.() === false || isHandledByControl(event)) return;
         const overlay = ctx.getState().session.overlay;
         const textEditing = Boolean(overlay?.textEditing);
         // 其他编辑器实例正在输入文字

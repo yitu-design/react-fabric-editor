@@ -355,12 +355,15 @@ export function createEditingPlugin(): EditorPlugin {
       ctx.registerCommand(
         'updatePage',
         (
-          patch: { width?: number; height?: number; background?: Paint; name?: string },
+          patch: { width?: number; height?: number; background?: Paint; name?: string; unit?: string; dpi?: number },
           mergeKey?: string
         ) => {
           const state = ctx.getState();
           const activePage = state.document.pages.find(p => p.id === state.session.activePageId);
           if (!activePage) return;
+          if ([patch.width, patch.height].some(value => value !== undefined && !Number.isFinite(value))) {
+            throw new Error('Invalid page dimensions');
+          }
           const nextWidth =
             patch.width !== undefined ? Math.max(100, Math.min(8000, Math.round(patch.width))) : activePage.width;
           const nextHeight =
@@ -371,6 +374,9 @@ export function createEditingPlugin(): EditorPlugin {
               : undefined;
           ctx.transaction(
             tx => {
+              // 尺寸以像素存入页面，计量单位和 DPI 属于整份设计稿，合并为一次撤销。
+              tx.setDocumentSettings({ unit: patch.unit, dpi: patch.dpi });
+              if (patch.name === undefined && background === undefined && nextWidth === activePage.width && nextHeight === activePage.height) return;
               tx.updatePage(activePage.id, {
                 ...(patch.name !== undefined ? { name: patch.name } : {}),
                 ...(background !== undefined ? { background } : {}),

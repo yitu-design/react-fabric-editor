@@ -10,12 +10,17 @@ export interface FontsPluginOptions {
 
 /** 字体插件（与渲染器无关）：字体目录、文档字体的增删与预加载 */
 export function createFontsPlugin(options: FontsPluginOptions = {}): EditorPlugin {
-  const catalog = deepClone([...(options.catalog ?? [])]);
-
   return definePlugin({
     name: 'fonts',
     setup(ctx) {
+      let catalog = deepClone([...(options.catalog ?? [])]);
       ctx.getRenderer()?.registerFonts?.(catalog);
+
+      // 宿主可能在初始化之后才拿到字体目录。只更新可选资源，使用字体时再随编辑写入文档。
+      ctx.registerCommand('setFontCatalog', (fonts: readonly FontResource[]) => {
+        catalog = deepClone([...fonts]);
+        ctx.getRenderer()?.registerFonts?.(catalog);
+      });
 
       ctx.registerNormalizer(doc => {
         const missing = getMissingFonts(doc, catalog);

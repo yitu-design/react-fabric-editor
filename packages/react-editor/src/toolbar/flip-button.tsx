@@ -1,56 +1,30 @@
-import type { FabricObject } from '@ydesign/core/legacy';
-import type { StoreType } from '@/model/store';
+import type { DesignElement } from '@ydesign/core/headless';
+import type { StoreType } from '../model/store';
 import { buttonVariants } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Rotate3d, FlipHorizontal, FlipVertical } from 'lucide-react';
-import { useState, useEffect, useCallback } from 'react';
-
 import { observer } from 'mobx-react-lite';
-import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
+import { useSelection } from '../hooks';
 
-export const FlipButton = observer(({ element, store }: { elements?: Array<FabricObject>; element?: FabricObject; store: StoreType }) => {
-  const [state, setState] = useState({ flipX: false, flipY: false });
+type Props = { elements?: DesignElement[]; element?: DesignElement; store: StoreType };
 
-  const flipHorizontally = useCallback(() => {
-    store.editor?.objectsHandler.update({ flipX: !state.flipX });
-    setState({ ...state, flipX: !state.flipX });
-  }, [store.editor, state]);
-
-  const flipVertically = useCallback(() => {
-    store.editor?.objectsHandler.update({ flipY: !state.flipY });
-    setState({ ...state, flipY: !state.flipY });
-  }, [store.editor, state]);
-
-  useEffect(() => {
-    if (element) {
-      setState({
-        flipX: element.flipX,
-        flipY: element.flipY,
-      });
-    }
-  }, [element]);
-
+export const FlipButton = observer(({ element, elements, store }: Props) => {
+  const selection = useSelection(store);
+  const target = element ?? elements?.[0] ?? selection.elements[0];
+  const { commands } = store.editor;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className={cn(
-          buttonVariants({
-            variant: 'ghost',
-            className: 'gap-1.5',
-          })
-        )}
-        aria-label={translate('toolbar.flip')}
-      >
+      <DropdownMenuTrigger className={buttonVariants({ variant: 'ghost', className: 'gap-1.5' })} aria-label={translate('toolbar.flip')}>
         <Rotate3d size={16} />
         {translate('toolbar.flip')}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" className="w-fit">
-        <DropdownMenuCheckboxItem checked={state.flipX} onCheckedChange={flipHorizontally}>
+        <DropdownMenuCheckboxItem checked={!!target?.flipX} onCheckedChange={() => commands.flipSelection('horizontal')}>
           <FlipHorizontal size={16} />
           {translate('toolbar.flipHorizontally')}
         </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem checked={state.flipY} onCheckedChange={flipVertically}>
+        <DropdownMenuCheckboxItem checked={!!target?.flipY} onCheckedChange={() => commands.flipSelection('vertical')}>
           <FlipVertical size={16} />
           {translate('toolbar.flipVertically')}
         </DropdownMenuCheckboxItem>

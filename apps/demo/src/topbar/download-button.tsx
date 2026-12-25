@@ -1,4 +1,6 @@
 import type { StoreType } from '@ydesign/react-editor/model/store';
+import { useActivePage } from '@ydesign/react-editor/hooks';
+import { inspectPageExport } from '@ydesign/core';
 import { Download, ChevronDown, AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@ydesign/react-editor/components/ui/button';
@@ -6,7 +8,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@ydesign/react-editor/c
 import { DiscreteSlider } from '@ydesign/react-editor/components/ui/discrete-slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ydesign/react-editor/components/ui/select';
 import { toast } from '@ydesign/react-editor/components/ui/sonner';
-import { observer } from 'mobx-react-lite';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 import { DownloadPageSelector, useDownloadPageSelection } from './download-page-selector';
 
@@ -15,39 +16,64 @@ type DownloadFormat = 'png' | 'jpeg' | 'json';
 const QUALITY_VALUES = [0.2, 0.4, 0.6, 0.8, 1] as const;
 const MULTIPLIER_VALUES = [0.5, 1, 1.5, 2, 2.5, 3] as const;
 
-/**
- * Demo Topbar 下载：
- * - PNG / JPEG → saveAsImage（当前页 / 多页 ZIP）
- * - JSON → saveAsJSON（多页 DesignDocument，便于排查 pages 结构）
- *
- * 图片导出前会检测客户端能力：超出阈值时 toast + 面板内提示，默认仍继续导出。
- */
-export const DownloadButton = observer(({ store }: { store: StoreType }) => {
+function download(blob: Blob, filename: string) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+export async function exportPages(
+  store: StoreType,
+  pageIds: string[],
+  options: { format: 'png' | 'jpeg'; quality: number; multiplier: number },
+  name: string
+) {
+  const pages = store.pages.filter(page => pageIds.includes(page.id));
+  if (!pages.length) throw new Error(translate('toolbar.selectPagesRequired'));
+  const render = (pageId: string): Promise<Blob> => store.editor.commands.exportImage({ ...options, pageId });
+  if (pages.length === 1) return { blob: await render(pages[0].id), filename: `${name}.${options.format}` };
+
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+  for (const [index, page] of pages.entries()) {
+    zip.file(`${index + 1}.${options.format}`, await render(page.id));
+  }
+  return { blob: await zip.generateAsync({ type: 'blob' }), filename: `${name}.zip` };
+}
+
+export function DownloadButton({ store, name }: { store: StoreType; name: string }) {
   const [type, setType] = useState<DownloadFormat>('png');
   const [quality, setQuality] = useState(1);
   const [multiplier, setMultiplier] = useState(1);
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const { selectedPageIds, setSelectedPageIds, syncSelectionWithPages } = useDownloadPageSelection(store);
+  const [exporting, setExporting] = useState(false);
+  const { pages, selectedPageIds, setSelectedPageIds } = useDownloadPageSelection(store);
+  const activePage = useActivePage(store);
 
   const isImage = type === 'png' || type === 'jpeg';
-  const isMultiPage = store.pages.length > 1;
+  const isMultiPage = pages.length > 1;
   const canDownloadImage = !isMultiPage || selectedPageIds.length > 0;
 
-  const exportCheck = store.editor?.rendererHandler.checkExportFeasibility(multiplier);
-  const overExportThreshold = exportCheck ? !exportCheck.feasible : store.isOverExportThreshold;
-  const exportWidth = Math.round(store.width * multiplier);
-  const exportHeight = Math.round(store.height * multiplier);
+  const targets = isMultiPage ? pages.filter(page => selectedPageIds.includes(page.id)) : [activePage];
+  const oversized = isImage && targets.find(page => !inspectPageExport(page, { multiplier, format: type }).feasible);
+  const overExportThreshold = Boolean(oversized);
+  const preview = oversized || (targets.length === 1 ? targets[0] : activePage);
+  const exportWidth = Math.round(preview.width * multiplier);
+  const exportHeight = Math.round(preview.height * multiplier);
 
   const handlePopoverOpenChange = (open: boolean) => {
     setPopoverOpen(open);
     if (open) {
-      syncSelectionWithPages({ selectAll: true });
+      setSelectedPageIds(pages.map(page => page.id));
     }
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
+    const filename = name.trim() || 'design';
     if (type === 'json') {
-      store.saveAsJSON(`${store.name || 'design'}.json`);
+      download(new Blob([JSON.stringify(store.toJSON(), null, 2)], { type: 'application/json' }), `${filename}.json`);
       return;
     }
 
@@ -58,13 +84,15 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
       });
     }
 
-    store.saveAsImage({
-      format: type,
-      quality,
-      multiplier,
-      fileName: store.name || 'design',
-      pageIds: isMultiPage ? selectedPageIds : undefined,
-    });
+    setExporting(true);
+    try {
+      const file = await exportPages(store, targets.map(page => page.id), { format: type, quality, multiplier }, filename);
+      download(file.blob, file.filename);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '导出失败');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const downloadLabel =
@@ -148,7 +176,7 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
           <div>
             <Button
               className="w-full"
-              disabled={isImage && !canDownloadImage}
+              disabled={exporting || (isImage && !canDownloadImage)}
               onClick={handleDownload}
             >
               <Download size={16} />
@@ -159,4 +187,4 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
       </PopoverContent>
     </Popover>
   );
-});
+}
