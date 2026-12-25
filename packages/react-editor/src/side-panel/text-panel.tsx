@@ -1,7 +1,7 @@
 import type { StoreType } from '../model/store';
 import type { FontResource, TextElement } from '@ydesign/core';
 import { v4 as uuid } from 'uuid';
-import { useActivePage, useEditorState } from '../hooks';
+import { useEditorState } from '../hooks';
 import { localFileToURL } from '@/utils/file';
 
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
@@ -86,7 +86,6 @@ const TextButton = (props: Omit<ComponentProps<typeof Button>, 'onSelect'> & { o
 export const TextPanel = observer(({ store, templates = [] }: { store: StoreType; templates?: TextTemplateItem[] }) => {
   const [mode, setMode] = useState('text');
   const fileRef = useRef<HTMLInputElement>(null);
-  const page = useActivePage(store);
   const fonts = useEditorState(state => state.document.fonts, store);
   const { commands } = store.editor;
 
@@ -96,6 +95,7 @@ export const TextPanel = observer(({ store, templates = [] }: { store: StoreType
   }, [commands, fonts, mode]);
 
   const addText = ({ text, fontSize, fontFamily }: Pick<TextElement, 'text' | 'fontSize' | 'fontFamily'>) => {
+    const page = store.activePage;
     const size = (page.width + page.height) / 2160;
     const scaledFontSize = Math.min(fontSize * size, Math.min(page.width, page.height) / 3);
     const id = uuid();

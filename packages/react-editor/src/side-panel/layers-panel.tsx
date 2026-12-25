@@ -1,7 +1,7 @@
 import type { DesignElement } from '@ydesign/core';
 import { observer } from 'mobx-react-lite';
 import { ReactSortable } from 'react-sortablejs';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemMedia } from '@/components/ui/item';
@@ -13,7 +13,8 @@ import { removeTags } from '@/utils/text';
 import { translate } from '@/utils/l10n';
 import { useLayers, useSelection } from '../hooks';
 
-const SortItem = ({
+// 未修改的元素引用不变，改一个图层不会重渲染其他行
+const SortItem = memo(function SortItem({
   element,
   store,
   activeIds,
@@ -23,7 +24,7 @@ const SortItem = ({
   store: StoreType;
   activeIds: readonly string[];
   select: (ids: string[]) => void;
-}) => {
+}) {
   const [draft, setDraft] = useState<string | null>(null);
   const selected = activeIds.includes(element.id);
   const name = element.name || (element.type === 'text' && removeTags(element.text)) || `#${element.id}`;
@@ -88,7 +89,7 @@ const SortItem = ({
       </ItemActions>
     </Item>
   );
-};
+});
 
 export const LayersPanel = observer(({ store }: { store: StoreType }) => {
   const children = [...useLayers(store)].reverse();

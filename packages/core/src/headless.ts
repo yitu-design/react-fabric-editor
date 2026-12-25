@@ -42,6 +42,7 @@ import {
   type Selector,
   type StoreListener,
 } from './store/editor-store';
+import { copyDocument, shareUnchanged } from './store/structural-sharing';
 
 export * from './models/schema';
 export { importDocument } from './models/document-io';
@@ -236,12 +237,13 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
   };
 
   const commitDocument = (
-    nextDoc: EditorDocument,
+    draftDoc: EditorDocument,
     changes: DocumentChange[],
     source: ChangeSet['source'],
     extra: { history?: { canUndo: boolean; canRedo: boolean }; mergeKey?: string } = {}
   ) => {
     const prevSnapshot = store.getState();
+    const nextDoc = shareUnchanged(prevSnapshot.document, draftDoc);
     const { session } = prevSnapshot;
     const nextRevision = prevSnapshot.revision + 1;
 
@@ -308,7 +310,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     return resizeFromTopLeft(el, size.width, size.height);
   };
 
-  /** 修正整个文档的文字尺寸（直接修改传入的文档），返回对应的变更 */
+  /** 修正整个文档的文字尺寸（替换传入文档中的元素，不改原元素），返回对应的变更 */
   const layoutDocument = (doc: EditorDocument): DocumentChange[] =>
     doc.pages.flatMap(page =>
       page.children.flatMap((el, i): DocumentChange[] => {
@@ -320,7 +322,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
     );
 
   const syncTextLayout = () => {
-    const doc = deepClone(store.getState().document);
+    const doc = copyDocument(store.getState().document);
     const changes = layoutDocument(doc);
     if (changes.length > 0) commitDocument(doc, changes, 'layout');
   };
@@ -347,8 +349,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
   };
 
   const transaction = (fn: (tx: TransactionDraft) => void, options?: TransactionOptions) => {
-    const prevDoc = store.getState().document;
-    const workingDoc = deepClone(prevDoc);
+    const workingDoc = copyDocument(store.getState().document);
     const changes: DocumentChange[] = [];
 
     const draft: TransactionDraft = {
@@ -711,7 +712,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       setViewport,
       setOverlay,
       applyHistoryDocument(source, canUndo, canRedo) {
-        const document = deepClone(source);
+        const document = copyDocument(source);
         renderer?.registerFonts?.(document.fonts);
         // 历史快照保存后字体可能才加载完成
         layoutDocument(document);

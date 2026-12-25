@@ -11,7 +11,7 @@ export const HistoryButtons = ({ store }: { store: StoreType }) => {
   const { canUndo, canRedo, undo, redo } = useHistory(store);
 
   return (
-    <NavBarGroup style={{ float: 'left', paddingRight: 10 }}>
+    <NavBarGroup style={{ flexShrink: 0, paddingRight: 10 }}>
       <Tooltip>
         <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
           <Button

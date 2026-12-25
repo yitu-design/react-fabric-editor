@@ -1,4 +1,3 @@
-import { deepClone } from '../document/document';
 import type { EditorDocument } from '../models/schema';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
 
@@ -41,7 +40,8 @@ export function createHistoryPlugin(options?: HistoryPluginOptions): EditorPlugi
           syncStatus();
           return;
         }
-        undos.push(deepClone(event.previousDocument));
+        // 已提交的文档不可变，历史只保留引用；未改动的元素在各快照间共享
+        undos.push(event.previousDocument);
         while (undos.length > limit) {
           undos.shift();
         }
@@ -51,7 +51,7 @@ export function createHistoryPlugin(options?: HistoryPluginOptions): EditorPlugi
 
       ctx.registerCommand('undo', () => {
         if (undos.length === 0) return false;
-        const current = deepClone(ctx.getState().document);
+        const current = ctx.getState().document;
         const prev = undos.pop()!;
         redos.push(current);
         ctx.applyHistoryDocument(prev, undos.length > 0, redos.length > 0);
@@ -60,7 +60,7 @@ export function createHistoryPlugin(options?: HistoryPluginOptions): EditorPlugi
 
       ctx.registerCommand('redo', () => {
         if (redos.length === 0) return false;
-        const current = deepClone(ctx.getState().document);
+        const current = ctx.getState().document;
         const next = redos.pop()!;
         undos.push(current);
         ctx.applyHistoryDocument(next, undos.length > 0, redos.length > 0);

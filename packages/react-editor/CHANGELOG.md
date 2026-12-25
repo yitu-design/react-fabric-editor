@@ -11,6 +11,9 @@
 - 新增 `@ydesign/react-editor/pages-timeline` 和 `@ydesign/react-editor/ui.css`。
 - `store.editor.commands` 和 `useCommand` 有完整类型。`useCommand` 按命令名推断签名，不再接受泛型参数。
 - `Toolbar` 的 `components` 补齐 `ToolbarComponents` 类型；新增 `toolbars` 属性支持按编辑器实例替换整栏，互不干扰。移除 `config` 中的 `unstable_registerToolbarComponent` 和 `textbox` 类型别名。
+- 修复修改元素属性时工具栏整体重建、「更多」里的弹层立即关闭的问题。
+- 新增 `useActivePageValue`，只订阅当前页的某个字段。侧栏面板不再随元素属性变化重渲染。
+- `Slider` 的 `aria-label` 现在作用于可聚焦的滑块。
 - 旧版 Fabric JSON 不能直接载入。
 
 ## 0.8.2

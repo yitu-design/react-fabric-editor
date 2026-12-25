@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
-import { useActivePage, useEditorState } from '@ydesign/react-editor/hooks';
+import { useActivePageValue, useEditorState } from '@ydesign/react-editor/hooks';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { DownloadButton } from './download-button';
 import { FileMenu } from './file-menu';
@@ -99,7 +99,8 @@ const Status = observer(({ project }: { project: ProjectType }) => {
 });
 
 function PageSize({ store }: { store: StoreType }) {
-  const { width, height } = useActivePage(store);
+  const width = useActivePageValue(page => page.width, store);
+  const height = useActivePageValue(page => page.height, store);
   const unit = useEditorState(state => state.document.unit ?? 'px', store) as UnitType;
   const dpi = useEditorState(state => state.document.dpi ?? 72, store);
   const format = (px: number) => pxToUnitRounded({ px, unit, dpi, precious: 0 });

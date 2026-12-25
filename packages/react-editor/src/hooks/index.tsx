@@ -68,8 +68,13 @@ export function useActivePage(store?: EditorSource): DesignPage {
   return useEditorState(s => s.document.pages.find(p => p.id === s.session.activePageId)!, store);
 }
 
+/** 只订阅当前页的某个字段，如尺寸或背景。修改页内元素不会触发重渲染。 */
+export function useActivePageValue<T>(selector: (page: DesignPage) => T, store?: EditorSource): T {
+  return useEditorState(s => selector(s.document.pages.find(p => p.id === s.session.activePageId)!), store);
+}
+
 export function useLayers(store?: EditorSource): DesignElement[] {
-  return useActivePage(store).children;
+  return useActivePageValue(page => page.children, store);
 }
 
 export function useOverlay(store?: EditorSource) {

@@ -1,9 +1,11 @@
 import { expect, it, onTestFinished, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
+import { Profiler } from 'react';
 import { createRoot } from 'react-dom/client';
 import { defineFabricPlugin, type GroupElement, type ImageElement } from '@ydesign/core';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { Toolbar, type ElementToolbarProps } from '@ydesign/react-editor/toolbar';
+import { SidePanel } from '@ydesign/react-editor/side-panel';
 import { PagesTimeline } from '@ydesign/react-editor/pages-timeline';
 import { createStore } from '@ydesign/react-editor/model/store';
 import '@ydesign/react-editor/ui.css';
@@ -14,7 +16,7 @@ const IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 
 /** 挂载正式工具栏与工作区，点击真实按钮 */
-async function mount() {
+async function mount(width = 1200) {
   // 默认视口只有 414px，文字工具会正常折叠；这里按桌面宽度测试
   await page.viewport(1280, 800);
   let canvas: Canvas | undefined;
@@ -25,7 +27,7 @@ async function mount() {
     plugins: [defineFabricPlugin({ name: 'test-canvas', setupCanvas: value => void (canvas = value) })],
   });
   const host = document.createElement('div');
-  host.style.cssText = 'display:flex;flex-direction:column;width:1200px;height:600px';
+  host.style.cssText = `display:flex;flex-direction:column;width:${width}px;height:600px`;
   document.body.append(host);
   const root = createRoot(host);
   onTestFinished(async () => {
@@ -40,7 +42,7 @@ async function mount() {
     </>
   );
   await vi.waitFor(() => expect(canvas).toBeTruthy());
-  return { store, commands: store.editor.commands, canvas: canvas! };
+  return { store, host, commands: store.editor.commands, canvas: canvas! };
 }
 
 /** 进入裁剪并移动裁剪框，等同于用户拖动但尚未确认 */
@@ -161,4 +163,113 @@ it('PagesTimeline 支持新增页与切页', async () => {
   await page.getByRole('button', { name: /Add page/i }).click();
   await vi.waitFor(() => expect(store.pages).toHaveLength(2));
   expect(store.activePageId).not.toBe(firstId);
+});
+
+/** 统计工具栏内被移除的节点。改属性只应更新现有控件，不应拆掉重建 */
+function watchRemovals(host: HTMLElement) {
+  let removed = 0;
+  const observer = new MutationObserver(records => {
+    for (const record of records) for (const node of record.removedNodes) if (node instanceof HTMLElement) removed += 1;
+  });
+  observer.observe(host.querySelector('.design-toolbar')!, { childList: true, subtree: true });
+  onTestFinished(() => observer.disconnect());
+  return () => removed;
+}
+
+it('「更多」里的弹层在连续修改属性时保持打开，控件不重建', async () => {
+  const { store, host, commands } = await mount(860);
+  commands.addText({ id: 'a', text: 'Hello', x: 20, y: 20, charSpacing: 0 });
+  commands.select(['a']);
+  const spacing = () => (store.activePage.children[0] as { charSpacing?: number }).charSpacing ?? 0;
+  await button('更多工具').click();
+  await button('Line height / Letter spacing').click();
+  const slider = page.getByRole('slider', { name: 'Letter spacing' });
+  await expect.element(slider).toBeVisible();
+  const node = slider.element();
+  const removed = watchRemovals(host);
+
+  (node as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}');
+  await vi.waitFor(() => expect(spacing()).toBe(50));
+  expect(slider.element()).toBe(node);
+
+  // 真实鼠标拖动滑块
+  const track = node.closest('[data-slot="slider"]')!;
+  await userEvent.dragAndDrop(node.parentElement!, track, { targetPosition: { x: track.clientWidth - 20, y: 8 } });
+  await vi.waitFor(() => expect(spacing()).toBeGreaterThan(1500));
+  expect(slider.element()).toBe(node);
+  await expect.element(slider).toBeVisible();
+  expect(removed()).toBe(0);
+});
+
+it('拖动透明度滑杆时元素工具栏不重建', async () => {
+  const { store, host, commands } = await mount(860);
+  commands.addText({ id: 'a', text: 'Hello', x: 20, y: 20 });
+  commands.select(['a']);
+  await button('Transparency').click();
+  const slider = page.getByRole('slider', { name: 'Transparency' });
+  await expect.element(slider).toBeVisible();
+  await expect.element(button('更多工具')).toBeVisible();
+  const more = button('更多工具').element();
+  const removed = watchRemovals(host);
+  (slider.element() as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+  await vi.waitFor(() => expect(store.activePage.children[0].opacity).toBeCloseTo(0.95));
+  expect(button('更多工具').element()).toBe(more);
+  expect(removed()).toBe(0);
+});
+
+it('工具随可用宽度折叠和展开，不超出容器', async () => {
+  const { store, host, commands } = await mount(1200);
+  commands.addText({ id: 'a', text: 'Hello', x: 20, y: 20 });
+  commands.select(['a']);
+  await expect.element(button('Line height / Letter spacing')).toBeVisible();
+  expect(button('更多工具').query()).toBeNull();
+  host.style.width = '760px';
+  await expect.element(button('更多工具')).toBeVisible();
+  const bar = host.querySelector('.design-toolbar')!.getBoundingClientRect();
+  for (const name of ['更多工具', 'Undo', 'Remove']) {
+    const el = button(name).query();
+    if (el) expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(bar.right);
+  }
+  expect(button('Line height / Letter spacing').query()).toBeNull();
+  host.style.width = '1200px';
+  await expect.element(button('Line height / Letter spacing')).toBeVisible();
+  expect(button('更多工具').query()).toBeNull();
+  expect(store.activePage.children).toHaveLength(1);
+});
+
+it('修改元素属性不重渲染侧栏', async () => {
+  await page.viewport(1280, 800);
+  const store = createStore({ key: 'renders', width: 600, height: 400 });
+  const host = document.createElement('div');
+  host.style.cssText = 'display:flex;width:1200px;height:600px';
+  document.body.append(host);
+  const root = createRoot(host);
+  onTestFinished(async () => {
+    root.unmount();
+    host.remove();
+    await store.editor.destroy();
+  });
+  let renders = 0;
+  root.render(
+    <Profiler id="side-panel" onRender={() => void (renders += 1)}>
+      <SidePanel store={store} />
+    </Profiler>
+  );
+  const { commands } = store.editor;
+  commands.addText({ id: 'a', text: 'Hello', x: 20, y: 20 });
+  commands.select(['a']);
+  for (const section of ['templates', 'text', 'shapes', 'background']) {
+    store.openSidePanel(section);
+    await vi.waitFor(() => expect(renders).toBeGreaterThan(0));
+    await new Promise(resolve => setTimeout(resolve, 300));
+    renders = 0;
+    for (let i = 1; i <= 20; i += 1) {
+      commands.setSelectionOpacity(1 - i / 100);
+      await new Promise(requestAnimationFrame);
+    }
+    expect(renders, section).toBe(0);
+    commands.setSelectionOpacity(1);
+  }
 });

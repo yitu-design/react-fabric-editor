@@ -215,6 +215,7 @@ function Status({ store }: { store: StoreType }) {
 | `useLeafSelection(store)` | 选中的元素，组展开到最内层子元素 |
 | `usePreviewSelection(store)` | 选中的元素，拖拽时带实时几何。仅用于显示实时坐标或尺寸的控件 |
 | `useActivePage(store)` / `useLayers(store)` | 当前页、当前页元素（自下而上） |
+| `useActivePageValue(page => page.width, store)` | 当前页的某个字段，修改页内元素时不重渲染 |
 | `usePages(store)` | 页面列表、当前页 ID 和页面命令 |
 | `useHistory(store)` | `canUndo`、`canRedo`、`undo`、`redo` |
 | `useViewport(store)` | 缩放和平移 |
@@ -438,7 +439,7 @@ pnpm add @ydesign/core
 | `store.saveAsImage()` | `store.toDataURL()` 后自行下载 |
 | `store.toDocumentJSON()` / `toDraftJSON()` | `store.toJSON()`，始终为整份多页文档 |
 | `store.addFont(font)` | `addGlobalFont(font)` 或 `commands.addFont(font)` |
-| `registerToolbarComponent('textbox', …)` | 类型名改为 `text`，旧名仍会映射 |
+| `registerToolbarComponent('textbox', …)` | 类型名改为 `text`，旧名不再支持 |
 
 表中的 `commands` 指 `store.editor.commands`。**旧版 Fabric JSON 不能直接载入**，升级前请先处理已保存的设计稿。
 

@@ -91,13 +91,15 @@ function FontItem({ item, active, store, onSelect }: FontItemProps) {
 function TextFontFamily({ store, snapshot, setStyle }: InputProps) {
   const [keyword, setKeyword] = useState('');
   const [open, setOpen] = useState(false);
-  const document = useEditorState(s => s.document, store);
+  const documentFonts = useEditorState(s => s.document.fonts, store);
+  // 只有打开字体列表时才需要统计全文档用到的字体
+  const pages = useEditorState(s => (open ? s.document.pages : null), store);
   const activeFont = snapshot.mixed.includes('fontFamily') ? '' : snapshot.style.fontFamily;
-  const used = useMemo(() => collectFontFamilies(document.pages.flatMap(page => page.children)), [document]);
+  const used = useMemo(() => collectFontFamilies(pages?.flatMap(page => page.children) ?? []), [pages]);
   const options: FontOption[] = store.editor.commands.getFonts();
   const fonts = new Map<string, FONT>();
   // 优先显示文档内的字体，保留运行时追加到公共目录的字体资源。
-  for (const font of [...document.fonts, ...globalFonts]) {
+  for (const font of [...documentFonts, ...globalFonts]) {
     if (!fonts.has(font.fontFamily)) fonts.set(font.fontFamily, font);
   }
   for (const { fontFamily, name, img } of options) {

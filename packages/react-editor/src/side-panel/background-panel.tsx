@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 
 import { translate } from '@/utils/l10n';
-import { useActivePage } from '../hooks';
+import { useActivePageValue } from '../hooks';
 
 const colors = observable([
   'white',
@@ -48,7 +48,7 @@ export interface BackgroundItem {
 }
 
 export const BackgroundPanel = observer(({ store, backgrounds = [] }: { store: StoreType; backgrounds?: BackgroundItem[] }) => {
-  const { background } = useActivePage(store);
+  const background = useActivePageValue(page => page.background, store);
   const [query, setQuery] = useState('');
   const search = query.trim().toLowerCase();
   return (

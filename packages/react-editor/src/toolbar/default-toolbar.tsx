@@ -1,6 +1,6 @@
 import type { StoreType } from '../model/store';
 import type { Paint } from '@ydesign/core';
-import { useActivePage } from '../hooks';
+import { useActivePageValue, useEditorState } from '../hooks';
 import { ColorPicker, type ColorGenInput } from '@/components/ui/color-picker';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -17,7 +17,8 @@ import { translate } from '@/utils/l10n';
 
 // 背景选择器
 export const BackgroundPicker = ({ store }: { store: StoreType }) => {
-  const { id, background } = useActivePage(store);
+  const id = useEditorState(s => s.session.activePageId, store);
+  const background = useActivePageValue(page => page.background, store);
   const [draft, setDraft] = useState<ColorGenInput>();
   const value = useMemo(
     () => (typeof background === 'string' ? background : background.stops.map(stop => ({ color: stop.color, percent: stop.offset * 100 }))),
@@ -57,11 +58,11 @@ export const BackgroundPicker = ({ store }: { store: StoreType }) => {
 // 添加图片
 const AddImage = ({ store }: { store: StoreType }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const page = useActivePage(store);
   const handleFileInput = async (e: ChangeEvent<HTMLInputElement>) => {
     const { target } = e;
     if (!target.files || target.files.length === 0) return;
 
+    const page = store.activePage;
     const toastId = toast.loading('图片上传中...');
     try {
       for (const file of Array.from(target.files)) {
@@ -122,13 +123,13 @@ const TEXT_PRESETS = [
 
 // 添加文字
 const AddText = ({ store }: { store: StoreType }) => {
-  const page = useActivePage(store);
   useEffect(() => {
     // 预加载失败时仍可用系统回退字体添加文字。
     void store.editor.commands.loadFont('Roboto').catch(() => {});
   }, [store]);
 
   const addText = (preset: (typeof TEXT_PRESETS)[number]) => {
+    const page = store.activePage;
     const size = (page.width + page.height) / 2160;
     const fontSize = Math.min(preset.fontSize * size, Math.min(page.width, page.height) / 3);
     const id = uuid();

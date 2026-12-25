@@ -6,7 +6,7 @@ import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/re
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
 import { PagesTimeline } from '@ydesign/react-editor/pages-timeline';
-import { useProject } from './project';
+import { useProject, type ProjectType } from './project';
 import { Topbar } from './topbar/topbar';
 import { setTranslations } from '@ydesign/react-editor/config';
 import { ThemeSwitcher } from '@ydesign/react-editor/theme';
@@ -24,6 +24,39 @@ import enUs from './translations/en.json';
 
 import { resolveSections } from './sections';
 import { toolbarComponents } from './custom-toolbar';
+
+/** 单独订阅保存状态，状态切换时不重渲染整个编辑器。 */
+const LoadingOverlay = observer(({ project }: { project: ProjectType }) => {
+  if (project.status !== 'loading') return null;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: '100vw',
+        height: '100vh',
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        zIndex: 1000,
+      }}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          color: 'white',
+        }}
+      >
+        <div className="flex items-center gap-2">
+          <Spinner className="size-5" />
+          <span>{translate('topbar.statusLoading')}</span>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 function App({ store, params }: { store: StoreType; params: URLSearchParams }) {
   const project = useProject();
@@ -88,34 +121,7 @@ function App({ store, params }: { store: StoreType; params: URLSearchParams }) {
           </WorkspaceWrap>
         </DesignEditorContainer>
       </div>
-      {project.status === 'loading' && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100vw',
-            height: '100vh',
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              color: 'white',
-            }}
-          >
-            <div className="flex items-center gap-2">
-              <Spinner className="size-5" />
-              <span>{translate('topbar.statusLoading')}</span>
-            </div>
-          </div>
-        </div>
-      )}
+      <LoadingOverlay project={project} />
       <Toaster richColors position="top-center" />
     </div>
   );

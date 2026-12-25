@@ -49,7 +49,7 @@ const NavbarContainer = styled.div`
 const NavInner = styled.div`
   width: 100%;
   height: 100%;
-  ${mobileStyle('\n    display: flex;\n  ')}
+  display: flex;
 `;
 
 export const NavBarGroup: IStyledComponent<'web', React.HTMLAttributes<HTMLDivElement>> = styled.div`
@@ -142,7 +142,7 @@ export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}
           {CurrentToolbar && (isCrop || !isLocked) && <CurrentToolbar store={store} components={components} />}
           {/* 右侧公共 */}
           {!isCrop && (
-            <NavBarGroup style={{ float: 'right' }}>
+            <NavBarGroup style={{ flexShrink: 0, marginLeft: 'auto' }}>
               <Group store={store} />
               {!isLocked && <Angle store={store} />}
               <Position store={store} />

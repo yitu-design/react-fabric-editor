@@ -61,7 +61,8 @@ export interface PluginContext {
   on<Key extends keyof CoreEvents>(type: Key, listener: (payload: CoreEvents[Key]) => void): () => void;
   transaction(fn: (tx: TransactionDraft) => void, options?: TransactionOptions): void;
   /**
-   * 注册文档修正函数：在载入与每次提交前运行，直接修改传入的文档并返回对应的变更。
+   * 注册文档修正函数：在载入与每次提交前运行，修正传入的文档并返回对应的变更。
+   * 页面字段和 `children` 可以直接赋值；元素与旧文档共享引用，须换成新对象，不能原地修改。
    * 修正与触发它的操作属于同一条历史。
    */
   registerNormalizer(normalize: (doc: EditorDocument) => DocumentChange[]): () => void;

@@ -1,7 +1,6 @@
 import { getLineDrawing, type LineMarker, type LineProps, type ShapeGeometry } from '@ydesign/core';
 import { v4 as uuid } from 'uuid';
 import type { StoreType } from '../model/store';
-import { useActivePage } from '../hooks';
 import { PathLineLibs, PathShapeLibs, type LinePoint, type PathPoolItem } from '../config';
 import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
@@ -23,9 +22,9 @@ function geometryFor(shape: PathPoolItem): ShapeGeometry {
 }
 
 export const ShapesPanel = observer(({ store }: { store: StoreType }) => {
-  const page = useActivePage(store);
   const { commands } = store.editor;
   const drawShape = (shape: PathPoolItem) => {
+    const page = store.activePage;
     const id = uuid();
     const aspect = shape.type === 'ellipse' ? 2 : shape.viewBox[0] / shape.viewBox[1];
     const width = Math.min(page.width, page.height * aspect) * 0.8;
@@ -37,6 +36,7 @@ export const ShapesPanel = observer(({ store }: { store: StoreType }) => {
   };
 
   const drawLine = (line: (typeof lines)[number]) => {
+    const page = store.activePage;
     const id = uuid();
     const y = page.height / 2;
     commands.addLine({

@@ -13,7 +13,6 @@ import { Search } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { ImagesGrid } from './images-grid';
 import { translate } from '@/utils/l10n';
-import { useActivePage } from '../hooks';
 
 /**
  * 模板面板产品语义（参考实现，业务方可整段替换）：
@@ -144,7 +143,6 @@ function applyTemplateDocument(store: StoreType, activePage: DesignPage, raw: un
 }
 
 export const TemplatesPanel = observer(({ store, items = templates }: { store: StoreType; items?: readonly TemplateCard[] }) => {
-  const activePage = useActivePage(store);
   const [query, setQuery] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateCard | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -167,6 +165,8 @@ export const TemplatesPanel = observer(({ store, items = templates }: { store: S
   const applyTemplate = async (mode: TemplateApplyMode) => {
     if (!selectedTemplate || isApplying) return;
 
+    // 模板应用到点击时的页面，加载期间切页不改变目标
+    const { activePage } = store;
     setIsApplying(true);
     try {
       let content = selectedTemplate.document;
