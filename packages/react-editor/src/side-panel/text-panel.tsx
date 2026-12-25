@@ -25,10 +25,6 @@ const TextContainer = styled.div`
   height: calc(100vh - 125px);
   display: flex;
   flex-direction: column;
-
-  .dark & .polotno-text-preview-plain {
-    filter: invert(1);
-  }
 `;
 
 const FontContainer = styled.div`

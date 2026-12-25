@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
 import { useOverlay, useSelection } from '../hooks';
 import type { StoreType } from '../model/store';
-import { IMAGE_FILTERS, updateImageFilters, type ImageFilterControl } from '../utils/filters';
+import { IMAGE_FILTERS, type ImageFilterControl } from '../utils/filters';
 
 type Props = {
   elements?: DesignElement[];
@@ -62,20 +62,14 @@ const EffectToggle = ({ label, checked, onChange }: ToggleProps) => (
   </div>
 );
 
-const ImageFilters = observer(({ images, store }: { images: ImageElement[]; store: StoreType }) => {
+const ImageFilters = observer(({ image, store }: { image: ImageElement; store: StoreType }) => {
   const { commands } = store.editor;
-  const changeFilter = (control: ImageFilterControl, value: number | null) => {
-    // 每张图从自己的滤镜栈计算，避免把首张图的其它效果复制给整个选区。
-    for (const image of images) {
-      const previous = image.filters ?? [];
-      const filters = updateImageFilters(previous, control, value);
-      if (filters !== previous) commands.applyImageFilters(image.id, filters);
-    }
-  };
+  const changeFilter = ({ type, key }: ImageFilterControl, value: number | null) =>
+    value === null ? commands.removeImageFilter(type) : commands.setImageFilter({ type, [key]: value });
 
   return IMAGE_FILTERS.map(control => {
     const { type, key, initial, min, max, step } = control;
-    const filter = images[0].filters?.find(item => item.type === type);
+    const filter = image.filters?.find(item => item.type === type);
     const label = translate(`toolbar.${control.label}`);
     const props: NumberProps = {
       label,
@@ -206,9 +200,7 @@ export const FiltersPicker = observer(({ element, elements, store, snapshot }: P
       </PopoverTrigger>
       <PopoverContent align="center" className="max-h-[calc(100vh-150px)] w-72 overflow-y-auto p-3">
         <div>
-          {current.type === 'image' && (
-            <ImageFilters images={targets.filter((item): item is ImageElement => item.type === 'image' && !item.locked)} store={store} />
-          )}
+          {current.type === 'image' && <ImageFilters image={current} store={store} />}
           {current.type === 'image' && <StrokeControls style={current} setStroke={setStroke} />}
           {text && <StrokeControls style={text.style} setStroke={setStroke} />}
           <ShadowControls shadow={shadowTarget.shadow} setShadow={setShadow} />

@@ -1,4 +1,4 @@
-import type { ImageElement, ShapeGeometry } from '@ydesign/core/headless';
+import type { DesignElement, ImageElement, ShapeGeometry } from '@ydesign/core/headless';
 import type { StoreType } from '../model/store';
 import { useState, type ComponentType } from 'react';
 import { observer } from 'mobx-react-lite';
@@ -137,13 +137,23 @@ const PROPS_MAP: Record<string, ImageTool> = {
   ImageCrop,
 };
 
+/** 选区内未锁定的图片，包括组内图片；锁定的组整体跳过 */
+function collectImages(elements: readonly DesignElement[]): ImageElement[] {
+  return elements.flatMap(el => (el.locked ? [] : el.type === 'group' ? collectImages(el.children) : el.type === 'image' ? [el] : []));
+}
+
+/** 依赖页面坐标或画布交互，不能用于组内图片 */
+const TOP_LEVEL_TOOLS = ['ImageFitToBackground', 'ImageCrop'];
+
 export const ImageToolbar = observer(({ store, components = {} }: Props) => {
   const { elements } = useSelection(store);
-  const images = elements.filter((item): item is ImageElement => item.type === 'image');
-  const element = images.find(item => !item.locked);
+  const images = collectImages(elements);
+  const element = images[0];
   if (!element) return null;
 
-  const items = extendToolbar({ type: 'image', usedItems: Object.keys(PROPS_MAP), components });
+  const nested = !elements.includes(element);
+  const usedItems = Object.keys(PROPS_MAP).filter(name => !nested || !TOP_LEVEL_TOOLS.includes(name));
+  const items = extendToolbar({ type: 'image', usedItems, components });
   return (
     <ElementContainer
       items={items}

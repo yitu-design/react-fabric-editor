@@ -10,7 +10,8 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-@custom-variant dark (&:is(.dark *));
+/* 整页主题用 .dark，EditorThemeScope 用 data-yd-mode；深色页面里的浅色实例要排除。:where 不增加优先级 */
+@custom-variant dark (&:is(.dark *, [data-yd-mode='dark'] *):not(:where([data-yd-mode='light'] *)));
 
 .editor-color-picker.react-colorful {
   width: 100%;
@@ -95,7 +96,8 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+:root,
+[data-yd-mode='light'] {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -130,7 +132,8 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
+.dark,
+[data-yd-mode='dark'] {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

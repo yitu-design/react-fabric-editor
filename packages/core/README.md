@@ -125,8 +125,9 @@ declare module '@ydesign/core' {
 | `setSelectionOpacity(value)` | `0 ~ 1` |
 | `setTextStyle` / `toggleTextStyle` | 文字整体或局部样式，包含组内文字 |
 | `startTextEditing` / `stopTextEditing` | 进入或结束文字编辑 |
-| `setImageMask(mask)` | 图片蒙版，传 `null` 移除 |
-| `applyImageCrop` / `applyImageFilters` / `applyImageStroke` | 裁剪、滤镜、描边写入文档 |
+| `setImageMask(mask)` | 图片蒙版，包括组内图片，传 `null` 移除 |
+| `setImageFilter(filter)` / `removeImageFilter(type)` | 为选中的图片（包括组内图片）设置或移除一个滤镜，保留其他滤镜；连续调整合并为一条历史 |
+| `applyImageCrop` / `applyImageFilters` / `applyImageStroke` | 按 id 整体写入裁剪、滤镜、描边，只支持页面顶层图片 |
 | `startImageCrop` / `finishImageCrop` / `cancelImageCrop` / `resetImageCrop` | 进入、完成、放弃本次、重置裁剪，需安装裁剪插件。放弃时不产生历史 |
 | `cropSelectedImagesToSquare()` | 居中裁成正方形 |
 | `startInpaint(id?)` / `stopInpaint()` | 进入或退出消除笔 |

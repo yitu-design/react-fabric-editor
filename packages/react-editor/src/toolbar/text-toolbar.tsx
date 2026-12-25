@@ -24,7 +24,6 @@ import {
   Search,
 } from 'lucide-react';
 import { FixedSizeList } from 'react-window';
-import styled from 'styled-components';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { Input } from '@/components/ui/input';
@@ -55,12 +54,6 @@ type InputProps = SlotProps & {
   toggleStyle: (toggle: TextToggle) => void;
 };
 
-const FontImg = styled.img`
-  .dark & {
-    filter: invert(1);
-  }
-`;
-
 type FontItemProps = {
   item: FONT;
   active: boolean;
@@ -83,7 +76,7 @@ function FontItem({ item, active, store, onSelect }: FontItemProps) {
       style={{ fontFamily: JSON.stringify(fontFamily) }}
       onClick={onSelect}
     >
-      {showImage ? <FontImg alt={fontFamily} src={img} onError={() => setFailed(true)} /> : item.name || fontFamily}
+      {showImage ? <img className="dark:invert" alt={fontFamily} src={img} onError={() => setFailed(true)} /> : item.name || fontFamily}
     </Button>
   );
 }

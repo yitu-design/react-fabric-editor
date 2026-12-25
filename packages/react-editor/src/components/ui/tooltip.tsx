@@ -1,5 +1,6 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 
+import { useThemeScopeAttributes } from "@/hooks/theme-scope"
 import { cn } from "@/lib/utils"
 
 function TooltipProvider({
@@ -36,8 +37,9 @@ function TooltipContent({
     TooltipPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {
+  const theme = useThemeScopeAttributes()
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal {...theme}>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

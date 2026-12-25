@@ -1,5 +1,3 @@
-import type { ImageFilter } from '@ydesign/core/headless';
-
 export const IMAGE_FILTERS = [
   { type: 'Blur', key: 'blur', label: 'blur', initial: 0.5, min: 0, max: 1, step: 0.1 },
   { type: 'Brightness', key: 'brightness', label: 'brightness', initial: 0.05, min: -1, max: 1, step: 0.01 },
@@ -12,18 +10,3 @@ export const IMAGE_FILTERS = [
 ] as const;
 
 export type ImageFilterControl = (typeof IMAGE_FILTERS)[number];
-
-/** 原位替换单个滤镜的参数，保留其它滤镜的顺序、未知类型和扩展字段。null 表示关闭。 */
-export function updateImageFilters(
-  filters: readonly ImageFilter[] = [],
-  { type, key }: ImageFilterControl,
-  value: number | null
-): readonly ImageFilter[] {
-  const index = filters.findIndex(item => item.type === type);
-  if (value === null) return index < 0 ? filters : filters.filter(item => item.type !== type);
-  if (index < 0) return [...filters, { type, [key]: value }];
-  if (filters[index][key] === value) return filters;
-  const next = filters.slice();
-  next[index] = { ...next[index], [key]: value };
-  return next;
-}

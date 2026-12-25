@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 
+import { useThemeScopeAttributes } from "@/hooks/theme-scope"
 import { cn } from "@/lib/utils"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
 
@@ -9,7 +10,8 @@ function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
 }
 
 function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
-  return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
+  const theme = useThemeScopeAttributes()
+  return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...theme} {...props} />
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
@@ -28,8 +30,9 @@ function DropdownMenuContent({
     MenuPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {
+  const theme = useThemeScopeAttributes()
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal {...theme}>
       <MenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}

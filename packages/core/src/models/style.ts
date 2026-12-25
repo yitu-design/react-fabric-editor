@@ -1,4 +1,5 @@
 import { normalizePaint } from './paint';
+import type { EditorSnapshot } from '../store/editor-store';
 import type { DesignElement, LineMarker, Paint, ShadowStyle, StrokeAlign, StrokeCap, StrokeJoin } from './schema';
 
 /** 选区样式补丁；`strokeDash` / `shadow` 传 null 表示移除 */
@@ -53,6 +54,19 @@ export function resolveUnlockedPatch(
     return { ...child, ...patch } as DesignElement;
   });
   return changed ? ({ ...own, children } as Partial<DesignElement>) : own;
+}
+
+/** 按图层顺序计算选区内各顶层元素的补丁，跳过锁定和没有变化的元素 */
+export function resolveSelectionPatches(
+  { document, session }: EditorSnapshot,
+  resolve: (el: DesignElement, nested: boolean) => Partial<DesignElement> | null
+): Array<{ id: string; patch: Partial<DesignElement> }> {
+  const ids = new Set(session.selectionIds);
+  const page = document.pages.find(p => p.id === session.activePageId);
+  return (page?.children ?? []).flatMap(el => {
+    const patch = ids.has(el.id) ? resolveUnlockedPatch(el, resolve) : null;
+    return patch ? [{ id: el.id, patch }] : [];
+  });
 }
 
 const nonNegative = (value: number) => Math.max(0, Number.isFinite(value) ? value : 0);

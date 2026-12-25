@@ -6,6 +6,7 @@ import { Input } from '@ydesign/react-editor/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@ydesign/react-editor/components/ui/popover';
 import { toast } from '@ydesign/react-editor/components/ui/sonner';
 import { Pencil } from 'lucide-react';
+import { useSelection } from '@ydesign/react-editor/hooks';
 import { translate } from '@ydesign/react-editor/utils/l10n';
 
 type TextAiWriteProps = {
@@ -19,6 +20,7 @@ export function TextAiWrite({ store, element }: TextAiWriteProps) {
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
+  const { selectionIds } = useSelection(store);
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
@@ -42,6 +44,9 @@ export function TextAiWrite({ store, element }: TextAiWriteProps) {
       setLoading(false);
     }
   };
+
+  // updateElement 只能修改页面顶层元素，组内文字不提供 AI 写作
+  if (!selectionIds.includes(element.id)) return null;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

@@ -248,7 +248,7 @@ commands.zoomToFit();
 | 排列 | `alignSelection`、`distributeSelection`、`arrangeSelection`、`reorderElement` |
 | 变换 | `moveSelection`、`rotateSelection`、`flipSelection`、`lockSelection`、`unlockSelection` |
 | 样式 | `setSelectionStyle`、`setSelectionOpacity`、`setTextStyle`、`toggleTextStyle` |
-| 图片 | `startImageCrop`、`finishImageCrop`、`cancelImageCrop`、`resetImageCrop`、`setImageMask`、`applyImageFilters` |
+| 图片 | `startImageCrop`、`finishImageCrop`、`cancelImageCrop`、`resetImageCrop`、`setImageMask`、`setImageFilter`、`removeImageFilter` |
 | 消除笔 | `startInpaint`、`stopInpaint`、`setInpaintMode`、`setInpaintBrush`、`exportInpaint`、`applyInpaintResult` |
 | 视口 | `setZoom`、`zoomIn`、`zoomOut`、`zoomToFit`、`zoomToActualSize` |
 | 导出 | `exportJSON`、`exportImage`、`exportSVG`、`inspectExport` |
@@ -338,7 +338,7 @@ setUploadFunc(async file => (await uploadToServer(file)).url);
 <Toolbar store={store} components={{ TextAiWrite, ImageRemoveBackground }} />
 ```
 
-用已有名称可以替换内置工具，例如 `TextFontFamily`、`ImageFilters`、`FigureFill`。元素工具栏里的组件会收到 `store`、`element` 和 `elements`。
+用已有名称可以替换内置工具，例如 `TextFontFamily`、`ImageFilters`、`FigureFill`。元素工具栏里的组件会收到 `store`、`element` 和 `elements`。选中组时，`element` 可能是组内元素，而 `updateElement` 等按 id 修改的命令只支持页面顶层元素，请改用作用于选区的命令，或在 `useSelection(store).selectionIds` 不含该 id 时隐藏工具。
 
 ### 替换整个工具栏
 
@@ -372,7 +372,20 @@ replaceGlobalFonts([{ fontFamily: 'MyFont', name: '我的字体', url: 'https://
 
 `@ydesign/react-editor/theme` 的 `ThemeSwitcher` 切换整个页面的明暗和主色。需要自己做切换界面时，用同一路径的 `ThemeProvider` 和 `useTheme`。
 
-内置侧栏和工具栏暂不支持按编辑器分别设置主题。`EditorThemeScope` 只提供 `--yd-*` 变量，适合基于 Hooks 自建的界面，对内置组件不生效。
+同一页面有多个编辑器，或不想改动宿主页面的 `<html>` 时，用 `EditorThemeScope` 单独设置：
+
+```tsx
+import { EditorThemeScope } from '@ydesign/react-editor/hooks';
+
+<EditorThemeScope mode="dark" preset="violet" tokens={{ '--radius': '4px' }} style={{ height: '100vh' }}>
+  {/* SidePanel、Toolbar、Workspace 等 */}
+</EditorThemeScope>
+```
+
+- 范围内的内置组件、弹层和提示都使用该主题，不受整页明暗影响。未指定 `mode` 时为浅色，不跟随 `ThemeSwitcher`。
+- `tokens` 覆盖 CSS 变量：`--` 开头的原样写入，其余加 `--yd-` 前缀，供自建界面使用。
+- 自己写的弹层如果挂在 `body` 下，把 `useThemeScopeAttributes()` 的返回值展开到弹层根节点即可继承主题。
+- 不支持嵌套。
 
 ## 多语言与形状库
 

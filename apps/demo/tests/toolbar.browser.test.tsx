@@ -7,6 +7,7 @@ import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { Toolbar, type ElementToolbarProps } from '@ydesign/react-editor/toolbar';
 import { SidePanel } from '@ydesign/react-editor/side-panel';
 import { PagesTimeline } from '@ydesign/react-editor/pages-timeline';
+import { EditorThemeScope } from '@ydesign/react-editor/hooks';
 import { createStore } from '@ydesign/react-editor/model/store';
 import '@ydesign/react-editor/ui.css';
 
@@ -272,4 +273,84 @@ it('修改元素属性不重渲染侧栏', async () => {
     expect(renders, section).toBe(0);
     commands.setSelectionOpacity(1);
   }
+});
+
+it('只含图片的组显示图片工具，滤镜作用于组内图片，隐藏裁剪和铺满', async () => {
+  const { store, commands, canvas } = await mount();
+  for (const [index, id] of ['a', 'b'].entries()) commands.addImage({ id, src: IMAGE, x: 40 + index * 150, y: 40, width: 120, height: 120 });
+  commands.select(['a', 'b']);
+  commands.groupSelection('g');
+  commands.select(['g']);
+  await button('Effects').click();
+  await page.getByRole('switch', { name: 'Blur' }).click();
+  const images = () => (store.activePage.children[0] as GroupElement).children as ImageElement[];
+  await vi.waitFor(() => expect(images().map(el => el.filters?.[0]?.type)).toEqual(['Blur', 'Blur']));
+  const group = canvas.getObjects().find(obj => obj.type === 'group') as unknown as { getObjects(): Array<{ filters: unknown[] }> };
+  await vi.waitFor(() => expect(group.getObjects().map(obj => obj.filters.length)).toEqual([1, 1]));
+  await expect.element(page.getByRole('switch', { name: 'Blur' })).toBeChecked();
+  expect(button('Crop').query()).toBeNull();
+  expect(page.getByRole('button', { name: 'Fit to page' }).query()).toBeNull();
+  await userEvent.keyboard('{Escape}');
+  await button('Flip').click();
+  await page.getByRole('menuitemcheckbox').first().click();
+  await vi.waitFor(() => expect(store.activePage.children[0].flipX).toBe(true));
+});
+
+it('EditorThemeScope 按实例换肤，弹层跟随所属实例，不改宿主页面', async () => {
+  await page.viewport(1280, 800);
+  const html = document.documentElement;
+  const htmlBefore = html.outerHTML.split('>')[0];
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  const stores = [createStore({ key: 'light', width: 400, height: 300 }), createStore({ key: 'dark', width: 400, height: 300 })];
+  onTestFinished(async () => {
+    html.classList.remove('dark');
+    root.unmount();
+    host.remove();
+    for (const store of stores) await store.editor.destroy();
+  });
+  root.render(
+    <>
+      <EditorThemeScope mode="light" preset="blue" style={{ width: 1200 }}><Toolbar store={stores[0]} /></EditorThemeScope>
+      <EditorThemeScope mode="dark" preset="red" style={{ width: 1200 }}><Toolbar store={stores[1]} /></EditorThemeScope>
+    </>
+  );
+  for (const [index, store] of stores.entries()) {
+    store.editor.commands.addText({ id: 't', text: String(index), x: 10, y: 10 });
+    store.editor.commands.select(['t']);
+  }
+  await expect.element(button('Transparency').nth(1)).toBeVisible();
+  const lightness = (el: Element) => {
+    const context = document.createElement('canvas').getContext('2d')!;
+    context.fillStyle = getComputedStyle(el).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return context.getImageData(0, 0, 1, 1).data[0];
+  };
+  const check = async () => {
+    const bars = [...host.querySelectorAll('.design-toolbar')];
+    expect(lightness(bars[0])).toBeGreaterThan(240);
+    expect(lightness(bars[1])).toBeLessThan(40);
+    const primary = bars.map(bar => getComputedStyle(bar).getPropertyValue('--primary'));
+    expect(primary[0]).not.toBe(primary[1]);
+    for (const index of [0, 1]) {
+      await button('Transparency').nth(index).click();
+      const popup = await vi.waitFor(() => {
+        const found = document.querySelector('[data-slot=popover-content]');
+        expect(found).toBeTruthy();
+        return found!;
+      });
+      expect(host.contains(popup)).toBe(false);
+      if (index) expect(lightness(popup)).toBeLessThan(60);
+      else expect(lightness(popup)).toBeGreaterThan(240);
+      expect(getComputedStyle(popup).getPropertyValue('--primary')).toBe(primary[index]);
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() => expect(document.querySelector('[data-slot=popover-content]')).toBeNull());
+    }
+  };
+  await check();
+  expect(html.outerHTML.split('>')[0]).toBe(htmlBefore);
+  // 宿主页面切到深色后，浅色实例仍保持浅色
+  html.classList.add('dark');
+  await check();
 });

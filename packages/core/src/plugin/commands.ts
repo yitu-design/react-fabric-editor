@@ -83,6 +83,7 @@ export interface EditorCommands {
   replaceShape(geometry: ShapeGeometry): void;
   updateShapeGeometry(patch: ShapeGeometryPatch): void;
   swapLineMarkers(): void;
+  /** 作用于选区内未锁定的图片，包括组内图片 */
   setImageMask(mask: ShapeGeometry | null): void;
 
   // --- text ---
@@ -119,6 +120,10 @@ export interface EditorCommands {
   // --- createFabricEffectsPlugin ---
   applyImageCrop(id: string, crop: ImageCrop): void;
   applyImageFilters(id: string, filters: readonly ImageFilter[]): void;
+  /** 为选区内未锁定的图片（包括组内图片）设置一个滤镜，保留每张图的其他滤镜。连续调整合并为一条历史 */
+  setImageFilter(filter: ImageFilter): void;
+  /** 移除选区内未锁定图片的某类滤镜 */
+  removeImageFilter(type: string): void;
   applyImageStroke(id: string, stroke: Paint, strokeWidth: number): void;
 
   // --- createDrawPlugin ---

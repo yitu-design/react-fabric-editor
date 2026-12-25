@@ -1,26 +1,43 @@
 import React, { createContext, useContext, useMemo, useRef } from 'react';
 
+import { getPresetVars, type ThemePreset } from '../theme/presets';
+
 export type EditorThemeMode = 'light' | 'dark';
 
 export interface EditorThemeConfig {
-  preset?: string;
+  /** 内置主色预设。也可传自定义名称作为 data-yd-theme 选择器，此时主色用 neutral */
+  preset?: ThemePreset | (string & {});
   mode?: EditorThemeMode;
+  /** 覆盖变量。`--` 开头的名称原样写入（如 `--primary`），其余加 `--yd-` 前缀 */
   tokens?: Record<string, string>;
 }
 
-const ThemePortalContext = createContext<React.RefObject<HTMLDivElement | null> | null>(null);
+type ScopeAttributes = { 'data-yd-theme': string; 'data-yd-mode': EditorThemeMode; style: React.CSSProperties };
+type ThemeScope = { rootRef: React.RefObject<HTMLDivElement | null>; attributes: ScopeAttributes };
 
+const ThemeScopeContext = createContext<ThemeScope | null>(null);
+
+/** 主题根节点，供需要挂在编辑器内部的自定义弹层使用 */
 export function useThemePortalContainer(): HTMLElement | null {
-  const ref = useContext(ThemePortalContext);
-  return ref?.current ?? null;
+  return useContext(ThemeScopeContext)?.rootRef.current ?? null;
 }
 
 /**
- * 将主题配置转换为纯内联 CSS 变量对象（--yd-*），绝不修改宿主 document.documentElement。
+ * 当前实例的主题属性。展开到挂在 body 下的弹层根节点，弹层即可继承实例主题，又不会被编辑器裁切。
+ * 不在 EditorThemeScope 内时返回 undefined，弹层跟随整页主题。
+ */
+export function useThemeScopeAttributes(): ScopeAttributes | undefined {
+  return useContext(ThemeScopeContext)?.attributes;
+}
+
+/**
+ * 将主题配置转换为内联 CSS 变量：内置组件使用的主色，以及自建界面使用的 --yd-*，绝不修改宿主 document.documentElement。
  */
 export function buildThemeCssVars(config: EditorThemeConfig): Record<string, string> {
   const mode = config.mode ?? 'light';
-  const base: Record<string, string> =
+  const base: Record<string, string> = getPresetVars(config.preset ?? 'neutral', mode);
+  Object.assign(
+    base,
     mode === 'dark'
       ? {
           '--yd-bg': '#18181b',
@@ -33,7 +50,8 @@ export function buildThemeCssVars(config: EditorThemeConfig): Record<string, str
           '--yd-fg': '#09090b',
           '--yd-border': '#e4e4e7',
           '--yd-accent': '#2563eb',
-        };
+        }
+  );
 
   for (const [k, v] of Object.entries(config.tokens ?? {})) {
     const varName = k.startsWith('--') ? k : `--yd-${k}`;
@@ -50,9 +68,10 @@ export interface EditorThemeScopeProps extends EditorThemeConfig {
 
 /**
  * 实例级主题隔离容器：
- * - 在根节点挂 data-yd-theme、data-yd-mode 与 --yd-* CSS 变量
+ * - 在根节点挂 data-yd-theme、data-yd-mode 和 CSS 变量，内置侧栏、工具栏等组件随之换肤
  * - 不修改宿主 <html> 的任何 class 或变量
- * - 通过 ThemePortalContext 让弹层/Portal 挂载到对应实例根节点并继承主题
+ * - 内置弹层仍挂在 body 下，但带有所属实例的主题属性
+ * - 不支持嵌套
  */
 export const EditorThemeScope: React.FC<EditorThemeScopeProps> = ({
   preset = 'default',
@@ -63,20 +82,31 @@ export const EditorThemeScope: React.FC<EditorThemeScopeProps> = ({
   children,
 }) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const cssVars = useMemo(() => buildThemeCssVars({ preset, mode, tokens }), [preset, mode, tokens]);
+  // tokens 常以字面量传入，按内容比较，避免每次渲染都更新全部弹层
+  const tokensKey = JSON.stringify(tokens);
+  const scope = useMemo<ThemeScope>(
+    () => ({
+      rootRef,
+      attributes: {
+        'data-yd-theme': preset,
+        'data-yd-mode': mode,
+        style: buildThemeCssVars({ preset, mode, tokens: tokensKey ? JSON.parse(tokensKey) : undefined }) as React.CSSProperties,
+      },
+    }),
+    [preset, mode, tokensKey]
+  );
 
   return (
-    <ThemePortalContext.Provider value={rootRef}>
+    <ThemeScopeContext.Provider value={scope}>
       <div
         ref={rootRef}
         data-yd-editor-root=""
-        data-yd-theme={preset}
-        data-yd-mode={mode}
+        {...scope.attributes}
         className={className}
-        style={{ ...(cssVars as React.CSSProperties), ...style }}
+        style={{ ...scope.attributes.style, ...style }}
       >
         {children}
       </div>
-    </ThemePortalContext.Provider>
+    </ThemeScopeContext.Provider>
   );
 };

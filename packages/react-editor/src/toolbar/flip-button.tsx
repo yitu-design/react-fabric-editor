@@ -9,9 +9,10 @@ import { useSelection } from '../hooks';
 
 type Props = { elements?: DesignElement[]; element?: DesignElement; store: StoreType };
 
-export const FlipButton = observer(({ element, elements, store }: Props) => {
-  const selection = useSelection(store);
-  const target = element ?? elements?.[0] ?? selection.elements[0];
+export const FlipButton = observer(({ store }: Props) => {
+  // 翻转作用于选中的顶层元素，组按整体翻转，不能从组内元素读取状态
+  const { elements } = useSelection(store);
+  const target = elements.find(item => !item.locked) ?? elements[0];
   const { commands } = store.editor;
   return (
     <DropdownMenu>

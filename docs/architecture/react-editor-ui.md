@@ -88,13 +88,14 @@ core 的快捷键监听 `window`。同一页面有多个编辑器时，`Store.bi
 - 订阅范围尽量小：只在点击时用到的数据，在事件里读 `store.activePage`；只要当前页的尺寸或背景，用 `useActivePageValue`。`useActivePage` 会在页内任何元素变化时重渲染。
 - 已提交的文档不可变。core 每次提交只替换改动的元素及其所在页面，其余引用不变，历史也直接保存这些引用。不能原地修改 `getState()` 返回的对象。
 - 公开函数返回文档类型时显式标注 `@ydesign/core` 导出的类型。靠推断会让声明文件引用本包未依赖的 `@ydesign/schema`，使用者拿到的类型会变成 `any`。`apps/demo-v2/src/commands.types.ts` 负责检查。
+- 新增弹层组件时，把 `useThemeScopeAttributes()` 展开到 Portal 根节点，否则弹层不会跟随实例主题。暗色样式用 `dark:`，不要写 `.dark &`。
 - 不引用 `@ydesign/core/legacy`。
 - 上传、PSD 和云端保存留在宿主应用。
 
 ## 已知缺口
 
-- 选中只含图片的组时没有图片工具：`ImageToolbar` 和图片命令只处理顶层图片。
-- 默认界面不支持实例级主题：内置样式和弹层没有使用 `EditorThemeScope` 的变量与容器。
+- 组内图片不能裁剪或铺满页面，需要先解组。
+- `EditorThemeScope` 不支持嵌套，也不改变画布内选框和标尺的颜色。
 - `Store` 和 `SidePanel` 还没有用上 `hooks/ui-config.ts` 里的 `resolveSections`、`resolveToolbarSlots`。
 
-正式界面的浏览器测试：[`toolbar.browser.test.tsx`](../../apps/demo/tests/toolbar.browser.test.tsx) 覆盖工具栏、折叠和重渲染，[`interactions.browser.test.tsx`](../../apps/demo/tests/interactions.browser.test.tsx) 覆盖拖动、绘制和消除笔。
+正式界面的浏览器测试：[`toolbar.browser.test.tsx`](../../apps/demo/tests/toolbar.browser.test.tsx) 覆盖工具栏、图片组、折叠、重渲染和实例主题，[`interactions.browser.test.tsx`](../../apps/demo/tests/interactions.browser.test.tsx) 覆盖拖动、绘制和消除笔。

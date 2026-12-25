@@ -1,6 +1,7 @@
 import { createLine, type LineProps } from '../models/line';
-import { createShapeElement, type DesignElement, type ImageElement, type LineElement, type ShapeElement, type ShapeGeometry } from '../models/schema';
+import { createShapeElement, type DesignElement, type LineElement, type ShapeElement, type ShapeGeometry } from '../models/schema';
 import { patchShapeGeometry, type ShapeGeometryPatch } from '../models/shapes';
+import { resolveSelectionPatches } from '../models/style';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
 
 /** 图形插件（与渲染器无关）：添加、替换图形与直线，调整边数、角数、内径比。锁定元素不参与修改 */
@@ -63,18 +64,14 @@ export function createShapesPlugin(): EditorPlugin {
         });
       });
 
-      // 为选中的未锁定图片设置或移除蒙版形状（传 null 移除）
+      // 为选区内未锁定的图片（包括组内图片）设置或移除蒙版形状（传 null 移除）
       ctx.registerCommand('setImageMask', (mask: ShapeGeometry | null) => {
-        const { document, session } = ctx.getState();
-        const page = document.pages.find(p => p.id === session.activePageId);
-        const images = (page?.children ?? []).filter(
-          (el): el is ImageElement => el.type === 'image' && !el.locked && session.selectionIds.includes(el.id)
+        const updates = resolveSelectionPatches(ctx.getState(), el =>
+          el.type === 'image' && JSON.stringify(el.mask) !== JSON.stringify(mask ?? undefined) ? { mask: mask ?? undefined } : null
         );
-        if (images.length === 0) return;
+        if (updates.length === 0) return;
         ctx.transaction(tx => {
-          for (const el of images) {
-            tx.updateElement(el.id, { mask: mask ?? undefined } as Partial<DesignElement>);
-          }
+          for (const { id, patch } of updates) tx.updateElement(id, patch);
         });
       });
     },

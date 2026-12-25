@@ -178,6 +178,31 @@ describe('P3.3 & P3.4：Text/Image 模型往返、Fabric 专用插件与不污�
     });
   });
 
+  it('滤镜和蒙版作用于组内未锁定的图片，连续调整滤镜合并为一条历史', () => {
+    const editor = createEditor({ renderer: createStubRenderer('fabric'), plugins: [createFabricEffectsPlugin()] });
+    const { commands } = editor;
+    for (const id of ['a', 'b', 'c']) commands.addImage({ id, src: `${id}.png` });
+    commands.applyImageFilters('a', [{ type: 'Sepia' }, { type: 'Blur', blur: 0.1, extra: 1 }]);
+    commands.updateElement('c', { locked: true });
+    editor.select(['a', 'b', 'c']);
+    commands.groupSelection('g');
+    editor.select(['g']);
+    const images = () => (editor.getState().document.pages[0].children[0] as { children: Array<Record<string, unknown>> }).children;
+    const before = editor.toJSON();
+
+    for (const blur of [0.2, 0.3, 0.4]) commands.setImageFilter({ type: 'Blur', blur });
+    expect(images().map(el => el.filters)).toEqual([[{ type: 'Sepia' }, { type: 'Blur', blur: 0.4, extra: 1 }], [{ type: 'Blur', blur: 0.4 }], undefined]);
+    commands.undo();
+    expect(editor.toJSON()).toEqual(before);
+
+    commands.setImageMask({ kind: 'ellipse' });
+    expect(images().map(el => el.mask)).toEqual([{ kind: 'ellipse' }, { kind: 'ellipse' }, undefined]);
+    commands.setImageMask(null);
+    expect(editor.toJSON()).toEqual(before);
+    commands.removeImageFilter('Blur');
+    expect(images()[0].filters).toEqual([{ type: 'Sepia' }]);
+  });
+
   it('辅助参考线/标尺状态保存在 session.overlay，不污染导出 JSON', () => {
     const editor = createEditor();
     editor.commands.setRulerVisible(true);
