@@ -96,4 +96,5 @@ core 的快捷键监听 `window`。同一页面有多个编辑器时，`Store.bi
 - 选中只含图片的组时没有图片工具：`ImageToolbar` 和图片命令只处理顶层图片。
 - 默认界面不支持实例级主题：内置样式和弹层没有使用 `EditorThemeScope` 的变量与容器。
 - `Store` 和 `SidePanel` 还没有用上 `hooks/ui-config.ts` 里的 `resolveSections`、`resolveToolbarSlots`。
-- 消除笔和拖拽没有针对正式界面的浏览器测试。裁剪、文字、文字组、滤镜、多页和实例级工具栏已覆盖，见 [`toolbar.browser.test.tsx`](../../apps/demo/tests/toolbar.browser.test.tsx)。
+
+正式界面的浏览器测试：[`toolbar.browser.test.tsx`](../../apps/demo/tests/toolbar.browser.test.tsx) 覆盖工具栏、折叠和重渲染，[`interactions.browser.test.tsx`](../../apps/demo/tests/interactions.browser.test.tsx) 覆盖拖动、绘制和消除笔。

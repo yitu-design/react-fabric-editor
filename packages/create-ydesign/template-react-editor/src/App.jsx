@@ -21,6 +21,29 @@ import '@ydesign/react-editor/ui.css';
 import zhCh from './translations/zh-ch.json';
 import enUs from './translations/en.json';
 
+// 单独订阅保存状态，状态切换时不重渲染整个编辑器
+const LoadingOverlay = observer(({ project }) => {
+  if (project.status !== 'loading') return null;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        zIndex: 1000,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <div className="flex items-center gap-2 text-white">
+        <Spinner className="size-5" />
+        <span>{translate('topbar.statusLoading')}</span>
+      </div>
+    </div>
+  );
+});
+
 function App({ store }) {
   const project = useProject();
 
@@ -75,24 +98,7 @@ function App({ store }) {
         </DesignEditorContainer>
       </div>
 
-      {project.status === 'loading' && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 1000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <div className="flex items-center gap-2 text-white">
-            <Spinner className="size-5" />
-            <span>{translate('topbar.statusLoading')}</span>
-          </div>
-        </div>
-      )}
+      <LoadingOverlay project={project} />
       <Toaster richColors position="top-center" />
     </div>
   );

@@ -46,6 +46,9 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
   const targetIdRef = useRef<string | undefined>(undefined);
 
   const commands = store.editor.commands;
+  // 只在启动时读取当前设置。若作为依赖，调整笔刷会重启消除笔并清空已画的笔迹。
+  const settingsRef = useRef({ mode, brushSize });
+  settingsRef.current = { mode, brushSize };
 
   const activateInpaint = useCallback(() => {
     const targetId = findTargetImageId(store);
@@ -53,12 +56,12 @@ export const InpaintPanel: React.FC<{ store: StoreType }> = observer(({ store })
     const ok = Boolean(commands.startInpaint?.(targetId));
     if (ok) {
       targetIdRef.current = targetId;
-      commands.setInpaintMode?.(mode);
-      commands.setInpaintBrush?.(brushSize);
+      commands.setInpaintMode?.(settingsRef.current.mode);
+      commands.setInpaintBrush?.(settingsRef.current.brushSize);
     }
     setIsActivated(ok);
     return ok;
-  }, [store, commands, mode, brushSize]);
+  }, [store, commands]);
 
   useEffect(() => {
     const prev = project.skipSaving;

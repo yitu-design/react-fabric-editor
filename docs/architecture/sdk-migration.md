@@ -7,16 +7,16 @@
 - **当前唯一写入方**：`editor.commands`。MobX 只保存侧栏状态和公共字体目录，见 [React Editor UI 架构](./react-editor-ui.md)。
 - **公开 API**：内置命令的签名以 [`EditorCommands`](../../packages/core/src/plugin/commands.ts) 为准，注册时按它校验。`@ydesign/core` 根入口只导出 v2 使用的 Fabric 插件，其余旧 Handler 包装插件只在 `/legacy`。`get:fabric-*` 命令已删除。
 - **已验证**：
-  - `pnpm test`：`schema` 5、`core` 125、`react-editor` 5、`psd-import` 4，全部通过。
+  - `pnpm test`：`schema` 5、`core` 129、`react-editor` 5、`psd-import` 4，全部通过。
   - `pnpm typecheck` 全部通过。`create-ydesign` 测试 2 项、`demo-iframe` 测试 3 项通过。
-  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：13 项通过，覆盖多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复、初始海报、裁剪完成与取消、单个文字和文字组的工具栏、实例级 `toolbars` 隔离、滤镜和 `PagesTimeline` 新增页。
+  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：21 项通过，覆盖改属性时工具栏不重建、「更多」弹层保持打开、侧栏不重渲染、拖动与绘制元素、消除笔、多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复、初始海报、裁剪完成与取消、单个文字和文字组的工具栏、实例级 `toolbars` 隔离、滤镜和 `PagesTimeline` 新增页。
   - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo-v2 test:browser`：124 项通过。
+  - 六套脚手架模板用本地打包的 `schema`、`core`、`react-editor` 安装并构建成功，浏览器打开后画布和工具栏正常、无报错。这是手工验证，没有加入自动测试。npm 上的 `latest` 仍是旧版，两个包发布前，直接用脚手架生成的项目不可用。
 - **未验证**：
-  - 正式界面上的拖拽、消除笔没有浏览器测试。
-  - 脚手架测试只检查源码和依赖声明，没有安装并构建生成的项目。
+  - 消除笔的服务端修复请求。
   - 登录后的云端保存、上传和远程模板。
 - **已知缺口**：界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。线上无旧版设计稿，v1.0.0 按全新版本推进，不再考虑旧格式兼容。
-- **下一项最小任务**：验证脚手架生成项目的安装与构建，并补齐正式界面的拖拽/消除笔浏览器测试，或评估图片组工具栏与实例级主题。
+- **下一项最小任务**：给只含图片的组提供图片工具，然后让默认界面支持 `EditorThemeScope` 实例级主题。
 - **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)。
 

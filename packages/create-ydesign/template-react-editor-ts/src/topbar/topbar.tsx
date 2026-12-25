@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
-import { useActivePage, useEditorState } from '@ydesign/react-editor/hooks';
+import { useActivePageValue, useEditorState } from '@ydesign/react-editor/hooks';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { DownloadButton } from './download-button';
 import { FileMenu } from './file-menu';
@@ -117,7 +117,8 @@ export interface TopbarProps {
 }
 export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
   const project = useProject();
-  const { width, height } = useActivePage(store);
+  const width = useActivePageValue(page => page.width, store);
+  const height = useActivePageValue(page => page.height, store);
   const rawUnit = useEditorState(state => state.document.unit, store);
   const unit: UnitType = rawUnit === 'pt' || rawUnit === 'mm' || rawUnit === 'cm' || rawUnit === 'in' ? rawUnit : 'px';
   const dpi = useEditorState(state => state.document.dpi ?? 72, store);
