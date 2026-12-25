@@ -69,9 +69,7 @@ const ImageFilters = observer(({ images, store }: { images: ImageElement[]; stor
     for (const image of images) {
       const previous = image.filters ?? [];
       const filters = updateImageFilters(previous, control, value);
-      if (filters === previous) continue;
-      if ('applyImageFilters' in commands) commands.applyImageFilters(image.id, filters);
-      else commands.updateElement(image.id, { filters });
+      if (filters !== previous) commands.applyImageFilters(image.id, filters);
     }
   };
 

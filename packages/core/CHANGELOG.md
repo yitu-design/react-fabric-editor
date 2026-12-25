@@ -15,6 +15,8 @@
 - 无蒙版图片描边改用 Fabric 原生矩形描边，支持虚线。有蒙版时沿蒙版轮廓居中描边，避免原生矩形描边被裁掉。
 - 文档类型改为从 `@ydesign/schema` 再导出。运行时辅助函数仍留在 core。
 - 画板裁剪工作区外内容时，选框和控制点仍绘制在裁剪之上。元素拖出画板后可以看见外框并拖回来。
+- `editor.commands`、`registerCommand` 和 `executeCommand` 按新增的 `EditorCommands` 接口检查类型，自定义命令可用声明合并扩展。
+- 根入口不再导出 `createZoomPlugin`、`createEventPlugin`、`createImageStrokePlugin`、`createImageFiltersPlugin`、`createFabricHandlerPlugins` 等旧 Handler 包装插件，仍可从 `/legacy` 导入。删除 `get:fabric-*` 命令。
 - 新增 `cancelImageCrop`，放弃本次裁剪并还原图片，不产生历史。
 - `setSelectionStyle`、`setTextStyle`、`toggleTextStyle` 支持组内元素。样式和不透明度命令跳过锁定元素。
 

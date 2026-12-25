@@ -9,6 +9,7 @@
 - `store.on('change')` 只在编辑、撤销和重做时通知，载入和切页不再触发。
 - 删除 `@ydesign/react-editor/canvas-view`，改用 `@ydesign/react-editor/hooks`。
 - 新增 `@ydesign/react-editor/pages-timeline` 和 `@ydesign/react-editor/ui.css`。
+- `store.editor.commands` 和 `useCommand` 有完整类型。`useCommand` 按命令名推断签名，不再接受泛型参数。
 - 旧版 Fabric JSON 不能直接载入。
 
 ## 0.8.2

@@ -75,8 +75,8 @@ export const createShapeControlsPlugin = () =>
         radiusStart = null;
         const ratio = pendingRatio;
         pendingRatio = null;
-        if (target instanceof Rect) ctx.executeCommand?.('setSelectionStyle', { cornerRadius: target.rx });
-        else if (ratio !== null) ctx.executeCommand?.('updateShapeGeometry', { innerRatio: ratio });
+        if (target instanceof Rect) ctx.executeCommand('setSelectionStyle', { cornerRadius: target.rx });
+        else if (ratio !== null) ctx.executeCommand('updateShapeGeometry', { innerRatio: ratio });
       };
 
       canvas.getObjects().forEach(attach);

@@ -196,12 +196,12 @@ export class Store {
 
   undo(): boolean { return this.editor.commands.undo(); }
   redo(): boolean { return this.editor.commands.redo(); }
-  toJSON() { return this.editor.toJSON(); }
+  toJSON(): EditorDocument { return this.editor.toJSON(); }
   loadJSON(input: unknown) { this.editor.commands.importJSON(input); }
 
   async toDataURL({ mimeType = 'image/png', pixelRatio = 1, ...options }: ExportOptions = {}) {
     const blob: Blob = await this.editor.commands.exportImage({
-      ...options, format: mimeType.slice('image/'.length), multiplier: pixelRatio,
+      ...options, format: mimeType.slice('image/'.length) as 'png' | 'jpeg' | 'webp', multiplier: pixelRatio,
     });
     return blobToDataURLAsync(blob);
   }

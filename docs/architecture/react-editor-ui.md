@@ -85,6 +85,7 @@ core 的快捷键监听 `window`。同一页面有多个编辑器时，`Store.bi
 - 图层列表和样式控件读已提交的数据。只有显示实时几何的控件使用 `usePreviewSelection`。
 - 组内元素和锁定元素的处理放在 core 命令里，工具栏不单独判断。
 - `ElementContainer` 按父元素宽度折叠工具，外面不能包 `display: contents`，否则宽度为 0，工具全部折叠。
+- 公开函数返回文档类型时显式标注 `@ydesign/core` 导出的类型。靠推断会让声明文件引用本包未依赖的 `@ydesign/schema`，使用者拿到的类型会变成 `any`。`apps/demo-v2/src/commands.types.ts` 负责检查。
 - 不引用 `@ydesign/core/legacy`。
 - 上传、PSD 和云端保存留在宿主应用。
 

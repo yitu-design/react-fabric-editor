@@ -2,7 +2,8 @@
  * 真实浏览器集成测试：从消费端引入包，挂载真实 Fabric Canvas，并用鼠标事件驱动交互。
  * 核心不变量：文档模型描述的几何，必须与画布上看到的几何一致。
  */
-import { FabricRenderer, createCustomPlugin, createDrawPlugin, createInpaintPlugin, createShapeControlsPlugin, createEventPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin, createZoomPlugin } from '@ydesign/core';
+import { FabricRenderer, createCustomPlugin, createDrawPlugin, createInpaintPlugin, createShapeControlsPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin } from '@ydesign/core';
+import { createEventPlugin, createZoomPlugin } from '@ydesign/core/legacy';
 import { createEditor, createFabricEffectsPlugin, getElementBounds, getElementCorners, getLineEndpoints, type CreateEditorOptions, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
 import { ActiveSelection, Ellipse, Gradient, Group, Path, Polygon, Rect, Textbox, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';

@@ -6,12 +6,12 @@ const PRESETS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3];
 /** 画布底部缩放条 */
 export function ZoomBar() {
   const zoom = useEditorState(s => s.session.viewport.zoom);
-  const setZoom = useCommand<[number], void>('setZoom');
-  const zoomIn = useCommand<[], void>('zoomIn');
-  const zoomOut = useCommand<[], void>('zoomOut');
-  const zoomToFit = useCommand<[], void>('zoomToFit');
-  const zoomToActualSize = useCommand<[], void>('zoomToActualSize');
-  const { min, max } = useCommand<[], { min: number; max: number }>('getZoomRange')();
+  const setZoom = useCommand('setZoom');
+  const zoomIn = useCommand('zoomIn');
+  const zoomOut = useCommand('zoomOut');
+  const zoomToFit = useCommand('zoomToFit');
+  const zoomToActualSize = useCommand('zoomToActualSize');
+  const { min, max } = useCommand('getZoomRange')();
   const isPreset = PRESETS.includes(zoom);
 
   return (

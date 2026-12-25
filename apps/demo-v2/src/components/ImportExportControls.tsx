@@ -34,11 +34,11 @@ function formatMemory(bytes: number): string {
 export function ImportExportControls() {
   const { pages, activePageId } = usePages();
   const page = pages.find(p => p.id === activePageId) ?? pages[0];
-  const exportJSON = useCommand<[{ pretty?: boolean }?], string>('exportJSON');
-  const importJSON = useCommand<[string], { pageCount: number; elementCount: number }>('importJSON');
-  const exportImage = useCommand<[ExportImageOptions?], Promise<Blob>>('exportImage');
-  const exportSVG = useCommand<[], Promise<string>>('exportSVG');
-  const inspectExport = useCommand<[ExportImageOptions?], ExportInspection>('inspectExport');
+  const exportJSON = useCommand('exportJSON');
+  const importJSON = useCommand('importJSON');
+  const exportImage = useCommand('exportImage');
+  const exportSVG = useCommand('exportSVG');
+  const inspectExport = useCommand('inspectExport');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [format, setFormat] = useState<DownloadFormat>('json');

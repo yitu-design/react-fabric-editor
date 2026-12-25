@@ -22,7 +22,7 @@ import {
   type Paint,
 } from './models/schema';
 import { PluginManager } from './plugin/manager';
-import type { CommandHandler, CoreEvents, EditorPlugin, TransactionDraft, TransactionOptions } from './plugin/types';
+import type { CoreEvents, EditorCommands, EditorPlugin, TransactionDraft, TransactionOptions } from './plugin/types';
 import { createEditingPlugin } from './plugins/editing';
 import { createFabricEffectsPlugin } from './plugins/fabric-effects';
 import { createFontsPlugin, type FontsPluginOptions } from './plugins/fonts';
@@ -139,7 +139,7 @@ export interface CreateEditorOptions {
 }
 
 export interface HeadlessEditor {
-  readonly commands: Record<string, CommandHandler>;
+  readonly commands: EditorCommands;
   getState(): EditorSnapshot;
   subscribe(listener: StoreListener): () => void;
   subscribe<T>(
@@ -575,9 +575,9 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
   const coreCommandsPlugin: EditorPlugin = {
     name: 'core-commands',
     setup(ctx) {
-      ctx.registerCommand('addRect', (props: Partial<DesignElement> & { id: string }) => {
+      ctx.registerCommand('addRect', props => {
         transaction(tx => {
-          tx.addElement(createRectElement(props as any));
+          tx.addElement(createRectElement(props));
         });
       });
       ctx.registerCommand('updateElement', (id: string, patch: Partial<DesignElement>) => {
@@ -808,7 +808,7 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
   };
 
   return {
-    commands: pluginManager.getCommandsProxy(),
+    commands: pluginManager.getCommandsProxy() as unknown as EditorCommands,
     getState: store.getState,
     subscribe: store.subscribe.bind(store) as HeadlessEditor['subscribe'],
     on: emitter.on.bind(emitter),

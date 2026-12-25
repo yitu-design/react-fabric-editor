@@ -53,14 +53,6 @@ function createHandlerPlugin(options: {
   return defineFabricPlugin({
     name: options.name,
     dependencies: options.dependencies,
-    setup(ctx, renderer) {
-      // 注册获取该 Handler 实例的统一命令，方便业务层或工具栏按需调用
-      ctx.registerCommand(`get:${options.name}`, () => {
-        const canvas = renderer.getCanvas();
-        if (!canvas) return null;
-        return getOrCreateFabricHandlerRuntime(renderer, canvas, options.config).handlers[options.handlerKey] ?? null;
-      });
-    },
     setupCanvas(canvas, ctx, renderer) {
       const state = ctx.getState();
       const activePage =
@@ -102,13 +94,6 @@ function createHandlerPlugin(options: {
 export const createWorkareaPlugin = (config?: Partial<EditorConfig>): EditorPlugin =>
   defineFabricPlugin({
     name: 'fabric-workarea',
-    setup(ctx, renderer) {
-      ctx.registerCommand('get:fabric-workarea', () => {
-        const canvas = renderer.getCanvas();
-        if (!canvas) return null;
-        return getOrCreateFabricHandlerRuntime(renderer, canvas, config).handlers.workareaHandler ?? null;
-      });
-    },
     setupCanvas(canvas, ctx, renderer) {
       const state = ctx.getState();
       const activePage =
@@ -182,13 +167,6 @@ export const createResizePlugin = (config?: Partial<EditorConfig>): EditorPlugin
   defineFabricPlugin({
     name: 'fabric-resize',
     dependencies: ['fabric-workarea'],
-    setup(ctx, renderer) {
-      ctx.registerCommand('get:fabric-resize', () => {
-        const canvas = renderer.getCanvas();
-        if (!canvas) return null;
-        return getOrCreateFabricHandlerRuntime(renderer, canvas, config).handlers.resizeHandler ?? null;
-      });
-    },
     setupCanvas(canvas, ctx, renderer) {
       const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, config);
       const instance = new ResizeHandler({
@@ -208,7 +186,7 @@ export const createResizePlugin = (config?: Partial<EditorConfig>): EditorPlugin
         const state = ctx.getState();
         const page = state.document.pages.find(p => p.id === state.session.activePageId);
         if (page && (page.width !== width || page.height !== height)) {
-          ctx.executeCommand?.('updatePage', { width, height });
+          ctx.executeCommand('updatePage', { width, height });
         }
       };
       runtime.events.on('workarea:changed', onWorkareaChanged);
@@ -226,13 +204,6 @@ export const createResizePlugin = (config?: Partial<EditorConfig>): EditorPlugin
 export const createRulerPlugin = (config?: Partial<EditorConfig>) =>
   defineFabricPlugin({
     name: 'fabric-ruler',
-    setup(ctx, renderer) {
-      ctx.registerCommand('get:fabric-ruler', () => {
-        const canvas = renderer.getCanvas();
-        if (!canvas) return null;
-        return getOrCreateFabricHandlerRuntime(renderer, canvas, config).handlers.rulerHandler ?? null;
-      });
-    },
     setupCanvas(canvas, _ctx, renderer) {
       const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, config);
       const instance = new RulerHandler({
@@ -556,36 +527,29 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
       ctx.registerCommand('cancelImageCrop', cancelCrop);
       ctx.registerCommand('resetImageCrop', resetCrop);
       ctx.registerCommand('isImageCropping', () => Boolean(activeCrop));
-      ctx.registerCommand('get:fabric-image-crop', () => ({
-        start: startCrop,
-        finish: finishCrop,
-        cancel: cancelCrop,
-        reset: resetCrop,
-        isCropping: () => Boolean(activeCrop),
-      }));
     },
     setupCanvas(canvas, ctx) {
       const onDblClick = (e: any) => {
-        if (ctx.executeCommand?.('isImageCropping')) {
-          ctx.executeCommand?.('finishImageCrop');
+        if (ctx.executeCommand('isImageCropping')) {
+          ctx.executeCommand('finishImageCrop');
           return;
         }
         if (e.target instanceof FabricImage) {
-          ctx.executeCommand?.('startImageCrop', (e.target as any).__ydesignId);
+          ctx.executeCommand('startImageCrop', (e.target as any).__ydesignId);
         }
       };
       const onSelectionChange = () => {
-        if (ctx.executeCommand?.('isImageCropping')) {
+        if (ctx.executeCommand('isImageCropping')) {
           const active = canvas.getActiveObject();
           if (!(active instanceof FabricImage) || !(active as any).__ydesignCropping) {
-            ctx.executeCommand?.('finishImageCrop');
+            ctx.executeCommand('finishImageCrop');
           }
         }
       };
       const onKeyDown = (e: KeyboardEvent) => {
-        if ((e.key === 'Enter' || e.key === 'Escape') && ctx.executeCommand?.('isImageCropping')) {
+        if ((e.key === 'Enter' || e.key === 'Escape') && ctx.executeCommand('isImageCropping')) {
           e.preventDefault();
-          ctx.executeCommand?.('finishImageCrop');
+          ctx.executeCommand('finishImageCrop');
         }
       };
       canvas.on('mouse:dblclick', onDblClick);
@@ -596,8 +560,8 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
       }
 
       return () => {
-        if (ctx.executeCommand?.('isImageCropping')) {
-          ctx.executeCommand?.('finishImageCrop');
+        if (ctx.executeCommand('isImageCropping')) {
+          ctx.executeCommand('finishImageCrop');
         }
         canvas.off('mouse:dblclick', onDblClick);
         canvas.off('selection:cleared', onSelectionChange);
@@ -628,7 +592,6 @@ export const createInpaintPlugin = (config?: Partial<EditorConfig>): EditorPlugi
   return defineFabricPlugin({
     name: 'fabric-inpaint',
     setup(ctx, renderer) {
-      ctx.registerCommand('get:fabric-inpaint', () => getHandler(renderer));
       ctx.registerCommand('startInpaint', (id?: string) => {
         const targetId = id ?? ctx.getState().session.selectionIds[0];
         if (!targetId) return false;

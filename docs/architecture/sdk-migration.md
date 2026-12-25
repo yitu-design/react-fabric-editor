@@ -5,6 +5,7 @@
 - **最终目标**：先完成 `@ydesign/core` 重构，再完成 `@ydesign/react-editor` 重构。系统稳定后两个包都发布 v1.0.0，因此现在确定的公开 API 须保持稳定。每次关键修改都提交 Git 并同步文档。
 - **当前阶段**：2026-12-25，**默认 React UI 已切到 v2**。`@ydesign/react-editor`、`apps/demo`、`apps/demo-iframe` 和六套脚手架模板不再使用 `@ydesign/core/legacy`、mobx-state-tree 和 `CanvasView`。应用户要求一次切换，没有保留兼容层，提交 `d556484`。
 - **当前唯一写入方**：`editor.commands`。MobX 只保存侧栏状态和公共字体目录，见 [React Editor UI 架构](./react-editor-ui.md)。
+- **公开 API**：内置命令的签名以 [`EditorCommands`](../../packages/core/src/plugin/commands.ts) 为准，注册时按它校验。`@ydesign/core` 根入口只导出 v2 使用的 Fabric 插件，其余旧 Handler 包装插件只在 `/legacy`。`get:fabric-*` 命令已删除。
 - **已验证**：
   - `pnpm test`：`schema` 5、`core` 125、`react-editor` 5、`psd-import` 4，全部通过。
   - `pnpm typecheck` 全部通过。`create-ydesign` 测试 2 项、`demo-iframe` 测试 3 项通过。
@@ -14,8 +15,8 @@
   - 正式界面上的拖拽、滤镜、消除笔和多页操作没有浏览器测试。
   - 脚手架测试只检查源码和依赖声明，没有安装并构建生成的项目。
   - 登录后的云端保存、上传和远程模板。
-- **已知缺口**：`editor.commands` 没有类型约束；`@ydesign/core` 根入口仍导出旧 Handler 包装插件和 `get:fabric-*` 命令。界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。
-- **下一项最小任务**：为 v1.0.0 审查公开 API，先给 `editor.commands` 补类型，再收敛根入口导出。起读 `packages/core/src/headless.ts` 和 `packages/core/src/index.ts`。
+- **已知缺口**：界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。
+- **下一项最小任务**：继续为 v1.0.0 审查公开 API：给 `Toolbar` 的 `components` 和工具栏注册补类型，把注册表改为按编辑器实例隔离。起读 `packages/react-editor/src/toolbar/toolbar.tsx` 和 `toolbar/registry.ts`。
 - **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)。
 

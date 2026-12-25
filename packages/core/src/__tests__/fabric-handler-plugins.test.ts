@@ -30,9 +30,8 @@ describe('Fabric Handler 插件化：19 个 Handler 作为可插拔 renderer: fa
     expect(editor.getInstalledPlugins()).toContain('fabric-guidelines');
     expect(editor.getInstalledPlugins()).not.toContain('fabric-inpaint');
 
-    // 未 mount 时获取 Handler 返回 null，不报错
-    expect(editor.commands['get:fabric-ruler']()).toBeNull();
-    expect(() => editor.commands['get:fabric-inpaint']()).toThrow(/not registered/);
+    expect('startInpaint' in editor.commands).toBe(false);
+    expect(() => editor.commands.startInpaint()).toThrow(/not registered/);
 
     await editor.destroy();
   });

@@ -30,9 +30,9 @@ const dividerStyle: React.CSSProperties = { height: 1, margin: '10px 0', backgro
 /** 位置面板：图层顺序、对齐、分布 */
 export function PositionPanel() {
   const { elements } = useSelection();
-  const arrange = useCommand<[ArrangeMode], void>('arrangeSelection');
-  const align = useCommand<[AlignMode], void>('alignSelection');
-  const distribute = useCommand<[DistributeDirection], void>('distributeSelection');
+  const arrange = useCommand('arrangeSelection');
+  const align = useCommand('alignSelection');
+  const distribute = useCommand('distributeSelection');
   const { pages, activePageId } = usePages();
   const movable = elements.filter(el => !el.locked).length;
 
@@ -79,7 +79,7 @@ export function PositionPanel() {
 
 export function OpacityControl() {
   const { elements } = useSelection();
-  const setOpacity = useCommand<[number], void>('setSelectionOpacity');
+  const setOpacity = useCommand('setSelectionOpacity');
   const percent = Math.round((elements[0]?.opacity ?? 1) * 100);
 
   return (

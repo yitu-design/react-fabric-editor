@@ -9,7 +9,15 @@
 export * from './headless';
 export { FabricRenderer, type FabricRendererOptions } from './renderer/fabric/fabric-renderer';
 export { defineFabricPlugin, type FabricPluginDefinition } from './renderer/fabric/fabric-plugin';
-export * from './plugins/fabric/handlers';
+export {
+  createCustomPlugin,
+  createGuidelinesPlugin,
+  createImageCropPlugin,
+  createInpaintPlugin,
+  createResizePlugin,
+  createRulerPlugin,
+  createWorkareaPlugin,
+} from './plugins/fabric/handlers';
 export { createDrawPlugin } from './plugins/fabric/draw';
 export { createShapeControlsPlugin } from './plugins/fabric/shape-controls';
 export { createFabricFilters, KNOWN_IMAGE_FILTERS, type KnownImageFilterType } from './renderer/fabric/image-filters';

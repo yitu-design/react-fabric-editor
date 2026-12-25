@@ -5,6 +5,8 @@ import {
   type DesignPage,
   type EditorSnapshot,
   type HeadlessEditor,
+  type CommandHandler,
+  type EditorCommands,
 } from '@ydesign/core/headless';
 
 export * from './ui-config';
@@ -54,22 +56,19 @@ export function useEditorState<T>(selector: (state: EditorSnapshot) => T, store?
   return useSyncExternalStore(editor.subscribe, read, read);
 }
 
-export function useCommand<Args extends any[] = any[], Result = any>(name: string, store?: EditorSource): (...args: Args) => Result {
+export function useCommand<Name extends keyof EditorCommands>(name: Name, store?: EditorSource): EditorCommands[Name] {
   const editor = useEditor(store);
   return useCallback(
-    (...args: Args) => {
-      const fn = editor.commands[name];
-      return fn(...args);
-    },
+    (...args: unknown[]) => (editor.commands[name] as CommandHandler)(...args),
     [editor, name]
-  );
+  ) as EditorCommands[Name];
 }
 
-export function useActivePage(store?: EditorSource) {
+export function useActivePage(store?: EditorSource): DesignPage {
   return useEditorState(s => s.document.pages.find(p => p.id === s.session.activePageId)!, store);
 }
 
-export function useLayers(store?: EditorSource) {
+export function useLayers(store?: EditorSource): DesignElement[] {
   return useActivePage(store).children;
 }
 
@@ -97,7 +96,7 @@ function useSelectedElements(store?: EditorSource) {
 export function useSelection(store?: EditorSource) {
   const { selectionIds, elements } = useSelectedElements(store);
   const angle = useEditorState(selectSelectionAngle, store);
-  const select = useCommand<[readonly string[]], void>('select', store);
+  const select = useCommand('select', store);
   return { selectionIds, elements, angle, select };
 }
 
@@ -130,18 +129,19 @@ export function usePreviewSelection(store?: EditorSource) {
 
 export function useHistory(store?: EditorSource) {
   const history = useEditorState(s => s.history, store);
-  const undo = useCommand<[], boolean>('undo', store);
-  const redo = useCommand<[], boolean>('redo', store);
+  const undo = useCommand('undo', store);
+  const redo = useCommand('redo', store);
   return { ...history, undo, redo };
 }
 
 export function usePages(store?: EditorSource) {
-  const pages = useEditorState(s => s.document.pages, store);
+  // 显式标注，避免生成的声明引用本包未依赖的 @ydesign/schema
+  const pages: DesignPage[] = useEditorState(s => s.document.pages, store);
   const activePageId = useEditorState(s => s.session.activePageId, store);
-  const setActivePage = useCommand<[string], void>('setActivePage', store);
-  const addPage = useCommand<[DesignPage, number?], void>('addPage', store);
-  const removePage = useCommand<[string], void>('removePage', store);
-  const movePage = useCommand<[number, number], void>('movePage', store);
+  const setActivePage = useCommand('setActivePage', store);
+  const addPage = useCommand('addPage', store);
+  const removePage = useCommand('removePage', store);
+  const movePage = useCommand('movePage', store);
   return { pages, activePageId, setActivePage, addPage, removePage, movePage };
 }
 

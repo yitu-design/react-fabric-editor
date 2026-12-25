@@ -14,8 +14,6 @@ import {
   createDrawPlugin,
   createGuidelinesPlugin,
   createImageCropPlugin,
-  createImageFiltersPlugin,
-  createImageStrokePlugin,
   createInpaintPlugin,
   createResizePlugin,
   createRulerPlugin,
@@ -108,7 +106,7 @@ function Toolbar({ mode, onToggleMode, toggles }: { mode: EditorThemeMode; onTog
   const exportInpaint = useCommand('exportInpaint');
   const applyInpaintResult = useCommand('applyInpaintResult');
   const [inpainting, setInpainting] = useState(false);
-  const setImageMask = useCommand<[ShapeGeometry | null], void>('setImageMask');
+  const setImageMask = useCommand('setImageMask');
   const cropSelectedImagesToSquare = useCommand('cropSelectedImagesToSquare');
 
   const [angleInput, setAngleInput] = useState('0');
@@ -576,8 +574,6 @@ export const App: React.FC = () => {
     if (toggles.guidelines) plugins.push(createGuidelinesPlugin());
     if (toggles.ruler) plugins.push(createRulerPlugin());
     if (toggles.imageCrop) plugins.push(createImageCropPlugin());
-    if (toggles.imageStroke) plugins.push(createImageStrokePlugin());
-    if (toggles.imageFilters) plugins.push(createImageFiltersPlugin());
     if (toggles.inpaint) plugins.push(createInpaintPlugin());
 
     const instance = createEditor({

@@ -95,6 +95,18 @@ editor.loadDocument(editor.toJSON());
 
 ## 常用命令
 
+全部内置命令的签名见 [`EditorCommands`](./src/plugin/commands.ts)，参数和返回值都有类型检查。命令由插件提供，未安装对应插件时读取该命令会抛错，不确定时先用 `Reflect.has(editor.commands, name)` 判断。
+
+自定义命令用声明合并加上类型，在插件的 `setup` 中用 `ctx.registerCommand` 注册：
+
+```ts
+declare module '@ydesign/core' {
+  interface EditorCommands {
+    markReviewed(id: string): void;
+  }
+}
+```
+
 选区类命令每次调用只产生一条历史。样式、不透明度和文字样式命令会跳过锁定元素。
 
 | 命令 | 说明 |
@@ -159,14 +171,13 @@ editor.commands.applyInpaintResult(resultUrl);
 | --- | --- |
 | `createWorkareaPlugin` | 画板、背景、工作区外框选。画板外的元素内容会被裁掉，选框和控制点仍显示在画板外 |
 | `createCustomPlugin` | 选框主题、Shift 旋转吸附、hover 外框 |
-| `createZoomPlugin` / `createResizePlugin` | 画布缩放与容器尺寸 |
+| `createResizePlugin` | 拖动画板四边调整页面尺寸 |
 | `createRulerPlugin` / `createGuidelinesPlugin` | 标尺、参考线、吸附 |
 | `createDrawPlugin` | 拖拽绘制矩形、直线、图形 |
 | `createShapeControlsPlugin` | 星形、多边形参数控制点 |
 | `createImageCropPlugin` | 图片裁剪控件 |
-| `createImageStrokePlugin` / `createImageFiltersPlugin` | 旧 Handler 包装；文档驱动的描边和滤镜优先用 `applyImageStroke` / `applyImageFilters` |
+| `createFabricEffectsPlugin` | 图片裁剪参数、滤镜、描边命令，写入文档 |
 | `createInpaintPlugin` | 消除笔 |
-| `createFabricHandlerPlugins()` | 一次装上全部 Fabric 插件，可按项关闭 |
 
 自定义 Fabric 插件：
 

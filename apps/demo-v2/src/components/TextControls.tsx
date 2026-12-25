@@ -78,8 +78,8 @@ const ALIGNS: ReadonlyArray<[NonNullable<TextElement['textAlign']>, string]> = [
 
 /** 以字体自身的样式显示名称；打开列表时才加载 */
 function FontList({ current, onSelect }: { current: string; onSelect: (fontFamily: string) => void }) {
-  const getFonts = useCommand<[], FontOption[]>('getFonts');
-  const loadFont = useCommand<[string], Promise<void>>('loadFont');
+  const getFonts = useCommand('getFonts');
+  const loadFont = useCommand('loadFont');
   const [failed, setFailed] = useState<readonly string[]>([]);
   // 文档字体变化时刷新
   useEditorState(s => s.document.fonts);
@@ -118,8 +118,8 @@ function FontList({ current, onSelect }: { current: string; onSelect: (fontFamil
 /** 文字样式：编辑中选中部分文字时只改选中部分，否则修改全部选中的文字元素；显示第一个文字的值 */
 export function TextStyleBar({ text }: { text: TextElement }) {
   const editing = useEditorState(s => s.session.overlay?.textEditing ?? null);
-  const setStyle = useCommand<[TextStylePatch], void>('setTextStyle');
-  const toggleStyle = useCommand<[TextToggle], void>('toggleTextStyle');
+  const setStyle = useCommand('setTextStyle');
+  const toggleStyle = useCommand('toggleTextStyle');
   const range = editing?.elementId === text.id ? editing : null;
   const snapshot = getTextStyle(text, range);
   const { style, mixed } = snapshot;

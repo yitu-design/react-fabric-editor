@@ -89,11 +89,11 @@ function useStyleTarget(key: StyleKey) {
   return elements.find(el => getSupportedStyles(el).includes(key));
 }
 
-const useSetStyle = () => useCommand<[StylePatch], void>('setSelectionStyle');
+const useSetStyle = () => useCommand('setSelectionStyle');
 
 export function FlipControl({ disabled }: { disabled?: boolean }) {
   const { elements } = useSelection();
-  const flip = useCommand<[FlipDirection], void>('flipSelection');
+  const flip = useCommand('flipSelection');
   return (
     <Popover label="翻转" disabled={disabled || elements.every(el => el.locked)}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
@@ -179,8 +179,8 @@ const DRAW_LINES: ReadonlyArray<[string, DrawTool]> = [
 /** 选择工具后在画布上拖拽绘制；绘制中再次点击可取消 */
 export function DrawControl() {
   const drawing = useEditorState(s => Boolean(s.session.overlay?.drawing));
-  const startDrawing = useCommand<[DrawTool], void>('startDrawing');
-  const cancelDrawing = useCommand<[], void>('cancelDrawing');
+  const startDrawing = useCommand('startDrawing');
+  const cancelDrawing = useCommand('cancelDrawing');
   if (drawing) {
     return (
       <button aria-pressed onClick={() => cancelDrawing()} title="Shift 锁定比例，Alt 从中心绘制，Esc 取消">
@@ -249,7 +249,7 @@ const MARKERS: ReadonlyArray<[LineMarker, string]> = [
 
 /** 边数、角数、内径：仅显示当前图形具有的参数 */
 function ShapeParams({ geometry }: { geometry: ShapeGeometry }) {
-  const update = useCommand<[ShapeGeometryPatch], void>('updateShapeGeometry');
+  const update = useCommand('updateShapeGeometry');
   if (geometry.kind !== 'polygon' && geometry.kind !== 'star') return null;
   const { sides, points, innerRatio } = SHAPE_PARAM_RANGE;
   return (
@@ -275,7 +275,7 @@ function ShapeParams({ geometry }: { geometry: ShapeGeometry }) {
 /** 选中直线时的颜色、粗细、虚线与端点 */
 export function LineStyleBar({ line }: { line: LineElement }) {
   const setStyle = useSetStyle();
-  const swap = useCommand<[], void>('swapLineMarkers');
+  const swap = useCommand('swapLineMarkers');
   const color = parseColor(line.stroke);
   return (
     <>
@@ -306,7 +306,7 @@ export function LineStyleBar({ line }: { line: LineElement }) {
 /** 选中图形时的填充、描边、圆角、替换形状；多选时统一修改，显示第一个图形的值 */
 export function ShapeStyleBar() {
   const setStyle = useSetStyle();
-  const replaceShape = useCommand<[ShapeGeometry], void>('replaceShape');
+  const replaceShape = useCommand('replaceShape');
   const shape = useStyleTarget('fill') as RectElement | ShapeElement | undefined;
   if (!shape) return null;
 

@@ -24,7 +24,7 @@ const hasSelection = (ctx: PluginContext) => ctx.getState().session.selectionIds
 const command =
   (name: string): HotkeyHandler =>
   ctx => {
-    ctx.executeCommand?.(name);
+    ctx.executeCommand(name);
   };
 
 /** 仅在有选中元素时生效，否则保留浏览器默认行为 */
@@ -32,7 +32,7 @@ const selectionCommand =
   (name: string): HotkeyHandler =>
   ctx => {
     if (!hasSelection(ctx)) return false;
-    ctx.executeCommand?.(name);
+    ctx.executeCommand(name);
   };
 
 const nudge =
@@ -40,13 +40,13 @@ const nudge =
   ctx => {
     if (!hasSelection(ctx)) return false;
     // 连续按键合并为一条历史
-    ctx.executeCommand?.('moveSelection', dx, dy, `nudge:${ctx.getState().session.selectionIds.join(',')}`);
+    ctx.executeCommand('moveSelection', dx, dy, `nudge:${ctx.getState().session.selectionIds.join(',')}`);
   };
 
 const toggleText =
   (toggle: TextToggle): HotkeyHandler =>
   ctx =>
-    ctx.executeCommand?.('toggleTextStyle', toggle) ?? false;
+    ctx.executeCommand('toggleTextStyle', toggle) ?? false;
 
 const DEFAULT_BINDINGS: Record<string, HotkeyHandler> = {
   'mod+a': command('selectAll'),
@@ -60,7 +60,7 @@ const DEFAULT_BINDINGS: Record<string, HotkeyHandler> = {
   'mod+i': toggleText('italic'),
   'mod+u': toggleText('underline'),
   'mod+shift+x': toggleText('linethrough'),
-  enter: ctx => ctx.executeCommand?.('startTextEditing') ?? false,
+  enter: ctx => ctx.executeCommand('startTextEditing') ?? false,
   delete: selectionCommand('deleteSelection'),
   backspace: selectionCommand('deleteSelection'),
   escape: ctx => (hasSelection(ctx) ? ctx.select([]) : false),

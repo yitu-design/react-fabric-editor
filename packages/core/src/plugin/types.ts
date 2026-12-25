@@ -1,6 +1,9 @@
 import type { DesignElement, DesignPage, EditorDocument, FontResource } from '../models/schema';
 import type { ChangeSet, DocumentChange, Renderer, Viewport, WheelInput } from '../renderer/types';
 import type { EditorSnapshot, EqualityFn, OverlayState, Selector, StoreListener } from '../store/editor-store';
+import type { EditorCommands } from './commands';
+
+export type { EditorCommands } from './commands';
 
 export interface TransactionDraft {
   addElement(element: DesignElement, pageId?: string, index?: number): void;
@@ -21,6 +24,8 @@ export interface TransactionOptions {
 }
 
 export type CommandHandler = (...args: any[]) => any;
+/** 内置和已声明的命令使用准确签名，其他名称不约束 */
+export type CommandOf<Name extends string> = Name extends keyof EditorCommands ? EditorCommands[Name] : CommandHandler;
 
 export interface CoreEvents extends Record<string, unknown> {
   'document:changed': {
@@ -50,8 +55,9 @@ export interface PluginContext {
     listener: (value: T, prevValue: T) => void,
     equalityFn?: EqualityFn<T>
   ): () => void;
-  registerCommand(name: string, handler: CommandHandler): () => void;
-  executeCommand?(name: string, ...args: any[]): any;
+  registerCommand<Name extends string>(name: Name, handler: CommandOf<Name>): () => void;
+  /** 未注册的命令不执行，返回 undefined */
+  executeCommand<Name extends string>(name: Name, ...args: Parameters<CommandOf<Name>>): ReturnType<CommandOf<Name>> | undefined;
   on<Key extends keyof CoreEvents>(type: Key, listener: (payload: CoreEvents[Key]) => void): () => void;
   transaction(fn: (tx: TransactionDraft) => void, options?: TransactionOptions): void;
   /**

@@ -20,7 +20,7 @@ export const createDrawPlugin = () =>
     setup(ctx) {
       // 状态放在 overlay 中，画布监听它的变化来进入或退出，UI 也据此显示当前工具
       ctx.registerCommand('startDrawing', (tool: DrawTool) => {
-        ctx.executeCommand?.('finishImageCrop');
+        ctx.executeCommand('finishImageCrop');
         ctx.select([]);
         ctx.setOverlay({ drawing: tool });
       });
@@ -105,23 +105,21 @@ export const createDrawPlugin = () =>
         if (tool.type === 'line') {
           const half = DEFAULT_SIZE / 2;
           const points = clicked ? { start: { x: from.x - half, y: from.y }, end: { x: from.x + half, y: from.y } } : lineOf(from, to, e);
-          ctx.executeCommand?.('addLine', { stroke: DEFAULT_COLOR, ...tool.style, id, ...points });
+          ctx.executeCommand('addLine', { stroke: DEFAULT_COLOR, ...tool.style, id, ...points });
         } else {
           const aspect = tool.type === 'shape' ? (tool.aspect ?? 1) : 1.5;
           const box = clicked
             ? { x: from.x - (DEFAULT_SIZE * aspect) / 2, y: from.y - DEFAULT_SIZE / 2, width: DEFAULT_SIZE * aspect, height: DEFAULT_SIZE }
             : boxOf(tool, from, to, e);
-          const props = {
-            fill: DEFAULT_COLOR,
-            ...tool.style,
+          const frame = {
             id,
             x: Math.round(box.x),
             y: Math.round(box.y),
             width: Math.max(1, Math.round(box.width)),
             height: Math.max(1, Math.round(box.height)),
           };
-          if (tool.type === 'rect') ctx.executeCommand?.('addRect', props);
-          else ctx.executeCommand?.('addShape', { ...props, geometry: tool.geometry });
+          if (tool.type === 'rect') ctx.executeCommand('addRect', { fill: DEFAULT_COLOR, ...tool.style, ...frame });
+          else ctx.executeCommand('addShape', { fill: DEFAULT_COLOR, ...tool.style, ...frame, geometry: tool.geometry });
         }
         ctx.select([id]);
       };
@@ -150,7 +148,7 @@ export const createDrawPlugin = () =>
       };
 
       const offState = ctx.subscribe(s => s.session.overlay?.drawing ?? null, syncMode);
-      const offPage = ctx.on('page:changed', () => ctx.executeCommand?.('cancelDrawing'));
+      const offPage = ctx.on('page:changed', () => ctx.executeCommand('cancelDrawing'));
       canvas.on('mouse:down', onDown);
       canvas.on('mouse:move', onMove);
       canvas.on('mouse:up', onUp);
