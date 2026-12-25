@@ -1,5 +1,5 @@
 import { definePlugin, type EditorPlugin } from '../plugin/types';
-import type { GuideLine } from '../store/editor-store';
+import type { GuideLine, RulerColors } from '../store/editor-store';
 
 /**
  * 辅助绘制覆盖层插件（标尺 / 参考线 / 吸附）。
@@ -13,6 +13,10 @@ export function createGuidesPlugin(): EditorPlugin {
 
       ctx.registerCommand('setRulerVisible', (showRuler: boolean) => {
         ctx.setOverlay({ showRuler });
+      });
+
+      ctx.registerCommand('setRulerColors', (rulerColors: Partial<RulerColors>) => {
+        ctx.setOverlay({ rulerColors });
       });
 
       ctx.registerCommand('setSnapEnabled', (snapEnabled: boolean) => {

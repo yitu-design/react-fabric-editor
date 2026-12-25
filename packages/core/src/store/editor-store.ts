@@ -9,8 +9,17 @@ export interface GuideLine {
   position: number;
 }
 
+/** 标尺颜色，须为具体颜色值，不支持 CSS 变量 */
+export interface RulerColors {
+  background: string;
+  border: string;
+  text: string;
+}
+
 export interface OverlayState {
   showRuler: boolean;
+  /** 未设置的颜色使用浅色默认值 */
+  rulerColors?: Partial<RulerColors>;
   snapEnabled: boolean;
   guides: readonly GuideLine[];
   /** 当前正在进行图片裁剪的元素 ID（null/undefined 表示非裁剪态） */

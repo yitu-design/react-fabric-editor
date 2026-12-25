@@ -228,6 +228,7 @@ export const createRulerPlugin = (config?: Partial<EditorConfig>) =>
       runtime.handlers.rulerHandler = instance;
 
       const syncOverlay = (overlay = ctx.getState().session.overlay) => {
+        instance.setColors(overlay?.rulerColors);
         const showRuler = overlay?.showRuler ?? false;
         if (showRuler) instance.enable();
         else instance.disable();
@@ -474,7 +475,7 @@ export const createImageCropPlugin = (config?: Partial<EditorConfig>): EditorPlu
         obj.setCoords();
         canvas.setActiveObject(obj);
         canvas.requestRenderAll();
-        ctx.setOverlay({ croppingElementId: elementId });
+        ctx.setOverlay({ croppingElementId: elementId, drawing: null });
         return true;
       };
 

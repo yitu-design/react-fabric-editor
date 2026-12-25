@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useRef } from 'react';
+import React, { createContext, useContext, useMemo, useRef, useSyncExternalStore } from 'react';
 
 import { getPresetVars, type ThemePreset } from '../theme/presets';
 
@@ -28,6 +28,20 @@ export function useThemePortalContainer(): HTMLElement | null {
  */
 export function useThemeScopeAttributes(): ScopeAttributes | undefined {
   return useContext(ThemeScopeContext)?.attributes;
+}
+
+const isPageDark = () => document.documentElement.classList.contains('dark');
+function subscribePageMode(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  return () => observer.disconnect();
+}
+
+/** 当前实例实际使用的明暗。在 EditorThemeScope 内取其 `mode`，否则跟随 `<html>` 的 `.dark` */
+export function useResolvedThemeMode(): EditorThemeMode {
+  const scope = useContext(ThemeScopeContext);
+  const pageDark = useSyncExternalStore(subscribePageMode, isPageDark, () => false);
+  return scope?.attributes['data-yd-mode'] ?? (pageDark ? 'dark' : 'light');
 }
 
 /**

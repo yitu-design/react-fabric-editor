@@ -489,9 +489,10 @@ export function createEditor(options: CreateEditorOptions = {}): HeadlessEditor 
       session: {
         ...prev.session,
         overlay: {
-          showRuler: prev.session.overlay?.showRuler ?? false,
-          snapEnabled: prev.session.overlay?.snapEnabled ?? true,
-          guides: prev.session.overlay?.guides ?? [],
+          showRuler: false,
+          snapEnabled: true,
+          guides: [],
+          ...prev.session.overlay,
           ...patch,
         },
       },

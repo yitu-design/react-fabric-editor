@@ -385,6 +385,7 @@ import { EditorThemeScope } from '@ydesign/react-editor/hooks';
 - 范围内的内置组件、弹层和提示都使用该主题，不受整页明暗影响。未指定 `mode` 时为浅色，不跟随 `ThemeSwitcher`。
 - `tokens` 覆盖 CSS 变量：`--` 开头的原样写入，其余加 `--yd-` 前缀，供自建界面使用。
 - 自己写的弹层如果挂在 `body` 下，把 `useThemeScopeAttributes()` 的返回值展开到弹层根节点即可继承主题。
+- 画在 canvas 上的内容用不了 CSS 变量，可用 `useResolvedThemeMode()` 取得当前生效的 `'light'` 或 `'dark'`，再自行配色。内置标尺就是这样适配的。
 - 不支持嵌套。
 
 ## 多语言与形状库

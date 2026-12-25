@@ -7,6 +7,7 @@ import { defineFabricPlugin } from '@ydesign/core';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { Toolbar } from '@ydesign/react-editor/toolbar';
 import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
+import { EditorThemeScope } from '@ydesign/react-editor/hooks';
 import { createStore, type StoreType } from '@ydesign/react-editor/model/store';
 import '@ydesign/react-editor/ui.css';
 import { InpaintPanel } from '../src/sections/inpaint-panel';
@@ -27,7 +28,7 @@ function InpaintHost({ store }: { store: StoreType }) {
   );
 }
 
-async function mount(side: (store: StoreType) => ReactNode = () => null) {
+async function mount(side: (store: StoreType) => ReactNode = () => null, wrap: (children: ReactNode) => ReactNode = children => children) {
   await page.viewport(1280, 800);
   let canvas: Canvas | undefined;
   const store = createStore({
@@ -45,7 +46,7 @@ async function mount(side: (store: StoreType) => ReactNode = () => null) {
     host.remove();
     await store.editor.destroy();
   });
-  root.render(
+  root.render(wrap(
     <>
       <div style={{ width: 300 }}>{side(store)}</div>
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
@@ -54,7 +55,7 @@ async function mount(side: (store: StoreType) => ReactNode = () => null) {
         <RulerButton store={store} />
       </div>
     </>
-  );
+  ));
   await vi.waitFor(() => expect(canvas).toBeTruthy());
   // 等待画布完成自适应缩放
   await new Promise(resolve => setTimeout(resolve, 300));
@@ -265,4 +266,44 @@ it('元素延伸到标尺下方时，从标尺仍能拖出参考线，不移动�
   await userEvent.dragAndDrop(target, target, { sourcePosition: { x: 10, y: 300 }, targetPosition: { x: 200, y: 300 }, steps: 6 } as never);
   await vi.waitFor(() => expect(store.editor.getState().session.overlay?.guides).toHaveLength(1));
   expect(store.activePage.children[0]).toMatchObject({ x: -2000, y: -2000 });
+});
+
+it('同页两个编辑器各有自己的尺寸拖动条，拖动互不影响', async () => {
+  const a = await mount();
+  const b = await mount();
+  const bars = (canvas: Canvas) => [...canvas.wrapperEl.querySelectorAll<HTMLElement>('.resize-bar')];
+  await vi.waitFor(() => {
+    expect(bars(a.canvas)).toHaveLength(4);
+    expect(bars(b.canvas)).toHaveLength(4);
+  });
+  const right = b.canvas.wrapperEl.querySelector<HTMLElement>('.resize-bar-right')!;
+  const area = b.canvas.wrapperEl;
+  const box = right.getBoundingClientRect();
+  const base = area.getBoundingClientRect();
+  await userEvent.dragAndDrop(right, area, {
+    targetPosition: { x: box.x - base.x + 43, y: box.y - base.y + 15 }, steps: 6,
+  } as never);
+  await vi.waitFor(() => expect(b.store.width).toBeGreaterThan(620));
+  expect(b.store.height).toBe(400);
+  expect(a.store.width).toBe(600);
+});
+
+it('标尺颜色跟随整页明暗和实例主题', async () => {
+  window.localStorage.removeItem('ydesign:ruler-enabled');
+  onTestFinished(() => document.documentElement.classList.remove('dark'));
+  const { store, canvas } = await mount();
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.showRuler).toBe(true));
+  /** 标尺左上角的底色 */
+  const color = (target = canvas) => [...target.lowerCanvasEl.getContext('2d')!.getImageData(4, 4, 1, 1).data].slice(0, 3);
+  await vi.waitFor(() => expect(color()).toEqual([255, 255, 255]));
+  document.documentElement.classList.add('dark');
+  await vi.waitFor(() => expect(color()).toEqual([24, 24, 27]));
+  document.documentElement.classList.remove('dark');
+  await vi.waitFor(() => expect(color()).toEqual([255, 255, 255]));
+  expect(JSON.stringify(store.toJSON())).not.toContain('rulerColors');
+
+  // 整页浅色时，深色实例的标尺仍为深色，且不影响另一个实例
+  const scoped = await mount(undefined, children => <EditorThemeScope mode="dark" style={{ display: 'flex', width: '100%' }}>{children}</EditorThemeScope>);
+  await vi.waitFor(() => expect(color(scoped.canvas)).toEqual([24, 24, 27]));
+  expect(color()).toEqual([255, 255, 255]);
 });

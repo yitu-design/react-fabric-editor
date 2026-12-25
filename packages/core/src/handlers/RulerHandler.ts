@@ -19,6 +19,7 @@ import { HandlersOptions } from '../common';
 import { Line, Point, Color } from 'fabric';
 import { nanoid } from 'nanoid';
 import type { TPointerEventInfo } from 'fabric';
+import type { RulerColors } from '../store/editor-store';
 
 // ---------- 配置 ----------
 export interface GuideSnapshot {
@@ -45,6 +46,8 @@ export interface RulerHandlerOptions {
   /** 画布上参考线增删或移动后的回调 */
   onGuidelinesChange?: (guides: GuideSnapshot[]) => void;
 }
+
+const DEFAULT_COLORS: RulerColors = { background: '#ffffff', border: '#dddddd', text: '#888888' };
 
 type RulerAxis = 'horizontal' | 'vertical';
 
@@ -149,9 +152,9 @@ class RulerHandler extends Base {
     this.options = {
       ruleSize: 20,
       fontSize: 10,
-      backgroundColor: '#ffffff',
-      borderColor: '#dddddd',
-      textColor: '#888888',
+      backgroundColor: DEFAULT_COLORS.background,
+      borderColor: DEFAULT_COLORS.border,
+      textColor: DEFAULT_COLORS.text,
       highlightColor: '#007fff',
       guidelineColor: '#4bec13',
       ...rest,
@@ -198,6 +201,15 @@ class RulerHandler extends Base {
 
     this.hideGuidelines();
     this.canvas.requestRenderAll();
+  }
+
+  /** 更新标尺颜色，未提供的恢复默认值 */
+  public setColors(colors?: Partial<RulerColors>) {
+    const { background, border, text } = { ...DEFAULT_COLORS, ...colors };
+    const { options } = this;
+    if (options.backgroundColor === background && options.borderColor === border && options.textColor === text) return;
+    Object.assign(options, { backgroundColor: background, borderColor: border, textColor: text });
+    if (this._enabled) this.canvas.requestRenderAll();
   }
 
   public toggle() {

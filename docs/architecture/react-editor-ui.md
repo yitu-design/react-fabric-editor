@@ -96,7 +96,7 @@ core 的快捷键监听 `window`。同一页面有多个编辑器时，`Store.bi
 ## 已知缺口
 
 - 组内图片不能裁剪或铺满页面，需要先解组。
-- `EditorThemeScope` 不支持嵌套，也不改变画布内选框和标尺的颜色。
+- `EditorThemeScope` 不支持嵌套，也不改变画布内选框的颜色。标尺会跟随实例明暗。
 - `Store` 和 `SidePanel` 还没有用上 `hooks/ui-config.ts` 里的 `resolveSections`、`resolveToolbarSlots`。
 
 正式界面的浏览器测试：[`toolbar.browser.test.tsx`](../../apps/demo/tests/toolbar.browser.test.tsx) 覆盖工具栏、图片组、折叠、重渲染和实例主题，[`interactions.browser.test.tsx`](../../apps/demo/tests/interactions.browser.test.tsx) 覆盖拖动、绘制和消除笔。

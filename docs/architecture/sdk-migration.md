@@ -7,9 +7,9 @@
 - **当前唯一写入方**：`editor.commands`。MobX 只保存侧栏状态和公共字体目录，见 [React Editor UI 架构](./react-editor-ui.md)。
 - **公开 API**：内置命令的签名以 [`EditorCommands`](../../packages/core/src/plugin/commands.ts) 为准，注册时按它校验。`@ydesign/core` 根入口只导出 v2 使用的 Fabric 插件，其余旧 Handler 包装插件只在 `/legacy`。`get:fabric-*` 命令已删除。
 - **已验证**：
-  - `pnpm test`：`schema` 5、`core` 130、`react-editor` 5、`psd-import` 4，全部通过。
+  - `pnpm test`：`schema` 5、`core` 131、`react-editor` 5、`psd-import` 4，全部通过。
   - `pnpm typecheck` 全部通过。`create-ydesign` 测试 2 项、`demo-iframe` 测试 3 项通过。
-  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：33 项通过，覆盖标尺光标与参考线、形状面板与图形工具栏、完整布局下的工具折叠、图片组工具、实例级主题、改属性时工具栏不重建、「更多」弹层保持打开、侧栏不重渲染、拖动与绘制元素、标尺与参考线、消除笔、多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复、初始海报、裁剪完成与取消、单个文字和文字组的工具栏、实例级 `toolbars` 隔离、滤镜和 `PagesTimeline` 新增页。
+  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：35 项通过，覆盖同页多编辑器的尺寸拖动条、标尺明暗、标尺光标与参考线、形状面板与图形工具栏、完整布局下的工具折叠、图片组工具、实例级主题、改属性时工具栏不重建、「更多」弹层保持打开、侧栏不重渲染、拖动与绘制元素、标尺与参考线、消除笔、多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复、初始海报、裁剪完成与取消、单个文字和文字组的工具栏、实例级 `toolbars` 隔离、滤镜和 `PagesTimeline` 新增页。
   - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo-v2 test:browser`：124 项通过。
   - 六套脚手架模板用本地打包的 `schema`、`core`、`react-editor` 安装并构建成功，浏览器打开后画布和工具栏正常、无报错。这是手工验证，没有加入自动测试。npm 上的 `latest` 仍是旧版，两个包发布前，直接用脚手架生成的项目不可用。
 - **未验证**：

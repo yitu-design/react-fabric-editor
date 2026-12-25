@@ -20,7 +20,7 @@ import type { StylePatch } from '../models/style';
 import type { TextStylePatch, TextToggle } from '../models/text';
 import type { AlignMode, ArrangeMode, DistributeDirection, FlipDirection } from '../plugins/editing';
 import type { ExportImageOptions, ExportSvgOptions } from '../renderer/types';
-import type { GuideLine } from '../store/editor-store';
+import type { GuideLine, RulerColors } from '../store/editor-store';
 
 /**
  * 全部内置命令的签名，也是对外的稳定 API。`registerCommand` 按此校验实现。
@@ -103,6 +103,8 @@ export interface EditorCommands {
 
   // --- guides ---
   setRulerVisible(visible: boolean): void;
+  /** 标尺颜色，用于适配深色主题；每次调用整体替换，不写入文件 */
+  setRulerColors(colors: Partial<RulerColors>): void;
   setSnapEnabled(enabled: boolean): void;
   addGuide(guide: GuideLine): void;
   removeGuide(id: string): void;

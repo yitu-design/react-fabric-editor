@@ -138,6 +138,7 @@ declare module '@ydesign/core' {
 | `applyInpaintResult(src)` | 把处理结果写回当前图片 `src`，可撤销 |
 | `setZoom` / `zoomIn` / `zoomOut` / `zoomToFit` | 视口缩放 |
 | `setRulerVisible` / `addGuide` | 标尺与参考线，不写入文件 |
+| `setRulerColors({ background, border, text })` | 标尺颜色，用于适配深色主题，不写入文件 |
 | `exportJSON` / `importJSON` | 读写 v2 JSON |
 | `exportImage` / `exportSVG` / `inspectExport` | 导出位图、SVG，或先做尺寸诊断 |
 | `undo` / `redo` | 撤销 / 重做 |

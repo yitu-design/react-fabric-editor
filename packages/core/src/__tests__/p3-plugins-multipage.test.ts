@@ -203,6 +203,18 @@ describe('P3.3 & P3.4：Text/Image 模型往返、Fabric 专用插件与不污�
     expect(images()[0].filters).toEqual([{ type: 'Sepia' }]);
   });
 
+  it('更新 overlay 的一个字段时保留其他字段', () => {
+    const editor = createEditor({ width: 800, height: 600 });
+    editor.commands.setRulerColors({ background: '#111111' });
+    editor.commands.setRulerVisible(true);
+    editor.commands.addGuide({ id: 'g', axis: 'x', position: 10 });
+    expect(editor.getState().session.overlay).toMatchObject({
+      showRuler: true,
+      rulerColors: { background: '#111111' },
+      guides: [{ id: 'g' }],
+    });
+  });
+
   it('辅助参考线/标尺状态保存在 session.overlay，不污染导出 JSON', () => {
     const editor = createEditor();
     editor.commands.setRulerVisible(true);
