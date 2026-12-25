@@ -6,6 +6,7 @@ import { Ellipsis } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import type { ToolbarComponents } from './registry';
 
 const Container = styled.div`
   display: flex;
@@ -22,7 +23,15 @@ const Container = styled.div`
   `)}
 `;
 
-export const extendToolbar = ({ type, usedItems, components }: { type: string; usedItems: Array<string | undefined>; components: any }) => {
+export const extendToolbar = ({
+  type,
+  usedItems,
+  components = {},
+}: {
+  type: string;
+  usedItems: Array<string | undefined>;
+  components?: ToolbarComponents;
+}) => {
   const newItems: string[] = [];
   Object.keys(components).forEach(name => {
     if (0 === name.toLowerCase().indexOf(type)) {

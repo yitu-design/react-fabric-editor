@@ -3,7 +3,8 @@ import { page } from 'vitest/browser';
 import { createRoot } from 'react-dom/client';
 import { defineFabricPlugin, type GroupElement, type ImageElement } from '@ydesign/core';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
-import { Toolbar } from '@ydesign/react-editor/toolbar';
+import { Toolbar, type ElementToolbarProps } from '@ydesign/react-editor/toolbar';
+import { PagesTimeline } from '@ydesign/react-editor/pages-timeline';
 import { createStore } from '@ydesign/react-editor/model/store';
 import '@ydesign/react-editor/ui.css';
 
@@ -93,4 +94,71 @@ it('选中单个文字时直接显示文字工具，不全部折叠', async () =
   commands.select(['a']);
   await button('Bold').click();
   await vi.waitFor(() => expect(store.activePage.children[0]).toMatchObject({ fontWeight: 'bold' }));
+});
+
+it('toolbars 属性按编辑器实例隔离，不影响其他实例', async () => {
+  await page.viewport(1280, 800);
+  const storeA = createStore({ key: 'a', width: 400, height: 300 });
+  const storeB = createStore({ key: 'b', width: 400, height: 300 });
+  const CustomTextToolbar = (_props: ElementToolbarProps) => <button type="button">实例专属文字工具</button>;
+  const host = document.createElement('div');
+  host.style.cssText = 'display:flex;flex-direction:column;width:1200px';
+  document.body.append(host);
+  const root = createRoot(host);
+  onTestFinished(async () => {
+    root.unmount();
+    host.remove();
+    await storeA.editor.destroy();
+    await storeB.editor.destroy();
+  });
+  root.render(
+    <>
+      <Toolbar store={storeA} toolbars={{ text: CustomTextToolbar }} />
+      <Toolbar store={storeB} />
+    </>
+  );
+  storeA.editor.commands.addText({ id: 'ta', text: 'A', x: 10, y: 10 });
+  storeA.editor.commands.select(['ta']);
+  storeB.editor.commands.addText({ id: 'tb', text: 'B', x: 10, y: 10 });
+  storeB.editor.commands.select(['tb']);
+  await expect.element(button('实例专属文字工具')).toBeVisible();
+  await expect.element(button('Bold')).toBeVisible();
+});
+
+it('图片工具栏开启滤镜写入文档并可撤销', async () => {
+  const { store, commands } = await mount();
+  commands.addImage({ id: 'img', src: IMAGE, x: 40, y: 40, width: 120, height: 120 });
+  commands.select(['img']);
+  await button('Effects').click();
+  const blur = page.getByRole('switch', { name: 'Blur' });
+  await blur.click();
+  await vi.waitFor(() =>
+    expect((store.activePage.children[0] as ImageElement).filters?.some(f => f.type === 'Blur')).toBe(true)
+  );
+  store.undo();
+  expect((store.activePage.children[0] as ImageElement).filters ?? []).toEqual([]);
+});
+
+it('PagesTimeline 支持新增页与切页', async () => {
+  await page.viewport(1280, 800);
+  const store = createStore({ key: 'pages', width: 400, height: 300 });
+  const host = document.createElement('div');
+  host.style.cssText = 'display:flex;flex-direction:column;width:1200px;height:600px';
+  document.body.append(host);
+  const root = createRoot(host);
+  onTestFinished(async () => {
+    root.unmount();
+    host.remove();
+    await store.editor.destroy();
+  });
+  root.render(
+    <>
+      <Workspace store={store} />
+      <PagesTimeline store={store} />
+    </>
+  );
+  const firstId = store.activePageId;
+  await page.getByRole('button', { name: /Add page/i }).click();
+  await vi.waitFor(() => expect(store.pages).toHaveLength(2));
+  expect(store.activePageId).not.toBe(firstId);
 });

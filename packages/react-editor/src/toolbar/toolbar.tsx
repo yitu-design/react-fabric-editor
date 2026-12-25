@@ -26,7 +26,14 @@ import { Toaster } from '@/components/ui/sonner';
 
 import { mobileStyle } from '@/utils/screen';
 import { useLeafSelection, useOverlay, useSelection } from '../hooks';
-import { registerToolbarComponent, toolbarComponents } from './registry';
+import {
+  registerToolbarComponent,
+  toolbarComponents,
+  type ElementToolbarProps,
+  type ToolbarComponents,
+  type ToolbarControlProps,
+  type ToolbarRegistry,
+} from './registry';
 
 const NavbarContainer = styled.div`
   white-space: nowrap;
@@ -68,8 +75,7 @@ const CropImageToolbar = ({ store }: { store: StoreType }) => {
   );
 };
 
-// 默认工具栏在模块初始化时注册。注册表是独立叶子模块，宿主也可以经 config 的
-// unstable_registerToolbarComponent 提前注册同名组件，提前注册的优先，不被默认值覆盖。
+// 默认工具栏在模块初始化时注册；提前调用 registerToolbarComponent 注册的优先，不被默认值覆盖。
 for (const [type, component] of Object.entries({
   text: TextToolbar,
   image: ImageToolbar,
@@ -78,38 +84,41 @@ for (const [type, component] of Object.entries({
   rect: FigureToolbar,
   cropimage: CropImageToolbar,
   many: ManyToolbar,
-} satisfies Record<string, React.FC<any>>)) {
+} satisfies ToolbarRegistry)) {
   if (!toolbarComponents[type]) registerToolbarComponent(type, component);
 }
 
-export { registerToolbarComponent };
+export { registerToolbarComponent, type ElementToolbarProps, type ToolbarComponents, type ToolbarControlProps, type ToolbarRegistry };
 
-function getToolbarType(element: DesignElement) {
-  if (element.type === 'unknown' && Object.hasOwn(toolbarComponents, element.originalType)) return element.originalType;
+function getToolbarType(element: DesignElement, registry: ToolbarRegistry) {
+  if (element.type === 'unknown' && Object.hasOwn(registry, element.originalType)) return element.originalType;
   if (element.type !== 'shape') return element.type;
-  // 继续支持按具体图形注册工具栏；未单独注册时共用 shape 工具栏。
+  // 支持按具体图形注册工具栏；未单独注册时共用 shape 工具栏。
   const { geometry } = element;
-  if (geometry.kind === 'polygon' && geometry.sides === 3 && toolbarComponents.triangle) return 'triangle';
-  if (geometry.kind === 'ellipse' && element.width === element.height && toolbarComponents.circle) return 'circle';
-  return toolbarComponents[geometry.kind] ? geometry.kind : 'shape';
+  if (geometry.kind === 'polygon' && geometry.sides === 3 && registry.triangle) return 'triangle';
+  if (geometry.kind === 'ellipse' && element.width === element.height && registry.circle) return 'circle';
+  return registry[geometry.kind] ? geometry.kind : 'shape';
 }
 
-type ToolbarProps = {
+export type ToolbarProps = {
   store: StoreType;
   downloadButtonEnabled?: boolean; // 默认是不显示的
-  components?: any;
+  components?: ToolbarComponents;
+  /** 按元素类型整栏替换工具栏，仅作用于当前编辑器实例。 */
+  toolbars?: ToolbarRegistry;
 };
-export const Toolbar = observer(({ store, downloadButtonEnabled, components = {} }: ToolbarProps) => {
+export const Toolbar = observer(({ store, downloadButtonEnabled, components = {}, toolbars }: ToolbarProps) => {
   const isInpaintMode = store.openedSidePanel === 'inpaint';
   const { elements } = useSelection(store);
   const leaves = useLeafSelection(store);
   const isCrop = Boolean(useOverlay(store)?.croppingElementId);
   const isLocked = elements.length > 0 && elements.every(element => element.locked);
   const first = elements[0];
+  const registry = toolbars ? { ...toolbarComponents, ...toolbars } : toolbarComponents;
   // 没有为组单独注册工具栏时，按组内元素的类型选择
-  const types = new Set((toolbarComponents.group ? elements : leaves).map(getToolbarType));
+  const types = new Set((registry.group ? elements : leaves).map(element => getToolbarType(element, registry)));
   const [type] = types;
-  const CurrentToolbar = isCrop ? toolbarComponents.cropimage : types.size > 1 ? toolbarComponents.many : toolbarComponents[type];
+  const CurrentToolbar = isCrop ? registry.cropimage : types.size > 1 ? registry.many : registry[type];
 
   const ActionControls = components.ActionControls || (downloadButtonEnabled ? DownloadButton : null);
   const Position = components.Position || PositionPicker;

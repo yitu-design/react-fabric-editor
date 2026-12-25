@@ -9,6 +9,7 @@ import { useLeafSelection } from '../hooks';
 import type { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import { FiltersPicker } from './filters-picker';
+import type { ElementToolbarProps } from './registry';
 import { PaintPicker, StyleNumberInput } from './selection-style';
 
 type Figure = RectElement | ShapeElement | LineElement;
@@ -17,10 +18,7 @@ type ButtonProps = {
   store: StoreType;
   elements: DesignElement[];
 };
-type Props = {
-  store: StoreType;
-  components?: Record<string, ComponentType<ButtonProps>>;
-};
+type Props = ElementToolbarProps;
 
 const isFigure = (element: DesignElement): element is Figure => element.type === 'rect' || element.type === 'shape' || element.type === 'line';
 export const getFillKey = (fill: unknown): string => (typeof fill === 'string' ? fill : JSON.stringify(fill) ?? '');

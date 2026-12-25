@@ -341,13 +341,21 @@ setUploadFunc(async file => (await uploadToServer(file)).url);
 
 ### 替换整个工具栏
 
+推荐通过 `<Toolbar toolbars={...} />` 按实例替换，不影响同页其他编辑器：
+
+```tsx
+<Toolbar store={store} toolbars={{ text: MyTextToolbar, group: MyGroupToolbar }} />
+```
+
+如需设置全局默认，也可在应用启动时调用 `registerToolbarComponent`：
+
 ```ts
 import { registerToolbarComponent } from '@ydesign/react-editor/toolbar';
 
 registerToolbarComponent('text', MyTextToolbar);
 ```
 
-注册对页面上所有编辑器生效。也可以按 `triangle`、`circle`、`star` 等具体图形注册，未注册的图形使用 `shape`。
+也可以按 `triangle`、`circle`、`star` 等具体图形注册，未注册的图形使用 `shape`。
 
 ## 字体
 

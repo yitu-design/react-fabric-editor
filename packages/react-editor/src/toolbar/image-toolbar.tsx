@@ -14,10 +14,11 @@ import { getCrop, getImageSize } from '../utils/image';
 import { extendToolbar, ElementContainer } from './element-container';
 import { FiltersPicker } from './filters-picker';
 import { FlipButton } from './flip-button';
+import type { ElementToolbarProps } from './registry';
 
 type ImageProps = { element: ImageElement; store: StoreType };
 type ImageTool = ComponentType<ImageProps & { elements: ImageElement[] }>;
-type Props = { store: StoreType; components?: Record<string, ImageTool> };
+type Props = ElementToolbarProps;
 
 export const ImageFitToBackground = observer(({ element, store }: ImageProps) => {
   const [loading, setLoading] = useState(false);

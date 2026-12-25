@@ -39,6 +39,7 @@ import { useEditorState, useLeafSelection, useOverlay } from '../hooks';
 import type { StoreType } from '../model/store';
 import { extendToolbar, ElementContainer } from './element-container';
 import { FiltersPicker } from './filters-picker';
+import type { ElementToolbarProps } from './registry';
 import { PaintPicker, StyleNumberInput } from './selection-style';
 
 type SlotProps = {
@@ -46,10 +47,7 @@ type SlotProps = {
   element: TextElement;
   store: StoreType;
 };
-type PageProps = {
-  store: StoreType;
-  components?: Record<string, ComponentType<SlotProps>>;
-};
+type PageProps = ElementToolbarProps;
 type InputProps = SlotProps & {
   snapshot: TextStyleSnapshot;
   setStyle: (patch: TextStylePatch) => void;
