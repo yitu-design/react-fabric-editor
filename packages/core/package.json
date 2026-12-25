@@ -57,6 +57,7 @@
     "@ydesign/schema": "workspace:*",
     "fabric": "^7.4.0",
     "lodash-es": "^4.17.21",
-    "nanoid": "^5.1.6"
+    "nanoid": "^5.1.6",
+    "westures": "^1.1.1"
   }
 }

@@ -2,6 +2,7 @@ import type { EditorPlugin, PluginContext } from '../../plugin/types';
 import { FabricImage, Gradient, InteractiveFabricObject, Point, util, type FabricObject } from 'fabric';
 import { gradientToFabricOptions, normalizePaint } from '../../models/paint';
 import type { Paint } from '../../models/schema';
+// 该入口会连带导入 westures，因此它必须保留在 dependencies 中
 import { createImageCroppingControls } from 'fabric/extensions';
 import { DEFAULT_CONTROL_THEME } from '../../handlers/CustomHandler';
 import { defineFabricPlugin } from '../../renderer/fabric/fabric-plugin';

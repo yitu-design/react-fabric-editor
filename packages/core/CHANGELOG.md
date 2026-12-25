@@ -4,7 +4,7 @@
 
 ### Major Changes
 
-- **破坏性变更**：公开入口改为 v2 内核。`@ydesign/core` 导出 `createEditor`、文档模型、命令、`FabricRenderer` 与 Fabric 插件；`@ydesign/core/headless` 不含 Fabric。旧版 `Editor + Handlers` 和 `@ydesign/core/legacy` 入口已删除，同时移除 `colord`、`gradient-parser`、`hotkeys-js`、`westures` 依赖。
+- **破坏性变更**：公开入口改为 v2 内核。`@ydesign/core` 导出 `createEditor`、文档模型、命令、`FabricRenderer` 与 Fabric 插件；`@ydesign/core/headless` 不含 Fabric。旧版 `Editor + Handlers` 和 `@ydesign/core/legacy` 入口已删除，同时移除 `colord`、`gradient-parser`、`hotkeys-js` 依赖。
 - **破坏性变更**：存储格式只接受 `schemaVersion` 主版本为 2 的 JSON。旧 Fabric JSON、`workarea` 信封和 `toLegacyJSON` 已删除。字段清单见文档数据格式说明。
 - 文档是唯一事实来源。插件通过命令改文档，渲染器只负责投影。默认安装历史、编辑、图形、文字、字体、参考线、视口和快捷键；Fabric 能力需显式传入插件。
 - 图片能力接到文档：滤镜覆盖旧版全集，未知 `type` 原样保存；消除笔提供 `startInpaint` / `exportInpaint` / `applyInpaintResult`，结果写回 `src` 并可撤销。

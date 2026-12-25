@@ -12,11 +12,12 @@
   - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：35 项通过，覆盖同页多编辑器的尺寸拖动条、标尺明暗、标尺光标与参考线、形状面板与图形工具栏、完整布局下的工具折叠、图片组工具、实例级主题、改属性时工具栏不重建、「更多」弹层保持打开、侧栏不重渲染、拖动与绘制元素、标尺与参考线、消除笔、多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复、初始海报、裁剪完成与取消、单个文字和文字组的工具栏、实例级 `toolbars` 隔离、滤镜和 `PagesTimeline` 新增页。
   - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo-v2 test:browser`：123 项通过。
   - 六套脚手架模板用本地打包的 `schema`、`core`、`react-editor` 安装并构建成功，浏览器打开后画布和工具栏正常、无报错。这是手工验证，没有加入自动测试。npm 上的 `latest` 仍是旧版，两个包发布前，直接用脚手架生成的项目不可用。
+  - 发布前须重做打包演练，不能只看仓库内测试：`westures` 在源码中没有直接引用，但 `fabric/extensions` 会导入它，删掉后仓库内测试照常通过，新项目却无法构建。
 - **未验证**：
   - 消除笔的服务端修复请求。
   - 登录后的云端保存、上传和远程模板。
 - **已知缺口**：界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。线上无旧版设计稿，v1.0.0 按全新版本推进，不再考虑旧格式兼容。
-- **下一项最小任务**：v1.0.0 发布演练：公开导出已清理，接下来把两个包打包，装到全新项目里完整跑一遍。
+- **下一项最小任务**：确定 v1.0.0 的版本号与发布顺序（`schema` → `core` → `react-editor`）。公开导出已清理，本地打包演练已通过。
 - **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)。
 
