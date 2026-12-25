@@ -25,6 +25,9 @@
 - `EditorThemeScope` 对内置组件和弹层生效，可按编辑器分别设置明暗和主色。新增 `useThemeScopeAttributes`。
 - 画布标尺跟随整页或 `EditorThemeScope` 的明暗。新增 `useResolvedThemeMode`，读取当前实际生效的明暗。
 - 修复同一页面有多个编辑器时，只有第一个能拖动画布边缘调整尺寸的问题。
+- 子路径入口改为逐个列出，`/utils/*`、`/toolbar/*`、`/components/*` 等通配路径不再开放，公开路径见 README。
+- 删除重复入口：`/style.css` 改用 `/ui.css`，`/pages` 改用 `/pages-timeline`，`createDemoApp` 改用 `createDesignEditorApp`，字体函数只从 `/utils/fonts` 导出。
+- `config` 删除 `LinePoolItems`、`ShapePathFormulasKeys`、折线和曲线预设，以及 `PathPoolItem` 和 `LinePoolItem` 中没有使用的字段。
 - 旧版 Fabric JSON 不能直接载入。
 
 ## 0.8.2

@@ -9,7 +9,6 @@ import {
   type EditorCommands,
 } from '@ydesign/core/headless';
 
-export * from './ui-config';
 export * from './theme-scope';
 
 const EditorContext = createContext<HeadlessEditor | null>(null);

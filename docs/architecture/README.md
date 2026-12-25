@@ -5,7 +5,7 @@
 这份文档解释**为什么这样拆、改动应该归谁**。[迁移路线图](./sdk-migration.md) 是唯一的进度记录，包含下一项任务、验收和回退点。[文档数据格式](./document-schema.md) 是 v1.0.0 写入用户文件的字段清单。接手时先读路线图顶部，再按任务核对下面的源码入口。不要根据目标设计推断某个包、命令或测试已经存在。
 
 - **公开架构**：`@ydesign/core` 提供 `createEditor`、文档模型、命令和插件；`FabricRenderer` 把文档投影到画布。`@ydesign/core/headless` 不含 Fabric。开发者文档见 [packages/core/README.md](../../packages/core/README.md)。
-- **默认界面**：`@ydesign/react-editor` 已切到 v2 命令和快照，结构与规则见 [React Editor UI 架构](./react-editor-ui.md)。旧的 `Editor + Handlers` 只在 `@ydesign/core/legacy` 保留，新代码不要引用。
+- **默认界面**：`@ydesign/react-editor` 已切到 v2 命令和快照，结构与规则见 [React Editor UI 架构](./react-editor-ui.md)。旧的 `Editor + Handlers` 已删除。
 - **迁移原则**：同一操作只有一个写入方。文档是唯一事实来源。禁止用互相监听的两个可写 Store 保持同步。
 - **存储格式**：只读写 `schemaVersion` 主版本为 2 的 JSON，当前写出 `2.1.0`。结构定义在 [`@ydesign/schema`](../../packages/schema)，字段清单见 [document-schema.md](./document-schema.md)。
 
@@ -73,36 +73,16 @@ const editor = createEditor({ renderer, defaultPlugins: false });
 
 ### Handler 迁移索引
 
-以下按[当前 Handler 目录](../../packages/core/src/handlers)的类名查找。分类描述职责的去向，不要求逐文件改名或一个类对应一个包。
+迁移已完成。[handlers](../../packages/core/src/handlers) 只剩 Fabric 插件内部使用的六个：
 
-**通用插件与会话逻辑**
+- `WorkareaHandler`：绘制工作区、监听容器尺寸。宽高和背景归页面。
+- `ResizeHandler`：拖动条与预览，拖动结束才把尺寸写回文档。
+- `RulerHandler`：刻度和参考线。状态在 `session.overlay`，不进历史和文件。
+- `GuidelinesHandler`：拖动时的吸附和智能参考线。
+- `CustomHandler`：选框、控制点和旋转提示。
+- `InpaintHandler`：消除笔的笔迹预览和蒙版，工具模式和确认流程归插件。
 
-- `LockHandler`：依赖选区，写锁定属性；变换命令也必须检查锁定，不能只禁用按钮。
-- `LayerHandler`：按页面或组内的元素 ID 和顺序移动图层，不使用包含 `workarea` 的 Fabric 下标。
-- `AlignmentHandler`：依赖选区和统一几何规则，批量对齐只提交一次。
-- `HistoryHandler`：订阅已提交的事务，合并页结构和元素变更历史，替代按页 Fabric JSON 栈。
-- `HotkeyHandler`：按编辑器焦点触发已注册命令；输入框编辑期间让出按键，卸载时解绑。
-- `ZoomHandler`：维护会话视口及缩放规则，Renderer 执行投影，不把缩放写入文档。
-
-**业务与渲染混合的功能（允许先保留为 Fabric 专用插件）**
-
-- `ObjectsHandler`：拆出增删、选择、组合、变换与文本样式命令；原生对象创建、渐变和坐标换算留在 Renderer。
-- `SceneHandler`：页面增删切换归文档与会话；旧模板读写归转换层；缩略图依赖导出能力。
-- `WorkareaHandler`：宽高和背景归页面，适配视口归会话，工作区绘制和容器监听归浏览器实现。
-- `ResizeHandler`：页面尺寸约束归命令，拖动条、指针监听和预览归交互层；结束才提交尺寸。
-- `GuidelinesHandler`：吸附计算读取统一几何，辅助线走覆盖层，不混入文档元素。
-- `RulerHandler`：刻度、参考线交互依赖视口与覆盖层；保持现有参考线不触发历史和保存的约定。
-- `ImageCropHandler`：裁剪参数与确认、取消归插件；[裁剪控制点](../../packages/core/src/handlers/cropping) 留在 Fabric 实现。
-- `ImageFiltersHandler`：插件保存滤镜参数，由引擎能力执行滤镜。
-- `ImageStrokeHandler`：描边参数归文档，透明轮廓计算及导出还原归图像实现。
-- `InpaintHandler`：工具模式和确认流程归插件，笔迹预览和蒙版生成依赖绘制能力。
-
-**渲染器和运行时基础设施**
-
-- `CustomHandler`：Fabric 控制点定制、旋转提示等留在 `FabricRenderer`；实例主题不能通过共享原型修改其他画布。
-- `EventHandler`：原生事件转换留在 Renderer，缩放、裁剪、选区和历史分发给对应插件，提示文案归 UI。
-- `RendererHandler`：图像、SVG 和导出限制检查归渲染器可选能力；旧画布 JSON 归兼容层，新文档序列化归 Core。
-- `Base` 与 `CustomCanvas`：用实例级插件上下文替代共享的 Fabric 基类；原生画布只暴露给对应的渲染实现和专用插件。
+其余能力都由 `editor.commands` 和 `FabricRenderer` 提供。
 
 插件安装前检查重复名称、命令冲突、依赖缺失和循环依赖。引擎不匹配或必需能力缺失时拒绝启用对应功能并报告原因；可选能力缺失时隐藏或禁用操作，保留原始数据。卸载按依赖逆序注销命令、事件、快捷键，取消未完成的帧与异步工作，最后释放渲染器。多次清理不得影响其他实例。
 

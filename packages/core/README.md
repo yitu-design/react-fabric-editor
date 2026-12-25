@@ -4,7 +4,6 @@
 
 - `@ydesign/core`：默认入口，包含无头内核、`FabricRenderer` 和 Fabric 插件
 - `@ydesign/core/headless`：无 DOM、无 Fabric 的内核，适合服务端、测试和自定义渲染器
-- `@ydesign/core/legacy`：旧版 `Editor + Handlers`，只给尚未迁移的界面使用
 
 存储格式见 [document-schema.md](../../docs/architecture/document-schema.md)。结构定义在 [`@ydesign/schema`](../schema)，本包从现有入口再导出类型。`schemaVersion` 为 `2.1.0`，`2.0.0` 文件仍可读取。
 
@@ -218,7 +217,7 @@ const plugin = defineFabricPlugin({
 | `src/plugin/` | 插件运行时 |
 | `src/plugins/` | 通用插件与 Fabric 插件 |
 | `src/renderer/` | `Renderer` 接口与 `FabricRenderer` |
-| `src/legacy.ts` | 旧 Editor 入口 |
+| `src/handlers/` | Fabric 插件内部使用的画布交互，不对外导出 |
 
 示例：仓库根目录运行 `pnpm dev:v2`。
 

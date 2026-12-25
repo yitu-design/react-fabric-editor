@@ -3,7 +3,6 @@
  * 核心不变量：文档模型描述的几何，必须与画布上看到的几何一致。
  */
 import { FabricRenderer, createCustomPlugin, createDrawPlugin, createInpaintPlugin, createShapeControlsPlugin, createGuidelinesPlugin, createImageCropPlugin, createWorkareaPlugin } from '@ydesign/core';
-import { createEventPlugin, createZoomPlugin } from '@ydesign/core/legacy';
 import { createEditor, createFabricEffectsPlugin, getElementBounds, getElementCorners, getLineEndpoints, type CreateEditorOptions, type EditorPlugin, type HeadlessEditor } from '@ydesign/core/headless';
 import { ActiveSelection, Ellipse, Gradient, Group, Path, Polygon, Rect, Textbox, type FabricObject } from 'fabric';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -1009,14 +1008,6 @@ describe('真实画布：滚轮缩放与平移', () => {
     expect(viewport(editor)).toMatchObject({ x: VIEW_W / 2 - 1440, y: VIEW_H / 2 - 960 + 20 });
     wheel(canvas, { deltaX: -99999, deltaY: -99999 });
     expect(viewport(editor)).toMatchObject({ x: VIEW_W / 2, y: VIEW_H / 2 });
-  });
-
-  it('与旧版 fabric-event / fabric-zoom 插件同时启用时不会重复缩放', async () => {
-    const { canvas } = setup([createWorkareaPlugin(), createZoomPlugin(), createEventPlugin()]);
-    await flush();
-    const before = canvas.getZoom();
-    wheel(canvas, { deltaY: -100, metaKey: true });
-    expect(canvas.getZoom()).toBeCloseTo(before * 0.999 ** -100, 6);
   });
 });
 

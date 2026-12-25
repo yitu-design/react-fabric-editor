@@ -90,13 +90,12 @@ core 的快捷键监听 `window`。同一页面有多个编辑器时，`Store.bi
 - 已提交的文档不可变。core 每次提交只替换改动的元素及其所在页面，其余引用不变，历史也直接保存这些引用。不能原地修改 `getState()` 返回的对象。
 - 公开函数返回文档类型时显式标注 `@ydesign/core` 导出的类型。靠推断会让声明文件引用本包未依赖的 `@ydesign/schema`，使用者拿到的类型会变成 `any`。`apps/demo-v2/src/commands.types.ts` 负责检查。
 - 新增弹层组件时，把 `useThemeScopeAttributes()` 展开到 Portal 根节点，否则弹层不会跟随实例主题。暗色样式用 `dark:`，不要写 `.dark &`。
-- 不引用 `@ydesign/core/legacy`。
+- 新增公开子路径时要在 `package.json` 的 `exports` 里单独列出，并写进 README。不使用通配路径。
 - 上传、PSD 和云端保存留在宿主应用。
 
 ## 已知缺口
 
 - 组内图片不能裁剪或铺满页面，需要先解组。
 - `EditorThemeScope` 不支持嵌套，也不改变画布内选框的颜色。标尺会跟随实例明暗。
-- `Store` 和 `SidePanel` 还没有用上 `hooks/ui-config.ts` 里的 `resolveSections`、`resolveToolbarSlots`。
 
 正式界面的浏览器测试：[`toolbar.browser.test.tsx`](../../apps/demo/tests/toolbar.browser.test.tsx) 覆盖工具栏、图片组、折叠、重渲染和实例主题，[`interactions.browser.test.tsx`](../../apps/demo/tests/interactions.browser.test.tsx) 覆盖拖动、绘制和消除笔。

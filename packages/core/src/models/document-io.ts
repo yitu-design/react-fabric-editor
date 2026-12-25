@@ -1,4 +1,4 @@
-import { deepClone } from '../document/document';
+import { deepClone } from '../utils/clone';
 import {
   SCHEMA_VERSION,
   UnsupportedSchemaVersionError,

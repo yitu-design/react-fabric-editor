@@ -14,8 +14,7 @@
  * - showGuidelines() / hideGuidelines() / clearGuidelines()
  * - hasGuidelines()
  */
-import Base from './Base';
-import { HandlersOptions } from '../common';
+import Base, { type HandlersOptions } from './Base';
 import { Line, Point, Color } from 'fabric';
 import { nanoid } from 'nanoid';
 import type { TPointerEventInfo } from 'fabric';

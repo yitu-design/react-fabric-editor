@@ -129,12 +129,5 @@ export function createDesignEditorApp({
 
   root.render(<DesignEditorApp store={store} sections={sections} />);
 
-  // 初始化一个空白页面并清除历史记录
-  // store.addPage();
-  // store.history.clear();
-
   return { store, root };
 }
-
-/** createDesignEditorApp 的别名，用于演示场景 */
-export const createDemoApp = createDesignEditorApp;

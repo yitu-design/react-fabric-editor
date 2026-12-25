@@ -1,4 +1,4 @@
-import { deepClone } from '../document/document';
+import { deepClone } from '../utils/clone';
 import { collectFontFamilies, getMissingFonts, listFonts, type FontOption } from '../models/fonts';
 import type { FontResource } from '../models/schema';
 import { definePlugin, type EditorPlugin } from '../plugin/types';

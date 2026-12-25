@@ -3,20 +3,20 @@
 ## 接手记录（唯一进度来源）
 
 - **最终目标**：先完成 `@ydesign/core` 重构，再完成 `@ydesign/react-editor` 重构。系统稳定后两个包都发布 v1.0.0，因此现在确定的公开 API 须保持稳定。每次关键修改都提交 Git 并同步文档。
-- **当前阶段**：2026-12-25，**默认 React UI 已切到 v2**。`@ydesign/react-editor`、`apps/demo`、`apps/demo-iframe` 和六套脚手架模板不再使用 `@ydesign/core/legacy`、mobx-state-tree 和 `CanvasView`。应用户要求一次切换，没有保留兼容层，提交 `d556484`。
+- **当前阶段**：2026-12-25，**默认 React UI 已切到 v2**。`@ydesign/react-editor`、`apps/demo`、`apps/demo-iframe` 和六套脚手架模板不再使用旧 core、mobx-state-tree 和 `CanvasView`。应用户要求一次切换，没有保留兼容层，提交 `d556484`。
 - **当前唯一写入方**：`editor.commands`。MobX 只保存侧栏状态和公共字体目录，见 [React Editor UI 架构](./react-editor-ui.md)。
-- **公开 API**：内置命令的签名以 [`EditorCommands`](../../packages/core/src/plugin/commands.ts) 为准，注册时按它校验。`@ydesign/core` 根入口只导出 v2 使用的 Fabric 插件，其余旧 Handler 包装插件只在 `/legacy`。`get:fabric-*` 命令已删除。
+- **公开 API**：内置命令的签名以 [`EditorCommands`](../../packages/core/src/plugin/commands.ts) 为准，注册时按它校验。`@ydesign/core` 只导出 v2 使用的 Fabric 插件，`/legacy` 入口、旧 `Editor` 和旧 Handler 已删除。`@ydesign/react-editor` 的子路径逐个列在 `package.json` 的 `exports`，未列出的文件不公开。
 - **已验证**：
-  - `pnpm test`：`schema` 5、`core` 131、`react-editor` 5、`psd-import` 4，全部通过。
+  - `pnpm test`：`schema` 5、`core` 122、`react-editor` 4、`psd-import` 4，全部通过。
   - `pnpm typecheck` 全部通过。`create-ydesign` 测试 2 项、`demo-iframe` 测试 3 项通过。
   - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：35 项通过，覆盖同页多编辑器的尺寸拖动条、标尺明暗、标尺光标与参考线、形状面板与图形工具栏、完整布局下的工具折叠、图片组工具、实例级主题、改属性时工具栏不重建、「更多」弹层保持打开、侧栏不重渲染、拖动与绘制元素、标尺与参考线、消除笔、多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复、初始海报、裁剪完成与取消、单个文字和文字组的工具栏、实例级 `toolbars` 隔离、滤镜和 `PagesTimeline` 新增页。
-  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo-v2 test:browser`：124 项通过。
+  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo-v2 test:browser`：123 项通过。
   - 六套脚手架模板用本地打包的 `schema`、`core`、`react-editor` 安装并构建成功，浏览器打开后画布和工具栏正常、无报错。这是手工验证，没有加入自动测试。npm 上的 `latest` 仍是旧版，两个包发布前，直接用脚手架生成的项目不可用。
 - **未验证**：
   - 消除笔的服务端修复请求。
   - 登录后的云端保存、上传和远程模板。
 - **已知缺口**：界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。线上无旧版设计稿，v1.0.0 按全新版本推进，不再考虑旧格式兼容。
-- **下一项最小任务**：v1.0.0 发布前检查：逐个核对两个包的公开导出，删掉不打算长期维护的入口，再做一次发布演练。
+- **下一项最小任务**：v1.0.0 发布演练：公开导出已清理，接下来把两个包打包，装到全新项目里完整跑一遍。
 - **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)。
 
@@ -72,7 +72,7 @@ pnpm --filter demo typecheck
 
 **未通过，不作为兼容规范**：前四项在浏览器中用 `[P0 缺陷]` 标记，默认以 `it.fails` 执行而非跳过。修复时先用严格模式确认预期，再移除对应标记。
 
-- [ ] [文档转换](../../packages/core/src/document/document.ts) 将不存在的裁剪框输出为 `{}`，重新加载时非活动页补缩略图会触发 Fabric `clipPath._set is not a function`。
+- [ ] 文档转换（已删除） 将不存在的裁剪框输出为 `{}`，重新加载时非活动页补缩略图会触发 Fabric `clipPath._set is not a function`。
 - [ ] [Store](../../packages/react-editor/src/store/store.ts) 的 `_loadJSONReplace` 未恢复 `custom`，首次加载再导出得到 `null`。
 - [ ] `_loadTemplateData` 按活动页字体覆盖文档字体，仅非活动页使用的 `Arial` 从 `fonts` 中消失。
 - [ ] [iframe bridge](../../apps/demo-iframe/src/bridge.ts) 仅跟踪 `store.objects` 引用。编辑后镜像已有 `left: 42`，宿主在 2 秒内未收到 `change`。
@@ -82,7 +82,7 @@ pnpm --filter demo typecheck
 
 ## P1 在 Core 内建立数据同步、插件和渲染协议
 
-**前置**：P0 的旧输入、输出和公开入口可复查。起点是 [公共类型](../../packages/core/src/common/interfaces.ts)、[文档层](../../packages/core/src/document/document.ts)、[Editor](../../packages/core/src/editor.ts)、[State](../../packages/core/src/state.ts) 和 [EventManager](../../packages/core/src/event-manager.ts)。
+**前置**：P0 的旧输入、输出和公开入口可复查。起点是 公共类型（已删除）、文档层（已删除）、Editor（已删除）、State（已删除） 和 [EventManager](../../packages/core/src/event-manager.ts)。
 
 - [x] **P1.1 数据协议**：新增与 Fabric 无关的版本化文档，先覆盖页、矩形、组和必要资源引用。明确坐标原点、角度方向与中心、父子坐标、宽高与缩放、翻转、裁剪坐标和文本单位。用可计算的输入和期望值固定规则。
 - [x] **P1.2 边界转换**：旧读入器将 `workarea` 映射为页面属性；旧写出器按 P0 契约还原，不在原对象上修改。未知字段、未知元素保留并标记，不能安全处理的版本明确拒绝且不改变当前文档。新格式通过显式入口选择。
@@ -96,7 +96,7 @@ pnpm --filter demo typecheck
 
 ## P2 用矩形验证默认 Fabric 和自定义 Renderer
 
-**前置**：P1 协议可独立运行。对照 [ObjectsHandler](../../packages/core/src/handlers/ObjectsHandler.ts)、[EventHandler](../../packages/core/src/handlers/EventHandler.ts)、[AnglePicker](../../packages/react-editor/src/toolbar/angle-picker.tsx) 和 CanvasView（已删除）。
+**前置**：P1 协议可独立运行。对照 ObjectsHandler（已删除）、EventHandler（已删除）、[AnglePicker](../../packages/react-editor/src/toolbar/angle-picker.tsx) 和 CanvasView（已删除）。
 
 - [x] **P2.1 内置与注入**：在 Core 的 `renderer/fabric/` 实现默认 `FabricRenderer` 的矩形渲染。用一个只记录变更并能模拟输入的测试 Renderer 验证注入，无须开发或发布 SVG 引擎。两条路径共用同一套文档、命令、通用插件和选择器。
 - [x] **P2.2 两种输入**：工具栏输入角度和指针拖拽共用变换命令。移动按帧预览，结束提交一次，取消恢复初始状态。回写的原生事件不得再次产生用户命令。
@@ -113,7 +113,7 @@ pnpm --filter demo typecheck
 
 ## P3 按依赖迁移插件与多页历史
 
-**前置**：P2 的 Fabric 交互和自定义 Renderer 注入验证通过。按[职责索引](./README.md#handler-迁移索引)拆分 [Handler](../../packages/core/src/handlers)，对照 [文档时间线](../../packages/core/src/document/history.ts)、[页内历史](../../packages/core/src/handlers/HistoryHandler.ts) 和 [MST 协调逻辑](../../packages/react-editor/src/store/store.ts)。
+**前置**：P2 的 Fabric 交互和自定义 Renderer 注入验证通过。按[职责索引](./README.md#handler-迁移索引)拆分 [Handler](../../packages/core/src/handlers)，对照 文档时间线（已删除）、页内历史（已删除） 和 [MST 协调逻辑](../../packages/react-editor/src/store/store.ts)。
 
 - [x] **P3.1 通用编辑**：迁移选择、变换、组合、锁定、图层、对齐、视口和快捷键。校验组与叶子选区、隐藏和图层排序；辅助对象不参与用户图层索引。
 - [x] **P3.2 页面和历史**：统一页面增删、移动、替换与元素操作的时间线。切页前处理裁剪和暂态，复原时按目标页 ID 恢复。一次批量编辑只记一项，撤销后新编辑清空重做分支。
@@ -146,7 +146,7 @@ pnpm --filter demo typecheck
 
 - [x] **P5.1 发布前验证**：用独立消费项目验证 `@ydesign/core` 默认创建 Fabric 和内置插件，也能接收自定义 `renderer`。再从 `@ydesign/core/headless` 注入测试 Renderer，仅使用通用插件，检查构建产物、运行时依赖图与类型声明均不引入 Fabric。核对子路径和旧入口均可解析。Fabric 仍是 Core 的安装依赖，本轮不要求从安装树中移除。
 - [x] **P5.2 集成回归**：重跑 P0 样例，验证 Demo、iframe、JS/TS 脚手架、PSD 和证件照路径。对单页、工程、草稿分别做旧读新写再旧读，记录无法无损降级的功能。
-- [x] **P5.3 切换与弃用**（默认入口已切换；经用户确认不保留 React 侧兼容层，`@ydesign/core/legacy` 仍在，弃用时间未定）：附迁移示例和旧入口映射，先切默认实现并保留显式旧入口。另行确认弃用版本、窗口、剩余调用方和回退条件后才能移除。不得在同一次切换中删除兼容层。
+- [x] **P5.3 切换与弃用**（默认入口已切换；经用户确认不保留 React 侧兼容层，`@ydesign/core/legacy` 已于 2026-12-25 经用户确认删除）：附迁移示例和旧入口映射，先切默认实现并保留显式旧入口。另行确认弃用版本、窗口、剩余调用方和回退条件后才能移除。不得在同一次切换中删除兼容层。
 
 **验收证据**：归档构建结果、消费者依赖检查、旧工程往返记录和回退演练。当前仓库已有 `pnpm typecheck`、`pnpm build:libs`、`pnpm --filter @ydesign/psd-import test`；它们分别检查类型、当前库构建和 PSD 转换，不代替 Renderer 注入、浏览器或消费者验收。新增脚本在实际落地后再记录。
 

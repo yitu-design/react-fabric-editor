@@ -9,35 +9,9 @@ import {
   speechBubblePath,
   crossPath,
 } from '@/utils/figure-to-svg';
-type XY = { x: number; y: number };
-
-export const enum ShapePathFormulasKeys {
-  ROUND_RECT = 'roundRect',
-  ROUND_RECT_DIAGONAL = 'roundRectDiagonal',
-  ROUND_RECT_SINGLE = 'roundRectSingle',
-  ROUND_RECT_SAMESIDE = 'roundRectSameSide',
-  CUT_RECT_DIAGONAL = 'cutRectDiagonal',
-  CUT_RECT_SINGLE = 'cutRectSingle',
-  CUT_RECT_SAMESIDE = 'cutRectSameSide',
-  MESSAGE = 'message',
-  ROUND_MESSAGE = 'roundMessage',
-  L = 'L',
-  RING_RECT = 'ringRect',
-  PLUS = 'plus',
-  TRIANGLE = 'triangle',
-  PARALLELOGRAM_LEFT = 'parallelogramLeft',
-  PARALLELOGRAM_RIGHT = 'parallelogramRight',
-  TRAPEZOID = 'trapezoid',
-  BULLET = 'bullet',
-  INDICATOR = 'indicator',
-}
-
 export interface PathPoolItem {
   viewBox: [number, number];
   path: string;
-  special?: boolean;
-  pathFormula?: ShapePathFormulasKeys;
-  outlined?: boolean;
   /** `rect` 插入为矩形元素，圆角可调；其余插入为图形元素 */
   type?: 'rect';
   /** 矩形圆角，占短边的比例 */
@@ -169,27 +143,22 @@ export const PathShapeLibs: PathListItem[] = [
       {
         viewBox: [200, 200],
         path: 'M 50 0 L 200 0 L 150 200 L 0 200 L 50 0 Z',
-        pathFormula: ShapePathFormulasKeys.PARALLELOGRAM_LEFT,
       },
       {
         viewBox: [200, 200],
         path: 'M 0 0 L 150 0 L 200 200 L 50 200 L 0 0 Z',
-        pathFormula: ShapePathFormulasKeys.PARALLELOGRAM_RIGHT,
       },
       {
         viewBox: [200, 200],
         path: 'M 50 0 L 150 0 L 200 200 L 0 200 L 50 0 Z',
-        pathFormula: ShapePathFormulasKeys.TRAPEZOID,
       },
       {
         viewBox: [200, 200],
         path: 'M 100 0 L 0 50 L 0 200 L 200 200 L 200 50 L 100 0 Z',
-        pathFormula: ShapePathFormulasKeys.BULLET,
       },
       {
         viewBox: [200, 200],
         path: 'M 200 100 L 150 0 L 0 0 L 50 100 L 0 200 L 150 200 L 200 100 Z',
-        pathFormula: ShapePathFormulasKeys.INDICATOR,
       },
       {
         viewBox: [200, 200],
@@ -258,12 +227,10 @@ export const PathShapeLibs: PathListItem[] = [
       {
         viewBox: [200, 200],
         path: 'M 0 0 L 0 200 L 200 200 L 200 140 L 60 140 L 60 0 L 0 0 Z',
-        pathFormula: ShapePathFormulasKeys.L,
       },
       {
         viewBox: [200, 200],
         path: 'M0 0 L200 0 L200 200 L0 200 L0 0 Z M50 50 L50 150 L150 150 L150 50 Z',
-        pathFormula: ShapePathFormulasKeys.RING_RECT,
       },
       {
         viewBox: [200, 200],
@@ -272,7 +239,6 @@ export const PathShapeLibs: PathListItem[] = [
       {
         viewBox: [200, 200],
         path: 'M 70 0 L 70 70 L 0 70 L 0 130 L 70 130 L 70 200 L 130 200 L 130 130 L 200 130 L 200 70 L 130 70 L 130 0 L 70 0 Z',
-        pathFormula: ShapePathFormulasKeys.PLUS,
       },
       {
         viewBox: [200, 200],
@@ -281,12 +247,10 @@ export const PathShapeLibs: PathListItem[] = [
       {
         viewBox: [200, 200],
         path: 'M 0 0 L 200 0 L 200 160 L 100 160 L 60 200 L 60 160 L 0 160 Z',
-        pathFormula: ShapePathFormulasKeys.MESSAGE,
       },
       {
         viewBox: [200, 200],
         path: 'M 0 40 Q 0 0 40 0 L 160 0 Q 200 0 200 40 L 200 120 Q 200 160 160 160 L 100 160 L 60 200 L 60 160 L 40 160 Q 0 160 0 120 L 0 40 Z',
-        pathFormula: ShapePathFormulasKeys.ROUND_MESSAGE,
       },
       {
         viewBox: [200, 200],
@@ -328,13 +292,9 @@ export const PathShapeLibs: PathListItem[] = [
 export type LinePoint = '' | 'arrow' | 'dot';
 
 export interface LinePoolItem {
-  path: string;
   style: 'solid' | 'dashed';
+  /** 起点和终点的样式 */
   points: [LinePoint, LinePoint];
-  data: XY[];
-  isBroken?: boolean;
-  isCurve?: boolean;
-  isCubic?: boolean;
 }
 
 export interface PresetLine {
@@ -342,103 +302,15 @@ export interface PresetLine {
   children: LinePoolItem[];
 }
 
-export const LinePoolItems: LinePoolItem[] = [
-  {
-    path: 'M 0 0 L 20 20',
-    style: 'solid',
-    points: ['', ''],
-    data: [
-      { x: 0, y: 0 },
-      { x: 200, y: 0 },
-    ],
-  },
-];
-
 export const PathLineLibs: PresetLine[] = [
   {
     name: '直线',
     children: [
-      {
-        path: 'M 0 0 L 20 20',
-        style: 'solid',
-        points: ['', ''],
-        data: [
-          { x: 0, y: 0 },
-          { x: 200, y: 0 },
-        ],
-      },
-      {
-        path: 'M 0 0 L 20 20',
-        style: 'dashed',
-        points: ['', ''],
-        data: [
-          { x: 0, y: 0 },
-          { x: 200, y: 0 },
-        ],
-      },
-      {
-        path: 'M 0 0 L 20 20',
-        style: 'solid',
-        points: ['', 'arrow'],
-        data: [
-          { x: 0, y: 0 },
-          { x: 200, y: 0 },
-        ],
-      },
-      {
-        path: 'M 0 0 L 20 20',
-        style: 'dashed',
-        points: ['', 'arrow'],
-        data: [
-          { x: 0, y: 0 },
-          { x: 200, y: 0 },
-        ],
-      },
-      {
-        path: 'M 0 0 L 20 20',
-        style: 'solid',
-        points: ['', 'dot'],
-        data: [
-          { x: 0, y: 0 },
-          { x: 200, y: 0 },
-        ],
-      },
-    ],
-  },
-  {
-    name: '折线、曲线',
-    children: [
-      {
-        path: 'M 0 0 L 0 20 L 20 20',
-        style: 'solid',
-        points: ['', 'arrow'],
-        isBroken: true,
-        data: [
-          { x: 0, y: 0 },
-          { x: 0, y: 100 },
-          { x: 200, y: 100 },
-        ],
-      },
-      {
-        path: 'M 0 0 Q 0 20 20 20',
-        style: 'solid',
-        points: ['', 'arrow'],
-        isCurve: true,
-        data: [
-          { x: 0, y: 0 },
-          { x: 200, y: 0 },
-        ],
-      },
-      {
-        path: 'M 0 0 C 20 0 0 20 20 20',
-        style: 'solid',
-        points: ['', 'arrow'],
-        isCubic: true,
-        data: [
-          { x: 0, y: 0 },
-          { x: 200, y: 0 },
-        ],
-      },
+      { style: 'solid', points: ['', ''] },
+      { style: 'dashed', points: ['', ''] },
+      { style: 'solid', points: ['', 'arrow'] },
+      { style: 'dashed', points: ['', 'arrow'] },
+      { style: 'solid', points: ['', 'dot'] },
     ],
   },
 ];

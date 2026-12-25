@@ -12,8 +12,6 @@ import { FabricRenderer } from '@ydesign/core';
 import {
   EditorProvider,
   EditorThemeScope,
-  resolveSections,
-  resolveToolbarSlots,
   useEditorState,
   useHistory,
   usePages,
@@ -128,12 +126,7 @@ describe('P5 端到端集成回归：子路径解析、零 Fabric 依赖图与 v
     });
     editor.commands.addGuide({ id: 'guide-1', axis: 'x', position: 400 });
 
-    // 4. React 无头 Hooks + UI 编排 + 实例级主题渲染
-    const sections = resolveSections([{ id: 'layers' }, { id: 'text' }], [{ id: 'text', order: -1 }]);
-    const slots = resolveToolbarSlots({ undo: true, redo: true }, { redo: false });
-    expect(sections.map(s => s.id)).toEqual(['text', 'layers']);
-    expect(slots).toEqual({ undo: true, redo: null });
-
+    // 4. React 无头 Hooks + 实例级主题渲染
     const html = renderToStaticMarkup(
       <EditorThemeScope preset="p5" mode="dark">
         <EditorProvider editor={editor}>

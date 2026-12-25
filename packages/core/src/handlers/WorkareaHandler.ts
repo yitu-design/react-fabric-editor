@@ -1,7 +1,6 @@
-import Base from './Base';
-import { HandlersOptions, ILayer } from '../common';
-import { Rect, iMatrix, Point, Gradient, TFiller } from 'fabric';
-import { throttle, debounce } from 'lodash-es';
+import Base, { type HandlersOptions } from './Base';
+import { Rect, iMatrix, Gradient, TFiller } from 'fabric';
+import { throttle } from 'lodash-es';
 
 /**
  * 工作区处理
@@ -11,7 +10,10 @@ class WorkareaHandler extends Base {
   public zoomRatio: number = 0.6;
   private resizeObserver!: ResizeObserver;
 
-  constructor(props: HandlersOptions) {
+  constructor(
+    props: HandlersOptions,
+    private readonly initial: { width: number; height: number; background: string | Record<string, unknown> }
+  ) {
     super(props);
     this.init();
   }
@@ -27,7 +29,7 @@ class WorkareaHandler extends Base {
   };
 
   _initWorkspace() {
-    const { width, height, background } = this.config.workareaConfig;
+    const { width, height, background } = this.initial;
     const workarea = new Rect({
       fill: typeof background === 'string' ? background : (new Gradient(background) as TFiller),
       width,
@@ -78,47 +80,9 @@ class WorkareaHandler extends Base {
     this.resizeObserver.observe(this.editor.canvasContainer);
   }
 
-  setSize({ width, height, isClear = false }: { width: number; height: number; isClear?: boolean }) {
-    this.canvas.discardActiveObject();
-    // 清除画布（保留 workarea）并重置背景色
-    if (isClear) {
-      const objects = this.canvas.getObjects().filter(obj => obj.id !== 'workarea');
-      objects.forEach(obj => this.canvas.remove(obj));
-      // 重置背景色为默认配置
-      const { background } = this.config.workareaConfig;
-      this.workarea.set('fill', typeof background === 'string' ? background : new Gradient(background));
-    }
-
-    // 与 ResizeHandler.minSize / maxSize 对齐，避免 API 设出不可用尺寸
-    const { minSize, maxSize } = this.editor.resizeHandler;
-    width = Math.max(minSize.width, Math.min(Math.round(width), maxSize.width));
-    height = Math.max(minSize.height, Math.min(Math.round(height), maxSize.height));
-
-    // 设置新尺寸
-    this.workarea.set({ width, height });
-    this.workarea.setCoords();
-
-    // 重新居中并适配
-    this.auto();
-
-    // 触发修改事件去修改UI层的值
-    this.editor.emit('workarea:changed', { target: this.workarea, action: 'workarea:resize' });
-  }
-
-  /**
-   * 实时的获取 workarea
-   * @returns Rect
-   */
-  getWorkarea() {
-    return this.canvas.getObjects().find(item => item.id === 'workarea');
-  }
-
   auto() {
     this.setZoomAuto(this.fitRatio * this.zoomRatio);
   }
-
-  // 防抖的auto
-  autoDebounce = debounce(this.auto, 600);
 
   /**
    * 将 workarea 的 left/top 归一化到 (0, 0)，同时补偿其他对象的坐标。
@@ -168,13 +132,6 @@ class WorkareaHandler extends Base {
       this.canvas.clipPath = cloned;
       this.canvas.requestRenderAll();
     });
-
-    this.state.setZoomRatio(scale); // 通知UI
-  }
-
-  one() {
-    this.setZoomAuto(1);
-    this.canvas.requestRenderAll();
   }
 
   setCenterFromObject(obj: Rect) {
@@ -190,26 +147,6 @@ class WorkareaHandler extends Base {
 
   destroy() {
     this.resizeObserver.unobserve(this.editor.canvasContainer);
-  }
-
-  setWorkareaBgColor(color: any, isHistory = true) {
-    // 看是不是渐变色
-    if (typeof color === 'object') {
-      this.workarea.set('fill', new Gradient(color));
-    } else {
-      this.workarea.set('fill', color);
-    }
-
-    this.canvas.requestRenderAll();
-
-    if (isHistory) {
-      this.editor.historyHandler.saveDebounced('update');
-    }
-  }
-
-  get options(): Required<ILayer> {
-    const options = this.workarea.toJSON();
-    return options as Required<ILayer>;
   }
 
   get fitRatio() {

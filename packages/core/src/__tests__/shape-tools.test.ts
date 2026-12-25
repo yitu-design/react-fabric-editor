@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createEditor, getDrawBox, getLineEndpoints, getLineGeometry, importDocument } from '../headless';
+import { createEditor, getDrawBox, getLineEndpoints, importDocument } from '../headless';
+import { getLineGeometry } from '../models/line';
 import { getStarInnerRatio, getStarPoints, movePathToOrigin } from '../models/shapes';
 
 const setup = () => {

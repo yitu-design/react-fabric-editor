@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import { deepClone } from '../document/document';
+import { deepClone } from '../utils/clone';
 import { detachFromGroup, getElementBounds, mirrorElement, roundGeometry, unionBounds } from '../models/geometry';
 import { normalizePaint } from '../models/paint';
 import {

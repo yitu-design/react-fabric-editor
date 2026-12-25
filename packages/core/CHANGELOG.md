@@ -4,7 +4,7 @@
 
 ### Major Changes
 
-- **破坏性变更**：公开入口改为 v2 内核。`@ydesign/core` 导出 `createEditor`、文档模型、命令、`FabricRenderer` 与 Fabric 插件；`@ydesign/core/headless` 不含 Fabric。旧版 `Editor + Handlers` 改到 `@ydesign/core/legacy`，新项目不要从根入口引用旧 API。
+- **破坏性变更**：公开入口改为 v2 内核。`@ydesign/core` 导出 `createEditor`、文档模型、命令、`FabricRenderer` 与 Fabric 插件；`@ydesign/core/headless` 不含 Fabric。旧版 `Editor + Handlers` 和 `@ydesign/core/legacy` 入口已删除，同时移除 `colord`、`gradient-parser`、`hotkeys-js`、`westures` 依赖。
 - **破坏性变更**：存储格式只接受 `schemaVersion` 主版本为 2 的 JSON。旧 Fabric JSON、`workarea` 信封和 `toLegacyJSON` 已删除。字段清单见文档数据格式说明。
 - 文档是唯一事实来源。插件通过命令改文档，渲染器只负责投影。默认安装历史、编辑、图形、文字、字体、参考线、视口和快捷键；Fabric 能力需显式传入插件。
 - 图片能力接到文档：滤镜覆盖旧版全集，未知 `type` 原样保存；消除笔提供 `startInpaint` / `exportInpaint` / `applyInpaintResult`，结果写回 `src` 并可撤销。
@@ -16,7 +16,9 @@
 - 文档类型改为从 `@ydesign/schema` 再导出。运行时辅助函数仍留在 core。
 - 画板裁剪工作区外内容时，选框和控制点仍绘制在裁剪之上。元素拖出画板后可以看见外框并拖回来。
 - `editor.commands`、`registerCommand` 和 `executeCommand` 按新增的 `EditorCommands` 接口检查类型，自定义命令可用声明合并扩展。
-- 根入口不再导出 `createZoomPlugin`、`createEventPlugin`、`createImageStrokePlugin`、`createImageFiltersPlugin`、`createFabricHandlerPlugins` 等旧 Handler 包装插件，仍可从 `/legacy` 导入。删除 `get:fabric-*` 命令。
+- 删除 `createZoomPlugin`、`createEventPlugin`、`createImageStrokePlugin`、`createImageFiltersPlugin`、`createFabricHandlerPlugins` 等旧 Handler 包装插件。Fabric 插件工厂不再接受 `config` 参数，画布尺寸和背景取自当前页。
+- 内部计算函数不再从入口导出，如 `normalizePaint`、`gradientToFabricOptions`、`resizeFromTopLeft`、`rotatePointAround`、`toInches`、`createFabricFilters`。
+- 删除 `get:fabric-*` 命令。
 - 新增 `cancelImageCrop`，放弃本次裁剪并还原图片，不产生历史。
 - `setSelectionStyle`、`setTextStyle`、`toggleTextStyle` 支持组内元素。样式和不透明度命令跳过锁定元素。
 

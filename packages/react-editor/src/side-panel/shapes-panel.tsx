@@ -10,16 +10,13 @@ import { useEditorState } from '../hooks';
 
 const FILL = '#cccccc';
 const marker = (point: LinePoint): LineMarker => (point === 'dot' ? 'circle' : point || 'none');
-// 文档模型只有直线，折线和曲线暂不提供
-const lines = PathLineLibs.flatMap(group => group.children)
-  .filter(line => !line.isBroken && !line.isCurve && !line.isCubic)
-  .map(({ points, style }) => ({
-    stroke: '#000000',
-    startMarker: marker(points[0]),
-    endMarker: marker(points[1]),
-    // 单位为线宽的倍数，与工具栏的虚线选项一致
-    strokeDash: style === 'dashed' ? [2, 1] : undefined,
-  })) satisfies Array<Partial<LineElement>>;
+const lines = PathLineLibs.flatMap(group => group.children).map(({ points, style }) => ({
+  stroke: '#000000',
+  startMarker: marker(points[0]),
+  endMarker: marker(points[1]),
+  // 单位为线宽的倍数，与工具栏的虚线选项一致
+  strokeDash: style === 'dashed' ? [2, 1] : undefined,
+})) satisfies Array<Partial<LineElement>>;
 
 const selectDrawing = (state: EditorSnapshot) => Boolean(state.session.overlay?.drawing);
 

@@ -9,8 +9,7 @@
  */
 import { Point } from 'fabric';
 
-import Base from './Base';
-import type { HandlersOptions } from '../common';
+import Base, { type HandlersOptions } from './Base';
 
 type XKey = 'left' | 'center' | 'right';
 type YKey = 'top' | 'center' | 'bottom';
@@ -88,22 +87,30 @@ class GuidelinesHandler extends Base {
     this._config = { ...this._config, ...partial };
   }
 
-  private bindCanvasEvents() {
-    const canvas = this.canvas;
-    canvas.on('object:moving', (e: any) => this.handleMoving(e));
-    canvas.on('after:render', () => {
-      if (!this._enabled) return;
-      this.drawLines();
-    });
-    canvas.on('mouse:up', () => {
-      this.verticalLines.length = 0;
-      this.horizontalLines.length = 0;
-      // 顶层画布有残留时补一帧，由 Fabric 清空
-      if (canvas.contextTopDirty) canvas.requestRenderAll();
-    });
+  destroy() {
+    this.canvas.off('object:moving', this.handleMoving);
+    this.canvas.off('after:render', this.handleRender);
+    this.canvas.off('mouse:up', this.handleMouseUp);
   }
 
-  private handleMoving(e: { target?: any }) {
+  private bindCanvasEvents() {
+    this.canvas.on('object:moving', this.handleMoving);
+    this.canvas.on('after:render', this.handleRender);
+    this.canvas.on('mouse:up', this.handleMouseUp);
+  }
+
+  private handleRender = () => {
+    if (this._enabled) this.drawLines();
+  };
+
+  private handleMouseUp = () => {
+    this.verticalLines.length = 0;
+    this.horizontalLines.length = 0;
+    // 顶层画布有残留时补一帧，由 Fabric 清空
+    if (this.canvas.contextTopDirty) this.canvas.requestRenderAll();
+  };
+
+  private handleMoving = (e: { target?: any }) => {
     if (!this._enabled) return;
     const active = e.target;
     if (!active) return;
@@ -190,7 +197,7 @@ class GuidelinesHandler extends Base {
       ny = bestY.targetValue + offset;
     }
     active.setPositionByOrigin(new Point(nx, ny), 'center', 'center');
-  }
+  };
 
   private drawLines() {
     if (this.verticalLines.length === 0 && this.horizontalLines.length === 0) return;

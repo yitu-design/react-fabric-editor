@@ -2,12 +2,12 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   GEOMETRY_EPSILON,
   createEditor,
-  getElementCenter,
   selectSelectionAngle,
   type ChangeSet,
   type Renderer,
   type RendererInput,
 } from '../headless';
+import { getElementCenter } from '../plugins/transform';
 import { FabricRenderer } from '../renderer/fabric/fabric-renderer';
 import { defineFabricPlugin } from '../renderer/fabric/fabric-plugin';
 

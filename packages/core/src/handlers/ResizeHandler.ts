@@ -1,6 +1,5 @@
-import Base from './Base';
+import Base, { type HandlersOptions } from './Base';
 
-import type { HandlersOptions } from '../common';
 import { throttle, type DebouncedFunc } from 'lodash-es';
 
 type IPosition = 'left' | 'right' | 'top' | 'bottom';
@@ -121,8 +120,9 @@ class ResizeHandler extends Base {
 
   // 拖拽更新控制条及画布
   onDragging(e: MouseEvent | TouchEvent) {
-    if (this.isDragging && this.dragEl) {
-      const workspace = this.editor.workareaHandler?.workarea;
+    const { workareaHandler } = this.editor;
+    if (this.isDragging && this.dragEl && workareaHandler) {
+      const workspace = workareaHandler.workarea;
       const viewportTransform = this.canvas.viewportTransform;
       const [scaleX, , , scaleY] = viewportTransform || [];
       const { clientX, clientY } = this._getPointerFromEvent(e);
@@ -190,7 +190,7 @@ class ResizeHandler extends Base {
       }
 
       // 这里如果不设置局中的话，控制器位置会有问题，但是设置的话，画布放大后，再去控制尺寸控制器，会有一个跳动
-      this.editor.workareaHandler.setCenterFromObject(workspace);
+      workareaHandler.setCenterFromObject(workspace);
       workspace.clone([]).then(cloned => {
         this.canvas.clipPath = cloned;
         this.canvas.requestRenderAll();
@@ -278,6 +278,8 @@ class ResizeHandler extends Base {
     const barList = Object.values(this.bars);
 
     const handleDragStart = (bar: HTMLElement, e: MouseEvent | TouchEvent) => {
+      const workspace = this.editor.workareaHandler?.workarea;
+      if (!workspace) return;
       e.preventDefault(); // 阻止触屏滚动
       this.isDragging = true;
       this.dragEl = bar;
@@ -287,7 +289,6 @@ class ResizeHandler extends Base {
       // 从缓存中读取当前 translate 值
       const translate = this.barTranslates[bar.dataset.position!] || { x: 0, y: 0 };
       this.barOffset = { x: translate.x, y: translate.y };
-      const workspace = this.editor.workareaHandler?.workarea;
       const { width, height, left, top } = workspace;
       this.wsOffset = { width, height, left, top };
     };
@@ -301,7 +302,6 @@ class ResizeHandler extends Base {
         this.canvas.defaultCursor = 'default';
 
         this.editor.workareaHandler?.auto(); // 适配画布
-        this.editor.historyHandler?.save('update'); // 保存一个记录
         const workarea = this.editor.workareaHandler?.workarea;
         if (workarea) {
           this.editor.emit('workarea:changed', { target: workarea, action: 'workarea:resize' });

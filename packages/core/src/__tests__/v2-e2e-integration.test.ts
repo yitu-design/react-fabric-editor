@@ -3,8 +3,6 @@ import { createEditor, createFabricEffectsPlugin } from '../headless';
 import { FabricRenderer } from '../renderer/fabric/fabric-renderer';
 import {
   createGuidelinesPlugin,
-  createImageFiltersPlugin,
-  createImageStrokePlugin,
   createRulerPlugin,
 } from '../plugins/fabric/handlers';
 
@@ -18,8 +16,6 @@ describe('v2 全功能端到端集成测试（对齐 demo-v2 所有功能点）'
         createFabricEffectsPlugin(),
         createGuidelinesPlugin(),
         createRulerPlugin(),
-        createImageStrokePlugin(),
-        createImageFiltersPlugin(),
       ],
     });
 

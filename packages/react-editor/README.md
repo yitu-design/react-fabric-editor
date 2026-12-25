@@ -42,8 +42,6 @@ npm install @ydesign/react-editor react react-dom mobx mobx-react-lite styled-co
 import '@ydesign/react-editor/ui.css';
 ```
 
-`@ydesign/react-editor/style.css` 指向同一个文件，两个路径都可用。
-
 ## 快速开始
 
 ### 组件拼装（推荐）
@@ -101,7 +99,7 @@ const { store, root } = createDesignEditorApp({
 });
 ```
 
-包含侧边栏、工具栏、画布、缩放、页条和 PNG 下载按钮。`createDemoApp` 是它的别名。
+包含侧边栏、工具栏、画布、缩放、页条和 PNG 下载按钮。
 
 ### CDN / UMD
 
@@ -109,7 +107,7 @@ const { store, root } = createDesignEditorApp({
 <link rel="stylesheet" href="./style.css" />
 <script src="./react-editor.bundle.js"></script>
 <script>
-  const { store } = window.YDesignEditor.createDemoApp({
+  const { store } = window.YDesignEditor.createDesignEditorApp({
     container: document.getElementById('app'),
     key: 'YOUR_LICENSE_KEY',
   });
@@ -411,12 +409,15 @@ translate('sidePanel.text');
 | `/hooks` | 状态 Hooks、`EditorCanvas`、`EditorThemeScope` |
 | `/canvas/workspace` | `Workspace` |
 | `/side-panel`、`/toolbar`、`/pages-timeline` | 界面组件 |
-| `/toolbar/*`、`/components/*`、`/utils/*` | 单个控件和工具函数 |
+| `/toolbar/zoom-buttons`、`/toolbar/ruler-button` | 缩放和标尺按钮 |
+| `/side-panel/upload-panel` | 上传函数与上传素材 |
+| `/components/ui/*` | 基础控件，如 `button`、`dialog`、`color-picker` |
+| `/utils/fonts`、`/utils/l10n`、`/utils/unit` | 字体、多语言和单位换算 |
 | `/theme`、`/config` | 主题、多语言与形状库 |
-| `/ui.css`、`/style.css` | 样式 |
+| `/ui.css` | 样式 |
 | `/bundle` | UMD 单文件 |
 
-完整列表见 [`package.json`](./package.json) 的 `exports`。
+入口逐个列出，完整列表见 [`package.json`](./package.json) 的 `exports`。不在其中的文件是内部实现，不能导入。
 
 ## 构建产物
 
@@ -445,6 +446,10 @@ pnpm add @ydesign/core
 | `mobx-state-tree` 依赖 | 删除 |
 | `store.selectedElements` 返回 Fabric 对象 | 返回文档元素；渲染用 `useSelection(store)` |
 | `@ydesign/react-editor/canvas-view` | `@ydesign/react-editor/hooks` |
+| `@ydesign/react-editor/style.css` | `@ydesign/react-editor/ui.css` |
+| `@ydesign/react-editor/pages` | `@ydesign/react-editor/pages-timeline` |
+| `createDemoApp` | `createDesignEditorApp` |
+| 从 `/model/store` 导入字体函数 | 从 `/utils/fonts` 导入 |
 | `store.addElement(json)` | `commands.addText` / `addShape` / `addImage` 等 |
 | `store.set(patch)` | `commands.setSelectionStyle` / `updateElement` |
 | `store.selectElements(ids)` | `commands.select(ids)` |

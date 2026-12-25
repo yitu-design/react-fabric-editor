@@ -49,63 +49,37 @@
       "import": "./dist/app.js",
       "types": "./dist/app.d.ts"
     },
-    "./bundle": {
-      "import": "./dist/react-editor.bundle.js",
-      "default": "./dist/react-editor.bundle.js"
-    },
-    "./style.css": "./dist/style.css",
-    "./ui.css": "./dist/style.css",
-    "./config": {
-      "import": "./dist/config.js",
-      "types": "./dist/config.d.ts"
+    "./model/store": {
+      "import": "./dist/model/store.js",
+      "types": "./dist/model/store.d.ts"
     },
     "./hooks": {
       "import": "./dist/hooks/index.js",
       "types": "./dist/hooks/index.d.ts"
     },
-    "./canvas/*": {
-      "import": "./dist/canvas/*.js",
-      "types": "./dist/canvas/*.d.ts"
-    },
-    "./components/*": {
-      "import": "./dist/components/*.js",
-      "types": "./dist/components/*.d.ts"
-    },
-    "./model/*": {
-      "import": "./dist/model/*.js",
-      "types": "./dist/model/*.d.ts"
-    },
-    "./hooks/*": {
-      "import": "./dist/hooks/*.js",
-      "types": "./dist/hooks/*.d.ts"
-    },
-    "./utils": {
-      "import": "./dist/utils/index.js",
-      "types": "./dist/utils/index.d.ts"
-    },
-    "./utils/*": {
-      "import": "./dist/utils/*.js",
-      "types": "./dist/utils/*.d.ts"
-    },
-    "./toolbar": {
-      "import": "./dist/toolbar/toolbar.js",
-      "types": "./dist/toolbar/toolbar.d.ts"
-    },
-    "./toolbar/*": {
-      "import": "./dist/toolbar/*.js",
-      "types": "./dist/toolbar/*.d.ts"
+    "./canvas/workspace": {
+      "import": "./dist/canvas/workspace.js",
+      "types": "./dist/canvas/workspace.d.ts"
     },
     "./side-panel": {
       "import": "./dist/side-panel/index.js",
       "types": "./dist/side-panel/index.d.ts"
     },
-    "./side-panel/*": {
-      "import": "./dist/side-panel/*.js",
-      "types": "./dist/side-panel/*.d.ts"
+    "./side-panel/upload-panel": {
+      "import": "./dist/side-panel/upload-panel.js",
+      "types": "./dist/side-panel/upload-panel.d.ts"
     },
-    "./pages": {
-      "import": "./dist/pages/index.js",
-      "types": "./dist/pages/index.d.ts"
+    "./toolbar": {
+      "import": "./dist/toolbar/toolbar.js",
+      "types": "./dist/toolbar/toolbar.d.ts"
+    },
+    "./toolbar/ruler-button": {
+      "import": "./dist/toolbar/ruler-button.js",
+      "types": "./dist/toolbar/ruler-button.d.ts"
+    },
+    "./toolbar/zoom-buttons": {
+      "import": "./dist/toolbar/zoom-buttons.js",
+      "types": "./dist/toolbar/zoom-buttons.d.ts"
     },
     "./pages-timeline": {
       "import": "./dist/pages-timeline.js",
@@ -115,6 +89,76 @@
       "import": "./dist/theme/index.js",
       "types": "./dist/theme/index.d.ts"
     },
+    "./config": {
+      "import": "./dist/config.js",
+      "types": "./dist/config.d.ts"
+    },
+    "./utils/fonts": {
+      "import": "./dist/utils/fonts.js",
+      "types": "./dist/utils/fonts.d.ts"
+    },
+    "./utils/l10n": {
+      "import": "./dist/utils/l10n.js",
+      "types": "./dist/utils/l10n.d.ts"
+    },
+    "./utils/unit": {
+      "import": "./dist/utils/unit.js",
+      "types": "./dist/utils/unit.d.ts"
+    },
+    "./components/ui/button": {
+      "import": "./dist/components/ui/button.js",
+      "types": "./dist/components/ui/button.d.ts"
+    },
+    "./components/ui/color-picker": {
+      "import": "./dist/components/ui/color-picker.js",
+      "types": "./dist/components/ui/color-picker.d.ts"
+    },
+    "./components/ui/dialog": {
+      "import": "./dist/components/ui/dialog.js",
+      "types": "./dist/components/ui/dialog.d.ts"
+    },
+    "./components/ui/discrete-slider": {
+      "import": "./dist/components/ui/discrete-slider.js",
+      "types": "./dist/components/ui/discrete-slider.d.ts"
+    },
+    "./components/ui/dropdown-menu": {
+      "import": "./dist/components/ui/dropdown-menu.js",
+      "types": "./dist/components/ui/dropdown-menu.d.ts"
+    },
+    "./components/ui/input": {
+      "import": "./dist/components/ui/input.js",
+      "types": "./dist/components/ui/input.d.ts"
+    },
+    "./components/ui/popover": {
+      "import": "./dist/components/ui/popover.js",
+      "types": "./dist/components/ui/popover.d.ts"
+    },
+    "./components/ui/select": {
+      "import": "./dist/components/ui/select.js",
+      "types": "./dist/components/ui/select.d.ts"
+    },
+    "./components/ui/separator": {
+      "import": "./dist/components/ui/separator.js",
+      "types": "./dist/components/ui/separator.d.ts"
+    },
+    "./components/ui/slider": {
+      "import": "./dist/components/ui/slider.js",
+      "types": "./dist/components/ui/slider.d.ts"
+    },
+    "./components/ui/sonner": {
+      "import": "./dist/components/ui/sonner.js",
+      "types": "./dist/components/ui/sonner.d.ts"
+    },
+    "./components/ui/spinner": {
+      "import": "./dist/components/ui/spinner.js",
+      "types": "./dist/components/ui/spinner.d.ts"
+    },
+    "./components/ui/tooltip": {
+      "import": "./dist/components/ui/tooltip.js",
+      "types": "./dist/components/ui/tooltip.d.ts"
+    },
+    "./ui.css": "./dist/style.css",
+    "./bundle": "./dist/react-editor.bundle.js",
     "./package.json": "./package.json"
   },
   "author": "junhaoliao",

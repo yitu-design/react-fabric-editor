@@ -5,7 +5,7 @@
  * 提供：纯文档读写、实例级 Store/Selector 订阅、原子事务、命令系统、插件运行时与 Renderer 注入接口。
  */
 
-import { deepClone } from './document/document';
+import { deepClone } from './utils/clone';
 import { TypedEventEmitter } from './events/typed-emitter';
 import { inspectPageExport, type ExportInspection } from './models/export';
 import { resizeFromTopLeft } from './models/geometry';
@@ -24,7 +24,6 @@ import {
 import { PluginManager } from './plugin/manager';
 import type { CoreEvents, EditorCommands, EditorPlugin, TransactionDraft, TransactionOptions } from './plugin/types';
 import { createEditingPlugin } from './plugins/editing';
-import { createFabricEffectsPlugin } from './plugins/fabric-effects';
 import { createFontsPlugin, type FontsPluginOptions } from './plugins/fonts';
 import { createGuidesPlugin } from './plugins/guides';
 import { createHistoryPlugin, type HistoryPluginOptions } from './plugins/history';
@@ -32,7 +31,7 @@ import { createHotkeysPlugin, type HotkeysPluginOptions } from './plugins/hotkey
 import { createShapesPlugin } from './plugins/shapes';
 import { createTextPlugin } from './plugins/text';
 import { createViewportPlugin, type ViewportPluginOptions } from './plugins/viewport';
-import { computeRotationPatches, selectSelectionAngle } from './plugins/transform';
+import { computeRotationPatches } from './plugins/transform';
 import type { ChangeSet, DocumentChange, ExportImageOptions, ExportSvgOptions, Renderer, RendererInput, Viewport } from './renderer/types';
 import {
   EditorStore,
@@ -62,15 +61,13 @@ export { getSupportedStyles, type StyleKey, type StylePatch } from './models/sty
 export {
   SHAPE_PARAM_RANGE,
   SHAPE_PRESETS,
-  getPolygonPoints,
   getShapePreview,
-  getStarPoints,
   shapeGeometryToSvgPath,
   type Point2D,
   type ShapeGeometryPatch,
   type ShapePreset,
 } from './models/shapes';
-export { getLineDrawing, getLineEndpoints, getLineGeometry, type LineDrawing, type LineProps } from './models/line';
+export { getLineDrawing, getLineEndpoints, type LineDrawing, type LineProps } from './models/line';
 export { getDrawBox, type DrawBox, type DrawBoxOptions, type DrawTool } from './models/draw';
 export {
   DEFAULT_EXPORT_INSPECT_MAX_SIDE,
@@ -79,8 +76,6 @@ export {
   inspectPageExport,
   resolveExportDimensions,
   resolveExportStrategy,
-  scaleCropForOriginal,
-  toInches,
   type ExportBudget,
   type ExportDimensions,
   type ExportInspection,
@@ -89,7 +84,7 @@ export {
   type LowResolutionImage,
   type PhysicalUnit,
 } from './models/export';
-export { getElementBounds, getElementCorners, resizeFromTopLeft, unionBounds, type Bounds } from './models/geometry';
+export { getElementBounds, getElementCorners, type Bounds } from './models/geometry';
 export { collectFontFamilies, getFontSources, listFonts, type FontFaceSource, type FontOption } from './models/fonts';
 export {
   applyTextStyle,
@@ -102,21 +97,8 @@ export {
   type TextStyleSnapshot,
   type TextToggle,
 } from './models/text';
-export {
-  gradientToFabricOptions,
-  isGradientPaint,
-  normalizeGradientPaint,
-  normalizePaint,
-  paintHasAlpha,
-  parseColorAlpha,
-} from './models/paint';
-export {
-  computeRotationPatches,
-  getElementCenter,
-  getGroupCenter,
-  rotatePointAround,
-  selectSelectionAngle,
-} from './plugins/transform';
+export { isGradientPaint, paintHasAlpha } from './models/paint';
+export { selectSelectionAngle } from './plugins/transform';
 
 export interface DefaultPluginsConfig {
   history?: boolean | HistoryPluginOptions;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyTextStyle, createEditor, createTextElement, getElementBounds, getTextStyle, importDocument, isTextToggleOn, resizeFromTopLeft, type TextElement } from '../headless';
+import { applyTextStyle, createEditor, createTextElement, getElementBounds, getTextStyle, importDocument, isTextToggleOn, type TextElement } from '../headless';
+import { resizeFromTopLeft } from '../models/geometry';
 import { foldTextScale, fromFabricTextStyles, toFabricStyleList, toFabricTextStyles } from '../models/text';
 
 const text = (extra: Partial<TextElement> = {}) => createTextElement({ id: 't', text: 'Hello World', ...extra });

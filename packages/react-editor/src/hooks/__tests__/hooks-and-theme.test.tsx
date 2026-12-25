@@ -5,12 +5,9 @@ import {
   EditorProvider,
   EditorThemeScope,
   buildThemeCssVars,
-  resolveSections,
-  resolveToolbarSlots,
   useEditorState,
   useHistory,
   usePages,
-  type SectionItem,
 } from '../index';
 
 function StatusReadout({ label }: { label: string }) {
@@ -24,7 +21,7 @@ function StatusReadout({ label }: { label: string }) {
   );
 }
 
-describe('P4：React 无头 Hooks 绑定、UI 扩展编排与实例级主题隔离', () => {
+describe('P4：React 无头 Hooks 绑定、实例级主题隔离', () => {
   it('P4.1：双 EditorProvider 实例完全隔离，互不干扰状态与历史', () => {
     const e1 = createEditor({ width: 400, height: 300 });
     const e2 = createEditor({ width: 800, height: 600 });
@@ -44,39 +41,6 @@ describe('P4：React 无头 Hooks 绑定、UI 扩展编排与实例级主题隔�
 
     expect(html).toContain('inst1:1:true:page-1');
     expect(html).toContain('inst2:0:false:page-1');
-  });
-
-  it('P4.2：resolveSections 支持排序、替换、移除与追加；resolveToolbarSlots 支持默认、隐藏与替换', () => {
-    const defaults: SectionItem[] = [
-      { id: 'templates', label: 'Templates' },
-      { id: 'text', label: 'Text' },
-      { id: 'photos', label: 'Photos' },
-    ];
-
-    const resolved = resolveSections(
-      defaults,
-      [
-        { id: 'photos', enabled: false },
-        { id: 'text', order: -1, replace: { id: 'text', label: 'Custom Text' } },
-      ],
-      [{ id: 'brand', label: 'Brand', order: 10 }]
-    );
-
-    expect(resolved.map(s => `${s.id}:${s.label}`)).toEqual([
-      'text:Custom Text',
-      'templates:Templates',
-      'brand:Brand',
-    ]);
-
-    const slots = resolveToolbarSlots(
-      { bold: 'default-bold', italic: 'default-italic', align: 'default-align' },
-      { italic: false, align: 'custom-align' }
-    );
-    expect(slots).toEqual({
-      bold: 'default-bold',
-      italic: null,
-      align: 'custom-align',
-    });
   });
 
   it('P4.3：EditorThemeScope 实例级隔离换肤，在根节点注入 --yd-* 变量且不修改宿主文档', () => {

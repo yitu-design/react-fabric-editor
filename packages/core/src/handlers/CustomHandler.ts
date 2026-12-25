@@ -1,5 +1,4 @@
-import Base from './Base';
-import { HandlersOptions, PROPERTIES_TO_INCLUDE } from '../common';
+import Base, { type HandlersOptions } from './Base';
 import {
   ActiveSelection,
   Textbox,
@@ -13,7 +12,7 @@ import {
   type TransformActionHandler,
 } from 'fabric';
 
-FabricObject.customProperties = PROPERTIES_TO_INCLUDE;
+FabricObject.customProperties = ['id', 'name', 'selectable', 'hasControls', 'lockMovementX', 'lockMovementY', 'editable', 'locked'];
 
 /** Shift 旋转时的固定步进（度），走 Fabric 内置 snapAngle */
 const SHIFT_ROTATE_SNAP = 10;
@@ -341,11 +340,6 @@ class CustomHandler extends Base {
     if (!this.isRotating) return;
     this.isRotating = false;
     this.canvas.requestRenderAll();
-    // 通知业务层同步工具栏角度（store.setupEditorListeners → _triggerUpdate）
-    this.editor.emit('object:modified', {
-      target: this.canvas.getActiveObject(),
-      action: 'rotate',
-    });
   };
 
   /**

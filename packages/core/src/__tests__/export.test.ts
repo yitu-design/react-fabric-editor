@@ -4,8 +4,8 @@ import {
   importDocument,
   inspectPageExport,
   resolveExportDimensions,
-  scaleCropForOriginal,
 } from '../headless';
+import { scaleCropForOriginal } from '../models/export';
 
 describe('导出尺寸、预算与清晰度诊断', () => {
   it('物理尺寸与 DPI 正确换算为导出像素', () => {

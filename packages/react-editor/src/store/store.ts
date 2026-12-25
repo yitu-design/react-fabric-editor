@@ -28,7 +28,6 @@ import { getImageSize } from '../utils/image';
 import { globalFonts } from './global-fonts';
 
 export type { DesignElement, DesignPage, EditorDocument } from '@ydesign/core';
-export * from './global-fonts';
 
 export interface StoreProps {
   key?: string;

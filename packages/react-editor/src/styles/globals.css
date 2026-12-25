@@ -1,11 +1,11 @@
 @import 'tailwindcss';
 
 /* @ydesign/react-editor 是"自包含"的产物 —— 消费方只需一行
-   `import '@ydesign/react-editor/style.css'`，就能拿到全部主题、组件、
+   `import '@ydesign/react-editor/ui.css'`，就能拿到全部主题、组件、
    应用样式，不需要额外引入 UI 库或主题 token 包。
 
    build / dev：由 react-editor 的 Vite + @tailwindcss/vite 编译进 dist/style.css；
-   消费方只 import '@ydesign/react-editor/style.css'，无需自装 tailwindcss。 */
+   消费方只 import '@ydesign/react-editor/ui.css'，无需自装 tailwindcss。 */
 
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';

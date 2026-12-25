@@ -2,24 +2,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { createEditor, type Renderer } from '../headless';
 import { FabricRenderer } from '../renderer/fabric/fabric-renderer';
 import {
-  createFabricHandlerPlugins,
   createGuidelinesPlugin,
   createInpaintPlugin,
   createRulerPlugin,
 } from '../plugins/fabric/handlers';
 
-describe('Fabric Handler 插件化：19 个 Handler 作为可插拔 renderer: fabric 插件', () => {
-  it('createFabricHandlerPlugins 默认提供全部 19 个 Fabric 插件，支持按项禁用', () => {
-    const all = createFabricHandlerPlugins();
-    expect(all).toHaveLength(19);
-    expect(all.every(p => p.renderer === 'fabric')).toBe(true);
-
-    const partial = createFabricHandlerPlugins({ ruler: false, inpaint: false });
-    expect(partial).toHaveLength(17);
-    expect(partial.some(p => p.name === 'fabric-ruler')).toBe(false);
-    expect(partial.some(p => p.name === 'fabric-inpaint')).toBe(false);
-  });
-
+describe('Fabric Handler 插件', () => {
   it('按需注册单个或多个 Fabric Handler 插件，未注册的不存在，destroy 正常卸载', async () => {
     const editor = createEditor({
       renderer: new FabricRenderer(),
