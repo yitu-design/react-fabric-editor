@@ -204,19 +204,43 @@ export const createResizePlugin = (config?: Partial<EditorConfig>): EditorPlugin
 export const createRulerPlugin = (config?: Partial<EditorConfig>) =>
   defineFabricPlugin({
     name: 'fabric-ruler',
-    setupCanvas(canvas, _ctx, renderer) {
+    setupCanvas(canvas, ctx, renderer) {
       const runtime = getOrCreateFabricHandlerRuntime(renderer, canvas, config);
-      const instance = new RulerHandler({
-        canvas: canvas as any,
-        config: runtime.config,
-        editor: runtime.editorProxy as any,
-        state: runtime.state,
-      });
+      let syncingFromCanvas = false;
+      const instance = new RulerHandler(
+        {
+          canvas: canvas as any,
+          config: runtime.config,
+          editor: runtime.editorProxy as any,
+          state: runtime.state,
+        },
+        {
+          onGuidelinesChange: guides => {
+            syncingFromCanvas = true;
+            try {
+              ctx.setOverlay({ guides });
+            } finally {
+              syncingFromCanvas = false;
+            }
+          },
+        }
+      );
       runtime.handlers.rulerHandler = instance;
-      // 插件注册并挂载后默认启用标尺绘制
-      instance.enable();
+
+      const syncOverlay = (overlay = ctx.getState().session.overlay) => {
+        const showRuler = overlay?.showRuler ?? false;
+        if (showRuler) instance.enable();
+        else instance.disable();
+        if (!syncingFromCanvas) {
+          instance.syncGuidelines(overlay?.guides ?? []);
+        }
+      };
+
+      syncOverlay();
+      const offOverlay = ctx.subscribe(s => s.session.overlay, syncOverlay);
 
       return () => {
+        offOverlay();
         instance.disable();
         if (typeof (instance as any).destroy === 'function') {
           (instance as any).destroy();

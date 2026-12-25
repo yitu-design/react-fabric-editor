@@ -20,6 +20,12 @@ import { Line, Point, Color } from 'fabric';
 import type { TPointerEventInfo } from 'fabric';
 
 // ---------- 配置 ----------
+export interface GuideSnapshot {
+  id: string;
+  axis: 'x' | 'y';
+  position: number;
+}
+
 export interface RulerHandlerOptions {
   /** 标尺宽高（px），默认 20 */
   ruleSize?: number;
@@ -35,6 +41,8 @@ export interface RulerHandlerOptions {
   highlightColor?: string;
   /** 参考线颜色 */
   guidelineColor?: string;
+  /** 画布上参考线增删或移动后的回调 */
+  onGuidelinesChange?: (guides: GuideSnapshot[]) => void;
 }
 
 type RulerAxis = 'horizontal' | 'vertical';
@@ -50,6 +58,7 @@ type HighlightRect = {
 // 给 Line 扩展的运行时属性
 interface GuidelineLine extends Line {
   isGuideline?: boolean;
+  guideId: string;
   axis?: RulerAxis;
 }
 
@@ -117,7 +126,9 @@ function drawMask(
 const DELETE_CURSOR = 'not-allowed';
 
 class RulerHandler extends Base {
-  public readonly options: Required<RulerHandlerOptions>;
+  public readonly options: Required<Omit<RulerHandlerOptions, 'onGuidelinesChange'>>;
+  private onGuidelinesChange?: (guides: GuideSnapshot[]) => void;
+  private guideSeq = 0;
   private _enabled = false;
   private ctx: CanvasRenderingContext2D | null = null;
 
@@ -134,6 +145,8 @@ class RulerHandler extends Base {
 
   constructor(props: HandlersOptions, rulerOptions?: RulerHandlerOptions) {
     super(props);
+    const { onGuidelinesChange, ...rest } = rulerOptions ?? {};
+    this.onGuidelinesChange = onGuidelinesChange;
     this.options = {
       ruleSize: 20,
       fontSize: 10,
@@ -142,7 +155,7 @@ class RulerHandler extends Base {
       textColor: '#888888',
       highlightColor: '#007fff',
       guidelineColor: '#4bec13',
-      ...rulerOptions,
+      ...rest,
     };
   }
 
@@ -204,6 +217,62 @@ class RulerHandler extends Base {
     if (guides.length === 0) return;
     this.canvas.remove(...guides);
     this.canvas.requestRenderAll();
+    this.emitGuidelinesChange();
+  }
+
+  /** 返回当前画布上的参考线快照（不含正在拖出的临时线） */
+  public getGuideSnapshots(): GuideSnapshot[] {
+    return this.getGuidelines()
+      .filter(g => g !== this.tempGuideline)
+      .map(g => ({
+        id: g.guideId,
+        axis: g.axis === 'horizontal' ? 'y' : 'x',
+        position: g.axis === 'horizontal' ? (g.top || 0) : (g.left || 0),
+      }));
+  }
+
+  /** 按外部状态同步画布上的参考线，不触发 onGuidelinesChange */
+  public syncGuidelines(guides: readonly GuideSnapshot[]) {
+    const existing = new Map(this.getGuidelines().map(g => [g.guideId, g]));
+    const nextIds = new Set(guides.map(g => g.id));
+    let changed = false;
+
+    for (const [id, line] of existing) {
+      if (!nextIds.has(id) && line !== this.tempGuideline) {
+        this.canvas.remove(line);
+        changed = true;
+      }
+    }
+
+    for (const guide of guides) {
+      const axis: RulerAxis = guide.axis === 'y' ? 'horizontal' : 'vertical';
+      const current = existing.get(guide.id);
+      if (current) {
+        if (axis === 'horizontal' && current.top !== guide.position) {
+          current.set({ top: guide.position });
+          current.setCoords();
+          changed = true;
+        } else if (axis === 'vertical' && current.left !== guide.position) {
+          current.set({ left: guide.position });
+          current.setCoords();
+          changed = true;
+        }
+      } else {
+        const line = this.createGuideline(axis, guide.position, guide.id);
+        line.set({ visible: this._enabled });
+        this.canvas.add(line);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      if (this._enabled) this.bringGuidelinesToFront();
+      this.canvas.requestRenderAll();
+    }
+  }
+
+  private emitGuidelinesChange() {
+    this.onGuidelinesChange?.(this.getGuideSnapshots());
   }
 
   /** 显示所有参考线 */
@@ -274,7 +343,7 @@ class RulerHandler extends Base {
    * - 由我们在 after:render 阶段手画，绕过 canvas.clipPath 的裁剪
    *   （所以这里 stroke 设成透明，线本身在 fabric 主渲染管线里不画）
    */
-  private createGuideline(axis: RulerAxis, pos: number): GuidelineLine {
+  private createGuideline(axis: RulerAxis, pos: number, guideId?: string): GuidelineLine {
     const isHorizontal = axis === 'horizontal';
     const HIT_TOLERANCE = 6; // 命中容差，单位：屏幕像素
 
@@ -301,8 +370,9 @@ class RulerHandler extends Base {
       excludeFromExport: true,
       perPixelTargetFind: false,
       isGuideline: true,
+      guideId: guideId ?? `guide-${++this.guideSeq}`,
       axis,
-    } as any) as GuidelineLine;
+    } as any) as unknown as GuidelineLine;
 
     // 重写 containsPoint：用"鼠标到参考线的垂直距离 ≤ HIT_TOLERANCE 屏幕像素"判定
     // fabric v6 在 _searchPossibleTargets 里会用 absolutePointer (屏幕坐标) 调 containsPoint
@@ -358,6 +428,7 @@ class RulerHandler extends Base {
         this.lastCursor = undefined;
       }
       this.canvas.requestRenderAll();
+      this.emitGuidelinesChange();
     });
 
     return line;
@@ -434,10 +505,11 @@ class RulerHandler extends Base {
   private onMouseUp = () => {
     if (!this._enabled) return;
     // 结束参考线拖拽
-    if (this.tempGuideline) {
+    const created = this.tempGuideline;
+    if (created) {
       // 若没移动（点一下就松开）也让它可见（在标尺边缘生成一条线）
-      this.tempGuideline.set({ visible: true });
-      this.tempGuideline.setCoords();
+      created.set({ visible: true });
+      created.setCoords();
       this.tempGuideline = null;
     }
     if (this.lastSelection !== undefined) {
@@ -445,6 +517,7 @@ class RulerHandler extends Base {
       this.lastSelection = undefined;
     }
     this.canvas.requestRenderAll();
+    if (created) this.emitGuidelinesChange();
   };
 
   // ==================== 内部：绘制 ====================

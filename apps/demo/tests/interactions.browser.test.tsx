@@ -6,6 +6,7 @@ import { runInAction } from 'mobx';
 import { defineFabricPlugin } from '@ydesign/core';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { Toolbar } from '@ydesign/react-editor/toolbar';
+import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
 import { createStore, type StoreType } from '@ydesign/react-editor/model/store';
 import '@ydesign/react-editor/ui.css';
 import { InpaintPanel } from '../src/sections/inpaint-panel';
@@ -50,6 +51,7 @@ async function mount(side: (store: StoreType) => ReactNode = () => null) {
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
         <Toolbar store={store} />
         <Workspace store={store} />
+        <RulerButton store={store} />
       </div>
     </>
   );
@@ -134,4 +136,40 @@ it('消除笔调整笔刷和模式时保留已画的笔迹，关闭后不改文�
   await userEvent.click(page.getByRole('button', { name: '关闭消除笔' }));
   expect(await commands.exportInpaint()).toBeNull();
   expect(store.toJSON()).toEqual(before);
+});
+
+it('标尺菜单可显示/隐藏标尺，拖出的参考线可清除', async () => {
+  window.localStorage.removeItem('ydesign:ruler-enabled');
+  const { store, canvas } = await mount();
+  const guideCount = () => canvas.getObjects().filter(obj => (obj as { isGuideline?: boolean }).isGuideline).length;
+  const openMenu = () => page.getByRole('button', { name: 'Ruler & guides' }).click();
+
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.showRuler).toBe(true));
+
+  // 从顶部标尺拖出一条水平参考线
+  const target = canvas.upperCanvasEl;
+  await userEvent.dragAndDrop(target, target, { sourcePosition: { x: 200, y: 10 }, targetPosition: { x: 200, y: 180 }, steps: 6 } as never);
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.guides).toHaveLength(1));
+  expect(guideCount()).toBe(1);
+
+  // 隐藏标尺后参考线随之隐藏，且从标尺区拖动不会新建参考线
+  await openMenu();
+  await page.getByRole('menuitemcheckbox', { name: 'Show ruler and guides' }).click();
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.showRuler).toBe(false));
+  expect(canvas.getObjects().filter(obj => (obj as { isGuideline?: boolean }).isGuideline).every(obj => !obj.visible)).toBe(true);
+  await userEvent.keyboard('{Escape}');
+  await userEvent.dragAndDrop(target, target, { sourcePosition: { x: 260, y: 10 }, targetPosition: { x: 260, y: 220 }, steps: 6 } as never);
+  expect(guideCount()).toBe(1);
+
+  // 重新显示并清除参考线
+  await openMenu();
+  await page.getByRole('menuitemcheckbox', { name: 'Show ruler and guides' }).click();
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.showRuler).toBe(true));
+  expect(canvas.getObjects().filter(obj => (obj as { isGuideline?: boolean }).isGuideline).every(obj => obj.visible)).toBe(true);
+
+  const clear = page.getByRole('menuitem', { name: 'Clear guides' });
+  await expect.element(clear).toBeEnabled();
+  await clear.click();
+  await vi.waitFor(() => expect(store.editor.getState().session.overlay?.guides).toEqual([]));
+  expect(guideCount()).toBe(0);
 });
