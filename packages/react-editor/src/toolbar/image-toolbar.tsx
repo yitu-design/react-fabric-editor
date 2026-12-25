@@ -7,7 +7,8 @@ import { toast } from 'sonner';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { PathShapeLibs } from '@/config';
+import { ShapeGrid } from '@/components/shape-library';
+import { getShapeGeometry, PathShapeLibs } from '@/config';
 import { translate } from '@/utils/l10n';
 import { useOverlay, useSelection } from '../hooks';
 import { getCrop, getImageSize } from '../utils/image';
@@ -103,27 +104,12 @@ export const ImageClip = observer(({ element, store }: ImageProps) => {
         {translate('toolbar.clip')}
       </PopoverTrigger>
       <PopoverContent align="center" className="w-[316px] p-2">
-        <div className="grid max-h-[313px] grid-cols-4 gap-1 overflow-y-auto">
-          {shapes.map((shape, index) => (
-            <Button
-              type="button"
-              variant="ghost"
-              className="aspect-square h-auto w-full p-2"
-              key={index}
-              aria-label={`选择裁剪形状 ${index + 1}`}
-              onClick={() => setMask({ kind: 'path', d: shape.path, viewBox: shape.viewBox })}
-            >
-              <svg
-                className="size-12 overflow-visible"
-                viewBox={`0 0 ${shape.viewBox[0]} ${shape.viewBox[1]}`}
-                preserveAspectRatio="xMidYMid meet"
-                aria-hidden="true"
-              >
-                <path d={shape.path} className="fill-muted-foreground/40" strokeMiterlimit={8} strokeLinecap="butt" />
-              </svg>
-            </Button>
-          ))}
-        </div>
+        <ShapeGrid
+          className="max-h-[313px] overflow-y-auto"
+          shapes={shapes}
+          getLabel={index => `选择裁剪形状 ${index + 1}`}
+          onPick={shape => setMask(getShapeGeometry(shape))}
+        />
       </PopoverContent>
     </Popover>
   );

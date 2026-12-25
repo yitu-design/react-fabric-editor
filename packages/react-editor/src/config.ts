@@ -1,6 +1,6 @@
+import type { ShapeGeometry } from '@ydesign/core/headless';
 import {
   circleData,
-  triangleData,
   rightTriangleData,
   starPath,
   diamondPath,
@@ -38,17 +38,30 @@ export interface PathPoolItem {
   special?: boolean;
   pathFormula?: ShapePathFormulasKeys;
   outlined?: boolean;
-  type?: string;
+  /** `rect` 插入为矩形元素，圆角可调；其余插入为图形元素 */
+  type?: 'rect';
+  /** 矩形圆角，占短边的比例 */
+  cornerRatio?: number;
+  /** 参数化图形，插入后可继续调整边数、角数；不填时按 `path` 处理 */
+  geometry?: ShapeGeometry;
+  /** 默认宽高比，不填时取自 `viewBox` */
+  aspect?: number;
 }
 
 export interface PathListItem {
   name: string;
+  /** 标题的多语言键，不填时显示 `name` */
+  labelKey?: string;
   children: PathPoolItem[];
 }
+
+/** 形状对应的 core 几何，用于插入、替换和图片蒙版 */
+export const getShapeGeometry = ({ geometry, path, viewBox }: PathPoolItem): ShapeGeometry => geometry ?? { kind: 'path', d: path, viewBox };
 
 export const PathShapeLibs: PathListItem[] = [
   {
     name: '基础',
+    labelKey: 'sidePanel.shapeGroups.basic',
     children: [
       {
         viewBox: [200, 200],
@@ -58,26 +71,30 @@ export const PathShapeLibs: PathListItem[] = [
       {
         viewBox: [200, 200],
         path: circleData({ width: 200, height: 200 }),
-        type: 'circle',
+        geometry: { kind: 'ellipse' },
       },
       {
         viewBox: [200, 200],
         path: 'M 0,100 A 100,50 0 1 1 200,100 A 100,50 0 1 1 0,100 Z',
-        type: 'ellipse',
+        geometry: { kind: 'ellipse' },
+        aspect: 2,
       },
       {
         viewBox: [200, 200],
-        path: 'M 100,50 L 200,150 L 0,150 Z',
-        type: 'triangle',
+        path: 'M 100 0 L 200 200 L 0 200 Z',
+        geometry: { kind: 'polygon', sides: 3 },
       },
     ],
   },
   {
     name: '矩形',
+    labelKey: 'sidePanel.shapeGroups.rect',
     children: [
       {
         viewBox: [200, 200],
         path: 'M 50 0 L 150 0 Q 200 0 200 50 L 200 150 Q 200 200 150 200 L 50 200 Q 0 200 0 150 L 0 50 Q 0 0 50 0 Z',
+        type: 'rect',
+        cornerRatio: 0.25,
       },
       {
         viewBox: [200, 200],
@@ -106,15 +123,13 @@ export const PathShapeLibs: PathListItem[] = [
     ],
   },
   {
-    name: '常规形状',
+    name: '常用形状',
+    labelKey: 'sidePanel.shapeGroups.common',
     children: [
       {
         viewBox: [200, 200],
         path: starPath({ width: 200, height: 200 }),
-      },
-      {
-        viewBox: [200, 200],
-        path: triangleData({ width: 200, height: 200 }),
+        geometry: { kind: 'star', points: 5, innerRatio: 0.45 },
       },
       {
         viewBox: [200, 200],
@@ -123,14 +138,17 @@ export const PathShapeLibs: PathListItem[] = [
       {
         viewBox: [200, 200],
         path: diamondPath({ width: 200, height: 200 }),
+        geometry: { kind: 'polygon', sides: 4 },
       },
       {
         viewBox: [200, 200],
         path: pentagonPath({ width: 200, height: 200 }),
+        geometry: { kind: 'polygon', sides: 5 },
       },
       {
         viewBox: [200, 200],
         path: hexagonPath({ width: 200, height: 200 }),
+        geometry: { kind: 'polygon', sides: 6 },
       },
       {
         viewBox: [200, 200],
@@ -140,19 +158,9 @@ export const PathShapeLibs: PathListItem[] = [
         viewBox: [200, 200],
         path: crossPath({ width: 200, height: 200 }),
       },
-    ],
-  },
-  {
-    name: '常用形状',
-    children: [
       {
         viewBox: [200, 200],
         path: 'M 100 0 A 50 50 0 1 1 100 200 A 50 50 0 1 1 100 0 Z',
-      },
-      {
-        viewBox: [200, 200],
-        path: 'M 100 0 L 0 200 L 200 200 L 100 0 Z',
-        pathFormula: ShapePathFormulasKeys.TRIANGLE,
       },
       {
         viewBox: [200, 200],
@@ -172,10 +180,6 @@ export const PathShapeLibs: PathListItem[] = [
         viewBox: [200, 200],
         path: 'M 50 0 L 150 0 L 200 200 L 0 200 L 50 0 Z',
         pathFormula: ShapePathFormulasKeys.TRAPEZOID,
-      },
-      {
-        viewBox: [200, 200],
-        path: 'M 100 0 L 0 100 L 100 200 L 200 100 L 100 0 Z',
       },
       {
         viewBox: [200, 200],
@@ -214,14 +218,6 @@ export const PathShapeLibs: PathListItem[] = [
       {
         viewBox: [200, 200],
         path: 'M 0 0 L 200 0 Q 200 200 0 200 L 0 0 Z',
-      },
-      {
-        viewBox: [200, 200],
-        path: 'M 100 0 L 0 90 L 50 200 L 150 200 L 200 90 L 100 0 Z',
-      },
-      {
-        viewBox: [200, 200],
-        path: 'M 100 0 L 0 60 L 0 140 L 100 200 L 200 140 L 200 60 L 100 0 Z',
       },
       {
         viewBox: [200, 200],
@@ -319,6 +315,7 @@ export const PathShapeLibs: PathListItem[] = [
       {
         viewBox: [200, 200],
         path: 'M 100 0 L 60 60 L 0 100 L 60 140 L 100 200 L 140 140 L 200 100 L 140 60 L 100 0 Z',
+        geometry: { kind: 'star', points: 4, innerRatio: 0.566 },
       },
       {
         viewBox: [200, 200],

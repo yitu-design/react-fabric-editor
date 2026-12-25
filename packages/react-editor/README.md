@@ -338,7 +338,7 @@ setUploadFunc(async file => (await uploadToServer(file)).url);
 <Toolbar store={store} components={{ TextAiWrite, ImageRemoveBackground }} />
 ```
 
-用已有名称可以替换内置工具，例如 `TextFontFamily`、`ImageFilters`、`FigureFill`。元素工具栏里的组件会收到 `store`、`element` 和 `elements`。选中组时，`element` 可能是组内元素，而 `updateElement` 等按 id 修改的命令只支持页面顶层元素，请改用作用于选区的命令，或在 `useSelection(store).selectionIds` 不含该 id 时隐藏工具。
+用已有名称可以替换内置工具，例如 `TextFontFamily`、`ImageFilters`、`FigureFill`。图形工具有 `FigureFill`、`FigureStroke`、`FigureSettings`、`FigureMarkers`（直线端点）、`FigureReplace`、`FigureParams` 和 `FigureFilters`，按元素类型显示。元素工具栏里的组件会收到 `store`、`element` 和 `elements`。选中组时，`element` 可能是组内元素，而 `updateElement` 等按 id 修改的命令只支持页面顶层元素，请改用作用于选区的命令，或在 `useSelection(store).selectionIds` 不含该 id 时隐藏工具。
 
 ### 替换整个工具栏
 
@@ -396,6 +396,8 @@ import { translate } from '@ydesign/react-editor/utils/l10n';
 setTranslations(zh, { validate: true });
 translate('sidePanel.text');
 ```
+
+`PathShapeLibs` 用于形状面板、替换形状和图片蒙版。每一项默认按 `viewBox` + `path` 处理；填写 `geometry`（如 `{ kind: 'star', points: 5, innerRatio: 0.45 }`）后，插入的图形可以继续调整边数或角数。分组标题取 `labelKey` 的翻译，没有时显示 `name`。
 
 语言包示例见 [`apps/demo/src/translations`](../../apps/demo/src/translations)。
 

@@ -2,7 +2,7 @@ import { expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Profiler } from 'react';
 import { createRoot } from 'react-dom/client';
-import { defineFabricPlugin, type GroupElement, type ImageElement } from '@ydesign/core';
+import { defineFabricPlugin, type GroupElement, type ImageElement, type LineElement, type RectElement, type ShapeElement } from '@ydesign/core';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { Toolbar, type ElementToolbarProps } from '@ydesign/react-editor/toolbar';
 import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
@@ -413,4 +413,112 @@ it('当前工具变宽后重新折叠，不超出可用宽度', async () => {
   const rotation = host.querySelector('.design-toolbar input[type=number]:not([data-tool] input)');
   if (rotation) expect(last.getBoundingClientRect().right).toBeLessThanOrEqual(rotation.getBoundingClientRect().left);
   expect(store.activePage.children).toHaveLength(1);
+});
+
+/** 形状面板、工具栏和画布 */
+async function mountShapes() {
+  await page.viewport(1600, 900);
+  let canvas: Canvas | undefined;
+  const store = createStore({
+    key: 'shapes',
+    width: 600,
+    height: 400,
+    plugins: [defineFabricPlugin({ name: 'test-canvas', setupCanvas: value => void (canvas = value) })],
+  });
+  const host = document.createElement('div');
+  host.style.cssText = 'width:1600px;height:800px';
+  document.body.append(host);
+  const root = createRoot(host);
+  onTestFinished(async () => {
+    root.unmount();
+    host.remove();
+    await store.editor.destroy();
+  });
+  root.render(
+    <DesignEditorContainer>
+      <SidePanelWrap><SidePanel store={store} defaultSection="shapes" /></SidePanelWrap>
+      <WorkspaceWrap>
+        <Toolbar store={store} />
+        <Workspace store={store} />
+      </WorkspaceWrap>
+    </DesignEditorContainer>
+  );
+  await vi.waitFor(() => expect(canvas).toBeTruthy());
+  await expect.element(button('Common shapes 1')).toBeVisible();
+  const last = <T,>() => store.activePage.children.at(-1) as T;
+  return { store, host, last, commands: store.editor.commands };
+}
+
+it('形状面板插入可调参数的图形，工具栏可改角数、替换形状', async () => {
+  const { store, last, commands } = await mountShapes();
+  await button('Rectangles 1').click();
+  expect(last<RectElement>()).toMatchObject({ type: 'rect', rx: 80, width: 320 });
+
+  await button('Common shapes 1').click();
+  expect(last<ShapeElement>().geometry).toEqual({ kind: 'star', points: 5, innerRatio: 0.45 });
+  await button('Shape settings').click();
+  const points = page.getByRole('slider', { name: 'Points' });
+  await expect.element(points).toBeVisible();
+  (points.element() as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+  await vi.waitFor(() => expect(last<ShapeElement>().geometry).toMatchObject({ points: 7 }));
+  store.undo();
+  expect(last<ShapeElement>().geometry).toMatchObject({ points: 5 });
+  await userEvent.keyboard('{Escape}');
+
+  // 替换后面板保持打开，可以连续试几种
+  await button('Replace shape').click();
+  await button('Replace shape 2').click();
+  expect(last<ShapeElement>().geometry).toEqual({ kind: 'ellipse' });
+  await expect.element(button('Shape settings')).not.toBeInTheDocument();
+  await button('Replace shape 4').click();
+  expect(last<ShapeElement>().geometry).toEqual({ kind: 'polygon', sides: 3 });
+  await userEvent.keyboard('{Escape}');
+
+  // 组内图形同样可用
+  commands.addRect({ id: 'r', x: 0, y: 0, width: 20, height: 20 });
+  commands.select([last<RectElement>().id, store.activePage.children.at(-2)!.id]);
+  commands.groupSelection('g');
+  commands.updateShapeGeometry({ sides: 8 });
+  expect(last<GroupElement>().children.find(el => el.type === 'shape')).toMatchObject({ geometry: { sides: 8 } });
+});
+
+it('线条虚线以线宽为单位，端点可修改和交换', async () => {
+  const { last } = await mountShapes();
+  await button('Lines 4').click();
+  expect(last<LineElement>()).toMatchObject({ type: 'line', strokeDash: [2, 1], endMarker: 'arrow', startMarker: 'none' });
+  await button('Stroke Settings').click();
+  await expect.element(button('Dashed stroke')).toHaveAttribute('aria-pressed', 'true');
+  expect(button('No stroke').query()).toBeNull();
+  await userEvent.keyboard('{Escape}');
+  await button('Line ends').click();
+  await button('Swap ends').click();
+  await vi.waitFor(() => expect(last<LineElement>()).toMatchObject({ startMarker: 'arrow', endMarker: 'none' }));
+  await page.getByRole('combobox', { name: 'End' }).click();
+  await page.getByRole('option', { name: 'Dot' }).click();
+  await vi.waitFor(() => expect(last<LineElement>()).toMatchObject({ endMarker: 'circle' }));
+});
+
+it('开启拖拽绘制后在画布上画出图形，再次点击可取消', async () => {
+  const { store, host, last } = await mountShapes();
+  const drawing = () => store.editor.getState().session.overlay?.drawing;
+  await page.getByRole('switch', { name: 'Draw on canvas' }).click();
+  await button('Common shapes 1').click();
+  expect(store.activePage.children).toHaveLength(0);
+  await expect.element(button('Common shapes 1')).toHaveAttribute('aria-pressed', 'true');
+  await button('Common shapes 1').click();
+  expect(drawing()).toBeFalsy();
+
+  await button('Common shapes 1').click();
+  const area = host.querySelector<HTMLElement>('[data-yd-canvas]')!;
+  await userEvent.dragAndDrop(area, area, { sourcePosition: { x: 400, y: 250 }, targetPosition: { x: 520, y: 340 } });
+  await vi.waitFor(() => expect(store.activePage.children).toHaveLength(1));
+  const { zoom } = store.editor.getState().session.viewport;
+  const shape = last<ShapeElement>();
+  expect(shape.geometry.kind).toBe('star');
+  expect(Math.abs(shape.width * zoom - 120)).toBeLessThan(3);
+  expect(Math.abs(shape.height * zoom - 90)).toBeLessThan(3);
+  expect(drawing()).toBeFalsy();
+  await expect.element(button('Common shapes 1')).toHaveAttribute('aria-pressed', 'false');
+  expect(store.selectedElements).toHaveLength(1);
 });

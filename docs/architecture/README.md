@@ -109,7 +109,7 @@ const editor = createEditor({ renderer, defaultPlugins: false });
 ### React 扩展与主题
 
 - [SidePanel](../../packages/react-editor/src/side-panel/side-panel.tsx) 接收 Section 对象或名称数组。扩展时传入新数组，不修改共享的 `DEFAULT_SECTIONS`。
-- [Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 使用模块级[注册表](../../packages/react-editor/src/toolbar/registry.ts)和 `components`。目标是改成实例级映射和有类型的 Slots，尚未完成。
+- [Toolbar](../../packages/react-editor/src/toolbar/toolbar.tsx) 使用模块级[注册表](../../packages/react-editor/src/toolbar/registry.ts)和 `components`。`toolbars` 属性按实例替换整栏，`components` 有类型。
 - [ThemeSwitcher](../../packages/react-editor/src/theme/theme-switcher.tsx) 修改整个页面的主题。[EditorThemeScope](../../packages/react-editor/src/hooks/theme-scope.tsx) 按编辑器设置主题，对内置组件和弹层生效。
 - 选框、控制点、标尺和参考线通过语义化画布样式传给 Renderer。样式变更不改设计稿、不入历史。**页面背景色是设计内容，工作区底色是主题**。画板会裁掉工作区外的元素内容，选框和控制点保持可见，避免元素拖出画板后找不回来。
 

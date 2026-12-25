@@ -1,5 +1,5 @@
 import { createLine, type LineProps } from '../models/line';
-import { createShapeElement, type DesignElement, type LineElement, type ShapeElement, type ShapeGeometry } from '../models/schema';
+import { createShapeElement, type DesignElement, type ShapeElement, type ShapeGeometry } from '../models/schema';
 import { patchShapeGeometry, type ShapeGeometryPatch } from '../models/shapes';
 import { resolveSelectionPatches } from '../models/style';
 import { definePlugin, type EditorPlugin } from '../plugin/types';
@@ -9,13 +9,6 @@ export function createShapesPlugin(): EditorPlugin {
   return definePlugin({
     name: 'shapes',
     setup(ctx) {
-      const getTargets = (): ShapeElement[] => {
-        const { document, session } = ctx.getState();
-        const ids = new Set(session.selectionIds);
-        const page = document.pages.find(p => p.id === session.activePageId);
-        return (page?.children ?? []).filter((el): el is ShapeElement => ids.has(el.id) && el.type === 'shape' && !el.locked);
-      };
-
       ctx.registerCommand('addShape', (props: Partial<ShapeElement> & Pick<ShapeElement, 'id' | 'geometry'>) => {
         ctx.transaction(tx => tx.addElement(createShapeElement(props)));
       });
@@ -25,25 +18,29 @@ export function createShapesPlugin(): EditorPlugin {
         ctx.transaction(tx => tx.addElement(createLine(props)));
       });
 
-      // 替换选中图形的几何（保留位置、尺寸、旋转与全部样式）
+      const isShape = (el: DesignElement): el is ShapeElement => el.type === 'shape';
+
+      // 替换选中图形的几何（保留位置、尺寸、旋转与全部样式），包括组内图形
       ctx.registerCommand('replaceShape', (geometry: ShapeGeometry) => {
-        const targets = getTargets();
-        if (targets.length === 0) return;
+        const updates = resolveSelectionPatches(ctx.getState(), el =>
+          isShape(el) && JSON.stringify(el.geometry) !== JSON.stringify(geometry) ? { geometry } : null
+        );
+        if (updates.length === 0) return;
         ctx.transaction(tx => {
-          for (const el of targets) tx.updateElement(el.id, { geometry } as Partial<DesignElement>);
+          for (const { id, patch } of updates) tx.updateElement(id, patch);
         });
       });
 
       // 调整选中图形的参数；只作用于具有该参数的图形，连续调整合并为一条历史
       ctx.registerCommand('updateShapeGeometry', (patch: ShapeGeometryPatch) => {
-        const updates = getTargets().flatMap(el => {
-          const geometry = patchShapeGeometry(el.geometry, patch);
-          return geometry ? [{ id: el.id, geometry }] : [];
+        const updates = resolveSelectionPatches(ctx.getState(), el => {
+          const geometry = isShape(el) ? patchShapeGeometry(el.geometry, patch) : null;
+          return geometry && { geometry };
         });
         if (updates.length === 0) return;
         ctx.transaction(
           tx => {
-            for (const { id, geometry } of updates) tx.updateElement(id, { geometry } as Partial<DesignElement>);
+            for (const update of updates) tx.updateElement(update.id, update.patch);
           },
           { mergeKey: `geometry:${Object.keys(patch).sort().join('+')}:${updates.map(u => u.id).join(',')}` }
         );
@@ -51,16 +48,12 @@ export function createShapesPlugin(): EditorPlugin {
 
       // 交换直线两端的端点样式
       ctx.registerCommand('swapLineMarkers', () => {
-        const { document, session } = ctx.getState();
-        const page = document.pages.find(p => p.id === session.activePageId);
-        const lines = (page?.children ?? []).filter(
-          (el): el is LineElement => el.type === 'line' && !el.locked && session.selectionIds.includes(el.id)
+        const updates = resolveSelectionPatches(ctx.getState(), el =>
+          el.type === 'line' ? { startMarker: el.endMarker ?? 'none', endMarker: el.startMarker ?? 'none' } : null
         );
-        if (lines.length === 0) return;
+        if (updates.length === 0) return;
         ctx.transaction(tx => {
-          for (const el of lines) {
-            tx.updateElement(el.id, { startMarker: el.endMarker ?? 'none', endMarker: el.startMarker ?? 'none' } as Partial<DesignElement>);
-          }
+          for (const { id, patch } of updates) tx.updateElement(id, patch);
         });
       });
 
