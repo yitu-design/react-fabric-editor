@@ -1,6 +1,6 @@
 {
   "name": "@ydesign/schema",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "YDesign 设计稿 schemaVersion 2 的 Zod 定义、校验与 JSON Schema",
   "main": "./dist/index.js",

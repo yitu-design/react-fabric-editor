@@ -1,5 +1,39 @@
 # 更新日志
 
+## 1.0.0
+
+### Major Changes
+
+- 67a4604: `@ydesign/core` 公开入口改为 v2：`createEditor`、文档、命令、`FabricRenderer` 与 Fabric 插件。旧 `Editor + Handlers` 已删除。存储只接受 schema 2.x，旧 Fabric JSON 兼容层已删除。图片滤镜全集和消除笔命令写入文档。矩形和图形支持描边位置。图片描边只接受纯色：无蒙版使用 Fabric 原生矩形描边，有蒙版沿轮廓居中描边，不提供圆角。
+- 259096a: 收紧公开入口。`@ydesign/core` 删除 `/legacy`、旧 Handler 包装插件和内部计算函数的导出，Fabric 插件工厂不再接受 `config` 参数。`@ydesign/react-editor` 的子路径改为逐个列出，删除 `/style.css`、`/pages`、`createDemoApp` 等重复入口，以及没有使用的线条和形状配置字段。
+
+### Minor Changes
+
+- 627dd8c: `@ydesign/core` 新增 `cancelImageCrop` 命令，放弃本次裁剪且不产生历史。`setSelectionStyle`、`setTextStyle`、`toggleTextStyle` 支持组内元素，样式和不透明度命令跳过锁定元素。
+
+  `@ydesign/react-editor` 裁剪工具栏的「取消」可用，选中组时按组内元素类型显示工具，修复文字工具被全部折叠的问题。
+
+- 2bb3ce0: core 新增 `setImageFilter`、`removeImageFilter`，`setImageMask` 支持组内图片。react-editor 为只含图片的组提供图片工具；`EditorThemeScope` 对内置组件和弹层生效；新增 `useThemeScopeAttributes`。
+- 3f77e1c: 修复同一页面有多个编辑器时，只有第一个显示画布尺寸拖动条的问题。新增 `setRulerColors` 命令和 `useResolvedThemeMode` Hook，标尺跟随整页或实例的明暗。修复更新 `session.overlay` 的一个字段时丢失其他字段。
+- d556484: `@ydesign/react-editor` 默认界面改用 `@ydesign/core` v2。`createStore` 不再依赖 mobx-state-tree，设计内容统一通过 `store.editor.commands` 修改，`store.on('change')` 只在编辑、撤销和重做时通知。删除 `/canvas-view`，新增 `/hooks` 状态 Hooks、`/pages-timeline` 和 `/ui.css`。旧版 Fabric JSON 不能直接载入。
+
+  `@ydesign/core` 新增 `setFontCatalog` 命令、`updatePage` 的 `unit` / `dpi`、快捷键的 `isActive` 选项和渲染器可选的 `unmount`。
+
+- e879f2a: 修复标尺显示/隐藏无效、参考线无法清除的问题，标尺与 `session.overlay` 双向同步。修复离开标尺后光标残留、单击标尺留下隐藏的参考线，以及重新挂载后参考线 id 重复。
+- 2484ee5: 形状面板与图形工具栏接入 core v2 图形能力：参数化图形、拖拽绘制、替换形状、图形参数、直线端点，以及描边位置、拐角和线头。`replaceShape`、`updateShapeGeometry`、`swapLineMarkers` 支持组内元素。修复面板插入的虚线过长。
+- b43b5df: 修复修改元素属性时界面大范围重渲染、工具栏「更多」里的弹层立即关闭的问题。core 提交时只替换改动的元素及其所在页面，其余引用保持不变；`registerNormalizer` 的回调须替换元素，不能原地修改。react-editor 新增 `useActivePageValue`。
+- a51ffd6: `@ydesign/core` 新增 `EditorCommands` 接口，`editor.commands` 的命令名、参数和返回值都有类型检查，自定义命令可用声明合并扩展。根入口不再导出旧 Handler 包装插件，仍可从 `/legacy` 导入。删除 `get:fabric-*` 命令。
+
+  `@ydesign/react-editor` 的 `useCommand` 按命令名推断签名，不再接受泛型参数。
+
+### Patch Changes
+
+- 698fa35: 画板裁剪工作区外内容时，选框和控制点仍绘制在裁剪之上。元素拖出画板后可以看见外框并拖回来。
+- 1503f29: 新增 `@ydesign/schema`，用 Zod 定义 schemaVersion 2 设计稿，并导出给 AI 使用的 JSON Schema。`@ydesign/core` 改为从该包再导出类型。`@ydesign/psd-import` 改为输出 `schemaVersion: "2.1.0"` 的 `children` / `text` / `image` 文档。
+- Updated dependencies [1503f29]
+- Updated dependencies [259096a]
+  - @ydesign/schema@1.0.0
+
 ## Unreleased
 
 ### Major Changes
