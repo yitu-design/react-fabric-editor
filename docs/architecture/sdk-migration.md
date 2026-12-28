@@ -143,7 +143,7 @@ pnpm --filter demo typecheck
 
 ## P5 切换默认入口与旧 API 退场
 
-**前置**：P0–P4 有可复核的通过记录。核对 [根脚本](../../package.json)、[Core 包](../../packages/core/package.json)、[React 包](../../packages/react-editor/package.json) 与 [发布说明](../../RELEASING.md)。
+**前置**：P0–P4 有可复核的通过记录。核对 [根脚本](../../package.json)、[Core 包](../../packages/core/package.json)、[React 包](../../packages/react-editor/package.json) 与 [发布说明](../../.changeset/README.md)。
 
 - [x] **P5.1 发布前验证**：用独立消费项目验证 `@ydesign/core` 默认创建 Fabric 和内置插件，也能接收自定义 `renderer`。再从 `@ydesign/core/headless` 注入测试 Renderer，仅使用通用插件，检查构建产物、运行时依赖图与类型声明均不引入 Fabric。核对子路径和旧入口均可解析。Fabric 仍是 Core 的安装依赖，本轮不要求从安装树中移除。
 - [x] **P5.2 集成回归**：重跑 P0 样例，验证 Demo、iframe、JS/TS 脚手架、PSD 和证件照路径。对单页、工程、草稿分别做旧读新写再旧读，记录无法无损降级的功能。

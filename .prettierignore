@@ -27,5 +27,7 @@ pnpm-debug.log*
 
 yarn.lock
 
-# 自动生成，勿格式化（Prettier 会把 MDX 注释 {/* */} 破坏成 {/_ _/}）
-apps/docs/src/pages/changelog.md
+# 文档站构建产物
+.next
+.source
+next-env.d.ts

@@ -101,13 +101,13 @@ pnpm typecheck
 pnpm test
 ```
 
-架构与数据流见 [docs/architecture/README.md](./docs/architecture/README.md)。发布流程见 [RELEASING.md](./RELEASING.md)。
+架构与数据流见 [docs/architecture/README.md](./docs/architecture/README.md)。发布流程见 [.changeset/README.md](./.changeset/README.md)。
 
 简要发版：
 
 ```bash
 pnpm changeset    # 记录变更
-pnpm version      # bump 版本 + CHANGELOG
+pnpm run version  # bump 版本 + CHANGELOG
 pnpm release      # 构建并发布到 npm
 ```
 
