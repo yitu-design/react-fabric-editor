@@ -10,22 +10,18 @@
   - 新建 Fumadocs 中文开发文档站 [`apps/docs`](../../apps/docs)（目录对齐 [Polotno docs](https://polotno.com/docs/)），根 [`README.md`](../../README.md) 已按开源发布重写。
   - 删除过时的 [`RELEASING.md`](../../RELEASING.md)；发版说明合并进 [`.changeset/README.md`](../../.changeset/README.md)。同步删除旧文档站的 `scripts/sync-changelog.mjs`、失效的 `dev:demo-store`，以及只检查 `scripts/` 的根 `tsconfig.json`。`eslint` / `.prettierignore` 已适配 Next 文档站产物。
   - 文档示例经类型核对后修正三处错误用法：`pxToUnit` / `unitToPx` 改为对象参数；`@ydesign/schema` 无 `designDocumentSchema`，改为 `parseDesign` / `validateDesign`（提交 `f6df8e8`）。
-- **已验证**（升 1.0.0 与主题删减前的基线；升版后未重跑浏览器测试）：
+- **已验证**：
   - `pnpm test`：`schema` 5、`core` 122、`react-editor` 4、`psd-import` 4，全部通过。
   - `pnpm typecheck` 全部通过。`create-ydesign` 测试 2 项、`demo-iframe` 测试 3 项通过。升版与文档站整理后，`pnpm lint` 0 error、`pnpm --filter docs typecheck` 通过。
-  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat`：35 项通过，覆盖同页多编辑器的尺寸拖动条、标尺明暗、标尺光标与参考线、形状面板与图形工具栏、完整布局下的工具折叠、图片组工具、实例级主题、改属性时工具栏不重建、「更多」弹层保持打开、侧栏不重渲染、拖动与绘制元素、标尺与参考线、消除笔、多页往返、Store 方法、`change` 通知、PSD 载入、本地草稿恢复、初始海报、裁剪完成与取消、单个文字和文字组的工具栏、实例级 `toolbars` 隔离、滤镜和 `PagesTimeline` 新增页。
-  - `PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo-v2 test:browser`：123 项通过。
+  - 2026-12-28 升 1.0.0、主题删减与仓库地址统一后重跑：`PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat` **35 项通过**；`PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo-v2 test:browser` **123 项通过**。
   - 六套脚手架模板用本地打包的 `schema`、`core`、`react-editor` 安装并构建成功，浏览器打开后画布和工具栏正常、无报错。这是手工验证，没有加入自动测试。npm 上的 `latest` 仍是旧版（查询时约 `core@0.4.4`、`react-editor@0.8.2`、`create-ydesign@0.2.0`；`schema` 未见已发布版本），正式包发布前，直接用脚手架生成的项目不可用。
   - 发布前须重做打包演练，不能只看仓库内测试：`westures` 在源码中没有直接引用，但 `fabric/extensions` 会导入它，删掉后仓库内测试照常通过，新项目却无法构建。
 - **未验证**：
-  - 升到 1.0.0 / 主题删减之后的浏览器回归（`demo test:compat`、`demo-v2 test:browser`）。
   - 消除笔的服务端修复请求。
   - 登录后的云端保存、上传和远程模板。
 - **已知缺口**：界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。线上无旧版设计稿，v1.0.0 按全新版本推进，不再考虑旧格式兼容。图形内文字、节点编辑、钢笔留到 1.0 之后。
 - **仓库地址**：已统一为 [`yitu-design/react-fabric-editor`](https://github.com/yitu-design/react-fabric-editor.git)（含 `package.json` 的 repository / bugs / homepage、脚手架 README、画布角标链接）。
-- **下一项最小任务**：
-  1. 重跑浏览器测试：`PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat` 与 `pnpm --filter demo-v2 test:browser`。
-  2. 按顺序发布到 npm：`schema` → `core` → `react-editor`（`pnpm run version` 已消费完 changeset；正式发布用 `pnpm release`），再单独发布 `create-ydesign@0.2.1`。发版步骤见 [`.changeset/README.md`](../../.changeset/README.md)。
+- **下一项最小任务**：按顺序发布到 npm：`schema` → `core` → `react-editor`（`pnpm run version` 已消费完 changeset；正式发布用 `pnpm release`），再单独发布 `create-ydesign@0.2.1`。发版步骤见 [`.changeset/README.md`](../../.changeset/README.md)。
 - **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)、[开发文档站](../../apps/docs)。
 
@@ -294,4 +290,4 @@ pnpm --filter demo typecheck
    - core 配合新增：`updatePage` 支持 `unit` / `dpi`、`setFontCatalog` 命令、快捷键的 `isActive` 选项、渲染器可选的 `unmount`。
    - 设计决定与规则见 [react-editor-ui.md](./react-editor-ui.md)。
 
-**v1.0.0 前的已知缺口**：见顶部接手记录。上传和 PSD 由上层应用负责，不是 core 职责。图形内文字、节点编辑与布尔运算可放到之后。本地版本号已升到 1.0.0，正式 npm 发布前还须重跑浏览器回归，再按 `schema` → `core` → `react-editor` 发布，并单独发 `create-ydesign@0.2.1`。
+**v1.0.0 前的已知缺口**：见顶部接手记录。上传和 PSD 由上层应用负责，不是 core 职责。图形内文字、节点编辑与布尔运算可放到之后。本地版本号已升到 1.0.0，浏览器回归已通过；正式 npm 发布按 `schema` → `core` → `react-editor`，并单独发 `create-ydesign@0.2.1`。
