@@ -3,7 +3,7 @@
 ## 接手记录（唯一进度来源）
 
 - **最终目标**：先完成 `@ydesign/core` 重构，再完成 `@ydesign/react-editor` 重构。系统稳定后两个包都发布 v1.0.0，因此现在确定的公开 API 须保持稳定。每次关键修改都提交 Git 并同步文档。
-- **当前阶段**：2026-12-28，**本地版本已升到 1.0.0，尚未发布到 npm**。`@ydesign/schema`、`@ydesign/core`、`@ydesign/react-editor` 均为 `1.0.0`；`create-ydesign` 为 `0.2.1`（不在 Changesets 管理内，需单独 `npm publish`）。默认 React UI 已切到 v2（提交 `d556484`），无旧 core / MST / `CanvasView` 兼容层。
+- **当前阶段**：2026-12-28，**v1.0.0 已发布到 npm**。`@ydesign/schema@1.0.0`、`@ydesign/core@1.0.0`、`@ydesign/react-editor@1.0.0`、`create-ydesign@0.2.1` 均已上线。默认 React UI 已切到 v2（提交 `d556484`），无旧 core / MST / `CanvasView` 兼容层。本地已打对应 git tag，尚未 `git push --follow-tags`。
 - **当前唯一写入方**：`editor.commands`。MobX 只保存侧栏状态和公共字体目录，见 [React Editor UI 架构](./react-editor-ui.md)。
 - **公开 API**：内置命令的签名以 [`EditorCommands`](../../packages/core/src/plugin/commands.ts) 为准，注册时按它校验。`@ydesign/core` 只导出 v2 使用的 Fabric 插件，`/legacy` 入口、旧 `Editor` 和旧 Handler 已删除。`@ydesign/react-editor` 的子路径逐个列在 `package.json` 的 `exports`，未列出的文件不公开。主题预设只保留 `neutral`（黑）、`blue`、`red`、`yellow`，其余已删除（提交 `85127d8` / `cb92402`）。
 - **文档与仓库整理**（2026-12-28）：
@@ -14,14 +14,15 @@
   - `pnpm test`：`schema` 5、`core` 122、`react-editor` 4、`psd-import` 4，全部通过。
   - `pnpm typecheck` 全部通过。`create-ydesign` 测试 2 项、`demo-iframe` 测试 3 项通过。升版与文档站整理后，`pnpm lint` 0 error、`pnpm --filter docs typecheck` 通过。
   - 2026-12-28 升 1.0.0、主题删减与仓库地址统一后重跑：`PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat` **35 项通过**；`PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo-v2 test:browser` **123 项通过**。
-  - 六套脚手架模板用本地打包的 `schema`、`core`、`react-editor` 安装并构建成功，浏览器打开后画布和工具栏正常、无报错。这是手工验证，没有加入自动测试。npm 上的 `latest` 仍是旧版（查询时约 `core@0.4.4`、`react-editor@0.8.2`、`create-ydesign@0.2.0`；`schema` 未见已发布版本），正式包发布前，直接用脚手架生成的项目不可用。
-  - 发布前须重做打包演练，不能只看仓库内测试：`westures` 在源码中没有直接引用，但 `fabric/extensions` 会导入它，删掉后仓库内测试照常通过，新项目却无法构建。
+  - 六套脚手架模板用本地打包的 `schema`、`core`、`react-editor` 安装并构建成功，浏览器打开后画布和工具栏正常、无报错。这是手工验证，没有加入自动测试。
+  - npm 已发布：`@ydesign/schema@1.0.0`、`@ydesign/core@1.0.0`（依赖已改写为 `@ydesign/schema@1.0.0`）、`@ydesign/react-editor@1.0.0`（依赖 `@ydesign/core@^1.0.0`）、`create-ydesign@0.2.1`。
+  - 发布时注意：`westures` 虽无直接引用，但 `fabric/extensions` 会导入它，不能从依赖里删。
 - **未验证**：
   - 消除笔的服务端修复请求。
   - 登录后的云端保存、上传和远程模板。
 - **已知缺口**：界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。线上无旧版设计稿，v1.0.0 按全新版本推进，不再考虑旧格式兼容。图形内文字、节点编辑、钢笔留到 1.0 之后。
 - **仓库地址**：已统一为 [`yitu-design/react-fabric-editor`](https://github.com/yitu-design/react-fabric-editor.git)（含 `package.json` 的 repository / bugs / homepage、脚手架 README、画布角标链接）。
-- **下一项最小任务**：按顺序发布到 npm：`schema` → `core` → `react-editor`（`pnpm run version` 已消费完 changeset；正式发布用 `pnpm release`），再单独发布 `create-ydesign@0.2.1`。发版步骤见 [`.changeset/README.md`](../../.changeset/README.md)。
+- **下一项最小任务**：把发布产生的 git tag 推到远程（`git push --follow-tags`）；按需部署文档站。图形内文字、节点编辑、钢笔等功能放到 1.0 之后。
 - **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)、[开发文档站](../../apps/docs)。
 
@@ -290,4 +291,4 @@ pnpm --filter demo typecheck
    - core 配合新增：`updatePage` 支持 `unit` / `dpi`、`setFontCatalog` 命令、快捷键的 `isActive` 选项、渲染器可选的 `unmount`。
    - 设计决定与规则见 [react-editor-ui.md](./react-editor-ui.md)。
 
-**v1.0.0 前的已知缺口**：见顶部接手记录。上传和 PSD 由上层应用负责，不是 core 职责。图形内文字、节点编辑与布尔运算可放到之后。本地版本号已升到 1.0.0，浏览器回归已通过；正式 npm 发布按 `schema` → `core` → `react-editor`，并单独发 `create-ydesign@0.2.1`。
+**v1.0.0 前的已知缺口**：见顶部接手记录。上传和 PSD 由上层应用负责，不是 core 职责。图形内文字、节点编辑与布尔运算可放到之后。v1.0.0 已发布到 npm（含 `create-ydesign@0.2.1`）。本地 git tag 已创建，推远程与文档站部署按需进行。
