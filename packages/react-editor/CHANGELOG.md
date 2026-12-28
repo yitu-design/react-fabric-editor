@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.0.1
+
+### Patch Changes
+
+- 移除源码中的竞品命名痕迹，移动端强制类名改为 `yd-mobile`。
+
 ## 1.0.0
 
 ### Major Changes
