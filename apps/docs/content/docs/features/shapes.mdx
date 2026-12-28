@@ -1,6 +1,43 @@
 ---
 title: 图形
-description: 形状库与绘制
+description: 形状库、绘制与直线
 ---
 
-通过侧栏形状库或 `addShape` / 绘制命令添加图形。预设形状定义在 core 的形状模型中，业务可扩展自己的预设。
+## 数据模型
+
+封闭图形统一为 `shape`，差异在 `geometry`；直线为 `line`。
+
+```ts
+commands.addShape({
+  id: crypto.randomUUID(),
+  geometry: { kind: 'star', points: 5, innerRatio: 0.5 },
+  x: 100, y: 100, width: 200, height: 200,
+  fill: '#2563eb',
+});
+
+commands.addLine({
+  id: crypto.randomUUID(),
+  x: 50, y: 50, width: 200,
+  stroke: '#111827',
+  strokeWidth: 4,
+  endMarker: 'arrow',
+});
+```
+
+## 侧栏
+
+- 点击形状：插入到页面中央
+- 打开「在画布上拖拽绘制」后，选图形再到画布拖动（Shift 等比，Alt 从中心）
+- `startDrawing` / `cancelDrawing` 控制绘制会话（状态在 `session.overlay`）
+
+## 工具栏与控制点
+
+填充、描边、圆角、投影、替换形状、边数/内径、直线端点等按元素类型显示。画布上可拖控制点调圆角与星形内径，松手后写回命令。
+
+## 预设
+
+`SHAPE_PRESETS` 是数据。业务可自备同结构预设，调用 `addShape` 或 `startDrawing` 即可。
+
+## 尚未完成
+
+图形内文字、节点编辑、钢笔工具计划在 v1.0 之后补齐。

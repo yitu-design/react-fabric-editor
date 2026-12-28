@@ -1,0 +1,22 @@
+---
+title: JSON 导入导出
+description: schemaVersion 2 设计稿读写
+---
+
+```ts
+const json = store.toJSON();
+store.loadJSON(json);
+
+// 等价命令
+store.editor.commands.exportJSON({ pretty: true });
+store.editor.commands.importJSON(json);
+```
+
+## 规则
+
+- 只接受 `schemaVersion` **主版本为 2** 的 JSON；否则抛错
+- 当前写出版本为 `2.1.0`；`2.0.0` 仍可读
+- 未知字段保留；未知元素类型写成 `unknown` 并保留 `raw`
+- `loadJSON` **不**触发 `store.on('change')`，也不会产生历史
+
+字段清单见 [设计格式](/docs/design-format)。

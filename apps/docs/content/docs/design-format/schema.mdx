@@ -1,9 +1,9 @@
 ---
 title: Schema
-description: "@ydesign/schema 与校验"
+description: 页面、元素类型与 Paint
 ---
 
-`@ydesign/schema` 提供 Zod 定义与 JSON Schema，可用于服务端校验或生成表单。
+## 校验
 
 ```ts
 import { designDocumentSchema } from '@ydesign/schema';
@@ -11,4 +11,44 @@ import { designDocumentSchema } from '@ydesign/schema';
 const doc = designDocumentSchema.parse(json);
 ```
 
-完整字段说明以包内类型与 `design.schema.json` 为准。
+编辑器加载用宽松模式；转换器输出可用完整模式。另提供 `design.schema.json` 给外部工具。
+
+## 页面
+
+`id`、`width`、`height`、`background` 必填；`children` 自下而上（末尾最上层）。
+
+## Paint
+
+CSS 颜色字符串，或：
+
+```ts
+{
+  type: 'linear' | 'radial',
+  angle?: number, // 线性：0 左→右，90 上→下
+  stops: { offset: number; color: string }[]
+}
+```
+
+## 元素类型摘要
+
+| type | 要点 |
+| --- | --- |
+| `rect` | `fill`；可选圆角 `rx`/`ry`、描边 |
+| `shape` | `geometry` + `fill`；ellipse / polygon / star / path |
+| `line` | `height` 恒 0；`stroke` 纯色；端点标记 |
+| `text` | `text`/`fontFamily`/`fontSize`/`fill`；局部 `styles` |
+| `image` | `src`；可选 `originalSrc`/`crop`/`mask`/`filters` |
+| `group` | `children`；子坐标相对组 |
+| `unknown` | 保留无法识别的类型 |
+
+### 文字局部样式
+
+```ts
+styles: { start: number; end: number; style: TextCharStyle }[]
+```
+
+`start`/`end` 按用户可见字计数，换行符算一个，区间 `[start, end)`。
+
+### 图片滤镜 type
+
+`Grayscale`、`BlackWhite`、`Sepia`、`Brownie`、`Vintage`、`Kodachrome`、`Technicolor`、`Polaroid`、`Invert`、`Brightness`、`Contrast`、`Saturation`、`Vibrance`、`HueRotation`、`Noise`、`Pixelate`、`Blur`、`RemoveColor` 等；参数与 Fabric 滤镜一致。未知 `type` 原样保存、渲染时跳过。

@@ -1,6 +1,45 @@
 ---
 title: 图片
-description: 上传、裁剪与滤镜
+description: 上传、裁剪、滤镜与蒙版
 ---
 
-支持图片上传、替换源、裁剪与滤镜。裁剪过程中的会话状态在 overlay，不写入文档历史。
+## 添加
+
+```ts
+await store.addImage({ src: 'https://example.com/a.png' });
+// 或
+commands.addImage({ id: crypto.randomUUID(), src: '...' });
+```
+
+## 裁剪
+
+```ts
+commands.startImageCrop();
+commands.finishImageCrop();
+commands.cancelImageCrop(); // 不进历史
+commands.resetImageCrop();
+commands.cropSelectedImagesToSquare();
+```
+
+裁剪会话在 `session.overlay`，不写入文件。
+
+## 滤镜与描边
+
+```ts
+commands.setImageFilter({ type: 'Blur', blur: 0.3 });
+commands.removeImageFilter('Blur');
+commands.applyImageFilters(id, [{ type: 'Grayscale' }]);
+```
+
+## 蒙版
+
+```ts
+commands.setImageMask({ kind: 'ellipse' });
+commands.setImageMask(null);
+```
+
+蒙版复用 `ShapeGeometry`，贴合图片包围盒。
+
+## 注意
+
+组内图片的裁剪 / 部分操作可能需要先解组。导出清晰度依赖 `originalSrc` 与有效 DPI，见 [图片导出](/docs/export-import/image)。

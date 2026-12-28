@@ -3,36 +3,46 @@ title: 概览
 description: YDesign 设计编辑器 SDK 简介与核心概念
 ---
 
-YDesign 是一套面向业务的设计编辑器 SDK，提供文档模型、命令层和 React UI 组件，用来搭建白标画布编辑器、模板系统和可编程导出能力。
+**YDesign** 是一套面向业务的设计编辑器 SDK：用文档模型、命令层和 React UI，快速搭建 Canva / 创客贴一类的白标画布工具。
 
-底层基于 Fabric.js；`@ydesign/core` 负责文档、会话与历史，`@ydesign/react-editor` 提供可组合的编辑器界面。用法接近 Polotno：`createStore()` 创建 store，再把 `store` 传给画布与工具栏组件。
+底层基于 Fabric.js。`@ydesign/core` 管文档、会话、历史与渲染；`@ydesign/react-editor` 提供侧栏、工具栏、工作区等界面。接入方式接近 Polotno：`createStore()` 创建 store，再把 `store` 传给各组件。
+
+## 包组成
+
+| 包 | 职责 |
+| --- | --- |
+| `@ydesign/schema` | 设计稿 Zod / JSON Schema（`schemaVersion` 2.x） |
+| `@ydesign/core` | 文档、命令、插件、Fabric 渲染；也提供 `/headless` 无头入口 |
+| `@ydesign/react-editor` | React UI、`createStore`、主题、多语言 |
+| `create-ydesign` | 官方脚手架 |
+
+存储格式只接受 **schemaVersion 主版本为 2** 的 JSON（当前写出 `2.1.0`）。线上没有旧稿兼容负担时，按全新版本接入即可。
 
 ## 快速开始（React）
 
 ### 1. 安装
 
 ```bash
-pnpm add @ydesign/core @ydesign/react-editor
+pnpm add @ydesign/react-editor react react-dom mobx mobx-react-lite styled-components
+```
+
+```ts
+import '@ydesign/react-editor/ui.css';
 ```
 
 ### 2. 组装编辑器
 
 ```tsx
-import { createStore } from '@ydesign/react-editor/model/store';
-import {
-  DesignEditorContainer,
-  SidePanelWrap,
-  WorkspaceWrap,
-} from '@ydesign/react-editor';
+import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
 import { SidePanel } from '@ydesign/react-editor/side-panel';
 import { Toolbar } from '@ydesign/react-editor/toolbar';
 import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
 import { PagesTimeline } from '@ydesign/react-editor/pages-timeline';
+import { createStore } from '@ydesign/react-editor/model/store';
 import '@ydesign/react-editor/ui.css';
 
-const store = createStore();
-store.editor.commands.addPage();
+const store = createStore({ width: 1080, height: 1080 });
 
 export function Editor() {
   return (
@@ -51,25 +61,29 @@ export function Editor() {
 }
 ```
 
-### 3. 用脚手架更快起步
+`createStore()` 已经带一张空白页。只需要一页时不要再调用 `store.addPage()`。
+
+### 3. 用脚手架
 
 ```bash
 pnpm create ydesign@latest
 ```
 
-可选完整编辑器、极简画布、图片编辑等模板，详见 [用 create-ydesign 创建项目](/docs/getting-started/create-ydesign)。
+见 [用 create-ydesign 创建项目](/docs/getting-started/create-ydesign)。
 
 ## 核心概念
 
 ### Store
 
-`createStore()` 返回的 store 是 UI 与内核之间的桥梁：选中、缩放、侧栏状态等 UI 会话放在 store；文档读写与撤销重做走 `store.editor.commands`。
+`createStore()` 返回的 store 是 UI 与内核的桥梁：
 
-```tsx
-import { createStore } from '@ydesign/react-editor/model/store';
+- **文档 / 历史 / 选区 / 视口**：在 `store.editor`（core）里
+- **侧栏开关等界面状态**：在 store 自身（MobX）
+- **写入设计**：一律走 `store.editor.commands`
 
-const store = createStore();
+```ts
 store.editor.commands.addText({
+  id: crypto.randomUUID(),
   text: '你好',
   x: 80,
   y: 80,
@@ -79,17 +93,17 @@ store.editor.commands.addText({
 
 ### Workspace
 
-`Workspace` 负责画布渲染、选中、变换和文字编辑，本身不绑定完整业务壳。
+`Workspace` 负责挂载画布：选中、变换、文字编辑、绘制投影。业务规则（对齐、撤销、锁定）在 core 命令里，不在 Fabric 对象上另存一份。
 
-### UI 组件
+### 读取与保存
 
-工具栏、侧栏、页条、缩放按钮等均可单独引入，也可以用 `DesignEditorApp` 一键挂载默认布局。
+React 渲染用 Hooks 订阅快照；宿主用 `store.on('change')` + `store.toJSON()` 做自动保存。切页、选区、缩放不会触发 `change`。
 
 ## 下一步
 
 <Cards>
   <Card title="入门指南" href="/docs/getting-started" />
   <Card title="集成模式" href="/docs/integrations" />
-  <Card title="API 参考" href="/docs/api" />
+  <Card title="Store API" href="/docs/api/store" />
   <Card title="设计格式" href="/docs/design-format" />
 </Cards>

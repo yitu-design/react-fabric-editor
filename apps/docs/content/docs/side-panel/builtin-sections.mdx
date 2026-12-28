@@ -3,4 +3,34 @@ title: 内置分区
 description: 模板、文字、图形、图片等默认侧栏
 ---
 
-默认分区包括模板、文字、图形、图片、背景、尺寸、图层、上传等。可通过 `sections` 或侧栏 props 控制显示顺序与可见性。
+| name | 作用 |
+| --- | --- |
+| `templates` | 模板卡片，应用到当前页或整稿 |
+| `text` | 标题 / 正文预设、字体列表与上传字体 |
+| `photos` | 图片素材网格（需宿主提供数据源时可扩展） |
+| `shapes` | 形状库；可切换「在画布上拖拽绘制」 |
+| `upload` | 本地上传图片（可换成服务端上传） |
+| `background` | 页面背景色 / 预设背景 |
+| `layers` | 当前页图层列表、命名、显隐与锁定入口 |
+| `size` | 常见社交 / 印刷尺寸与魔法缩放开关 |
+
+## 上传到服务器
+
+默认只在浏览器读本地文件。接图床：
+
+```ts
+import { setUploadFunc } from '@ydesign/react-editor/side-panel/upload-panel';
+
+setUploadFunc(async file => (await uploadToServer(file)).url);
+```
+
+上传函数对页面上所有编辑器实例共用。
+
+## 打开与关闭
+
+```ts
+store.openSidePanel('layers');
+store.openSidePanel(''); // 关闭
+```
+
+移动端默认收起；桌面端默认打开 `defaultSection`（缺省 `templates`）。

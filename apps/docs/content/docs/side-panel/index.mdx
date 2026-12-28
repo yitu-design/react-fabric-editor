@@ -1,9 +1,21 @@
 ---
 title: 侧边栏概览
-description: 默认分区与自定义扩展
+description: 默认分区与扩展方式
 ---
 
-侧边栏用于添加素材、切换尺寸、上传资源等。
+```tsx
+import { SidePanel } from '@ydesign/react-editor/side-panel';
 
-- [内置分区](/docs/side-panel/builtin-sections)
+<SidePanel store={store} />
+```
+
+内置分区：`templates`、`text`、`photos`、`shapes`、`upload`、`background`、`layers`、`size`。
+
+- [内置分区说明](/docs/side-panel/builtin-sections)
 - [自定义分区](/docs/side-panel/custom-section)
+
+```tsx
+<SidePanel store={store} sections={['text', 'photos', 'shapes']} defaultSection="text" />
+```
+
+传名称数组时只做筛选，顺序仍按内置列表。要自定义顺序或加入新面板，传 `Section` 对象数组。

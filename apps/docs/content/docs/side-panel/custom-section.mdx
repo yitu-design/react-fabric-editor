@@ -3,4 +3,33 @@ title: 自定义分区
 description: 扩展侧边栏 Tab
 ---
 
-可以把自定义 React 面板注册进侧栏，用于业务素材库、企业模板或第三方资源。具体 API 与示例将在此页补充。
+```tsx
+import { DEFAULT_SECTIONS, SectionTab, SidePanel, type Section } from '@ydesign/react-editor/side-panel';
+
+const BrandSection: Section = {
+  name: 'brand',
+  Tab: props => (
+    <SectionTab name="品牌" {...props}>
+      <MyIcon size={20} />
+    </SectionTab>
+  ),
+  Panel: ({ store }) => <BrandAssetsPanel store={store} />,
+};
+
+<SidePanel store={store} sections={[...DEFAULT_SECTIONS, BrandSection]} />;
+```
+
+## Section 字段
+
+| 字段 | 说明 |
+| --- | --- |
+| `name` | 唯一名，也用于 `openSidePanel` |
+| `Tab` | 左侧标签按钮 |
+| `Panel` | 右侧面板，接收 `{ store }` |
+| `visibleInList: false` | 不显示标签，只能命令式打开 |
+| `nonClosable: true` | 打开后不能点遮罩 / Tab 关闭（适合消除笔等流程） |
+
+## 规则
+
+- 扩展时传入**新数组**，不要原地修改 `DEFAULT_SECTIONS`
+- 面板内改设计走 `store.editor.commands`；业务请求（拉素材、上传）留在面板或宿主

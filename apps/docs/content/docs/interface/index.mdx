@@ -1,10 +1,20 @@
 ---
 title: 界面概览
-description: 画布、工具栏与主题等界面模块
+description: 画布、工具栏、页条与主题
 ---
 
-编辑器界面由可组合的 React 组件构成，可按需替换或隐藏。
+编辑器界面由可组合组件构成，可按需替换或隐藏。
 
-- [Workspace 画布](/docs/interface/workspace)
-- [工具栏](/docs/interface/toolbar)
-- [主题](/docs/interface/theme)
+| 模块 | 说明 |
+| --- | --- |
+| [Workspace](/docs/interface/workspace) | 画布挂载与交互 |
+| [工具栏](/docs/interface/toolbar) | 按选区类型切换的属性栏 |
+| [主题](/docs/interface/theme) | 明暗与主色预设 |
+| [侧边栏](/docs/side-panel) | 添加素材与调整尺寸 |
+| `PagesTimeline` | 多页缩略条 |
+| `ZoomButtons` / `RulerButton` | 缩放与标尺开关 |
+
+布局容器：
+
+- `DesignEditorContainer`：桌面横向、移动端纵向
+- `SidePanelWrap` / `WorkspaceWrap`：侧栏与画布区；画布区需能收缩（`min-width: 0`），工具栏才能正确折叠

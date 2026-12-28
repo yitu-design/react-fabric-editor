@@ -1,6 +1,28 @@
 ---
 title: 组件
-description: 可单独使用的 UI 积木
+description: 可单独导入的 UI 积木
 ---
 
-除完整编辑器外，也可单独使用按钮、颜色选择器、主题切换、页条等组件。按需从 `@ydesign/react-editor/...` 子路径导入，避免整包耦合。
+除完整编辑器外，可按子路径导入组件。公开路径列在 `@ydesign/react-editor` 的 `package.json#exports`，不使用通配。
+
+## 常用子路径
+
+| 路径 | 内容 |
+| --- | --- |
+| `@ydesign/react-editor` | 布局容器、`DesignEditorApp`、`createDesignEditorApp` |
+| `/model/store` | `createStore` |
+| `/hooks` | 状态 Hooks、`EditorThemeScope` |
+| `/canvas/workspace` | `Workspace` |
+| `/side-panel` | `SidePanel`、`DEFAULT_SECTIONS` |
+| `/toolbar` | `Toolbar` |
+| `/toolbar/zoom-buttons` | 缩放按钮 |
+| `/toolbar/ruler-button` | 标尺按钮 |
+| `/pages-timeline` | 页条 |
+| `/theme` | 主题 API 与 `ThemeSwitcher` |
+| `/config` | `setTranslations` 等 |
+| `/utils/fonts` `/utils/l10n` `/utils/unit` | 字体、文案、单位 |
+| `/components/ui/*` | Button、ColorPicker、Dialog、Popover 等 |
+| `/ui.css` | 样式 |
+| `/bundle` | UMD 打包 |
+
+新增公开子路径时必须写入 `exports` 与 README。

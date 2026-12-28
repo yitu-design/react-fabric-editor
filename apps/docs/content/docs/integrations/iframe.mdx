@@ -3,6 +3,18 @@ title: iframe 集成
 description: 在隔离页面中嵌入编辑器
 ---
 
-仓库内的 `demo-iframe` 展示了宿主与编辑器页面通信的基本形态：编辑器跑在 iframe 内，宿主通过 `postMessage` 触发保存、加载或导出。
+适合：宿主与编辑器技术栈隔离、编辑器静态资源独立发版、需要沙箱限制。
 
-适合需要强隔离、独立发布编辑器静态资源的场景。具体消息协议可按业务自行约定。
+## 基本做法
+
+1. 编辑器跑在 iframe 内的独立页面（可用脚手架模板）
+2. 宿主通过 `postMessage` 下发「加载 JSON / 导出 / 保存」等指令
+3. iframe 内调用 `store.loadJSON` / `store.toJSON` / `toDataURL`，再把结果回传
+
+仓库示例：`apps/demo-iframe`。
+
+## 建议约定
+
+- 消息带 `source` / `type` / `requestId`，便于配对异步响应
+- 大 JSON 注意结构化克隆体积；超大稿可改用下载链接或分片
+- 字体与跨域图片需配置 CORS，否则画布与导出会缺资源

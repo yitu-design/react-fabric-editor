@@ -1,6 +1,33 @@
 ---
 title: 字体
-description: 字体注册与加载
+description: 字体目录、加载与文档内嵌
 ---
 
-可通过命令注册文档字体并按需加载。侧栏/工具栏字体会触发 `loadFont`，避免首屏加载全部字体文件。
+## 公共目录
+
+```ts
+import { replaceGlobalFonts, globalFonts } from '@ydesign/react-editor/utils/fonts';
+
+replaceGlobalFonts([
+  { fontFamily: 'Roboto', name: 'Roboto', url: '...' },
+]);
+```
+
+未给 `createStore({ fonts })` 指定目录的实例会跟随 `globalFonts`。
+
+## 实例目录
+
+```ts
+createStore({
+  fonts: [{ fontFamily: 'Brand', name: 'Brand', url: '/brand.woff2' }],
+});
+```
+
+## 加载与文档
+
+```ts
+await store.editor.commands.loadFont('Roboto');
+store.editor.commands.addFont({ fontFamily: 'X', url: '...' });
+```
+
+文字真正用到某字体时，字体会写入 `document.fonts`，随 JSON 一起保存。侧栏上传字体会走 `addFont`。

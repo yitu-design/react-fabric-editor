@@ -3,12 +3,39 @@ title: 主题
 description: 明暗模式与主色预设
 ---
 
-`@ydesign/react-editor/theme` 提供明暗切换与主色预设（黑 / 蓝 / 红 / 黄）。
-
 ```tsx
-import { ThemeSwitcher } from '@ydesign/react-editor/theme';
+import { ThemeSwitcher, setTheme, getTheme } from '@ydesign/react-editor/theme';
 
 <ThemeSwitcher />
 ```
 
-主题状态会写入 `localStorage`，也可通过 `setTheme` 主动设置。
+## 能力
+
+- 明暗：`light` / `dark` / `system`
+- 主色预设：**黑（neutral）、蓝、红、黄**
+- 状态写入 `localStorage`（键 `ydl-theme`）
+
+```ts
+setTheme({ mode: 'dark', preset: 'blue' });
+getTheme(); // { mode, preset, resolvedMode }
+```
+
+## 按实例隔离
+
+整页主题用 `ThemeSwitcher`。同一页面多个编辑器要用不同主题时：
+
+```tsx
+import { EditorThemeScope } from '@ydesign/react-editor/hooks';
+
+<EditorThemeScope mode="dark" preset="red">
+  <DesignEditorContainer>...</DesignEditorContainer>
+</EditorThemeScope>
+```
+
+弹层组件需把 `useThemeScopeAttributes()` 展开到 Portal 根节点，否则弹层不跟随实例主题。
+
+## 与设计内容的边界
+
+- 页面 **背景色** 是设计内容（进文档）
+- 工作区底色、选框样式、标尺颜色是主题 / 会话（不进文件）
+- 标尺可用 `commands.setRulerColors(...)` 跟随明暗

@@ -1,4 +1,4 @@
 {
   "title": "功能",
-  "pages": ["index", "text", "shapes", "images", "history"]
+  "pages": ["index", "text", "shapes", "images", "history", "viewport", "inpaint"]
 }

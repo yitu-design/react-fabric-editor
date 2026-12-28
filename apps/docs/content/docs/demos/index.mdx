@@ -3,14 +3,17 @@ title: 演示
 description: 仓库内可运行示例
 ---
 
-| 应用 | 说明 |
-| --- | --- |
-| `apps/demo` | 完整编辑器演示 |
-| `apps/demo-v2` | 偏内核与命令的调试台 |
-| `apps/demo-iframe` | iframe 嵌入示例 |
+| 应用 | 说明 | 启动 |
+| --- | --- | --- |
+| `apps/demo` | 完整编辑器：顶栏、主题、保存草稿、上传扩展 | `pnpm --filter demo dev` |
+| `apps/demo-v2` | 偏内核与命令的调试台 | `pnpm --filter demo-v2 dev` |
+| `apps/demo-iframe` | iframe 嵌入与通信 | `pnpm --filter demo-iframe dev` |
+| 脚手架模板 | `create-ydesign` 生成的六套模板 | `pnpm create ydesign@latest` |
 
-本地启动示例：
+浏览器端回归测试在 `apps/demo/tests/`（工具栏、拖动、绘制等）。
+
+文档站本身：
 
 ```bash
-pnpm --filter demo dev
+pnpm --filter docs dev
 ```

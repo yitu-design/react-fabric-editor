@@ -9,9 +9,21 @@ import '@ydesign/react-editor/ui.css';
 
 const { store, root } = createDesignEditorApp({
   container: document.getElementById('root')!,
+  key: 'YOUR_LICENSE_KEY',
+  sections: ['text', 'photos', 'shapes', 'upload', 'background', 'layers'],
 });
 
-store.editor.commands.addPage();
+// 读写文档
+const json = store.toJSON();
+store.loadJSON(json);
+
+// 卸载
+root.unmount();
+store.destroy();
 ```
 
-适合非 React 宿主或临时演示页。需要拆卸时需要拆卸时调用 `root.unmount()`。
+`createDesignEditorApp` 会挂载默认布局：侧栏、工具栏、画布、缩放、页条与 PNG 下载。
+
+## CDN / UMD
+
+包内提供 `react-editor.bundle.js` 与样式。通过全局 `YDesignEditor.createDesignEditorApp` 挂载（具体全局名以构建产物为准）。

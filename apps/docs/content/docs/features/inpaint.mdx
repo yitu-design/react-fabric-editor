@@ -1,0 +1,22 @@
+---
+title: 消除笔
+description: 蒙版绘制与结果回写
+---
+
+消除笔用于在图片上绘制要移除的区域，导出蒙版给后端，再把结果写回。
+
+```ts
+commands.startInpaint();
+commands.setInpaintMode('brush'); // brush | rect | lasso | eraser
+commands.setInpaintBrush(40);
+
+const payload = await commands.exportInpaint();
+// { mask, image } → 发给你的修复服务
+
+commands.applyInpaintResult(resultImageUrl);
+commands.stopInpaint();
+```
+
+笔画级撤销：`undoInpaint` / `redoInpaint`（与文档历史分开）。
+
+UI 面板通常由宿主实现（`nonClosable` 侧栏），参考 `apps/demo`。

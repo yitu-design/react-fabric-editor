@@ -1,0 +1,24 @@
+---
+title: 视口
+description: 缩放与平移
+---
+
+```ts
+commands.setZoom(1);
+commands.zoomIn();
+commands.zoomOut();
+commands.zoomToFit();
+commands.zoomToActualSize();
+commands.panViewport(dx, dy);
+commands.getZoomRange(); // { min, max }
+```
+
+```tsx
+import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
+import { RulerButton } from '@ydesign/react-editor/toolbar/ruler-button';
+
+<ZoomButtons store={store} />
+<RulerButton store={store} />
+```
+
+视口在 `session.viewport`，不写入设计文件。标尺与参考线同理，可用 `setRulerVisible` / `addGuide` / `setRulerColors`。

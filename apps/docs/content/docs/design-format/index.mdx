@@ -3,6 +3,24 @@ title: 设计格式概览
 description: schemaVersion 2 文档结构
 ---
 
-设计稿使用 **schemaVersion 2**。页面包含尺寸、背景与元素树；元素类型覆盖文字、矩形、图形、图片、线条与组。
+设计稿使用 **schemaVersion 2**（当前 `2.1.0`）。结构以 [`@ydesign/schema`](https://www.npmjs.com/package/@ydesign/schema) 为准，字段冻结清单见仓库 `docs/architecture/document-schema.md`。
+
+## 根对象
+
+| 字段 | 说明 |
+| --- | --- |
+| `schemaVersion` | 必填。主版本不是 2 时拒绝加载 |
+| `pages` | 至少一页 |
+| `fonts` | 文档用到的字体资源 |
+| `unit` / `dpi` | 显示单位与 DPI，缺省 `px` / `72` |
+| `custom` | 业务自定义，内核不解释 |
+
+**不写入文件**：选区、视口、裁剪/绘制暂态、历史、标尺参考线。
+
+## 几何约定
+
+- 原点在页面左上角
+- 旋转绕元素中心、顺时针、`[0, 360)`
+- 组内坐标相对组左上角
 
 详见 [Schema](/docs/design-format/schema)。

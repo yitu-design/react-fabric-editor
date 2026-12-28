@@ -3,10 +3,10 @@ title: 集成模式概览
 description: 选择适合你产品的接入方式
 ---
 
-常见接入方式：
+| 模式 | 适用 | 入口 |
+| --- | --- | --- |
+| [React 内嵌](/docs/integrations/react) | 已有 React 应用，要深度定制 UI | `createStore` + 组件拼装 |
+| [无框架挂载](/docs/integrations/frameworkless) | 非 React 宿主或临时演示 | `createDesignEditorApp` |
+| [iframe](/docs/integrations/iframe) | 强隔离、独立发版编辑器资源 | 宿主 ↔ iframe `postMessage` |
 
-- [React 内嵌](/docs/integrations/react)：作为页面或路由的一部分渲染完整编辑器
-- [无框架挂载](/docs/integrations/frameworkless)：`createDesignEditorApp` 挂到任意 DOM
-- [iframe](/docs/integrations/iframe)：与宿主页面隔离，通过消息通信
-
-选哪种取决于你是否已有 React 应用、是否需要强隔离，以及是否要深度定制 UI。
+原则：**同一操作只有一个写入方**。文档是唯一事实来源；UI 只发命令、读快照，不要再维护一份可写的文档镜像。
