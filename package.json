@@ -32,7 +32,7 @@
     "design editor"
   ],
   "author": "junhaoliao",
-  "license": "SEE LICENSE IN LICENSE.md",
+  "license": "MIT",
   "devDependencies": {
     "@changesets/cli": "^2.29.7",
     "@eslint/js": "^9.36.0",
