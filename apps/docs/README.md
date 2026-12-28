@@ -1,18 +1,19 @@
-# YDesign 开发文档
+# YDesign 开发文档站
 
-基于 [Fumadocs](https://fumadocs.dev) 的中文开发文档站点。
+基于 [Fumadocs](https://fumadocs.dev) 的中文开发文档。生产环境静态导出后与 demo（`/studio/`）一起部署到 GitHub Pages，自定义域名为 `https://ydesign.dev`。
 
-## 本地启动
-
-在仓库根目录：
+## 本地开发
 
 ```bash
-pnpm install
 pnpm --filter docs dev
 ```
 
-打开 http://localhost:4000/docs 。
+默认端口 `4000`。
 
-## 内容
+## 静态构建
 
-文档源码在 `content/docs/`。只维护中文，不做多语言路由。
+```bash
+pnpm --filter docs build
+```
+
+产物在 `apps/docs/out/`。合并站点的流程见仓库根目录 `.github/workflows/pages.yml`。

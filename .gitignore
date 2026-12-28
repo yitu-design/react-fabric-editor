@@ -53,6 +53,7 @@ cy-report
 yitu-template.json
 
 .turbo
+apps/docs/out
 
 # Agent skills — ignore CLI-installed, keep project-owned
 .agents/skills/*

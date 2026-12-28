@@ -22,7 +22,7 @@
   - 登录后的云端保存、上传和远程模板。
 - **已知缺口**：界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。线上无旧版设计稿，v1.0.0 按全新版本推进，不再考虑旧格式兼容。图形内文字、节点编辑、钢笔留到 1.0 之后。
 - **仓库地址**：已统一为 [`yitu-design/react-fabric-editor`](https://github.com/yitu-design/react-fabric-editor.git)（含 `package.json` 的 repository / bugs / homepage、脚手架 README、画布角标链接）。
-- **下一项最小任务**：把发布产生的 git tag 推到远程（`git push --follow-tags`）；按需部署文档站。图形内文字、节点编辑、钢笔等功能放到 1.0 之后。
+- **下一项最小任务**：在 GitHub 仓库开启 Pages（Source = GitHub Actions），并把 `ydesign.dev` DNS 指到 Pages；合并进 `master` 后会自动部署文档站与 `/studio/` 演示。图形内文字、节点编辑、钢笔等功能放到 1.0 之后。
 - **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)、[开发文档站](../../apps/docs)。
 

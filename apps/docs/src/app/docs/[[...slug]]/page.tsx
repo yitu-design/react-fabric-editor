@@ -19,7 +19,8 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   if (!page) notFound();
 
   const { body: MDX, toc } = await page.data.load();
-  const markdownUrl = `${page.url}.md`;
+  // 静态站没有 rewrite，Markdown 由 /llms.mdx 路由提供
+  const markdownUrl = `/llms.mdx${page.url}.md`;
 
   return (
     <DocsPage toc={toc} full={page.data.full}>
@@ -29,7 +30,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
           markdownUrl={markdownUrl}
-          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(page.path)}`}
+          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/apps/docs/content/docs/${encodeURI(page.path)}`}
         />
       </div>
       <DocsBody>

@@ -7,7 +7,7 @@
     },
     "docs#build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**"]
+      "outputs": [".next/**", "out/**"]
     },
     "typecheck": {
       "dependsOn": ["^build"],

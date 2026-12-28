@@ -22,7 +22,9 @@
 | [`create-ydesign`](./packages/create-ydesign) | 官方脚手架 |
 | `@ydesign/psd-import` | PSD 导入（可选） |
 
-开发文档（中文）：本地 `pnpm --filter docs dev` → http://localhost:4000/docs
+- 在线文档：https://ydesign.dev/docs
+- 在线演示：https://ydesign.dev/studio/
+- 本地文档：`pnpm --filter docs dev` → http://localhost:4000/docs
 
 ## 快速开始
 
