@@ -3,7 +3,11 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**", ".next/**"]
+    },
+    "docs#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**"]
     },
     "typecheck": {
       "dependsOn": ["^build"],

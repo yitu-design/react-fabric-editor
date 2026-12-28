@@ -1,0 +1,18 @@
+{
+  "title": "文档",
+  "pages": [
+    "index",
+    "getting-started",
+    "integrations",
+    "interface",
+    "side-panel",
+    "export-import",
+    "design-format",
+    "api",
+    "features",
+    "demos",
+    "components",
+    "[完整示例目录](https://github.com/yitu-design/react-fabric-editor)",
+    "misc"
+  ]
+}

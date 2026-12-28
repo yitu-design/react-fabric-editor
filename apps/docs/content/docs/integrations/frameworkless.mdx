@@ -1,0 +1,17 @@
+---
+title: 无框架挂载
+description: 把编辑器挂到任意 DOM 节点
+---
+
+```ts
+import { createDesignEditorApp } from '@ydesign/react-editor';
+import '@ydesign/react-editor/ui.css';
+
+const { store, root } = createDesignEditorApp({
+  container: document.getElementById('root')!,
+});
+
+store.editor.commands.addPage();
+```
+
+适合非 React 宿主或临时演示页。需要拆卸时需要拆卸时调用 `root.unmount()`。

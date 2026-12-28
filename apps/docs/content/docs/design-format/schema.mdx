@@ -1,0 +1,14 @@
+---
+title: Schema
+description: "@ydesign/schema 与校验"
+---
+
+`@ydesign/schema` 提供 Zod 定义与 JSON Schema，可用于服务端校验或生成表单。
+
+```ts
+import { designDocumentSchema } from '@ydesign/schema';
+
+const doc = designDocumentSchema.parse(json);
+```
+
+完整字段说明以包内类型与 `design.schema.json` 为准。

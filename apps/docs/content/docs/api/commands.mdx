@@ -1,0 +1,19 @@
+---
+title: 命令
+description: store.editor.commands 常用操作
+---
+
+写入文档应走命令，以便进入历史栈。例如：
+
+```ts
+const { commands } = store.editor;
+
+commands.addPage();
+commands.addText({ text: '标题', fontSize: 64 });
+commands.select(['element-id']);
+commands.setTextStyle({ fill: '#111827' });
+commands.undo();
+commands.redo();
+```
+
+完整命令列表以 `@ydesign/core` / `headless` 类型为准。

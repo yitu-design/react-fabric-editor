@@ -1,0 +1,95 @@
+---
+title: 概览
+description: YDesign 设计编辑器 SDK 简介与核心概念
+---
+
+YDesign 是一套面向业务的设计编辑器 SDK，提供文档模型、命令层和 React UI 组件，用来搭建白标画布编辑器、模板系统和可编程导出能力。
+
+底层基于 Fabric.js；`@ydesign/core` 负责文档、会话与历史，`@ydesign/react-editor` 提供可组合的编辑器界面。用法接近 Polotno：`createStore()` 创建 store，再把 `store` 传给画布与工具栏组件。
+
+## 快速开始（React）
+
+### 1. 安装
+
+```bash
+pnpm add @ydesign/core @ydesign/react-editor
+```
+
+### 2. 组装编辑器
+
+```tsx
+import { createStore } from '@ydesign/react-editor/model/store';
+import {
+  DesignEditorContainer,
+  SidePanelWrap,
+  WorkspaceWrap,
+} from '@ydesign/react-editor';
+import { SidePanel } from '@ydesign/react-editor/side-panel';
+import { Toolbar } from '@ydesign/react-editor/toolbar';
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+import { ZoomButtons } from '@ydesign/react-editor/toolbar/zoom-buttons';
+import { PagesTimeline } from '@ydesign/react-editor/pages-timeline';
+import '@ydesign/react-editor/ui.css';
+
+const store = createStore();
+store.editor.commands.addPage();
+
+export function Editor() {
+  return (
+    <DesignEditorContainer style={{ width: '100vw', height: '100vh' }}>
+      <SidePanelWrap>
+        <SidePanel store={store} />
+      </SidePanelWrap>
+      <WorkspaceWrap>
+        <Toolbar store={store} />
+        <Workspace store={store} />
+        <ZoomButtons store={store} />
+        <PagesTimeline store={store} />
+      </WorkspaceWrap>
+    </DesignEditorContainer>
+  );
+}
+```
+
+### 3. 用脚手架更快起步
+
+```bash
+pnpm create ydesign@latest
+```
+
+可选完整编辑器、极简画布、图片编辑等模板，详见 [用 create-ydesign 创建项目](/docs/getting-started/create-ydesign)。
+
+## 核心概念
+
+### Store
+
+`createStore()` 返回的 store 是 UI 与内核之间的桥梁：选中、缩放、侧栏状态等 UI 会话放在 store；文档读写与撤销重做走 `store.editor.commands`。
+
+```tsx
+import { createStore } from '@ydesign/react-editor/model/store';
+
+const store = createStore();
+store.editor.commands.addText({
+  text: '你好',
+  x: 80,
+  y: 80,
+  fontSize: 48,
+});
+```
+
+### Workspace
+
+`Workspace` 负责画布渲染、选中、变换和文字编辑，本身不绑定完整业务壳。
+
+### UI 组件
+
+工具栏、侧栏、页条、缩放按钮等均可单独引入，也可以用 `DesignEditorApp` 一键挂载默认布局。
+
+## 下一步
+
+<Cards>
+  <Card title="入门指南" href="/docs/getting-started" />
+  <Card title="集成模式" href="/docs/integrations" />
+  <Card title="API 参考" href="/docs/api" />
+  <Card title="设计格式" href="/docs/design-format" />
+</Cards>

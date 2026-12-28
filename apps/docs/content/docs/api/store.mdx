@@ -1,0 +1,18 @@
+---
+title: Store
+description: createStore 与 UI 状态
+---
+
+```ts
+import { createStore } from '@ydesign/react-editor/model/store';
+
+const store = createStore();
+```
+
+常见能力：
+
+- `store.editor`：内核编辑器实例
+- `store.editor.commands`：文档命令
+- 选区、缩放、活动页等 UI 会话状态
+
+监听文档变化可用 `store.on('change', ...)`（具体签名见类型声明）。

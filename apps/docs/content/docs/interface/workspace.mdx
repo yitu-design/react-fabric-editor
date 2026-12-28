@@ -1,0 +1,14 @@
+---
+title: Workspace
+description: 画布工作区组件
+---
+
+`Workspace` 绑定 `store`，负责渲染当前页、处理选中与变换，以及文字编辑。
+
+```tsx
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+
+<Workspace store={store} />
+```
+
+通常放在 `WorkspaceWrap` 内，上方挂工具栏，下方挂页条或缩放按钮。

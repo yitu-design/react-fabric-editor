@@ -1,0 +1,23 @@
+---
+title: React 集成
+description: 在 React 应用中组合 store 与 UI 组件
+---
+
+推荐模式：
+
+1. 模块级或上层创建一次 `createStore()`
+2. 把同一个 `store` 传给 `SidePanel`、`Toolbar`、`Workspace` 等
+3. 用 `store.editor.commands` 读写文档；用 store 上的 UI 状态驱动侧栏与选中
+
+```tsx
+import { createStore } from '@ydesign/react-editor/model/store';
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+
+const store = createStore();
+
+export function CanvasOnly() {
+  return <Workspace store={store} />;
+}
+```
+
+更完整的布局示例见 [概览](/docs)。

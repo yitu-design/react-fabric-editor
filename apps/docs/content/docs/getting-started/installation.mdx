@@ -1,0 +1,28 @@
+---
+title: 安装
+description: "安装 @ydesign/core 与 @ydesign/react-editor"
+---
+
+## 包说明
+
+| 包名 | 作用 |
+| --- | --- |
+| `@ydesign/schema` | 设计稿 Zod / JSON Schema |
+| `@ydesign/core` | 文档模型、命令、插件、Fabric 渲染 |
+| `@ydesign/react-editor` | React UI、store、主题与侧栏工具栏 |
+
+## 安装
+
+```bash
+pnpm add @ydesign/core @ydesign/react-editor
+```
+
+React 18 / 19 均可。记得引入样式：
+
+```ts
+import '@ydesign/react-editor/ui.css';
+```
+
+## 对等依赖
+
+`react-editor` 依赖 React；主题与部分交互还会用到 MobX。脚手架模板已配好常用依赖，可直接参考模板里的 `package.json`。
