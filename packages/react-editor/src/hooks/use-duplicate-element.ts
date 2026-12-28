@@ -1,15 +1,13 @@
-import { StoreType } from '@/model/store';
 import { useCallback } from 'react';
-import { useCanvasSelection } from '@/canvas-view';
+import type { StoreType } from '../model/store';
+import { useSelection } from '../hooks';
 
 export const useDuplicateElement = ({ store }: { store: StoreType }) => {
-  const selection = useCanvasSelection();
-  const s = selection.length > 0; // 是否有选择
-  const l = selection.every(e => e.locked); // 是否全部锁定
-  const r = !s || l;
+  const { elements } = useSelection(store);
+  const disabled = !elements.some(element => !element.locked);
   const duplicate = useCallback(() => {
-    store.clone();
-  }, [store]);
+    if (!disabled) store.editor.commands.duplicateSelection();
+  }, [disabled, store]);
 
-  return { disabled: r, duplicate };
+  return { disabled, duplicate };
 };

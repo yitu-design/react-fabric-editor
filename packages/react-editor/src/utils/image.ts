@@ -1,4 +1,4 @@
-export function getImageSize(url: string): Promise<any> {
+export function getImageSize(url: string): Promise<Size> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -7,20 +7,10 @@ export function getImageSize(url: string): Promise<any> {
     img.onerror = () => {
       reject(new Error('图片加载失败'));
     };
-    img.src = url;
     img.crossOrigin = 'anonymous';
+    img.src = url;
   });
 }
-// export function getImageSize(e) {
-//   return new Promise(h => {
-//     const i = document.createElement('img');
-//     ((i.onload = async () => {
-//       0 === i.width || 0 === i.height ? h(await t(e)) : h({ width: i.width, height: i.height });
-//     }),
-//       (i.crossOrigin = 'anonymous'),
-//       (i.src = e));
-//   });
-// }
 type Size = {
   width: number;
   height: number;

@@ -7,7 +7,18 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['**/dist/**', '**/node_modules/**', '**/.turbo/**', '**/coverage/**', 'packages/create-ydesign/template-*/**']),
+  globalIgnores([
+    '**/dist/**',
+    '**/node_modules/**',
+    '**/.turbo/**',
+    '**/coverage/**',
+    '**/.next/**',
+    '**/.source/**',
+    '**/next-env.d.ts',
+    'polotno*/**',
+    '@polotno/**',
+    'packages/create-ydesign/template-*/**',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
@@ -43,6 +54,8 @@ export default defineConfig([
   },
   {
     files: ['apps/**/*.{ts,tsx}'],
+    // Next.js 的页面需要同时导出 metadata、generateStaticParams 等
+    ignores: ['apps/docs/**'],
     extends: [reactRefresh.configs.vite],
     rules: {
       'react-refresh/only-export-components': 'warn',

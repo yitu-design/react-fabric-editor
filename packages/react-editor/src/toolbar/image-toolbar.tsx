@@ -1,92 +1,77 @@
-import type { FabricImage } from '@ydesign/core';
-import type { PathPoolItem } from '@/config';
+import type { DesignElement, ImageElement, ShapeGeometry } from '@ydesign/core/headless';
 import type { StoreType } from '../model/store';
-
+import { useState, type ComponentType } from 'react';
 import { observer } from 'mobx-react-lite';
+import { Crop } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Crop } from 'lucide-react';
-
-import { FiltersPicker } from '../toolbar/filters-picker';
-import { extendToolbar, ElementContainer } from './element-container';
-import { FlipButton } from './flip-button';
-import { getCrop } from '../utils/image';
-import { TYPES, figureToSvg } from '../utils/figure-to-svg';
-import { svgToURL } from '../utils/svg';
-// import { ImagesGrid } from '../side-panel/images-grid';
-import { PathShapeLibs } from '@/config';
-import { cn } from '@/lib/utils';
+import { ShapeGrid } from '@/components/shape-library';
+import { getShapeGeometry, PathShapeLibs } from '@/config';
 import { translate } from '@/utils/l10n';
-import { canvasView, useCanvasSelection } from '@/canvas-view';
+import { useOverlay, useSelection } from '../hooks';
+import { getCrop, getImageSize } from '../utils/image';
+import { extendToolbar, ElementContainer } from './element-container';
+import { FiltersPicker } from './filters-picker';
+import { FlipButton } from './flip-button';
+import type { ElementToolbarProps } from './registry';
 
-const subTypes = Object.keys(TYPES);
-const FIGURE_DEFAULTS = [{ width: 300, height: 300, fill: 'lightgray', stroke: '#0c0c0c', strokeWidth: 0, url: '' }];
-const FIGURES: any = [];
+type ImageProps = { element: ImageElement; store: StoreType };
+type ImageTool = ComponentType<ImageProps & { elements: ImageElement[] }>;
+type Props = ElementToolbarProps;
 
-subTypes.forEach(e => {
-  FIGURE_DEFAULTS.forEach(t => {
-    FIGURES.push(Object.assign({ subType: e }, t));
-  });
-});
+export const ImageFitToBackground = observer(({ element, store }: ImageProps) => {
+  const [loading, setLoading] = useState(false);
 
-FIGURES.forEach((e: any) => {
-  e.url = svgToURL(figureToSvg(e));
-});
+  const fitToPage = async () => {
+    const { editor } = store;
+    const pageId = editor.getState().session.activePageId;
+    setLoading(true);
+    try {
+      // crop 使用预览图的源像素，不能用已经裁剪、缩放过的文档宽高。
+      const source: { width: number; height: number } = await getImageSize(element.src);
+      if (!(source.width > 0 && source.height > 0)) return;
 
-type Props = {
-  store: StoreType;
-  components?: any;
-};
+      const { document, session } = editor.getState();
+      if (session.activePageId !== pageId || !session.selectionIds.includes(element.id) || session.overlay?.croppingElementId) return;
+      const page = document.pages.find(item => item.id === pageId);
+      const image = page?.children.find(item => item.id === element.id);
+      if (!page || image?.type !== 'image' || image.locked || image.src !== element.src) return;
 
-export const ImageFitToBackground = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
-  const editor = store.editor;
+      const bleed = 'bleed' in store && typeof store.bleed === 'number' ? store.bleed : 0;
+      const width = page.width + 2 * bleed;
+      const height = page.height + 2 * bleed;
+      const crop = getCrop({ width, height }, source);
+      editor.commands.updateElement(image.id, {
+        x: -bleed,
+        y: -bleed,
+        width,
+        height,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        skewX: 0,
+        skewY: 0,
+        crop: { x: crop.cropX, y: crop.cropY, width: crop.width, height: crop.height },
+      } satisfies Partial<ImageElement>);
+    } catch {
+      toast.error(translate('sidePanel.error'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <Button
-      variant="ghost"
-      onClick={async () => {
-        const targetWidth = store.width + 2 * store.bleed;
-        const targetHeight = store.height + 2 * store.bleed;
-
-        // 获取 workarea 的实际位置（onDragging 调整后可能有偏移）
-        const workarea = editor?.workareaHandler?.getWorkarea();
-        const workareaLeft = workarea?.left || 0;
-        const workareaTop = workarea?.top || 0;
-
-        // 获取原始图片尺寸
-        const originalImage = element.getOriginalSize();
-        const imageSize = {
-          width: originalImage.width,
-          height: originalImage.height,
-        };
-
-        // 计算裁剪参数
-        const crop = getCrop({ width: targetWidth, height: targetHeight }, imageSize);
-
-        // 应用裁剪和缩放
-        element.set({
-          cropX: crop.cropX,
-          cropY: crop.cropY,
-          width: crop.width,
-          height: crop.height,
-          // 缩放到目标尺寸
-          scaleX: targetWidth / crop.width,
-          scaleY: targetHeight / crop.height,
-          // 定位到 workarea 实际位置（考虑 bleed）
-          left: workareaLeft - store.bleed,
-          top: workareaTop - store.bleed,
-        });
-
-        element.setCoords();
-        editor?.customCanvas?.canvas?.requestRenderAll();
-        editor?.historyHandler.save('update');
-      }}
-    >
+    <Button variant="ghost" disabled={loading || element.locked} onClick={fitToPage}>
       {translate('toolbar.fitToBackground')}
     </Button>
   );
 });
-export const ImageCrop = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
+
+export const ImageCrop = observer(({ element, store }: ImageProps) => {
+  const overlay = useOverlay(store);
+  const { commands } = store.editor;
   return (
     <Tooltip>
       <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
@@ -94,10 +79,8 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
           variant="ghost"
           size="icon"
           aria-label={translate('toolbar.crop')}
-          onClick={() => {
-            const index = store.editor?.layerHandler.getLayer();
-            store.editor?.imageCropHandler.cropStart(element, index, element.getSrc());
-          }}
+          disabled={element.locked || !!overlay?.croppingElementId || !('startImageCrop' in commands)}
+          onClick={() => commands.startImageCrop(element.id)}
         >
           <Crop size={16} />
         </Button>
@@ -106,87 +89,66 @@ export const ImageCrop = observer(({ element, store }: { element: FabricImage; s
     </Tooltip>
   );
 });
-export const ImageClip = observer(({ element, store }: { element: FabricImage; store: StoreType }) => {
-  const shapes = PathShapeLibs.reduce<PathPoolItem[]>((acc, item) => acc.concat(item.children), []);
-  const view = useCanvasSelection().find(item => item.id === element?.id);
-  const hasClip = view?.hasClip ?? false;
 
-  return hasClip ? (
-    <Button
-      variant="ghost"
-      onClick={() => {
-        element.set({ clipPath: null });
-        store.editor?.customCanvas?.canvas?.requestRenderAll();
-        canvasView.refresh('image-clip');
-        store.editor?.historyHandler.save('update');
-      }}
-    >
+const shapes = PathShapeLibs.flatMap(group => group.children);
+
+export const ImageClip = observer(({ element, store }: ImageProps) => {
+  const setMask = (mask: ShapeGeometry | null) => store.editor.commands.setImageMask(mask);
+  return element.mask ? (
+    <Button variant="ghost" onClick={() => setMask(null)}>
       {translate('toolbar.removeClip')}
     </Button>
   ) : (
     <Popover>
-      <PopoverTrigger
-        className={cn(
-          buttonVariants({
-            variant: 'ghost',
-          })
-        )}
-        aria-label={translate('toolbar.clip')}
-      >
+      <PopoverTrigger className={buttonVariants({ variant: 'ghost' })} aria-label={translate('toolbar.clip')}>
         {translate('toolbar.clip')}
       </PopoverTrigger>
       <PopoverContent align="center" className="w-[316px] p-2">
-        <div className="grid max-h-[313px] grid-cols-4 gap-1 overflow-y-auto">
-          {shapes.map((shape, index) => {
-            return (
-              <Button
-                type="button"
-                variant="ghost"
-                className="aspect-square h-auto w-full p-2"
-                key={index}
-                aria-label={`选择裁剪形状 ${index + 1}`}
-                onClick={() => {
-                  store.editor?.objectsHandler.createMaskElement(element, shape);
-                  canvasView.refresh('image-clip');
-                }}
-              >
-                <svg
-                  className="size-12 overflow-visible"
-                  viewBox={`0 0 ${shape.viewBox[0]} ${shape.viewBox[1]}`}
-                  preserveAspectRatio="xMidYMid meet"
-                  aria-hidden="true"
-                >
-                  <path d={shape.path} className="fill-muted-foreground/40" strokeMiterlimit={8} strokeLinecap="butt" />
-                </svg>
-              </Button>
-            );
-          })}
-        </div>
+        <ShapeGrid
+          className="max-h-[313px] overflow-y-auto"
+          shapes={shapes}
+          getLabel={index => `选择裁剪形状 ${index + 1}`}
+          onPick={shape => setMask(getShapeGeometry(shape))}
+        />
       </PopoverContent>
     </Popover>
   );
 });
 
-const PROPS_MAP: { [key: string]: any } = {
+const PROPS_MAP: Record<string, ImageTool> = {
   ImageFlip: FlipButton,
   ImageFilters: FiltersPicker,
   ImageFitToBackground,
-  ImageCrop,
   ImageClip,
+  ImageCrop,
 };
-export const ImageToolbar = observer(({ store, components }: Props) => {
-  const selectedElements = store.selectedElements;
-  const keys = ['ImageFlip', 'ImageFilters', 'ImageFitToBackground', 'ImageClip', 'ImageCrop'];
-  const currentToolbar = extendToolbar({ type: 'image', usedItems: keys, components: components });
 
+/** 选区内未锁定的图片，包括组内图片；锁定的组整体跳过 */
+function collectImages(elements: readonly DesignElement[]): ImageElement[] {
+  return elements.flatMap(el => (el.locked ? [] : el.type === 'group' ? collectImages(el.children) : el.type === 'image' ? [el] : []));
+}
+
+/** 依赖页面坐标或画布交互，不能用于组内图片 */
+const TOP_LEVEL_TOOLS = ['ImageFitToBackground', 'ImageCrop'];
+
+export const ImageToolbar = observer(({ store, components = {} }: Props) => {
+  const { elements } = useSelection(store);
+  const images = collectImages(elements);
+  const element = images[0];
+  if (!element) return null;
+
+  const nested = !elements.includes(element);
+  const usedItems = Object.keys(PROPS_MAP).filter(name => !nested || !TOP_LEVEL_TOOLS.includes(name));
+  const items = extendToolbar({ type: 'image', usedItems, components });
   return (
     <ElementContainer
-      items={currentToolbar}
-      itemRender={(r: string) => {
-        const RenderComponent = components[r] || PROPS_MAP[r];
-        return RenderComponent && <RenderComponent elements={selectedElements} element={selectedElements[0]} store={store} key={r} />;
+      items={items}
+      itemRender={(key: string) => {
+        const Tool = components[key] || PROPS_MAP[key];
+        return Tool && <Tool elements={images} element={element} store={store} key={key} />;
       }}
-    ></ElementContainer>
+    />
   );
 });
+
 export default ImageToolbar;

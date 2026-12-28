@@ -1,0 +1,50 @@
+---
+title: 文字
+description: 文本编辑与局部样式
+---
+
+## 添加
+
+```ts
+store.editor.commands.addText({
+  id: crypto.randomUUID(),
+  text: '标题',
+  x: 80,
+  y: 80,
+  width: 400,
+  fontFamily: 'Roboto',
+  fontSize: 64,
+  fill: '#111827',
+});
+```
+
+侧栏「文字」提供标题 / 副标题 / 正文预设。
+
+## 编辑
+
+- 双击进入编辑；`startTextEditing` / `stopTextEditing` 也可命令式控制
+- 选中部分文字后，`setTextStyle` / `toggleTextStyle` 只作用于选区
+- 无选区或选中全部时，按整体样式处理，并清除局部同名属性
+
+```ts
+commands.setTextStyle({ fontSize: 48, fill: '#ef4444' });
+commands.toggleTextStyle('bold'); // bold | italic | underline | linethrough
+```
+
+## 局部 styles
+
+文档中的 `styles` 按字素范围保存与整体不同的属性。工具栏通过 `getTextStyle` 读取快照，混合属性可显示「混合」状态。
+
+## 字体
+
+```ts
+import { replaceGlobalFonts } from '@ydesign/react-editor/utils/fonts';
+
+replaceGlobalFonts([
+  { fontFamily: 'MyFont', name: '我的字体', url: 'https://example.com/font.woff2' },
+]);
+
+await store.editor.commands.loadFont('MyFont');
+```
+
+文字用到某字体时，core 会写入文档 `fonts`，保存的 JSON 自带字体地址。

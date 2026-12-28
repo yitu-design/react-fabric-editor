@@ -1,9 +1,10 @@
-import Base from './Base';
+import Base, { type HandlersOptions } from './Base';
 
-import type { HandlersOptions } from '../common';
 import { throttle, type DebouncedFunc } from 'lodash-es';
 
 type IPosition = 'left' | 'right' | 'top' | 'bottom';
+
+const STYLE_ID = 'ydesign-resize-bar-style';
 
 class ResizeHandler extends Base {
   // 最小画布尺寸（对齐 Canva 自定义尺寸下限，过小则手柄/排版几乎不可用）
@@ -31,6 +32,9 @@ class ResizeHandler extends Base {
   private resizeObserver: ResizeObserver | null = null;
   // 消除笔模式下隐藏控制条
   isInpainting = false;
+  /** 本实例的控制条。同页可能有多个编辑器，不能按全局 id 或 class 查找 */
+  private bars: Partial<Record<IPosition, HTMLElement>> = {};
+  private stopWatchDrag?: () => void;
   dragEl: HTMLElement | null = null;
   startPoints = { x: 0, y: 0 };
   barOffset = { x: 0, y: 0 };
@@ -51,9 +55,11 @@ class ResizeHandler extends Base {
     this.initStyle();
   }
 
-  // 初始化样式
+  // 样式由同页全部实例共用，只插入一次
   private initStyle() {
+    if (document.getElementById(STYLE_ID)) return;
     const style = document.createElement('style');
+    style.id = STYLE_ID;
     style.textContent = `
       .resize-bar {
         border-radius: 3px;
@@ -78,12 +84,10 @@ class ResizeHandler extends Base {
       .resize-bar.active {
         background-color: #328cff;
       }
-      #resize-left-bar,
-      #resize-right-bar {
+      .resize-bar.horizontal {
         cursor: ew-resize;
       }
-      #resize-top-bar,
-      #resize-bottom-bar {
+      .resize-bar.vertical {
         cursor: ns-resize;
       }
     `;
@@ -116,8 +120,9 @@ class ResizeHandler extends Base {
 
   // 拖拽更新控制条及画布
   onDragging(e: MouseEvent | TouchEvent) {
-    if (this.isDragging && this.dragEl) {
-      const workspace = this.editor.workareaHandler?.workarea;
+    const { workareaHandler } = this.editor;
+    if (this.isDragging && this.dragEl && workareaHandler) {
+      const workspace = workareaHandler.workarea;
       const viewportTransform = this.canvas.viewportTransform;
       const [scaleX, , , scaleY] = viewportTransform || [];
       const { clientX, clientY } = this._getPointerFromEvent(e);
@@ -125,7 +130,7 @@ class ResizeHandler extends Base {
       const deltaY = clientY - this.startPoints.y;
       const deltaViewX = deltaX / scaleX;
       const deltaViewY = deltaY / scaleY;
-      const type = this.dragEl.id.split('-')[1];
+      const type = this.dragEl.dataset.position as IPosition;
       let tempLength = 0;
       let isAtMax = false;
       switch (type) {
@@ -185,7 +190,7 @@ class ResizeHandler extends Base {
       }
 
       // 这里如果不设置局中的话，控制器位置会有问题，但是设置的话，画布放大后，再去控制尺寸控制器，会有一个跳动
-      this.editor.workareaHandler.setCenterFromObject(workspace);
+      workareaHandler.setCenterFromObject(workspace);
       workspace.clone([]).then(cloned => {
         this.canvas.clipPath = cloned;
         this.canvas.requestRenderAll();
@@ -201,8 +206,7 @@ class ResizeHandler extends Base {
 
   // 设置控制条的 transform 位置（使用 translate3d 触发 GPU 加速）
   private _setBarTransform(bar: HTMLElement, x: number, y: number) {
-    const id = bar.id;
-    this.barTranslates[id] = { x, y };
+    this.barTranslates[bar.dataset.position!] = { x, y };
     bar.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   }
 
@@ -250,29 +254,32 @@ class ResizeHandler extends Base {
 
   // 获取或创建控制条
   _getBarFromType(type: IPosition): HTMLElement | null {
-    let bar = document.querySelector(`#resize-${type}-bar`) as HTMLElement;
-    if (bar) return bar;
+    const existing = this.bars[type];
+    if (existing) return existing;
 
     const wrapperEl = this.canvas.wrapperEl;
     if (!wrapperEl) return null;
 
-    bar = document.createElement('div');
-    bar.id = `resize-${type}-bar`;
-    bar.className = 'resize-bar';
+    const bar = document.createElement('div');
+    bar.dataset.position = type;
+    bar.className = `resize-bar resize-bar-${type}`;
     if (['left', 'right'].includes(type)) {
       bar.classList.add('horizontal');
     } else {
       bar.classList.add('vertical');
     }
     wrapperEl.appendChild(bar);
+    this.bars[type] = bar;
     return bar;
   }
 
   // 监听拖拽相关事件
   _watchDrag() {
-    const barList = Array.from(document.getElementsByClassName('resize-bar')) as HTMLElement[];
+    const barList = Object.values(this.bars);
 
     const handleDragStart = (bar: HTMLElement, e: MouseEvent | TouchEvent) => {
+      const workspace = this.editor.workareaHandler?.workarea;
+      if (!workspace) return;
       e.preventDefault(); // 阻止触屏滚动
       this.isDragging = true;
       this.dragEl = bar;
@@ -280,9 +287,8 @@ class ResizeHandler extends Base {
       const { clientX, clientY } = this._getPointerFromEvent(e);
       this.startPoints = { x: clientX, y: clientY };
       // 从缓存中读取当前 translate 值
-      const translate = this.barTranslates[bar.id] || { x: 0, y: 0 };
+      const translate = this.barTranslates[bar.dataset.position!] || { x: 0, y: 0 };
       this.barOffset = { x: translate.x, y: translate.y };
-      const workspace = this.editor.workareaHandler?.workarea;
       const { width, height, left, top } = workspace;
       this.wsOffset = { width, height, left, top };
     };
@@ -295,8 +301,11 @@ class ResizeHandler extends Base {
         this.dragEl = null;
         this.canvas.defaultCursor = 'default';
 
-        this.editor.workareaHandler.auto(); // 适配画布
-        this.editor.historyHandler.save('update'); // 保存一个记录
+        this.editor.workareaHandler?.auto(); // 适配画布
+        const workarea = this.editor.workareaHandler?.workarea;
+        if (workarea) {
+          this.editor.emit('workarea:changed', { target: workarea, action: 'workarea:resize' });
+        }
       }
     };
 
@@ -313,6 +322,14 @@ class ResizeHandler extends Base {
     document.addEventListener('touchmove', this.eventHandler.onDragging, { passive: false });
     document.addEventListener('touchend', handleDragEnd);
     document.addEventListener('touchcancel', handleDragEnd);
+
+    this.stopWatchDrag = () => {
+      document.removeEventListener('mousemove', this.eventHandler.onDragging);
+      document.removeEventListener('mouseup', handleDragEnd);
+      document.removeEventListener('touchmove', this.eventHandler.onDragging);
+      document.removeEventListener('touchend', handleDragEnd);
+      document.removeEventListener('touchcancel', handleDragEnd);
+    };
   }
 
   // 事件句柄缓存
@@ -346,10 +363,7 @@ class ResizeHandler extends Base {
 
   // 统一控制 4 个控制条的显示 / 隐藏
   private _setBarsVisible(visible: boolean) {
-    (['left', 'right', 'top', 'bottom'] as IPosition[]).forEach(type => {
-      const bar = document.querySelector(`#resize-${type}-bar`) as HTMLElement | null;
-      if (bar) bar.style.display = visible ? '' : 'none';
-    });
+    for (const bar of Object.values(this.bars)) bar.style.display = visible ? '' : 'none';
   }
 
   destroy() {
@@ -365,6 +379,15 @@ class ResizeHandler extends Base {
 
     this.eventHandler.render.cancel();
     this.eventHandler.onDragging.cancel();
+
+    this.stopWatchDrag?.();
+    this.isDragging = false;
+    this.dragEl = null;
+
+    // 清理控制条，避免热插拔或 StrictMode 重复残留
+    for (const bar of Object.values(this.bars)) bar.remove();
+    this.bars = {};
+    this.hasCreatedBar = false;
   }
 }
 

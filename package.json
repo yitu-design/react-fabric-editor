@@ -7,17 +7,16 @@
   "packageManager": "pnpm@10.13.1",
   "scripts": {
     "dev:docs": "turbo dev --filter=docs",
-    "dev:demo": "turbo dev --filter=demo --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
-    "dev:demo-iframe": "turbo dev --filter=demo-iframe --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
+    "dev:demo": "turbo dev --filter=demo --filter=@ydesign/core --filter=@ydesign/react-editor",
+    "dev:v2": "pnpm --filter demo-v2 dev",
+    "dev:demo-iframe": "turbo dev --filter=demo-iframe --filter=@ydesign/core --filter=@ydesign/react-editor",
     "dev:demo-button": "turbo dev --filter=demo-button",
-    "dev:demo-store": "turbo dev --filter=demo-store",
-    "dev:demo-react-fabric": "turbo dev --filter=demo-react-fabric",
-    "build:libs": "turbo build --filter=@ydesign/core --filter=@ydesign/editor-store --filter=@ydesign/react-editor",
+    "build:libs": "turbo build --filter=@ydesign/schema --filter=@ydesign/core --filter=@ydesign/react-editor",
     "changeset": "changeset",
-    "version": "changeset version && pnpm sync-changelog && pnpm install --lockfile-only",
+    "version": "changeset version && pnpm install --lockfile-only",
     "release": "pnpm build:libs && changeset publish",
-    "sync-changelog": "node scripts/sync-changelog.mjs",
     "typecheck": "turbo typecheck",
+    "test": "turbo test --filter=@ydesign/schema --filter=@ydesign/core --filter=@ydesign/react-editor --filter=@ydesign/psd-import",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -31,7 +30,7 @@
     "design editor"
   ],
   "author": "junhaoliao",
-  "license": "SEE LICENSE IN LICENSE.md",
+  "license": "MIT",
   "devDependencies": {
     "@changesets/cli": "^2.29.7",
     "@eslint/js": "^9.36.0",

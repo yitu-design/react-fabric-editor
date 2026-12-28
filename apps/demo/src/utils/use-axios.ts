@@ -2,7 +2,6 @@
  * 具体的请求拦截器和响应拦截器
  */
 import axios from 'axios';
-import { getToken } from '@ydesign/react-editor/model/store';
 
 // 通用 API 响应格式
 export interface ApiResponse<T = any> {
@@ -14,18 +13,13 @@ const instance = axios.create({
   timeout: 160000,
 });
 
-// 请求拦截器
-instance.interceptors.request.use(
-  config => {
-    const { token } = getToken();
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+// 登录态由宿主设置，不进入编辑器状态、设计文档或草稿。
+export function setApiToken(token: string) {
+  if (token) instance.defaults.headers.common.Authorization = `Bearer ${token}`;
+  else delete instance.defaults.headers.common.Authorization;
+}
 
-    return config;
-  },
-  error => Promise.reject(error)
-);
+export const hasApiToken = () => Boolean(instance.defaults.headers.common.Authorization);
 
 // 响应拦截器
 instance.interceptors.response.use(

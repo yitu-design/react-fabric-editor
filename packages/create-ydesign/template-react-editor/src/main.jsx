@@ -1,13 +1,13 @@
 import { createRoot } from 'react-dom/client';
 
-import createStore from '@ydesign/react-editor/model/store';
+import { createStore } from '@ydesign/react-editor/model/store';
 
 import App from './App';
-import { createProject, ProjectContext } from './project';
+import { createInitialDocument, createProject, ProjectContext } from './project';
 
 const store = createStore({
   key: 'YOUR_LICENSE_KEY',
-  // token: 'YOUR_TOKEN',
+  document: createInitialDocument(new URLSearchParams(window.location.search)),
 });
 
 const project = createProject({ store });

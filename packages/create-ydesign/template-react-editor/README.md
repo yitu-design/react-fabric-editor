@@ -18,10 +18,10 @@ npm run build
 
 ## 配置说明
 
-在 `src/main.jsx` 替换 License Key；后端地址在 `src/utils/api.ts` 中配置。详见 TypeScript 版 README。
+在 `src/main.jsx` 替换 License Key；云端保存鉴权在 `src/utils/use-axios.ts` 中接入，后端地址在 `src/utils/api.ts` 中配置。详见 TypeScript 版 README。
 
 ## 依赖说明
 
 `react`、`mobx`、`styled-components` 等为 peer 依赖；主题与业务 UI 使用 `react-editor` 内置的 shadcn 组件和语义 CSS 变量，无需额外 UI 包。
 
-详见 [create-ydesign · 依赖说明](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/create-ydesign/README.md#依赖说明)。
+详见 [create-ydesign · 依赖说明](https://github.com/yitu-design/react-fabric-editor/blob/master/packages/create-ydesign/README.md#依赖说明)。

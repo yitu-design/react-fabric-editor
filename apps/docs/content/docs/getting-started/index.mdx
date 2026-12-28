@@ -1,0 +1,53 @@
+---
+title: 快速开始
+description: 五分钟跑通一个可编辑画布
+---
+
+推荐路径：
+
+1. [安装依赖](/docs/getting-started/installation)
+2. 用 `createStore` + 布局组件组装页面（见 [概览](/docs)）
+3. 或用 [create-ydesign](/docs/getting-started/create-ydesign) 生成模板
+
+## 最小可运行例子
+
+只要画布、不要侧栏时：
+
+```tsx
+import { createStore } from '@ydesign/react-editor/model/store';
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+import '@ydesign/react-editor/ui.css';
+
+const store = createStore({ width: 800, height: 600 });
+
+export function App() {
+  return (
+    <div style={{ width: '100vw', height: '100vh' }}>
+      <Workspace store={store} />
+    </div>
+  );
+}
+```
+
+## 写入与读取
+
+```ts
+const { commands } = store.editor;
+commands.addRect({
+  id: crypto.randomUUID(),
+  x: 100,
+  y: 100,
+  width: 200,
+  height: 120,
+  fill: '#2563eb',
+});
+
+const json = store.toJSON(); // 可保存的 v2 文档
+store.loadJSON(json);       // 载入；无效时抛错
+```
+
+## 注意
+
+- 文档与命令面向 **schemaVersion 2**；不要假设旧 Handler / MST 文档模型仍可用。
+- 依赖画布的操作（导出图片、裁剪、消除笔）需要先挂载 `Workspace`。
+- 同一页面多个编辑器时，快捷键只对最近交互的实例生效（`Store.bindKeyboard`）。

@@ -1,0 +1,26 @@
+---
+title: Workspace
+description: 画布工作区组件
+---
+
+```tsx
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+
+<Workspace store={store} />
+```
+
+## 职责
+
+- 把 `FabricRenderer` 挂到 DOM 容器
+- 投影当前页文档到画布
+- 处理选中、变换、文字编辑、拖拽绘制等输入，并回报给 core
+
+## 用法要点
+
+- 通常放在 `WorkspaceWrap` 内；上方挂 `Toolbar`，角落挂缩放 / 标尺 / 页条
+- `createStore()` 时编辑器已创建，不必等 Workspace 即可读写 JSON；**导出图片、裁剪、消除笔**需要先挂载
+- 同页多编辑器时，Workspace 所在容器会参与快捷键激活判断
+
+## 与文档的关系
+
+拖动过程中的几何是 **preview**，松手后才提交一条历史。不要监听 Fabric 对象再写回文档。

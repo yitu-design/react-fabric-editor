@@ -1,6 +1,6 @@
 {
   "name": "@ydesign/react-editor",
-  "version": "0.8.2",
+  "version": "1.0.0",
   "description": "设计编辑器UI库，基于react版",
   "type": "module",
   "main": "./dist/app.js",
@@ -23,6 +23,8 @@
     "dev": "node ./scripts/dev.mjs",
     "build": "vite build && vite build --config vite.config.bundle.ts",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "preview": "vite preview"
   },
   "keywords": [
@@ -35,79 +37,128 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/liaojunhao/react-fabric-editor.git",
+    "url": "git+https://github.com/yitu-design/react-fabric-editor.git",
     "directory": "packages/react-editor"
   },
   "bugs": {
-    "url": "https://github.com/liaojunhao/react-fabric-editor/issues"
+    "url": "https://github.com/yitu-design/react-fabric-editor/issues"
   },
-  "homepage": "https://github.com/liaojunhao/react-fabric-editor#readme",
+  "homepage": "https://github.com/yitu-design/react-fabric-editor#readme",
   "exports": {
     ".": {
       "import": "./dist/app.js",
       "types": "./dist/app.d.ts"
     },
-    "./bundle": {
-      "import": "./dist/react-editor.bundle.js",
-      "default": "./dist/react-editor.bundle.js"
+    "./model/store": {
+      "import": "./dist/model/store.js",
+      "types": "./dist/model/store.d.ts"
     },
-    "./style.css": "./dist/style.css",
-    "./config": {
-      "import": "./dist/config.js",
-      "types": "./dist/config.d.ts"
+    "./hooks": {
+      "import": "./dist/hooks/index.js",
+      "types": "./dist/hooks/index.d.ts"
     },
-    "./canvas/*": {
-      "import": "./dist/canvas/*.js",
-      "types": "./dist/canvas/*.d.ts"
-    },
-    "./canvas-view": {
-      "import": "./dist/canvas-view/index.js",
-      "types": "./dist/canvas-view/index.d.ts"
-    },
-    "./components/*": {
-      "import": "./dist/components/*.js",
-      "types": "./dist/components/*.d.ts"
-    },
-    "./model/*": {
-      "import": "./dist/model/*.js",
-      "types": "./dist/model/*.d.ts"
-    },
-    "./hooks/*": {
-      "import": "./dist/hooks/*.js",
-      "types": "./dist/hooks/*.d.ts"
-    },
-    "./utils": {
-      "import": "./dist/utils/index.js",
-      "types": "./dist/utils/index.d.ts"
-    },
-    "./utils/*": {
-      "import": "./dist/utils/*.js",
-      "types": "./dist/utils/*.d.ts"
-    },
-    "./toolbar": {
-      "import": "./dist/toolbar/toolbar.js",
-      "types": "./dist/toolbar/toolbar.d.ts"
-    },
-    "./toolbar/*": {
-      "import": "./dist/toolbar/*.js",
-      "types": "./dist/toolbar/*.d.ts"
+    "./canvas/workspace": {
+      "import": "./dist/canvas/workspace.js",
+      "types": "./dist/canvas/workspace.d.ts"
     },
     "./side-panel": {
       "import": "./dist/side-panel/index.js",
       "types": "./dist/side-panel/index.d.ts"
     },
-    "./side-panel/*": {
-      "import": "./dist/side-panel/*.js",
-      "types": "./dist/side-panel/*.d.ts"
+    "./side-panel/upload-panel": {
+      "import": "./dist/side-panel/upload-panel.js",
+      "types": "./dist/side-panel/upload-panel.d.ts"
     },
-    "./pages": {
-      "import": "./dist/pages/index.js",
-      "types": "./dist/pages/index.d.ts"
+    "./toolbar": {
+      "import": "./dist/toolbar/toolbar.js",
+      "types": "./dist/toolbar/toolbar.d.ts"
+    },
+    "./toolbar/ruler-button": {
+      "import": "./dist/toolbar/ruler-button.js",
+      "types": "./dist/toolbar/ruler-button.d.ts"
+    },
+    "./toolbar/zoom-buttons": {
+      "import": "./dist/toolbar/zoom-buttons.js",
+      "types": "./dist/toolbar/zoom-buttons.d.ts"
+    },
+    "./pages-timeline": {
+      "import": "./dist/pages-timeline.js",
+      "types": "./dist/pages-timeline.d.ts"
     },
     "./theme": {
       "import": "./dist/theme/index.js",
       "types": "./dist/theme/index.d.ts"
     },
+    "./config": {
+      "import": "./dist/config.js",
+      "types": "./dist/config.d.ts"
+    },
+    "./utils/fonts": {
+      "import": "./dist/utils/fonts.js",
+      "types": "./dist/utils/fonts.d.ts"
+    },
+    "./utils/l10n": {
+      "import": "./dist/utils/l10n.js",
+      "types": "./dist/utils/l10n.d.ts"
+    },
+    "./utils/unit": {
+      "import": "./dist/utils/unit.js",
+      "types": "./dist/utils/unit.d.ts"
+    },
+    "./components/ui/button": {
+      "import": "./dist/components/ui/button.js",
+      "types": "./dist/components/ui/button.d.ts"
+    },
+    "./components/ui/color-picker": {
+      "import": "./dist/components/ui/color-picker.js",
+      "types": "./dist/components/ui/color-picker.d.ts"
+    },
+    "./components/ui/dialog": {
+      "import": "./dist/components/ui/dialog.js",
+      "types": "./dist/components/ui/dialog.d.ts"
+    },
+    "./components/ui/discrete-slider": {
+      "import": "./dist/components/ui/discrete-slider.js",
+      "types": "./dist/components/ui/discrete-slider.d.ts"
+    },
+    "./components/ui/dropdown-menu": {
+      "import": "./dist/components/ui/dropdown-menu.js",
+      "types": "./dist/components/ui/dropdown-menu.d.ts"
+    },
+    "./components/ui/input": {
+      "import": "./dist/components/ui/input.js",
+      "types": "./dist/components/ui/input.d.ts"
+    },
+    "./components/ui/popover": {
+      "import": "./dist/components/ui/popover.js",
+      "types": "./dist/components/ui/popover.d.ts"
+    },
+    "./components/ui/select": {
+      "import": "./dist/components/ui/select.js",
+      "types": "./dist/components/ui/select.d.ts"
+    },
+    "./components/ui/separator": {
+      "import": "./dist/components/ui/separator.js",
+      "types": "./dist/components/ui/separator.d.ts"
+    },
+    "./components/ui/slider": {
+      "import": "./dist/components/ui/slider.js",
+      "types": "./dist/components/ui/slider.d.ts"
+    },
+    "./components/ui/sonner": {
+      "import": "./dist/components/ui/sonner.js",
+      "types": "./dist/components/ui/sonner.d.ts"
+    },
+    "./components/ui/spinner": {
+      "import": "./dist/components/ui/spinner.js",
+      "types": "./dist/components/ui/spinner.d.ts"
+    },
+    "./components/ui/tooltip": {
+      "import": "./dist/components/ui/tooltip.js",
+      "types": "./dist/components/ui/tooltip.d.ts"
+    },
+    "./ui.css": "./dist/style.css",
+    "./bundle": "./dist/react-editor.bundle.js",
     "./package.json": "./package.json"
   },
   "author": "junhaoliao",
@@ -116,7 +167,6 @@
   "peerDependencies": {
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",
-    "mobx-state-tree": "^6.0.1",
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0",
     "styled-components": "^6.1.19"
@@ -125,10 +175,8 @@
     "@ant-design/fast-color": "^3.0.1",
     "@base-ui/react": "^1.6.0",
     "@ydesign/core": "workspace:^",
-    "@ydesign/editor-store": "workspace:^",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "es-toolkit": "^1.44.0",
     "lucide-react": "^0.553.0",
     "react-colorful": "^5.8.0",
     "react-overflow-list": "^0.5.0",
@@ -136,11 +184,11 @@
     "react-window": "^1.8.11",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.3.1",
-    "tw-animate-css": "^1.4.0",
     "uuid": "^13.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",
+    "@types/node": "^24.6.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@types/react-window": "^1.8.8",
@@ -148,15 +196,16 @@
     "glob": "^13.0.6",
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",
-    "mobx-state-tree": "^6.0.1",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "shadcn": "^4.13.0",
     "styled-components": "^6.1.19",
     "tailwindcss": "^4.1.17",
+    "tw-animate-css": "^1.4.0",
     "typescript": "^5.9.3",
     "vite": "^7.1.9",
-    "vite-plugin-dts": "^5.0.2"
+    "vite-plugin-dts": "^5.0.2",
+    "vitest": "^4.1.10"
   },
   "engines": {
     "node": ">=20"

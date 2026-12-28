@@ -1,4 +1,3 @@
-import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { ZoomOut, ZoomIn, Shrink, Expand } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -9,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { mobileStyle } from '@/utils/screen';
 
 import type { StoreType } from '../model/store';
+import { useViewport } from '../hooks';
 
 const Container = styled.div`
   position: relative;
@@ -30,19 +30,16 @@ const ContainerInner = styled.div`
 `;
 
 const SCALE_VARIATIONS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3];
-const MAX_SCALE = SCALE_VARIATIONS[SCALE_VARIATIONS.length - 1];
-const MIN_SCALE = SCALE_VARIATIONS[0];
 
-export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
-  const maxScale = Math.max(MAX_SCALE, store.scaleToFit);
-  const minScale = Math.min(MIN_SCALE, store.scaleToFit);
-  const isMax = store.scale < maxScale;
-  const isMin = store.scale > minScale;
+export const ZoomGroup = ({ store }: { store: StoreType }) => {
+  const { zoom } = useViewport(store);
+  const { commands } = store.editor;
+  const { min, max } = commands.getZoomRange() as { min: number; max: number };
 
   return (
     <>
       <ButtonGroup>
-        <Button variant="outline" size="icon" disabled={!isMin} aria-label="缩小" onClick={() => store.editor?.zoomHandler.zoomIn()}>
+        <Button variant="outline" size="icon" disabled={zoom <= min} aria-label="缩小" onClick={() => commands.zoomOut()}>
           <ZoomOut size={16} />
         </Button>
         <DropdownMenu>
@@ -55,7 +52,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
             )}
             aria-label="选择缩放比例"
           >
-            {Math.round(100 * store.scale)}%
+            {Math.round(100 * zoom)}%
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="center" className="w-24 min-w-24">
             <DropdownMenuGroup>
@@ -63,9 +60,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
                 <DropdownMenuItem
                   key={item}
                   className="justify-center tabular-nums"
-                  onClick={() => {
-                    store.editor?.zoomHandler.zoomToRatio(item);
-                  }}
+                  onClick={() => commands.setZoom(item)}
                 >
                   {Math.round(100 * item)}%
                 </DropdownMenuItem>
@@ -73,14 +68,14 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button variant="outline" size="icon" disabled={!isMax} aria-label="放大" onClick={() => store.editor?.zoomHandler.zoomOut()}>
+        <Button variant="outline" size="icon" disabled={zoom >= max} aria-label="放大" onClick={() => commands.zoomIn()}>
           <ZoomIn size={16} />
         </Button>
       </ButtonGroup>
       <div className="ml-2.5 inline-flex gap-1">
         <Tooltip>
           <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
-            <Button variant="outline" size="icon" aria-label="适合屏幕" onClick={() => store.editor?.workareaHandler.auto()}>
+            <Button variant="outline" size="icon" aria-label="适合屏幕" onClick={() => commands.zoomToFit()}>
               <Shrink size={16} />
             </Button>
           </TooltipTrigger>
@@ -88,7 +83,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
         </Tooltip>
         <Tooltip>
           <TooltipTrigger delay={0} render={<span className="inline-flex" />}>
-            <Button variant="outline" size="icon" aria-label="实际尺寸（100%）" onClick={() => store.editor?.workareaHandler.one()}>
+            <Button variant="outline" size="icon" aria-label="实际尺寸（100%）" onClick={() => commands.zoomToActualSize()}>
               <Expand size={16} />
             </Button>
           </TooltipTrigger>
@@ -97,7 +92,7 @@ export const ZoomGroup = observer(({ store }: { store: StoreType }) => {
       </div>
     </>
   );
-});
+};
 
 export const ZoomButtons = ({ store }: { store: StoreType }) => {
   return (

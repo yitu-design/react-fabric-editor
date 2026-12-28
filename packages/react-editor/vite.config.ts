@@ -36,13 +36,10 @@ function getEntries(): Record<string, string> {
 const external = [
   /^react($|\/)/,
   /^react-dom($|\/)/,
-  /^antd($|\/)/,
   /^mobx($|\/)/,
   /^mobx-react-lite($|\/)/,
-  /^mobx-state-tree($|\/)/,
   /^styled-components($|\/)/,
   /^@ydesign\/core($|\/)/,
-  /^@ydesign\/editor-store($|\/)/,
 ];
 
 export default defineConfig({

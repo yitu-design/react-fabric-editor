@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { observer } from 'mobx-react-lite';
+import { useActivePageValue, useEditorState } from '@ydesign/react-editor/hooks';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { DownloadButton } from './download-button';
 import { FileMenu } from './file-menu';
@@ -12,7 +13,7 @@ import { Button } from '@ydesign/react-editor/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ydesign/react-editor/components/ui/tooltip';
 import { CloudUpload, Loader, Check } from 'lucide-react';
 import { translate } from '@ydesign/react-editor/utils/l10n';
-import { pxToUnitRounded } from '@ydesign/react-editor/utils/unit';
+import { pxToUnitRounded, type UnitType } from '@ydesign/react-editor/utils/unit';
 
 import { DEFAULT_LOGO } from '../assets/logo';
 
@@ -116,6 +117,11 @@ export interface TopbarProps {
 }
 export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
   const project = useProject();
+  const width = useActivePageValue(page => page.width, store);
+  const height = useActivePageValue(page => page.height, store);
+  const rawUnit = useEditorState(state => state.document.unit, store);
+  const unit: UnitType = rawUnit === 'pt' || rawUnit === 'mm' || rawUnit === 'cm' || rawUnit === 'in' ? rawUnit : 'px';
+  const dpi = useEditorState(state => state.document.dpi ?? 72, store);
 
   // 根据 logo prop 类型决定渲染内容
   const logoImg = <img src={typeof logo === 'string' ? logo : DEFAULT_LOGO} style={{ height: 28, flexShrink: 0, width: 'auto' }} />;
@@ -162,8 +168,8 @@ export const Topbar = observer(({ store, logo, onLogoClick }: TopbarProps) => {
             ></Input>
           </div>
           <div style={{ paddingLeft: 16, fontSize: 14 }} className="text-gray-600">
-            {pxToUnitRounded({ px: store.width, unit: store.unit as any, dpi: store.dpi, precious: 0 })} x{' '}
-            {pxToUnitRounded({ px: store.height, unit: store.unit as any, dpi: store.dpi, precious: 0 })} {store.unit}
+            {pxToUnitRounded({ px: width, unit, dpi, precious: 0 })} x{' '}
+            {pxToUnitRounded({ px: height, unit, dpi, precious: 0 })} {unit}
           </div>
 
           <Status project={project}></Status>

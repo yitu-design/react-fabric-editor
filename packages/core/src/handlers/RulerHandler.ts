@@ -14,12 +14,19 @@
  * - showGuidelines() / hideGuidelines() / clearGuidelines()
  * - hasGuidelines()
  */
-import Base from './Base';
-import { HandlersOptions } from '../common';
+import Base, { type HandlersOptions } from './Base';
 import { Line, Point, Color } from 'fabric';
+import { nanoid } from 'nanoid';
 import type { TPointerEventInfo } from 'fabric';
+import type { RulerColors } from '../store/editor-store';
 
 // ---------- 配置 ----------
+export interface GuideSnapshot {
+  id: string;
+  axis: 'x' | 'y';
+  position: number;
+}
+
 export interface RulerHandlerOptions {
   /** 标尺宽高（px），默认 20 */
   ruleSize?: number;
@@ -35,7 +42,11 @@ export interface RulerHandlerOptions {
   highlightColor?: string;
   /** 参考线颜色 */
   guidelineColor?: string;
+  /** 画布上参考线增删或移动后的回调 */
+  onGuidelinesChange?: (guides: GuideSnapshot[]) => void;
 }
+
+const DEFAULT_COLORS: RulerColors = { background: '#ffffff', border: '#dddddd', text: '#888888' };
 
 type RulerAxis = 'horizontal' | 'vertical';
 
@@ -50,6 +61,7 @@ type HighlightRect = {
 // 给 Line 扩展的运行时属性
 interface GuidelineLine extends Line {
   isGuideline?: boolean;
+  guideId: string;
   axis?: RulerAxis;
 }
 
@@ -115,9 +127,11 @@ function drawMask(
  * —— 浏览器原生的"禁止"圈，提示用户松手即删除参考线。
  */
 const DELETE_CURSOR = 'not-allowed';
+const RESIZE_CURSOR: Record<RulerAxis, string> = { horizontal: 'ns-resize', vertical: 'ew-resize' };
 
 class RulerHandler extends Base {
-  public readonly options: Required<RulerHandlerOptions>;
+  public readonly options: Required<Omit<RulerHandlerOptions, 'onGuidelinesChange'>>;
+  private onGuidelinesChange?: (guides: GuideSnapshot[]) => void;
   private _enabled = false;
   private ctx: CanvasRenderingContext2D | null = null;
 
@@ -127,22 +141,22 @@ class RulerHandler extends Base {
   /** 正在拖拽生成的临时参考线 */
   private tempGuideline: GuidelineLine | null = null;
 
-  /** 缓存 cursor / selection，离开标尺区域时还原 */
-  private lastCursor: string | undefined;
+  /** 拖出参考线期间关闭框选，松手后还原 */
   private lastSelection: boolean | undefined;
-  private lastHover: 'horizontal' | 'vertical' | 'out' = 'out';
 
   constructor(props: HandlersOptions, rulerOptions?: RulerHandlerOptions) {
     super(props);
+    const { onGuidelinesChange, ...rest } = rulerOptions ?? {};
+    this.onGuidelinesChange = onGuidelinesChange;
     this.options = {
       ruleSize: 20,
       fontSize: 10,
-      backgroundColor: '#ffffff',
-      borderColor: '#dddddd',
-      textColor: '#888888',
+      backgroundColor: DEFAULT_COLORS.background,
+      borderColor: DEFAULT_COLORS.border,
+      textColor: DEFAULT_COLORS.text,
       highlightColor: '#007fff',
       guidelineColor: '#4bec13',
-      ...rulerOptions,
+      ...rest,
     };
   }
 
@@ -182,16 +196,19 @@ class RulerHandler extends Base {
     this.canvas.off('selection:cleared', this.onSelectionCleared);
     this.canvas.off('object:added', this.onObjectAdded);
 
-    // 还原 cursor / selection（免得退出时鼠标样式残留）
-    if (this.lastCursor !== undefined) {
-      this.canvas.defaultCursor = this.lastCursor;
-      this.lastCursor = undefined;
-    }
-    this.lastHover = 'out';
     this.objectRect = null;
 
     this.hideGuidelines();
     this.canvas.requestRenderAll();
+  }
+
+  /** 更新标尺颜色，未提供的恢复默认值 */
+  public setColors(colors?: Partial<RulerColors>) {
+    const { background, border, text } = { ...DEFAULT_COLORS, ...colors };
+    const { options } = this;
+    if (options.backgroundColor === background && options.borderColor === border && options.textColor === text) return;
+    Object.assign(options, { backgroundColor: background, borderColor: border, textColor: text });
+    if (this._enabled) this.canvas.requestRenderAll();
   }
 
   public toggle() {
@@ -204,6 +221,62 @@ class RulerHandler extends Base {
     if (guides.length === 0) return;
     this.canvas.remove(...guides);
     this.canvas.requestRenderAll();
+    this.emitGuidelinesChange();
+  }
+
+  /** 返回当前画布上的参考线快照（不含正在拖出的临时线） */
+  public getGuideSnapshots(): GuideSnapshot[] {
+    return this.getGuidelines()
+      .filter(g => g !== this.tempGuideline)
+      .map(g => ({
+        id: g.guideId,
+        axis: g.axis === 'horizontal' ? 'y' : 'x',
+        position: g.axis === 'horizontal' ? (g.top || 0) : (g.left || 0),
+      }));
+  }
+
+  /** 按外部状态同步画布上的参考线，不触发 onGuidelinesChange */
+  public syncGuidelines(guides: readonly GuideSnapshot[]) {
+    const existing = new Map(this.getGuidelines().map(g => [g.guideId, g]));
+    const nextIds = new Set(guides.map(g => g.id));
+    let changed = false;
+
+    for (const [id, line] of existing) {
+      if (!nextIds.has(id) && line !== this.tempGuideline) {
+        this.canvas.remove(line);
+        changed = true;
+      }
+    }
+
+    for (const guide of guides) {
+      const axis: RulerAxis = guide.axis === 'y' ? 'horizontal' : 'vertical';
+      const current = existing.get(guide.id);
+      if (current) {
+        if (axis === 'horizontal' && current.top !== guide.position) {
+          current.set({ top: guide.position });
+          current.setCoords();
+          changed = true;
+        } else if (axis === 'vertical' && current.left !== guide.position) {
+          current.set({ left: guide.position });
+          current.setCoords();
+          changed = true;
+        }
+      } else {
+        const line = this.createGuideline(axis, guide.position, guide.id);
+        line.set({ visible: this._enabled });
+        this.canvas.add(line);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      if (this._enabled) this.bringGuidelinesToFront();
+      this.canvas.requestRenderAll();
+    }
+  }
+
+  private emitGuidelinesChange() {
+    this.onGuidelinesChange?.(this.getGuideSnapshots());
   }
 
   /** 显示所有参考线 */
@@ -274,7 +347,7 @@ class RulerHandler extends Base {
    * - 由我们在 after:render 阶段手画，绕过 canvas.clipPath 的裁剪
    *   （所以这里 stroke 设成透明，线本身在 fabric 主渲染管线里不画）
    */
-  private createGuideline(axis: RulerAxis, pos: number): GuidelineLine {
+  private createGuideline(axis: RulerAxis, pos: number, guideId?: string): GuidelineLine {
     const isHorizontal = axis === 'horizontal';
     const HIT_TOLERANCE = 6; // 命中容差，单位：屏幕像素
 
@@ -294,15 +367,16 @@ class RulerHandler extends Base {
       originY: 'center',
       lockMovementX: isHorizontal,
       lockMovementY: !isHorizontal,
-      hoverCursor: isHorizontal ? 'ns-resize' : 'ew-resize',
-      moveCursor: isHorizontal ? 'ns-resize' : 'ew-resize',
+      hoverCursor: RESIZE_CURSOR[axis],
+      moveCursor: RESIZE_CURSOR[axis],
       evented: true,
       objectCaching: false,
       excludeFromExport: true,
       perPixelTargetFind: false,
       isGuideline: true,
+      guideId: guideId ?? `guide-${nanoid(10)}`,
       axis,
-    } as any) as GuidelineLine;
+    } as any) as unknown as GuidelineLine;
 
     // 重写 containsPoint：用"鼠标到参考线的垂直距离 ≤ HIT_TOLERANCE 屏幕像素"判定
     // fabric v6 在 _searchPossibleTargets 里会用 absolutePointer (屏幕坐标) 调 containsPoint
@@ -326,23 +400,8 @@ class RulerHandler extends Base {
       const e = opt?.e as MouseEvent | undefined;
       if (!e) return;
       const pointer = this.canvas.getViewportPoint(e);
-      const onRuler = this.isPointOnRuler(pointer);
-      if (onRuler) {
-        // 切到"删除"光标 + 把 line 自己的 moveCursor 也同步覆盖
-        // （fabric 在拖动时会优先使用 target.moveCursor）
-        if (this.canvas.defaultCursor !== DELETE_CURSOR) {
-          if (this.lastCursor === undefined) this.lastCursor = this.canvas.defaultCursor as string;
-          this.canvas.defaultCursor = DELETE_CURSOR;
-        }
-        line.set({ moveCursor: DELETE_CURSOR });
-      } else {
-        // 离开了标尺区域 → 恢复对应方向的 resize 光标
-        const restoreCursor = isHorizontal ? 'ns-resize' : 'ew-resize';
-        if (this.canvas.defaultCursor === DELETE_CURSOR) {
-          this.canvas.defaultCursor = restoreCursor;
-        }
-        line.set({ moveCursor: restoreCursor });
-      }
+      // 拖动时 Fabric 使用对象自身的 moveCursor
+      line.set({ moveCursor: this.isPointOnRuler(pointer) ? DELETE_CURSOR : RESIZE_CURSOR[axis] });
     });
 
     // 拖回标尺区 → 删除
@@ -352,12 +411,8 @@ class RulerHandler extends Base {
       if (pointer && this.isPointOnRuler(pointer)) {
         this.canvas.remove(line);
       }
-      // 不论是否删除，都要把 cursor 还原到默认
-      if (this.lastCursor !== undefined) {
-        this.canvas.defaultCursor = this.lastCursor;
-        this.lastCursor = undefined;
-      }
       this.canvas.requestRenderAll();
+      this.emitGuidelinesChange();
     });
 
     return line;
@@ -380,9 +435,12 @@ class RulerHandler extends Base {
   };
 
   private onMouseDown = (opt: TPointerEventInfo) => {
-    if (!this._enabled || !opt.viewportPoint || !opt.scenePoint) return;
+    if (!this._enabled || this.canvas.skipTargetFind || !opt.viewportPoint || !opt.scenePoint) return;
     const hovered = this.isPointOnRuler(opt.viewportPoint);
     if (!hovered) return;
+
+    // 标尺下方有元素时，Fabric 已准备拖动它；标尺在上层，应优先响应
+    if (this.canvas._currentTransform) this.canvas.endCurrentTransform(opt.e);
 
     // 备份并关闭框选
     this.lastSelection = this.canvas.selection;
@@ -411,40 +469,40 @@ class RulerHandler extends Base {
       this.canvas.requestRenderAll();
     }
 
-    // 鼠标 hover 样式切换
-    if (!opt.viewportPoint) return;
+    // 此时 Fabric 已按默认规则设好光标，标尺区内再覆盖即可。不能改 canvas.defaultCursor：
+    // 它由绘制、裁剪等功能共用，各自保存和还原会互相覆盖，导致光标残留
+    if (!opt.viewportPoint || (!this.tempGuideline && this.isBusy())) return;
     const hovered = this.isPointOnRuler(opt.viewportPoint);
-    if (!hovered) {
-      if (this.lastHover !== 'out') {
-        if (this.lastCursor !== undefined) {
-          this.canvas.defaultCursor = this.lastCursor;
-          this.lastCursor = undefined;
-        }
-        this.lastHover = 'out';
-      }
-      return;
-    }
-    if (this.lastHover === 'out' || this.lastHover !== hovered) {
-      if (this.lastCursor === undefined) this.lastCursor = this.canvas.defaultCursor as string;
-      this.canvas.defaultCursor = hovered === 'horizontal' ? 'ns-resize' : 'ew-resize';
-      this.lastHover = hovered;
-    }
+    const axis = this.tempGuideline?.axis ?? hovered;
+    if (axis) this.canvas.setCursor(RESIZE_CURSOR[axis]);
   };
 
-  private onMouseUp = () => {
+  /** 正在绘制（关闭了目标查找）或拖动其他对象时，标尺不响应 */
+  private isBusy() {
+    return this.canvas.skipTargetFind || Boolean(this.canvas._currentTransform);
+  }
+
+  private onMouseUp = (opt: TPointerEventInfo) => {
     if (!this._enabled) return;
     // 结束参考线拖拽
-    if (this.tempGuideline) {
-      // 若没移动（点一下就松开）也让它可见（在标尺边缘生成一条线）
-      this.tempGuideline.set({ visible: true });
-      this.tempGuideline.setCoords();
+    const created = this.tempGuideline;
+    if (created) {
       this.tempGuideline = null;
+      if (opt.viewportPoint && this.isPointOnRuler(opt.viewportPoint)) {
+        // 没有拖出标尺：线会被标尺盖住，不保留
+        this.canvas.discardActiveObject();
+        this.canvas.remove(created);
+      } else {
+        created.set({ visible: true });
+        created.setCoords();
+      }
     }
     if (this.lastSelection !== undefined) {
       this.canvas.selection = this.lastSelection;
       this.lastSelection = undefined;
     }
     this.canvas.requestRenderAll();
+    if (created) this.emitGuidelinesChange();
   };
 
   // ==================== 内部：绘制 ====================

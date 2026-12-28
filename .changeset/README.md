@@ -4,7 +4,7 @@
 
 ## 工作流（一句话版）
 
-> 改完代码 → `pnpm changeset` 写一份 → 发布前 `pnpm version` 自动 bump → `pnpm release` 发布到 npm。
+> 改完代码 → `pnpm changeset` 写一份 → 发布前 `pnpm run version` 自动 bump → `pnpm release` 发布到 npm。
 
 ## 完整流程
 
@@ -40,7 +40,7 @@ pnpm run version
 - 自动同步内部依赖范围（如 `react-editor` 的 `"@ydesign/core": "workspace:^"` 在发布时会被替换成具体版本）
 - 自动追加内容到各包的 `CHANGELOG.md`
 - 删除已消费的 `.changeset/*.md`
-- 执行 `pnpm sync-changelog` 同步到 docs 站
+- 更新本地 lockfile
 
 **审阅** diff 没问题后 commit。
 
@@ -50,7 +50,22 @@ pnpm run version
 pnpm release
 ```
 
-按拓扑顺序逐包 publish。
+先构建 `schema`、`core`、`react-editor`，再按拓扑顺序发布版本号有变化的包，并打 git tag。完成后执行 `git push --follow-tags`。
+
+首次发布前需要登录 npm：在 [npm tokens](https://www.npmjs.com/settings/~/tokens) 生成对 `@ydesign` 和 `create-ydesign` 有读写权限的 Granular Access Token，写入本机 `~/.npmrc`，用 `npm whoami` 确认。token 等同密码，不要提交到仓库。
+
+中途失败时重新执行 `pnpm release`，已发布的版本会自动跳过。
+
+### 4. 发布脚手架
+
+`create-ydesign` 不由 Changesets 管理。先手动更新它的 `package.json` 版本号和 `CHANGELOG.md` 并提交，再执行：
+
+```bash
+cd packages/create-ydesign
+npm publish
+```
+
+模板依赖的是 `latest`，所以要在 `@ydesign/react-editor` 发布之后再发。
 
 ## 常见操作
 

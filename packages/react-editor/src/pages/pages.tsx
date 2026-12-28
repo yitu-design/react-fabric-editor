@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { Plus, Ellipsis } from 'lucide-react';
+import type { DesignPage } from '@ydesign/core';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { mobileStyle } from '@/utils/screen';
 import { translate } from '@/utils/l10n';
+import { usePages } from '../hooks';
 import type { StoreType } from '../model/store';
 
 const PAGE_HEIGHT = 60;
@@ -145,75 +147,115 @@ const AddSlot = styled.div`
   flex-shrink: 0;
 `;
 
-const SceneItem = observer(({ store, pageId }: { store: StoreType; pageId: string }) => {
-  const page = store.pages.find(item => item.id === pageId);
-  if (!page) return null;
+/** 以页 ID 导出，不切换活动页，也不把缩略图写回文档。 */
+function useThumbnail(store: StoreType, pageId: string) {
+  const [thumbnail, setThumbnail] = useState<string>();
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    let pending: AbortController | undefined;
+    const schedule = () => {
+      clearTimeout(timer);
+      pending?.abort();
+      timer = setTimeout(async () => {
+        const page = store.pages.find(item => item.id === pageId);
+        if (!page) return;
+        pending = new AbortController();
+        const { signal } = pending;
+        try {
+          const pixelRatio = Math.min(1, (2 * THUMB_MAX_WIDTH) / page.width, (2 * PAGE_HEIGHT) / page.height);
+          const url = await store.toDataURL({ pageId, pixelRatio, signal });
+          if (!signal.aborted) setThumbnail(url);
+        } catch {
+          if (!signal.aborted) setThumbnail(undefined);
+        }
+      }, THUMB_DEBOUNCE_MS);
+    };
+    schedule();
+    const off = store.editor.on('document:changed', ({ changes, source }) => {
+      if (source === 'load' || source === 'history' || changes.some(c => 'pageId' in c && c.pageId === pageId)) {
+        schedule();
+      }
+    });
+    return () => {
+      clearTimeout(timer);
+      pending?.abort();
+      off();
+    };
+  }, [store, pageId]);
+  return thumbnail;
+}
 
-  const active = page.id === store.activePageId;
-  const { width } = pagePreviewDimensions(page.width || store.width, page.height || store.height);
-  const canDelete = store.pages.length > 1;
+const SceneItem = observer(
+  ({ store, page, active, canDelete }: { store: StoreType; page: DesignPage; active: boolean; canDelete: boolean }) => {
+    const thumbnail = useThumbnail(store, page.id);
+    const { width } = pagePreviewDimensions(page.width, page.height);
 
-  return (
-    <PageCard $width={width} className={active ? 'yd-page-selected' : undefined}>
-      <PageThumb
-        style={page.thumbnail ? { backgroundImage: `url("${page.thumbnail}")` } : undefined}
-        onClick={() => {
-          if (!active) {
-            void store.setActivePage(page.id);
-          }
-        }}
-        title={page.name}
-      >
-        {!page.thumbnail ? page.name : null}
-      </PageThumb>
-      <PageBorder $active={active} />
-      {active && (
-        <PageMenu className="yd-page-menu" onClick={e => e.stopPropagation()}>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className={buttonVariants({
-                variant: 'secondary',
-                size: 'icon-xs',
-                className: 'rounded-full',
-              })}
-              aria-label="页面操作"
-            >
-              <Ellipsis size={14} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="end">
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  onClick={() => {
-                    void store.clonePage(page.id);
-                  }}
-                >
-                  {translate('workspace.duplicatePage')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    void store.addPage();
-                  }}
-                >
-                  {translate('workspace.addPage')}
-                </DropdownMenuItem>
-                {canDelete && (
+    return (
+      <PageCard $width={width} className={active ? 'yd-page-selected' : undefined}>
+        <PageThumb
+          as="button"
+          type="button"
+          aria-label={page.name || page.id}
+          aria-current={active ? 'page' : undefined}
+          style={thumbnail ? { backgroundImage: `url("${thumbnail}")` } : undefined}
+          onClick={() => {
+            if (!active) {
+              store.setActivePage(page.id);
+            }
+          }}
+          title={page.name}
+        >
+          {!thumbnail ? page.name : null}
+        </PageThumb>
+        <PageBorder $active={active} />
+        {active && (
+          <PageMenu className="yd-page-menu" onClick={e => e.stopPropagation()}>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={buttonVariants({
+                  variant: 'secondary',
+                  size: 'icon-xs',
+                  className: 'rounded-full',
+                })}
+                aria-label="页面操作"
+              >
+                <Ellipsis size={14} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="end">
+                <DropdownMenuGroup>
                   <DropdownMenuItem
-                    variant="destructive"
                     onClick={() => {
-                      void store.deletePage(page.id);
+                      store.clonePage(page.id);
                     }}
                   >
-                    {translate('workspace.removePage')}
+                    {translate('workspace.duplicatePage')}
                   </DropdownMenuItem>
-                )}
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </PageMenu>
-      )}
-    </PageCard>
-  );
-});
+                  <DropdownMenuItem
+                    onClick={() => {
+                      store.addPage();
+                    }}
+                  >
+                    {translate('workspace.addPage')}
+                  </DropdownMenuItem>
+                  {canDelete && (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onClick={() => {
+                        store.deletePage(page.id);
+                      }}
+                    >
+                      {translate('workspace.removePage')}
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </PageMenu>
+        )}
+      </PageCard>
+    );
+  }
+);
 
 export type PagesProps = {
   store: StoreType;
@@ -221,76 +263,9 @@ export type PagesProps = {
   defaultOpened?: boolean;
 };
 
-/**
- * 多页缩略图条。
- *
- * 缩略图刷新规则（勿与 pages[].data 混淆，详见 multi-page-scenes.md §J）：
- * - 仅通过 store.refreshPageThumbnail()，且只在「canvas 正在显示 active 页」时有效
- * - 编辑态：object/history/workarea 变更 → 300ms 防抖
- * - 切页 / hydrate：不调度（store 已在 switchScene 前后负责）
- * - 不监听 scene:changed，避免 switch 后误把空白 canvas 写入离开页
- */
-export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
+export const PagesTimeline = observer(({ store, defaultOpened = true }: PagesProps) => {
   const [opened, setOpened] = useState(defaultOpened);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const scheduleThumbnailRefresh = () => {
-    // 切页 / 批量补图期间 canvas 与 activePageId 可能短暂不一致，禁止防抖写入
-    if (store._switchingPage || store._hydratingThumbnails) return;
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      debounceRef.current = null;
-      if (store._switchingPage || store._hydratingThumbnails) return;
-      void store.refreshPageThumbnail();
-    }, THUMB_DEBOUNCE_MS);
-  };
-
-  useEffect(() => {
-    if (!store.editor) return;
-    store.ensurePagesInitialized();
-    void store.refreshPageThumbnail();
-  }, [store, store.editor]);
-
-  useEffect(() => {
-    const editor = store.editor;
-    if (!editor) return;
-
-    const canvas = editor.customCanvas.canvas;
-    const onCanvasChange = () => scheduleThumbnailRefresh();
-
-    canvas.on('object:modified', onCanvasChange);
-    canvas.on('object:added', onCanvasChange);
-    canvas.on('object:removed', onCanvasChange);
-
-    const onEditorChange = () => scheduleThumbnailRefresh();
-    editor.on('object:modified', onEditorChange);
-    editor.on('history:changed', onEditorChange);
-    editor.on('workarea:changed', onEditorChange);
-    // 不在 scene:changed 上刷缩略图：切页由 setActivePage 负责，此处 Debounce 易在 switch 后误写离开页
-
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-      canvas.off('object:modified', onCanvasChange);
-      canvas.off('object:added', onCanvasChange);
-      canvas.off('object:removed', onCanvasChange);
-      editor.off('object:modified', onEditorChange);
-      editor.off('history:changed', onEditorChange);
-      editor.off('workarea:changed', onEditorChange);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store, store.editor]);
-
-  useEffect(() => {
-    if (!store.editor || !store.activePageId) return;
-    scheduleThumbnailRefresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.backgroundColor]);
-
-  if (!store.editor) {
-    return null;
-  }
-
-  const pages = store.pages;
+  const { pages, activePageId } = usePages(store);
 
   return (
     <>
@@ -310,7 +285,15 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
               {pages.length === 0 ? (
                 <span className="self-center text-xs text-muted-foreground">{translate('workspace.noPages')}</span>
               ) : (
-                pages.map(page => <SceneItem key={page.id} store={store} pageId={page.id} />)
+                pages.map(page => (
+                  <SceneItem
+                    key={page.id}
+                    store={store}
+                    page={page}
+                    active={page.id === activePageId}
+                    canDelete={pages.length > 1}
+                  />
+                ))
               )}
               <AddSlot style={{ border: '1px dashed var(--border)', borderRadius: 15 }}>
                 <Tooltip>
@@ -321,7 +304,7 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
                       className="size-[60px]"
                       aria-label={translate('workspace.addPage')}
                       onClick={() => {
-                        void store.addPage();
+                        store.addPage();
                       }}
                     >
                       <Plus size={18} />
@@ -338,4 +321,5 @@ export const Pages = observer(({ store, defaultOpened = true }: PagesProps) => {
   );
 });
 
-export default Pages;
+export const Pages = PagesTimeline;
+export default PagesTimeline;

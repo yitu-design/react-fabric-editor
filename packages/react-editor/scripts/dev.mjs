@@ -19,10 +19,7 @@ const packagesDir = resolve(root, '..');
 
 const viteBin = resolve(root, 'node_modules/vite/bin/vite.js');
 
-const UPSTREAM_MARKERS = [
-  { label: '@ydesign/core', path: resolve(packagesDir, 'core/dist/index.js') },
-  { label: '@ydesign/editor-store', path: resolve(packagesDir, 'editor-store/dist/index.js') },
-];
+const UPSTREAM_MARKERS = [{ label: '@ydesign/core', path: resolve(packagesDir, 'core/dist/index.js') }];
 
 const log = msg => console.log(`[react-editor/dev] ${msg}`);
 

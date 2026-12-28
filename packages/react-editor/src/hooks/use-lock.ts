@@ -1,20 +1,19 @@
-import { StoreType } from '@/model/store';
 import { useCallback } from 'react';
-import { useCanvasShapes } from '@/canvas-view';
+import type { StoreType } from '../model/store';
+import { useSelection } from '../hooks';
 
 export const useLock = ({ store }: { store: StoreType }) => {
-  const shapes = useCanvasShapes();
-  const l = shapes.length > 0;
-  const s = shapes[0]?.locked;
+  // 锁定命令作用于选区本身，组的锁定状态独立于其子元素。
+  const { elements } = useSelection(store);
 
   return {
-    disabled: !l,
+    disabled: elements.length === 0,
     lock: useCallback(() => {
-      store.editor?.lockHandler.lock();
-    }, [s, store]),
+      store.editor.commands.lockSelection();
+    }, [store]),
     unlock: useCallback(() => {
-      store.editor?.lockHandler.unlock();
-    }, [s, store]),
-    locked: s,
+      store.editor.commands.unlockSelection();
+    }, [store]),
+    locked: elements.length > 0 && elements.every(element => element.locked),
   };
 };

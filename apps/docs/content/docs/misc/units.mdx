@@ -1,0 +1,24 @@
+---
+title: 单位
+description: 像素、物理尺寸与 DPI
+---
+
+页面 `width` / `height` 以**文档像素**存储。整份文档可带：
+
+```ts
+store.setUnit({ unit: 'cm', dpi: 150 });
+store.setSize({ width: 1080, height: 1920, unit: 'px', dpi: 72 });
+```
+
+## 显示换算
+
+```ts
+import { pxToUnit, unitToPx } from '@ydesign/react-editor/utils/unit';
+
+pxToUnit({ px: 1080, unit: 'cm', dpi: 72 }); // 38.1
+unitToPx({ unitVal: 10, unit: 'cm', dpi: 150 }); // 约 590.55
+```
+
+顶栏常按 DPI 显示厘米；导出时用 `exportImage({ size: { width, height, unit, dpi } })` 指定物理尺寸。
+
+印刷场景下有效 DPI 与观看距离有关；可用 `inspectExport` 检查原图是否够清晰。

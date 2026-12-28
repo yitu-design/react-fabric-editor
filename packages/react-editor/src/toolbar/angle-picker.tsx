@@ -1,46 +1,29 @@
-// import { RotateCw } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { observer } from 'mobx-react-lite';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { normalizeAngle } from '@ydesign/core';
 
-import type { StoreType } from '@/model/store';
+import type { StoreType } from '../model/store';
 import { translate } from '@/utils/l10n';
-import { canvasView, useCanvasAngle, useCanvasSelection } from '@/canvas-view';
+import { useSelection } from '../hooks';
 
-/** Fabric 0–360 → 展示用 -180–180 */
+/** 文档角度 0–360 → 展示用 -180–180 */
 function toSignedAngle(angle: number): number {
-  let a = ((angle % 360) + 360) % 360;
-  if (a > 180) a -= 360;
-  return Math.round(a);
+  const value = normalizeAngle(angle);
+  return Math.round(value > 180 ? value - 360 : value);
 }
 
-export const AnglePicker = observer(({ store }: { store: StoreType }) => {
-  const hasElements = useCanvasSelection().length > 0;
-  const canvasAngle = useCanvasAngle();
-  const sourceAngle = hasElements ? canvasAngle : 0;
+export const AnglePicker = ({ store }: { store: StoreType }) => {
+  const { elements, angle } = useSelection(store);
+  const targets = elements.filter(element => !element.locked);
+  const hasElements = targets.length > 0;
+  // 只有一个未锁定元素时，rotateSelection 直接设置该元素的角度。
+  const value = toSignedAngle(targets.length === 1 ? targets[0].rotation : (angle ?? 0));
+  const [draft, setDraft] = useState<string | null>(null);
 
-  const [angle, setAngle] = useState(() => toSignedAngle(sourceAngle));
-  const [draft, setDraft] = useState(() => String(toSignedAngle(sourceAngle)));
-
-  useEffect(() => {
-    const next = toSignedAngle(sourceAngle);
-    setAngle(next);
-    setDraft(String(next));
-  }, [sourceAngle, hasElements]);
-
-  const commit = (raw: string) => {
-    const parsed = Number.parseFloat(raw);
-    if (Number.isNaN(parsed)) {
-      setDraft(String(angle));
-      return;
-    }
-    const signed = Math.round(parsed);
-    const normalized = ((signed % 360) + 360) % 360;
-    setAngle(toSignedAngle(normalized));
-    setDraft(String(toSignedAngle(normalized)));
-    store.editor?.objectsHandler.setAngle(normalized);
-    canvasView.refresh('set-angle');
+  const commit = (next: number) => {
+    setDraft(null);
+    if (Number.isFinite(next)) store.editor.commands.rotateSelection(normalizeAngle(Math.round(next)));
   };
 
   return (
@@ -52,13 +35,13 @@ export const AnglePicker = observer(({ store }: { store: StoreType }) => {
             type="number"
             step={1}
             disabled={!hasElements}
-            value={draft}
+            value={draft ?? String(value)}
             aria-label={translate('toolbar.rotate')}
             onChange={event => {
               setDraft(event.currentTarget.value);
             }}
             onBlur={event => {
-              commit(event.currentTarget.value);
+              if (draft !== null) commit(event.currentTarget.valueAsNumber);
             }}
             onKeyDown={event => {
               if (event.key === 'Enter') {
@@ -66,14 +49,8 @@ export const AnglePicker = observer(({ store }: { store: StoreType }) => {
               } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
                 event.preventDefault();
                 const delta = event.key === 'ArrowUp' ? 1 : -1;
-                const step = event.shiftKey ? 10 : delta;
-                const next = angle + step;
-                const normalized = ((next % 360) + 360) % 360;
-                const signed = toSignedAngle(normalized);
-                setAngle(signed);
-                setDraft(String(signed));
-                store.editor?.objectsHandler.setAngle(normalized);
-                canvasView.refresh('set-angle');
+                const current = event.currentTarget.valueAsNumber;
+                commit((Number.isFinite(current) ? current : value) + delta * (event.shiftKey ? 10 : 1));
               }
             }}
           />
@@ -83,4 +60,4 @@ export const AnglePicker = observer(({ store }: { store: StoreType }) => {
       <TooltipContent side="bottom">{translate('toolbar.rotate')}</TooltipContent>
     </Tooltip>
   );
-});
+};

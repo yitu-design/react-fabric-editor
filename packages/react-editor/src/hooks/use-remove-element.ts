@@ -1,16 +1,16 @@
 import { useCallback } from 'react';
-import { StoreType } from '../model/store';
-import { useCanvasSelection } from '@/canvas-view';
+import type { StoreType } from '../model/store';
+import { useSelection } from '../hooks';
 
 export const useRemoveElement = ({ store }: { store: StoreType }) => {
-  const selection = useCanvasSelection();
-  const idsKey = selection
-    .filter(item => !item.locked)
-    .map(item => item.id)
-    .join('\n');
+  const { elements } = useSelection(store);
   const remove = useCallback(() => {
-    const ids = idsKey ? idsKey.split('\n') : [];
-    if (ids.length) store.deleteElements(ids);
-  }, [store, idsKey]);
-  return { disabled: idsKey.length === 0, remove };
+    const targets = elements.filter(element => !element.locked);
+    if (!targets.length) return;
+    // deleteSelection 删除整个选区；混选时先排除锁定项，仍只产生一条历史。
+    const { commands } = store.editor;
+    if (targets.length !== elements.length) commands.select(targets.map(element => element.id));
+    commands.deleteSelection();
+  }, [store, elements]);
+  return { disabled: !elements.some(element => !element.locked), remove };
 };

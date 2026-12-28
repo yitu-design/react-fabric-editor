@@ -1,0 +1,62 @@
+---
+title: 工具栏
+description: 选区工具栏与扩展方式
+---
+
+```tsx
+import { Toolbar } from '@ydesign/react-editor/toolbar';
+
+<Toolbar store={store} />
+```
+
+## 按选区切换
+
+| 选中内容 | 注册名 | 组件 |
+| --- | --- | --- |
+| 文字 | `text` | `TextToolbar` |
+| 图片 | `image` | `ImageToolbar` |
+| 矩形 / 图形 / 线条 | `rect` / `shape` / `line` | `FigureToolbar` |
+| 多种类型 | `many` | `ManyToolbar` |
+| 正在裁剪 | `cropimage` | 裁剪确认栏 |
+| 无选中 | — | `DefaultToolbar` |
+
+## 替换公共按钮
+
+```tsx
+<Toolbar store={store} components={{ ActionControls: MyDownloadButton, Lock: () => null }} />
+```
+
+可替换：`ActionControls`、`History`、`Group`、`Angle`、`Position`、`Opacity`、`Lock`、`Duplicate`、`Remove`。
+
+隐藏时传返回 `null` 的组件；直接传 `null` 会回退默认按钮。
+
+## 增加某类工具
+
+键名以 `Default`、`Text`、`Image`、`Figure` 开头的组件会加入对应工具栏：
+
+```tsx
+<Toolbar store={store} components={{ TextAiWrite, ImageRemoveBackground }} />
+```
+
+用已有名称可替换内置项，例如 `TextFontFamily`、`ImageFilters`、`FigureFill`。
+
+图形相关：`FigureFill`、`FigureStroke`、`FigureSettings`、`FigureMarkers`、`FigureReplace`、`FigureParams`、`FigureFilters`。
+
+## 替换整栏
+
+```tsx
+<Toolbar store={store} toolbars={{ text: MyTextToolbar }} />
+```
+
+或启动时全局注册：
+
+```ts
+import { registerToolbarComponent } from '@ydesign/react-editor/toolbar';
+registerToolbarComponent('text', MyTextToolbar);
+```
+
+## 实现注意
+
+- 设计内容只通过 `commands` 修改
+- 连续滑杆会自动合并历史（透明度、文字样式等）
+- `ElementContainer` 使用 overflow 折叠；改元素属性时不要让工具名单引用无故变化，否则「更多」弹层会关掉

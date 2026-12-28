@@ -1,0 +1,45 @@
+---
+title: 命令
+description: store.editor.commands 稳定 API
+---
+
+所有设计写入走命令，以便校验锁定并进入历史。
+
+```ts
+const { commands } = store.editor;
+commands.addText({ id: crypto.randomUUID(), text: '标题', x: 80, y: 80, fontSize: 64 });
+```
+
+未安装对应插件时访问命令会抛错；不确定时用 `Reflect.has(editor.commands, name)`。
+
+## 常用命令
+
+| 类别 | 命令 |
+| --- | --- |
+| 添加 | `addText` `addRect` `addShape` `addLine` `addImage` |
+| 单元素 | `updateElement` `removeElement` `reorderElement` |
+| 选区 | `select` `selectAll` `duplicateSelection` `deleteSelection` `groupSelection` `ungroupSelection` |
+| 排列 | `alignSelection` `distributeSelection` `arrangeSelection` |
+| 变换 | `moveSelection` `rotateSelection` `flipSelection` `lockSelection` `unlockSelection` |
+| 样式 | `setSelectionStyle` `setSelectionOpacity` `setTextStyle` `toggleTextStyle` |
+| 页面 | `addPage` `removePage` `movePage` `setActivePage` `updatePage` |
+| 图片 | `startImageCrop` `finishImageCrop` `cancelImageCrop` `resetImageCrop` `setImageMask` `setImageFilter` `removeImageFilter` |
+| 绘制 | `startDrawing` `cancelDrawing` |
+| 消除笔 | `startInpaint` `stopInpaint` `setInpaintMode` `exportInpaint` `applyInpaintResult` |
+| 字体 | `setFontCatalog` `addFont` `loadFont` `removeFont` |
+| 视口 | `setZoom` `zoomIn` `zoomOut` `zoomToFit` `zoomToActualSize` `panViewport` |
+| 标尺 | `setRulerVisible` `setRulerColors` `addGuide` `removeGuide` `setSnapEnabled` |
+| 导出 | `exportJSON` `importJSON` `exportImage` `exportSVG` `inspectExport` |
+| 历史 | `undo` `redo` |
+
+## 自定义命令类型
+
+```ts
+declare module '@ydesign/core' {
+  interface EditorCommands {
+    markReviewed(id: string): void;
+  }
+}
+```
+
+在插件 `setup` 里 `ctx.registerCommand('markReviewed', ...)`。

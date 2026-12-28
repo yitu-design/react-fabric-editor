@@ -1,39 +1,13 @@
-import { writePsd } from 'ag-psd';
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parseDesign } from '@ydesign/schema';
+import { importDocument } from '@ydesign/core/headless';
 
+import { buildMinimalPsd } from '../tests/minimal-psd';
 import { isPsdImportError, PsdImportError, psdToJson } from './index';
 
-/**
- * 用 ag-psd 现场写一份极小 PSD，不提交二进制 fixture。
- * 只含文字层：不依赖 node-canvas，CI 也能跑。
- */
-function buildMinimalPsd(): ArrayBuffer {
-  return writePsd({
-    width: 200,
-    height: 100,
-    children: [
-      {
-        name: 'Title',
-        left: 10,
-        top: 20,
-        right: 160,
-        bottom: 60,
-        text: {
-          text: 'Hello Ydesign',
-          style: {
-            font: { name: 'ArialMT' },
-            fontSize: 24,
-            fillColor: { r: 0, g: 0, b: 0 },
-          },
-        },
-      },
-    ],
-  });
-}
-
 describe('psdToJson', () => {
-  it('converts a minimal PSD into DesignDocumentJSON', async () => {
+  it('converts a minimal PSD into a schemaVersion 2 document', async () => {
     const doc = await psdToJson({
       psd: buildMinimalPsd(),
       pageName: 'From PSD',
@@ -41,7 +15,6 @@ describe('psdToJson', () => {
       dpi: 72,
     });
 
-    // DUMP=1 pnpm test  → 把完整 JSON 打到终端，并写到包根目录
     if (process.env.DUMP === '1') {
       const pretty = JSON.stringify(doc, null, 2);
       // eslint-disable-next-line no-console
@@ -49,31 +22,39 @@ describe('psdToJson', () => {
       writeFileSync(new URL('../tmp-sample-output.json', import.meta.url), pretty);
     }
 
-    expect(doc.width).toBe(200);
-    expect(doc.height).toBe(100);
+    expect(doc.schemaVersion).toBe('2.1.0');
     expect(doc.unit).toBe('px');
     expect(doc.dpi).toBe(72);
     expect(doc.custom).toMatchObject({ source: 'psd-import' });
+    expect(doc).not.toHaveProperty('activePageId');
+    expect(doc).not.toHaveProperty('width');
 
     expect(doc.pages).toHaveLength(1);
     expect(doc.pages[0].name).toBe('From PSD');
-    expect(doc.activePageId).toBe(doc.pages[0].id);
+    expect(doc.pages[0].width).toBe(200);
+    expect(doc.pages[0].height).toBe(100);
+    expect(doc.pages[0].background).toBe('#ffffff');
+    expect(doc.pages[0]).not.toHaveProperty('objects');
 
-    const objects = doc.pages[0].objects;
-    expect(objects[0]).toMatchObject({
-      id: 'workarea',
-      type: 'rect',
-      width: 200,
-      height: 100,
-    });
-
-    const text = objects.find(o => o.type === 'textbox');
+    const text = doc.pages[0].children.find(element => element.type === 'text');
     expect(text).toMatchObject({
+      type: 'text',
       name: 'Title',
       text: 'Hello Ydesign',
       fontFamily: 'ArialMT',
       fontSize: 24,
+      x: 10,
+      y: 20,
+      rotation: 0,
     });
+    expect(text).not.toHaveProperty('left');
+    expect(text).not.toHaveProperty('angle');
+
+    expect(parseDesign(doc, { mode: 'canonical' }).schemaVersion).toBe('2.1.0');
+    const loaded = importDocument(doc);
+    expect(loaded.document.schemaVersion).toBe('2.1.0');
+    expect(loaded.document.pages[0].children[0]).toMatchObject({ type: 'text', text: 'Hello Ydesign' });
+    expect(doc.fonts).toEqual(expect.arrayContaining([expect.objectContaining({ fontFamily: 'ArialMT' })]));
   });
 
   it('throws PsdImportError when psd is missing', async () => {

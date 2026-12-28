@@ -1,55 +1,55 @@
 # @ydesign/psd-import
 
-> Convert Photoshop `.psd` files into **Ydesign design JSON** for `@ydesign/react-editor` / Fabric.
+把 Photoshop `.psd` 转成 YDesign `schemaVersion` 2 设计稿，供 `@ydesign/core` 的 `importDocument` / `importJSON` 加载。
 
-[![npm version](https://img.shields.io/npm/v/@ydesign/psd-import.svg)](https://www.npmjs.com/package/@ydesign/psd-import)
-[![license](https://img.shields.io/npm/l/@ydesign/psd-import.svg)](./LICENSE)
+当前能转换文字层和栅格层。图层组会拍平。矢量、智能对象和图层效果尚未支持。
 
-🚧 **Beta / early scaffold.** Common text and raster layers work; vectors, smart objects, and advanced effects are still evolving. See the [PSD import docs](https://ydesign.dev/docs/export-import/psd-import).
-
-## Install
+## 安装
 
 ```bash
 pnpm add @ydesign/psd-import
-# or
-npm install @ydesign/psd-import
 ```
 
-### Node.js note
+### Node.js
 
-Raster decoding needs a canvas implementation. In Node, install `canvas` and initialize once before calling `psdToJson`:
+栅格解码需要 canvas。在 Node 中先安装 `canvas`，并在调用 `psdToJson` 前初始化一次：
 
 ```ts
 import 'ag-psd/initialize-canvas';
 import { psdToJson } from '@ydesign/psd-import';
 ```
 
-Browsers use the built-in canvas — no extra step.
+浏览器使用内置 canvas，无需这一步。
 
-## Usage
+## 用法
 
 ```ts
 import { psdToJson } from '@ydesign/psd-import';
+import { createEditor } from '@ydesign/core/headless';
 
 const buffer = await file.arrayBuffer();
-const json = await psdToJson({ psd: buffer });
+const document = await psdToJson({ psd: buffer });
 
-store.loadJSON(json);
+const editor = createEditor();
+editor.loadDocument(document);
 ```
 
-Return value matches the multi-page design document shape:
+返回值是 schemaVersion 2 文档：
 
 ```ts
 {
-  width: number;
-  height: number;
-  fonts: unknown[];
-  pages: [{ id, name?, objects, width, height, background?, ... }];
-  activePageId: string;
+  schemaVersion: '2.1.0';
+  pages: [{ id, name?, width, height, background, children }];
+  fonts: [{ fontFamily }];
   unit?: string;
   dpi?: number;
+  custom?: object | null;
 }
 ```
+
+文字层输出 `type: "text"`，坐标为 `x` / `y` / `rotation`。图片层输出 `type: "image"`，`src` 为 PNG data URL。页面背景写在 `page.background`，元素在 `page.children`。
+
+输出前会用 `@ydesign/schema` 的完整模式校验。
 
 ## API
 
@@ -57,16 +57,17 @@ Return value matches the multi-page design document shape:
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `psd` | `ArrayBuffer \| Uint8Array` | PSD bytes |
-| `pageName?` | `string` | Name of the imported page (default `"Page 1"`) |
-| `dpi?` | `number` | Document DPI written into JSON (default `72`) |
-| `unit?` | `string` | Unit field (default `"px"`) |
+| `psd` | `ArrayBuffer \| Uint8Array` | PSD 字节 |
+| `pageName?` | `string` | 导入页名称，默认 `"Page 1"` |
+| `dpi?` | `number` | 写入文档的 DPI，默认 `72` |
+| `unit?` | `string` | 单位，默认 `"px"` |
 
-On failure throws `Error` with `code: 'IMPORT_FAILED'` and `details.format: 'psd'`.
+失败时抛出带 `code: 'IMPORT_FAILED'` 且 `details.format: 'psd'` 的错误。
 
 ## Development
 
 ```bash
 pnpm --filter @ydesign/psd-import build
 pnpm --filter @ydesign/psd-import typecheck
+pnpm --filter @ydesign/psd-import test
 ```

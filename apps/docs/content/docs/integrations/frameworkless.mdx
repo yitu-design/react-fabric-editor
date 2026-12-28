@@ -1,0 +1,29 @@
+---
+title: 无框架挂载
+description: 把编辑器挂到任意 DOM 节点
+---
+
+```ts
+import { createDesignEditorApp } from '@ydesign/react-editor';
+import '@ydesign/react-editor/ui.css';
+
+const { store, root } = createDesignEditorApp({
+  container: document.getElementById('root')!,
+  key: 'YOUR_LICENSE_KEY',
+  sections: ['text', 'photos', 'shapes', 'upload', 'background', 'layers'],
+});
+
+// 读写文档
+const json = store.toJSON();
+store.loadJSON(json);
+
+// 卸载
+root.unmount();
+store.destroy();
+```
+
+`createDesignEditorApp` 会挂载默认布局：侧栏、工具栏、画布、缩放、页条与 PNG 下载。
+
+## CDN / UMD
+
+包内提供 `react-editor.bundle.js` 与样式。通过全局 `YDesignEditor.createDesignEditorApp` 挂载。

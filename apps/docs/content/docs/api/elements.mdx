@@ -1,0 +1,19 @@
+---
+title: 元素
+description: 元素模型与选区行为
+---
+
+元素位于 `page.children`。创建、更新、删除、分组通过命令完成。
+
+## 公共字段
+
+`id`、`type`、`x`、`y`、`width`、`height`、`rotation`、`scaleX`/`scaleY`、`opacity`、`visible`、`locked`、可选 `flip`/`skew`/`shadow`/`name`/`custom`。
+
+## 选区语义
+
+- 样式 / 透明度 / 文字样式命令会**跳过锁定元素**
+- 选中组时，许多样式命令作用于组内未锁定子元素；投影可设在组上
+- `updateElement` 等按 id 的命令针对**页面顶层** id；组内叶子请用选区命令或先解组
+- 组内图片裁剪 / 铺满页面等能力有限，可能需要先解组
+
+完整字段见 [Schema](/docs/design-format/schema)。

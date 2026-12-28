@@ -1,0 +1,39 @@
+---
+title: Hooks
+description: 订阅编辑器快照
+---
+
+```tsx
+import { useHistory, usePages, useSelection } from '@ydesign/react-editor/hooks';
+
+function Status({ store }) {
+  const { elements } = useSelection(store);
+  const { pages } = usePages(store);
+  const { canUndo, undo } = useHistory(store);
+  return (
+    <button disabled={!canUndo} onClick={undo}>
+      撤销（{pages.length} 页，选中 {elements.length}）
+    </button>
+  );
+}
+```
+
+传入 `store` 即可，不必包 Provider。只做无头 UI 时可用 `EditorProvider`。
+
+## 常用 Hooks
+
+| Hook | 返回 |
+| --- | --- |
+| `useSelection` | 选中元素、ID、角度、`select` |
+| `useLeafSelection` | 组展开到叶子 |
+| `usePreviewSelection` | 拖拽中的实时几何（仅展示用） |
+| `useActivePage` / `useLayers` | 当前页 / 图层 |
+| `useActivePageValue` | 当前页某字段，改子元素不重渲染 |
+| `usePages` | 页面列表与页面命令 |
+| `useHistory` | 撤销重做 |
+| `useViewport` | 缩放平移 |
+| `useOverlay` | 裁剪、绘制、文字编辑、标尺等暂态 |
+| `useEditorState` | 自定义选择器 |
+| `useCommand` | 绑定单个命令函数 |
+
+`selector` 应返回快照内已有引用或基本类型；每次返回新对象会导致多余重渲染。

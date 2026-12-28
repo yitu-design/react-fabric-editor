@@ -1,0 +1,62 @@
+---
+title: React 集成
+description: 在 React 应用中组合 store 与 UI 组件
+---
+
+## 推荐结构
+
+1. 模块级（或上层）创建一次 `createStore()`，整页共用
+2. 把同一个 `store` 传给 `SidePanel`、`Toolbar`、`Workspace`、页条等
+3. 业务顶栏订阅 `store.on('change')`，需要时 `toJSON()` / `loadJSON()`
+
+```tsx
+import { createStore } from '@ydesign/react-editor/model/store';
+import { DesignEditorContainer, SidePanelWrap, WorkspaceWrap } from '@ydesign/react-editor';
+import { SidePanel } from '@ydesign/react-editor/side-panel';
+import { Toolbar } from '@ydesign/react-editor/toolbar';
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+
+const store = createStore({ width: 1080, height: 1080 });
+
+export function EditorApp() {
+  return (
+    <DesignEditorContainer style={{ height: '100vh' }}>
+      <SidePanelWrap>
+        <SidePanel store={store} sections={['text', 'photos', 'shapes', 'upload', 'layers']} />
+      </SidePanelWrap>
+      <WorkspaceWrap>
+        <Toolbar store={store} />
+        <Workspace store={store} />
+      </WorkspaceWrap>
+    </DesignEditorContainer>
+  );
+}
+```
+
+## 只读状态
+
+组件渲染时用 Hooks，不要在 `observer` 里依赖 `store.activePage` 这类 getter 做订阅：
+
+```tsx
+import { useSelection, useHistory } from '@ydesign/react-editor/hooks';
+
+function Bar({ store }) {
+  const { elements } = useSelection(store);
+  const { canUndo, undo } = useHistory(store);
+  return <button disabled={!canUndo} onClick={undo}>撤销（{elements.length}）</button>;
+}
+```
+
+## 自动保存
+
+```ts
+const stop = store.on('change', () => {
+  scheduleSave(store.toJSON());
+});
+```
+
+只会在命令与历史引起的文档变化时触发。详见 [Store](/docs/api/store)。
+
+## 多实例
+
+同页多个编辑器时，各自 `createStore()`。快捷键只对最近交互的工作区生效。主题可用 `EditorThemeScope` 按实例隔离。

@@ -1,5 +1,4 @@
-import Base from './Base';
-import { HandlersOptions, PROPERTIES_TO_INCLUDE } from '../common';
+import Base, { type HandlersOptions } from './Base';
 import {
   ActiveSelection,
   Textbox,
@@ -8,11 +7,12 @@ import {
   controlsUtils,
   type Control,
   type TPointerEvent,
+  type TPointerEventInfo,
   type Transform,
   type TransformActionHandler,
 } from 'fabric';
 
-FabricObject.customProperties = PROPERTIES_TO_INCLUDE;
+FabricObject.customProperties = ['id', 'name', 'selectable', 'hasControls', 'lockMovementX', 'lockMovementY', 'editable', 'locked'];
 
 /** Shift 旋转时的固定步进（度），走 Fabric 内置 snapAngle */
 const SHIFT_ROTATE_SNAP = 10;
@@ -180,8 +180,23 @@ function patchRotationControls() {
   };
 }
 
+/** 统一控件与选框主题配置（供 CustomHandler 与图片裁剪等交互插件共享） */
+export const DEFAULT_CONTROL_THEME = {
+  selectionColor: 'rgba(55, 130, 247, 0.15)',
+  selectionBorderColor: '#3782F7',
+  selectionLineWidth: 1.5,
+  borderColor: '#3782F7',
+  cornerColor: '#ffffff',
+  cornerStrokeColor: '#3782F7',
+  cornerStyle: 'rect' as 'rect' | 'circle',
+  cornerSize: 10,
+  transparentCorners: false,
+  borderScaleFactor: 2,
+} as const;
+
 class CustomHandler extends Base {
   private isRotating = false;
+  private hovered: FabricObject | null = null;
   private static controlsPatched = false;
 
   constructor(props: HandlersOptions) {
@@ -197,9 +212,9 @@ class CustomHandler extends Base {
     }
 
     // 设置画布的选择框样式（框选时的矩形框）
-    this.canvas.selectionColor = 'rgba(55, 130, 247, 0.15)';
-    this.canvas.selectionBorderColor = '#3782F7';
-    this.canvas.selectionLineWidth = 1.5;
+    this.canvas.selectionColor = DEFAULT_CONTROL_THEME.selectionColor;
+    this.canvas.selectionBorderColor = DEFAULT_CONTROL_THEME.selectionBorderColor;
+    this.canvas.selectionLineWidth = DEFAULT_CONTROL_THEME.selectionLineWidth;
 
     Textbox.ownDefaults = {
       ...Textbox.ownDefaults,
@@ -214,15 +229,15 @@ class CustomHandler extends Base {
     InteractiveFabricObject.ownDefaults = {
       ...InteractiveFabricObject.ownDefaults,
       // 边框样式
-      borderColor: '#3782F7', // 选中时边框颜色
+      borderColor: DEFAULT_CONTROL_THEME.borderColor, // 选中时边框颜色
       // 控制点样式
-      cornerColor: '#ffffff', // 控制点填充颜色（白色）
-      cornerStrokeColor: '#3782F7', // 控制点边框颜色
-      cornerStyle: 'rect', // 控制点形状: 'rect' | 'circle'
-      cornerSize: 10,
-      transparentCorners: false, // 控制点不透明（显示填充色）
+      cornerColor: DEFAULT_CONTROL_THEME.cornerColor, // 控制点填充颜色（白色）
+      cornerStrokeColor: DEFAULT_CONTROL_THEME.cornerStrokeColor, // 控制点边框颜色
+      cornerStyle: DEFAULT_CONTROL_THEME.cornerStyle, // 控制点形状: 'rect' | 'circle'
+      cornerSize: DEFAULT_CONTROL_THEME.cornerSize,
+      transparentCorners: DEFAULT_CONTROL_THEME.transparentCorners, // 控制点不透明（显示填充色）
       objectCaching: false,
-      borderScaleFactor: 2,
+      borderScaleFactor: DEFAULT_CONTROL_THEME.borderScaleFactor,
       perPixelTargetFind: true, // 像素穿透检测（Textbox 单独关闭）
     };
 
@@ -230,16 +245,28 @@ class CustomHandler extends Base {
     ActiveSelection.ownDefaults = {
       ...ActiveSelection.ownDefaults,
       // 边框样式
-      borderColor: '#3782F7', // 边框颜色
+      borderColor: DEFAULT_CONTROL_THEME.borderColor, // 边框颜色
       borderDashArray: [5, 5], // 虚线样式 [线段长度, 间隔长度]
       // 控制点样式
-      cornerColor: '#ffffff', // 控制点填充颜色（白色）
-      cornerStrokeColor: '#3782F7', // 控制点边框颜色
-      cornerStyle: 'rect', // 控制点形状: 'rect' | 'circle'
-      transparentCorners: false, // 控制点不透明（显示填充色）
+      cornerColor: DEFAULT_CONTROL_THEME.cornerColor, // 控制点填充颜色（白色）
+      cornerStrokeColor: DEFAULT_CONTROL_THEME.cornerStrokeColor, // 控制点边框颜色
+      cornerStyle: DEFAULT_CONTROL_THEME.cornerStyle, // 控制点形状: 'rect' | 'circle'
+      transparentCorners: DEFAULT_CONTROL_THEME.transparentCorners, // 控制点不透明（显示填充色）
     };
 
     this.bindRotationEvents();
+    this.bindHoverEvents();
+  }
+
+  destroy() {
+    const canvas = this.canvas;
+    canvas.off('object:rotating', this.onObjectRotating);
+    canvas.off('mouse:up', this.onRotateEnd);
+    canvas.off('after:render', this.drawRotateAngleLabel);
+    canvas.off('mouse:over', this.onHoverOver);
+    canvas.off('mouse:out', this.onHoverOut);
+    canvas.off('after:render', this.drawHoverOutline);
+    this.hovered = null;
   }
 
   private bindRotationEvents() {
@@ -248,6 +275,61 @@ class CustomHandler extends Base {
     canvas.on('mouse:up', this.onRotateEnd);
     canvas.on('after:render', this.drawRotateAngleLabel);
   }
+
+  private bindHoverEvents() {
+    const canvas = this.canvas;
+    canvas.on('mouse:over', this.onHoverOver);
+    canvas.on('mouse:out', this.onHoverOut);
+    canvas.on('after:render', this.drawHoverOutline);
+  }
+
+  /** 画板、参考线和背景层没有可操作外框；已选中的对象由选框本身高亮 */
+  private canHighlight(target: FabricObject | null | undefined): target is FabricObject {
+    if (!target || !target.visible || target.evented === false) return false;
+    const id = (target as FabricObject & { id?: string; isGuideline?: boolean }).id;
+    if (id === 'workarea' || id?.startsWith('__ydesign_') || (target as FabricObject & { isGuideline?: boolean }).isGuideline) {
+      return false;
+    }
+    const active = this.canvas.getActiveObject();
+    if (!active) return true;
+    if (active === target) return false;
+    return !(active instanceof ActiveSelection && active.getObjects().includes(target));
+  }
+
+  private setHovered(target: FabricObject | null) {
+    if (this.hovered === target) return;
+    this.hovered = target;
+    this.canvas.requestRenderAll();
+  }
+
+  private onHoverOver = (event: TPointerEventInfo) => {
+    if (this.canvas.skipTargetFind || (this.canvas as { _currentTransform?: unknown })._currentTransform) {
+      this.setHovered(null);
+      return;
+    }
+    this.setHovered(this.canHighlight(event.target) ? event.target : null);
+  };
+
+  private onHoverOut = (event: TPointerEventInfo) => {
+    if (event.target && this.hovered && event.target !== this.hovered) return;
+    this.setHovered(null);
+  };
+
+  /** 只画外框，不画控制点；直线默认不画选框，hover 时仍给出外框 */
+  private drawHoverOutline = () => {
+    const target = this.hovered;
+    if (!target || !this.canHighlight(target) || this.canvas.skipTargetFind) return;
+    if ((this.canvas as { _currentTransform?: unknown })._currentTransform) return;
+    if (!this.canvas.getObjects().includes(target) && !target.group) {
+      this.hovered = null;
+      return;
+    }
+    const ctx = this.canvas.contextTop;
+    if (!ctx) return;
+    target.setCoords();
+    target._renderControls(ctx, { hasControls: false, hasBorders: true });
+    this.canvas.contextTopDirty = true;
+  };
 
   /** 仅标记旋转中；吸附已在 mtr.actionHandler 内完成，切勿在这里改 angle */
   private onObjectRotating = () => {
@@ -258,11 +340,6 @@ class CustomHandler extends Base {
     if (!this.isRotating) return;
     this.isRotating = false;
     this.canvas.requestRenderAll();
-    // 通知业务层同步工具栏角度（store.setupEditorListeners → _triggerUpdate）
-    this.editor.emit('object:modified', {
-      target: this.canvas.getActiveObject(),
-      action: 'rotate',
-    });
   };
 
   /**
@@ -316,6 +393,8 @@ class CustomHandler extends Base {
     ctx.textBaseline = 'middle';
     ctx.fillText(text, x, top + height / 2);
     ctx.restore();
+    // 交给 Fabric 在下一次渲染前清空顶层画布
+    this.canvas.contextTopDirty = true;
   };
 }
 

@@ -10,13 +10,13 @@ export default defineConfig({
   base: '/studio/',
   plugins: [react(), tailwindcss()],
   optimizeDeps: {
-    exclude: ['@ydesign/react-editor', '@ydesign/core', '@ydesign/editor-store'],
+    exclude: ['@ydesign/react-editor', '@ydesign/core'],
   },
   server: {
     host: '0.0.0.0',
     port: 5174,
     watch: {
-      ignored: ['**/node_modules/**', '!**/packages/{core,editor-store,react-editor}/**'],
+      ignored: ['**/node_modules/**', '!**/packages/{core,react-editor}/**'],
     },
   },
 });

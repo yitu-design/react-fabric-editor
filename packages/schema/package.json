@@ -1,0 +1,53 @@
+{
+  "name": "@ydesign/schema",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "YDesign 设计稿 schemaVersion 2 的 Zod 定义、校验与 JSON Schema",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./design.schema.json": "./design.schema.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "design.schema.json",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "npm run clean && tsc && node ./scripts/generate-json-schema.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist',{recursive:true,force:true})\""
+  },
+  "keywords": [
+    "ydesign",
+    "schema",
+    "zod",
+    "json-schema",
+    "design-editor"
+  ],
+  "author": "junhaoliao",
+  "license": "MIT",
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

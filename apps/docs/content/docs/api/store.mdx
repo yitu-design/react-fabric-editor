@@ -1,0 +1,56 @@
+---
+title: Store
+description: createStore 与 UI 门面
+---
+
+```ts
+import { createStore } from '@ydesign/react-editor/model/store';
+
+const store = createStore({
+  key: 'YOUR_LICENSE_KEY',
+  width: 1080,
+  height: 1080,
+  background: '#ffffff',
+});
+```
+
+## 选项
+
+| 选项 | 说明 |
+| --- | --- |
+| `key` | License Key |
+| `width` / `height` / `background` | 初始空白页 |
+| `document` | 用已有 v2 文档初始化（不进历史、不触发 change） |
+| `fonts` | 实例专用字体目录；不传则跟随 `globalFonts` |
+| `plugins` | 追加的 core 插件 |
+| `showCredit` | 画布角标 |
+
+## 方法
+
+| 方法 | 说明 |
+| --- | --- |
+| `addPage` / `clonePage` | 加页、复制页并切换 |
+| `setActivePage` / `deletePage` | 切页、删页 |
+| `setSize` / `setUnit` / `setBackgroundColor` | 尺寸、单位、背景 |
+| `addImage` | 添加图片并选中（可自动测尺寸居中） |
+| `undo` / `redo` | 撤销重做 |
+| `toJSON` / `loadJSON` | 导出 / 载入多页文档 |
+| `toDataURL` | 导出一页为 Data URL |
+| `on('change', fn)` | 设计内容变化；返回取消函数 |
+| `openSidePanel` | 打开/关闭侧栏 |
+| `destroy` | 销毁 |
+
+## 即时读取（非响应式）
+
+`pages`、`activePage`、`activePageId`、`width`、`height`、`unit`、`dpi`、`fonts`、`scale`、`selectedElements` 适合事件处理。它们**不是** MobX 可观察字段，渲染请用 Hooks。
+
+## change 事件
+
+```ts
+store.on('change', ({ source, revision, changes }) => {
+  // source: 'command' | 'history'
+});
+```
+
+**会触发**：改元素、改页、撤销重做。  
+**不触发**：切页、选区、缩放、侧栏、`loadJSON`、字体排版刷新。

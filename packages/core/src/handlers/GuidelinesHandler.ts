@@ -9,8 +9,7 @@
  */
 import { Point } from 'fabric';
 
-import Base from './Base';
-import type { HandlersOptions } from '../common';
+import Base, { type HandlersOptions } from './Base';
 
 type XKey = 'left' | 'center' | 'right';
 type YKey = 'top' | 'center' | 'bottom';
@@ -53,8 +52,8 @@ interface SnapCandidateY {
 }
 
 const DEFAULT_CONFIG: GuidelineConfig = {
-  showThreshold: 12,
-  snapThreshold: 10,
+  showThreshold: 8,
+  snapThreshold: 4,
   lineOffset: 0,
   lineWidth: 1.2,
   lineColor: '#e056fd',
@@ -88,19 +87,30 @@ class GuidelinesHandler extends Base {
     this._config = { ...this._config, ...partial };
   }
 
-  private bindCanvasEvents() {
-    const canvas = this.canvas;
-    canvas.on('object:moving', (e: any) => this.handleMoving(e));
-    canvas.on('before:render', () => canvas.clearContext(canvas.contextTop));
-    canvas.on('after:render', () => this.drawLines());
-    canvas.on('mouse:up', () => {
-      this.verticalLines.length = 0;
-      this.horizontalLines.length = 0;
-      canvas.renderAll();
-    });
+  destroy() {
+    this.canvas.off('object:moving', this.handleMoving);
+    this.canvas.off('after:render', this.handleRender);
+    this.canvas.off('mouse:up', this.handleMouseUp);
   }
 
-  private handleMoving(e: { target?: any }) {
+  private bindCanvasEvents() {
+    this.canvas.on('object:moving', this.handleMoving);
+    this.canvas.on('after:render', this.handleRender);
+    this.canvas.on('mouse:up', this.handleMouseUp);
+  }
+
+  private handleRender = () => {
+    if (this._enabled) this.drawLines();
+  };
+
+  private handleMouseUp = () => {
+    this.verticalLines.length = 0;
+    this.horizontalLines.length = 0;
+    // 顶层画布有残留时补一帧，由 Fabric 清空
+    if (this.canvas.contextTopDirty) this.canvas.requestRenderAll();
+  };
+
+  private handleMoving = (e: { target?: any }) => {
     if (!this._enabled) return;
     const active = e.target;
     if (!active) return;
@@ -187,15 +197,18 @@ class GuidelinesHandler extends Base {
       ny = bestY.targetValue + offset;
     }
     active.setPositionByOrigin(new Point(nx, ny), 'center', 'center');
-  }
+  };
 
   private drawLines() {
+    if (this.verticalLines.length === 0 && this.horizontalLines.length === 0) return;
     for (const v of this.verticalLines) {
       this.drawLine(v.x + 0.5, Math.min(v.y1, v.y2), v.x + 0.5, Math.max(v.y1, v.y2));
     }
     for (const h of this.horizontalLines) {
       this.drawLine(Math.min(h.x1, h.x2), h.y + 0.5, Math.max(h.x1, h.x2), h.y + 0.5);
     }
+    // 交给 Fabric 在下一次渲染前清空顶层画布
+    this.canvas.contextTopDirty = true;
     this.verticalLines.length = 0;
     this.horizontalLines.length = 0;
   }

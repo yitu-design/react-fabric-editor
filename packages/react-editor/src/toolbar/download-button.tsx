@@ -1,33 +1,33 @@
 import type { StoreType } from '../model/store';
+import type { ExportInspection } from '@ydesign/core';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { observer } from 'mobx-react-lite';
 import { translate } from '@/utils/l10n';
 import { toast } from '@/components/ui/sonner';
 
 /**
  * 一键下载当前画布为 PNG。
- *
- * 导出前自动检测客户端能力：超出 8000 px 阈值时弹出 warning toast，
- * 提示用户考虑服务端渲染，但默认仍继续导出（onExceedThreshold: 'warn'）。
- * 业务方若需要拦截并引导云渲染，可改为 onExceedThreshold: 'block' 并自定义 UI。
+ * 导出前通过 core 的 inspectExport 检测导出可行性，超出预算时提示用户但仍继续导出。
  */
-export const DownloadButton = observer(({ store }: { store: StoreType }) => {
+export const DownloadButton = ({ store }: { store: StoreType }) => {
   const handleDownload = async () => {
-    const editor = store.editor;
-    if (!editor) return;
-
-    const multiplier = 1;
-    const check = editor.rendererHandler.checkExportFeasibility(multiplier);
-
+    const check = store.editor.commands.inspectExport({ format: 'png', multiplier: 1 }) as ExportInspection;
     if (!check.feasible) {
       toast.warning('画布尺寸较大，导出可能失败', {
-        description: `导出像素为 ${check.exportWidth} × ${check.exportHeight} px，超出浏览器限制。建议导出 SVG 或使用服务端渲染。`,
+        description: `导出像素为 ${check.width} × ${check.height} px，超出浏览器限制。建议导出 SVG 或使用服务端渲染。`,
         duration: 6000,
       });
     }
 
-    store.saveAsImage({ format: 'png', quality: 1, multiplier });
+    try {
+      const href = await store.toDataURL({ mimeType: 'image/png', pixelRatio: 1, quality: 1 });
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = 'yitu.png';
+      link.click();
+    } catch {
+      toast.error('图片导出失败');
+    }
   };
 
   return (
@@ -41,6 +41,6 @@ export const DownloadButton = observer(({ store }: { store: StoreType }) => {
       {translate('toolbar.download')}
     </Button>
   );
-});
+};
 
 export default DownloadButton;

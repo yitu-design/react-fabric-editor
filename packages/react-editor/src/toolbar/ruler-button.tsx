@@ -5,8 +5,7 @@
  *   1) 显示标尺和参考线 —— 开关状态存 localStorage，刷新后保持
  *   2) 清除参考线     —— 仅当画布上已存在参考线时可点击
  */
-import { useEffect, useState } from 'react';
-import { observer } from 'mobx-react-lite';
+import { useEffect } from 'react';
 import styled from 'styled-components';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -19,6 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Ruler } from 'lucide-react';
 import type { StoreType } from '../model/store';
+import { useOverlay } from '../hooks';
 import { cn } from '@/lib/utils';
 import { mobileStyle } from '@/utils/screen';
 import { translate } from '@/utils/l10n';
@@ -40,48 +40,24 @@ const ContainerInner = styled.div`
   ${mobileStyle('display: none;')}
 `;
 
-export const RulerButton = observer(({ store }: { store: StoreType }) => {
-  const [enabled, setEnabled] = useState<boolean>(false);
-  const [hasGuides, setHasGuides] = useState<boolean>(false);
+export const RulerButton = ({ store }: { store: StoreType }) => {
+  const overlay = useOverlay(store);
+  const enabled = overlay?.showRuler ?? false;
+  const guides = overlay?.guides ?? [];
 
-  const handler = store.editor?.rulerHandler;
-
-  // 初始化：读 localStorage 恢复开关状态
+  // 恢复上次标尺开关状态到 core 的 session.overlay
   useEffect(() => {
-    if (!handler) return;
     let initial = true;
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === 'disabled') initial = false;
+      if (window.localStorage.getItem(STORAGE_KEY) === 'disabled') initial = false;
     } catch {
       /* localStorage 不可用（如隐私模式） */
     }
-    if (initial) handler.enable();
-    setEnabled(handler.isEnabled);
-  }, [handler]);
+    store.editor.commands.setRulerVisible(initial);
+  }, [store]);
 
-  // 订阅画布变化，决定"清除参考线"是否可用
-  useEffect(() => {
-    if (!handler || !store.editor) return;
-    const refresh = () => setHasGuides(handler.hasGuidelines());
-    refresh();
-    // 最稳妥的做法：挂 fabric canvas 的 object:added / object:removed 事件
-    const canvas = (store.editor as any).customCanvas?.canvas;
-    if (!canvas) return;
-    canvas.on('object:added', refresh);
-    canvas.on('object:removed', refresh);
-    return () => {
-      canvas.off('object:added', refresh);
-      canvas.off('object:removed', refresh);
-    };
-  }, [handler, store.editor]);
-
-  if (!handler) return null;
-
-  const toggleEnabled = () => {
-    handler.toggle();
-    const next = handler.isEnabled;
-    setEnabled(next);
+  const setEnabled = (next: boolean) => {
+    store.editor.commands.setRulerVisible(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next ? 'enabled' : 'disabled');
     } catch {
@@ -90,8 +66,7 @@ export const RulerButton = observer(({ store }: { store: StoreType }) => {
   };
 
   const clearGuides = () => {
-    handler.clearGuidelines();
-    setHasGuides(false);
+    for (const guide of guides) store.editor.commands.removeGuide(guide.id);
   };
 
   return (
@@ -114,13 +89,13 @@ export const RulerButton = observer(({ store }: { store: StoreType }) => {
             <DropdownMenuCheckboxItem
               checked={enabled}
               onCheckedChange={checked => {
-                if (checked !== enabled) toggleEnabled();
+                if (checked !== enabled) setEnabled(checked);
               }}
             >
               {translate('toolbar.rulerShow')}
             </DropdownMenuCheckboxItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled={!hasGuides} onClick={clearGuides}>
+            <DropdownMenuItem disabled={guides.length === 0} onClick={clearGuides}>
               {translate('toolbar.rulerClear')}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -128,6 +103,6 @@ export const RulerButton = observer(({ store }: { store: StoreType }) => {
       </ContainerInner>
     </Container>
   );
-});
+};
 
 export default RulerButton;

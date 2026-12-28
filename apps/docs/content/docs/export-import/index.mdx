@@ -1,0 +1,12 @@
+---
+title: 导出与导入概览
+description: JSON、位图、SVG 与导出诊断
+---
+
+| 能力 | API | 说明 |
+| --- | --- | --- |
+| [JSON](/docs/export-import/json) | `toJSON` / `loadJSON` / `exportJSON` / `importJSON` | 多页设计稿读写 |
+| [图片 / SVG](/docs/export-import/image) | `exportImage` / `exportSVG` / `toDataURL` | 当前页或指定页导出 |
+| 导出诊断 | `inspectExport` | 像素预算、策略、低 DPI 图片提示 |
+
+PSD 导入见可选包 `@ydesign/psd-import`（宿主侧接入）。服务端渲染、矢量 PDF 等可在同一份 v2 JSON 上扩展。

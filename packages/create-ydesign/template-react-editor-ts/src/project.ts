@@ -2,17 +2,53 @@
  * 默认的项目配置
  * 这属于业务管理的公共代码，每个业务都可以自定义这一块
  */
-import type { FONT } from '@ydesign/react-editor/utils/fonts';
+import { createEmptyDocument, createTextElement, type EditorDocument } from '@ydesign/core/headless';
 import type { ApiResponse } from './utils/use-axios';
 
-import * as mobx from 'mobx';
-import { runInAction } from 'mobx';
+import { makeAutoObservable, runInAction } from 'mobx';
 import { createContext, useContext } from 'react';
 import type { StoreType } from '@ydesign/react-editor/model/store';
 import { replaceGlobalFonts } from '@ydesign/react-editor/utils/fonts';
+import { unitToPx } from '@ydesign/react-editor/utils/unit';
 import { resourcesDetail, recordDetail, uploadImage, updateRecord, createRecord, teamFontList } from './utils/api';
-import axios from './utils/use-axios';
+import axios, { getAccessToken } from './utils/use-axios';
 import { v4 as uuidv4 } from 'uuid';
+
+// 将初始内容直接传给 createStore，不产生可撤销操作或自动保存事件。
+export function createInitialDocument(params: URLSearchParams) {
+  const document = createEmptyDocument();
+  const page = document.pages[0];
+  if (params.get('createEmptyPoster') === 'true') {
+    const unit = params.get('unit') || 'px';
+    document.unit = unit;
+    const toPx = (key: string) => {
+      const px = unitToPx({ unitVal: Number(params.get(key)), unit, dpi: document.dpi });
+      return Number.isFinite(px) && px > 0 ? Math.max(1, Math.round(px)) : 1080;
+    };
+    page.width = toPx('width');
+    page.height = toPx('height');
+    const info = params.get('createInfo');
+    if (info) {
+      try {
+        const color = JSON.parse(info)?.bg?.backgroundColor;
+        if (typeof color === 'string') page.background = color;
+      } catch {
+        console.warn('无法解析 createInfo，使用默认背景');
+      }
+    }
+  } else if (!params.get('id')) {
+    page.children.push(createTextElement({
+      id: uuidv4(),
+      text: '双击编辑文字',
+      fontFamily: 'Roboto',
+      fontSize: 64,
+      width: 400,
+      x: 340,
+      y: 500,
+    }));
+  }
+  return document;
+}
 
 const getFromStorage = (key: string) => {
   try {
@@ -34,7 +70,6 @@ interface ProjectOptions {
 
 class Project {
   private saveTimeout: ReturnType<typeof setTimeout> | null = null;
-  private isOne: boolean = false; // 判断是否是第一次存储
   private saving = false; // 是否正在保存中（防止并发）
   private pendingSave = false; // 保存期间是否有新的变更请求
   store: StoreType;
@@ -44,7 +79,6 @@ class Project {
   name = '';
   user = {};
   skipSaving = false;
-  cloudEnabled = false;
   status = 'loading'; // 'loading' or 'save' or 'has-changes' or 'saving' or 'saved'
   language = getFromStorage('ydesign-language') || navigator.language || 'en';
   designsLength = 0;
@@ -55,21 +89,11 @@ class Project {
   };
 
   constructor({ store }: ProjectOptions) {
-    mobx.makeAutoObservable(this);
     this.store = store;
+    makeAutoObservable(this, { store: false });
 
     store.on('change', () => {
-      // 记住这里第一次的变化是不记录的（如果说加载数据异常，没有变化，那第一次添加文本也不会被记录，要第二次才可以）
-      if (!this.isOne) {
-        this.isOne = true;
-
-        return;
-      }
-      console.log('this.skipSaving', this.skipSaving);
-      if (this.skipSaving) {
-        console.warn('skipSaving is true, skip save');
-        return;
-      }
+      if (this.status === 'loading' || this.skipSaving) return;
       this.requestSave();
     });
   }
@@ -101,32 +125,32 @@ class Project {
    * 加载数据
    * @param data JSON数据
    */
-  async firstLoad(data?: any) {
-    if (data) {
-      await this.store.loadJSON(data);
-    } else {
-      // 先获取当前url状态
-      const url = new URL(window.location.href);
-      const params = new URLSearchParams(url.search);
-      const type = params.get('type') || ''; // 先看来源是什么
-      const id = params.get('id') || ''; // 模板id
-      const createEmptyPoster = params.get('createEmptyPoster') || ''; // 是否创建空的海报
-      this.createEmptyPoster = createEmptyPoster === 'true';
-      this.type = type;
-      this.id = id;
-      console.log('this.type', this.type);
-      console.log('this.id', this.id);
-      console.log('this.createEmptyPoster', this.createEmptyPoster);
-
-      try {
-        await this.loadById(id, type);
-      } catch (error) {
-        console.error('loadById error', error);
+  async firstLoad(data?: EditorDocument) {
+    this.status = 'loading';
+    const params = new URLSearchParams(window.location.search);
+    this.createEmptyPoster = params.get('createEmptyPoster') === 'true';
+    this.type = params.get('type') || '';
+    this.id = params.get('id') || '';
+    try {
+      if (data) {
+        await this.store.loadJSON(data);
+      } else if (this.id) {
+        await this.loadById(this.id, this.type);
+      } else if (this.createEmptyPoster && params.get('open')) {
+        const { width, height } = this.store.activePage;
+        await this.store.addImage({ src: decodeURIComponent(params.get('open')!), width, height, x: 0, y: 0 });
       }
+    } catch (error) {
+      // 不允许空白页覆盖未能加载的远程设计稿。
+      runInAction(() => {
+        this.skipSaving = true;
+      });
+      console.error('加载设计稿失败', error);
+    } finally {
+      runInAction(() => {
+        this.status = 'save';
+      });
     }
-    runInAction(() => {
-      this.status = 'save';
-    });
   }
 
   /**
@@ -136,12 +160,11 @@ class Project {
    * @returns
    */
   async loadById(id?: string, type?: string) {
-    await new Promise(resolve => setTimeout(resolve, 2000)); // 模拟的
     if (id) {
       // 个人资产
       if (type === 'me') {
         const post = resourcesDetail(id);
-        const res = (await axios.post(post.url, post.data)) as unknown as ApiResponse<{ content: any; name: string }>;
+        const res = await axios.post<unknown, ApiResponse<{ content: EditorDocument; name: string }>>(post.url, post.data);
         const { content, name } = res.result;
         runInAction(() => {
           this.name = name;
@@ -153,7 +176,7 @@ class Project {
       // 作图记录
       if (type === 'record') {
         const post = recordDetail(id);
-        const res = (await axios.get(post.url)) as unknown as ApiResponse<{ content: any; name: string }>;
+        const res = await axios.get<unknown, ApiResponse<{ content: EditorDocument; name: string }>>(post.url);
         const { content, name } = res.result;
         runInAction(() => {
           this.name = name;
@@ -188,11 +211,8 @@ class Project {
       console.warn('skipSaving is true, skip save');
       return;
     }
-    if (!this.store.token) {
-      console.warn('没有传入token无法远程存储数据');
-      runInAction(() => {
-        this.status = 'saved';
-      });
+    if (!getAccessToken()) {
+      this.status = 'save';
       return;
     }
 
@@ -206,21 +226,15 @@ class Project {
       this.saving = true;
       this.status = 'saving';
     });
-    const storeJSON = this.store.toJSON();
-    console.log('保存的数据 ---> ', storeJSON);
-    console.log('保存的文件名 ---> ', this.name);
-
     try {
-      // 渲染封面图并上传到 COS
-      const blob = await this.store.toBlob({ multiplier: 1, format: 'jpeg', quality: 0.8 });
+      // 保存整份 v2 文档，当前页封面和尺寸作为记录元数据单独上传。
+      const content = this.store.toJSON();
+      const blob: Blob = await this.store.editor.commands.exportImage({ format: 'jpeg', quality: 0.8 });
       if (blob) {
-        console.log('blob', blob);
         const { url, width, height } = await this.uploadFileToCos(blob);
 
-        const content = { ...storeJSON, ...{ width, height, thumb: url } };
-
-        if (this.createEmptyPoster) {
-          // 空白画布 → 创建作图记录
+        if (this.createEmptyPoster || this.type !== 'record') {
+          // 空白画布或个人资源 → 创建作图记录
           const post = createRecord({
             thumbnailUrl: url,
             width,
@@ -230,40 +244,7 @@ class Project {
             filename: this.name,
             sourceResourcesId: uuidv4(),
           });
-          const recordRes = (await axios.post(post.url, post.data)) as ApiResponse<{ id: string }>;
-          console.log('空白画布 ---> ', recordRes.result);
-          if (recordRes.result) {
-            const record = recordRes.result;
-            runInAction(() => {
-              this.id = record.id;
-              this.type = 'record';
-              this.createEmptyPoster = false;
-            });
-            this.updateUrlWithProjectId(record.id, 'record');
-          }
-        } else if (this.type === 'record') {
-          // 已有作图记录 → 更新
-          const post = updateRecord(this.id, {
-            thumbnailUrl: url,
-            width,
-            height,
-            content,
-            name: this.name,
-          });
-          await axios.patch(post.url, post.data);
-        } else if (this.type === 'me') {
-          // 是我的资源
-          const post = createRecord({
-            thumbnailUrl: url,
-            width,
-            height,
-            content,
-            name: this.name,
-            filename: this.name,
-            sourceResourcesId: uuidv4(),
-          });
-          const recordRes = (await axios.post(post.url, post.data)) as ApiResponse<{ id: string }>;
-          console.log('我的资源 ---> ', recordRes.result);
+          const recordRes = await axios.post<unknown, ApiResponse<{ id: string }>>(post.url, post.data);
           if (recordRes.result) {
             const record = recordRes.result;
             runInAction(() => {
@@ -274,7 +255,15 @@ class Project {
             this.updateUrlWithProjectId(record.id, 'record');
           }
         } else {
-          console.log('没有任何来源，无法远程存储');
+          // 已有作图记录 → 更新
+          const post = updateRecord(this.id, {
+            thumbnailUrl: url,
+            width,
+            height,
+            content,
+            name: this.name,
+          });
+          await axios.patch(post.url, post.data);
         }
       }
     } catch (error) {
@@ -295,21 +284,15 @@ class Project {
   }
 
   // 设置全局字体列表
-  async getGlobalFont(fonts?: FONT[]) {
-    if (!this.store.token) {
-      console.warn('没有传入token无法远程存储数据 getGlobalFont');
-      return;
-    }
-
+  async getGlobalFont(fonts?: Parameters<typeof replaceGlobalFonts>[0]) {
     if (fonts?.length) {
       replaceGlobalFonts(fonts);
       return fonts;
     } else {
-      console.log('没有传入，可以去获取远程字体');
-      // 获取公共字体
+      if (!getAccessToken()) return;
       // 获取当前团队字体
       const postTeam = teamFontList();
-      const teamFonts = (await axios.get(postTeam.url)) as ApiResponse<
+      const teamFonts = await axios.get<unknown, ApiResponse<
         {
           previewUrl: string;
           url: string;
@@ -319,7 +302,7 @@ class Project {
           };
           postscriptName: string;
         }[]
-      >;
+      >>(postTeam.url);
 
       // 格式化一下
       const fonts = teamFonts.result.map(item => ({
@@ -333,19 +316,18 @@ class Project {
       replaceGlobalFonts(fonts);
       return fonts;
     }
-    return [];
   }
 
   // 上传文件到cos，返回上传后的url
   async uploadFileToCos(file: Blob): Promise<{ url: string; width: number; height: number }> {
-    const uploadFile = file instanceof File ? file : new File([file], 'upload.png', { type: file.type || 'image/png' });
+    const uploadFile = file instanceof File ? file : new File([file], 'cover.jpg', { type: file.type || 'image/jpeg' });
     const post = uploadImage();
     const formData = new FormData();
     formData.append('file', uploadFile);
     formData.append('isTemporary', 'true');
-    const res = (await axios.post(post.url, formData, {
+    const res = await axios.post<unknown, ApiResponse<{ url: string; width: number; height: number }>>(post.url, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
-    })) as ApiResponse<{ url: string; width: number; height: number }>;
+    });
     return res.result;
   }
 }

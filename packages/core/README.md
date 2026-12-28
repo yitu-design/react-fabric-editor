@@ -1,162 +1,227 @@
 # @ydesign/core
 
-> 画布渲染核心 —— 基于 [Fabric.js v6](https://fabricjs.com/) 封装，**零 UI 框架依赖**，给上层 React / Vue 编辑器提供统一的画布与对象操作能力。
+设计编辑器内核。文档是唯一事实来源；插件通过命令改文档；渲染器只负责把文档画出来。
 
-[![npm version](https://img.shields.io/npm/v/@ydesign/core.svg)](https://www.npmjs.com/package/@ydesign/core)
-[![license](https://img.shields.io/npm/l/@ydesign/core.svg)](./LICENSE)
+- `@ydesign/core`：默认入口，包含无头内核、`FabricRenderer` 和 Fabric 插件
+- `@ydesign/core/headless`：无 DOM、无 Fabric 的内核，适合服务端、测试和自定义渲染器
 
-## 特性
-
-- 🎨 **统一的 Editor 实例**：通过事件总线驱动 20+ 内置 Handler，覆盖元素操作、图层、缩放、历史、裁剪、参考线、标尺、AI 消除笔等设计编辑器的常见能力
-- 🪶 **零样式依赖**：不引入任何 CSS / 组件库，UI 由上层自行实现（如 [`@ydesign/react-editor`](https://www.npmjs.com/package/@ydesign/react-editor)）
-- 📐 **类型完备**：全 TypeScript，导出 `EditorConfig` / `ITemplate` / `ILayer` 等核心类型
-- 🔌 **可扩展**：Handler 全部继承自 `Base`，业务可继承扩展或注册自定义 Handler
+存储格式见 [document-schema.md](../../docs/architecture/document-schema.md)。结构定义在 [`@ydesign/schema`](../schema)，本包从现有入口再导出类型。`schemaVersion` 为 `2.1.0`，`2.0.0` 文件仍可读取。
 
 ## 安装
 
 ```bash
-npm install @ydesign/core
-# or
 pnpm add @ydesign/core
 ```
 
-> 需要 Node.js ≥ 20，浏览器要求见 `package.json#browserslist`。
+需要 Node.js ≥ 20。
 
-## 快速开始
+## 最小接入
 
 ```ts
-import { Editor, defaultEditorConfig } from '@ydesign/core';
+import {
+  createEditor,
+  FabricRenderer,
+  createWorkareaPlugin,
+  createCustomPlugin,
+  createDrawPlugin,
+  createShapeControlsPlugin,
+  createImageCropPlugin,
+  createInpaintPlugin,
+} from '@ydesign/core';
 
-const container = document.getElementById('editor')!;
-
-const editor = new Editor({
-  ...defaultEditorConfig,
-  id: 'my-editor',
-  size: { width: 1200, height: 900 },
-  workareaConfig: { width: 750, height: 1250, background: '#ffffff' },
-}, container);
-
-await editor.objectsHandler.add({
-  type: 'textbox',
-  text: '双击编辑',
-  fontSize: 48,
-  left: 100,
-  top: 100,
+const editor = createEditor({
+  width: 1080,
+  height: 1080,
+  renderer: new FabricRenderer(),
+  plugins: [
+    createWorkareaPlugin(),
+    createCustomPlugin(),
+    createDrawPlugin(),
+    createShapeControlsPlugin(),
+    createImageCropPlugin(),
+    createInpaintPlugin(),
+  ],
 });
 
-editor.historyHandler.init();
+const unmount = editor.mount(document.getElementById('editor')!);
+editor.commands.addRect({ id: 'r1', x: 80, y: 80, width: 200, height: 120, fill: '#2563eb' });
+editor.commands.undo();
 ```
 
-更多示例见 [Ydesign 文档](https://ydesign.com/docs)。
+`createEditor` 默认安装历史、编辑、图形、文字、字体、参考线、视口和快捷键。Fabric 相关能力要显式传入，并声明 `renderer: 'fabric'`。
 
-## 内置 Handlers
-
-挂载在 `editor` 实例上，按职责划分：
-
-### 画布与视图
-
-| Handler | 访问路径 | 能力 |
-| --- | --- | --- |
-| `WorkareaHandler` | `editor.workareaHandler` | 工作区（设计画板）的尺寸、背景与适配 |
-| `ZoomHandler` | `editor.zoomHandler` | 缩放、平移、`scaleToFit` |
-| `ResizeHandler` | `editor.resizeHandler` | 容器尺寸变化时的画布同步 |
-| `RulerHandler` | `editor.rulerHandler` | 标尺刻度 + 拖拽参考线交互 |
-| `GuidelinesHandler` | `editor.guidelinesHandler` | 智能对齐参考线（两阶段：显示 → 吸附） |
-
-### 元素操作
-
-| Handler | 访问路径 | 能力 |
-| --- | --- | --- |
-| `ObjectsHandler` | `editor.objectsHandler` | 增删改、克隆、查找、选中、坐标快照 |
-| `LayerHandler` | `editor.layerHandler` | 上下移、置顶 / 置底 |
-| `AlignmentHandler` | `editor.alignmentHandler` | 对齐与等距分布 |
-| `LockHandler` | `editor.lockHandler` | 锁定 / 解锁 |
-| `CustomHandler` | `editor.customHandler` | 提供个性化序列化属性扩展 |
-
-### 媒资能力
-
-| Handler | 访问路径 | 能力 |
-| --- | --- | --- |
-| `ImageCropHandler` | `editor.imageCropHandler` | 图片裁剪（自定义控件） |
-| `ImageStrokeHandler` | `editor.imageStrokeHandler` | 图片描边（外 / 内 / 虚线） |
-| `ImageFiltersHandler` | `editor.imageFiltersHandler` | 滤镜（亮度、对比度、模糊等） |
-| `InpaintHandler` | `editor.inpaintHandler` | AI 消除笔（涂抹 / 框选 / 圈选 + 撤销重做） |
-
-### 输入与渲染
-
-| Handler | 访问路径 | 能力 |
-| --- | --- | --- |
-| `EventHandler` | `editor.eventHandler` | 鼠标 / 键盘事件桥接 |
-| `HotkeyHandler` | `editor.hotkeyHandler` | 快捷键（自动适配 ⌘ / Ctrl） |
-| `HistoryHandler` | `editor.historyHandler` | 撤销 / 重做栈 |
-| `RendererHandler` | `editor.rendererHandler` | `toDataURL` / `toBlob` 导出 |
-| `SceneHandler` | `editor.sceneHandler` | 模板 JSON 导入导出 |
-
-> 所有 Handler 继承自 `Base`，可通过 `props.{canvas, config, editor, state}` 访问共享上下文。
-
-## 主要导出
+无头场景：
 
 ```ts
-// 核心类
-export { Editor } from '@ydesign/core';
+import { createEditor } from '@ydesign/core/headless';
 
-// 类型
-export type {
-  EditorConfig,
-  EditorState,
-  HandlersOptions,
-  FabricCanvas,
-  ILayer,
-  ILayerOptions,
-  ITemplate,
-  ShadowOptions,
-  Dimension,
-} from '@ydesign/core';
-
-// 常量与工具
-export {
-  defaultEditorConfig,
-  PROPERTIES_TO_INCLUDE,
-  generateObjectId,
-  parser,
-} from '@ydesign/core';
-
-// Handler 选项类型
-export type {
-  HotkeyBinding,
-  ImageStrokeOptions,
-  InpaintMode,
-  RulerHandlerOptions,
-} from '@ydesign/core';
-
-// Fabric 重导出（避免业务层重复安装 fabric）
-export {
-  Canvas, FabricObject, Group, ActiveSelection,
-  FabricImage, Textbox, FabricText, Rect, IText, BlurFilter, XY,
-} from '@ydesign/core';
+const editor = createEditor({ width: 800, height: 600 });
+editor.commands.addText({ id: 't1', text: 'Hello', x: 40, y: 40 });
+const json = editor.commands.exportJSON();
 ```
 
-## 与 `@ydesign/react-editor` 的关系
+## 职责
 
+| 层 | 做什么 | 不做什么 |
+| --- | --- | --- |
+| 文档 `EditorDocument` | 页面、元素、字体、自定义数据 | 选区、视口、历史栈 |
+| 会话 `session` | 当前页、选区、视口、标尺/参考线 | 写入用户文件 |
+| 命令 `editor.commands` | 校验锁定与选区，提交事务 | 直接改 Fabric 对象当数据源 |
+| 插件 | 注册命令、订阅状态、挂载画布交互 | 另存一份可写文档 |
+| 渲染器 | 投影文档、上报拖拽/选区/文字输入 | 决定对齐、撤销、导出策略 |
+
+读取状态：
+
+```ts
+const state = editor.getState();
+state.document;          // 可保存的设计稿
+state.session.selectionIds;
+state.session.viewport;  // { zoom, x, y }
+state.history;           // { canUndo, canRedo }
+editor.subscribe(s => s.session.selectionIds, ids => {});
+editor.on('document:changed', ({ document }) => {});
 ```
-┌─────────────────────────────────────┐
-│      @ydesign/react-editor          │ ← UI 层（侧栏 / 工具栏 / 顶栏 / Workspace）
-├─────────────────────────────────────┤
-│      @ydesign/core (本包)            │ ← 画布逻辑层（Editor + Handlers）
-├─────────────────────────────────────┤
-│         fabric.js                   │ ← 渲染层
-└─────────────────────────────────────┘
+
+## 文档读写
+
+```ts
+const json = editor.commands.exportJSON();
+editor.commands.importJSON(json);
+editor.loadDocument(editor.toJSON());
 ```
 
-- 标准集成场景下**只需安装** `@ydesign/react-editor`，本包会作为传递依赖自动安装
-- 业务代码直接 `import from '@ydesign/core'` 时（如自定义 Handler、`ITemplate` 类型），需在 pnpm 严格模式下手动添加：`pnpm add @ydesign/core`
+只接受 `schemaVersion` 主版本为 2 的 JSON。主版本不是 2 时抛出 `UnsupportedSchemaVersionError`。未知字段会保留。
 
-## 文档与示例
+## 常用命令
 
-- 📖 [Ydesign 完整文档](https://ydesign.com/docs)
-- 🧩 [API 参考](https://ydesign.com/docs/api)
-- 📰 [更新日志](./CHANGELOG.md) · [汇总日志](https://ydesign.com/changelog)
-- 💡 [问题反馈](https://github.com/liaojunhao/react-fabric-editor/issues)
+全部内置命令的签名见 [`EditorCommands`](./src/plugin/commands.ts)，参数和返回值都有类型检查。命令由插件提供，未安装对应插件时读取该命令会抛错，不确定时先用 `Reflect.has(editor.commands, name)` 判断。
+
+自定义命令用声明合并加上类型，在插件的 `setup` 中用 `ctx.registerCommand` 注册：
+
+```ts
+declare module '@ydesign/core' {
+  interface EditorCommands {
+    markReviewed(id: string): void;
+  }
+}
+```
+
+选区类命令每次调用只产生一条历史。样式、不透明度和文字样式命令会跳过锁定元素。
+
+| 命令 | 说明 |
+| --- | --- |
+| `addRect` / `addShape` / `addLine` / `addText` / `addImage` | 添加元素 |
+| `updateElement(id, patch)` / `removeElement(id)` | 改或删单个元素 |
+| `alignSelection(mode)` | `left` / `center` / `right` / `top` / `middle` / `bottom` |
+| `distributeSelection(direction)` | `horizontal` / `vertical`，至少 3 个未锁定元素 |
+| `arrangeSelection(mode)` | `forward` / `backward` / `front` / `back` |
+| `duplicateSelection` / `deleteSelection` | 复制或删除选区 |
+| `groupSelection` / `ungroupSelection` | 组合 / 解组 |
+| `lockSelection` / `unlockSelection` | 锁定 / 解锁 |
+| `flipSelection('horizontal' \| 'vertical')` | 翻转 |
+| `rotateSelection(angle)` | 绕选区中心旋转 |
+| `setSelectionStyle(patch)` | 填充、描边、虚线、圆角、投影；矩形和图形还可设置描边位置。选中组时作用于组内元素，投影只设在组上 |
+| `setSelectionOpacity(value)` | `0 ~ 1` |
+| `setTextStyle` / `toggleTextStyle` | 文字整体或局部样式，包含组内文字 |
+| `startTextEditing` / `stopTextEditing` | 进入或结束文字编辑 |
+| `setImageMask(mask)` | 图片蒙版，包括组内图片，传 `null` 移除 |
+| `setImageFilter(filter)` / `removeImageFilter(type)` | 为选中的图片（包括组内图片）设置或移除一个滤镜，保留其他滤镜；连续调整合并为一条历史 |
+| `applyImageCrop` / `applyImageFilters` / `applyImageStroke` | 按 id 整体写入裁剪、滤镜、描边，只支持页面顶层图片 |
+| `startImageCrop` / `finishImageCrop` / `cancelImageCrop` / `resetImageCrop` | 进入、完成、放弃本次、重置裁剪，需安装裁剪插件。放弃时不产生历史 |
+| `cropSelectedImagesToSquare()` | 居中裁成正方形 |
+| `startInpaint(id?)` / `stopInpaint()` | 进入或退出消除笔 |
+| `setInpaintMode('brush' \| 'rect' \| 'lasso' \| 'eraser')` | 消除笔模式 |
+| `setInpaintBrush(size)` | 画笔大小 |
+| `undoInpaint` / `redoInpaint` | 消除笔内部的笔画撤销 |
+| `exportInpaint()` | 导出 `{ mask, image }`，给后端处理 |
+| `applyInpaintResult(src)` | 把处理结果写回当前图片 `src`，可撤销 |
+| `setZoom` / `zoomIn` / `zoomOut` / `zoomToFit` | 视口缩放 |
+| `setRulerVisible` / `addGuide` | 标尺与参考线，不写入文件 |
+| `setRulerColors({ background, border, text })` | 标尺颜色，用于适配深色主题，不写入文件 |
+| `exportJSON` / `importJSON` | 读写 v2 JSON |
+| `exportImage` / `exportSVG` / `inspectExport` | 导出位图、SVG，或先做尺寸诊断 |
+| `undo` / `redo` | 撤销 / 重做 |
+
+## 图片
+
+滤镜写在 `filters` 数组里。渲染器认识这些 `type`：
+
+`Grayscale`、`BlackWhite`、`Sepia`、`Brownie`、`Vintage`、`Kodachrome`、`Technicolor`、`Polaroid`、`Invert`、`Brightness`、`Contrast`、`Saturation`、`Vibrance`、`HueRotation`、`Noise`、`Pixelate`、`Blur`、`RemoveColor`
+
+```ts
+editor.commands.applyImageFilters(id, [
+  { type: 'Brightness', brightness: 0.1 },
+  { type: 'Blur', blur: 0.3 },
+]);
+```
+
+未知 `type` 会留在文档里，画布跳过。矩形可用 `setSelectionStyle({ cornerRadius })` 设置圆角。图片不提供圆角。图片描边只接受纯色，支持虚线：无蒙版时由 Fabric 按图片包围盒绘制原生矩形描边；有蒙版时沿蒙版轮廓居中绘制，避免原生矩形描边被蒙版裁掉。矩形和图形可用 `strokeAlign` 设置描边位置：`inside`、`center`、`outside`。描边相对元素几何框绘制，控制器框不随描边加宽。
+
+消除笔需要 `createInpaintPlugin()`：
+
+```ts
+editor.commands.startInpaint(imageId);
+const payload = await editor.commands.exportInpaint();
+// 把 payload.mask / payload.image 交给后端
+editor.commands.applyInpaintResult(resultUrl);
+```
+
+## Fabric 插件
+
+| 插件 | 作用 |
+| --- | --- |
+| `createWorkareaPlugin` | 画板、背景、工作区外框选。画板外的元素内容会被裁掉，选框和控制点仍显示在画板外 |
+| `createCustomPlugin` | 选框主题、Shift 旋转吸附、hover 外框 |
+| `createResizePlugin` | 拖动画板四边调整页面尺寸 |
+| `createRulerPlugin` / `createGuidelinesPlugin` | 标尺、参考线、吸附 |
+| `createDrawPlugin` | 拖拽绘制矩形、直线、图形 |
+| `createShapeControlsPlugin` | 星形、多边形参数控制点 |
+| `createImageCropPlugin` | 图片裁剪控件 |
+| `createFabricEffectsPlugin` | 图片裁剪参数、滤镜、描边命令，写入文档 |
+| `createInpaintPlugin` | 消除笔 |
+
+自定义 Fabric 插件：
+
+```ts
+import { defineFabricPlugin } from '@ydesign/core';
+
+const plugin = defineFabricPlugin({
+  name: 'demo-selection-style',
+  setupCanvas(canvas) {
+    canvas.selectionBorderColor = '#2563eb';
+  },
+});
+```
+
+## 默认快捷键
+
+`mod` 为 ⌘ 或 Ctrl。焦点在输入框、正在裁剪或绘制时不响应画布快捷键。
+
+| 快捷键 | 行为 |
+| --- | --- |
+| `mod+A` / `Esc` | 全选 / 取消选中 |
+| `mod+Z` / `mod+Shift+Z` | 撤销 / 重做 |
+| `mod+G` / `mod+Shift+G` | 组合 / 解组 |
+| `mod+D` | 复制 |
+| `Delete` / `Backspace` | 删除 |
+| 方向键 | 移动选区 |
+| `mod` + 滚轮 | 缩放 |
+
+## 目录
+
+| 路径 | 职责 |
+| --- | --- |
+| `src/headless.ts` | 无头入口 |
+| `src/models/` | 文档 Schema、几何、文字、导出计算 |
+| `src/store/` | 快照与订阅 |
+| `src/plugin/` | 插件运行时 |
+| `src/plugins/` | 通用插件与 Fabric 插件 |
+| `src/renderer/` | `Renderer` 接口与 `FabricRenderer` |
+| `src/handlers/` | Fabric 插件内部使用的画布交互，不对外导出 |
+
+示例：仓库根目录运行 `pnpm dev:v2`。
+
+更新记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## License
 

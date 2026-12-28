@@ -1,4 +1,6 @@
-import { StoreType } from '../model/store';
+import type { StoreType } from '../model/store';
+import type { Paint } from '@ydesign/core';
+import { useActivePageValue, useEditorState } from '../hooks';
 import { ColorPicker, type ColorGenInput } from '@/components/ui/color-picker';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -6,95 +8,79 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { toast } from 'sonner';
 import { CirclePlus } from 'lucide-react';
 import { extendToolbar, ElementContainer } from './element-container';
-import { ChangeEvent, useEffect, useState, useRef, useMemo } from 'react';
-import { cssGradient2FabricGradient } from '@ydesign/core';
+import { type ChangeEvent, useEffect, useState, useRef, useMemo } from 'react';
+import { v4 as uuid } from 'uuid';
 import { localFileToURL } from '@/utils/file';
-import { convertFillToPickerValue } from '@/utils';
-import { observer } from 'mobx-react-lite';
 import { cn } from '@/lib/utils';
 
 import { translate } from '@/utils/l10n';
 
-type Color = ColorGenInput;
-
-const uploadFunc = async (e: File) => localFileToURL(e);
-
-// 获取 fill 的唯一 key，用于比较是否真正变化
-const getFillKey = (fill: any): string => {
-  if (!fill) return '';
-  if (typeof fill === 'string') return fill;
-  if (fill.colorStops) return JSON.stringify(fill.colorStops);
-  return JSON.stringify(fill);
-};
-
 // 背景选择器
-export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
-  // 以 store.backgroundColor 作为数据源，实现多处组件状态共享
-  const storeColor = store.backgroundColor;
-
-  // 本地状态：存储 antd Color 对象或转换后的值
-  const [localColor, setLocalColor] = useState<Color>(() => convertFillToPickerValue(storeColor));
-  // 追踪是否正在编辑
-  const isEditingRef = useRef(false);
-  // 追踪上一次的 store backgroundColor key
-  const prevFillKeyRef = useRef<string>(getFillKey(storeColor));
-
-  // 当 store.backgroundColor 变化且不在编辑中时，同步到本地状态
-  const currentFillKey = getFillKey(storeColor);
-  if (currentFillKey !== prevFillKeyRef.current && !isEditingRef.current) {
-    prevFillKeyRef.current = currentFillKey;
-    setLocalColor(convertFillToPickerValue(storeColor));
-  }
-
-  // 缓存 value，避免每次渲染生成新对象
-  const pickerValue = useMemo(() => localColor, [getFillKey(localColor)]);
+export const BackgroundPicker = ({ store }: { store: StoreType }) => {
+  const id = useEditorState(s => s.session.activePageId, store);
+  const background = useActivePageValue(page => page.background, store);
+  const [draft, setDraft] = useState<ColorGenInput>();
+  const value = useMemo(
+    () => (typeof background === 'string' ? background : background.stops.map(stop => ({ color: stop.color, percent: stop.offset * 100 }))),
+    [background]
+  );
+  useEffect(() => setDraft(undefined), [id]);
 
   return (
     <Tooltip>
       <TooltipTrigger delay={0} render={<div className="h-8" />}>
         <ColorPicker
-          value={pickerValue}
+          key={id}
+          value={draft ?? value}
           mode={['single', 'gradient']}
           onOpenChange={open => {
-            isEditingRef.current = open;
-            if (!open) {
-              prevFillKeyRef.current = getFillKey(storeColor);
-            }
+            if (!open) setDraft(undefined);
           }}
-          onChange={color => {
-            setLocalColor(color);
-          }}
+          onChange={setDraft}
           onChangeComplete={color => {
-            const backgroundColor = color.toCssString();
-            if (backgroundColor.includes('gradient')) {
-              const gradient = cssGradient2FabricGradient(backgroundColor);
-              store.setBackgroundColor(gradient);
-            } else {
-              store.setBackgroundColor(backgroundColor);
-            }
+            const next: Paint = color.isGradient()
+              ? {
+                  type: typeof background === 'string' ? 'linear' : background.type,
+                  angle: typeof background === 'string' ? 0 : background.angle,
+                  stops: color.getColors().map(stop => ({ color: stop.color.toRgbString(), offset: stop.percent / 100 })),
+                }
+              : color.toCssString();
+            store.editor.commands.updatePage({ background: next }, `background:${id}`);
+            setDraft(undefined);
           }}
         />
       </TooltipTrigger>
       <TooltipContent side="bottom">{translate('toolbar.backgroundColor')}</TooltipContent>
     </Tooltip>
   );
-});
+};
 
 // 添加图片
-const AddImage = observer(({ store }: { store: StoreType }) => {
+const AddImage = ({ store }: { store: StoreType }) => {
+  const inputRef = useRef<HTMLInputElement>(null);
   const handleFileInput = async (e: ChangeEvent<HTMLInputElement>) => {
     const { target } = e;
     if (!target.files || target.files.length === 0) return;
 
+    const page = store.activePage;
     const toastId = toast.loading('图片上传中...');
     try {
-      for (const file of target.files) {
-        const url = (await uploadFunc(file)) as string;
-        const options = {
-          type: 'image',
-          src: url,
-        };
-        store.editor?.objectsHandler.add(options);
+      for (const file of Array.from(target.files)) {
+        const src = await localFileToURL(file);
+        if (typeof src !== 'string') throw new Error('图片读取失败');
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        if (store.editor.getState().session.activePageId !== page.id) {
+          toast.dismiss(toastId);
+          return;
+        }
+        const scale = Math.min(1, page.width / image.naturalWidth, page.height / image.naturalHeight);
+        const width = image.naturalWidth * scale;
+        const height = image.naturalHeight * scale;
+        const id = uuid();
+        store.editor.commands.addImage({ id, src, width, height, x: (page.width - width) / 2, y: (page.height - height) / 2 });
+        store.editor.commands.select([id]);
       }
       toast.success('图片上传成功', { id: toastId });
     } catch {
@@ -105,23 +91,14 @@ const AddImage = observer(({ store }: { store: StoreType }) => {
   };
   return (
     <div>
-      <label htmlFor="input-file">
-        <Button
-          variant="ghost"
-          className="px-2"
-          aria-label={translate('toolbar.addImage')}
-          onClick={() => {
-            (document.querySelector('#input-file') as HTMLInputElement)?.click();
-          }}
-        >
-          <CirclePlus size={16} />
-          {translate('toolbar.addImage')}
-        </Button>
-        <input type="file" id="input-file" style={{ display: 'none' }} onChange={handleFileInput} multiple accept="image/*" />
-      </label>
+      <Button variant="ghost" className="px-2" aria-label={translate('toolbar.addImage')} onClick={() => inputRef.current?.click()}>
+        <CirclePlus size={16} />
+        {translate('toolbar.addImage')}
+      </Button>
+      <input ref={inputRef} type="file" style={{ display: 'none' }} onChange={handleFileInput} multiple accept="image/*" />
     </div>
   );
-});
+};
 
 const TEXT_PRESETS = [
   {
@@ -145,28 +122,28 @@ const TEXT_PRESETS = [
 ] as const;
 
 // 添加文字
-const AddText = observer(({ store }: { store: StoreType }) => {
+const AddText = ({ store }: { store: StoreType }) => {
   useEffect(() => {
-    store.loadFont('Roboto');
+    // 预加载失败时仍可用系统回退字体添加文字。
+    void store.editor.commands.loadFont('Roboto').catch(() => {});
   }, [store]);
 
-  const addText = (options: { text: string; fontSize: number; fontFamily: string; width?: number; left?: number; top?: number }) => {
-    const size = (store.width + store.height) / 2160;
-    const minSide = Math.min(store.width, store.height);
-    const scaledFontSize = Math.min(options.fontSize * size, minSide / 3);
-    const textWidth = options.width || store.width / 2;
-    const x = options.left ?? store.width / 2 - textWidth / 2;
-    const y = options.top ?? store.height / 2 - scaledFontSize / 2;
-
-    store.addElement(
-      Object.assign(Object.assign({ type: 'textbox', fontFamily: 'Roboto' }, options), {
-        left: x,
-        top: y,
-        width: textWidth,
-        fontSize: scaledFontSize,
-        splitByGrapheme: true,
-      })
-    );
+  const addText = (preset: (typeof TEXT_PRESETS)[number]) => {
+    const page = store.activePage;
+    const size = (page.width + page.height) / 2160;
+    const fontSize = Math.min(preset.fontSize * size, Math.min(page.width, page.height) / 3);
+    const id = uuid();
+    store.editor.commands.addText({
+      id,
+      text: translate(preset.textKey),
+      fontFamily: 'Roboto',
+      fontSize,
+      x: page.width / 4,
+      y: (page.height - fontSize) / 2,
+      width: page.width / 2,
+      splitByGrapheme: true,
+    });
+    store.editor.commands.select([id]);
   };
 
   return (
@@ -190,13 +167,7 @@ const AddText = observer(({ store }: { store: StoreType }) => {
               key={preset.labelKey}
               className="py-2.5"
               style={preset.menuStyle}
-              onClick={() =>
-                addText({
-                  text: translate(preset.textKey),
-                  fontSize: preset.fontSize,
-                  fontFamily: 'Roboto',
-                })
-              }
+              onClick={() => addText(preset)}
             >
               {translate(preset.labelKey)}
             </DropdownMenuItem>
@@ -205,7 +176,7 @@ const AddText = observer(({ store }: { store: StoreType }) => {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-});
+};
 
 const PROPS_MAP: { [key: string]: any } = {
   DefaultBackgroundPicker: BackgroundPicker,

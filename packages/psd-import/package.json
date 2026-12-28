@@ -1,8 +1,8 @@
 {
   "name": "@ydesign/psd-import",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
-  "description": "Convert Photoshop PSD files into Ydesign design JSON for Fabric / @ydesign/react-editor",
+  "description": "Convert Photoshop PSD files into Ydesign schemaVersion 2 design documents",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -39,19 +39,20 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/liaojunhao/react-fabric-editor.git",
+    "url": "git+https://github.com/yitu-design/react-fabric-editor.git",
     "directory": "packages/psd-import"
   },
   "bugs": {
-    "url": "https://github.com/liaojunhao/react-fabric-editor/issues"
+    "url": "https://github.com/yitu-design/react-fabric-editor/issues"
   },
-  "homepage": "https://github.com/liaojunhao/react-fabric-editor/tree/master/packages/psd-import#readme",
+  "homepage": "https://github.com/yitu-design/react-fabric-editor/tree/master/packages/psd-import#readme",
   "author": "junhaoliao",
   "license": "MIT",
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "@ydesign/schema": "workspace:*",
     "ag-psd": "^28.0.0"
   },
   "peerDependencies": {
@@ -63,6 +64,7 @@
     }
   },
   "devDependencies": {
+    "@ydesign/core": "workspace:*",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10"
   }

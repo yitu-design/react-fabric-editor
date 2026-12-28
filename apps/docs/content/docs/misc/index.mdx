@@ -1,0 +1,28 @@
+---
+title: 其他
+description: 字体、单位、多语言等补充
+---
+
+- [字体](/docs/misc/fonts)
+- [单位](/docs/misc/units)
+
+## 多语言
+
+```ts
+import { setTranslations } from '@ydesign/react-editor/config';
+import zh from './zh-ch.json';
+
+setTranslations(zh, { validate: true });
+```
+
+文案键与脚手架 / demo 中的 `translations` 文件对齐。只替换需要的键即可。
+
+## 架构深入阅读
+
+仓库内部说明（中文）：
+
+- `docs/architecture/README.md` — 总览与数据流
+- `docs/architecture/react-editor-ui.md` — UI 与 core 分工
+- `docs/architecture/document-schema.md` — 字段冻结清单
+- `docs/architecture/large-export.md` — 大图导出
+- `docs/architecture/shape-tools.md` — 图形规划

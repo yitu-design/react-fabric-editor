@@ -3,9 +3,12 @@ export { PsdImportError, isPsdImportError } from './errors';
 export type {
   PsdBytes,
   PsdToJsonOptions,
+  DesignDocument,
   DesignDocumentJSON,
+  DesignPage,
   DesignPageRecord,
+  DesignElement,
+  FontResource,
   DesignFont,
-  FabricObjectJSON,
   ImportFailedDetails,
 } from './types';

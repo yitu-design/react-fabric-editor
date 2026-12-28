@@ -541,7 +541,7 @@ interface CreateDesignProps {
   onConfirm: (size: Size) => void;
   mode?: 'create' | 'open'; // 如果是create就设置本地画布尺寸即可，如果是open就需要新建一个url跳转
 }
-// 默认 DPI（fabric 底层统一 72）
+// 默认 DPI（文档物理单位换算基准为 72）
 const DEFAULT_DPI = 72;
 // 尺寸限制（px）
 const MIN_SIZE_PX = 130;

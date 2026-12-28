@@ -1,4 +1,6 @@
-/** Types for PSD → Ydesign design JSON. Aligns with @ydesign/editor-store DesignDocument. */
+/** Types for PSD → Ydesign schemaVersion 2 document. */
+
+import type { DesignDocument, DesignElement, DesignPage, FontResource } from '@ydesign/schema';
 
 export type PsdBytes = ArrayBuffer | Uint8Array;
 
@@ -13,74 +15,14 @@ export interface PsdToJsonOptions {
   unit?: string;
 }
 
-/** One page in the exported design document */
-export interface DesignPageRecord {
-  id: string;
-  name?: string;
-  objects: FabricObjectJSON[];
-  width: number;
-  height: number;
-  background?: string | Record<string, unknown>;
-  version?: string;
-}
+export type { DesignDocument, DesignElement, DesignPage, FontResource };
 
-/** Multi-page design document consumed by `store.loadJSON` */
-export interface DesignDocumentJSON {
-  width: number;
-  height: number;
-  fonts: DesignFont[];
-  pages: DesignPageRecord[];
-  activePageId: string;
-  unit?: string;
-  dpi?: number;
-  custom?: unknown;
-}
-
-export interface DesignFont {
-  fontFamily: string;
-  url?: string;
-}
-
-/** Minimal Fabric object JSON we emit (textbox / image / rect / …) */
-export interface FabricObjectJSON {
-  id: string;
-  name?: string;
-  type: string;
-  version?: string;
-  left?: number;
-  top?: number;
-  width?: number;
-  height?: number;
-  scaleX?: number;
-  scaleY?: number;
-  angle?: number;
-  opacity?: number;
-  visible?: boolean;
-  originX?: string;
-  originY?: string;
-  fill?: string | Record<string, unknown>;
-  text?: string;
-  fontSize?: number;
-  fontFamily?: string;
-  fontWeight?: string | number;
-  fontStyle?: string;
-  underline?: boolean;
-  linethrough?: boolean;
-  textAlign?: string;
-  lineHeight?: number;
-  charSpacing?: number;
-  src?: string;
-  crossOrigin?: string;
-  selectable?: boolean;
-  evented?: boolean;
-  lockMovementX?: boolean;
-  lockMovementY?: boolean;
-  lockRotation?: boolean;
-  lockScalingX?: boolean;
-  lockScalingY?: boolean;
-  hasControls?: boolean;
-  [key: string]: unknown;
-}
+/** @deprecated Use `DesignDocument`. Kept so existing imports keep compiling. */
+export type DesignDocumentJSON = DesignDocument;
+/** @deprecated Use `DesignPage`. */
+export type DesignPageRecord = DesignPage;
+/** @deprecated Use `FontResource`. */
+export type DesignFont = FontResource;
 
 export interface ImportFailedDetails {
   format: 'psd';

@@ -1,7 +1,7 @@
 {
   // 只放库和应用都能继承的选项。
   // noEmit、allowImportingTsExtensions、outDir、paths 由各包自己写：
-  // core / editor-store / psd-import 用 tsc 产出 dist，应用和 react-editor 的日常检查是 noEmit。
+  // core / psd-import 用 tsc 产出 dist，应用和 react-editor 的日常检查是 noEmit。
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],

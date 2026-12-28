@@ -1,7 +1,10 @@
 import type { StoreType } from '../model/store';
-import type { FONT } from '@/utils/fonts';
+import type { FontResource, TextElement } from '@ydesign/core';
+import { v4 as uuid } from 'uuid';
+import { useEditorState } from '../hooks';
+import { localFileToURL } from '@/utils/file';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
@@ -11,21 +14,17 @@ import { Upload, Trash } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { translate } from '@/utils/l10n';
 
-// import { isMobile } from '@/utils/screen';
-
 interface TextTemplateItem {
   url: string;
-  [key: string]: any;
+  text: string;
+  fontFamily: string;
+  fontSize: number;
 }
 
 const TextContainer = styled.div`
   height: calc(100vh - 125px);
   display: flex;
   flex-direction: column;
-
-  .dark & .polotno-text-preview-plain {
-    filter: invert(1);
-  }
 `;
 
 const FontContainer = styled.div`
@@ -46,20 +45,7 @@ const FontContainer = styled.div`
   user-select: none;
 `;
 
-const toBase64 = (data: any): Promise<string | ArrayBuffer | null> =>
-  new Promise((resolve, reject) => {
-    const a = new FileReader();
-    a.readAsDataURL(data);
-    a.onload = () => {
-      resolve(a.result);
-    };
-
-    a.onerror = e => {
-      reject(e);
-    };
-  });
-
-const FontItem = observer(({ font, onSelect, onRemove }: { font: FONT; onRemove: () => void; onSelect: () => void }) => {
+const FontItem = observer(({ font, onSelect, onRemove }: { font: FontResource; onRemove: () => void; onSelect: () => void }) => {
   return (
     <FontContainer style={{ fontFamily: font.fontFamily }} className="polotno-font-item" onClick={onSelect}>
       {font.fontFamily + ' text'}
@@ -79,17 +65,13 @@ const FontItem = observer(({ font, onSelect, onRemove }: { font: FONT; onRemove:
   );
 });
 
-const TextButton = (props: any) => {
+const TextButton = (props: Omit<ComponentProps<typeof Button>, 'onSelect'> & { onSelect: () => void }) => {
   const { onSelect, children, ...rest } = props;
   return (
     <Button
       variant="ghost"
       className="polotno-close-panel w-full"
-      onClick={() => {
-        if (onSelect) {
-          onSelect();
-        }
-      }}
+      onClick={onSelect}
       {...rest}
     >
       {children}
@@ -97,38 +79,32 @@ const TextButton = (props: any) => {
   );
 };
 
-export const TextPanel = observer(({ store }: { store: StoreType }) => {
+export const TextPanel = observer(({ store, templates = [] }: { store: StoreType; templates?: TextTemplateItem[] }) => {
   const [mode, setMode] = useState('text');
+  const fileRef = useRef<HTMLInputElement>(null);
+  const fonts = useEditorState(state => state.document.fonts, store);
+  const { commands } = store.editor;
 
   useEffect(() => {
-    store.loadFont('Roboto');
-  }, []);
-  useEffect(() => {
-    store.fonts.forEach(t => store.loadFont(t.fontFamily));
-  }, [store.fonts]);
+    const families = mode === 'text' ? ['Roboto'] : fonts.map(font => font.fontFamily);
+    void Promise.allSettled(families.map(family => commands.loadFont(family)));
+  }, [commands, fonts, mode]);
 
-  const onChange = (key: string) => {
-    setMode(key);
-  };
-
-  const addText = (options: { text: string; fontSize: number; fontFamily: string; width?: number; left?: number; top?: number }) => {
-    const size = (store.width + store.height) / 2160;
-    // 缩放后的字号不能超过画布短边的 1/3，确保小画布时文字合理
-    const minSide = Math.min(store.width, store.height);
-    const scaledFontSize = Math.min(options.fontSize * size, minSide / 3);
-    const textWidth = options.width || store.width / 2;
-    const x = options.left ?? store.width / 2 - textWidth / 2;
-    const y = options.top ?? store.height / 2 - scaledFontSize / 2;
-
-    store.addElement(
-      Object.assign(Object.assign({ type: 'textbox', fontFamily: 'Roboto' }, options), {
-        left: x,
-        top: y,
-        width: textWidth,
-        fontSize: scaledFontSize,
-        splitByGrapheme: true,
-      })
-    );
+  const addText = ({ text, fontSize, fontFamily }: Pick<TextElement, 'text' | 'fontSize' | 'fontFamily'>) => {
+    const page = store.activePage;
+    const size = (page.width + page.height) / 2160;
+    const scaledFontSize = Math.min(fontSize * size, Math.min(page.width, page.height) / 3);
+    const id = uuid();
+    commands.addText({
+      id, text, fontFamily,
+      x: page.width / 4,
+      y: (page.height - scaledFontSize) / 2,
+      width: page.width / 2,
+      height: scaledFontSize,
+      fontSize: scaledFontSize,
+      splitByGrapheme: true,
+    });
+    commands.select([id]);
   };
 
   const items = [
@@ -139,8 +115,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
         <TextContainer>
           <TextButton
             style={{ marginBottom: '5px', width: '100%', fontSize: '25px', fontFamily: 'Roboto', padding: '20px 0' }}
-            onSelect={(e: any) => {
-              console.log('e ---> Header', e);
+            onSelect={() => {
               addText({ text: translate('sidePanel.headerText'), fontSize: 76, fontFamily: 'Roboto' });
             }}
           >
@@ -148,8 +123,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
           </TextButton>
           <TextButton
             style={{ marginBottom: '5px', width: '100%', fontSize: '18px', fontFamily: 'Roboto', padding: '20px 0' }}
-            onSelect={(e: any) => {
-              console.log('e ---> Sub Header', e);
+            onSelect={() => {
               addText({ text: translate('sidePanel.subHeaderText'), fontSize: 44, fontFamily: 'Roboto' });
             }}
           >
@@ -157,8 +131,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
           </TextButton>
           <TextButton
             style={{ marginBottom: '5px', width: '100%', fontSize: '14px', fontFamily: 'Roboto', padding: '20px 0' }}
-            onSelect={(e: any) => {
-              console.log('e ---> Body Text', e);
+            onSelect={() => {
               addText({ text: translate('sidePanel.bodyText'), fontSize: 30, fontFamily: 'Roboto' });
             }}
           >
@@ -166,15 +139,13 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
           </TextButton>
           <ImagesGrid<TextTemplateItem>
             shadowEnabled={false}
-            images={[]}
+            images={templates}
             getPreview={e => {
               return e.url;
             }}
             isLoading={false}
             error={false}
-            onSelect={(...args) => {
-              console.log('args ---> ', args);
-            }}
+            onSelect={addText}
             itemHeight={150}
             spacing={10}
           />
@@ -186,15 +157,10 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
       label: translate('sidePanel.myFonts'),
       children: (
         <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 50px)' }}>
-          <label htmlFor="polotno-font-upload">
+          <div>
             <Button
               className="w-full"
-              onClick={() => {
-                const uploadFontInput = document.querySelector('#polotno-font-upload') as HTMLInputElement;
-                if (uploadFontInput) {
-                  uploadFontInput.click();
-                }
-              }}
+              onClick={() => fileRef.current?.click()}
             >
               <Upload size={16} />
               {translate('sidePanel.uploadFont')}
@@ -202,43 +168,39 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
             <input
               type="file"
               accept=".ttf, .otf, .woff, .woff2, .eot"
-              id="polotno-font-upload"
+              ref={fileRef}
               style={{ display: 'none' }}
               onChange={async e => {
                 const { target } = e;
                 const file = target.files?.[0];
                 if (file) {
-                  const toastId = toast.loading('Uploading font...');
+                  const toastId = toast.loading('正在加载字体…');
                   try {
-                    const base64 = await toBase64(file);
-                    const fontName = file.name.split('.')[0];
-                    store.addFont({ fontFamily: fontName, name: fontName, url: base64 as string });
-                    toast.success('Font uploaded successfully!', { id: toastId });
+                    const url = await localFileToURL(file);
+                    if (typeof url !== 'string') throw new Error('Invalid font data');
+                    const fontFamily = file.name.replace(/\.[^.]+$/, '');
+                    commands.addFont({ fontFamily, name: fontFamily, url });
+                    await commands.loadFont(fontFamily);
+                    toast.success('字体已添加', { id: toastId });
                   } catch {
-                    toast.error('Font upload failed.', { id: toastId });
+                    toast.error('字体加载失败', { id: toastId });
                   } finally {
                     target.value = '';
                   }
                 }
               }}
             />
-          </label>
+          </div>
           <div style={{ paddingTop: '20px', overflow: 'auto', height: '100%' }}>
-            {store.fonts.map((font, index) => (
+            {fonts.map(font => (
               <FontItem
-                key={index}
+                key={font.fontFamily}
                 font={font}
                 onSelect={() => {
                   addText({ fontSize: 80, text: 'Cool text', fontFamily: font.fontFamily });
                 }}
                 onRemove={() => {
-                  store.find(e => {
-                    if ('textbox' === e.type && e.fontFamily === font.fontFamily) {
-                      store.set({ fontFamily: 'Roboto' }, e);
-                    }
-                    return false;
-                  });
-                  store.removeFont(font.fontFamily);
+                  if (!commands.removeFont(font.fontFamily)) toast.error('文档中仍在使用此字体，请先替换。');
                 }}
               />
             ))}
@@ -250,7 +212,7 @@ export const TextPanel = observer(({ store }: { store: StoreType }) => {
 
   return (
     <div className="flex h-full flex-col">
-      <Tabs value={mode} onValueChange={onChange} className="min-h-0 flex-1">
+      <Tabs value={mode} onValueChange={setMode} className="min-h-0 flex-1">
         <TabsList className="grid w-full grid-cols-2">
           {items.map(item => (
             <TabsTrigger key={item.key} value={item.key}>

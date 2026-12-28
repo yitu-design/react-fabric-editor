@@ -1,16 +1,17 @@
 @import 'tailwindcss';
 
 /* @ydesign/react-editor 是"自包含"的产物 —— 消费方只需一行
-   `import '@ydesign/react-editor/style.css'`，就能拿到全部主题、组件、
+   `import '@ydesign/react-editor/ui.css'`，就能拿到全部主题、组件、
    应用样式，不需要额外引入 UI 库或主题 token 包。
 
    build / dev：由 react-editor 的 Vite + @tailwindcss/vite 编译进 dist/style.css；
-   消费方只 import '@ydesign/react-editor/style.css'，无需自装 tailwindcss。 */
+   消费方只 import '@ydesign/react-editor/ui.css'，无需自装 tailwindcss。 */
 
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-@custom-variant dark (&:is(.dark *));
+/* 整页主题用 .dark，EditorThemeScope 用 data-yd-mode；深色页面里的浅色实例要排除。:where 不增加优先级 */
+@custom-variant dark (&:is(.dark *, [data-yd-mode='dark'] *):not(:where([data-yd-mode='light'] *)));
 
 .editor-color-picker.react-colorful {
   width: 100%;
@@ -95,7 +96,8 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+:root,
+[data-yd-mode='light'] {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -130,7 +132,8 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
+.dark,
+[data-yd-mode='dark'] {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

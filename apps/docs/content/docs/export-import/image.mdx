@@ -1,0 +1,54 @@
+---
+title: 图片与 SVG 导出
+description: exportImage、分条导出与 inspectExport
+---
+
+## Store 便捷方法
+
+```ts
+const dataURL = await store.toDataURL({
+  mimeType: 'image/jpeg',
+  pixelRatio: 2,
+  quality: 0.9,
+});
+```
+
+## 命令
+
+```ts
+const blob = await store.editor.commands.exportImage({
+  format: 'png',          // png | jpeg | webp
+  multiplier: 2,          // 或与 size 二选一
+  // size: { width: 60, height: 90, unit: 'cm', dpi: 150 },
+  strategy: 'auto',       // auto | direct | tiled
+  pageId: store.activePageId,
+  onProgress: ratio => {},
+  signal: controller.signal,
+});
+
+const svg = await store.editor.commands.exportSVG({ pageId: store.activePageId });
+```
+
+## 大图策略
+
+浏览器对 canvas 单边与总像素有限制。SDK 会按预算选择：
+
+| strategy | 行为 |
+| --- | --- |
+| `direct` | 一次绘制 |
+| `tiled` | PNG 分条导出，降低峰值内存 |
+| `auto` | 预算内 direct，超出则 tiled（JPEG/WebP 超出时无法 tiled，会报错） |
+
+导出前可诊断：
+
+```ts
+const info = store.editor.commands.inspectExport({
+  size: { width: 60, height: 90, unit: 'cm', dpi: 150 },
+  minImageDpi: 150,
+});
+// info.feasible / strategy / lowResolutionImages / estimatedMemoryBytes
+```
+
+## 原图与预览图
+
+图片元素可带 `originalSrc`：编辑用 `src`，导出时替换为原图（裁剪会按比例换算）。低于阈值 DPI 的图会出现在 `lowResolutionImages` 中。

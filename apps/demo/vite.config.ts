@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 /**
  * demo 是消费方：
- * - 编辑器 UI：`import '@ydesign/react-editor/style.css'`（包内 Tailwind 已编译进 dist）
+ * - 编辑器 UI：`import '@ydesign/react-editor/ui.css'`（包内 Tailwind 已编译进 dist）
  * - 业务自定义组件（topbar 等）：本包 `@tailwindcss/vite` + `src/styles/globals.css` 单独编译
  */
 export default defineConfig({
@@ -18,7 +18,7 @@ export default defineConfig({
     exclude: [
       '@ydesign/react-editor',
       '@ydesign/core',
-      '@ydesign/editor-store',
+      '@ydesign/psd-import',
     ],
   },
   server: {
@@ -26,7 +26,7 @@ export default defineConfig({
     watch: {
       ignored: [
         '**/node_modules/**',
-        '!**/packages/{core,editor-store,react-editor}/**',
+        '!**/packages/{core,react-editor,psd-import}/**',
       ],
     },
   },

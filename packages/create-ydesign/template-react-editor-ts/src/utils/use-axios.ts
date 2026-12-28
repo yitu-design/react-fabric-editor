@@ -2,7 +2,11 @@
  * 具体的请求拦截器和响应拦截器
  */
 import axios from 'axios';
-import { getToken } from '@ydesign/react-editor/model/store';
+
+/** 接入宿主的登录态；默认不启用云端保存和团队字体。 */
+export function getAccessToken(): string | undefined {
+  return undefined;
+}
 
 // 通用 API 响应格式
 export interface ApiResponse<T = any> {
@@ -17,7 +21,7 @@ const instance = axios.create({
 // 请求拦截器
 instance.interceptors.request.use(
   config => {
-    const { token } = getToken();
+    const token = getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

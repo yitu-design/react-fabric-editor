@@ -1,0 +1,36 @@
+---
+title: 安装
+description: 安装依赖与引入样式
+---
+
+## 需要的包
+
+| 包名 | 作用 |
+| --- | --- |
+| `@ydesign/react-editor` | React UI + `createStore`（会拉取 `@ydesign/core`） |
+| `react` / `react-dom` | React 18 或 19 |
+| `mobx` / `mobx-react-lite` | 侧栏等界面状态 |
+| `styled-components` | 布局容器样式 |
+
+可选：`@ydesign/schema`（服务端校验）、`@ydesign/psd-import`（PSD 导入）。
+
+## 安装命令
+
+```bash
+pnpm add @ydesign/react-editor react react-dom mobx mobx-react-lite styled-components
+```
+
+## 样式
+
+在应用入口引入一次：
+
+```ts
+import '@ydesign/react-editor/ui.css';
+```
+
+子路径导入见 [组件](/docs/components)。需要 CDN 时可使用包内 `bundle` 产物。
+
+## 环境
+
+- Node.js ≥ 20（开发与构建）
+- 现代浏览器（Canvas / CSS 变量）
