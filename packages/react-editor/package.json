@@ -37,13 +37,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/liaojunhao/react-fabric-editor.git",
+    "url": "git+https://github.com/yitu-design/react-fabric-editor.git",
     "directory": "packages/react-editor"
   },
   "bugs": {
-    "url": "https://github.com/liaojunhao/react-fabric-editor/issues"
+    "url": "https://github.com/yitu-design/react-fabric-editor/issues"
   },
-  "homepage": "https://github.com/liaojunhao/react-fabric-editor#readme",
+  "homepage": "https://github.com/yitu-design/react-fabric-editor#readme",
   "exports": {
     ".": {
       "import": "./dist/app.js",

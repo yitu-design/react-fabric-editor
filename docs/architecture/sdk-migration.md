@@ -22,11 +22,10 @@
   - 消除笔的服务端修复请求。
   - 登录后的云端保存、上传和远程模板。
 - **已知缺口**：界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。线上无旧版设计稿，v1.0.0 按全新版本推进，不再考虑旧格式兼容。图形内文字、节点编辑、钢笔留到 1.0 之后。
-- **待决**：仓库公开地址不一致——git remote 与文档站用 `yitu-design/react-fabric-editor`，`packages/react-editor` / `packages/psd-import` 的 `package.json` 仍写 `liaojunhao/react-fabric-editor`（会显示在 npm 页面）。发布前需确认以哪个为准并统一。
+- **仓库地址**：已统一为 [`yitu-design/react-fabric-editor`](https://github.com/yitu-design/react-fabric-editor.git)（含 `package.json` 的 repository / bugs / homepage、脚手架 README、画布角标链接）。
 - **下一项最小任务**：
-  1. 确认并统一仓库地址（见上）。
-  2. 重跑浏览器测试：`PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat` 与 `pnpm --filter demo-v2 test:browser`。
-  3. 按顺序发布到 npm：`schema` → `core` → `react-editor`（`pnpm run version` 已消费完 changeset；正式发布用 `pnpm release`），再单独发布 `create-ydesign@0.2.1`。发版步骤见 [`.changeset/README.md`](../../.changeset/README.md)。
+  1. 重跑浏览器测试：`PLAYWRIGHT_CHANNEL=chrome pnpm --filter demo test:compat` 与 `pnpm --filter demo-v2 test:browser`。
+  2. 按顺序发布到 npm：`schema` → `core` → `react-editor`（`pnpm run version` 已消费完 changeset；正式发布用 `pnpm release`），再单独发布 `create-ydesign@0.2.1`。发版步骤见 [`.changeset/README.md`](../../.changeset/README.md)。
 - **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)、[开发文档站](../../apps/docs)。
 
@@ -295,4 +294,4 @@ pnpm --filter demo typecheck
    - core 配合新增：`updatePage` 支持 `unit` / `dpi`、`setFontCatalog` 命令、快捷键的 `isActive` 选项、渲染器可选的 `unmount`。
    - 设计决定与规则见 [react-editor-ui.md](./react-editor-ui.md)。
 
-**v1.0.0 前的已知缺口**：见顶部接手记录。上传和 PSD 由上层应用负责，不是 core 职责。图形内文字、节点编辑与布尔运算可放到之后。本地版本号已升到 1.0.0，正式 npm 发布前还须统一仓库地址、重跑浏览器回归，再按 `schema` → `core` → `react-editor` 发布，并单独发 `create-ydesign@0.2.1`。
+**v1.0.0 前的已知缺口**：见顶部接手记录。上传和 PSD 由上层应用负责，不是 core 职责。图形内文字、节点编辑与布尔运算可放到之后。本地版本号已升到 1.0.0，正式 npm 发布前还须重跑浏览器回归，再按 `schema` → `core` → `react-editor` 发布，并单独发 `create-ydesign@0.2.1`。

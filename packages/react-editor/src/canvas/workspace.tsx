@@ -26,7 +26,7 @@ export const Workspace = ({ store, className, style }: WorkspaceProps) => {
       <EditorCanvas store={store} style={{ position: 'absolute', inset: 0 }} />
       <div className="inside-shadow pointer-events-none absolute inset-0 shadow-inner" />
       {store.showCredit && (
-        <a href="https://github.com/liaojunhao/react-fabric-editor" target="_blank" rel="noreferrer"
+        <a href="https://github.com/yitu-design/react-fabric-editor" target="_blank" rel="noreferrer"
           className="absolute right-3 top-3 rounded bg-background px-2 py-1 text-xs text-muted-foreground hover:text-foreground">
           YDesign
         </a>

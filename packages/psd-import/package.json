@@ -39,13 +39,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/liaojunhao/react-fabric-editor.git",
+    "url": "git+https://github.com/yitu-design/react-fabric-editor.git",
     "directory": "packages/psd-import"
   },
   "bugs": {
-    "url": "https://github.com/liaojunhao/react-fabric-editor/issues"
+    "url": "https://github.com/yitu-design/react-fabric-editor/issues"
   },
-  "homepage": "https://github.com/liaojunhao/react-fabric-editor/tree/master/packages/psd-import#readme",
+  "homepage": "https://github.com/yitu-design/react-fabric-editor/tree/master/packages/psd-import#readme",
   "author": "junhaoliao",
   "license": "MIT",
   "engines": {

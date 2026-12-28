@@ -110,7 +110,7 @@ pnpm add @ydesign/core
 # 或 npm install @ydesign/core
 ```
 
-更多细节见 [@ydesign/react-editor · Dependencies](https://github.com/liaojunhao/react-fabric-editor/blob/master/packages/react-editor/README.md#dependencies)。
+更多细节见 [@ydesign/react-editor · Dependencies](https://github.com/yitu-design/react-fabric-editor/blob/master/packages/react-editor/README.md#dependencies)。
 
 ## 命令行选项
 
