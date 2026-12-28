@@ -22,7 +22,7 @@ const THUMB_DEBOUNCE_MS = 300;
 const FLOAT_BOTTOM = 20;
 
 /**
- * 与 Polotno PagesTimeline / ZoomButtons 同款：
+ * PagesTimeline 与 ZoomButtons 对齐：
  * height:0 + position:relative 壳插在 flex 流里（画布底 / 条顶之间），
  * 内部 absolute 的 bottom 相对这个壳，因此天然和 Zoom 水平对齐。
  */

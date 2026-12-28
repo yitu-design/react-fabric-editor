@@ -6,7 +6,7 @@
 
 ## 特性
 
-- **Polotno 式接入**：`createStore()` + `store={store}`，按组件拼装侧栏 / 工具栏 / 画布
+- **组件化接入**：`createStore()` + `store={store}`，按组件拼装侧栏 / 工具栏 / 画布
 - **文档为唯一事实来源**：写入走 `store.editor.commands`，支持撤销重做与自动保存钩子
 - **可裁剪 UI**：侧栏分区、工具栏槽位、主题与多语言均可扩展
 - **无头内核**：`@ydesign/core/headless` 不含 Fabric，适合测试与自定义渲染器

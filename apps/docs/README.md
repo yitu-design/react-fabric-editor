@@ -1,6 +1,6 @@
 # YDesign 开发文档
 
-基于 [Fumadocs](https://fumadocs.dev) 的中文开发文档站点，目录结构对齐 [Polotno Docs](https://polotno.com/docs/)。
+基于 [Fumadocs](https://fumadocs.dev) 的中文开发文档站点。
 
 ## 本地启动
 

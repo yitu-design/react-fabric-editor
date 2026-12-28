@@ -18,14 +18,14 @@ export const isTouchDevice = () => 'ontouchstart' in window || navigator.maxTouc
 /**
  * 生成同时兼容媒体查询和 CSS 类名的移动端样式
  * - @media 响应视口宽度
- * - .polotno-mobile 响应父容器类名（用于强制移动端模式）
+ * - .yd-mobile 响应父容器类名（用于强制移动端模式）
  */
 export const mobileStyle = (cssRules: string): string => `
   @media (max-width: ${MOBILE_BREAKPOINT}px) {
     ${cssRules}
   }
 
-  .polotno-mobile & {
+  .yd-mobile & {
     ${cssRules}
   }
 `;

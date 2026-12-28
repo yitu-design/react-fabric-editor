@@ -1,7 +1,7 @@
 /**
  * Vite library build config - ESM 产物
  *
- * 参考 Polotno 的产物策略：
+ * 产物策略：
  * - 多入口（支持子路径 import）
  * - 依赖内联到各模块文件中（不生成 _vendor/_virtual）
  * - 输出干净的 dist/ 目录结构
@@ -74,7 +74,7 @@ export default defineConfig({
       external,
       output: {
         // 不使用 preserveModules —— 让 Rollup 自动做 tree-shaking + 内联
-        // 依赖代码会被合并到引用它们的模块文件中（和 Polotno 一致）
+        // 依赖代码会被合并到引用它们的模块文件中
         //
         // 使用函数形式的 entryFileNames 来保持目录结构
         // 例如：src/toolbar/zoom-buttons.tsx → dist/toolbar/zoom-buttons.js

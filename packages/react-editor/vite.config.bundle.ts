@@ -1,5 +1,5 @@
 /**
- * Vite library build config - Bundle 产物（自包含，类似 Polotno）
+ * Vite library build config - Bundle 产物（自包含）
  *
  * 设计目标：
  * 1. **完全自包含** —— 所有依赖（React/mobx/styled-components）都打进一个文件
@@ -7,8 +7,6 @@
  * 3. **UMD 格式** —— 支持 CommonJS/AMD/<script>
  * 4. **全局变量** —— 通过 window.YDesignEditor 访问
  * 5. **适合 CDN/<script>** / 在线 playground / 无框架环境
- *
- * 参考：Polotno 的 polotno.bundle.js 就是这种风格
  */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';

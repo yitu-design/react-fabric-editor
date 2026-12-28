@@ -47,7 +47,7 @@ const FontContainer = styled.div`
 
 const FontItem = observer(({ font, onSelect, onRemove }: { font: FontResource; onRemove: () => void; onSelect: () => void }) => {
   return (
-    <FontContainer style={{ fontFamily: font.fontFamily }} className="polotno-font-item" onClick={onSelect}>
+    <FontContainer style={{ fontFamily: font.fontFamily }} className="yd-font-item" onClick={onSelect}>
       {font.fontFamily + ' text'}
       <Button
         variant="ghost"
@@ -70,7 +70,7 @@ const TextButton = (props: Omit<ComponentProps<typeof Button>, 'onSelect'> & { o
   return (
     <Button
       variant="ghost"
-      className="polotno-close-panel w-full"
+      className="yd-close-panel w-full"
       onClick={onSelect}
       {...rest}
     >

@@ -7,7 +7,7 @@
 - **当前唯一写入方**：`editor.commands`。MobX 只保存侧栏状态和公共字体目录，见 [React Editor UI 架构](./react-editor-ui.md)。
 - **公开 API**：内置命令的签名以 [`EditorCommands`](../../packages/core/src/plugin/commands.ts) 为准，注册时按它校验。`@ydesign/core` 只导出 v2 使用的 Fabric 插件，`/legacy` 入口、旧 `Editor` 和旧 Handler 已删除。`@ydesign/react-editor` 的子路径逐个列在 `package.json` 的 `exports`，未列出的文件不公开。主题预设只保留 `neutral`（黑）、`blue`、`red`、`yellow`，其余已删除（提交 `85127d8` / `cb92402`）。
 - **文档与仓库整理**（2026-12-28）：
-  - 新建 Fumadocs 中文开发文档站 [`apps/docs`](../../apps/docs)（目录对齐 [Polotno docs](https://polotno.com/docs/)），根 [`README.md`](../../README.md) 已按开源发布重写。
+  - 新建 Fumadocs 中文开发文档站 [`apps/docs`](../../apps/docs)，根 [`README.md`](../../README.md) 已按开源发布重写。
   - 删除过时的 [`RELEASING.md`](../../RELEASING.md)；发版说明合并进 [`.changeset/README.md`](../../.changeset/README.md)。同步删除旧文档站的 `scripts/sync-changelog.mjs`、失效的 `dev:demo-store`，以及只检查 `scripts/` 的根 `tsconfig.json`。`eslint` / `.prettierignore` 已适配 Next 文档站产物。
   - 文档示例经类型核对后修正三处错误用法：`pxToUnit` / `unitToPx` 改为对象参数；`@ydesign/schema` 无 `designDocumentSchema`，改为 `parseDesign` / `validateDesign`（提交 `f6df8e8`）。
 - **已验证**：
