@@ -15,8 +15,8 @@ store.setSize({ width: 1080, height: 1920, unit: 'px', dpi: 72 });
 ```ts
 import { pxToUnit, unitToPx } from '@ydesign/react-editor/utils/unit';
 
-pxToUnit(1080, 'cm', 72);
-unitToPx(10, 'cm', 150);
+pxToUnit({ px: 1080, unit: 'cm', dpi: 72 }); // 38.1
+unitToPx({ unitVal: 10, unit: 'cm', dpi: 150 }); // 约 590.55
 ```
 
 顶栏常按 DPI 显示厘米；导出时用 `exportImage({ size: { width, height, unit, dpi } })` 指定物理尺寸。

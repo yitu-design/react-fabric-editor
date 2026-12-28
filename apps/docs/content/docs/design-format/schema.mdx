@@ -6,12 +6,17 @@ description: 页面、元素类型与 Paint
 ## 校验
 
 ```ts
-import { designDocumentSchema } from '@ydesign/schema';
+import { parseDesign, validateDesign } from '@ydesign/schema';
 
-const doc = designDocumentSchema.parse(json);
+// 失败时抛出 DesignValidationError
+const doc = parseDesign(json, { mode: 'lenient' });
+
+// 不抛错，返回带路径的问题列表
+const result = validateDesign(json);
+if (!result.success) console.log(result.issues);
 ```
 
-编辑器加载用宽松模式；转换器输出可用完整模式。另提供 `design.schema.json` 给外部工具。
+`mode` 默认为 `canonical`（完整模式），适合校验转换器输出；编辑器加载用 `lenient`（宽松模式）。另提供 `design.schema.json` 给外部工具。
 
 ## 页面
 

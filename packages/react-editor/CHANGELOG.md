@@ -10,6 +10,8 @@
 
 - 259096a: 收紧公开入口。`@ydesign/core` 删除 `/legacy`、旧 Handler 包装插件和内部计算函数的导出，Fabric 插件工厂不再接受 `config` 参数。`@ydesign/react-editor` 的子路径改为逐个列出，删除 `/style.css`、`/pages`、`createDemoApp` 等重复入口，以及没有使用的线条和形状配置字段。
 
+- 主题预设只保留 `neutral`（黑）、`blue`、`red`、`yellow`，其余颜色已删除。本地存有已删除的预设时回退到默认主题。
+
 ### Minor Changes
 
 - 627dd8c: `@ydesign/core` 新增 `cancelImageCrop` 命令，放弃本次裁剪且不产生历史。`setSelectionStyle`、`setTextStyle`、`toggleTextStyle` 支持组内元素，样式和不透明度命令跳过锁定元素。
