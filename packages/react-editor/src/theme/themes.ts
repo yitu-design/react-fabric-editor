@@ -22,17 +22,32 @@ const STORAGE_KEY = 'ydl-theme';
 const DEFAULT_STATE: ThemeState = { mode: 'light', preset: 'neutral', resolvedMode: 'light' };
 const VALID_MODES: ReadonlySet<ThemeMode> = new Set(['light', 'dark', 'system']);
 const VALID_PRESETS: ReadonlySet<ThemePreset> = new Set(PRESETS.map(p => p.id));
+/** 旧预设名（含已下线的主色）映射到当前保留的四个主题 */
 const LEGACY_PRESET_MAP: Record<string, ThemePreset> = {
   default: 'neutral',
-  lavender: 'violet',
-  mint: 'emerald',
-  netflix: 'red',
-  spotify: 'green',
-  coinbase: 'blue',
-  airbnb: 'rose',
-  discord: 'indigo',
-  rabbit: 'amber',
   uber: 'neutral',
+  amber: 'yellow',
+  orange: 'yellow',
+  lime: 'yellow',
+  rabbit: 'yellow',
+  cyan: 'blue',
+  sky: 'blue',
+  teal: 'blue',
+  indigo: 'blue',
+  coinbase: 'blue',
+  discord: 'blue',
+  emerald: 'blue',
+  green: 'blue',
+  mint: 'blue',
+  spotify: 'blue',
+  rose: 'red',
+  pink: 'red',
+  fuchsia: 'red',
+  purple: 'red',
+  violet: 'red',
+  lavender: 'red',
+  airbnb: 'red',
+  netflix: 'red',
 };
 
 const isBrowser = typeof document !== 'undefined' && typeof window !== 'undefined';
