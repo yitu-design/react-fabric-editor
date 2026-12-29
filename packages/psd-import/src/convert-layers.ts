@@ -103,14 +103,18 @@ function convertTextLayer(layer: Layer, text: LayerTextData): TextElement {
           ? 'justify'
           : 'left';
 
-  const strokeColor = style.strokeColor ? colorToCss(style.strokeColor) : undefined;
-  // 描边宽度也随变换放大；缺省描边时给一个可见值，避免只带 strokeColor 却看不见。
+  const strokeColor = style.strokeFlag && style.strokeColor ? colorToCss(style.strokeColor) : undefined;
   const strokeWidth = strokeColor ? Math.max(1, Math.round(fontSize * 0.04)) : undefined;
+  // 缺少原字体时系统回退字体可能略宽，给宽度留少量余量避免单行标题被意外折行。
+  const adjustedBounds = {
+    ...bounds,
+    width: Math.ceil(bounds.width + fontSize * 0.1),
+  };
 
   return {
     id: createId('text'),
     type: 'text',
-    ...baseGeometry(layer, bounds, rotation),
+    ...baseGeometry(layer, adjustedBounds, rotation),
     name: layer.name || 'Text',
     text: text.text || '',
     fontSize,
@@ -157,9 +161,6 @@ function convertRasterLayer(layer: Layer): ImageElement | null {
  * Walk PSD layers (document order is bottom → top in ag-psd children).
  * Elements are appended in the same order so later items paint above.
  * Layer groups are flattened.
- *
- * 文字层若已有栅格像素（浏览器侧 ag-psd 会生成 canvas），优先按图片导入，
- * 以保留描边/叠加等在可编辑文字里还原不了的效果；否则退回可编辑文字并修正 transform 字号。
  */
 export function convertLayers(layers: Layer[] | undefined, fonts: Map<string, FontResource>): DesignElement[] {
   if (!layers?.length) return [];
@@ -175,11 +176,6 @@ export function convertLayers(layers: Layer[] | undefined, fonts: Map<string, Fo
     if (layer.hidden && layer.opacity === 0) continue;
 
     if (layer.text) {
-      const raster = convertRasterLayer(layer);
-      if (raster) {
-        children.push(raster);
-        continue;
-      }
       const element = convertTextLayer(layer, layer.text);
       fonts.set(element.fontFamily, { fontFamily: element.fontFamily });
       children.push(element);

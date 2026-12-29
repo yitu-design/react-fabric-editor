@@ -1,6 +1,6 @@
 {
   "name": "@ydesign/psd-import",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Convert Photoshop PSD files into Ydesign schemaVersion 2 design documents",
   "main": "./dist/index.js",

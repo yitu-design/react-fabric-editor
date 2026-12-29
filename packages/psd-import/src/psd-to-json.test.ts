@@ -85,18 +85,12 @@ describe('psdToJson', () => {
 
     const doc = await psdToJson({ psd, pageName: 'Scaled Text' });
     const text = doc.pages[0].children.find(element => element.type === 'text');
-    // 有 canvas 时会优先栅格化；无 canvas（Node 未 initialize）则是可编辑文字
-    if (text) {
-      expect(text).toMatchObject({
-        type: 'text',
-        text: '大字',
-        fontSize: 120,
-        rotation: 0,
-      });
-    } else {
-      const image = doc.pages[0].children.find(element => element.type === 'image');
-      expect(image).toMatchObject({ type: 'image', name: 'Scaled' });
-    }
+    expect(text).toMatchObject({
+      type: 'text',
+      text: '大字',
+      fontSize: 120,
+      rotation: 0,
+    });
   });
 
   it('throws PsdImportError when psd is missing', async () => {

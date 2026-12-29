@@ -1,5 +1,11 @@
 # @ydesign/psd-import Changelog
 
+## 0.1.2
+
+### Patch Changes
+
+- 文字层始终输出为可编辑的 `type: "text"`，按 `text.transform` 还原视觉字号与旋转；描边仅在 `strokeFlag` 启用时写入。
+
 ## 0.1.1
 
 ### Patch Changes

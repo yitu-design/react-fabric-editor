@@ -2,7 +2,7 @@
 
 把 Photoshop `.psd` 转成 YDesign `schemaVersion` 2 设计稿，供 `@ydesign/core` 的 `importDocument` / `importJSON` 加载。
 
-当前能转换文字层和栅格层。图层组会拍平。文字层会按 Photoshop `transform` 还原视觉字号与旋转；浏览器侧若已有图层像素，则优先按图片导入以保留描边等效果。矢量形状、智能对象、调整层和图层效果尚未完整支持。
+当前能转换文字层和栅格层。图层组会拍平。文字层始终输出为可编辑的 `type: "text"`，并按 Photoshop `transform` 还原视觉字号与旋转。矢量形状、智能对象、调整层和图层效果尚未完整支持。
 
 ## 安装
 
