@@ -14,6 +14,15 @@
     "design editor",
     "fabric"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yitu-design/react-fabric-editor.git",
+    "directory": "packages/create-ydesign"
+  },
+  "bugs": {
+    "url": "https://github.com/yitu-design/react-fabric-editor/issues"
+  },
+  "homepage": "https://ydesign.dev/docs",
   "bin": {
     "create-ydesign": "index.js"
   },

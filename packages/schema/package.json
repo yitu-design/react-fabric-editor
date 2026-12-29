@@ -41,6 +41,15 @@
     "json-schema",
     "design-editor"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yitu-design/react-fabric-editor.git",
+    "directory": "packages/schema"
+  },
+  "bugs": {
+    "url": "https://github.com/yitu-design/react-fabric-editor/issues"
+  },
+  "homepage": "https://ydesign.dev/docs",
   "author": "junhaoliao",
   "license": "MIT",
   "dependencies": {

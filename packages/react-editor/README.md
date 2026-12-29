@@ -1,6 +1,6 @@
 # @ydesign/react-editor
 
-https://ydesign.com/
+https://ydesign.dev/
 
 基于 React 的 **Canva 类网页设计编辑器 UI 库**。文档、历史、命令和画布渲染由 [`@ydesign/core`](../core/README.md) 负责，本包提供侧边栏、工具栏、工作区、页条等编辑器界面，以及把它们串起来的 `store`。
 
@@ -466,8 +466,4 @@ pnpm add @ydesign/core
 
 ## License
 
-1. 非商业产品与本地开发可免费使用。
-2. 商业使用需购买授权：https://ydesign.com/
-3. 请遵守版权协议。
-
-详见 [LICENSE](./LICENSE)。
+[MIT](./LICENSE) © Junhao Liao

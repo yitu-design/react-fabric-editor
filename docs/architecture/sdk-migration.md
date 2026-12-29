@@ -3,7 +3,7 @@
 ## 接手记录（唯一进度来源）
 
 - **最终目标**：先完成 `@ydesign/core` 重构，再完成 `@ydesign/react-editor` 重构。系统稳定后两个包都发布 v1.0.0，因此现在确定的公开 API 须保持稳定。每次关键修改都提交 Git 并同步文档。
-- **当前阶段**：2026-12-28，**v1.0.0 已发布到 npm**。`@ydesign/schema@1.0.0`、`@ydesign/core@1.0.0`、`@ydesign/react-editor@1.0.0`、`create-ydesign@0.2.1` 均已上线。默认 React UI 已切到 v2（提交 `d556484`），无旧 core / MST / `CanvasView` 兼容层。本地已打对应 git tag，尚未 `git push --follow-tags`。
+- **当前阶段**：2026-12-28，**v1.0.0 已发布到 npm**（`@ydesign/react-editor` 已 patch 至 `1.0.1`），文档站与 `/studio/` 演示已通过 GitHub Pages 上线至 [`https://ydesign.dev/`](https://ydesign.dev/)。`@ydesign/schema@1.0.0`、`@ydesign/core@1.0.0`、`@ydesign/react-editor@1.0.1`、`create-ydesign@0.2.1` 均已上线，对应分支与 tag 已推至 `yitu-design/react-fabric-editor`。默认 React UI 已切到 v2（提交 `d556484`），无旧 core / MST / `CanvasView` 兼容层。
 - **当前唯一写入方**：`editor.commands`。MobX 只保存侧栏状态和公共字体目录，见 [React Editor UI 架构](./react-editor-ui.md)。
 - **公开 API**：内置命令的签名以 [`EditorCommands`](../../packages/core/src/plugin/commands.ts) 为准，注册时按它校验。`@ydesign/core` 只导出 v2 使用的 Fabric 插件，`/legacy` 入口、旧 `Editor` 和旧 Handler 已删除。`@ydesign/react-editor` 的子路径逐个列在 `package.json` 的 `exports`，未列出的文件不公开。主题预设只保留 `neutral`（黑）、`blue`、`red`、`yellow`，其余已删除（提交 `85127d8` / `cb92402`）。
 - **文档与仓库整理**（2026-12-28）：
@@ -22,7 +22,7 @@
   - 登录后的云端保存、上传和远程模板。
 - **已知缺口**：界面缺口见 [React Editor UI 架构](./react-editor-ui.md#已知缺口)。线上无旧版设计稿，v1.0.0 按全新版本推进，不再考虑旧格式兼容。图形内文字、节点编辑、钢笔留到 1.0 之后。
 - **仓库地址**：已统一为 [`yitu-design/react-fabric-editor`](https://github.com/yitu-design/react-fabric-editor.git)（含 `package.json` 的 repository / bugs / homepage、脚手架 README、画布角标链接）。
-- **下一项最小任务**：在 GitHub 仓库开启 Pages（Source = GitHub Actions），并把 `ydesign.dev` DNS 指到 Pages；合并进 `master` 后会自动部署文档站与 `/studio/` 演示。图形内文字、节点编辑、钢笔等功能放到 1.0 之后。
+- **下一项最小任务**：按需推进 1.x 功能（图形内文字、节点编辑、钢笔、组内图片裁剪与主题嵌套/选框色），以及按需将 `@ydesign/psd-import` 发布到 npm。
 - **回退点**：界面切换前的提交 `85a7ffe`。v2 文件不能导出为旧 Fabric JSON，旧界面也打不开 v2 文件。
 - **优先阅读**：[React Editor UI 架构](./react-editor-ui.md)、[Core API](../../packages/core/README.md)、[文档格式](./document-schema.md)、[Schema 包](../../packages/schema/README.md)、[开发文档站](../../apps/docs)。
 
