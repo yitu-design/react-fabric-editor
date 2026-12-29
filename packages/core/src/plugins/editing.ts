@@ -46,11 +46,11 @@ export function createEditingPlugin(): EditorPlugin {
         return getActivePage()?.children.filter(el => ids.has(el.id)) ?? [];
       };
 
-      // 全选当前页全部可见元素
+      // 全选当前页可见且未锁定的元素（锁定项仍可单击选中，但不参与全选/框选）
       ctx.registerCommand('selectAll', () => {
         const page = getActivePage();
         if (!page) return;
-        const ids = page.children.filter(el => el.visible).map(el => el.id);
+        const ids = page.children.filter(el => el.visible && !el.locked).map(el => el.id);
         ctx.select(ids);
       });
 

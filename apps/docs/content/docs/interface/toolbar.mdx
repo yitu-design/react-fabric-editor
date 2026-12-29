@@ -30,6 +30,15 @@ import { Toolbar } from '@ydesign/react-editor/toolbar';
 
 隐藏时传返回 `null` 的组件；直接传 `null` 会回退默认按钮。
 
+## 位置面板
+
+`Position` 弹出层包含图层顺序、对齐、均匀分布，以及 **W / H / X / Y** 数值输入：
+
+- 单选叶子元素：可改宽高（保持左上角）与坐标
+- 多选或组：可改 X / Y（整体平移）；W / H 禁用
+
+数值失焦或回车后写入 `commands.updateElement` / `moveSelection`。
+
 ## 增加某类工具
 
 键名以 `Default`、`Text`、`Image`、`Figure` 开头的组件会加入对应工具栏：

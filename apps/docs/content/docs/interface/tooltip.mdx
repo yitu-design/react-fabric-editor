@@ -1,0 +1,36 @@
+---
+title: Tooltip
+description: 选区旁悬浮操作条
+---
+
+选中元素时，在包围盒附近显示快捷操作（复制、删除、位置、组合等）。默认随 `Workspace` 开启。
+
+```tsx
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+import { Tooltip } from '@ydesign/react-editor/canvas/tooltip';
+
+// 默认已内置；也可单独使用
+<Workspace store={store} />
+```
+
+## 行为
+
+- 根据选区文档包围盒与 viewport 定位到 Workspace 坐标
+- 拖拽/变换预览、裁剪、绘制、文字编辑时隐藏
+- 默认按钮：`Group`、`Duplicate`、`Remove`、`Position`（与工具栏槽位同名，可替换）
+
+## Workspace 开关
+
+```tsx
+<Workspace store={store} tooltip={false} />
+
+<Workspace
+  store={store}
+  tooltip={{
+    components: { Remove: MyRemove },
+    tooltipSafeArea: { bottom: 45 },
+  }}
+/>
+```
+
+`tooltipSafeArea` 用于避开底部缩放条等遮挡区域。

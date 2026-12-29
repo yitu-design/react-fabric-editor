@@ -38,6 +38,8 @@
     "splitByGrapheme": "按字符拆分",
 
     "position": "位置",
+    "widthShort": "W",
+    "heightShort": "H",
     "layering": "图层",
     "toForward": "置于顶部",
     "up": "向上移动",
@@ -266,6 +268,12 @@
     "inpaintProcessing": "AI 处理中，请稍候...",
     "inpaintSuccess": "消除成功",
     "inpaintExportFailed": "导出失败"
+  },
+  "contextMenu": {
+    "duplicate": "复制",
+    "remove": "删除",
+    "lock": "锁定",
+    "unlock": "解锁"
   },
   "topbar": {
     "newDesign": "新建设计",

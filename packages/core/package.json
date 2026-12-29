@@ -1,6 +1,6 @@
 {
   "name": "@ydesign/core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "设计编辑器内核：文档模型、命令、插件与 Fabric 渲染器",
   "main": "./dist/index.js",

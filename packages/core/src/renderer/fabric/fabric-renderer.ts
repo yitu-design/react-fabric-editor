@@ -421,16 +421,21 @@ export class FabricRenderer implements Renderer {
     this.syncSelectionControls();
   }
 
-  /** 多选中含锁定元素时，整个选区不可拖拽变换；含文字时只保留四角控制点，避免把文字拉变形 */
+  /** 多选中含锁定元素时隐藏控制器；含文字时只保留四角控制点，避免把文字拉变形 */
   private syncSelectionControls(): void {
     const active = this.canvas?.getActiveObject();
-    if (!(active instanceof ActiveSelection)) return;
-    const stretchable = !active.getObjects().some(obj => obj instanceof Textbox);
-    active.setControlsVisibility({ ml: stretchable, mr: stretchable, mt: stretchable, mb: stretchable });
-    this.setLocked(
-      active,
-      active.getObjects().some(obj => this.models.get(obj)?.locked)
-    );
+    if (!active) return;
+    if (active instanceof ActiveSelection) {
+      const stretchable = !active.getObjects().some(obj => obj instanceof Textbox);
+      active.setControlsVisibility({ ml: stretchable, mr: stretchable, mt: stretchable, mb: stretchable });
+      this.setLocked(
+        active,
+        active.getObjects().some(obj => this.models.get(obj)?.locked)
+      );
+      return;
+    }
+    const el = this.models.get(active);
+    if (el) this.setLocked(active, el.locked);
   }
 
   public setViewport(viewport: Viewport): void {
@@ -912,6 +917,8 @@ export class FabricRenderer implements Renderer {
       lockRotation: locked,
       lockScalingX: locked,
       lockScalingY: locked,
+      // 锁定后保留选中描边，隐藏缩放/旋转手柄，避免误操作
+      hasControls: !locked,
     });
   }
 
@@ -1084,6 +1091,22 @@ export class FabricRenderer implements Renderer {
   private bindCanvasEvents(canvas: Canvas): void {
     const onSelectionChange = () => {
       if (this.isApplyingFromCore) return;
+
+      // 多选（框选 / Shift 加选）排除锁定元素；单击锁定元素仍可单独选中
+      const active = canvas.getActiveObject();
+      if (active instanceof ActiveSelection) {
+        const objects = active.getObjects();
+        const unlocked = objects.filter(obj => !this.models.get(obj)?.locked);
+        if (unlocked.length !== objects.length) {
+          this.withCoreGuard(() => {
+            canvas.discardActiveObject();
+            if (unlocked.length === 1) canvas.setActiveObject(unlocked[0]);
+            else if (unlocked.length > 1) canvas.setActiveObject(new ActiveSelection(unlocked, { canvas }));
+            canvas.requestRenderAll();
+          });
+        }
+      }
+
       this.selectedIds = canvas
         .getActiveObjects()
         .map(idOf)

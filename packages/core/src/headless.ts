@@ -84,7 +84,7 @@ export {
   type LowResolutionImage,
   type PhysicalUnit,
 } from './models/export';
-export { getElementBounds, getElementCorners, type Bounds } from './models/geometry';
+export { getElementBounds, getElementCorners, resizeFromTopLeft, type Bounds } from './models/geometry';
 export { collectFontFamilies, getFontSources, listFonts, type FontFaceSource, type FontOption } from './models/fonts';
 export {
   applyTextStyle,

@@ -1,5 +1,17 @@
 # 更新日志
 
+## 1.1.0
+
+### Minor Changes
+
+- 新增选区旁悬浮 **Tooltip**（`@ydesign/react-editor/canvas/tooltip`），默认随 `Workspace` 开启；可 `tooltip={false}` 或传入 `components` / `tooltipSafeArea`。
+- 新增画布右键 **Context Menu**（`@ydesign/react-editor/canvas/context-menu`），默认随 `Workspace` 开启；可 `contextMenu={false}`。
+- 位置面板增加 **W / H / X / Y** 数值输入，支持精确改尺寸与坐标。
+
+### Patch Changes
+
+- 配合 `@ydesign/core@1.0.1`：锁定元素不进全选/框选，锁定后隐藏变换手柄。
+
 ## 1.0.3
 
 ### Patch Changes

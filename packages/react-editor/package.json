@@ -1,6 +1,6 @@
 {
   "name": "@ydesign/react-editor",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "设计编辑器UI库，基于react版",
   "type": "module",
   "main": "./dist/app.js",
@@ -61,6 +61,15 @@
       "import": "./dist/canvas/workspace.js",
       "types": "./dist/canvas/workspace.d.ts"
     },
+    "./canvas/tooltip": {
+      "import": "./dist/canvas/tooltip.js",
+      "types": "./dist/canvas/tooltip.d.ts"
+    },
+    "./canvas/context-menu": {
+      "import": "./dist/canvas/context-menu/context-menu.js",
+      "types": "./dist/canvas/context-menu/context-menu.d.ts"
+    },
+
     "./side-panel": {
       "import": "./dist/side-panel/index.js",
       "types": "./dist/side-panel/index.d.ts"

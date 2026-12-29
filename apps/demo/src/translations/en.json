@@ -38,6 +38,8 @@
     "splitByGrapheme": "Split by grapheme",
 
     "position": "Position",
+    "widthShort": "W",
+    "heightShort": "H",
     "layering": "Layering",
     "toForward": "To Front",
     "up": "Forward",
@@ -266,6 +268,12 @@
     "inpaintProcessing": "AI processing, please wait...",
     "inpaintSuccess": "Erase successful",
     "inpaintExportFailed": "Export failed"
+  },
+  "contextMenu": {
+    "duplicate": "Duplicate",
+    "remove": "Remove",
+    "lock": "Lock",
+    "unlock": "Unlock"
   },
   "topbar": {
     "newDesign": "Create new design",

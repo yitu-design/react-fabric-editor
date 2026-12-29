@@ -1,0 +1,35 @@
+---
+title: Context Menu
+description: 画布右键菜单
+---
+
+在画布上右键命中元素时打开菜单。默认随 `Workspace` 开启。
+
+```tsx
+import { Workspace } from '@ydesign/react-editor/canvas/workspace';
+import { ContextMenu } from '@ydesign/react-editor/canvas/context-menu';
+
+<Workspace store={store} />
+```
+
+## 行为
+
+- 右键空白：清空选区并关闭菜单
+- 右键未选中元素：先选中再打开
+- 右键已在选区内的元素：保持选区并打开
+- 裁剪 / 绘制 / 文字编辑中不响应
+
+## 菜单项
+
+- 锁定 / 解锁
+- 复制
+- 删除
+- 图层：置于顶部、向上、向下、置于底部
+
+## Workspace 开关
+
+```tsx
+<Workspace store={store} contextMenu={false} />
+```
+
+也可从 `@ydesign/react-editor/canvas/context-menu` 自行组合 `ContextMenu` 与 `useContextMenuState`。

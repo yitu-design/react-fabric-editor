@@ -125,6 +125,17 @@ describe('复制、删除、透明度与图层', () => {
     e.commands.arrangeSelection(mode);
     expect(order(e)).toEqual(expected);
   });
+
+  it('selectAll 跳过锁定元素，仍可选中未锁定项以便打组', () => {
+    const e = setup([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+    e.select(['b']);
+    e.commands.lockSelection();
+    e.commands.selectAll();
+    expect(e.getState().session.selectionIds).toEqual(['a', 'c']);
+    e.commands.groupSelection('g');
+    expect(order(e)).toEqual(['b', 'g']);
+    expect(el(e, 'b').locked).toBe(true);
+  });
 });
 
 describe('页面背景', () => {

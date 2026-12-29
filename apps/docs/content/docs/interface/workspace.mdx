@@ -14,12 +14,31 @@ import { Workspace } from '@ydesign/react-editor/canvas/workspace';
 - 把 `FabricRenderer` 挂到 DOM 容器
 - 投影当前页文档到画布
 - 处理选中、变换、文字编辑、拖拽绘制等输入，并回报给 core
+- 默认挂载 [Tooltip](/docs/interface/tooltip) 与 [Context Menu](/docs/interface/context-menu)
+
+## Props
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `store` | `StoreType` | 必填 | 编辑器 store |
+| `tooltip` | `boolean \| { components?, tooltipSafeArea? }` | `true` | 选区旁悬浮操作条；`false` 关闭 |
+| `contextMenu` | `boolean` | `true` | 画布右键菜单；`false` 关闭 |
+| `className` / `style` | — | — | 容器样式 |
+
+```tsx
+<Workspace store={store} tooltip={false} contextMenu={false} />
+```
 
 ## 用法要点
 
 - 通常放在 `WorkspaceWrap` 内；上方挂 `Toolbar`，角落挂缩放 / 标尺 / 页条
 - `createStore()` 时编辑器已创建，不必等 Workspace 即可读写 JSON；**导出图片、裁剪、消除笔**需要先挂载
 - 同页多编辑器时，Workspace 所在容器会参与快捷键激活判断
+
+## 锁定与选区
+
+- 锁定元素仍可**单击**选中；全选、框选、Shift 多选会跳过锁定项
+- 锁定后隐藏缩放/旋转手柄，保留选中描边；解锁后恢复
 
 ## 与文档的关系
 

@@ -1,4 +1,4 @@
 {
   "title": "界面",
-  "pages": ["index", "workspace", "toolbar", "theme"]
+  "pages": ["index", "workspace", "tooltip", "context-menu", "toolbar", "theme"]
 }
