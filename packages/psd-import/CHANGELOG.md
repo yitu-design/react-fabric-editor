@@ -1,5 +1,11 @@
 # @ydesign/psd-import Changelog
 
+## 0.1.1
+
+### Patch Changes
+
+- 公开发布修正：确保包以 public 可见，并修正 Node ESM 相对路径扩展名。
+
 ## 0.1.0
 
 ### Minor Changes
