@@ -55,6 +55,10 @@ yitu-template.json
 .turbo
 apps/docs/out
 
+# Local PSD fixtures / dump artifacts (do not publish)
+packages/psd-import/*.psd
+packages/psd-import/tmp-*.json
+
 # Agent skills — ignore CLI-installed, keep project-owned
 .agents/skills/*
 !.agents/skills/react-editor/

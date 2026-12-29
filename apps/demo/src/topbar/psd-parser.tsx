@@ -18,9 +18,11 @@ import { useProject } from '../project';
 interface PSDParserProps {
   visible: boolean;
   onClose: () => void;
+  /** 解析并导入成功后回调（用于关闭上层「创建设计」弹窗） */
+  onSuccess?: () => void;
 }
 
-export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
+export const PSDParser = ({ visible, onClose, onSuccess }: PSDParserProps) => {
   const [uploading, setUploading] = useState(false);
   const [popupHelpOpen, setPopupHelpOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,9 +41,17 @@ export const PSDParser = ({ visible, onClose }: PSDParserProps) => {
       const document = await psdToJson({ psd: await file.arrayBuffer(), pageName });
       toast.success(`${file.name} 解析成功`);
       const url = await project.importPsd(document, file.name);
+      if (!url) {
+        onClose();
+        onSuccess?.();
+        return;
+      }
       const newWindow = window.open(url, '_blank');
       if (!newWindow || newWindow.closed) setPopupHelpOpen(true);
-      else onClose();
+      else {
+        onClose();
+        onSuccess?.();
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : '解析失败，请重试';
       toast.error(message);

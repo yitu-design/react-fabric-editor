@@ -1,10 +1,10 @@
 import { readPsd, type Psd } from 'ag-psd';
 import { SCHEMA_VERSION, parseDesign, type DesignDocument, type FontResource } from '@ydesign/schema';
 
-import { convertLayers } from './convert-layers';
-import { PsdImportError } from './errors';
-import { createId } from './id';
-import type { PsdToJsonOptions } from './types';
+import { convertLayers } from './convert-layers.js';
+import { PsdImportError } from './errors.js';
+import { createId } from './id.js';
+import type { PsdToJsonOptions } from './types.js';
 
 function toArrayBuffer(psd: ArrayBuffer | Uint8Array): ArrayBuffer {
   if (psd instanceof ArrayBuffer) return psd;

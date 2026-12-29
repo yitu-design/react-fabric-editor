@@ -4,22 +4,11 @@
 
 ### Minor Changes
 
-- 1503f29: 新增 `@ydesign/schema`，用 Zod 定义 schemaVersion 2 设计稿，并导出给 AI 使用的 JSON Schema。`@ydesign/core` 改为从该包再导出类型。`@ydesign/psd-import` 改为输出 `schemaVersion: "2.1.0"` 的 `children` / `text` / `image` 文档。
+- 首次公开发布：`psdToJson` 将 PSD 转为 `schemaVersion: "2.1.0"` 文档（`pages[].children`，`text` / `image`），返回前经 `@ydesign/schema` 校验。
+- 文字层按 `text.transform` 缩放字号并保留旋转；浏览器有图层像素时优先栅格化，以贴近原稿效果。
+- 图层组拍平。矢量形状、智能对象、调整层与图层效果尚未完整支持。
 
 ### Patch Changes
 
-- Updated dependencies [1503f29]
-- Updated dependencies [259096a]
+- Updated dependencies
   - @ydesign/schema@1.0.0
-
-## Unreleased
-
-### Minor Changes
-
-- 输出改为 schemaVersion 2：`schemaVersion: "2.1.0"`、`pages[].children`、`type: "text"` / `type: "image"`。返回前用 `@ydesign/schema` 校验。不再输出旧 Fabric JSON、`workarea` 或 `activePageId`。
-
-## 0.0.0
-
-### Minor Changes
-
-- Initial scaffold: `psdToJson` converts PSD bytes into Ydesign design JSON (text + raster layers). Beta — API may change.

@@ -1,7 +1,7 @@
 import type { Color, Layer, LayerTextData } from 'ag-psd';
 import type { DesignElement, FontResource, ImageElement, TextElement } from '@ydesign/schema';
 
-import { createId } from './id';
+import { createId } from './id.js';
 
 type CanvasLike = {
   width: number;
@@ -55,14 +55,14 @@ function layerBounds(layer: Layer): { x: number; y: number; width: number; heigh
   };
 }
 
-function baseGeometry(layer: Layer, bounds: { x: number; y: number; width: number; height: number }) {
+function baseGeometry(layer: Layer, bounds: { x: number; y: number; width: number; height: number }, rotation = 0) {
   return {
     name: layer.name || undefined,
     x: bounds.x,
     y: bounds.y,
     width: bounds.width,
     height: bounds.height,
-    rotation: 0,
+    rotation,
     scaleX: 1,
     scaleY: 1,
     opacity: layer.opacity ?? 1,
@@ -71,10 +71,27 @@ function baseGeometry(layer: Layer, bounds: { x: number; y: number; width: numbe
   };
 }
 
+/**
+ * Photoshop EngineDict 里的 fontSize 是未乘变换的值。
+ * `text.transform` 为 [xx, xy, yx, yy, tx, ty]，视觉字号 ≈ fontSize * hypot(yx, yy)。
+ */
+function textTransformMetrics(transform: number[] | undefined) {
+  if (!transform || transform.length < 4) {
+    return { scaleX: 1, scaleY: 1, rotation: 0 };
+  }
+  const [xx, xy, yx, yy] = transform;
+  const scaleX = Math.hypot(xx, xy) || 1;
+  const scaleY = Math.hypot(yx, yy) || 1;
+  const rotation = (Math.atan2(xy, xx) * 180) / Math.PI;
+  return { scaleX, scaleY, rotation };
+}
+
 function convertTextLayer(layer: Layer, text: LayerTextData): TextElement {
   const bounds = layerBounds(layer);
   const style = text.style || {};
-  const fontSize = style.fontSize ?? 16;
+  const { scaleY, rotation } = textTransformMetrics(text.transform);
+  const rawSize = style.fontSize ?? 16;
+  const fontSize = Math.max(1, rawSize * scaleY);
   const fontName = style.font?.name || 'Arial';
   const justification = text.paragraphStyle?.justification;
   const textAlign =
@@ -86,10 +103,14 @@ function convertTextLayer(layer: Layer, text: LayerTextData): TextElement {
           ? 'justify'
           : 'left';
 
+  const strokeColor = style.strokeColor ? colorToCss(style.strokeColor) : undefined;
+  // 描边宽度也随变换放大；缺省描边时给一个可见值，避免只带 strokeColor 却看不见。
+  const strokeWidth = strokeColor ? Math.max(1, Math.round(fontSize * 0.04)) : undefined;
+
   return {
     id: createId('text'),
     type: 'text',
-    ...baseGeometry(layer, bounds),
+    ...baseGeometry(layer, bounds, rotation),
     name: layer.name || 'Text',
     text: text.text || '',
     fontSize,
@@ -100,8 +121,9 @@ function convertTextLayer(layer: Layer, text: LayerTextData): TextElement {
     linethrough: Boolean(style.strikethrough),
     fill: colorToCss(style.fillColor),
     textAlign,
-    lineHeight: style.leading && fontSize ? style.leading / fontSize : 1.16,
+    lineHeight: style.leading && rawSize ? style.leading / rawSize : 1.16,
     charSpacing: style.tracking ?? 0,
+    ...(strokeColor && strokeWidth ? { stroke: strokeColor, strokeWidth } : {}),
   };
 }
 
@@ -135,6 +157,9 @@ function convertRasterLayer(layer: Layer): ImageElement | null {
  * Walk PSD layers (document order is bottom → top in ag-psd children).
  * Elements are appended in the same order so later items paint above.
  * Layer groups are flattened.
+ *
+ * 文字层若已有栅格像素（浏览器侧 ag-psd 会生成 canvas），优先按图片导入，
+ * 以保留描边/叠加等在可编辑文字里还原不了的效果；否则退回可编辑文字并修正 transform 字号。
  */
 export function convertLayers(layers: Layer[] | undefined, fonts: Map<string, FontResource>): DesignElement[] {
   if (!layers?.length) return [];
@@ -150,6 +175,11 @@ export function convertLayers(layers: Layer[] | undefined, fonts: Map<string, Fo
     if (layer.hidden && layer.opacity === 0) continue;
 
     if (layer.text) {
+      const raster = convertRasterLayer(layer);
+      if (raster) {
+        children.push(raster);
+        continue;
+      }
       const element = convertTextLayer(layer, layer.text);
       fonts.set(element.fontFamily, { fontFamily: element.fontFamily });
       children.push(element);

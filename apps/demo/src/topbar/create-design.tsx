@@ -906,7 +906,11 @@ export const CreateDesign = ({ project, visible, onClose, onConfirm }: CreateDes
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <PSDParser visible={psdVisible && visible} onClose={() => setPsdVisible(false)} />
+      <PSDParser
+        visible={psdVisible && visible}
+        onClose={() => setPsdVisible(false)}
+        onSuccess={onClose}
+      />
     </>
   );
 };

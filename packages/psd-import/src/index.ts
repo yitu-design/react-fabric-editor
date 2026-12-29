@@ -1,5 +1,5 @@
-export { psdToJson } from './psd-to-json';
-export { PsdImportError, isPsdImportError } from './errors';
+export { psdToJson } from './psd-to-json.js';
+export { PsdImportError, isPsdImportError } from './errors.js';
 export type {
   PsdBytes,
   PsdToJsonOptions,
@@ -11,4 +11,4 @@ export type {
   FontResource,
   DesignFont,
   ImportFailedDetails,
-} from './types';
+} from './types.js';

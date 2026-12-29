@@ -1,4 +1,4 @@
-import type { ImportFailedDetails } from './types';
+import type { ImportFailedDetails } from './types.js';
 
 export class PsdImportError extends Error {
   readonly code = 'IMPORT_FAILED' as const;

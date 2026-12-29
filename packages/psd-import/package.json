@@ -45,7 +45,7 @@
   "bugs": {
     "url": "https://github.com/yitu-design/react-fabric-editor/issues"
   },
-  "homepage": "https://github.com/yitu-design/react-fabric-editor/tree/master/packages/psd-import#readme",
+  "homepage": "https://ydesign.dev/docs",
   "author": "junhaoliao",
   "license": "MIT",
   "engines": {

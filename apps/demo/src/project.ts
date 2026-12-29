@@ -62,15 +62,9 @@ class Project {
     return this.id ? `${DRAFT_STORAGE_KEY}:${this.type}:${this.id}` : DRAFT_STORAGE_KEY;
   }
 
+  /** 暂关闭本地草稿写入：大 PSD / 多图稿会超过 localStorage 配额。 */
   persistDraft() {
-    if (this.status === 'loading' || this.disposed) return false;
-    try {
-      localStorage.setItem(this.draftKey, JSON.stringify(this.store.toJSON()));
-      return true;
-    } catch (error) {
-      console.warn('本地草稿写入失败', error);
-      return false;
-    }
+    return false;
   }
 
   setLanguage(lang: string) {
@@ -86,14 +80,7 @@ class Project {
   requestSave() {
     if (this.status === 'loading' || this.skipSaving || this.disposed) return;
     this.status = 'has-changes';
-    this.draftTimeout ??= setTimeout(() => {
-      runInAction(() => {
-        this.draftTimeout = undefined;
-        this.persistDraft();
-      });
-    }, 800);
-    if (this.saving) return;
-    this.saveTimeout ??= setTimeout(() => void this.save(), 5000);
+    // 暂关闭自动保存（本地草稿 + 定时云端保存），避免大文档触发 Storage 配额错误。
   }
 
   async firstLoad(data?: DesignDocument) {
@@ -136,13 +123,23 @@ class Project {
     });
   }
 
-  /** PSD 保持在新标签页打开，不覆盖当前工程。无登录态时使用独立本地草稿。 */
-  async importPsd(content: DesignDocument, filename: string) {
+  /**
+   * 有登录态时开新标签页打开云端稿。
+   * 无登录态时暂不写 localStorage（大 PSD 会超配额），改为当前页直接加载，返回 null。
+   */
+  async importPsd(content: DesignDocument, filename: string): Promise<string | null> {
     const { width, height, name } = content.pages[0];
     if (!hasApiToken()) {
-      const id = uuid();
-      localStorage.setItem(`${DRAFT_STORAGE_KEY}:local:${id}`, JSON.stringify(content));
-      return `${this.urls.editorUrl}?id=${id}&type=local`;
+      this.cancelTimers();
+      this.status = 'loading';
+      await this.store.loadJSON(content);
+      runInAction(() => {
+        this.id = '';
+        this.type = '';
+        this.name = name || filename.replace(/\.psd$/i, '') || 'Untitled';
+        this.status = 'saved';
+      });
+      return null;
     }
     const request = createRecord({ sourceResourcesId: uuid(), content, width, height, filename, name });
     const { result } = await axios.request<unknown, ApiResponse<{ id: string }>>(request);

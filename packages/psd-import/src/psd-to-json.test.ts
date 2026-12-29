@@ -57,6 +57,48 @@ describe('psdToJson', () => {
     expect(doc.fonts).toEqual(expect.arrayContaining([expect.objectContaining({ fontFamily: 'ArialMT' })]));
   });
 
+  it('applies text.transform scale to fontSize and rotation', async () => {
+    const { writePsd } = await import('ag-psd');
+    const psd = writePsd({
+      width: 400,
+      height: 200,
+      children: [
+        {
+          name: 'Scaled',
+          left: 10,
+          top: 20,
+          right: 210,
+          bottom: 100,
+          text: {
+            text: '大字',
+            // [xx, xy, yx, yy, tx, ty] → scaleY=10, rotation≈0
+            transform: [10, 0, 0, 10, 100, 80],
+            style: {
+              font: { name: 'ArialMT' },
+              fontSize: 12,
+              fillColor: { r: 0, g: 0, b: 0 },
+            },
+          },
+        },
+      ],
+    });
+
+    const doc = await psdToJson({ psd, pageName: 'Scaled Text' });
+    const text = doc.pages[0].children.find(element => element.type === 'text');
+    // 有 canvas 时会优先栅格化；无 canvas（Node 未 initialize）则是可编辑文字
+    if (text) {
+      expect(text).toMatchObject({
+        type: 'text',
+        text: '大字',
+        fontSize: 120,
+        rotation: 0,
+      });
+    } else {
+      const image = doc.pages[0].children.find(element => element.type === 'image');
+      expect(image).toMatchObject({ type: 'image', name: 'Scaled' });
+    }
+  });
+
   it('throws PsdImportError when psd is missing', async () => {
     await expect(psdToJson({} as any)).rejects.toBeInstanceOf(PsdImportError);
   });

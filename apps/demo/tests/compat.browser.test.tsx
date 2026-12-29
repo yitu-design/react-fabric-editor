@@ -1,7 +1,6 @@
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { runInAction } from 'mobx';
 import {
   SCHEMA_VERSION,
   createRectElement,
@@ -151,7 +150,7 @@ it('真实 PSD 转换结果是 v2 文档并可直接载入 store', async () => {
   expect(store.activePage.height).toBe(100);
 });
 
-it('Project 自动保存本地草稿并在刷新后恢复', async () => {
+it('Project 暂关闭本地草稿自动保存', async () => {
   const store = mountEditor();
   const project = createProject({ store });
   const key = 'ydesign-demo-draft';
@@ -170,15 +169,8 @@ it('Project 自动保存本地草稿并在刷新后恢复', async () => {
   store.editor.commands.updateElement('box', { x: 88 });
   await vi.advanceTimersByTimeAsync(800);
 
-  const draft = JSON.parse(localStorage.getItem(key)!) as DesignDocument;
-  expect(draft.pages[1].children[0]).toMatchObject({ id: 'box', x: 88 });
-
-  runInAction(() => {
-    project.status = 'loading';
-  });
-  await store.loadJSON(twoPages());
-  await project.loadById();
-  expect(store.pages[1].children[0]).toMatchObject({ id: 'box', x: 88 });
+  expect(localStorage.getItem(key)).toBeNull();
+  expect(project.persistDraft()).toBe(false);
 });
 
 it('createPoster 根据 URL 参数生成初始 v2 文档', () => {
