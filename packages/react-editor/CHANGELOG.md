@@ -1,10 +1,16 @@
 # 更新日志
 
+## 1.0.3
+
+### Patch Changes
+
+- 工具栏等 UI 组件补上 observer，修复语言切换后文案不更新。（1.0.2 曾卡在 npm staged，以 1.0.3 正式公开。）
+
 ## 1.0.2
 
 ### Patch Changes
 
-- 工具栏等 UI 组件补上 observer，修复语言切换后文案不更新。
+- 工具栏等 UI 组件补上 observer，修复语言切换后文案不更新。（npm staged，未公开。）
 
 ## 1.0.1
 
