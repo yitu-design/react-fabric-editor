@@ -1,10 +1,11 @@
 import type { StoreType } from '../model/store';
+import { observer } from 'mobx-react-lite';
 import { Button } from '@/components/ui/button';
 import { useSelection } from '../hooks';
 
 import { translate } from '@/utils/l10n';
 
-export const GroupButton = ({ store }: { store: StoreType }) => {
+export const GroupButton = observer(({ store }: { store: StoreType }) => {
   const { elements } = useSelection(store);
   const ungroup = elements.length === 1 && elements[0].type === 'group';
   if (!ungroup && elements.length < 2) return null;
@@ -21,4 +22,4 @@ export const GroupButton = ({ store }: { store: StoreType }) => {
       {translate(ungroup ? 'toolbar.ungroupElements' : 'toolbar.groupElements')}
     </Button>
   );
-};
+});

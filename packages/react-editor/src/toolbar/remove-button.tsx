@@ -1,4 +1,5 @@
 import { Trash2 } from 'lucide-react';
+import { observer } from 'mobx-react-lite';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 
@@ -7,7 +8,7 @@ import { useRemoveElement } from '../hooks/use-remove-element';
 
 import { translate } from '@/utils/l10n';
 
-export const RemoveButton = ({ store }: { store: StoreType }) => {
+export const RemoveButton = observer(({ store }: { store: StoreType }) => {
   const { disabled, remove } = useRemoveElement({ store });
   return (
     <Tooltip>
@@ -25,4 +26,4 @@ export const RemoveButton = ({ store }: { store: StoreType }) => {
       <TooltipContent side="bottom">{translate('toolbar.removeElements')}</TooltipContent>
     </Tooltip>
   );
-};
+});

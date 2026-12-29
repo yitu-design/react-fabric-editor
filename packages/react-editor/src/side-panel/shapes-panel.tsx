@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getLineDrawing, type DrawTool, type EditorSnapshot, type LineElement, type LineMarker } from '@ydesign/core/headless';
+import { observer } from 'mobx-react-lite';
 import { v4 as uuid } from 'uuid';
 import type { StoreType } from '../model/store';
 import { getShapeGeometry, PathLineLibs, PathShapeLibs, type LinePoint, type PathPoolItem } from '../config';
@@ -20,7 +21,7 @@ const lines = PathLineLibs.flatMap(group => group.children).map(({ points, style
 
 const selectDrawing = (state: EditorSnapshot) => Boolean(state.session.overlay?.drawing);
 
-export const ShapesPanel = ({ store }: { store: StoreType }) => {
+export const ShapesPanel = observer(({ store }: { store: StoreType }) => {
   const { commands } = store.editor;
   const drawing = useEditorState(selectDrawing, store);
   const [drawMode, setDrawMode] = useState(false);
@@ -115,4 +116,4 @@ export const ShapesPanel = ({ store }: { store: StoreType }) => {
       </section>
     </div>
   );
-};
+});

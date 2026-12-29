@@ -1,5 +1,6 @@
 import type { StoreType } from '../model/store';
 import type { ExportInspection } from '@ydesign/core';
+import { observer } from 'mobx-react-lite';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { translate } from '@/utils/l10n';
@@ -9,7 +10,7 @@ import { toast } from '@/components/ui/sonner';
  * 一键下载当前画布为 PNG。
  * 导出前通过 core 的 inspectExport 检测导出可行性，超出预算时提示用户但仍继续导出。
  */
-export const DownloadButton = ({ store }: { store: StoreType }) => {
+export const DownloadButton = observer(({ store }: { store: StoreType }) => {
   const handleDownload = async () => {
     const check = store.editor.commands.inspectExport({ format: 'png', multiplier: 1 }) as ExportInspection;
     if (!check.feasible) {
@@ -41,6 +42,6 @@ export const DownloadButton = ({ store }: { store: StoreType }) => {
       {translate('toolbar.download')}
     </Button>
   );
-};
+});
 
 export default DownloadButton;

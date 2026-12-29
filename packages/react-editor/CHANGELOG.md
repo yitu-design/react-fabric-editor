@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.0.2
+
+### Patch Changes
+
+- 工具栏等 UI 组件补上 observer，修复语言切换后文案不更新。
+
 ## 1.0.1
 
 ### Patch Changes

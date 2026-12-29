@@ -1,3 +1,4 @@
+import { observer } from 'mobx-react-lite';
 import { NavBarGroup } from './toolbar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
@@ -7,7 +8,7 @@ import { useHistory } from '../hooks';
 
 import { translate } from '@/utils/l10n';
 
-export const HistoryButtons = ({ store }: { store: StoreType }) => {
+export const HistoryButtons = observer(({ store }: { store: StoreType }) => {
   const { canUndo, canRedo, undo, redo } = useHistory(store);
 
   return (
@@ -42,4 +43,4 @@ export const HistoryButtons = ({ store }: { store: StoreType }) => {
       </Tooltip>
     </NavBarGroup>
   );
-};
+});

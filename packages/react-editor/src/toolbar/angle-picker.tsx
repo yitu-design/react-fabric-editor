@@ -1,6 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useState } from 'react';
+import { observer } from 'mobx-react-lite';
 import { normalizeAngle } from '@ydesign/core';
 
 import type { StoreType } from '../model/store';
@@ -13,7 +14,7 @@ function toSignedAngle(angle: number): number {
   return Math.round(value > 180 ? value - 360 : value);
 }
 
-export const AnglePicker = ({ store }: { store: StoreType }) => {
+export const AnglePicker = observer(({ store }: { store: StoreType }) => {
   const { elements, angle } = useSelection(store);
   const targets = elements.filter(element => !element.locked);
   const hasElements = targets.length > 0;
@@ -60,4 +61,4 @@ export const AnglePicker = ({ store }: { store: StoreType }) => {
       <TooltipContent side="bottom">{translate('toolbar.rotate')}</TooltipContent>
     </Tooltip>
   );
-};
+});

@@ -1,4 +1,5 @@
 import { Copy } from 'lucide-react';
+import { observer } from 'mobx-react-lite';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import type { StoreType } from '../model/store';
@@ -6,7 +7,7 @@ import { useDuplicateElement } from '../hooks/use-duplicate-element';
 
 import { translate } from '@/utils/l10n';
 
-export const DuplicateButton = ({ store }: { store: StoreType }) => {
+export const DuplicateButton = observer(({ store }: { store: StoreType }) => {
   const { disabled, duplicate } = useDuplicateElement({ store });
   return (
     <Tooltip>
@@ -24,4 +25,4 @@ export const DuplicateButton = ({ store }: { store: StoreType }) => {
       <TooltipContent side="bottom">{translate('toolbar.duplicateElements')}</TooltipContent>
     </Tooltip>
   );
-};
+});

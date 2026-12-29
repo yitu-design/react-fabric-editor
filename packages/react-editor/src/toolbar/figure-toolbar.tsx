@@ -10,6 +10,7 @@ import {
   type StylePatch,
 } from '@ydesign/core/headless';
 import { ArrowLeftRight, Ban, Logs, MoveHorizontal, Shapes, SlidersHorizontal } from 'lucide-react';
+import { observer } from 'mobx-react-lite';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -100,7 +101,7 @@ const JOINS = [['miter', 'strokeJoinMiter'], ['round', 'strokeJoinRound'], ['bev
 const CAPS = [['butt', 'strokeCapButt'], ['round', 'strokeCapRound'], ['square', 'strokeCapSquare']] as const;
 const MARKERS = [['none', 'markerNone'], ['arrow', 'markerArrow'], ['triangle', 'markerTriangle'], ['circle', 'markerCircle']] as const;
 
-export function FigureSettings({ store, elements, element }: ButtonProps) {
+export const FigureSettings = observer(function FigureSettings({ store, elements, element }: ButtonProps) {
   const setStyle = (patch: StylePatch) => store.editor.commands.setSelectionStyle(patch);
   const target = element && isFigure(element) ? element : elements.find(isFigure);
   if (!target) return null;
@@ -179,7 +180,7 @@ export function FigureSettings({ store, elements, element }: ButtonProps) {
       </PopoverContent>
     </Popover>
   );
-}
+});
 
 export function FigureStroke({ store, elements }: ButtonProps) {
   const setStyle = (patch: StylePatch) => store.editor.commands.setSelectionStyle(patch);
@@ -189,7 +190,7 @@ export function FigureStroke({ store, elements }: ButtonProps) {
 }
 
 /** 直线两端的端点样式 */
-export function FigureMarkers({ store, elements }: ButtonProps) {
+export const FigureMarkers = observer(function FigureMarkers({ store, elements }: ButtonProps) {
   const { commands } = store.editor;
   const line = elements.find(element => element.type === 'line');
   if (!line) return null;
@@ -211,12 +212,12 @@ export function FigureMarkers({ store, elements }: ButtonProps) {
       </PopoverContent>
     </Popover>
   );
-}
+});
 
 const replaceShapes = PathShapeLibs.flatMap(group => group.children);
 
 /** 替换形状，保留位置、尺寸和样式 */
-export function FigureReplace({ store }: ButtonProps) {
+export const FigureReplace = observer(function FigureReplace({ store }: ButtonProps) {
   const label = translate('toolbar.replaceShape');
   return (
     <Popover>
@@ -234,10 +235,10 @@ export function FigureReplace({ store }: ButtonProps) {
       </PopoverContent>
     </Popover>
   );
-}
+});
 
 /** 边数、角数和内径，只在图形具有这些参数时显示 */
-export function FigureParams({ store, elements }: ButtonProps) {
+export const FigureParams = observer(function FigureParams({ store, elements }: ButtonProps) {
   const { commands } = store.editor;
   const geometry = elements.flatMap(element => (element.type === 'shape' ? [element.geometry] : [])).find(({ kind }) => kind === 'polygon' || kind === 'star');
   if (!geometry) return null;
@@ -270,7 +271,7 @@ export function FigureParams({ store, elements }: ButtonProps) {
       </PopoverContent>
     </Popover>
   );
-}
+});
 
 const PROPS_MAP: Record<string, ComponentType<ButtonProps>> = {
   FigureFill,
@@ -290,7 +291,7 @@ const TOOLS: Record<Figure['type'], string[]> = {
   line: ['FigureStroke', 'FigureSettings', 'FigureMarkers', 'FigureFilters'],
 };
 
-export function FigureToolbar({ store, components = {} }: Props) {
+export const FigureToolbar = observer(function FigureToolbar({ store, components = {} }: Props) {
   const elements = useLeafSelection(store).filter(isFigure);
   if (!elements.length) return null;
   const tools = TOOLS[elements[0].type];
@@ -304,4 +305,4 @@ export function FigureToolbar({ store, components = {} }: Props) {
       }}
     />
   );
-}
+});

@@ -1,5 +1,6 @@
 import type { StoreType } from '../model/store';
 import type { Paint } from '@ydesign/core';
+import { observer } from 'mobx-react-lite';
 import { useActivePageValue, useEditorState } from '../hooks';
 import { ColorPicker, type ColorGenInput } from '@/components/ui/color-picker';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -16,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { translate } from '@/utils/l10n';
 
 // 背景选择器
-export const BackgroundPicker = ({ store }: { store: StoreType }) => {
+export const BackgroundPicker = observer(({ store }: { store: StoreType }) => {
   const id = useEditorState(s => s.session.activePageId, store);
   const background = useActivePageValue(page => page.background, store);
   const [draft, setDraft] = useState<ColorGenInput>();
@@ -53,10 +54,10 @@ export const BackgroundPicker = ({ store }: { store: StoreType }) => {
       <TooltipContent side="bottom">{translate('toolbar.backgroundColor')}</TooltipContent>
     </Tooltip>
   );
-};
+});
 
 // 添加图片
-const AddImage = ({ store }: { store: StoreType }) => {
+const AddImage = observer(({ store }: { store: StoreType }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const handleFileInput = async (e: ChangeEvent<HTMLInputElement>) => {
     const { target } = e;
@@ -98,7 +99,7 @@ const AddImage = ({ store }: { store: StoreType }) => {
       <input ref={inputRef} type="file" style={{ display: 'none' }} onChange={handleFileInput} multiple accept="image/*" />
     </div>
   );
-};
+});
 
 const TEXT_PRESETS = [
   {
@@ -122,7 +123,7 @@ const TEXT_PRESETS = [
 ] as const;
 
 // 添加文字
-const AddText = ({ store }: { store: StoreType }) => {
+const AddText = observer(({ store }: { store: StoreType }) => {
   useEffect(() => {
     // 预加载失败时仍可用系统回退字体添加文字。
     void store.editor.commands.loadFont('Roboto').catch(() => {});
@@ -176,7 +177,7 @@ const AddText = ({ store }: { store: StoreType }) => {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-};
+});
 
 const PROPS_MAP: { [key: string]: any } = {
   DefaultBackgroundPicker: BackgroundPicker,
@@ -187,7 +188,7 @@ type PageProps = {
   store: StoreType;
   components?: any;
 };
-export const DefaultToolbar = ({ store, components }: PageProps) => {
+export const DefaultToolbar = observer(({ store, components }: PageProps) => {
   const keys = ['DefaultBackgroundPicker', 'DefaultAddImage', 'DefaultAddText'];
   const currentToolbar = extendToolbar({ type: 'default', usedItems: keys, components: components });
   return (
@@ -199,6 +200,6 @@ export const DefaultToolbar = ({ store, components }: PageProps) => {
       }}
     />
   );
-};
+});
 
 export default DefaultToolbar;

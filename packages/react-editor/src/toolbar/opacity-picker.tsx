@@ -1,4 +1,5 @@
 import { Blend } from 'lucide-react';
+import { observer } from 'mobx-react-lite';
 import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
@@ -8,7 +9,7 @@ import { useSelection } from '../hooks';
 
 import { translate } from '@/utils/l10n';
 
-export const OpacityPicker = ({ store }: { store: StoreType }) => {
+export const OpacityPicker = observer(({ store }: { store: StoreType }) => {
   // setSelectionOpacity 调整组本身，不能从第一个子元素回读。
   const { elements } = useSelection(store);
   const opacity = Math.round(100 * (elements[0]?.opacity ?? 1));
@@ -61,4 +62,4 @@ export const OpacityPicker = ({ store }: { store: StoreType }) => {
       </PopoverContent>
     </Popover>
   );
-};
+});

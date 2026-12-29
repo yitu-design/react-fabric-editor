@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { observer } from 'mobx-react-lite';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Popover,
@@ -60,7 +61,7 @@ const ActionButton = ({
   );
 };
 
-export const PositionPicker = ({ store }: { store: StoreType }) => {
+export const PositionPicker = observer(({ store }: { store: StoreType }) => {
   const { elements, selectionIds } = useSelection(store);
   const { children } = useActivePage(store);
   const { commands } = store.editor;
@@ -185,4 +186,4 @@ export const PositionPicker = ({ store }: { store: StoreType }) => {
       </PopoverContent>
     </Popover>
   );
-};
+});

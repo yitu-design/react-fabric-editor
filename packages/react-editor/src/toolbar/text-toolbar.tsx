@@ -23,6 +23,7 @@ import {
   TextWrap,
   Search,
 } from 'lucide-react';
+import { observer } from 'mobx-react-lite';
 import { FixedSizeList } from 'react-window';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
@@ -206,7 +207,7 @@ const TOGGLES = [
   ['linethrough', 'toolbar.textStrikethrough', Strikethrough],
 ] as const;
 
-function TextFontVariant({ snapshot, isActive, toggleStyle, setStyle }: InputProps) {
+const TextFontVariant = observer(function TextFontVariant({ snapshot, isActive, toggleStyle, setStyle }: InputProps) {
   const { textAlign, splitByGrapheme } = snapshot.style;
   const AlignIcon = ALIGN_ICONS[textAlign];
   return (
@@ -231,9 +232,9 @@ function TextFontVariant({ snapshot, isActive, toggleStyle, setStyle }: InputPro
       </TextStyleButton>
     </ButtonGroup>
   );
-}
+});
 
-function TextSpacing({ snapshot, setStyle }: InputProps) {
+const TextSpacing = observer(function TextSpacing({ snapshot, setStyle }: InputProps) {
   const { lineHeight, charSpacing } = snapshot.style;
   const rows = [
     {
@@ -278,7 +279,7 @@ function TextSpacing({ snapshot, setStyle }: InputProps) {
       </PopoverContent>
     </Popover>
   );
-}
+});
 
 const PROPS_MAP: Record<string, ComponentType<InputProps>> = {
   TextFill,
@@ -289,7 +290,7 @@ const PROPS_MAP: Record<string, ComponentType<InputProps>> = {
   TextFilters: FiltersPicker,
 };
 
-export function TextToolbar({ store, components = {} }: PageProps) {
+export const TextToolbar = observer(function TextToolbar({ store, components = {} }: PageProps) {
   const elements = useLeafSelection(store).filter(el => el.type === 'text');
   const editing = useOverlay(store)?.textEditing;
   if (!elements.length) return null;
@@ -318,6 +319,6 @@ export function TextToolbar({ store, components = {} }: PageProps) {
       }}
     />
   );
-}
+});
 
 export default TextToolbar;

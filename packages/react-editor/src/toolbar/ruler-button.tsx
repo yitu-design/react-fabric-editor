@@ -7,6 +7,7 @@
  */
 import { useEffect } from 'react';
 import styled from 'styled-components';
+import { observer } from 'mobx-react-lite';
 import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -40,7 +41,7 @@ const ContainerInner = styled.div`
   ${mobileStyle('display: none;')}
 `;
 
-export const RulerButton = ({ store }: { store: StoreType }) => {
+export const RulerButton = observer(({ store }: { store: StoreType }) => {
   const overlay = useOverlay(store);
   const enabled = overlay?.showRuler ?? false;
   const guides = overlay?.guides ?? [];
@@ -103,6 +104,6 @@ export const RulerButton = ({ store }: { store: StoreType }) => {
       </ContainerInner>
     </Container>
   );
-};
+});
 
 export default RulerButton;

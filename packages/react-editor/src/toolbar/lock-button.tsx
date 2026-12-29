@@ -1,4 +1,5 @@
 import { LockKeyholeOpen, LockKeyhole } from 'lucide-react';
+import { observer } from 'mobx-react-lite';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 
@@ -7,7 +8,7 @@ import { useLock } from '../hooks/use-lock';
 
 import { translate } from '@/utils/l10n';
 
-export const LockButton = ({ store }: { store: StoreType }) => {
+export const LockButton = observer(({ store }: { store: StoreType }) => {
   const { disabled, locked, lock, unlock } = useLock({ store });
   const Icon = locked ? LockKeyhole : LockKeyholeOpen;
   const text = translate(locked ? 'toolbar.lockedDescription' : 'toolbar.unlockedDescription');
@@ -28,4 +29,4 @@ export const LockButton = ({ store }: { store: StoreType }) => {
       <TooltipContent side="bottom">{text}</TooltipContent>
     </Tooltip>
   );
-};
+});
