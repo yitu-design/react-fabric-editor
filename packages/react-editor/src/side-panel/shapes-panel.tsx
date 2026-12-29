@@ -81,16 +81,7 @@ export const ShapesPanel = observer(({ store }: { store: StoreType }) => {
         </label>
         {drawMode && <p className="text-xs text-muted-foreground">{translate('sidePanel.drawOnCanvasTip')}</p>}
       </div>
-      {PathShapeLibs.map(group => {
-        const label = getShapeGroupLabel(group);
-        return (
-          <section key={group.name}>
-            <h3 className="mb-1 px-2 text-base">{label}</h3>
-            <ShapeGrid shapes={group.children} getLabel={index => `${label} ${index + 1}`} isActive={isActive} onPick={pickShape} />
-          </section>
-        );
-      })}
-      <section className="pb-2">
+      <section>
         <h3 className="mb-1 px-2 text-base">{translate('sidePanel.lines')}</h3>
         <div className="grid grid-cols-4 gap-1">
           {lines.map((line, index) => {
@@ -99,7 +90,7 @@ export const ShapesPanel = observer(({ store }: { store: StoreType }) => {
               <button
                 type="button"
                 key={index}
-                className="flex aspect-square cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-ring"
+                className="yd-close-panel flex aspect-square cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-ring"
                 aria-label={`${translate('sidePanel.lines')} ${index + 1}`}
                 aria-pressed={isActive(line)}
                 onClick={() => pickLine(line)}
@@ -114,6 +105,15 @@ export const ShapesPanel = observer(({ store }: { store: StoreType }) => {
           })}
         </div>
       </section>
+      {PathShapeLibs.map((group, index) => {
+        const label = getShapeGroupLabel(group);
+        return (
+          <section key={group.name} className={index === PathShapeLibs.length - 1 ? 'pb-2' : undefined}>
+            <h3 className="mb-1 px-2 text-base">{label}</h3>
+            <ShapeGrid shapes={group.children} getLabel={index => `${label} ${index + 1}`} isActive={isActive} onPick={pickShape} />
+          </section>
+        );
+      })}
     </div>
   );
 });

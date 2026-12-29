@@ -46,6 +46,9 @@ export const SidePanelWrap: DivComponent = styled.div`
   ${mobileStyle(`
     height: auto;
     width: 100vw;
+    /* 底部 Tab 需高于 body 上的遮罩 portal（z-index: 1000） */
+    position: relative;
+    z-index: 1002;
   `)}
 `;
 

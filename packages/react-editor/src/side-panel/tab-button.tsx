@@ -22,7 +22,7 @@ const SidePanelTab = styled.div`
     background-color: color-mix(in srgb, var(--sidebar-primary) 12%, var(--sidebar));
     color: var(--sidebar-primary);
   }
-  ${mobileStyle('\n    height: 62px;\n    padding-top: 9px;\n    min-width: 78px;\n    width: min-content;\n  ')}
+  ${mobileStyle('\n    height: 54px;\n    padding-top: 9px;\n    min-width: 72px;\n    width: min-content;\n  ')}
 `;
 
 interface SectionTabProps {

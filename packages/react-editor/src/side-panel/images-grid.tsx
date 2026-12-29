@@ -75,7 +75,7 @@ type ImageColProps = {
 
 const ImageCol = ({ url, onSelect, shadowEnabled, className, itemHeight, crossOrigin, credit, spacing }: ImageColProps) => {
   return (
-    <ImgWrapDiv className="ydesign-close-panel" onClick={onSelect}>
+    <ImgWrapDiv className="yd-close-panel" onClick={onSelect}>
       <ImgContainerDiv $spacing={spacing} $dataShadowenabled={shadowEnabled} className="border-1 border-gray-200">
         <Img
           className={className}

@@ -28,7 +28,7 @@ export function ShapeGrid({ shapes, getLabel, isActive, onPick, className }: Sha
             key={index}
             aria-label={getLabel(index)}
             aria-pressed={isActive?.(shape)}
-            className="flex aspect-square cursor-pointer items-center justify-center rounded-md outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-ring"
+            className="yd-close-panel flex aspect-square cursor-pointer items-center justify-center rounded-md outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-ring"
             onClick={() => onPick(shape)}
           >
             <svg className="size-12 overflow-visible" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">

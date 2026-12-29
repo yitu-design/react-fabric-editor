@@ -1,6 +1,7 @@
 import type { StoreType } from '../model/store';
 import styled from 'styled-components';
 import { useRef, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { observer } from 'mobx-react-lite';
 import { SectionTab } from './tab-button';
 export { SectionTab } from './tab-button';
@@ -53,14 +54,13 @@ const SidePanelContainer = styled.div`
 `;
 
 const SideTabsContainer = styled.div`
-  @media screen and (min-width: 501px) {
-    overflow-y: auto;
-    overflow-x: hidden;
-    min-width: 72px;
-  }
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 72px;
   ${mobileStyle(`
     width: 100%;
     overflow: auto;
+    min-width: 0;
   `)}
 `;
 
@@ -87,9 +87,11 @@ const PanelContainer = styled.div`
 
   ${mobileStyle(`
     &.bp5-navbar {
-      position: absolute;
-      bottom: 62px;
-      z-index: 100;
+      position: fixed;
+      left: 0;
+      bottom: 54px;
+      /* 高于 body 上的遮罩 portal */
+      z-index: 1001;
       height: 50vh !important;
       width: 100%;
       padding-top: 20px !important;
@@ -98,18 +100,13 @@ const PanelContainer = styled.div`
   `)}
 `;
 
-// 移动端的遮罩层
+// 挂到 document.body，避开编辑器 / Topbar 各自的 stacking context
 const MaskContainer = styled.div`
-  display: none;
-  ${mobileStyle(`
-    position: absolute;
-    bottom: 62px;
-    display: block;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 1;
-  `)}
+  position: fixed;
+  inset: 0 0 54px 0;
+  width: 100vw;
+  background-color: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
 `;
 
 const HideButtonContainer = styled.div`
@@ -297,6 +294,22 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
   const Panel = currentSection?.Panel;
   const tabsRef = useRef<HTMLDivElement>(null);
   const isNonClosable = currentSection?.nonClosable === true;
+  const handlePanelClick = (e: React.MouseEvent) => {
+    if (isNonClosable) return;
+    const closePanel = (e.target as HTMLElement).closest('.yd-close-panel');
+    const mobile = (e.target as HTMLElement).closest('.yd-mobile');
+    closePanel && (isMobile || mobile) && store.openSidePanel('');
+  };
+  const panelNode = Panel ? (
+    <PanelContainer
+      className={clsx('bp5-navbar design-panel-container border-r border-border bg-background')}
+      style={{ overflow: 'hidden' }}
+      onClick={handlePanelClick}
+    >
+      <Panel store={store} />
+    </PanelContainer>
+  ) : null;
+
   return (
     <SidePanelContainer className={`bp5-navbar design-side-panel bg-background text-foreground ${store.openedSidePanel ? '' : 'collapsed'}`}>
       <SideTabsContainer className="design-side-tabs-container border-r border-border" ref={tabsRef}>
@@ -309,7 +322,8 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
                 onClick={() => {
                   // 特殊模式下不允许关闭 panel
                   if (isNonClosable) return;
-                  if (name === store.openedSidePanel) {
+                  // 仅移动端：再点当前 Tab 关闭面板（桌面端保持打开，用侧边收起按钮）
+                  if (name === store.openedSidePanel && isMobile) {
                     store.openSidePanel('');
                   } else {
                     store.openSidePanel(name);
@@ -320,22 +334,17 @@ export const SidePanel: React.FC<SidePanelProps> = observer(({ store, sections, 
           })}
         </SideTabsInner>
       </SideTabsContainer>
-      {Panel && (
-        <PanelContainer
-          className={clsx('bp5-navbar design-panel-container border-r border-border bg-background')}
-          style={{ overflow: 'hidden' }}
-          onClick={e => {
-            // 特殊模式下不允许关闭 panel
-            if (isNonClosable) return;
-            const closePanel = (e.target as HTMLElement).closest('.design-close-panel');
-            const mobile = (e.target as HTMLElement).closest('.design-mobile');
-            closePanel && (isMobile || mobile) && store.openSidePanel('');
-          }}
-        >
-          <Panel store={store} />
-        </PanelContainer>
-      )}
-      {store.openedSidePanel && !isNonClosable && <MaskContainer onClick={() => store.openSidePanel('')} className="design-mask" />}
+      {isMobile && panelNode
+        ? createPortal(
+            <>
+              {!isNonClosable && (
+                <MaskContainer onClick={() => store.openSidePanel('')} className="yd-close-panel" />
+              )}
+              {panelNode}
+            </>,
+            document.body
+          )
+        : panelNode}
       {store.openedSidePanel && !isNonClosable && <HideButton onClick={() => store.openSidePanel('')} />}
     </SidePanelContainer>
   );

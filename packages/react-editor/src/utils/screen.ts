@@ -9,19 +9,25 @@ import { useState, useEffect } from 'react';
 /** 移动端断点宽度（px） */
 export const MOBILE_BREAKPOINT = 768;
 
-/** 判断当前视口是否为移动端尺寸 */
-export const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
+/**
+ * 判断当前是否为移动端
+ * - 视口宽度 < 768
+ * - 或 DOM 中存在 `.yd-mobile`（用于强制移动端模式，需与 mobileStyle 一致）
+ */
+export const isMobile = () =>
+  window.innerWidth < MOBILE_BREAKPOINT ||
+  (typeof document !== 'undefined' && !!document.querySelector('.yd-mobile'));
 
 /** 判断当前设备是否支持触屏 */
 export const isTouchDevice = () => 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
 /**
  * 生成同时兼容媒体查询和 CSS 类名的移动端样式
- * - @media 响应视口宽度
+ * - @media 响应视口宽度（与 isMobile 一致：width < 768）
  * - .yd-mobile 响应父容器类名（用于强制移动端模式）
  */
 export const mobileStyle = (cssRules: string): string => `
-  @media (max-width: ${MOBILE_BREAKPOINT}px) {
+  @media (width < ${MOBILE_BREAKPOINT}px) {
     ${cssRules}
   }
 

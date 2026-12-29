@@ -1,5 +1,14 @@
 # 更新日志
 
+## 1.1.1
+
+### Patch Changes
+
+- 移动端检测与强制类对齐：`isMobile()` 补上 `.yd-mobile` 检测，断点与 `mobileStyle` 统一为 `width < 768`。
+- 移动端侧栏遮罩与面板层级：移动端将遮罩与面板一起 Portal 到 `document.body`，底部 Tab 相应抬高，解决遮罩盖不住 Topbar / Toolbar 的问题；Tab 再点关闭改为仅移动端生效。
+- 选素材后自动收起面板：统一关闭类名为 `yd-close-panel`，修复图片、文字、形状、线条点选后移动端面板不收起。
+- 形状面板：将「线条」分组移至形状列表第一位。
+
 ## 1.1.0
 
 ### Minor Changes
